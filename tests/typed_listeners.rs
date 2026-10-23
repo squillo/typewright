@@ -15,6 +15,7 @@
 //! - 2026-10-23T08:20:00Z @AI(PRD-875-EXT TW-5): the two listeners are also emitted as a corpus pair
 //!   (`mod corpus;`), so the independent oracle verifies the bytes this file pins. No existing test or
 //!   pin changed.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -35,8 +36,8 @@ extern crate boa_parser as _;
 mod corpus;
 
 type Built = std::result::Result<
-  squillo_tsgen::domain::ts_module::module::TsModule,
-  squillo_tsgen::error::build_error::BuildError,
+  typewright::domain::ts_module::module::TsModule,
+  typewright::error::build_error::BuildError,
 >;
 
 /// The two listeners' TypeScript projection, byte for byte.
@@ -81,9 +82,9 @@ const LISTENERS_TS: &str = r#"(function () {
 
 /// The same two listeners, built only through the typed layer.
 fn listeners() -> Built {
-  squillo_tsgen::domain::typed::script::Script::iife(
-    squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-    squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  typewright::domain::typed::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
       let area = b.string("[data-role=\"area\"]");
       let area = b.constant("AREA", &area)?;
@@ -97,7 +98,7 @@ fn listeners() -> Built {
       let global = b.global_this();
       b.add_event_listener(
         &document,
-        squillo_tsgen::domain::typed::ended::Ended,
+        typewright::domain::typed::ended::Ended,
         "event",
         true,
         |h, event| {
@@ -105,7 +106,7 @@ fn listeners() -> Built {
           let target = h.constant("target", &raw)?;
           let target = h.guard_instance_of_or::<
             _,
-            squillo_tsgen::domain::typed::html_video_element::HtmlVideoElement,
+            typewright::domain::typed::html_video_element::HtmlVideoElement,
             _,
           >(&target, |video| {
             std::result::Result::Ok(video.closest(&area)?.is_null())
@@ -120,7 +121,7 @@ fn listeners() -> Built {
           h.if_(&inside, |h| {
             let found = document.query_selector(&link_selector)?;
             let link = h.constant("link", &found)?;
-            h.if_instance_of::<_, squillo_tsgen::domain::typed::html_element::HtmlElement, _>(
+            h.if_instance_of::<_, typewright::domain::typed::html_element::HtmlElement, _>(
               &link,
               |h, element| h.run(&element.focus()?),
             )
@@ -137,7 +138,7 @@ fn listeners() -> Built {
       )?;
       b.add_event_listener(
         &document,
-        squillo_tsgen::domain::typed::play::Play,
+        typewright::domain::typed::play::Play,
         "event",
         true,
         |h, event| {
@@ -145,7 +146,7 @@ fn listeners() -> Built {
           let target = h.constant("target", &raw)?;
           let target = h.guard_instance_of_or::<
             _,
-            squillo_tsgen::domain::typed::html_video_element::HtmlVideoElement,
+            typewright::domain::typed::html_video_element::HtmlVideoElement,
             _,
           >(&target, |video| {
             std::result::Result::Ok(video.closest(&area)?.is_null())
@@ -170,22 +171,22 @@ fn listeners() -> Built {
 
 #[test]
 fn the_two_listeners_print_their_pinned_typescript()
--> std::result::Result<(), squillo_tsgen::error::build_error::BuildError> {
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
   // Test: the module built only through the typed API prints the pinned TypeScript.
   // Justification: every new narrowing form and member must print exactly the text TypeScript narrows
   // on, byte for byte; the typed layer is a facade over the one printer.
-  let artifact = squillo_tsgen::domain::compile_native::compile_native(&listeners()?);
+  let artifact = typewright::domain::compile_native::compile_native(&listeners()?);
   std::assert_eq!(artifact.ts(), LISTENERS_TS);
   std::result::Result::Ok(())
 }
 
 #[test]
 fn the_javascript_is_the_typescript_minus_its_annotations()
--> std::result::Result<(), squillo_tsgen::error::build_error::BuildError> {
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
   // Test: erasing the listener parameter annotations and the `void` returns gives exactly the
   // JavaScript projection.
   // Justification: the erasure invariant (PRD-875 plan M1B), on a program with every new node.
-  let artifact = squillo_tsgen::domain::compile_native::compile_native(&listeners()?);
+  let artifact = typewright::domain::compile_native::compile_native(&listeners()?);
   let erased = artifact
     .ts()
     .replace("(event: Event): void =>", "(event) =>")
@@ -198,7 +199,7 @@ fn the_javascript_is_the_typescript_minus_its_annotations()
 
 #[test]
 fn building_twice_prints_the_same_bytes()
--> std::result::Result<(), squillo_tsgen::error::build_error::BuildError> {
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
   // Test: two builds are equal modules and print equal artifacts.
   // Justification: deterministic generation: no id or counter reaches the output.
   std::assert_eq!(listeners()?, listeners()?);
@@ -207,13 +208,13 @@ fn building_twice_prints_the_same_bytes()
 
 #[test]
 fn an_untyped_call_prints_exactly_its_arguments_in_order()
--> std::result::Result<(), squillo_tsgen::error::build_error::BuildError> {
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
   // Test: `function.call_untyped(&[a.untyped(), b.untyped()])` prints `hook(a, b)`, and an empty list
   // prints `hook()`.
   // Justification: the visible escape must not reorder, drop or add an argument.
-  let module = squillo_tsgen::domain::typed::script::Script::iife(
-    squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-    squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  let module = typewright::domain::typed::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
       let global = b.global_this();
       let key = b.string("hook");
@@ -227,7 +228,7 @@ fn an_untyped_call_prints_exactly_its_arguments_in_order()
       })
     },
   )?;
-  let artifact = squillo_tsgen::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(
     artifact.js(),
     "(function () {\n  const hook = Reflect.get(globalThis, 'hook');\n  if (hook instanceof Function) {\n    hook('a', 'b');\n    hook();\n  }\n})();\n"
@@ -237,14 +238,14 @@ fn an_untyped_call_prints_exactly_its_arguments_in_order()
 
 #[test]
 fn the_right_side_of_null_or_sees_the_narrowed_name_and_nothing_else_does()
--> std::result::Result<(), squillo_tsgen::error::build_error::BuildError> {
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
   // Test: the narrowed handle made for `null_or`'s right side, smuggled out and used afterwards, is
   // refused as `OutOfScope`.
   // Justification: TypeScript narrows `x` on the right of `x === null || ...` only; after the
   // expression `x` is nullable again, so a narrowed handle that outlived it would be a lie.
-  let built = squillo_tsgen::domain::typed::script::Script::iife(
-    squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-    squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  let built = typewright::domain::typed::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
       let document = b.document();
       let selector = b.string("p");
@@ -263,7 +264,7 @@ fn the_right_side_of_null_or_sees_the_narrowed_name_and_nothing_else_does()
   );
   std::assert_eq!(
     built,
-    std::result::Result::Err(squillo_tsgen::error::build_error::BuildError::OutOfScope {
+    std::result::Result::Err(typewright::error::build_error::BuildError::OutOfScope {
       ident: std::string::String::from("maybe"),
     })
   );
@@ -276,7 +277,7 @@ fn the_listeners_are_emitted_as_a_corpus_pair_with_the_generators_own_bytes()
   // Test: the corpus pair on disk holds exactly the artifact's two projections.
   // Justification: the independent verifiers read these files and nothing else; a pair that differed
   // from the generator's output would verify something the generator never printed.
-  let artifact = squillo_tsgen::domain::compile_native::compile_native(&listeners()?);
+  let artifact = typewright::domain::compile_native::compile_native(&listeners()?);
   let (typescript, javascript) = corpus::emit("listeners", &artifact)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());

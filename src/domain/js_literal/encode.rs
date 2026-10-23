@@ -9,6 +9,7 @@
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the tautological value-form-equals-writer-form
 //!   test (`encode` delegates to `encode_into`) is replaced by a cross-style test tied to the
 //!   serde_json oracle.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// Returns `value` as one quoted JavaScript string literal in `style`.
 ///
@@ -16,9 +17,9 @@
 /// `serde_json::to_string`; every output is one line and evaluates in JavaScript to exactly `value`.
 ///
 /// ```
-/// let literal = squillo_tsgen::domain::js_literal::encode::encode(
+/// let literal = typewright::domain::js_literal::encode::encode(
 ///   "a</script>b",
-///   squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Double,
+///   typewright::domain::js_literal::quote_style::QuoteStyle::Double,
 /// );
 /// std::assert_eq!(literal, "\"a\\u003c/script>b\"");
 /// ```

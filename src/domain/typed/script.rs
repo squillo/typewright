@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `iife`.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -16,9 +17,9 @@ impl Script {
   /// The house IIFE around the statements `build` writes.
   ///
   /// ```
-  /// let module = squillo_tsgen::domain::typed::script::Script::iife(
-  ///   squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  /// let module = typewright::domain::typed::script::Script::iife(
+  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
   ///   |block| {
   ///     let selector = block.string("[data-role=\"media\"]");
   ///     let media = block.constant("MEDIA", &selector)?;
@@ -28,12 +29,12 @@ impl Script {
   ///     std::result::Result::Ok(())
   ///   },
   /// )?;
-  /// let artifact = squillo_tsgen::domain::compile_native::compile_native(&module);
+  /// let artifact = typewright::domain::compile_native::compile_native(&module);
   /// std::assert_eq!(
   ///   artifact.js(),
   ///   "(function () {\n  const MEDIA = '[data-role=\"media\"]';\n  const found = document.querySelector(MEDIA);\n})();\n"
   /// );
-  /// # std::result::Result::Ok::<(), squillo_tsgen::error::build_error::BuildError>(())
+  /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
   /// ```
   pub fn iife<F>(
     kind: crate::domain::artifact::script_kind::ScriptKind,

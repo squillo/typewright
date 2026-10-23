@@ -733,21 +733,6 @@ version = "0.1.0"
 source = "git+https://github.com/squillo/squillo-neutrality-guard?rev=e218682cecb2648bbff291c3c63763258c1c17c3#e218682cecb2648bbff291c3c63763258c1c17c3"
 
 [[package]]
-name = "squillo_tsgen"
-version = "0.1.0"
-dependencies = [
- "boa_ast",
- "boa_interner",
- "boa_parser",
- "hexser",
- "proptest",
- "serde_json",
- "squillo-neutrality-guard",
- "thiserror",
- "trybuild",
-]
-
-[[package]]
 name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -926,6 +911,21 @@ dependencies = [
  "target-triple",
  "termcolor",
  "toml",
+]
+
+[[package]]
+name = "typewright"
+version = "0.1.0"
+dependencies = [
+ "boa_ast",
+ "boa_interner",
+ "boa_parser",
+ "hexser",
+ "proptest",
+ "serde_json",
+ "squillo-neutrality-guard",
+ "thiserror",
+ "trybuild",
 ]
 
 [[package]]

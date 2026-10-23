@@ -22,6 +22,7 @@
 //!   hazard-free fragment soup and FILTERS hazardous cases instead of passing them (most of the full
 //!   soup's cases carried a hazard, so most of them passed without testing anything).
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): the `trybuild` marker for the new dev-dependency.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -172,9 +173,9 @@ fn has_d5_hazard(text: &str) -> bool {
 /// control, unescaped quote or (in `Template`) unescaped `${`.
 fn check_closed_literal(
   output: &str,
-  style: squillo_tsgen::domain::js_literal::quote_style::QuoteStyle,
+  style: typewright::domain::js_literal::quote_style::QuoteStyle,
 ) -> std::result::Result<(), proptest::test_runner::TestCaseError> {
-  let quote = squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::quote_char(style);
+  let quote = typewright::domain::js_literal::quote_style::QuoteStyle::quote_char(style);
   let lower = output.to_ascii_lowercase();
   if HAZARDS.iter().any(|hazard| lower.contains(hazard)) {
     return std::result::Result::Err(proptest::test_runner::TestCaseError::fail(std::format!(
@@ -208,9 +209,9 @@ fn check_closed_literal(
 fn check_inner_escapes(
   inner: &str,
   quote: char,
-  style: squillo_tsgen::domain::js_literal::quote_style::QuoteStyle,
+  style: typewright::domain::js_literal::quote_style::QuoteStyle,
 ) -> std::result::Result<(), proptest::test_runner::TestCaseError> {
-  let template = style == squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Template;
+  let template = style == typewright::domain::js_literal::quote_style::QuoteStyle::Template;
   let mut chars = inner.chars().peekable();
   while let std::option::Option::Some(ch) = chars.next() {
     if ch == '\\' {
@@ -249,10 +250,10 @@ fn hazard_free_double_output_equals_serde_json() {
   // near-miss of a hazard), `Double` output is byte-identical to serde_json's. Hazardous cases are
   // filtered out rather than passed, so all 512 cases of each leg exercise the property.
   // Justification: D5's byte-identity promise to every seam that quoted with serde_json before.
-  let double = squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Double;
+  let double = typewright::domain::js_literal::quote_style::QuoteStyle::Double;
   let check = move |text: std::string::String| {
     let expected = serde_json::Value::String(text.clone()).to_string();
-    let printed = squillo_tsgen::domain::js_literal::encode::encode(&text, double);
+    let printed = typewright::domain::js_literal::encode::encode(&text, double);
     proptest::prop_assert_eq!(printed, expected);
     std::result::Result::Ok(())
   };
@@ -269,10 +270,10 @@ fn hazard_free_double_output_equals_serde_json() {
 fn every_style_prints_one_closed_literal_with_nothing_raw() {
   // Test: in all three styles, no raw hazard, separator, control, unescaped quote or `${`.
   // Justification: each of those is a breakout from the literal or from the inline script element.
-  for style in squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::all() {
+  for style in typewright::domain::js_literal::quote_style::QuoteStyle::all() {
     hold(&soup(), move |text: std::string::String| {
       check_closed_literal(
-        &squillo_tsgen::domain::js_literal::encode::encode(&text, style),
+        &typewright::domain::js_literal::encode::encode(&text, style),
         style,
       )
     });
@@ -284,9 +285,9 @@ fn double_output_round_trips_through_serde_json() {
   // Test: parsing `Double` output as JSON returns the input exactly.
   // Justification: the escapes the encoder adds (`\u003c`, `\u2028`) are JSON escapes too, so the
   // literal decodes to the value it was given; a lossy escape would change the script's data.
-  let double = squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Double;
+  let double = typewright::domain::js_literal::quote_style::QuoteStyle::Double;
   hold(&soup(), move |text: std::string::String| {
-    let printed = squillo_tsgen::domain::js_literal::encode::encode(&text, double);
+    let printed = typewright::domain::js_literal::encode::encode(&text, double);
     let decoded: std::string::String = serde_json::from_str(&printed).map_err(|error| {
       proptest::test_runner::TestCaseError::fail(std::format!("{error}: {printed:?}"))
     })?;
@@ -333,17 +334,17 @@ fn the_fixed_vectors_print_byte_for_byte() {
   // Justification: the plan's fixed vectors (D5, W0-A); '</span>' proves the narrow rule leaves a
   // non-hazard closing tag untouched, which byte-identical transliteration depends on.
   for (input, single, double, template) in FIXED {
-    let printed = |style| squillo_tsgen::domain::js_literal::encode::encode(input, style);
+    let printed = |style| typewright::domain::js_literal::encode::encode(input, style);
     std::assert_eq!(
-      printed(squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Single),
+      printed(typewright::domain::js_literal::quote_style::QuoteStyle::Single),
       single
     );
     std::assert_eq!(
-      printed(squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Double),
+      printed(typewright::domain::js_literal::quote_style::QuoteStyle::Double),
       double
     );
     std::assert_eq!(
-      printed(squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Template),
+      printed(typewright::domain::js_literal::quote_style::QuoteStyle::Template),
       template
     );
   }
@@ -354,10 +355,10 @@ fn a_one_mebibyte_input_is_escaped_completely() {
   // Test: 1 MiB of repeated `</script>` escapes every `<` (and only those, length exact), stays
   // hazard-free and round-trips; 1 MiB of hazard-free text equals serde_json's output.
   // Justification: a size-dependent defect (a skipped tail, a quadratic scan) shows only at size.
-  let double = squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Double;
+  let double = typewright::domain::js_literal::quote_style::QuoteStyle::Double;
   let repeats = (1 << 20) / "</script>".len() + 1;
   let hazardous = "</script>".repeat(repeats);
-  let printed = squillo_tsgen::domain::js_literal::encode::encode(&hazardous, double);
+  let printed = typewright::domain::js_literal::encode::encode(&hazardous, double);
   std::assert_eq!(printed.len(), hazardous.len() + 2 + 5 * repeats);
   std::assert!(!has_d5_hazard(&printed));
   let decoded: std::string::String = serde_json::from_str(&printed).expect("Double output is JSON");
@@ -365,7 +366,7 @@ fn a_one_mebibyte_input_is_escaped_completely() {
   let plain = "a".repeat(1 << 20);
   let expected = serde_json::Value::String(plain.clone()).to_string();
   std::assert_eq!(
-    squillo_tsgen::domain::js_literal::encode::encode(&plain, double),
+    typewright::domain::js_literal::encode::encode(&plain, double),
     expected
   );
 }

@@ -31,32 +31,33 @@
 //!   (`FIXTURE_TS`/`FIXTURE_JS`) and its erasure test MOVED to M1B's planned home,
 //!   `tests/erasure_projection.rs`, rebuilt without the deleted type assertion (an `instanceof`
 //!   narrowing instead). The unit tests here use one small typed module. Code unchanged.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// Compiles `module` to its artifact: its kind, its TypeScript projection and its JavaScript
 /// projection, both printed by the one printer from the same typed value.
 ///
 /// ```
-/// let ready = squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("ready")?;
-/// let module = squillo_tsgen::domain::ts_module::module::TsModule::iife(
-///   squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-///   squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
-///   std::vec![squillo_tsgen::domain::ts_module::stmt::Stmt::Let {
-///     binding: squillo_tsgen::domain::ts_module::binding::Binding::typed(
+/// let ready = typewright::domain::js_literal::js_ident::JsIdent::new("ready")?;
+/// let module = typewright::domain::ts_module::module::TsModule::iife(
+///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+///   std::vec![typewright::domain::ts_module::stmt::Stmt::Let {
+///     binding: typewright::domain::ts_module::binding::Binding::typed(
 ///       ready,
-///       squillo_tsgen::domain::ts_module::types::TsType::or_null(
-///         squillo_tsgen::domain::ts_module::types::TsType::Dom(
-///           squillo_tsgen::domain::ts_module::dom_interface::DomInterface::Element,
+///       typewright::domain::ts_module::types::TsType::or_null(
+///         typewright::domain::ts_module::types::TsType::Dom(
+///           typewright::domain::ts_module::dom_interface::DomInterface::Element,
 ///         ),
 ///       ),
 ///     ),
-///     init: std::option::Option::Some(squillo_tsgen::domain::ts_module::expr::Expr::null()),
+///     init: std::option::Option::Some(typewright::domain::ts_module::expr::Expr::null()),
 ///   }],
 /// );
-/// let artifact = squillo_tsgen::domain::compile_native::compile_native(&module);
+/// let artifact = typewright::domain::compile_native::compile_native(&module);
 /// std::assert_eq!(artifact.ts(), "(function () {\n  let ready: Element | null = null;\n})();\n");
 /// std::assert_eq!(artifact.js(), "(function () {\n  let ready = null;\n})();\n");
-/// std::assert_eq!(artifact, squillo_tsgen::domain::compile_native::compile_native(&module));
-/// # std::result::Result::Ok::<(), squillo_tsgen::error::ident_error::IdentError>(())
+/// std::assert_eq!(artifact, typewright::domain::compile_native::compile_native(&module));
+/// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
 /// ```
 pub fn compile_native(
   module: &crate::domain::ts_module::module::TsModule,

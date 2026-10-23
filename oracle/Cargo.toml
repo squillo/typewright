@@ -1,0 +1,28 @@
+# typewright-oracle (PRD-875-EXT TW-5): the independent check of the generator's output, living in the
+# typewright repository as its OWN cargo root (measured 2026-10-23: it builds and runs standalone, with its
+# own lock and target/, and nothing in the root package depends on it, so oxc never enters the root lock).
+#
+# THE ORACLE DEPENDS ON OXC ONLY. It does not depend on the generator: it verifies TypeScript/JavaScript
+# pairs on disk (the corpus the generator's own tests emit under target/tmp/typewright-corpus), so it trusts
+# nothing about the generator and carries no path dependency a downstream user would have to rewrite.
+#
+# oxc is pre-1.0 with weekly releases and a moving API: the pin is EXACT, nothing else depends on this
+# crate, and losing it never breaks the generator's build.
+#
+#   cargo test --locked -p typewright     (at the repository root: writes the corpus)
+#   cd oracle && TYPEWRIGHT_CORPUS=../target/tmp/typewright-corpus cargo test --locked
+
+[package]
+name = "typewright-oracle"
+version = "0.1.0"
+edition = "2024"
+license = "LicenseRef-Proprietary"
+publish = false
+description = "Independent checks of generated TypeScript/JavaScript pairs through oxc: parse cleanliness and erasure equivalence."
+
+[dependencies]
+oxc = { version = "=0.155.0", features = ["semantic", "transformer", "codegen"] }
+thiserror = "2"
+
+[lints.rust]
+unused_crate_dependencies = "warn"

@@ -4,8 +4,8 @@
 
 enum Lie {}
 
-impl squillo_tsgen::domain::typed::ty::Ty for Lie {
-  fn ts_type() -> std::option::Option<squillo_tsgen::domain::ts_module::types::TsType> {
+impl typewright::domain::typed::ty::Ty for Lie {
+  fn ts_type() -> std::option::Option<typewright::domain::ts_module::types::TsType> {
     std::option::Option::None
   }
 }

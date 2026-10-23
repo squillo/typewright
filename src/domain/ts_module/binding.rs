@@ -17,6 +17,7 @@
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): MOVED to this LAST-POSITION leaf,
 //!   named for its item; `ident.rs` is W0-A's placeholder again. Code unchanged; fixtures use
 //!   `TsType::Dom`.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// A declared name and its optional type annotation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -31,15 +32,15 @@ impl Binding {
   /// A binding with a type annotation (`name: Type` in TypeScript, `name` in JavaScript).
   ///
   /// ```
-  /// let event = squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("event")?;
-  /// let binding = squillo_tsgen::domain::ts_module::binding::Binding::typed(
+  /// let event = typewright::domain::js_literal::js_ident::JsIdent::new("event")?;
+  /// let binding = typewright::domain::ts_module::binding::Binding::typed(
   ///   event,
-  ///   squillo_tsgen::domain::ts_module::types::TsType::Dom(
-  ///     squillo_tsgen::domain::ts_module::dom_interface::DomInterface::MouseEvent,
+  ///   typewright::domain::ts_module::types::TsType::Dom(
+  ///     typewright::domain::ts_module::dom_interface::DomInterface::MouseEvent,
   ///   ),
   /// );
   /// std::assert_eq!(binding.name().as_str(), "event");
-  /// # std::result::Result::Ok::<(), squillo_tsgen::error::ident_error::IdentError>(())
+  /// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
   /// ```
   pub fn typed(
     name: crate::domain::js_literal::js_ident::JsIdent,

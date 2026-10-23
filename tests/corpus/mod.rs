@@ -14,6 +14,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T08:20:00Z @AI(PRD-875-EXT TW-5): NEW.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// The directory the corpus is written to, under the target directory cargo gives integration tests.
 pub fn directory() -> std::path::PathBuf {
@@ -21,10 +22,10 @@ pub fn directory() -> std::path::PathBuf {
 }
 
 /// The kind label a corpus file name carries.
-fn label(kind: squillo_tsgen::domain::artifact::script_kind::ScriptKind) -> &'static str {
+fn label(kind: typewright::domain::artifact::script_kind::ScriptKind) -> &'static str {
   match kind {
-    squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic => "classic",
-    squillo_tsgen::domain::artifact::script_kind::ScriptKind::Module => "module",
+    typewright::domain::artifact::script_kind::ScriptKind::Classic => "classic",
+    typewright::domain::artifact::script_kind::ScriptKind::Module => "module",
   }
 }
 
@@ -33,7 +34,7 @@ fn label(kind: squillo_tsgen::domain::artifact::script_kind::ScriptKind) -> &'st
 /// file name always splits into exactly name, kind and extension.
 pub fn emit(
   name: &str,
-  artifact: &squillo_tsgen::domain::artifact::script_artifact::ScriptArtifact,
+  artifact: &typewright::domain::artifact::script_artifact::ScriptArtifact,
 ) -> std::io::Result<(std::path::PathBuf, std::path::PathBuf)> {
   if name.is_empty() || name.contains(['.', '/', '\\']) {
     return std::result::Result::Err(std::io::Error::new(

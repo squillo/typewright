@@ -1,29 +1,26 @@
-# typewright BUILD CLONE manifest (PRD-875-EXT). Copied over /Users/scott/@squillo/typewright/Cargo.toml by
-# typewright-gate.sh on every run; the authoring home of this crate is `crates/squillo_tsgen` in the
-# squillo_os tree, and this copy only BUILDS it (a clone is build-only).
+# typewright: the manifest of the standalone repository (PRD-875-EXT). Since 2026-10-23 THIS repository is
+# where the crate is authored. Its predecessor, `crates/squillo_tsgen` in the squillo_os tree, stays as it
+# is until the lift flips its consumers to depend on this crate under the old name (a Cargo
+# `package = "typewright"` alias, so no consumer path changes).
 #
-# WHY A COPY BUILDS AT ALL: the crate has no squillo_os path dependency (PRD-875 F2, extraction-ready),
-# so a copy in its OWN directory has its OWN manifest and its OWN target/, which the sibling-repo clause
-# of docs/rules/isolated-cargo-target-dirs-are-illegal.md leaves outside the OS build lock.
+# The crate has no squillo_os path dependency (PRD-875 F2, extraction-ready), so it builds from a plain
+# clone with its own manifest and its own target/.
 #
-# What differs from the tree's manifest, and why (the ONLY differences):
-#   - concrete versions instead of `{ workspace = true }`: no squillo_os workspace root here.
-#   - hexser takes its DEFAULT features (the tree's row also enables ai / visualization / mcp, which this
-#     crate never uses: it names HexValueItem, HexResult and Hexserror). If that is wrong the build says
-#     so, and that is a real finding about the dependency.
+# What differs from the predecessor's manifest, and why:
+#   - concrete versions instead of `{ workspace = true }`: there is no workspace root here.
+#   - hexser takes its DEFAULT features (the predecessor's row also enables ai / visualization / mcp, which
+#     this crate never uses: it names HexValueItem, HexResult and Hexserror).
 #   - serde_json without `preserve_order`: the crate's own rule is that no output depends on map order.
-#   - the neutrality guard is a dev-dependency pinned to a COMMIT of its private repository (it was a
-#     sibling PATH until 2026-10-23, which a fresh clone cannot resolve), so the tree's test files build
-#     UNCHANGED (they carry an `extern crate squillo_neutrality_guard as _;` marker). Scott's
-#     2026-10-21 ruling 3 says the PUBLISHED crate carries no guard dependency; that is decided at the
-#     real lift (BOOK ch15 s6, commit 2), not in this build clone.
+#   - the neutrality guard is a dev-dependency pinned to a COMMIT of its private repository, so the test
+#     files build unchanged (they carry an `extern crate squillo_neutrality_guard as _;` marker). Scott's
+#     2026-10-21 ruling 3: the PUBLISHED crate carries no guard dependency; that is decided at the lift.
 #   - `[lints.rust] unused_crate_dependencies = "warn"` repeats the workspace lint.
 #
 # License and publish are UNCHANGED and deliberate (Scott's ruling 4, 2026-10-21: the license is decided
-# at the publish step). Nothing here is pushed, published or reserved.
+# at the publish step). Nothing here is published or reserved on crates.io.
 
 [package]
-name = "squillo_tsgen"
+name = "typewright"
 version = "0.1.0"
 edition = "2024"
 license = "LicenseRef-Proprietary"

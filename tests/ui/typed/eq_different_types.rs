@@ -3,9 +3,9 @@
 //! operands must have the SAME type, so the mistake has no constructor.
 
 fn main() {
-  let _ = squillo_tsgen::domain::typed::script::Script::iife(
-    squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-    squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  let _ = typewright::domain::typed::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
       let text = b.string("a");
       let number = b.number(1.0);

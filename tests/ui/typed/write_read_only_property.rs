@@ -3,14 +3,14 @@
 //! `button` is read-only, so the assignment has no constructor.
 
 fn main() {
-  let _ = squillo_tsgen::domain::typed::script::Script::iife(
-    squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-    squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  let _ = typewright::domain::typed::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
       let document = b.document();
       b.add_event_listener(
         &document,
-        squillo_tsgen::domain::typed::click::Click,
+        typewright::domain::typed::click::Click,
         "event",
         true,
         |h, event| {

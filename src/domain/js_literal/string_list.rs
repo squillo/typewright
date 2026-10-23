@@ -7,14 +7,15 @@
 //!
 //! Revision History
 //! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `string_list`.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// Prints `values` as the comma-separated body of an array literal, each value a string literal in
 /// `style`.
 ///
 /// ```
-/// let body = squillo_tsgen::domain::js_literal::string_list::string_list(
+/// let body = typewright::domain::js_literal::string_list::string_list(
 ///   &["first", "it's"],
-///   squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Double,
+///   typewright::domain::js_literal::quote_style::QuoteStyle::Double,
 /// );
 /// std::assert_eq!(body, "\"first\", \"it's\"");
 /// ```

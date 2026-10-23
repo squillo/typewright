@@ -20,8 +20,9 @@
 //!   this entry is superseded, in the same edit that records the green compile.
 //! - 2026-10-23T00:05:00Z @AI(PRD-875-EXT TW-3): `typed` RE-DECLARED for the typed layer's first
 //!   compile, in a claimed step (the entry above is superseded). The gate is ONE line, `cargo check -p
-//!   squillo_tsgen --lib --tests --locked`; RED returns this file to its withheld form by a guarded
+//!   typewright --lib --tests --locked`; RED returns this file to its withheld form by a guarded
 //!   reverse of this unit only.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 pub mod artifact;
 pub mod compile_native;

@@ -24,6 +24,7 @@
 //!   `Result`.
 //! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): the `__proto__` refusal is
 //!   `property_key::check_property_key`'s (one home); the private `PROTO_KEY` constant is gone.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// Written between an entry's key and its value: a colon and one space.
 const KEY_VALUE_SEPARATOR: &str = ": ";
@@ -32,9 +33,9 @@ const KEY_VALUE_SEPARATOR: &str = ": ";
 /// in `style`, each key a string literal in `style`'s property-key form; refuses a `__proto__` key.
 ///
 /// ```
-/// let body = squillo_tsgen::domain::js_literal::object_body::object_body(
+/// let body = typewright::domain::js_literal::object_body::object_body(
 ///   &[("open", "first"), ("close", "last")],
-///   squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Double,
+///   typewright::domain::js_literal::quote_style::QuoteStyle::Double,
 /// );
 /// std::assert_eq!(
 ///   body,

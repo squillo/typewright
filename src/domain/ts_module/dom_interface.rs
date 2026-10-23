@@ -20,6 +20,7 @@
 //!   the second generated seam names: `HtmlFormElement`, `HtmlInputElement`, `HtmlButtonElement`,
 //!   `KeyboardEvent`, and `Response` (WHATWG Fetch's class, a global like the DOM's; the type of
 //!   what `fetch` resolves to).
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// A DOM interface a generated script names as a type or reads as a class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -51,8 +52,8 @@ impl DomInterface {
   ///
   /// ```
   /// std::assert_eq!(
-  ///   squillo_tsgen::domain::ts_module::dom_interface::DomInterface::text(
-  ///     squillo_tsgen::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement,
+  ///   typewright::domain::ts_module::dom_interface::DomInterface::text(
+  ///     typewright::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement,
   ///   ),
   ///   "HTMLVideoElement"
   /// );

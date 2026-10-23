@@ -24,6 +24,8 @@
 //! - 2026-10-23T08:20:00Z @AI(PRD-875-EXT TW-5): the click handler is also emitted as a corpus pair
 //!   (`mod corpus;`), so the independent oracle verifies the bytes this file pins. No existing test or
 //!   pin changed.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-10-23T13:57:31Z @AI(PRD-875-EXT TW-5): the click handler is also built as a MODULE and emitted as a `module` corpus pair, so the oracle parses the generated code under strict mode too.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -44,8 +46,8 @@ extern crate boa_parser as _;
 mod corpus;
 
 type Built = std::result::Result<
-  squillo_tsgen::domain::ts_module::module::TsModule,
-  squillo_tsgen::error::build_error::BuildError,
+  typewright::domain::ts_module::module::TsModule,
+  typewright::error::build_error::BuildError,
 >;
 
 /// The generic click handler's TypeScript projection, byte for byte.
@@ -83,11 +85,16 @@ const CLICK_TS: &str = r#"(function () {
 })();
 "#;
 
-/// The same handler, typed only through the typed layer.
+/// The same handler, typed only through the typed layer, as a classic script.
 fn click_script() -> Built {
-  squillo_tsgen::domain::typed::script::Script::iife(
-    squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-    squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  click_script_of(typewright::domain::artifact::script_kind::ScriptKind::Classic)
+}
+
+/// The same handler, typed only through the typed layer, as a script of the given kind.
+fn click_script_of(kind: typewright::domain::artifact::script_kind::ScriptKind) -> Built {
+  typewright::domain::typed::script::Script::iife(
+    kind,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
       let trigger_selector = b.string("[data-role=\"trigger\"]");
       let trigger = b.constant("TRIGGER", &trigger_selector)?;
@@ -96,19 +103,19 @@ fn click_script() -> Built {
       let document = b.document();
       b.add_event_listener(
         &document,
-        squillo_tsgen::domain::typed::click::Click,
+        typewright::domain::typed::click::Click,
         "event",
         true,
         |h, event| {
           let raw_target = event.target()?;
           let target = h.constant("target", &raw_target)?;
-          let target = h.guard_instance_of::<_, squillo_tsgen::domain::typed::element::Element>(&target)?;
+          let target = h.guard_instance_of::<_, typewright::domain::typed::element::Element>(&target)?;
           let found = target.closest(&trigger)?;
           let watch = h.constant("watch", &found)?;
           let watch = h.guard_not_null(&watch)?;
           let looked_up = document.query_selector(&media)?;
           let film = h.constant("film", &looked_up)?;
-          let film = h.guard_instance_of::<_, squillo_tsgen::domain::typed::html_video_element::HtmlVideoElement>(&film)?;
+          let film = h.guard_instance_of::<_, typewright::domain::typed::html_video_element::HtmlVideoElement>(&film)?;
           let aria = h.string("aria-expanded");
           let yes = h.string("true");
           let open = watch.get_attribute(&aria)?.strict_eq_value(&yes);
@@ -149,39 +156,35 @@ fn click_script() -> Built {
 fn script_of<F>(build: F) -> Built
 where
   F: for<'s> FnOnce(
-    &mut squillo_tsgen::domain::typed::block::Block<
-      's,
-      '_,
-      squillo_tsgen::domain::typed::ts_void::TsVoid,
-    >,
-  ) -> std::result::Result<(), squillo_tsgen::error::build_error::BuildError>,
+    &mut typewright::domain::typed::block::Block<'s, '_, typewright::domain::typed::ts_void::TsVoid>,
+  ) -> std::result::Result<(), typewright::error::build_error::BuildError>,
 {
-  squillo_tsgen::domain::typed::script::Script::iife(
-    squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-    squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  typewright::domain::typed::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     build,
   )
 }
 
 #[test]
 fn the_typed_click_handler_prints_its_pinned_typescript()
--> std::result::Result<(), squillo_tsgen::error::build_error::BuildError> {
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
   // Test: the module built only through the typed API prints the pinned TypeScript.
   // Justification: the typed layer is a facade over the one printer, so the bytes must be the ones a
   // hand-built model of the same program prints.
-  let artifact = squillo_tsgen::domain::compile_native::compile_native(&click_script()?);
+  let artifact = typewright::domain::compile_native::compile_native(&click_script()?);
   std::assert_eq!(artifact.ts(), CLICK_TS);
   std::result::Result::Ok(())
 }
 
 #[test]
 fn the_javascript_is_the_typescript_minus_its_two_annotation_kinds()
--> std::result::Result<(), squillo_tsgen::error::build_error::BuildError> {
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
   // Test: erasing the listener parameter's annotation and the `void` returns of the TypeScript gives
   // exactly the JavaScript projection.
   // Justification: the erasure invariant (PRD-875 plan M1B), on a program built through the typed
   // layer.
-  let artifact = squillo_tsgen::domain::compile_native::compile_native(&click_script()?);
+  let artifact = typewright::domain::compile_native::compile_native(&click_script()?);
   let erased = artifact
     .ts()
     .replace("(event: MouseEvent): void =>", "(event) =>")
@@ -194,7 +197,7 @@ fn the_javascript_is_the_typescript_minus_its_two_annotation_kinds()
 
 #[test]
 fn building_twice_prints_the_same_bytes()
--> std::result::Result<(), squillo_tsgen::error::build_error::BuildError> {
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
   // Test: two builds of the same script are equal modules and print equal artifacts.
   // Justification: deterministic generation (N_BOOK Code Generation :535-537): no id, counter or
   // address reaches the output.
@@ -202,8 +205,8 @@ fn building_twice_prints_the_same_bytes()
   let second = click_script()?;
   std::assert_eq!(first, second);
   std::assert_eq!(
-    squillo_tsgen::domain::compile_native::compile_native(&first),
-    squillo_tsgen::domain::compile_native::compile_native(&second)
+    typewright::domain::compile_native::compile_native(&first),
+    typewright::domain::compile_native::compile_native(&second)
   );
   std::result::Result::Ok(())
 }
@@ -220,7 +223,7 @@ fn a_name_cannot_be_declared_twice_in_one_scope() {
   });
   std::assert_eq!(
     built,
-    std::result::Result::Err(squillo_tsgen::error::build_error::BuildError::Redeclared {
+    std::result::Result::Err(typewright::error::build_error::BuildError::Redeclared {
       ident: std::string::String::from("x"),
     })
   );
@@ -242,7 +245,7 @@ fn an_inner_scope_cannot_shadow_an_outer_name() {
   });
   std::assert_eq!(
     built,
-    std::result::Result::Err(squillo_tsgen::error::build_error::BuildError::Redeclared {
+    std::result::Result::Err(typewright::error::build_error::BuildError::Redeclared {
       ident: std::string::String::from("x"),
     })
   );
@@ -250,7 +253,7 @@ fn an_inner_scope_cannot_shadow_an_outer_name() {
 
 #[test]
 fn a_name_declared_in_a_closed_scope_can_be_declared_again()
--> std::result::Result<(), squillo_tsgen::error::build_error::BuildError> {
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
   // Test: two sibling `if` bodies may each declare `x`.
   // Justification: the no-shadowing rule is about VISIBLE names; refusing siblings would make the
   // layer unusable for the shape every seam has (each listener declares its own `target`).
@@ -265,7 +268,7 @@ fn a_name_declared_in_a_closed_scope_can_be_declared_again()
     }
     std::result::Result::Ok(())
   })?;
-  let artifact = squillo_tsgen::domain::compile_native::compile_native(&built);
+  let artifact = typewright::domain::compile_native::compile_native(&built);
   std::assert_eq!(
     artifact.js(),
     "(function () {\n  if (true) {\n    const x = 1;\n  }\n  if (true) {\n    const x = 1;\n  }\n})();\n"
@@ -292,7 +295,7 @@ fn a_constant_cannot_be_used_after_its_scope_closed() {
   });
   std::assert_eq!(
     built,
-    std::result::Result::Err(squillo_tsgen::error::build_error::BuildError::OutOfScope {
+    std::result::Result::Err(typewright::error::build_error::BuildError::OutOfScope {
       ident: std::string::String::from("inner"),
     })
   );
@@ -321,7 +324,7 @@ fn a_narrowed_handle_cannot_outlive_the_block_that_proved_it() {
   });
   std::assert_eq!(
     built,
-    std::result::Result::Err(squillo_tsgen::error::build_error::BuildError::OutOfScope {
+    std::result::Result::Err(typewright::error::build_error::BuildError::OutOfScope {
       ident: std::string::String::from("maybe"),
     })
   );
@@ -338,7 +341,7 @@ fn a_handle_from_a_sibling_closure_is_refused_even_when_the_name_matches() {
     let mut stale = std::option::Option::None;
     b.add_event_listener(
       &document,
-      squillo_tsgen::domain::typed::click::Click,
+      typewright::domain::typed::click::Click,
       "event",
       true,
       |h, event| {
@@ -349,7 +352,7 @@ fn a_handle_from_a_sibling_closure_is_refused_even_when_the_name_matches() {
     )?;
     b.add_event_listener(
       &document,
-      squillo_tsgen::domain::typed::click::Click,
+      typewright::domain::typed::click::Click,
       "event",
       true,
       |h, event| {
@@ -364,7 +367,7 @@ fn a_handle_from_a_sibling_closure_is_refused_even_when_the_name_matches() {
   });
   std::assert_eq!(
     built,
-    std::result::Result::Err(squillo_tsgen::error::build_error::BuildError::OutOfScope {
+    std::result::Result::Err(typewright::error::build_error::BuildError::OutOfScope {
       ident: std::string::String::from("target"),
     })
   );
@@ -381,8 +384,8 @@ fn an_invalid_name_is_the_identifier_areas_refusal_unchanged() {
   });
   std::assert_eq!(
     built,
-    std::result::Result::Err(squillo_tsgen::error::build_error::BuildError::Ident(
-      squillo_tsgen::error::ident_error::IdentError::ReservedWord {
+    std::result::Result::Err(typewright::error::build_error::BuildError::Ident(
+      typewright::error::ident_error::IdentError::ReservedWord {
         ident: std::string::String::from("return"),
       }
     ))
@@ -395,9 +398,33 @@ fn the_click_handler_is_emitted_as_a_corpus_pair_with_the_generators_own_bytes()
   // Test: the corpus pair on disk holds exactly the artifact's two projections.
   // Justification: the independent verifiers read these files and nothing else; a pair that differed
   // from the generator's output would verify something the generator never printed.
-  let artifact = squillo_tsgen::domain::compile_native::compile_native(&click_script()?);
+  let artifact = typewright::domain::compile_native::compile_native(&click_script()?);
   let (typescript, javascript) = corpus::emit("click", &artifact)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_module_kind_prints_the_same_bytes_and_is_emitted_for_a_strict_parse()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: the click handler built as a MODULE prints exactly the bytes the classic build prints, and is
+  // emitted to the corpus as a `module` pair.
+  // Justification: the kind is metadata and never changes the text, so the pair is the same program; what
+  // changes is the grammar an independent verifier must read it under (an ES module is always strict), and
+  // the corpus label is what tells the verifier to do that.
+  let classic = typewright::domain::compile_native::compile_native(&click_script()?);
+  let module = typewright::domain::compile_native::compile_native(&click_script_of(
+    typewright::domain::artifact::script_kind::ScriptKind::Module,
+  )?);
+  std::assert_eq!(
+    module.kind(),
+    typewright::domain::artifact::script_kind::ScriptKind::Module
+  );
+  std::assert_eq!(module.ts(), classic.ts());
+  std::assert_eq!(module.js(), classic.js());
+  let (typescript, javascript) = corpus::emit("click", &module)?;
+  std::assert!(typescript.ends_with("click.module.ts"));
+  std::assert!(javascript.ends_with("click.module.js"));
   std::result::Result::Ok(())
 }

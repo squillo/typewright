@@ -7,14 +7,15 @@
 //!
 //! Revision History
 //! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `pair_rows`.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// Prints `rows` as comma-separated two-element array literals; each element is a string literal in
 /// `style`.
 ///
 /// ```
-/// let rows = squillo_tsgen::domain::js_literal::pair_rows::pair_rows(
+/// let rows = typewright::domain::js_literal::pair_rows::pair_rows(
 ///   &[("en", "English"), ("fr", "French")],
-///   squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Double,
+///   typewright::domain::js_literal::quote_style::QuoteStyle::Double,
 /// );
 /// std::assert_eq!(rows, "[\"en\", \"English\"], [\"fr\", \"French\"]");
 /// ```

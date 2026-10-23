@@ -31,6 +31,7 @@
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `Object(Vec<ObjectEntry>)`
 //!   appended LAST with `object` (the fallible builder: a `__proto__` key is refused with its
 //!   position through `property_key::check_property_key`), and `type_of` (`UnaryOp::TypeOf`).
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -132,15 +133,15 @@ impl Expr {
   /// `receiver.method(args…)`: a call whose callee is a member reference.
   ///
   /// ```
-  /// let call = squillo_tsgen::domain::ts_module::expr::Expr::method_call(
-  ///   squillo_tsgen::domain::ts_module::expr::Expr::ident(
-  ///     squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("document")?,
+  /// let call = typewright::domain::ts_module::expr::Expr::method_call(
+  ///   typewright::domain::ts_module::expr::Expr::ident(
+  ///     typewright::domain::js_literal::js_ident::JsIdent::new("document")?,
   ///   ),
-  ///   squillo_tsgen::domain::ts_module::member_name::MemberName::new("querySelector")?,
-  ///   std::vec![squillo_tsgen::domain::ts_module::expr::Expr::string("video")],
+  ///   typewright::domain::ts_module::member_name::MemberName::new("querySelector")?,
+  ///   std::vec![typewright::domain::ts_module::expr::Expr::string("video")],
   /// );
-  /// std::assert!(std::matches!(call, squillo_tsgen::domain::ts_module::expr::Expr::Call { .. }));
-  /// # std::result::Result::Ok::<(), squillo_tsgen::error::ident_error::IdentError>(())
+  /// std::assert!(std::matches!(call, typewright::domain::ts_module::expr::Expr::Call { .. }));
+  /// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
   /// ```
   pub fn method_call(
     receiver: Expr,
@@ -195,17 +196,17 @@ impl Expr {
   /// A read of `interface`'s global class, for the right side of `instanceof`.
   ///
   /// ```
-  /// let test = squillo_tsgen::domain::ts_module::expr::Expr::binary(
-  ///   squillo_tsgen::domain::ts_module::binary_op::BinaryOp::InstanceOf,
-  ///   squillo_tsgen::domain::ts_module::expr::Expr::ident(
-  ///     squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("node")?,
+  /// let test = typewright::domain::ts_module::expr::Expr::binary(
+  ///   typewright::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+  ///   typewright::domain::ts_module::expr::Expr::ident(
+  ///     typewright::domain::js_literal::js_ident::JsIdent::new("node")?,
   ///   ),
-  ///   squillo_tsgen::domain::ts_module::expr::Expr::dom_class(
-  ///     squillo_tsgen::domain::ts_module::dom_interface::DomInterface::HtmlElement,
+  ///   typewright::domain::ts_module::expr::Expr::dom_class(
+  ///     typewright::domain::ts_module::dom_interface::DomInterface::HtmlElement,
   ///   ),
   /// );
-  /// std::assert!(std::matches!(test, squillo_tsgen::domain::ts_module::expr::Expr::Binary { .. }));
-  /// # std::result::Result::Ok::<(), squillo_tsgen::error::ident_error::IdentError>(())
+  /// std::assert!(std::matches!(test, typewright::domain::ts_module::expr::Expr::Binary { .. }));
+  /// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
   /// ```
   pub fn dom_class(interface: crate::domain::ts_module::dom_interface::DomInterface) -> Expr {
     Expr::DomClass(interface)
@@ -214,13 +215,13 @@ impl Expr {
   /// `{ key: value, … }` from `entries` in order; refuses a `__proto__` key, naming its position.
   ///
   /// ```
-  /// let init = squillo_tsgen::domain::ts_module::expr::Expr::object(std::vec![
-  ///   ("method", squillo_tsgen::domain::ts_module::expr::Expr::string("POST")),
-  ///   ("Content-Type", squillo_tsgen::domain::ts_module::expr::Expr::string("application/json")),
+  /// let init = typewright::domain::ts_module::expr::Expr::object(std::vec![
+  ///   ("method", typewright::domain::ts_module::expr::Expr::string("POST")),
+  ///   ("Content-Type", typewright::domain::ts_module::expr::Expr::string("application/json")),
   /// ]);
-  /// std::assert!(std::matches!(init, std::result::Result::Ok(squillo_tsgen::domain::ts_module::expr::Expr::Object(_))));
-  /// std::assert!(squillo_tsgen::domain::ts_module::expr::Expr::object(std::vec![
-  ///   ("__proto__", squillo_tsgen::domain::ts_module::expr::Expr::null()),
+  /// std::assert!(std::matches!(init, std::result::Result::Ok(typewright::domain::ts_module::expr::Expr::Object(_))));
+  /// std::assert!(typewright::domain::ts_module::expr::Expr::object(std::vec![
+  ///   ("__proto__", typewright::domain::ts_module::expr::Expr::null()),
   /// ]).is_err());
   /// ```
   pub fn object(

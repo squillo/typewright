@@ -5,15 +5,15 @@ error[E0631]: type mismatch in closure arguments
    |           ^^^^^^^^^^^^^^^^^^ expected due to this
 ...
 16 | /         |_h,
-17 | |          _event: &squillo_tsgen::domain::typed::var::Var<
+17 | |          _event: &typewright::domain::typed::var::Var<
 18 | |           '_,
-19 | |           squillo_tsgen::domain::typed::element::Element,
+19 | |           typewright::domain::typed::element::Element,
 20 | |         >| std::result::Result::Ok(()),
    | |__________- found signature defined here
    |
-   = note: expected closure signature `for<'a, 'b, 'c> fn(&'a mut squillo_tsgen::domain::typed::block::Block<'_, 'b, TsVoid>, &'c Var<'_, squillo_tsgen::domain::typed::mouse_event::MouseEvent>) -> _`
-              found closure signature `fn(&mut squillo_tsgen::domain::typed::block::Block<'_, '_, TsVoid>, &Var<'_, squillo_tsgen::domain::typed::element::Element>) -> _`
-note: required by a bound in `squillo_tsgen::domain::typed::block::Block::<'s, 'b, R>::add_event_listener`
+   = note: expected closure signature `for<'a, 'b, 'c> fn(&'a mut typewright::domain::typed::block::Block<'_, 'b, TsVoid>, &'c Var<'_, typewright::domain::typed::mouse_event::MouseEvent>) -> _`
+              found closure signature `fn(&mut typewright::domain::typed::block::Block<'_, '_, TsVoid>, &Var<'_, typewright::domain::typed::element::Element>) -> _`
+note: required by a bound in `typewright::domain::typed::block::Block::<'s, 'b, R>::add_event_listener`
   --> src/domain/typed/block.rs
    |
    |     pub fn add_event_listener<E, F>(

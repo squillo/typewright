@@ -24,6 +24,7 @@
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the three restricted globals are refused
 //!   (`IdentError::RestrictedGlobal`); the contract is narrowed to value bindings, and the TypeScript
 //!   declared-type-name refusal is named as M1B's.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
 /// a restricted global.
@@ -37,9 +38,9 @@ impl JsIdent {
   /// Checks `candidate` and returns it as an identifier, or the first reason it cannot be one.
   ///
   /// ```
-  /// let name = squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("applyStep");
+  /// let name = typewright::domain::js_literal::js_ident::JsIdent::new("applyStep");
   /// std::assert_eq!(name.map(|ident| ident.to_string()), std::result::Result::Ok("applyStep".to_string()));
-  /// std::assert!(squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("class").is_err());
+  /// std::assert!(typewright::domain::js_literal::js_ident::JsIdent::new("class").is_err());
   /// ```
   pub fn new(
     candidate: &str,

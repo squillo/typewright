@@ -4,9 +4,9 @@
 
 fn main() {
   let mut leaked = std::option::Option::None;
-  let _ = squillo_tsgen::domain::typed::script::Script::iife(
-    squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-    squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  let _ = typewright::domain::typed::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
       leaked = std::option::Option::Some(b.string("x"));
       std::result::Result::Ok(())

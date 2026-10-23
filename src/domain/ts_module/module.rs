@@ -14,6 +14,7 @@
 //! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1B.
 //! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
 //!   FILLED. `TsModule { kind, style, body }` with `iife` and accessors.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// A typed program: its kind, its print style and its statements.
 #[derive(Debug, Clone, PartialEq)]
@@ -30,12 +31,12 @@ impl TsModule {
   /// A program of `body`, loaded as `kind`, printed in `style` inside the house IIFE.
   ///
   /// ```
-  /// let module = squillo_tsgen::domain::ts_module::module::TsModule::iife(
-  ///   squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  /// let module = typewright::domain::ts_module::module::TsModule::iife(
+  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
   ///   std::vec![],
   /// );
-  /// let artifact = squillo_tsgen::domain::compile_native::compile_native(&module);
+  /// let artifact = typewright::domain::compile_native::compile_native(&module);
   /// std::assert_eq!(artifact.js(), "(function () {})();\n");
   /// ```
   pub fn iife(

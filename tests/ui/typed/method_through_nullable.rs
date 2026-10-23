@@ -3,9 +3,9 @@
 //! `strictNullChecks`, here the nullable offers no member at all until a guard narrows it.
 
 fn main() {
-  let _ = squillo_tsgen::domain::typed::script::Script::iife(
-    squillo_tsgen::domain::artifact::script_kind::ScriptKind::Classic,
-    squillo_tsgen::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  let _ = typewright::domain::typed::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
       let document = b.document();
       let selector = b.string("p");

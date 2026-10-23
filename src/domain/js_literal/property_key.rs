@@ -24,6 +24,7 @@
 //! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): PropertyDefinitionEvaluation is
 //!   ECMA-262 §13.2.5.5 (this said §13.2.5.6), checked against the spec numbers Boa 0.21.1 quotes
 //!   at `builtins/json/mod.rs:104` and `:107`. Docs only.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// The one key name an object literal's `key: value` entry does not turn into an own property.
 const PROTO_KEY: &str = "__proto__";
@@ -32,10 +33,10 @@ const PROTO_KEY: &str = "__proto__";
 /// exactly `__proto__`, whether the printer writes it as a string literal or as an identifier.
 ///
 /// ```
-/// std::assert!(squillo_tsgen::domain::js_literal::property_key::check_property_key("mode", 0).is_ok());
+/// std::assert!(typewright::domain::js_literal::property_key::check_property_key("mode", 0).is_ok());
 /// std::assert_eq!(
-///   squillo_tsgen::domain::js_literal::property_key::check_property_key("__proto__", 3),
-///   std::result::Result::Err(squillo_tsgen::error::print_error::PrintError::ProtoKey { entry: 3 })
+///   typewright::domain::js_literal::property_key::check_property_key("__proto__", 3),
+///   std::result::Result::Err(typewright::error::print_error::PrintError::ProtoKey { entry: 3 })
 /// );
 /// ```
 pub fn check_property_key(

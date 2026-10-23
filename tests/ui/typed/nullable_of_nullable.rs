@@ -3,11 +3,11 @@
 //! `P`, so the second level is refused where the type is named.
 
 fn needs_ex(
-  _: &squillo_tsgen::domain::typed::ex::Ex<
+  _: &typewright::domain::typed::ex::Ex<
     '_,
-    squillo_tsgen::domain::typed::nullable::Nullable<
-      squillo_tsgen::domain::typed::nullable::Nullable<
-        squillo_tsgen::domain::typed::element::Element,
+    typewright::domain::typed::nullable::Nullable<
+      typewright::domain::typed::nullable::Nullable<
+        typewright::domain::typed::element::Element,
       >,
     >,
   >,

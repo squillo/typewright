@@ -1,18 +1,17 @@
-error[E0277]: the trait bound `Nullable<squillo_tsgen::domain::typed::element::Element>: squillo_tsgen::domain::typed::non_null::NonNull` is not satisfied
+error[E0277]: the trait bound `Nullable<typewright::domain::typed::element::Element>: typewright::domain::typed::non_null::NonNull` is not satisfied
   --> tests/ui/typed/nullable_of_nullable.rs:6:7
    |
- 6 |     _: &squillo_tsgen::domain::typed::ex::Ex<
+ 6 |     _: &typewright::domain::typed::ex::Ex<
    |  _______^
  7 | |     '_,
- 8 | |     squillo_tsgen::domain::typed::nullable::Nullable<
- 9 | |       squillo_tsgen::domain::typed::nullable::Nullable<
+ 8 | |     typewright::domain::typed::nullable::Nullable<
+ 9 | |       typewright::domain::typed::nullable::Nullable<
 ...  |
 12 | |     >,
 13 | |   >,
-   | |___^ unsatisfied trait bound
+   | |___^ the trait `typewright::domain::typed::non_null::NonNull` is not implemented for `Nullable<typewright::domain::typed::element::Element>`
    |
-   = help: the trait `squillo_tsgen::domain::typed::non_null::NonNull` is not implemented for `Nullable<squillo_tsgen::domain::typed::element::Element>`
-   = help: the following other types implement trait `squillo_tsgen::domain::typed::non_null::NonNull`:
+   = help: the following other types implement trait `typewright::domain::typed::non_null::NonNull`:
              AnyFunction
              Document
              EventTarget
@@ -22,7 +21,7 @@ error[E0277]: the trait bound `Nullable<squillo_tsgen::domain::typed::element::E
              TsBoolean
              TsNumber
            and $N others
-   = note: required for `Nullable<Nullable<squillo_tsgen::domain::typed::element::Element>>` to implement `Ty`
+   = note: required for `Nullable<Nullable<typewright::domain::typed::element::Element>>` to implement `Ty`
 note: required by a bound in `Ex`
   --> src/domain/typed/ex.rs
    |

@@ -3,8 +3,8 @@
 //! whose signature carries the typing rule, so a lying `Ex<T>` has no constructor.
 
 fn main() {
-  let _ = squillo_tsgen::domain::typed::ex::Ex::<squillo_tsgen::domain::typed::ts_string::TsString>::from_parts(
-    squillo_tsgen::domain::ts_module::expr::Expr::null(),
+  let _ = typewright::domain::typed::ex::Ex::<typewright::domain::typed::ts_string::TsString>::from_parts(
+    typewright::domain::ts_module::expr::Expr::null(),
     std::vec::Vec::new(),
   );
 }

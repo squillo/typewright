@@ -9,6 +9,7 @@
 //!
 //! Revision History
 //! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. `literal`, `all`, `starting_at`, `first_in`, `Display`.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// One HTML script-data hazard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -43,10 +44,10 @@ impl ScriptDataHazard {
   /// The hazard `rest` starts with, if any (ASCII case-insensitive).
   ///
   /// ```
-  /// let found = squillo_tsgen::domain::js_literal::script_data_hazard::ScriptDataHazard::starting_at("</SCRIPT >");
+  /// let found = typewright::domain::js_literal::script_data_hazard::ScriptDataHazard::starting_at("</SCRIPT >");
   /// std::assert_eq!(
   ///   found,
-  ///   std::option::Option::Some(squillo_tsgen::domain::js_literal::script_data_hazard::ScriptDataHazard::ScriptClose)
+  ///   std::option::Option::Some(typewright::domain::js_literal::script_data_hazard::ScriptDataHazard::ScriptClose)
   /// );
   /// ```
   pub fn starting_at(rest: &str) -> std::option::Option<ScriptDataHazard> {

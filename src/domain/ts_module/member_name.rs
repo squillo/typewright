@@ -17,6 +17,7 @@
 //! Revision History
 //! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
 //!   NEW. `MemberName::new`, `as_str`, `Display`.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// A name that may follow `.` in a member access: `JsIdent`'s shape, reserved words allowed.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -30,10 +31,10 @@ impl MemberName {
   /// shape refusal that check gave.
   ///
   /// ```
-  /// let name = squillo_tsgen::domain::ts_module::member_name::MemberName::new("catch")?;
+  /// let name = typewright::domain::ts_module::member_name::MemberName::new("catch")?;
   /// std::assert_eq!(name.as_str(), "catch");
-  /// std::assert!(squillo_tsgen::domain::ts_module::member_name::MemberName::new("a-b").is_err());
-  /// # std::result::Result::Ok::<(), squillo_tsgen::error::ident_error::IdentError>(())
+  /// std::assert!(typewright::domain::ts_module::member_name::MemberName::new("a-b").is_err());
+  /// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
   /// ```
   pub fn new(
     candidate: &str,

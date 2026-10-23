@@ -30,6 +30,7 @@
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `String`, `Number` and `Boolean`
 //!   appended LAST — the three primitive annotations the second generated seam's parameters take
 //!   (M1B's listed members, three of them).
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -59,14 +60,14 @@ impl TsType {
   /// `self | null`, the type of a DOM lookup that may find nothing.
   ///
   /// ```
-  /// let video = squillo_tsgen::domain::ts_module::types::TsType::Dom(
-  ///   squillo_tsgen::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement,
+  /// let video = typewright::domain::ts_module::types::TsType::Dom(
+  ///   typewright::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement,
   /// );
   /// std::assert_eq!(
   ///   video.clone().or_null(),
-  ///   squillo_tsgen::domain::ts_module::types::TsType::union(
+  ///   typewright::domain::ts_module::types::TsType::union(
   ///     video,
-  ///     squillo_tsgen::domain::ts_module::types::TsType::Null,
+  ///     typewright::domain::ts_module::types::TsType::Null,
   ///   )
   /// );
   /// ```

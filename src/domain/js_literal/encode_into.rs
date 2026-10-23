@@ -10,6 +10,7 @@
 //!
 //! Revision History
 //! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. The one encoder (writer form).
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// Lowercase hexadecimal digits, the spelling `serde_json` writes in a `\u00XX` escape.
 const LOWER_HEX_DIGITS: [char; 16] = [
@@ -23,10 +24,10 @@ const LOWER_HEX_DIGITS: [char; 16] = [
 ///
 /// ```
 /// let mut out = std::string::String::from("x = ");
-/// squillo_tsgen::domain::js_literal::encode_into::encode_into(
+/// typewright::domain::js_literal::encode_into::encode_into(
 ///   &mut out,
 ///   "it's",
-///   squillo_tsgen::domain::js_literal::quote_style::QuoteStyle::Single,
+///   typewright::domain::js_literal::quote_style::QuoteStyle::Single,
 /// );
 /// std::assert_eq!(out, "x = 'it\\'s'");
 /// ```

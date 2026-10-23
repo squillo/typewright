@@ -75,10 +75,7 @@ impl<'s, I: crate::domain::typed::extends::Extends<Element>> crate::domain::type
   /// `self.contains(other)`: whether `other` is `self` or inside it.
   pub fn contains(
     &self,
-    other: &crate::domain::typed::ex::Ex<
-      's,
-      crate::domain::typed::nullable::Nullable<Element>,
-    >,
+    other: &crate::domain::typed::ex::Ex<'s, crate::domain::typed::nullable::Nullable<Element>>,
   ) -> std::result::Result<
     crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,

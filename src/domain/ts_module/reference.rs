@@ -16,6 +16,7 @@
 //!   NEW. `Reference::{Name, Member}` and their builders.
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): the `member` doctest's fixture
 //!   name is neutral (`node`); code unchanged.
+//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 
 /// A readable and assignable place.
 #[derive(Debug, Clone, PartialEq)]
@@ -40,19 +41,19 @@ impl Reference {
   /// `object.property`.
   ///
   /// ```
-  /// let node = squillo_tsgen::domain::ts_module::expr::Expr::ident(
-  ///   squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("node")?,
+  /// let node = typewright::domain::ts_module::expr::Expr::ident(
+  ///   typewright::domain::js_literal::js_ident::JsIdent::new("node")?,
   /// );
-  /// let place = squillo_tsgen::domain::ts_module::reference::Reference::member(
+  /// let place = typewright::domain::ts_module::reference::Reference::member(
   ///   node,
-  ///   squillo_tsgen::domain::ts_module::member_name::MemberName::new("muted")?,
+  ///   typewright::domain::ts_module::member_name::MemberName::new("muted")?,
   /// );
-  /// let write = squillo_tsgen::domain::ts_module::expr::Expr::assign(
+  /// let write = typewright::domain::ts_module::expr::Expr::assign(
   ///   place,
-  ///   squillo_tsgen::domain::ts_module::expr::Expr::boolean(false),
+  ///   typewright::domain::ts_module::expr::Expr::boolean(false),
   /// );
-  /// std::assert!(std::matches!(write, squillo_tsgen::domain::ts_module::expr::Expr::Assign { .. }));
-  /// # std::result::Result::Ok::<(), squillo_tsgen::error::ident_error::IdentError>(())
+  /// std::assert!(std::matches!(write, typewright::domain::ts_module::expr::Expr::Assign { .. }));
+  /// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
   /// ```
   pub fn member(
     object: crate::domain::ts_module::expr::Expr,

@@ -1,4 +1,4 @@
-error[E0599]: no method named `set_button` found for reference `&Var<'_, squillo_tsgen::domain::typed::mouse_event::MouseEvent>` in the current scope
+error[E0599]: no method named `set_button` found for reference `&Var<'_, typewright::domain::typed::mouse_event::MouseEvent>` in the current scope
   --> tests/ui/typed/write_read_only_property.rs:18:17
    |
 18 |           event.set_button(h, &zero)
