@@ -1,0 +1,62 @@
+//! A `Binding` printed: its checked name, then its annotation slot.
+//!
+//! Part of THE ONE PRINTER (`printer`'s `//!` lists the parts). Used by a `const` or `let`
+//! declaration (`stmt_printer`) and by an arrow's parameters (`expr_printer`), so a declared name
+//! prints one way wherever it is declared. The annotation is `annotation_printer`'s erasable slot.
+//!
+//! Revision History
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW leaf, one item per file:
+//!   `print_binding` moved here from `printer.rs`, code unchanged.
+
+/// Writes a binding: its name, then its annotation in the TypeScript projection.
+pub(crate) fn print_binding(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  binding: &crate::domain::ts_module::binding::Binding,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  writer.ident(binding.name());
+  crate::domain::ts_module::annotation_printer::print_annotation(
+    writer,
+    binding.annotation(),
+    projection,
+  );
+}
+
+#[cfg(test)]
+mod tests {
+  /// `binding` printed alone in `projection`.
+  fn printed(
+    binding: &crate::domain::ts_module::binding::Binding,
+    projection: crate::domain::ts_module::projection::Projection,
+  ) -> std::string::String {
+    let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    );
+    super::print_binding(&mut writer, binding, projection);
+    writer.finish()
+  }
+
+  #[test]
+  fn a_binding_prints_its_name_and_its_annotation_only_in_typescript() {
+    // Test: `event: MouseEvent` in TypeScript and `event` in JavaScript; an untyped binding prints
+    // `event` in both.
+    // Justification: the name is the same in both projections; only the annotation slot is erased.
+    let name = match crate::domain::js_literal::js_ident::JsIdent::new("event") {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name: {refusal}"),
+    };
+    let typed = crate::domain::ts_module::binding::Binding::typed(
+      name.clone(),
+      crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::MouseEvent,
+      ),
+    );
+    let untyped = crate::domain::ts_module::binding::Binding::untyped(name);
+    let typescript = crate::domain::ts_module::projection::Projection::TypeScript;
+    let javascript = crate::domain::ts_module::projection::Projection::JavaScript;
+    std::assert_eq!(printed(&typed, typescript), "event: MouseEvent");
+    std::assert_eq!(printed(&typed, javascript), "event");
+    std::assert_eq!(printed(&untyped, typescript), "event");
+    std::assert_eq!(printed(&untyped, javascript), "event");
+  }
+}

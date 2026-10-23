@@ -1,0 +1,56 @@
+//! The typed layer: build a script from typed values so an ill-typed one has no constructor.
+//!
+//! PRD-875-EXT TW-3 (the spike). A construction FACADE over the one body model (`ts_module`): it adds
+//! no node, no printer and no encoder. An expression is an `Ex<'s, T>` whose `T` is a sealed Rust
+//! marker for one TypeScript type; a declared name is a `Var<'s, T>`; a function body is a `Block`;
+//! a whole module is `Script::iife`. Rust refuses the type errors (adding a string to a number,
+//! reading a member through a possibly-null value, a handler whose parameter does not match its
+//! event); a build-time `BuildError` refuses what Rust cannot see (a re-declared or out-of-scope
+//! name, an annotation the model cannot spell). Annotations are DERIVED from the marker and never
+//! supplied, so one cannot lie.
+//!
+//! What is deliberately not here: `any`, `as`, `!`, a caller-supplied type argument, a mutable
+//! binding (so narrowing cannot be invalidated by assignment). A `Function` exists only as what an
+//! `unknown` is narrowed to, and is called only through the visible escape `UntypedArg`. See the PRD's
+//! sound-subset section.
+//!
+//! Revision History
+//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. The spike: the click-listener subset.
+//! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): the rest of the shipped hero's listeners: `ended` and
+//!   `play` events, `HtmlElement`, `Unknown`, `AnyFunction` + `UntypedArg`, `GlobalThis`.
+
+pub mod any_function;
+pub mod block;
+pub mod click;
+pub mod decl_id;
+pub mod decl_ref;
+pub mod document;
+pub mod element;
+pub mod ended;
+pub mod event;
+pub mod event_key;
+pub mod event_target;
+pub mod ex;
+pub mod extends;
+pub mod fn0;
+pub(crate) mod frame;
+pub mod global_this;
+pub mod html_element;
+pub mod html_video_element;
+pub mod instance_class;
+pub mod mouse_event;
+pub mod non_null;
+pub mod nullable;
+pub mod play;
+pub mod promise;
+pub(crate) mod scope;
+pub mod script;
+pub(crate) mod seal;
+pub mod ts_boolean;
+pub mod ts_number;
+pub mod ts_string;
+pub mod ts_void;
+pub mod ty;
+pub mod unknown;
+pub mod untyped_arg;
+pub mod var;

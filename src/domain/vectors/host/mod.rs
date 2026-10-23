@@ -1,0 +1,54 @@
+//! The host state a session seeds and returns: pure domain data every executor realizes.
+//!
+//! PRD-875 plan W0-A (CORRECTED 2026-10-15, hexagonal: dependencies point inward). `HostEnv`,
+//! `FetchScript`, `CookieJar`, `StorageSeed`, `EffectLog` and `HostEffect` are defined HERE, in the
+//! core, so the Boa harness (`squillo_tsgen_boa::host`, HOST-A and HOST-B) only BINDS them into
+//! Boa, and the real-browser executors (QA-BROWSER: Chrome over CDP, WebKit) realize the same types
+//! without depending on the Boa crate (SQUILLO_BOOK ch15 §527 "The shape"). The rules every
+//! executor shares are pure functions here, so no executor carries its own: which fetch row answers
+//! a request (`FetchScript::answer`, over the resolved URL `FetchRow` defines), how a request's
+//! method is normalized (`FetchMethod::from_request`), what a storage key or a cookie name holds
+//! after a seed (`StorageSeed::get`, `CookieJar::get`: last write wins, `last_by_key`), the one
+//! comparable form of an area or a jar (`StorageSeed::settled`, `CookieJar::settled`:
+//! `settled_by_key`), the one comparable form of a whole env (`HostEnv::settled`, which every
+//! executor reports and every expected host is compared through), which URLs a vector may declare
+//! (`has_scheme`: a fetch row's URL and the document location are absolute, checked by
+//! `FetchRow::new` and `HostLocation::new`), and which cookies (`Cookie::new`: only those an
+//! attribute-less `document.cookie` assignment stores unchanged).
+//!
+//! HOST-A and HOST-B append what their censused APIs need (a fixture DOM, request bodies, an
+//! element target on a sink write) LAST-POSITION (ch15 §172); none of it is guessed here. The types
+//! those widenings land on (`HostFixture`, `HostEnv`, `FetchRow`, `HostEffect::HtmlSinkWrite`) are
+//! `#[non_exhaustive]` with constructors, so each widening changes its own file (its constructors,
+//! and `HostEnv::settled` for `HostEnv`), never every vector
+//! (docs/rules/widening-a-shared-shape.md); `FetchRow`, `HostLocation` and `Cookie` also keep their
+//! fields private, so a value their constructor checked cannot be changed afterwards.
+//!
+//! Revision History
+//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. Fixture, environment, storage, cookies, location,
+//!   fetch script and the effect log, declared and filled as data.
+//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the shared rules listed; the widening types
+//!   are `#[non_exhaustive]` behind constructors.
+//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): `has_scheme`, `last_by_key` and
+//!   `settled_by_key` declared (shared by `FetchRow`/`HostLocation` and by `StorageSeed`/
+//!   `CookieJar`); the shared-rules list names the cookie jar's `get`/`settled` and the URL check.
+//! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): the shared-rules list names
+//!   `HostEnv::settled` (the one comparable form of a whole env) and `Cookie::new` (the replayable
+//!   cookie check); `Cookie` keeps its fields private too.
+
+pub mod cookie;
+pub mod cookie_jar;
+pub mod effect_log;
+pub mod fetch_method;
+pub mod fetch_row;
+pub mod fetch_script;
+pub mod has_scheme;
+pub mod host_effect;
+pub mod host_env;
+pub mod host_fixture;
+pub mod host_location;
+pub mod html_sink_api;
+pub mod last_by_key;
+pub mod settled_by_key;
+pub mod storage_entry;
+pub mod storage_seed;

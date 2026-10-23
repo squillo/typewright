@@ -1,0 +1,368 @@
+//! `Expr`: the expression nodes, and the builders a seam composes them with.
+//!
+//! LANGUAGE-NEUTRAL (Scott's F3): no TypeScript-only syntax lives here, so the TypeScript printer
+//! and the Python printer (`domain::py_module`, W5-HERMES) print the same nodes. An arrow's return
+//! annotation is its one type slot, as a `Binding`'s annotation is a declaration's: the TypeScript
+//! projection prints it and the JavaScript projection erases it. There is no type-assertion node:
+//! narrowing is `instanceof` against a `DomClass` read, which the running code checks and the type
+//! checker follows. Closed enum, matched exhaustively; ordered `Vec`s only (plan D11). There is no
+//! parenthesis node and no node that prints caller text verbatim: grouping is the printer's
+//! (`precedence`), and every string reaches the output through the one encoder.
+//!
+//! Builders are functions, values in and a new value out, so a seam reads as the program it builds.
+//! A method call is a call whose callee is a member reference (`method_call`), not a second node.
+//! M1A's remaining expressions (function expressions, `new`, `typeof`, `+=`, ternary, object and
+//! array literals with `property_key::check_property_key`, `RegexLiteral`, computed access) are
+//! LAST-POSITION variants (SQUILLO_BOOK ch15 §172).
+//!
+//! Revision History
+//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1A.
+//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//!   FILLED. Literals, name and member reads, call, arrow (typed parameters, return annotation, block
+//!   body), assignment, unary, binary and the erasable type assertion; one builder per node plus
+//!   `method_call`.
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial + W1B-MODEL (arrow, landed ahead of its
+//!   section), review fix): SCOPE: `Expr::Arrow` above is W1B-MODEL's construct (plan W1B-MODEL
+//!   "arrow functions"), landed early for the first generated seam, so W1B-MODEL's census counts it
+//!   as present and does not mint it again. `TypeAssertion` and `type_assertion` DELETED: `as` is
+//!   TypeScript-only syntax, which F3 keeps out of `expr` (plan §8.2 F3; M1A CORRECTED (2)). NEW,
+//!   appended LAST: `DomClass(DomInterface)` and `dom_class`, the `instanceof` class read spelled by
+//!   the same table as the type. W0-A's F3 sentence restored verbatim.
+//! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `Object(Vec<ObjectEntry>)`
+//!   appended LAST with `object` (the fallible builder: a `__proto__` key is refused with its
+//!   position through `property_key::check_property_key`), and `type_of` (`UnaryOp::TypeOf`).
+
+/// An expression.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Expr {
+  /// A literal value.
+  Literal(crate::domain::ts_module::literal::Literal),
+  /// A read of a name or a member.
+  Reference(crate::domain::ts_module::reference::Reference),
+  /// `callee(arg, arg)`.
+  Call {
+    /// What is called; a member reference makes this a method call.
+    callee: std::boxed::Box<Expr>,
+    /// The arguments, in order.
+    args: std::vec::Vec<Expr>,
+  },
+  /// `(param, param): returns => { body }`; the annotations print in the TypeScript projection only.
+  Arrow {
+    /// The parameters, in order.
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    /// The return annotation, if any.
+    returns: std::option::Option<crate::domain::ts_module::types::TsType>,
+    /// The block body, in order; empty prints `{}`.
+    body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  },
+  /// `target = value`.
+  Assign {
+    /// The place written.
+    target: crate::domain::ts_module::reference::Reference,
+    /// The value written.
+    value: std::boxed::Box<Expr>,
+  },
+  /// A prefix operator applied to an operand.
+  Unary {
+    /// The operator.
+    op: crate::domain::ts_module::unary_op::UnaryOp,
+    /// The operand.
+    operand: std::boxed::Box<Expr>,
+  },
+  /// An infix operator applied to two operands.
+  Binary {
+    /// The operator.
+    op: crate::domain::ts_module::binary_op::BinaryOp,
+    /// The left operand.
+    left: std::boxed::Box<Expr>,
+    /// The right operand.
+    right: std::boxed::Box<Expr>,
+  },
+  /// A read of a DOM interface's global class (`HTMLVideoElement`), the right operand of an
+  /// `instanceof` test; spelled by `DomInterface::text`, the table the type printer reads too.
+  DomClass(crate::domain::ts_module::dom_interface::DomInterface),
+  /// `{ key: value, … }`, the entries in order (`{}` when empty). A primary; as a statement head
+  /// the printer parenthesizes it so it is never read as a block.
+  Object(std::vec::Vec<crate::domain::ts_module::object_entry::ObjectEntry>),
+}
+
+impl Expr {
+  /// A read of a name in scope.
+  pub fn ident(name: crate::domain::js_literal::js_ident::JsIdent) -> Expr {
+    Expr::Reference(crate::domain::ts_module::reference::Reference::Name(name))
+  }
+
+  /// A string literal (any text; the one encoder makes it safe to print).
+  pub fn string(value: &str) -> Expr {
+    Expr::Literal(crate::domain::ts_module::literal::Literal::String(
+      std::string::String::from(value),
+    ))
+  }
+
+  /// A number literal.
+  pub fn number(value: f64) -> Expr {
+    Expr::Literal(crate::domain::ts_module::literal::Literal::Number(value))
+  }
+
+  /// `true` or `false`.
+  pub fn boolean(value: bool) -> Expr {
+    Expr::Literal(crate::domain::ts_module::literal::Literal::Boolean(value))
+  }
+
+  /// `null`.
+  pub fn null() -> Expr {
+    Expr::Literal(crate::domain::ts_module::literal::Literal::Null)
+  }
+
+  /// A read of `object.property`.
+  pub fn member(object: Expr, property: crate::domain::ts_module::member_name::MemberName) -> Expr {
+    Expr::Reference(crate::domain::ts_module::reference::Reference::member(
+      object, property,
+    ))
+  }
+
+  /// `callee(args…)`.
+  pub fn call(callee: Expr, args: std::vec::Vec<Expr>) -> Expr {
+    Expr::Call {
+      callee: std::boxed::Box::new(callee),
+      args,
+    }
+  }
+
+  /// `receiver.method(args…)`: a call whose callee is a member reference.
+  ///
+  /// ```
+  /// let call = squillo_tsgen::domain::ts_module::expr::Expr::method_call(
+  ///   squillo_tsgen::domain::ts_module::expr::Expr::ident(
+  ///     squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("document")?,
+  ///   ),
+  ///   squillo_tsgen::domain::ts_module::member_name::MemberName::new("querySelector")?,
+  ///   std::vec![squillo_tsgen::domain::ts_module::expr::Expr::string("video")],
+  /// );
+  /// std::assert!(std::matches!(call, squillo_tsgen::domain::ts_module::expr::Expr::Call { .. }));
+  /// # std::result::Result::Ok::<(), squillo_tsgen::error::ident_error::IdentError>(())
+  /// ```
+  pub fn method_call(
+    receiver: Expr,
+    method: crate::domain::ts_module::member_name::MemberName,
+    args: std::vec::Vec<Expr>,
+  ) -> Expr {
+    Expr::call(Expr::member(receiver, method), args)
+  }
+
+  /// An arrow function with a block body.
+  pub fn arrow(
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    returns: std::option::Option<crate::domain::ts_module::types::TsType>,
+    body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  ) -> Expr {
+    Expr::Arrow {
+      params,
+      returns,
+      body,
+    }
+  }
+
+  /// `target = value`.
+  pub fn assign(target: crate::domain::ts_module::reference::Reference, value: Expr) -> Expr {
+    Expr::Assign {
+      target,
+      value: std::boxed::Box::new(value),
+    }
+  }
+
+  /// `!operand`.
+  pub fn logical_not(operand: Expr) -> Expr {
+    Expr::Unary {
+      op: crate::domain::ts_module::unary_op::UnaryOp::Not,
+      operand: std::boxed::Box::new(operand),
+    }
+  }
+
+  /// `left op right`.
+  pub fn binary(
+    op: crate::domain::ts_module::binary_op::BinaryOp,
+    left: Expr,
+    right: Expr,
+  ) -> Expr {
+    Expr::Binary {
+      op,
+      left: std::boxed::Box::new(left),
+      right: std::boxed::Box::new(right),
+    }
+  }
+
+  /// A read of `interface`'s global class, for the right side of `instanceof`.
+  ///
+  /// ```
+  /// let test = squillo_tsgen::domain::ts_module::expr::Expr::binary(
+  ///   squillo_tsgen::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+  ///   squillo_tsgen::domain::ts_module::expr::Expr::ident(
+  ///     squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("node")?,
+  ///   ),
+  ///   squillo_tsgen::domain::ts_module::expr::Expr::dom_class(
+  ///     squillo_tsgen::domain::ts_module::dom_interface::DomInterface::HtmlElement,
+  ///   ),
+  /// );
+  /// std::assert!(std::matches!(test, squillo_tsgen::domain::ts_module::expr::Expr::Binary { .. }));
+  /// # std::result::Result::Ok::<(), squillo_tsgen::error::ident_error::IdentError>(())
+  /// ```
+  pub fn dom_class(interface: crate::domain::ts_module::dom_interface::DomInterface) -> Expr {
+    Expr::DomClass(interface)
+  }
+
+  /// `{ key: value, … }` from `entries` in order; refuses a `__proto__` key, naming its position.
+  ///
+  /// ```
+  /// let init = squillo_tsgen::domain::ts_module::expr::Expr::object(std::vec![
+  ///   ("method", squillo_tsgen::domain::ts_module::expr::Expr::string("POST")),
+  ///   ("Content-Type", squillo_tsgen::domain::ts_module::expr::Expr::string("application/json")),
+  /// ]);
+  /// std::assert!(std::matches!(init, std::result::Result::Ok(squillo_tsgen::domain::ts_module::expr::Expr::Object(_))));
+  /// std::assert!(squillo_tsgen::domain::ts_module::expr::Expr::object(std::vec![
+  ///   ("__proto__", squillo_tsgen::domain::ts_module::expr::Expr::null()),
+  /// ]).is_err());
+  /// ```
+  pub fn object(
+    entries: std::vec::Vec<(&str, Expr)>,
+  ) -> std::result::Result<Expr, crate::error::print_error::PrintError> {
+    let mut checked: std::vec::Vec<crate::domain::ts_module::object_entry::ObjectEntry> =
+      std::vec::Vec::with_capacity(entries.len());
+    for (index, (key, value)) in entries.into_iter().enumerate() {
+      crate::domain::js_literal::property_key::check_property_key(key, index)?;
+      checked.push(crate::domain::ts_module::object_entry::ObjectEntry::checked(key, value));
+    }
+    std::result::Result::Ok(Expr::Object(checked))
+  }
+
+  /// `typeof operand`.
+  pub fn type_of(operand: Expr) -> Expr {
+    Expr::Unary {
+      op: crate::domain::ts_module::unary_op::UnaryOp::TypeOf,
+      operand: std::boxed::Box::new(operand),
+    }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  /// A checked name for a fixture.
+  fn ident(name: &str) -> crate::domain::js_literal::js_ident::JsIdent {
+    match crate::domain::js_literal::js_ident::JsIdent::new(name) {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name {name:?}: {refusal}"),
+    }
+  }
+
+  /// A checked member name for a fixture.
+  fn member_name(name: &str) -> crate::domain::ts_module::member_name::MemberName {
+    match crate::domain::ts_module::member_name::MemberName::new(name) {
+      std::result::Result::Ok(member) => member,
+      std::result::Result::Err(refusal) => std::panic!("fixture member {name:?}: {refusal}"),
+    }
+  }
+
+  #[test]
+  fn a_method_call_is_a_call_on_a_member_reference() {
+    // Test: `method_call` builds exactly the call-on-member value.
+    // Justification: one model value per printed call keeps the printer injective.
+    let built = super::Expr::method_call(
+      super::Expr::ident(ident("panel")),
+      member_name("toggle"),
+      std::vec![super::Expr::boolean(true)],
+    );
+    let spelled = super::Expr::Call {
+      callee: std::boxed::Box::new(super::Expr::Reference(
+        crate::domain::ts_module::reference::Reference::Member {
+          object: std::boxed::Box::new(super::Expr::ident(ident("panel"))),
+          property: member_name("toggle"),
+        },
+      )),
+      args: std::vec![super::Expr::Literal(
+        crate::domain::ts_module::literal::Literal::Boolean(true)
+      )],
+    };
+    std::assert_eq!(built, spelled);
+  }
+
+  #[test]
+  fn the_literal_builders_build_literals() {
+    // Test: each literal builder wraps the matching `Literal`.
+    // Justification: the printer dispatches on the node; a builder that built a different node
+    // would print a different program.
+    std::assert_eq!(
+      super::Expr::string("text"),
+      super::Expr::Literal(crate::domain::ts_module::literal::Literal::String(
+        std::string::String::from("text")
+      ))
+    );
+    std::assert_eq!(
+      super::Expr::number(2.5),
+      super::Expr::Literal(crate::domain::ts_module::literal::Literal::Number(2.5))
+    );
+    std::assert_eq!(
+      super::Expr::boolean(false),
+      super::Expr::Literal(crate::domain::ts_module::literal::Literal::Boolean(false))
+    );
+    std::assert_eq!(
+      super::Expr::null(),
+      super::Expr::Literal(crate::domain::ts_module::literal::Literal::Null)
+    );
+  }
+
+  #[test]
+  fn an_object_keeps_its_entries_in_order_and_refuses_a_proto_key_by_position() {
+    // Test: two entries build in order with their texts; a `__proto__` key at position 1 is refused
+    // carrying 1.
+    // Justification: the printer prints entries in slice order (plan D11), and the one refused key
+    // must name where it sat so the caller can fix the right entry.
+    let built = super::Expr::object(std::vec![
+      ("method", super::Expr::string("POST")),
+      ("Content-Type", super::Expr::null()),
+    ]);
+    match built {
+      std::result::Result::Ok(super::Expr::Object(entries)) => {
+        std::assert_eq!(entries.len(), 2);
+        std::assert_eq!(entries[0].key(), "method");
+        std::assert_eq!(entries[0].value(), &super::Expr::string("POST"));
+        std::assert_eq!(entries[1].key(), "Content-Type");
+      }
+      other => std::panic!("expected an object, got {other:?}"),
+    }
+    std::assert_eq!(
+      super::Expr::object(std::vec![
+        ("ok", super::Expr::boolean(true)),
+        ("__proto__", super::Expr::null()),
+      ]),
+      std::result::Result::Err(crate::error::print_error::PrintError::ProtoKey { entry: 1 })
+    );
+  }
+
+  #[test]
+  fn type_of_wraps_its_operand_under_the_typeof_operator() {
+    // Test: `type_of` builds the unary node with `UnaryOp::TypeOf`.
+    // Justification: the printer dispatches on the operator; the builder must pick the word one.
+    std::assert_eq!(
+      super::Expr::type_of(super::Expr::ident(ident("hook"))),
+      super::Expr::Unary {
+        op: crate::domain::ts_module::unary_op::UnaryOp::TypeOf,
+        operand: std::boxed::Box::new(super::Expr::ident(ident("hook"))),
+      }
+    );
+  }
+
+  #[test]
+  fn a_dom_class_read_keeps_its_interface() {
+    // Test: `dom_class` wraps the interface unchanged.
+    // Justification: the class read and the type print from the same `DomInterface`; a builder that
+    // changed it would narrow to a different type than the one annotated.
+    std::assert_eq!(
+      super::Expr::dom_class(
+        crate::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement
+      ),
+      super::Expr::DomClass(
+        crate::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement
+      )
+    );
+  }
+}

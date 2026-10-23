@@ -1,0 +1,98 @@
+//! THE ONE PRINTER: a `TsModule` in, the script text of one projection out.
+//!
+//! One printer over a typed writer (`script_writer::ScriptWriter`), two projections (TypeScript,
+//! JavaScript); deterministic, total and injective over the declaration set (SQUILLO_BOOK ch15 §151,
+//! §120; plan D11). Its parts, one item per file: this file (`print_module`, the house IIFE),
+//! `block_printer` (blocks), `stmt_printer` (statements), `binding_printer` (declared names),
+//! `expr_printer` (expressions), `type_printer` (types), `annotation_printer` (the erasable
+//! `: Type` slot); the fixed spellings come from `token`, `dom_interface` and `print_style`. All of
+//! them write through the one writer, which owns plan D5's token-boundary rule (CORRECTED
+//! 2026-10-15: it separates `<` from a following `!`, and `--` from a following `>`), so the rule
+//! holds for every byte any of them writes.
+//!
+//! Layout (`PrintStyle::HouseClassic`): one statement per line at the block's indent; a block is `{`,
+//! its statements one level deeper, then `}` at the opening line's indent, or `{}` when empty;
+//! `else` follows the closing brace on the same line; every statement except a block and an `if`
+//! ends with `;` (no reliance on ASI), and a `return`'s value starts on the `return` line (a line
+//! break after `return` is an automatic semicolon). An expression statement whose expression is a
+//! bare string literal is parenthesized, so it is never a directive. The module is wrapped in the
+//! house IIFE, `(function () {` … `})();`, and the output ends with one newline.
+//!
+//! Revision History
+//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1A.
+//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//!   FILLED. `print_module` (the house IIFE), `print_block`, `print_binding`, and the statements
+//!   (`const`, `let`, expression, `if`/`else`, `return`, block).
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): one item per file:
+//!   `print_block`, `print_binding` and the statements (with their tests) moved to `block_printer`,
+//!   `binding_printer` and `stmt_printer`; this file keeps `print_module`. The layout paragraph is
+//!   corrected: an `if` ends with `}` like a block, and a `return`'s value starts on the `return` line
+//!   (the old text said it sat on its own line, the ASI hazard the code avoids).
+
+/// Prints `module` in `projection`: the house IIFE around its body, then one newline.
+pub(crate) fn print_module(
+  module: &crate::domain::ts_module::module::TsModule,
+  projection: crate::domain::ts_module::projection::Projection,
+) -> std::string::String {
+  let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(module.style());
+  writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  writer.token(crate::domain::ts_module::token::Token::Function);
+  writer.space();
+  writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  writer.space();
+  crate::domain::ts_module::block_printer::print_block(&mut writer, module.body(), projection);
+  writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  writer.token(crate::domain::ts_module::token::Token::Semicolon);
+  writer.newline();
+  writer.finish()
+}
+
+#[cfg(test)]
+mod tests {
+  /// `callee()` as a statement.
+  fn call_stmt(callee: &str) -> crate::domain::ts_module::stmt::Stmt {
+    let name = match crate::domain::js_literal::js_ident::JsIdent::new(callee) {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name {callee:?}: {refusal}"),
+    };
+    crate::domain::ts_module::stmt::Stmt::Expression(crate::domain::ts_module::expr::Expr::call(
+      crate::domain::ts_module::expr::Expr::ident(name),
+      std::vec![],
+    ))
+  }
+
+  #[test]
+  fn a_module_is_the_house_iife_ending_in_one_newline() {
+    // Test: an empty module prints `(function () {})();` and a one-statement module indents its
+    // body once, for both kinds and both projections.
+    // Justification: the wrapper is the printer's, the same for every kind and projection.
+    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    for kind in [
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::artifact::script_kind::ScriptKind::Module,
+    ] {
+      for projection in [
+        crate::domain::ts_module::projection::Projection::TypeScript,
+        crate::domain::ts_module::projection::Projection::JavaScript,
+      ] {
+        let empty = crate::domain::ts_module::module::TsModule::iife(kind, style, std::vec![]);
+        std::assert_eq!(
+          super::print_module(&empty, projection),
+          "(function () {})();\n"
+        );
+        let one = crate::domain::ts_module::module::TsModule::iife(
+          kind,
+          style,
+          std::vec![call_stmt("start")],
+        );
+        std::assert_eq!(
+          super::print_module(&one, projection),
+          "(function () {\n  start();\n})();\n"
+        );
+      }
+    }
+  }
+}

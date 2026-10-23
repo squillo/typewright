@@ -1,0 +1,44 @@
+//! The typed layer's compile-fail suite: every program under `tests/ui/typed/` must FAIL to compile,
+//! with the diagnostic pinned next to it (`*.stderr`).
+//!
+//! PRD-875-EXT TW-3. This is the proof the layer's slogan rests on: an ill-typed script has no
+//! constructor. A passing case here is a program rustc REFUSED; a case that starts to compile is a
+//! hole in a typing rule, and fails this test. A rule without a case here is a comment (SQUILLO_BOOK
+//! ch15 §192). To re-pin after a deliberate change, run the test with `TRYBUILD=overwrite` and read
+//! the diff; the diagnostics are rustc's, so they are pinned to the toolchain in
+//! `rust-toolchain.toml`.
+//!
+//! Revision History
+//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. Nine cases.
+//! - 2026-10-22T19:50:00Z @AI(PRD-875-EXT TW-3): INERT until the typed layer's first green compile:
+//!   the crate-level `cfg(any())` below compiles this target to an empty crate (the nine programs
+//!   are not even built). Deleting that one line, in the same edit that declares `pub mod typed;`,
+//!   re-enables it.
+//! - 2026-10-23T00:20:00Z @AI(PRD-875-EXT TW-3): RE-ENABLED, on Scott's no-workarounds rule (FLEET
+//!   134712: a test target kept inert is a disabled test). The nine cases run for real. Until their
+//!   `.stderr` files are pinned the target is RED and VISIBLE (trybuild reports a missing pin as a
+//!   failure); each diagnostic is then read and checked to be the intended one BEFORE it is pinned.
+
+// The crate's other dependencies are not exercised here; the house marker keeps
+// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
+extern crate hexser as _;
+extern crate proptest as _;
+extern crate serde_json as _;
+extern crate squillo_neutrality_guard as _;
+extern crate squillo_tsgen as _;
+extern crate thiserror as _;
+// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
+#[cfg(feature = "syntax")]
+extern crate boa_ast as _;
+#[cfg(feature = "syntax")]
+extern crate boa_interner as _;
+#[cfg(feature = "syntax")]
+extern crate boa_parser as _;
+
+#[test]
+fn ill_typed_scripts_do_not_compile() {
+  // Test: each ill-typed program is refused by rustc with its pinned diagnostic.
+  // Justification: see the module docs.
+  let cases = trybuild::TestCases::new();
+  cases.compile_fail("tests/ui/typed/*.rs");
+}

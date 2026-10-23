@@ -1,0 +1,105 @@
+//! `Frame`: one open scope of a typed script: what it declares, and what its statements used.
+//!
+//! A frame is pushed when a function body or an `if` body opens and popped when it closes.
+//! `ids` holds every declaration and narrowing alias made in it (the visibility test), `names` holds
+//! the declared names only (the no-shadowing test), and `used` holds every declaration its
+//! statements read. On close, the uses that are not declared in the frame are its FREE refs: the
+//! outer declarations the closed body depends on.
+//!
+//! Revision History
+//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
+
+/// One open scope.
+#[derive(Debug, Default)]
+pub(crate) struct Frame {
+  ids: std::vec::Vec<crate::domain::typed::decl_id::DeclId>,
+  names: std::vec::Vec<crate::domain::js_literal::js_ident::JsIdent>,
+  used: std::vec::Vec<crate::domain::typed::decl_ref::DeclRef>,
+}
+
+impl Frame {
+  /// An empty frame.
+  pub(crate) fn new() -> Frame {
+    Frame::default()
+  }
+
+  /// Records a declaration of `name` as `id`.
+  pub(crate) fn declare(
+    &mut self,
+    id: crate::domain::typed::decl_id::DeclId,
+    name: crate::domain::js_literal::js_ident::JsIdent,
+  ) {
+    self.ids.push(id);
+    self.names.push(name);
+  }
+
+  /// Records a narrowing alias `id` (visible like a declaration, but it names nothing new).
+  pub(crate) fn alias(&mut self, id: crate::domain::typed::decl_id::DeclId) {
+    self.ids.push(id);
+  }
+
+  /// Whether `id` is declared or aliased in this frame.
+  pub(crate) fn holds_id(&self, id: crate::domain::typed::decl_id::DeclId) -> bool {
+    self.ids.contains(&id)
+  }
+
+  /// Whether `name` is declared in this frame.
+  pub(crate) fn holds_name(&self, name: &crate::domain::js_literal::js_ident::JsIdent) -> bool {
+    self.names.contains(name)
+  }
+
+  /// Records the declarations a pushed statement read.
+  pub(crate) fn record_used(&mut self, refs: &[crate::domain::typed::decl_ref::DeclRef]) {
+    self.used.extend(refs.iter().cloned());
+  }
+
+  /// The uses that are not declared in this frame: what the closed body needs from outside.
+  pub(crate) fn free_refs(&self) -> std::vec::Vec<crate::domain::typed::decl_ref::DeclRef> {
+    let mut free: std::vec::Vec<crate::domain::typed::decl_ref::DeclRef> = self
+      .used
+      .iter()
+      .filter(|used| !self.holds_id(used.id()))
+      .cloned()
+      .collect();
+    free.dedup();
+    free
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  fn name(text: &str) -> crate::domain::js_literal::js_ident::JsIdent {
+    match crate::domain::js_literal::js_ident::JsIdent::new(text) {
+      std::result::Result::Ok(name) => name,
+      std::result::Result::Err(refusal) => std::panic!("fixture name {text:?}: {refusal}"),
+    }
+  }
+
+  #[test]
+  fn an_alias_is_visible_but_names_nothing() {
+    // Test: an alias id is held, its name is not.
+    // Justification: narrowing must not make a name unavailable to a later declaration.
+    let mut frame = super::Frame::new();
+    let id = crate::domain::typed::decl_id::DeclId::new(1);
+    frame.alias(id);
+    std::assert!(frame.holds_id(id));
+    std::assert!(!frame.holds_name(&name("x")));
+  }
+
+  #[test]
+  fn free_refs_exclude_what_the_frame_declares() {
+    // Test: a use of an own declaration is not free; a use of an outer one is.
+    // Justification: a closed body depends only on the declarations it did not make.
+    let mut frame = super::Frame::new();
+    let own = crate::domain::typed::decl_id::DeclId::new(1);
+    let outer = crate::domain::typed::decl_id::DeclId::new(2);
+    frame.declare(own, name("inner"));
+    frame.record_used(&[
+      crate::domain::typed::decl_ref::DeclRef::new(own, name("inner")),
+      crate::domain::typed::decl_ref::DeclRef::new(outer, name("outer")),
+    ]);
+    let free = frame.free_refs();
+    std::assert_eq!(free.len(), 1);
+    std::assert_eq!(free[0].id(), outer);
+  }
+}

@@ -1,0 +1,38 @@
+//! `UntypedArg`: an argument passed where TypeScript's `Function` accepts anything.
+//!
+//! TypeScript types a `Function` call as `any` in and `any` out; that is unsound by TypeScript's own
+//! design, and it is the ONE place the typed layer lets a value of any type through. It is spelled out
+//! (`value.untyped()`) so a reader sees the escape at the call, and it is the only constructor: nothing
+//! else produces an `UntypedArg`, and the only consumer is `Ex::<AnyFunction>::call_untyped`.
+//!
+//! Revision History
+//! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): NEW.
+
+/// A value of any type, passed to an untyped call.
+#[derive(Debug, Clone)]
+pub struct UntypedArg {
+  expr: crate::domain::ts_module::expr::Expr,
+  refs: std::vec::Vec<crate::domain::typed::decl_ref::DeclRef>,
+}
+
+impl UntypedArg {
+  /// The body-model expression.
+  pub(crate) fn expr(&self) -> &crate::domain::ts_module::expr::Expr {
+    &self.expr
+  }
+
+  /// The declarations it reads.
+  pub(crate) fn refs(&self) -> &[crate::domain::typed::decl_ref::DeclRef] {
+    &self.refs
+  }
+}
+
+impl<'s, T: crate::domain::typed::ty::Ty> crate::domain::typed::ex::Ex<'s, T> {
+  /// This value as an argument to an untyped call: the visible escape from the type system.
+  pub fn untyped(&self) -> UntypedArg {
+    UntypedArg {
+      expr: self.expr().clone(),
+      refs: self.refs().to_vec(),
+    }
+  }
+}

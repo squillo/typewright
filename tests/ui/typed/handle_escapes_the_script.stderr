@@ -1,0 +1,14 @@
+error[E0521]: borrowed data escapes outside of closure
+  --> tests/ui/typed/handle_escapes_the_script.rs:11:7
+   |
+ 6 |   let mut leaked = std::option::Option::None;
+   |       ---------- `leaked` declared here, outside of the closure body
+...
+10 |     |b| {
+   |      - `b` is a reference that is only valid in the closure body
+11 |       leaked = std::option::Option::Some(b.string("x"));
+   |       ^^^^^^ `b` escapes the closure body here
+   |
+   = note: requirement occurs because of the type `Ex<'_, TsString>`, which makes the generic argument `'_` invariant
+   = note: the struct `Ex<'s, T>` is invariant over the parameter `'s`
+   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance

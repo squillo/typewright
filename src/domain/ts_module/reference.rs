@@ -1,0 +1,66 @@
+//! `Reference`: a place an expression can read and an assignment can write.
+//!
+//! ECMA-262's Reference, the subset the first generated seam needs: a name in scope or a member
+//! (`object.property`). Reads wrap one in `Expr::Reference`; `Expr::Assign` takes one as its target,
+//! so an assignment to something that is not a place (a call, a literal) cannot be built. A method
+//! call is an `Expr::Call` whose callee is a member reference, so `this` binds as JavaScript binds it
+//! and there is one model value per printed call (injective, SQUILLO_BOOK ch15 §151). A name is a
+//! `JsIdent` (the one identifier check); a member's property is a `MemberName`, which asks the same
+//! check and admits the reserved words JavaScript allows after a `.` (`promise.catch`). Computed
+//! access (`object[key]`) is M1A's remaining work.
+//!
+//! Language-neutral (Scott's F3): nothing here is TypeScript-only.
+//!
+//! Revision History
+//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//!   NEW. `Reference::{Name, Member}` and their builders.
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): the `member` doctest's fixture
+//!   name is neutral (`node`); code unchanged.
+
+/// A readable and assignable place.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Reference {
+  /// A name in scope (a binding, or a global such as `document`).
+  Name(crate::domain::js_literal::js_ident::JsIdent),
+  /// `object.property`.
+  Member {
+    /// The object whose property is referenced.
+    object: std::boxed::Box<crate::domain::ts_module::expr::Expr>,
+    /// The property's name.
+    property: crate::domain::ts_module::member_name::MemberName,
+  },
+}
+
+impl Reference {
+  /// A name in scope.
+  pub fn name(name: crate::domain::js_literal::js_ident::JsIdent) -> Reference {
+    Reference::Name(name)
+  }
+
+  /// `object.property`.
+  ///
+  /// ```
+  /// let node = squillo_tsgen::domain::ts_module::expr::Expr::ident(
+  ///   squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("node")?,
+  /// );
+  /// let place = squillo_tsgen::domain::ts_module::reference::Reference::member(
+  ///   node,
+  ///   squillo_tsgen::domain::ts_module::member_name::MemberName::new("muted")?,
+  /// );
+  /// let write = squillo_tsgen::domain::ts_module::expr::Expr::assign(
+  ///   place,
+  ///   squillo_tsgen::domain::ts_module::expr::Expr::boolean(false),
+  /// );
+  /// std::assert!(std::matches!(write, squillo_tsgen::domain::ts_module::expr::Expr::Assign { .. }));
+  /// # std::result::Result::Ok::<(), squillo_tsgen::error::ident_error::IdentError>(())
+  /// ```
+  pub fn member(
+    object: crate::domain::ts_module::expr::Expr,
+    property: crate::domain::ts_module::member_name::MemberName,
+  ) -> Reference {
+    Reference::Member {
+      object: std::boxed::Box::new(object),
+      property,
+    }
+  }
+}

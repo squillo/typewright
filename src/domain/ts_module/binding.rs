@@ -1,0 +1,94 @@
+//! `Binding`: a declared name and its optional type annotation (a `const`, a `let`, a parameter).
+//!
+//! The name is a `domain::js_literal::js_ident::JsIdent`, the one identifier check (W0-A, validated
+//! at construction); this module never validates a second time (PRD-875 plan M1A; UCE-JOINT
+//! question 8). A READ of a name is `reference::Reference::Name`, over the same `JsIdent`; the name
+//! after a `.` is `member_name::MemberName`, which asks the same check. `ident` stays W0-A's
+//! placeholder for the model's identifier node.
+//!
+//! The optional annotation is the binding's one type slot: the TypeScript projection prints it as
+//! `name: Type` (`binding_printer`), the JavaScript projection erases it, and the Python printer
+//! (W5-HERMES) maps it to its own annotation or refuses the type. Destructuring patterns are not
+//! modelled.
+//!
+//! Revision History
+//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//!   NEW in `ident.rs`: `Binding { name, annotation }` with `typed`, `untyped`, `name`, `annotation`.
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): MOVED to this LAST-POSITION leaf,
+//!   named for its item; `ident.rs` is W0-A's placeholder again. Code unchanged; fixtures use
+//!   `TsType::Dom`.
+
+/// A declared name and its optional type annotation.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Binding {
+  /// The bound name, already checked.
+  name: crate::domain::js_literal::js_ident::JsIdent,
+  /// The type annotation, printed only in the TypeScript projection.
+  annotation: std::option::Option<crate::domain::ts_module::types::TsType>,
+}
+
+impl Binding {
+  /// A binding with a type annotation (`name: Type` in TypeScript, `name` in JavaScript).
+  ///
+  /// ```
+  /// let event = squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("event")?;
+  /// let binding = squillo_tsgen::domain::ts_module::binding::Binding::typed(
+  ///   event,
+  ///   squillo_tsgen::domain::ts_module::types::TsType::Dom(
+  ///     squillo_tsgen::domain::ts_module::dom_interface::DomInterface::MouseEvent,
+  ///   ),
+  /// );
+  /// std::assert_eq!(binding.name().as_str(), "event");
+  /// # std::result::Result::Ok::<(), squillo_tsgen::error::ident_error::IdentError>(())
+  /// ```
+  pub fn typed(
+    name: crate::domain::js_literal::js_ident::JsIdent,
+    annotation: crate::domain::ts_module::types::TsType,
+  ) -> Binding {
+    Binding {
+      name,
+      annotation: std::option::Option::Some(annotation),
+    }
+  }
+
+  /// A binding without a type annotation (TypeScript infers the type).
+  pub fn untyped(name: crate::domain::js_literal::js_ident::JsIdent) -> Binding {
+    Binding {
+      name,
+      annotation: std::option::Option::None,
+    }
+  }
+
+  /// The bound name.
+  pub fn name(&self) -> &crate::domain::js_literal::js_ident::JsIdent {
+    &self.name
+  }
+
+  /// The type annotation, if any.
+  pub fn annotation(&self) -> std::option::Option<&crate::domain::ts_module::types::TsType> {
+    self.annotation.as_ref()
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn the_two_builders_differ_only_in_the_annotation() {
+    // Test: `typed` keeps its annotation, `untyped` has none, both keep the name.
+    // Justification: the erasure invariant compares a typed program with its untyped twin, so the
+    // two builders must agree on everything but the slot.
+    let name = match crate::domain::js_literal::js_ident::JsIdent::new("target") {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name: {refusal}"),
+    };
+    let element = crate::domain::ts_module::types::TsType::Dom(
+      crate::domain::ts_module::dom_interface::DomInterface::Element,
+    );
+    let typed = super::Binding::typed(name.clone(), element.clone());
+    let untyped = super::Binding::untyped(name.clone());
+    std::assert_eq!(typed.name(), &name);
+    std::assert_eq!(untyped.name(), &name);
+    std::assert_eq!(typed.annotation(), std::option::Option::Some(&element));
+    std::assert_eq!(untyped.annotation(), std::option::Option::None);
+  }
+}

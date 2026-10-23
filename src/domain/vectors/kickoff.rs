@@ -1,0 +1,29 @@
+//! `Kickoff`: what a session does after its scripts load, as typed data rather than script text.
+//!
+//! A vector never asks an executor to evaluate a string of script to start the test; it names a
+//! function by `GlobalPath` and gives its arguments as JSON values, which the executor converts
+//! into the engine's values itself. A session's kickoffs run in order after its scripts load and its
+//! jobs drain. Further kinds of kickoff (a DOM event dispatch, HOST-B) are LAST-POSITION variants
+//! (SQUILLO_BOOK ch15 §172).
+//!
+//! THE CONVERSION RULE every executor shares (plan D11): an object argument's members are created
+//! in `json_member_order`'s order (ascending key bytes), at every depth, never in
+//! `serde_json::Map` iteration order, which depends on `preserve_order` and so on the cargo root.
+//! Arrays keep their element order; scalars convert to the JavaScript value JSON names.
+//!
+//! Revision History
+//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `Call`.
+//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the object-conversion rule
+//!   (`json_member_order`), so an argument's observable key order is one answer in every cargo root.
+
+/// One step that starts or drives a loaded session.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Kickoff {
+  /// Call the function at `path` with `args`, in order.
+  Call {
+    /// The function to call, walked from the global object.
+    path: crate::domain::vectors::global_path::GlobalPath,
+    /// The arguments, in order, as JSON values; objects convert in `json_member_order`.
+    args: std::vec::Vec<serde_json::Value>,
+  },
+}

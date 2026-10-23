@@ -1,0 +1,801 @@
+//! The one printer's expression half: every `Expr` node, in either projection, through the writer.
+//!
+//! Part of THE ONE PRINTER (`printer`'s `//!` lists the parts; they call each other for arrow bodies
+//! and annotations and share the one writer, so the D5 token-boundary rule is enforced once for
+//! every byte). Deterministic and total: every value prints, the same value prints the same bytes,
+//! nothing is read from a map (plan D11). Grouping is decided here from `precedence::Precedence`
+//! alone, so a caller never writes a parenthesis:
+//! - a binary operand is parenthesized when it binds more loosely than the operator (the right one
+//!   also when it binds equally, since every operator here is left-associative), so `a && (b && c)`
+//!   and `a && b && c` stay two different texts for two different trees (injective, ch15 §151);
+//! - a unary operand is parenthesized when it binds more loosely than a prefix;
+//! - a member object or a callee is parenthesized when it binds more loosely than a call, and a
+//!   number literal always is (`(1).x`, never the `1.x` that a number parses);
+//! - so an assignment or an arrow, which bind loosest, is grouped wherever it is an operand, a member
+//!   object or a callee (`(a = b) === c`, `(a = b).c`, `!(a = b)`, `a || (() => {})`).
+//!
+//! The only projection-dependent output is an arrow's annotations; a node binds the same in both
+//! projections, so the JavaScript is the TypeScript with the annotation slots emptied.
+//!
+//! Revision History
+//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//!   NEW. Literals, references, calls, arrows, assignment, unary, binary and the erasable type
+//!   assertion, with precedence-driven parentheses; `strip_assertions` for the two text-level rules
+//!   (a number member object, a directive-like expression statement) that must see through it.
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial + W1B-MODEL (arrow, landed ahead of its
+//!   section), review fix): SCOPE: the arrow printing above is W1B-MODEL's construct, landed early
+//!   for the first generated seam. `print_assertion` and `strip_assertions` DELETED with
+//!   `Expr::TypeAssertion` (F3); `Precedence::of` takes no projection. NEW: `Expr::DomClass` prints
+//!   `DomInterface::text`. Tests: pins for assignment and arrow grouping (operand, member object,
+//!   prefix operand, both binary sides), an `instanceof` against a class read, and neutral fixture
+//!   nouns (`media`, `MEDIA`).
+//! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `Expr::Object` prints
+//!   `{ key: value, … }` (a bare key when the text is a member name, a string literal through the
+//!   one encoder otherwise; `{}` when empty), `UnaryOp::TypeOf` prints the word with one space
+//!   before its operand, `BinaryOp::Add` prints `+`. Tests pin each in both projections.
+
+/// Writes `expr` in `projection`.
+pub(crate) fn print_expr(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  expr: &crate::domain::ts_module::expr::Expr,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  match expr {
+    crate::domain::ts_module::expr::Expr::Literal(literal) => print_literal(writer, literal),
+    crate::domain::ts_module::expr::Expr::Reference(reference) => {
+      print_reference(writer, reference, projection)
+    }
+    crate::domain::ts_module::expr::Expr::Call { callee, args } => {
+      print_object(writer, callee, projection);
+      writer.token(crate::domain::ts_module::token::Token::OpenParen);
+      print_list(writer, args.as_slice(), projection, print_expr);
+      writer.token(crate::domain::ts_module::token::Token::CloseParen);
+    }
+    crate::domain::ts_module::expr::Expr::Arrow {
+      params,
+      returns,
+      body,
+    } => print_arrow(writer, params, returns.as_ref(), body, projection),
+    crate::domain::ts_module::expr::Expr::Assign { target, value } => {
+      print_reference(writer, target, projection);
+      writer.space();
+      writer.token(crate::domain::ts_module::token::Token::Assign);
+      writer.space();
+      print_expr(writer, value, projection);
+    }
+    crate::domain::ts_module::expr::Expr::Unary { op, operand } => {
+      print_unary(writer, *op, operand, projection)
+    }
+    crate::domain::ts_module::expr::Expr::Binary { op, left, right } => {
+      print_binary(writer, *op, left, right, projection)
+    }
+    crate::domain::ts_module::expr::Expr::DomClass(interface) => writer.fixed(
+      crate::domain::ts_module::dom_interface::DomInterface::text(*interface),
+    ),
+    crate::domain::ts_module::expr::Expr::Object(entries) => {
+      print_object_literal(writer, entries.as_slice(), projection)
+    }
+  }
+}
+
+/// Writes `{ key: value, … }` (`{}` when empty): one space inside each brace, entries joined by the
+/// one list separator, a key bare when it is a member name and a string literal otherwise.
+fn print_object_literal(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  entries: &[crate::domain::ts_module::object_entry::ObjectEntry],
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  writer.token(crate::domain::ts_module::token::Token::OpenBrace);
+  if entries.is_empty() {
+    writer.token(crate::domain::ts_module::token::Token::CloseBrace);
+    return;
+  }
+  writer.space();
+  for (index, entry) in entries.iter().enumerate() {
+    if index > 0 {
+      writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
+    }
+    match crate::domain::ts_module::member_name::MemberName::new(entry.key()) {
+      std::result::Result::Ok(bare) => writer.member_name(&bare),
+      std::result::Result::Err(_) => writer.string_literal(entry.key()),
+    }
+    writer.token(crate::domain::ts_module::token::Token::Colon);
+    writer.space();
+    print_expr(writer, entry.value(), projection);
+  }
+  writer.space();
+  writer.token(crate::domain::ts_module::token::Token::CloseBrace);
+}
+
+/// Writes an arrow function: its parameters, its return annotation (TypeScript only), `=>` and its
+/// block body.
+fn print_arrow(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  params: &[crate::domain::ts_module::binding::Binding],
+  returns: std::option::Option<&crate::domain::ts_module::types::TsType>,
+  body: &[crate::domain::ts_module::stmt::Stmt],
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  print_list(
+    writer,
+    params,
+    projection,
+    crate::domain::ts_module::binding_printer::print_binding,
+  );
+  writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  crate::domain::ts_module::annotation_printer::print_annotation(writer, returns, projection);
+  writer.space();
+  writer.token(crate::domain::ts_module::token::Token::Arrow);
+  writer.space();
+  crate::domain::ts_module::block_printer::print_block(writer, body, projection);
+}
+
+/// Writes a literal: a string through the one encoder, a number through the writer's number rule,
+/// a boolean or `null` as its token.
+fn print_literal(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  literal: &crate::domain::ts_module::literal::Literal,
+) {
+  match literal {
+    crate::domain::ts_module::literal::Literal::String(value) => writer.string_literal(value),
+    crate::domain::ts_module::literal::Literal::Number(value) => writer.number(*value),
+    crate::domain::ts_module::literal::Literal::Boolean(true) => {
+      writer.token(crate::domain::ts_module::token::Token::True)
+    }
+    crate::domain::ts_module::literal::Literal::Boolean(false) => {
+      writer.token(crate::domain::ts_module::token::Token::False)
+    }
+    crate::domain::ts_module::literal::Literal::Null => {
+      writer.token(crate::domain::ts_module::token::Token::Null)
+    }
+  }
+}
+
+/// Writes a name or `object.property`.
+fn print_reference(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  reference: &crate::domain::ts_module::reference::Reference,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  match reference {
+    crate::domain::ts_module::reference::Reference::Name(name) => writer.ident(name),
+    crate::domain::ts_module::reference::Reference::Member { object, property } => {
+      print_object(writer, object, projection);
+      writer.token(crate::domain::ts_module::token::Token::Dot);
+      writer.member_name(property);
+    }
+  }
+}
+
+/// Writes a member object or a callee, parenthesized when it binds more loosely than a call or is
+/// a number literal.
+fn print_object(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  object: &crate::domain::ts_module::expr::Expr,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  let loose = crate::domain::ts_module::precedence::Precedence::of(object)
+    < crate::domain::ts_module::precedence::Precedence::Call;
+  let number = std::matches!(
+    object,
+    crate::domain::ts_module::expr::Expr::Literal(
+      crate::domain::ts_module::literal::Literal::Number(_)
+    )
+  );
+  print_wrapped(writer, object, loose || number, projection);
+}
+
+/// Writes a prefix operator and its operand.
+fn print_unary(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  op: crate::domain::ts_module::unary_op::UnaryOp,
+  operand: &crate::domain::ts_module::expr::Expr,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  match op {
+    crate::domain::ts_module::unary_op::UnaryOp::Not => {
+      writer.token(crate::domain::ts_module::token::Token::Bang);
+    }
+    crate::domain::ts_module::unary_op::UnaryOp::TypeOf => {
+      writer.token(crate::domain::ts_module::token::Token::TypeOf);
+      writer.space();
+    }
+  }
+  let loose = crate::domain::ts_module::precedence::Precedence::of(operand)
+    < crate::domain::ts_module::precedence::Precedence::Unary;
+  print_wrapped(writer, operand, loose, projection);
+}
+
+/// The token that spells an infix operator.
+fn binary_token(
+  op: crate::domain::ts_module::binary_op::BinaryOp,
+) -> crate::domain::ts_module::token::Token {
+  match op {
+    crate::domain::ts_module::binary_op::BinaryOp::StrictEquals => {
+      crate::domain::ts_module::token::Token::StrictEquals
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals => {
+      crate::domain::ts_module::token::Token::StrictNotEquals
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::And => {
+      crate::domain::ts_module::token::Token::And
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::Or => crate::domain::ts_module::token::Token::Or,
+    crate::domain::ts_module::binary_op::BinaryOp::InstanceOf => {
+      crate::domain::ts_module::token::Token::InstanceOf
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::Add => {
+      crate::domain::ts_module::token::Token::Plus
+    }
+  }
+}
+
+/// Writes `left op right`, each operand parenthesized as the operator's precedence requires.
+fn print_binary(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  op: crate::domain::ts_module::binary_op::BinaryOp,
+  left: &crate::domain::ts_module::expr::Expr,
+  right: &crate::domain::ts_module::expr::Expr,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  let level = crate::domain::ts_module::precedence::Precedence::of_binary(op);
+  let left_loose = crate::domain::ts_module::precedence::Precedence::of(left) < level;
+  print_wrapped(writer, left, left_loose, projection);
+  writer.space();
+  writer.token(binary_token(op));
+  writer.space();
+  let right_loose = crate::domain::ts_module::precedence::Precedence::of(right) <= level;
+  print_wrapped(writer, right, right_loose, projection);
+}
+
+/// Writes `expr`, inside parentheses when `wrap` holds.
+fn print_wrapped(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  expr: &crate::domain::ts_module::expr::Expr,
+  wrap: bool,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  if wrap {
+    writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  }
+  print_expr(writer, expr, projection);
+  if wrap {
+    writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  }
+}
+
+/// Writes `items` in order, the one list separator between them.
+fn print_list<T>(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  items: &[T],
+  projection: crate::domain::ts_module::projection::Projection,
+  each: fn(
+    &mut crate::domain::ts_module::script_writer::ScriptWriter,
+    &T,
+    crate::domain::ts_module::projection::Projection,
+  ),
+) {
+  for (index, item) in items.iter().enumerate() {
+    if index > 0 {
+      writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
+    }
+    each(writer, item, projection);
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  /// A string carrying every D5 hazard class: the house quote, a backslash, `</script`, `<!--`,
+  /// U+2028, U+2029 and a newline.
+  const HAZARD: &str = "it's \\ </script> <!-- \u{2028}\u{2029}\n";
+
+  /// `HAZARD` as the one encoder prints it in the house (single) quote.
+  const ENCODED: &str = "'it\\'s \\\\ \\u003c/script> \\u003c!-- \\u2028\\u2029\\n'";
+
+  /// A checked name read.
+  fn name(text: &str) -> crate::domain::ts_module::expr::Expr {
+    match crate::domain::js_literal::js_ident::JsIdent::new(text) {
+      std::result::Result::Ok(ident) => crate::domain::ts_module::expr::Expr::ident(ident),
+      std::result::Result::Err(refusal) => std::panic!("fixture name {text:?}: {refusal}"),
+    }
+  }
+
+  /// A checked name as an assignable place.
+  fn place(text: &str) -> crate::domain::ts_module::reference::Reference {
+    match crate::domain::js_literal::js_ident::JsIdent::new(text) {
+      std::result::Result::Ok(ident) => crate::domain::ts_module::reference::Reference::name(ident),
+      std::result::Result::Err(refusal) => std::panic!("fixture name {text:?}: {refusal}"),
+    }
+  }
+
+  /// A checked member name.
+  fn member(text: &str) -> crate::domain::ts_module::member_name::MemberName {
+    match crate::domain::ts_module::member_name::MemberName::new(text) {
+      std::result::Result::Ok(member) => member,
+      std::result::Result::Err(refusal) => std::panic!("fixture member {text:?}: {refusal}"),
+    }
+  }
+
+  /// `object.property`.
+  fn dot(
+    object: crate::domain::ts_module::expr::Expr,
+    property: &str,
+  ) -> crate::domain::ts_module::expr::Expr {
+    crate::domain::ts_module::expr::Expr::member(object, member(property))
+  }
+
+  /// `left op right`.
+  fn bin(
+    op: crate::domain::ts_module::binary_op::BinaryOp,
+    left: crate::domain::ts_module::expr::Expr,
+    right: crate::domain::ts_module::expr::Expr,
+  ) -> crate::domain::ts_module::expr::Expr {
+    crate::domain::ts_module::expr::Expr::binary(op, left, right)
+  }
+
+  /// A read of the DOM class `interface`.
+  fn class(
+    interface: crate::domain::ts_module::dom_interface::DomInterface,
+  ) -> crate::domain::ts_module::expr::Expr {
+    crate::domain::ts_module::expr::Expr::dom_class(interface)
+  }
+
+  /// `expr` printed in `projection`.
+  fn printed(
+    expr: &crate::domain::ts_module::expr::Expr,
+    projection: crate::domain::ts_module::projection::Projection,
+  ) -> std::string::String {
+    let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    );
+    super::print_expr(&mut writer, expr, projection);
+    writer.finish()
+  }
+
+  /// Asserts `expr` prints `ts` in TypeScript and `js` in JavaScript.
+  fn pins(expr: &crate::domain::ts_module::expr::Expr, ts: &str, js: &str) {
+    let typescript = crate::domain::ts_module::projection::Projection::TypeScript;
+    let javascript = crate::domain::ts_module::projection::Projection::JavaScript;
+    std::assert_eq!(printed(expr, typescript), ts, "TypeScript of {expr:?}");
+    std::assert_eq!(printed(expr, javascript), js, "JavaScript of {expr:?}");
+  }
+
+  #[test]
+  fn literals_print_the_same_in_both_projections() {
+    // Test: a string (single-quoted through the encoder), numbers, both booleans and `null`.
+    // Justification: a literal has no erasable slot, so the projections must agree byte for byte.
+    pins(
+      &crate::domain::ts_module::expr::Expr::string("video"),
+      "'video'",
+      "'video'",
+    );
+    pins(
+      &crate::domain::ts_module::expr::Expr::string(HAZARD),
+      ENCODED,
+      ENCODED,
+    );
+    pins(&crate::domain::ts_module::expr::Expr::number(0.0), "0", "0");
+    pins(
+      &crate::domain::ts_module::expr::Expr::number(-2.5),
+      "-2.5",
+      "-2.5",
+    );
+    pins(
+      &crate::domain::ts_module::expr::Expr::boolean(true),
+      "true",
+      "true",
+    );
+    pins(
+      &crate::domain::ts_module::expr::Expr::boolean(false),
+      "false",
+      "false",
+    );
+    pins(
+      &crate::domain::ts_module::expr::Expr::null(),
+      "null",
+      "null",
+    );
+  }
+
+  #[test]
+  fn names_and_members_print_dotted_with_reserved_member_names_allowed() {
+    // Test: `document`, `event.target`, and `media.play().catch`, whose member name is reserved.
+    // Justification: a member name after `.` is an IdentifierName; `catch` must print, not refuse.
+    pins(&name("document"), "document", "document");
+    pins(
+      &dot(name("event"), "target"),
+      "event.target",
+      "event.target",
+    );
+    let play = crate::domain::ts_module::expr::Expr::call(dot(name("media"), "play"), std::vec![]);
+    pins(
+      &dot(play, "catch"),
+      "media.play().catch",
+      "media.play().catch",
+    );
+  }
+
+  #[test]
+  fn calls_print_their_arguments_with_the_one_separator() {
+    // Test: `refresh()`, `document.querySelector(MEDIA)` and `f(a, 'b', 1, true)`.
+    // Justification: arguments are an ordered list joined by `LIST_SEPARATOR`, the inline-list home.
+    let none = crate::domain::ts_module::expr::Expr::call(name("refresh"), std::vec![]);
+    pins(&none, "refresh()", "refresh()");
+    let query = crate::domain::ts_module::expr::Expr::method_call(
+      name("document"),
+      member("querySelector"),
+      std::vec![name("MEDIA")],
+    );
+    pins(
+      &query,
+      "document.querySelector(MEDIA)",
+      "document.querySelector(MEDIA)",
+    );
+    let many = crate::domain::ts_module::expr::Expr::call(
+      name("f"),
+      std::vec![
+        name("a"),
+        crate::domain::ts_module::expr::Expr::string("b"),
+        crate::domain::ts_module::expr::Expr::number(1.0),
+        crate::domain::ts_module::expr::Expr::boolean(true),
+      ],
+    );
+    pins(&many, "f(a, 'b', 1, true)", "f(a, 'b', 1, true)");
+  }
+
+  #[test]
+  fn an_arrow_prints_its_annotations_only_in_typescript() {
+    // Test: a typed parameter and a `void` return annotation print in TypeScript and are erased in
+    // JavaScript; an empty body is `{}`; a body expands one statement per line.
+    // Justification: the arrow carries two erasable slots; the JavaScript is the TypeScript minus
+    // exactly those slots, parentheses kept.
+    let event = match crate::domain::js_literal::js_ident::JsIdent::new("event") {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name: {refusal}"),
+    };
+    let typed = crate::domain::ts_module::binding::Binding::typed(
+      event.clone(),
+      crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::MouseEvent,
+      ),
+    );
+    let void = std::option::Option::Some(crate::domain::ts_module::types::TsType::Void);
+    let empty = crate::domain::ts_module::expr::Expr::arrow(std::vec![], void.clone(), std::vec![]);
+    pins(&empty, "(): void => {}", "() => {}");
+    let one = crate::domain::ts_module::expr::Expr::arrow(
+      std::vec![typed],
+      void,
+      std::vec![crate::domain::ts_module::stmt::Stmt::Return(
+        std::option::Option::None
+      )],
+    );
+    pins(
+      &one,
+      "(event: MouseEvent): void => {\n  return;\n}",
+      "(event) => {\n  return;\n}",
+    );
+    let untyped = crate::domain::ts_module::expr::Expr::arrow(
+      std::vec![crate::domain::ts_module::binding::Binding::untyped(event)],
+      std::option::Option::None,
+      std::vec![],
+    );
+    pins(&untyped, "(event) => {}", "(event) => {}");
+  }
+
+  #[test]
+  fn an_assignment_writes_its_member_target() {
+    // Test: `media.currentTime = 0` and `media.muted = false`.
+    // Justification: the assignment target is a typed place, printed as a member reference.
+    let time = crate::domain::ts_module::expr::Expr::assign(
+      crate::domain::ts_module::reference::Reference::member(name("media"), member("currentTime")),
+      crate::domain::ts_module::expr::Expr::number(0.0),
+    );
+    pins(&time, "media.currentTime = 0", "media.currentTime = 0");
+    let muted = crate::domain::ts_module::expr::Expr::assign(
+      crate::domain::ts_module::reference::Reference::member(name("media"), member("muted")),
+      crate::domain::ts_module::expr::Expr::boolean(false),
+    );
+    pins(&muted, "media.muted = false", "media.muted = false");
+  }
+
+  #[test]
+  fn unary_not_groups_only_a_looser_operand() {
+    // Test: `!ready`, `!!ready`, `!f()` stay bare; `!(target instanceof Element)` is grouped.
+    // Justification: `!target instanceof Element` would negate the target, not the test.
+    let not = crate::domain::ts_module::expr::Expr::logical_not;
+    pins(&not(name("ready")), "!ready", "!ready");
+    pins(&not(not(name("ready"))), "!!ready", "!!ready");
+    let call = crate::domain::ts_module::expr::Expr::call(name("f"), std::vec![]);
+    pins(&not(call), "!f()", "!f()");
+    let test = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+      name("target"),
+      class(crate::domain::ts_module::dom_interface::DomInterface::Element),
+    );
+    pins(
+      &not(test),
+      "!(target instanceof Element)",
+      "!(target instanceof Element)",
+    );
+  }
+
+  #[test]
+  fn binary_operands_group_by_precedence_and_associativity() {
+    // Test: `a || b && c` needs no group, `(a || b) && c` does; `a && b && c` (left-nested) and
+    // `a && (b && c)` (right-nested) print differently; every operator prints its spelling.
+    // Justification: the printer is injective and reads back as the same tree (ch15 §151).
+    let or = crate::domain::ts_module::binary_op::BinaryOp::Or;
+    let and = crate::domain::ts_module::binary_op::BinaryOp::And;
+    let tight = bin(or, name("a"), bin(and, name("b"), name("c")));
+    pins(&tight, "a || b && c", "a || b && c");
+    let grouped = bin(and, bin(or, name("a"), name("b")), name("c"));
+    pins(&grouped, "(a || b) && c", "(a || b) && c");
+    let left = bin(and, bin(and, name("a"), name("b")), name("c"));
+    pins(&left, "a && b && c", "a && b && c");
+    let right = bin(and, name("a"), bin(and, name("b"), name("c")));
+    pins(&right, "a && (b && c)", "a && (b && c)");
+    let equals = crate::domain::ts_module::binary_op::BinaryOp::StrictEquals;
+    let differs = crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals;
+    let null = crate::domain::ts_module::expr::Expr::null;
+    pins(&bin(equals, name("a"), null()), "a === null", "a === null");
+    pins(&bin(differs, name("a"), null()), "a !== null", "a !== null");
+  }
+
+  #[test]
+  fn an_instanceof_test_reads_the_class_from_the_type_table() {
+    // Test: `media instanceof HTMLVideoElement` prints the class through `DomInterface::text`, the
+    // same text the type printer writes for `TsType::Dom(HtmlVideoElement)`, in both projections.
+    // Justification: one spelling home for a type and the class that narrows to it; a class read is
+    // a primary, so it is never grouped on the right of `instanceof`.
+    let video = crate::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement;
+    let test = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+      name("media"),
+      class(video),
+    );
+    pins(
+      &test,
+      "media instanceof HTMLVideoElement",
+      "media instanceof HTMLVideoElement",
+    );
+    let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    );
+    crate::domain::ts_module::type_printer::print_type(
+      &mut writer,
+      &crate::domain::ts_module::types::TsType::Dom(video),
+    );
+    let typescript = crate::domain::ts_module::projection::Projection::TypeScript;
+    std::assert_eq!(printed(&class(video), typescript), writer.finish());
+  }
+
+  #[test]
+  fn an_assignment_or_an_arrow_is_grouped_wherever_it_binds_too_loosely() {
+    // Test: `(a = b) === c`, `(a = b).c`, `!(a = b)`, `a || (() => {})`, `(() => {}) || a` and
+    // `a || ((): void => {})`, which erases to `a || (() => {})`.
+    // Justification: an assignment or an arrow binds loosest; without its group `a = b === c`
+    // assigns the comparison, `a = b.c` reads a member of `b`, `!a = b` is an early SyntaxError and
+    // `a || () => {}` does not parse.
+    let assign = || crate::domain::ts_module::expr::Expr::assign(place("a"), name("b"));
+    let equals = crate::domain::ts_module::binary_op::BinaryOp::StrictEquals;
+    let compared = bin(equals, assign(), name("c"));
+    pins(&compared, "(a = b) === c", "(a = b) === c");
+    pins(&dot(assign(), "c"), "(a = b).c", "(a = b).c");
+    let negated = crate::domain::ts_module::expr::Expr::logical_not(assign());
+    pins(&negated, "!(a = b)", "!(a = b)");
+    let or = crate::domain::ts_module::binary_op::BinaryOp::Or;
+    let arrow = |returns: std::option::Option<crate::domain::ts_module::types::TsType>| {
+      crate::domain::ts_module::expr::Expr::arrow(std::vec![], returns, std::vec![])
+    };
+    let none = std::option::Option::None;
+    pins(
+      &bin(or, name("a"), arrow(none.clone())),
+      "a || (() => {})",
+      "a || (() => {})",
+    );
+    pins(
+      &bin(or, arrow(none), name("a")),
+      "(() => {}) || a",
+      "(() => {}) || a",
+    );
+    let void = std::option::Option::Some(crate::domain::ts_module::types::TsType::Void);
+    pins(
+      &bin(or, name("a"), arrow(void)),
+      "a || ((): void => {})",
+      "a || (() => {})",
+    );
+  }
+
+  #[test]
+  fn member_objects_and_callees_group_when_looser_than_a_call_or_a_number() {
+    // Test: `(1).toFixed()`, `(-1).x`, `(NaN).x` and an arrow called in place.
+    // Justification: `1.toFixed()` is a SyntaxError and `-1 .x` negates the read; every number
+    // literal is grouped as an object, the non-finite reads too; an arrow callee without its group
+    // is not a call at all.
+    let one = crate::domain::ts_module::expr::Expr::number(1.0);
+    let fixed =
+      crate::domain::ts_module::expr::Expr::method_call(one, member("toFixed"), std::vec![]);
+    pins(&fixed, "(1).toFixed()", "(1).toFixed()");
+    let negative = dot(crate::domain::ts_module::expr::Expr::number(-1.0), "x");
+    pins(&negative, "(-1).x", "(-1).x");
+    let not_a_number = dot(crate::domain::ts_module::expr::Expr::number(f64::NAN), "x");
+    pins(&not_a_number, "(NaN).x", "(NaN).x");
+    let arrow = crate::domain::ts_module::expr::Expr::arrow(
+      std::vec![],
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::Void),
+      std::vec![],
+    );
+    let iife = crate::domain::ts_module::expr::Expr::call(arrow, std::vec![]);
+    pins(&iife, "((): void => {})()", "(() => {})()");
+  }
+
+  #[test]
+  fn an_object_literal_prints_bare_or_quoted_keys_and_empty_braces() {
+    // Test: `{}`; `{ method: 'POST', 'Content-Type': value }` (a member-name key bare, a
+    // hyphenated key as a string literal); a nested object as a value.
+    // Justification: one key text has one printed form (injective), and a key the grammar cannot
+    // spell bare must still reach the browser as the same property name.
+    let empty = match crate::domain::ts_module::expr::Expr::object(std::vec![]) {
+      std::result::Result::Ok(expr) => expr,
+      std::result::Result::Err(refusal) => std::panic!("fixture object: {refusal}"),
+    };
+    pins(&empty, "{}", "{}");
+    let init = match crate::domain::ts_module::expr::Expr::object(std::vec![
+      (
+        "method",
+        crate::domain::ts_module::expr::Expr::string("POST")
+      ),
+      ("Content-Type", name("value")),
+    ]) {
+      std::result::Result::Ok(expr) => expr,
+      std::result::Result::Err(refusal) => std::panic!("fixture object: {refusal}"),
+    };
+    pins(
+      &init,
+      "{ method: 'POST', 'Content-Type': value }",
+      "{ method: 'POST', 'Content-Type': value }",
+    );
+    let nested = match crate::domain::ts_module::expr::Expr::object(std::vec![("headers", init)]) {
+      std::result::Result::Ok(expr) => expr,
+      std::result::Result::Err(refusal) => std::panic!("fixture object: {refusal}"),
+    };
+    pins(
+      &nested,
+      "{ headers: { method: 'POST', 'Content-Type': value } }",
+      "{ headers: { method: 'POST', 'Content-Type': value } }",
+    );
+  }
+
+  #[test]
+  fn typeof_prints_as_a_word_before_its_operand() {
+    // Test: `typeof hook`, `typeof hook.reveal === 'function'` (no group: unary binds tighter than
+    // equality) and `typeof (a = b)` (grouped: an assignment binds looser than a prefix).
+    // Justification: `typeofhook` would be one identifier; the word operator needs its space, and
+    // grouping follows the same rule as `!`.
+    let type_of = crate::domain::ts_module::expr::Expr::type_of;
+    pins(&type_of(name("hook")), "typeof hook", "typeof hook");
+    let detect = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,
+      type_of(dot(name("hook"), "reveal")),
+      crate::domain::ts_module::expr::Expr::string("function"),
+    );
+    pins(
+      &detect,
+      "typeof hook.reveal === 'function'",
+      "typeof hook.reveal === 'function'",
+    );
+    let assigned = crate::domain::ts_module::expr::Expr::assign(place("a"), name("b"));
+    pins(&type_of(assigned), "typeof (a = b)", "typeof (a = b)");
+  }
+
+  #[test]
+  fn add_binds_tighter_than_relational_and_groups_its_right_nest() {
+    // Test: `a + b + c` (left-nested, flat), `a + (b + c)` (right-nested, grouped),
+    // `a + b === c` (no group: additive binds tighter than equality), `(a === b) + c` (grouped),
+    // `'[' + attribute + ']'` (a selector built from an attribute name).
+    // Justification: injective printing of the additive level, which sits between `instanceof` and
+    // the prefix operators in ECMA-262's grammar.
+    let add = crate::domain::ts_module::binary_op::BinaryOp::Add;
+    let equals = crate::domain::ts_module::binary_op::BinaryOp::StrictEquals;
+    pins(
+      &bin(add, bin(add, name("a"), name("b")), name("c")),
+      "a + b + c",
+      "a + b + c",
+    );
+    pins(
+      &bin(add, name("a"), bin(add, name("b"), name("c"))),
+      "a + (b + c)",
+      "a + (b + c)",
+    );
+    pins(
+      &bin(equals, bin(add, name("a"), name("b")), name("c")),
+      "a + b === c",
+      "a + b === c",
+    );
+    pins(
+      &bin(add, bin(equals, name("a"), name("b")), name("c")),
+      "(a === b) + c",
+      "(a === b) + c",
+    );
+    let selector = bin(
+      add,
+      bin(
+        add,
+        crate::domain::ts_module::expr::Expr::string("["),
+        name("attribute"),
+      ),
+      crate::domain::ts_module::expr::Expr::string("]"),
+    );
+    pins(&selector, "'[' + attribute + ']'", "'[' + attribute + ']'");
+  }
+
+  /// The hazard string at every expression position a string literal can take: a call argument,
+  /// both binary operands, a unary operand, a member object, an assigned value, an `instanceof`
+  /// operand and an arrow's returned value.
+  fn hazard_paths() -> [crate::domain::ts_module::expr::Expr; 7] {
+    let hazard = || crate::domain::ts_module::expr::Expr::string(HAZARD);
+    let equals = crate::domain::ts_module::binary_op::BinaryOp::StrictEquals;
+    [
+      crate::domain::ts_module::expr::Expr::call(name("f"), std::vec![hazard()]),
+      bin(equals, hazard(), hazard()),
+      crate::domain::ts_module::expr::Expr::logical_not(hazard()),
+      dot(hazard(), "length"),
+      crate::domain::ts_module::expr::Expr::assign(
+        crate::domain::ts_module::reference::Reference::member(name("a"), member("b")),
+        hazard(),
+      ),
+      bin(
+        crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+        hazard(),
+        class(crate::domain::ts_module::dom_interface::DomInterface::Element),
+      ),
+      crate::domain::ts_module::expr::Expr::arrow(
+        std::vec![],
+        std::option::Option::None,
+        std::vec![crate::domain::ts_module::stmt::Stmt::Return(
+          std::option::Option::Some(hazard())
+        )],
+      ),
+    ]
+  }
+
+  /// What each of `hazard_paths` prints (the same in both projections: no path has a type slot).
+  fn hazard_expected() -> [std::string::String; 7] {
+    [
+      ["f(", ENCODED, ")"].concat(),
+      [ENCODED, " === ", ENCODED].concat(),
+      ["!", ENCODED].concat(),
+      [ENCODED, ".length"].concat(),
+      ["a.b = ", ENCODED].concat(),
+      [ENCODED, " instanceof Element"].concat(),
+      ["() => {\n  return ", ENCODED, ";\n}"].concat(),
+    ]
+  }
+
+  #[test]
+  fn every_expression_string_path_carries_the_d5_hazards_encoded() {
+    // Test: at every expression position (`hazard_paths`) the hazard string prints as exactly the
+    // encoder's literal in both projections, and no raw `</script`, `<!--`, U+2028 or U+2029
+    // survives (the quote, backslash and newline are escaped inside `ENCODED`; the only raw
+    // newlines are the arrow body's layout).
+    // Justification: plan D5: every string literal goes through the one encoder, whatever the path.
+    for (path, expected) in hazard_paths().iter().zip(hazard_expected().iter()) {
+      pins(path, expected, expected);
+      for projection in [
+        crate::domain::ts_module::projection::Projection::TypeScript,
+        crate::domain::ts_module::projection::Projection::JavaScript,
+      ] {
+        let text = printed(path, projection).to_ascii_lowercase();
+        std::assert!(
+          !text.contains("</script") && !text.contains("<!--"),
+          "{text}"
+        );
+        std::assert!(
+          !text.contains('\u{2028}') && !text.contains('\u{2029}'),
+          "{text}"
+        );
+      }
+    }
+  }
+}

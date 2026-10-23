@@ -1,0 +1,152 @@
+//! `FetchRow`: one scripted answer, a method and URL in, a status and body out.
+//!
+//! THE URL CONTRACT, the same in every executor: `url` is the request's URL as the Fetch standard
+//! records it, the WHATWG URL parse of the script's argument against the document's base URL
+//! (`HostLocation::href`), serialized, which is what `new Request(input).url` returns. Every executor
+//! resolves a request's URL BEFORE it asks `FetchScript::answer` (a browser does it natively; the
+//! Boa host resolves with a WHATWG URL implementation, HOST-A), so a script that writes
+//! `fetch('/v1/x')` on `https://a.example/app` is answered by the row for `https://a.example/v1/x`
+//! in Boa, Chrome and WebKit alike. A row therefore holds an ABSOLUTE URL spelled as the URL
+//! serializer writes it (a lowercase host, the root path's `/`); `new` refuses a URL with no scheme
+//! (`has_scheme`, the rule `HostLocation::new` shares), and the full serialization is the vector
+//! author's to write. A URL that does not parse is the script's own TypeError, as in a browser,
+//! never a row and never a refusal.
+//!
+//! A row matches on its normalized method and that URL compared byte for byte; there is no
+//! pattern, prefix or wildcard, so a vector names every request it expects (PRD-875 plan HOST-A:
+//! "method + URL → status + body"). `status` is in 200..=599, the range a `Response` can be built
+//! with, and a null-body status (204, 205, 304) carries an empty body, which every executor serves
+//! as no body. The fields are PRIVATE and read through `method`, `url`, `status` and `body`, so
+//! `new` is the only way to build a row and nothing can change one after `new` checked it; a field
+//! HOST-A adds LAST-POSITION (a request body, response headers) changes `new` and gains an
+//! accessor, never every vector.
+//!
+//! Revision History
+//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `method`, `url`, `status`, `body`.
+//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the URL contract (resolved and serialized,
+//!   every executor resolves first), the validated constructor `new` (absolute URL, 200..=599, no
+//!   body on a null-body status) and `#[non_exhaustive]`.
+//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): the fields are private, read through
+//!   `method()`, `url()`, `status()` and `body()` (public fields under `#[non_exhaustive]` let any
+//!   crate assign `row.status = 101` after `new`); `has_scheme` moved to its own leaf, shared with
+//!   `HostLocation::new`; the tests read through the accessors.
+
+/// The statuses whose response has no body (WHATWG Fetch "null body status") in 200..=599.
+const NULL_BODY_STATUSES: [u16; 3] = [204, 205, 304];
+
+/// One scripted fetch answer, valid by construction.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct FetchRow {
+  /// The method this row answers.
+  method: crate::domain::vectors::host::fetch_method::FetchMethod,
+  /// The absolute, serialized URL this row answers.
+  url: std::string::String,
+  /// The HTTP status the response carries, in 200..=599.
+  status: u16,
+  /// The response body, as text; empty for a null-body status.
+  body: std::string::String,
+}
+
+impl FetchRow {
+  /// A row answering `method` on `url` with `status` and `body`, or the first rule it breaks.
+  pub fn new(
+    method: crate::domain::vectors::host::fetch_method::FetchMethod,
+    url: &str,
+    status: u16,
+    body: &str,
+  ) -> std::result::Result<FetchRow, crate::error::vector_error::VectorError> {
+    if !crate::domain::vectors::host::has_scheme::has_scheme(url) {
+      return std::result::Result::Err(crate::error::vector_error::VectorError::RelativeFetchUrl {
+        url: std::string::String::from(url),
+      });
+    }
+    if !(200..=599).contains(&status) {
+      return std::result::Result::Err(
+        crate::error::vector_error::VectorError::FetchStatusOutOfRange { status },
+      );
+    }
+    if NULL_BODY_STATUSES.contains(&status) && !body.is_empty() {
+      return std::result::Result::Err(
+        crate::error::vector_error::VectorError::BodyOnNullBodyStatus { status },
+      );
+    }
+    std::result::Result::Ok(FetchRow {
+      method,
+      url: std::string::String::from(url),
+      status,
+      body: std::string::String::from(body),
+    })
+  }
+
+  /// The method this row answers.
+  pub fn method(&self) -> crate::domain::vectors::host::fetch_method::FetchMethod {
+    self.method
+  }
+
+  /// The absolute, serialized URL this row answers.
+  pub fn url(&self) -> &str {
+    &self.url
+  }
+
+  /// The HTTP status the response carries, in 200..=599.
+  pub fn status(&self) -> u16 {
+    self.status
+  }
+
+  /// The response body, as text; empty for a null-body status.
+  pub fn body(&self) -> &str {
+    &self.body
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn an_absolute_row_builds_and_a_relative_one_is_refused() {
+    // Test: an absolute URL builds and reads back through every accessor; a path, a
+    // protocol-relative URL and a query are refused.
+    // Justification: every executor resolves before matching, so a relative row could never answer.
+    let get = crate::domain::vectors::host::fetch_method::FetchMethod::Get;
+    let row = super::FetchRow::new(get, "https://a.example/v1/x", 200, "{}");
+    std::assert!(row.is_ok_and(|built| {
+      built.method() == get
+        && built.url() == "https://a.example/v1/x"
+        && built.status() == 200
+        && built.body() == "{}"
+    }));
+    for relative in ["/v1/x", "v1/x", "//a.example/v1/x", "?q=a:b", ""] {
+      std::assert_eq!(
+        super::FetchRow::new(get, relative, 200, ""),
+        std::result::Result::Err(crate::error::vector_error::VectorError::RelativeFetchUrl {
+          url: std::string::String::from(relative),
+        })
+      );
+    }
+  }
+
+  #[test]
+  fn the_status_range_and_null_body_statuses_are_enforced() {
+    // Test: 200 and 599 build; 199 and 600 are refused; 204 builds empty and is refused with a body.
+    // Justification: a row one executor cannot serve would make executors disagree on one vector.
+    let get = crate::domain::vectors::host::fetch_method::FetchMethod::Get;
+    let url = "https://a.example/";
+    std::assert!(super::FetchRow::new(get, url, 200, "a").is_ok());
+    std::assert!(super::FetchRow::new(get, url, 599, "a").is_ok());
+    for status in [199, 600] {
+      std::assert_eq!(
+        super::FetchRow::new(get, url, status, ""),
+        std::result::Result::Err(
+          crate::error::vector_error::VectorError::FetchStatusOutOfRange { status }
+        )
+      );
+    }
+    std::assert!(super::FetchRow::new(get, url, 204, "").is_ok());
+    std::assert_eq!(
+      super::FetchRow::new(get, url, 204, "x"),
+      std::result::Result::Err(
+        crate::error::vector_error::VectorError::BodyOnNullBodyStatus { status: 204 }
+      )
+    );
+  }
+}

@@ -1,0 +1,94 @@
+//! `TsType`, the ONE TypeScript type-syntax printer's model: types for script locals only.
+//!
+//! TypeScript-only (it stays out of the language-neutral `expr`/`stmt`, Scott's F3). Types for
+//! script locals only: Snapp wire-record types are the nlang_x engine's and N Lang's, imported and
+//! never printed here (plan D1, M1B; UCE-JOINT question 7: the engine's TypeScript target prints
+//! type SYNTAX through this one printer).
+//!
+//! The body model refers to a `TsType` from exactly two annotation slots, a `Binding`'s (`binding`)
+//! and an arrow's return (`expr::Expr::Arrow`). The JavaScript projection erases both, and the
+//! Python printer (W5-HERMES) maps or refuses each type. There is no type-assertion node.
+//!
+//! CLOSED: the DOM interfaces the first generated seam needs (`Dom`, spelled by
+//! `dom_interface::DomInterface`'s one table, the same text an `instanceof` class read prints),
+//! `void`, `null` and a binary union. Nothing is open-ended (no type named by caller text). A union
+//! is printed right-nested flat and left-nested in parentheses (`type_printer`), so the printer is
+//! total and injective with no validating constructor. M1B's remaining members (`string`, `number`,
+//! `boolean`, `undefined`, `unknown`, arrays, `NodeListOf<T>`, function and record types for locals,
+//! the predefined-type-name refusal for declared type names, plan §8.3 O-18) are LAST-POSITION
+//! variants (ch15 §172).
+//!
+//! Revision History
+//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1B.
+//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//!   FILLED. `TsType::{Element, HtmlElement, HtmlVideoElement, Event, MouseEvent, Void, Null, Union}`
+//!   with `union` and `or_null`.
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): the five DOM variants fold into
+//!   `Dom(DomInterface)`, so the type and the `instanceof` class read print from one table (never
+//!   shipped, so no LAST-POSITION break). W0-A's F3 sentence is restored verbatim; the type-assertion
+//!   slot is gone with `Expr::TypeAssertion`.
+//! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `String`, `Number` and `Boolean`
+//!   appended LAST — the three primitive annotations the second generated seam's parameters take
+//!   (M1B's listed members, three of them).
+
+/// A TypeScript type, for an annotation slot.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum TsType {
+  /// A DOM interface (`Element`, `HTMLVideoElement`, …), spelled by `DomInterface::text`.
+  Dom(crate::domain::ts_module::dom_interface::DomInterface),
+  /// `void` (a function that returns nothing).
+  Void,
+  /// `null`.
+  Null,
+  /// `left | right`.
+  Union(std::boxed::Box<TsType>, std::boxed::Box<TsType>),
+  /// `string`.
+  String,
+  /// `number`.
+  Number,
+  /// `boolean`.
+  Boolean,
+}
+
+impl TsType {
+  /// The union of two types.
+  pub fn union(left: TsType, right: TsType) -> TsType {
+    TsType::Union(std::boxed::Box::new(left), std::boxed::Box::new(right))
+  }
+
+  /// `self | null`, the type of a DOM lookup that may find nothing.
+  ///
+  /// ```
+  /// let video = squillo_tsgen::domain::ts_module::types::TsType::Dom(
+  ///   squillo_tsgen::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement,
+  /// );
+  /// std::assert_eq!(
+  ///   video.clone().or_null(),
+  ///   squillo_tsgen::domain::ts_module::types::TsType::union(
+  ///     video,
+  ///     squillo_tsgen::domain::ts_module::types::TsType::Null,
+  ///   )
+  /// );
+  /// ```
+  pub fn or_null(self) -> TsType {
+    TsType::union(self, TsType::Null)
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn or_null_is_the_union_with_null_on_the_right() {
+    // Test: the builder's shape.
+    // Justification: `T | null` is the type of every DOM lookup; it must be one value, not two.
+    let element =
+      super::TsType::Dom(crate::domain::ts_module::dom_interface::DomInterface::HtmlElement);
+    std::assert_eq!(
+      super::TsType::or_null(element.clone()),
+      super::TsType::Union(
+        std::boxed::Box::new(element),
+        std::boxed::Box::new(super::TsType::Null)
+      )
+    );
+  }
+}

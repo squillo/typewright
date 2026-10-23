@@ -1,0 +1,27 @@
+error[E0631]: type mismatch in closure arguments
+  --> tests/ui/typed/handler_wrong_event.rs:11:9
+   |
+11 |         b.add_event_listener(
+   |           ^^^^^^^^^^^^^^^^^^ expected due to this
+...
+16 | /         |_h,
+17 | |          _event: &squillo_tsgen::domain::typed::var::Var<
+18 | |           '_,
+19 | |           squillo_tsgen::domain::typed::element::Element,
+20 | |         >| std::result::Result::Ok(()),
+   | |__________- found signature defined here
+   |
+   = note: expected closure signature `for<'a, 'b, 'c> fn(&'a mut squillo_tsgen::domain::typed::block::Block<'_, 'b, TsVoid>, &'c Var<'_, squillo_tsgen::domain::typed::mouse_event::MouseEvent>) -> _`
+              found closure signature `fn(&mut squillo_tsgen::domain::typed::block::Block<'_, '_, TsVoid>, &Var<'_, squillo_tsgen::domain::typed::element::Element>) -> _`
+note: required by a bound in `squillo_tsgen::domain::typed::block::Block::<'s, 'b, R>::add_event_listener`
+  --> src/domain/typed/block.rs
+   |
+   |     pub fn add_event_listener<E, F>(
+   |            ------------------ required by a bound in this associated function
+...
+   |       F: FnOnce(
+   |  ________^
+   | |       &mut Block<'s, '_, crate::domain::typed::ts_void::TsVoid>,
+   | |       &crate::domain::typed::var::Var<'s, E::Event>,
+   | |     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+   | |_______________________________________________________________________^ required by this bound in `Block::<'s, 'b, R>::add_event_listener`

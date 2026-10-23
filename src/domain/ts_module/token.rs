@@ -1,0 +1,239 @@
+//! `Token`: every keyword, punctuator and operator spelling the one printer writes, in one table.
+//!
+//! The printer never spells a piece of fixed script text inline: punctuators, keywords, the operator
+//! spellings of `unary_op::UnaryOp` and `binary_op::BinaryOp`, and the two non-finite global reads
+//! all come from this closed table, so each fixed spelling has one home. The DOM interface names have
+//! their own one table (`dom_interface::DomInterface::text`), read by the type printer and the
+//! `instanceof` class read alike. The operator ENUMS stay language-neutral meanings (Scott's F3);
+//! this table is the TypeScript/JavaScript printer's spelling of them, and the Python printer
+//! (W5-HERMES) owns its own. The list separator is not here: it is
+//! `domain::js_literal::list_separator::LIST_SEPARATOR` (W0-A), the one inline-list home.
+//!
+//! `NotANumber` and `Infinity` are global READS the number printer writes for a non-finite value;
+//! they are safe because no generated binding can shadow them (`JsIdent` refuses both names,
+//! `restricted_globals`). No token carries `<` or a line terminator (a test proves it), so the only
+//! place a script-data hazard could form between tokens is the writer's boundary, which refuses to.
+//! Crate-private: only the printer writes tokens. A new token is a LAST-POSITION variant
+//! (SQUILLO_BOOK ch15 §172).
+//!
+//! Revision History
+//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//!   NEW. Punctuators, the statement and literal keywords, `function`, `void`, `as`, the operator
+//!   spellings, the sign of a negative number and the two non-finite global reads.
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): `As` DELETED with
+//!   `Expr::TypeAssertion` (and the keyword test's `as` half with it); `Semicolon`'s doc corrected
+//!   (an `if` ends with `}`, like a block); the DOM interface names' own table is named.
+//! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): four LAST-POSITION tokens the
+//!   second generated seam needs: `Plus` (`BinaryOp::Add`), `TypeOf` (`UnaryOp::TypeOf`, a reserved
+//!   word), and the three primitive type keywords `StringType`/`NumberType`/`BooleanType` (`TsType::String`/`Number`/`Boolean`,
+//!   TypeScript projection only; contextual, not reserved).
+
+/// One fixed piece of script text the printer writes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum Token {
+  /// `(`.
+  OpenParen,
+  /// `)`.
+  CloseParen,
+  /// `{`.
+  OpenBrace,
+  /// `}`.
+  CloseBrace,
+  /// `.` (member access).
+  Dot,
+  /// `;` (every statement except a block and an `if` ends with one; the printer never relies on
+  /// ASI).
+  Semicolon,
+  /// `:` (a type annotation; TypeScript projection only).
+  Colon,
+  /// `=` (an initializer and an assignment).
+  Assign,
+  /// `=>` (an arrow function).
+  Arrow,
+  /// `|` (a union type; TypeScript projection only).
+  Pipe,
+  /// `-` (the sign of a negative number literal).
+  Minus,
+  /// `!` (`UnaryOp::Not`).
+  Bang,
+  /// `===` (`BinaryOp::StrictEquals`).
+  StrictEquals,
+  /// `!==` (`BinaryOp::StrictNotEquals`).
+  StrictNotEquals,
+  /// `&&` (`BinaryOp::And`).
+  And,
+  /// `||` (`BinaryOp::Or`).
+  Or,
+  /// `instanceof` (`BinaryOp::InstanceOf`).
+  InstanceOf,
+  /// `function` (the module wrapper's function expression).
+  Function,
+  /// `const`.
+  Const,
+  /// `let`.
+  Let,
+  /// `if`.
+  If,
+  /// `else`.
+  Else,
+  /// `return`.
+  Return,
+  /// `null` (the literal, and the `null` type).
+  Null,
+  /// `true`.
+  True,
+  /// `false`.
+  False,
+  /// `void` (the `void` type; TypeScript projection only).
+  Void,
+  /// `NaN`, the global read a NaN number literal prints as.
+  NotANumber,
+  /// `Infinity`, the global read an infinite number literal prints as.
+  Infinity,
+  /// `+` (`BinaryOp::Add`).
+  Plus,
+  /// `typeof` (`UnaryOp::TypeOf`).
+  TypeOf,
+  /// `string` (`TsType::String`; TypeScript projection only).
+  StringType,
+  /// `number` (`TsType::Number`; TypeScript projection only).
+  NumberType,
+  /// `boolean` (`TsType::Boolean`; TypeScript projection only).
+  BooleanType,
+}
+
+impl Token {
+  /// The token's exact text.
+  pub(crate) const fn text(self) -> &'static str {
+    match self {
+      Token::OpenParen => "(",
+      Token::CloseParen => ")",
+      Token::OpenBrace => "{",
+      Token::CloseBrace => "}",
+      Token::Dot => ".",
+      Token::Semicolon => ";",
+      Token::Colon => ":",
+      Token::Assign => "=",
+      Token::Arrow => "=>",
+      Token::Pipe => "|",
+      Token::Minus => "-",
+      Token::Bang => "!",
+      Token::StrictEquals => "===",
+      Token::StrictNotEquals => "!==",
+      Token::And => "&&",
+      Token::Or => "||",
+      Token::InstanceOf => "instanceof",
+      Token::Function => "function",
+      Token::Const => "const",
+      Token::Let => "let",
+      Token::If => "if",
+      Token::Else => "else",
+      Token::Return => "return",
+      Token::Null => "null",
+      Token::True => "true",
+      Token::False => "false",
+      Token::Void => "void",
+      Token::NotANumber => "NaN",
+      Token::Infinity => "Infinity",
+      Token::Plus => "+",
+      Token::TypeOf => "typeof",
+      Token::StringType => "string",
+      Token::NumberType => "number",
+      Token::BooleanType => "boolean",
+    }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  /// Every token, in declaration order.
+  const ALL: [super::Token; 34] = [
+    super::Token::OpenParen,
+    super::Token::CloseParen,
+    super::Token::OpenBrace,
+    super::Token::CloseBrace,
+    super::Token::Dot,
+    super::Token::Semicolon,
+    super::Token::Colon,
+    super::Token::Assign,
+    super::Token::Arrow,
+    super::Token::Pipe,
+    super::Token::Minus,
+    super::Token::Bang,
+    super::Token::StrictEquals,
+    super::Token::StrictNotEquals,
+    super::Token::And,
+    super::Token::Or,
+    super::Token::InstanceOf,
+    super::Token::Function,
+    super::Token::Const,
+    super::Token::Let,
+    super::Token::If,
+    super::Token::Else,
+    super::Token::Return,
+    super::Token::Null,
+    super::Token::True,
+    super::Token::False,
+    super::Token::Void,
+    super::Token::NotANumber,
+    super::Token::Infinity,
+    super::Token::Plus,
+    super::Token::TypeOf,
+    super::Token::StringType,
+    super::Token::NumberType,
+    super::Token::BooleanType,
+  ];
+
+  #[test]
+  fn every_token_is_distinct_non_empty_and_hazard_free() {
+    // Test: no two tokens share a spelling, none is empty, none carries `<` or a line terminator.
+    // Justification: the printer is injective only if its fixed spellings are; a `<` inside a
+    // token would let a script-data hazard form where the writer's boundary rule cannot see it.
+    for (index, token) in ALL.iter().enumerate() {
+      let text = super::Token::text(*token);
+      std::assert!(!text.is_empty(), "{token:?} is empty");
+      std::assert!(!text.contains('<') && !text.contains('\n'), "{token:?}");
+      for later in &ALL[index + 1..] {
+        std::assert_ne!(text, super::Token::text(*later), "{token:?} and {later:?}");
+      }
+    }
+  }
+
+  #[test]
+  fn the_keyword_tokens_are_reserved_words() {
+    // Test: each keyword and literal token is in the one reserved-word list.
+    // Justification: a keyword `JsIdent` accepted could be printed as a binding and as a keyword.
+    for keyword in [
+      super::Token::InstanceOf,
+      super::Token::Function,
+      super::Token::Const,
+      super::Token::Let,
+      super::Token::If,
+      super::Token::Else,
+      super::Token::Return,
+      super::Token::Null,
+      super::Token::True,
+      super::Token::False,
+      super::Token::Void,
+      super::Token::TypeOf,
+    ] {
+      std::assert!(
+        crate::domain::js_literal::reserved_words::RESERVED_WORDS
+          .contains(&super::Token::text(keyword)),
+        "{keyword:?}"
+      );
+    }
+  }
+
+  #[test]
+  fn the_global_reads_are_the_restricted_globals() {
+    // Test: the two non-finite reads are names `JsIdent` refuses to bind.
+    // Justification: a read of `NaN` or `Infinity` is only safe because nothing generated shadows it.
+    for token in [super::Token::NotANumber, super::Token::Infinity] {
+      std::assert!(
+        crate::domain::js_literal::restricted_globals::RESTRICTED_GLOBALS
+          .contains(&super::Token::text(token))
+      );
+    }
+  }
+}

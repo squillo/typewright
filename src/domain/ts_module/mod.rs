@@ -1,0 +1,69 @@
+//! The typed script model and its one printer — filled by M1A, M1B and W1B-MODEL, each the sole
+//! editor of its own leaf files (PRD-875 plan §5.3).
+//!
+//! The program IS this typed value; its TypeScript rendering is for review and the type verdict, and
+//! its JavaScript is the type-erased projection (`compile_native`, plan D4; Scott's R-Q). Per Scott's
+//! F3 ruling the body nodes are LANGUAGE-NEUTRAL: `expr` and `stmt` carry no TypeScript-only
+//! syntax, so the Python printer (`domain::py_module`, W5-HERMES) prints the same nodes; the
+//! TypeScript-only nodes (`types`, `decl`, and the `export` forms in `module`) stay here. There is
+//! no node that prints caller text verbatim except the counted `LegacyHtmlSink` (plan D10), and no
+//! map is iterated anywhere in the printer (plan D11). SQUILLO_BOOK ch15 §527.
+//!
+//! PARTLY FILLED (2026-10-15, the subset the first generated seam needs): `literal`, `expr`,
+//! `stmt`, `types`, `module` (the house IIFE), `projection`, `print_style`, `printer`, and the
+//! leaves of the two later groups below: the model leaves `binary_op`, `unary_op`, `member_name`,
+//! `reference`, `binding`, `dom_interface`, and the crate-private printer parts `token`,
+//! `script_writer`, `precedence`, `expr_printer`, `type_printer`, `annotation_printer`,
+//! `binding_printer`, `block_printer`, `stmt_printer`. STILL PLACEHOLDERS: `decl`, `fragment`,
+//! `html_sink`, `ident`, `layout`, `param_slot`, `regex_literal`, `trailing_comment`.
+//!
+//! Revision History
+//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW. Sixteen placeholder leaves declared; no items.
+//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//!   nine leaves appended LAST-POSITION as a second group after a blank line (four public model
+//!   leaves, five crate-private printer parts; alphabetical inside the group, so rustfmt's module
+//!   reordering moves nothing); the sixteen charter lines are unchanged.
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): W0-A's F3 sentence restored
+//!   verbatim (the 19:50 rewording is withdrawn). In the second group `writer` is renamed
+//!   `script_writer` (a file is named for its item; that group was never shipped). Six leaves are
+//!   appended LAST-POSITION as a third group after a blank line, alphabetical inside it: the model
+//!   leaves `binding` (moved out of `ident`, which is W0-A's placeholder again) and `dom_interface`,
+//!   and the printer parts `annotation_printer`, `binding_printer`, `block_printer`, `stmt_printer`
+//!   (one crate-visible function per file). The sixteen charter lines are unchanged.
+
+pub mod decl;
+pub mod expr;
+pub mod fragment;
+pub mod html_sink;
+pub mod ident;
+pub mod layout;
+pub mod literal;
+pub mod module;
+pub mod param_slot;
+pub mod print_style;
+pub mod printer;
+pub mod projection;
+pub mod regex_literal;
+pub mod stmt;
+pub mod trailing_comment;
+pub mod types;
+
+pub mod binary_op;
+pub(crate) mod expr_printer;
+pub mod member_name;
+pub(crate) mod precedence;
+pub mod reference;
+pub(crate) mod script_writer;
+pub(crate) mod token;
+pub(crate) mod type_printer;
+pub mod unary_op;
+
+pub(crate) mod annotation_printer;
+pub mod binding;
+pub(crate) mod binding_printer;
+pub(crate) mod block_printer;
+pub mod dom_interface;
+
+// PRD-608-EXT ONS-6 (2026-10-20): the object-literal entry, appended LAST.
+pub mod object_entry;
+pub(crate) mod stmt_printer;

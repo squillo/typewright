@@ -1,0 +1,446 @@
+//! A statement printed: `const`, `let`, an expression, `if`/`else`, `return`, a block.
+//!
+//! Part of THE ONE PRINTER (`printer`'s `//!` lists the parts and the house layout). `print_stmt`
+//! writes one statement without its line break (the enclosing block writes that, `block_printer`).
+//! Every statement except a block and an `if` ends with `;`, and a `return`'s value starts on the
+//! `return` line (a line break after `return` is an automatic semicolon).
+//!
+//! STATEMENT HEADS. An expression statement whose expression is a bare string literal is printed in
+//! parentheses, so it is never a directive (`'use strict'`). That is the one statement-head guard the
+//! model needs. TypeScript also reads a statement that starts with `type`, `interface`, `module`,
+//! `namespace`, `using`, `declare`, `abstract`, `async` or `global` as the start of a declaration
+//! when the next token on the same line is an identifier (after `module`/`namespace` also a string,
+//! after `global` also `{`; `isStartOfDeclaration`). No node here can put any of those right after a
+//! leading name: a name is followed only by `.`, `(`, `=`, a binary operator (a punctuator or the
+//! reserved word `instanceof`), `,`, `)` or `;`, and there is no `as` node. So such a statement always
+//! prints as the expression it is (a test pins three).
+//!
+//! Revision History
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW leaf, one item per file:
+//!   `print_stmt` and its private helpers moved here from `printer.rs` with their tests (`print_block`
+//!   calls it, so it is crate-visible and needs its own leaf). The directive guard no longer looks
+//!   through a type assertion (the node is gone); the statement-head reasoning above is new, and a
+//!   test pins statements led by contextual keywords. Fixture nouns are neutral (`media`, `OPEN`).
+//! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): an expression statement led by
+//!   an object literal is parenthesized like the bare-string directive (a `{` at a statement head is
+//!   a block); one test pins it.
+
+/// Writes one statement, without its line break (the enclosing block writes that).
+pub(crate) fn print_stmt(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  stmt: &crate::domain::ts_module::stmt::Stmt,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  match stmt {
+    crate::domain::ts_module::stmt::Stmt::Const { binding, init } => {
+      let keyword = crate::domain::ts_module::token::Token::Const;
+      let init = std::option::Option::Some(init);
+      print_declaration(writer, keyword, binding, init, projection)
+    }
+    crate::domain::ts_module::stmt::Stmt::Let { binding, init } => {
+      let keyword = crate::domain::ts_module::token::Token::Let;
+      print_declaration(writer, keyword, binding, init.as_ref(), projection)
+    }
+    crate::domain::ts_module::stmt::Stmt::Expression(expr) => {
+      print_expression_stmt(writer, expr, projection)
+    }
+    crate::domain::ts_module::stmt::Stmt::If {
+      test,
+      consequent,
+      alternate,
+    } => print_if(writer, test, consequent, alternate.as_deref(), projection),
+    crate::domain::ts_module::stmt::Stmt::Return(value) => {
+      writer.token(crate::domain::ts_module::token::Token::Return);
+      if let std::option::Option::Some(expr) = value {
+        writer.space();
+        crate::domain::ts_module::expr_printer::print_expr(writer, expr, projection);
+      }
+      writer.token(crate::domain::ts_module::token::Token::Semicolon);
+    }
+    crate::domain::ts_module::stmt::Stmt::Block(stmts) => {
+      crate::domain::ts_module::block_printer::print_block(writer, stmts, projection)
+    }
+  }
+}
+
+/// Writes `keyword binding;` or `keyword binding = init;`.
+fn print_declaration(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  keyword: crate::domain::ts_module::token::Token,
+  binding: &crate::domain::ts_module::binding::Binding,
+  init: std::option::Option<&crate::domain::ts_module::expr::Expr>,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  writer.token(keyword);
+  writer.space();
+  crate::domain::ts_module::binding_printer::print_binding(writer, binding, projection);
+  if let std::option::Option::Some(value) = init {
+    writer.space();
+    writer.token(crate::domain::ts_module::token::Token::Assign);
+    writer.space();
+    crate::domain::ts_module::expr_printer::print_expr(writer, value, projection);
+  }
+  writer.token(crate::domain::ts_module::token::Token::Semicolon);
+}
+
+/// Writes `expr;`, grouping a bare string literal so the statement is never a directive prologue
+/// (the module documentation explains why no other statement head needs a guard).
+fn print_expression_stmt(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  expr: &crate::domain::ts_module::expr::Expr,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  let directive_like = std::matches!(
+    expr,
+    crate::domain::ts_module::expr::Expr::Literal(
+      crate::domain::ts_module::literal::Literal::String(_)
+    ) | crate::domain::ts_module::expr::Expr::Object(_)
+  );
+  if directive_like {
+    writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  }
+  crate::domain::ts_module::expr_printer::print_expr(writer, expr, projection);
+  if directive_like {
+    writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  }
+  writer.token(crate::domain::ts_module::token::Token::Semicolon);
+}
+
+/// Writes `if (test) { … }`, then ` else { … }` when there is an alternate.
+fn print_if(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  test: &crate::domain::ts_module::expr::Expr,
+  consequent: &[crate::domain::ts_module::stmt::Stmt],
+  alternate: std::option::Option<&[crate::domain::ts_module::stmt::Stmt]>,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  writer.token(crate::domain::ts_module::token::Token::If);
+  writer.space();
+  writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  crate::domain::ts_module::expr_printer::print_expr(writer, test, projection);
+  writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  writer.space();
+  crate::domain::ts_module::block_printer::print_block(writer, consequent, projection);
+  if let std::option::Option::Some(otherwise) = alternate {
+    writer.space();
+    writer.token(crate::domain::ts_module::token::Token::Else);
+    writer.space();
+    crate::domain::ts_module::block_printer::print_block(writer, otherwise, projection);
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  /// A string carrying every D5 hazard class: the house quote, a backslash, `</script`, `<!--`,
+  /// U+2028, U+2029 and a newline.
+  const HAZARD: &str = "it's \\ </script> <!-- \u{2028}\u{2029}\n";
+
+  /// `HAZARD` as the one encoder prints it in the house (single) quote.
+  const ENCODED: &str = "'it\\'s \\\\ \\u003c/script> \\u003c!-- \\u2028\\u2029\\n'";
+
+  /// A checked name.
+  fn ident(text: &str) -> crate::domain::js_literal::js_ident::JsIdent {
+    match crate::domain::js_literal::js_ident::JsIdent::new(text) {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name {text:?}: {refusal}"),
+    }
+  }
+
+  /// A read of a checked name.
+  fn name(text: &str) -> crate::domain::ts_module::expr::Expr {
+    crate::domain::ts_module::expr::Expr::ident(ident(text))
+  }
+
+  /// The DOM type `interface`.
+  fn dom(
+    interface: crate::domain::ts_module::dom_interface::DomInterface,
+  ) -> crate::domain::ts_module::types::TsType {
+    crate::domain::ts_module::types::TsType::Dom(interface)
+  }
+
+  /// `callee()` as a statement.
+  fn call_stmt(callee: &str) -> crate::domain::ts_module::stmt::Stmt {
+    crate::domain::ts_module::stmt::Stmt::Expression(crate::domain::ts_module::expr::Expr::call(
+      name(callee),
+      std::vec![],
+    ))
+  }
+
+  /// `stmt` printed alone in `projection`.
+  fn printed(
+    stmt: &crate::domain::ts_module::stmt::Stmt,
+    projection: crate::domain::ts_module::projection::Projection,
+  ) -> std::string::String {
+    let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    );
+    super::print_stmt(&mut writer, stmt, projection);
+    writer.finish()
+  }
+
+  /// Asserts `stmt` prints `ts` in TypeScript and `js` in JavaScript.
+  fn pins(stmt: &crate::domain::ts_module::stmt::Stmt, ts: &str, js: &str) {
+    let typescript = crate::domain::ts_module::projection::Projection::TypeScript;
+    let javascript = crate::domain::ts_module::projection::Projection::JavaScript;
+    std::assert_eq!(printed(stmt, typescript), ts, "TypeScript of {stmt:?}");
+    std::assert_eq!(printed(stmt, javascript), js, "JavaScript of {stmt:?}");
+  }
+
+  #[test]
+  fn a_const_prints_its_annotation_only_in_typescript() {
+    // Test: a typed `const` loses exactly `: Type` in JavaScript; an untyped one prints the same.
+    // Justification: the declaration's annotation slot is the only difference between projections.
+    let typed = crate::domain::ts_module::stmt::Stmt::Const {
+      binding: crate::domain::ts_module::binding::Binding::typed(
+        ident("media"),
+        crate::domain::ts_module::types::TsType::or_null(dom(
+          crate::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement,
+        )),
+      ),
+      init: crate::domain::ts_module::expr::Expr::null(),
+    };
+    pins(
+      &typed,
+      "const media: HTMLVideoElement | null = null;",
+      "const media = null;",
+    );
+    let untyped = crate::domain::ts_module::stmt::Stmt::Const {
+      binding: crate::domain::ts_module::binding::Binding::untyped(ident("OPEN")),
+      init: crate::domain::ts_module::expr::Expr::string("[data-n=\"OPEN\"]"),
+    };
+    pins(
+      &untyped,
+      "const OPEN = '[data-n=\"OPEN\"]';",
+      "const OPEN = '[data-n=\"OPEN\"]';",
+    );
+  }
+
+  #[test]
+  fn a_let_prints_with_and_without_an_initializer() {
+    // Test: `let target: Element;` erases to `let target;`; `let count = 0;` is the same in both.
+    // Justification: `let` is the one declaration whose initializer is optional.
+    let declared = crate::domain::ts_module::stmt::Stmt::Let {
+      binding: crate::domain::ts_module::binding::Binding::typed(
+        ident("target"),
+        dom(crate::domain::ts_module::dom_interface::DomInterface::Element),
+      ),
+      init: std::option::Option::None,
+    };
+    pins(&declared, "let target: Element;", "let target;");
+    let counted = crate::domain::ts_module::stmt::Stmt::Let {
+      binding: crate::domain::ts_module::binding::Binding::untyped(ident("count")),
+      init: std::option::Option::Some(crate::domain::ts_module::expr::Expr::number(0.0)),
+    };
+    pins(&counted, "let count = 0;", "let count = 0;");
+  }
+
+  #[test]
+  fn expression_and_return_statements_end_with_a_semicolon() {
+    // Test: `refresh();`, `return;`, `return null;` and `return !ready;`.
+    // Justification: the printer never relies on automatic semicolon insertion.
+    pins(&call_stmt("refresh"), "refresh();", "refresh();");
+    let bare = crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::None);
+    pins(&bare, "return;", "return;");
+    let valued = crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::Some(
+      crate::domain::ts_module::expr::Expr::null(),
+    ));
+    pins(&valued, "return null;", "return null;");
+    let negated = crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::Some(
+      crate::domain::ts_module::expr::Expr::logical_not(name("ready")),
+    ));
+    pins(&negated, "return !ready;", "return !ready;");
+  }
+
+  #[test]
+  fn a_returned_arrow_starts_on_the_return_line() {
+    // Test: `return (event: Event): void => {` … `};` keeps the arrow's first token on the
+    // `return` line, one space after the keyword, in both projections.
+    // Justification: a line break after `return` is an automatic semicolon (the value would be
+    // lost), and a keyword glued to its value would be a different token.
+    let arrow = crate::domain::ts_module::expr::Expr::arrow(
+      std::vec![crate::domain::ts_module::binding::Binding::typed(
+        ident("event"),
+        dom(crate::domain::ts_module::dom_interface::DomInterface::Event),
+      )],
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::Void),
+      std::vec![call_stmt("refresh")],
+    );
+    let stmt = crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::Some(arrow));
+    pins(
+      &stmt,
+      "return (event: Event): void => {\n  refresh();\n};",
+      "return (event) => {\n  refresh();\n};",
+    );
+  }
+
+  #[test]
+  fn a_bare_string_statement_is_never_a_directive() {
+    // Test: an expression statement that is only a string literal prints in parentheses; a string
+    // with a member call does not.
+    // Justification: `'use strict';` as a body's first statement is a directive that changes the
+    // body's semantics; `('use strict');` is an ordinary expression.
+    let bare = crate::domain::ts_module::stmt::Stmt::Expression(
+      crate::domain::ts_module::expr::Expr::string("use strict"),
+    );
+    pins(&bare, "('use strict');", "('use strict');");
+    let called = crate::domain::ts_module::stmt::Stmt::Expression(
+      crate::domain::ts_module::expr::Expr::method_call(
+        crate::domain::ts_module::expr::Expr::string("a"),
+        match crate::domain::ts_module::member_name::MemberName::new("trim") {
+          std::result::Result::Ok(member) => member,
+          std::result::Result::Err(refusal) => std::panic!("fixture member: {refusal}"),
+        },
+        std::vec![],
+      ),
+    );
+    pins(&called, "'a'.trim();", "'a'.trim();");
+  }
+
+  #[test]
+  fn a_bare_object_statement_is_never_a_block() {
+    // Test: `({ ok: true });` — the object literal statement is grouped.
+    // Justification: `{ ok: true };` parses as a block holding a labelled statement, not an object.
+    let object = match crate::domain::ts_module::expr::Expr::object(std::vec![(
+      "ok",
+      crate::domain::ts_module::expr::Expr::boolean(true),
+    )]) {
+      std::result::Result::Ok(expr) => expr,
+      std::result::Result::Err(refusal) => std::panic!("fixture object: {refusal}"),
+    };
+    let stmt = crate::domain::ts_module::stmt::Stmt::Expression(object);
+    pins(&stmt, "({ ok: true });", "({ ok: true });");
+  }
+
+  #[test]
+  fn a_statement_led_by_a_contextual_keyword_stays_an_expression() {
+    // Test: `type instanceof Element;`, `namespace = module;` and `declare(abstract);` print the
+    // same in both projections, with nothing inserted.
+    // Justification: TypeScript starts a declaration at `type`/`namespace`/`declare` only when an
+    // identifier follows on the same line; the model can only follow a leading name with `instanceof`
+    // (a reserved word, never an identifier), `=`, `(` or `.`, so these stay expressions.
+    let instance = crate::domain::ts_module::stmt::Stmt::Expression(
+      crate::domain::ts_module::expr::Expr::binary(
+        crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+        name("type"),
+        crate::domain::ts_module::expr::Expr::dom_class(
+          crate::domain::ts_module::dom_interface::DomInterface::Element,
+        ),
+      ),
+    );
+    pins(
+      &instance,
+      "type instanceof Element;",
+      "type instanceof Element;",
+    );
+    let assigned = crate::domain::ts_module::stmt::Stmt::Expression(
+      crate::domain::ts_module::expr::Expr::assign(
+        crate::domain::ts_module::reference::Reference::name(ident("namespace")),
+        name("module"),
+      ),
+    );
+    pins(&assigned, "namespace = module;", "namespace = module;");
+    let called = crate::domain::ts_module::stmt::Stmt::Expression(
+      crate::domain::ts_module::expr::Expr::call(name("declare"), std::vec![name("abstract")]),
+    );
+    pins(&called, "declare(abstract);", "declare(abstract);");
+  }
+
+  #[test]
+  fn an_if_prints_empty_blocks_inline_and_an_else_only_when_given() {
+    // Test: `if (ready) {}` with no alternate, and `if (ready) {} else {}` with an empty one.
+    // Justification: `None` and `Some(empty)` are different values and must print differently.
+    let no_else = crate::domain::ts_module::stmt::Stmt::If {
+      test: name("ready"),
+      consequent: std::vec![],
+      alternate: std::option::Option::None,
+    };
+    pins(&no_else, "if (ready) {}", "if (ready) {}");
+    let empty_else = crate::domain::ts_module::stmt::Stmt::If {
+      test: name("ready"),
+      consequent: std::vec![],
+      alternate: std::option::Option::Some(std::vec![]),
+    };
+    pins(
+      &empty_else,
+      "if (ready) {} else {}",
+      "if (ready) {} else {}",
+    );
+  }
+
+  #[test]
+  fn an_if_else_indents_each_body_one_level() {
+    // Test: `if (ready) {` / `  return;` / `} else {` / `  refresh();` / `}`.
+    // Justification: the house layout puts each statement on its own line one level deeper.
+    let stmt = crate::domain::ts_module::stmt::Stmt::If {
+      test: name("ready"),
+      consequent: std::vec![crate::domain::ts_module::stmt::Stmt::Return(
+        std::option::Option::None
+      )],
+      alternate: std::option::Option::Some(std::vec![call_stmt("refresh")]),
+    };
+    let expected = "if (ready) {\n  return;\n} else {\n  refresh();\n}";
+    pins(&stmt, expected, expected);
+  }
+
+  #[test]
+  fn nested_blocks_indent_once_per_level() {
+    // Test: a block holding a block holding `return;` indents the return twice; `{}` when empty.
+    // Justification: the indent is the writer's depth, opened and closed by each block.
+    let inner = crate::domain::ts_module::stmt::Stmt::Block(std::vec![
+      crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::None)
+    ]);
+    let outer = crate::domain::ts_module::stmt::Stmt::Block(std::vec![inner]);
+    pins(
+      &outer,
+      "{\n  {\n    return;\n  }\n}",
+      "{\n  {\n    return;\n  }\n}",
+    );
+    let empty = crate::domain::ts_module::stmt::Stmt::Block(std::vec![]);
+    pins(&empty, "{}", "{}");
+  }
+
+  #[test]
+  fn every_statement_string_path_carries_the_d5_hazards_encoded() {
+    // Test: the hazard string as a `const` and a `let` initializer, a returned value, an `if` test
+    // and a whole expression statement prints as exactly the encoder's literal.
+    // Justification: plan D5: every string literal goes through the one encoder, whatever the path.
+    let hazard = || crate::domain::ts_module::expr::Expr::string(HAZARD);
+    let binding = || crate::domain::ts_module::binding::Binding::untyped(ident("value"));
+    let cases = [
+      (
+        crate::domain::ts_module::stmt::Stmt::Const {
+          binding: binding(),
+          init: hazard(),
+        },
+        ["const value = ", ENCODED, ";"].concat(),
+      ),
+      (
+        crate::domain::ts_module::stmt::Stmt::Let {
+          binding: binding(),
+          init: std::option::Option::Some(hazard()),
+        },
+        ["let value = ", ENCODED, ";"].concat(),
+      ),
+      (
+        crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::Some(hazard())),
+        ["return ", ENCODED, ";"].concat(),
+      ),
+      (
+        crate::domain::ts_module::stmt::Stmt::If {
+          test: hazard(),
+          consequent: std::vec![],
+          alternate: std::option::Option::None,
+        },
+        ["if (", ENCODED, ") {}"].concat(),
+      ),
+      (
+        crate::domain::ts_module::stmt::Stmt::Expression(hazard()),
+        ["(", ENCODED, ");"].concat(),
+      ),
+    ];
+    for (stmt, expected) in &cases {
+      pins(stmt, expected, expected);
+      std::assert!(!expected.contains('\n') && !expected.contains('\u{2028}'));
+    }
+  }
+}

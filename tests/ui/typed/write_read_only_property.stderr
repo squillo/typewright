@@ -1,0 +1,16 @@
+error[E0599]: no method named `set_button` found for reference `&Var<'_, squillo_tsgen::domain::typed::mouse_event::MouseEvent>` in the current scope
+  --> tests/ui/typed/write_read_only_property.rs:18:17
+   |
+18 |           event.set_button(h, &zero)
+   |                 ^^^^^^^^^^
+   |
+help: there is a method `button` with a similar name, but with different arguments
+  --> src/domain/typed/mouse_event.rs
+   |
+   | /   pub fn button(
+   | |     &self,
+   | |   ) -> std::result::Result<
+   | |     crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_number::TsNumber>,
+   | |     crate::error::build_error::BuildError,
+   | |   > {
+   | |___^

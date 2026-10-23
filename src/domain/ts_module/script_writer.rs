@@ -1,0 +1,308 @@
+//! `ScriptWriter`: the one typed writer under the printer, and the home of the token-boundary rule.
+//!
+//! The printer never appends text itself. It hands the writer TYPED pieces: a `Token`, a DOM
+//! interface name or the list separator from a closed table, a checked `JsIdent` or `MemberName`, a
+//! string value (written through the one encoder), a number, a space, a newline, an indent level. No
+//! caller text reaches the output verbatim: every byte is a closed table's spelling, a checked name,
+//! encoder output or a number's digits (SQUILLO_BOOK ch15 §527: no node prints caller text
+//! verbatim).
+//!
+//! THE TOKEN-BOUNDARY RULE (plan D5, CORRECTED 2026-10-15). Before each piece the writer looks at
+//! the last characters already written and the piece's first character, and writes one space when
+//! gluing them would form a different token or an HTML-significant sequence:
+//! - `<` before `!`, `/` or an ASCII letter (so `<!--`, `</script` and `<script` never form across
+//!   a boundary; in a classic script `<!--` opens an Annex B HTML-like comment);
+//! - `--` before `>` (so `-->` never forms; Annex B again);
+//! - `-` before `-` and `+` before `+` (so two signs never become a decrement or an increment);
+//! - `/` before `/` or `*` (so a division or a regular expression never opens a comment);
+//! - an identifier character before an identifier character (so two words never fuse).
+//!
+//! Inside a piece nothing can form: tokens carry no `<` (proven in `token`), names are ASCII word
+//! characters, digits are digits, and the encoder escapes every hazard inside a literal.
+//! Crate-private: only the printer writes, so the one printer stays the one printer.
+//!
+//! Revision History
+//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//!   NEW as `writer.rs`. `ScriptWriter` with typed pieces, indentation, and the token-boundary rule.
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): RENAMED to `script_writer.rs`, a
+//!   file named for its item. Code unchanged; the docs name the DOM interface table as a `fixed`
+//!   source (the type printer's inline names moved there).
+
+/// The printer's output buffer and position.
+#[derive(Debug)]
+pub(crate) struct ScriptWriter {
+  /// The script text so far.
+  out: std::string::String,
+  /// The style: the literal quote and the indent unit.
+  style: crate::domain::ts_module::print_style::PrintStyle,
+  /// The current indent level.
+  depth: usize,
+  /// True when nothing has been written on the current line yet (it still owes its indent).
+  line_start: bool,
+}
+
+impl ScriptWriter {
+  /// An empty writer at indent level zero.
+  pub(crate) fn new(style: crate::domain::ts_module::print_style::PrintStyle) -> ScriptWriter {
+    ScriptWriter {
+      out: std::string::String::new(),
+      style,
+      depth: 0,
+      line_start: true,
+    }
+  }
+
+  /// Writes one token from the closed token table.
+  pub(crate) fn token(&mut self, token: crate::domain::ts_module::token::Token) {
+    self.push(crate::domain::ts_module::token::Token::text(token));
+  }
+
+  /// Writes a fixed spelling from a closed table (a `DomInterface` name, the list separator); never
+  /// caller text.
+  pub(crate) fn fixed(&mut self, text: &'static str) {
+    self.push(text);
+  }
+
+  /// Writes a checked binding or read name.
+  pub(crate) fn ident(&mut self, ident: &crate::domain::js_literal::js_ident::JsIdent) {
+    self.push(ident.as_str());
+  }
+
+  /// Writes a checked member name (the part after a `.`).
+  pub(crate) fn member_name(&mut self, name: &crate::domain::ts_module::member_name::MemberName) {
+    self.push(name.as_str());
+  }
+
+  /// Writes `value` as one string literal in the style's quote, through the one encoder.
+  pub(crate) fn string_literal(&mut self, value: &str) {
+    let quote = crate::domain::ts_module::print_style::PrintStyle::quote_style(self.style);
+    self.begin(crate::domain::js_literal::quote_style::QuoteStyle::quote_char(quote));
+    crate::domain::js_literal::encode_into::encode_into(&mut self.out, value, quote);
+  }
+
+  /// Writes a number: `NaN`, an optional `-`, then `Infinity` or the shortest round-trip digits
+  /// (Rust's `Display` for `f64`, which never writes an exponent and parses back to the same value).
+  pub(crate) fn number(&mut self, value: f64) {
+    if value.is_nan() {
+      self.token(crate::domain::ts_module::token::Token::NotANumber);
+      return;
+    }
+    if value.is_sign_negative() {
+      self.token(crate::domain::ts_module::token::Token::Minus);
+    }
+    if value.is_infinite() {
+      self.token(crate::domain::ts_module::token::Token::Infinity);
+      return;
+    }
+    let digits = value.abs().to_string();
+    self.push(&digits);
+  }
+
+  /// Writes one space, unless the line is empty so far or a space was just written.
+  pub(crate) fn space(&mut self) {
+    if self.line_start || self.out.ends_with(' ') {
+      return;
+    }
+    self.out.push(' ');
+  }
+
+  /// Ends the line; the next piece starts the next line at the current indent level.
+  pub(crate) fn newline(&mut self) {
+    self.out.push('\n');
+    self.line_start = true;
+  }
+
+  /// Opens one indent level.
+  pub(crate) fn indent(&mut self) {
+    self.depth = self.depth.saturating_add(1);
+  }
+
+  /// Closes one indent level (never below zero).
+  pub(crate) fn dedent(&mut self) {
+    self.depth = self.depth.saturating_sub(1);
+  }
+
+  /// The text written.
+  pub(crate) fn finish(self) -> std::string::String {
+    self.out
+  }
+
+  /// Writes a non-empty piece after its indent or its boundary space.
+  fn push(&mut self, text: &str) {
+    if let std::option::Option::Some(first) = text.chars().next() {
+      self.begin(first);
+      self.out.push_str(text);
+    }
+  }
+
+  /// Prepares to write a piece starting with `first`: the line's indent at a line start, otherwise
+  /// the one space the token-boundary rule asks for, if any.
+  fn begin(&mut self, first: char) {
+    if self.line_start {
+      let unit = crate::domain::ts_module::print_style::PrintStyle::indent_unit(self.style);
+      for _ in 0..self.depth {
+        self.out.push_str(unit);
+      }
+      self.line_start = false;
+      return;
+    }
+    if needs_space(&self.out, first) {
+      self.out.push(' ');
+    }
+  }
+}
+
+/// Whether writing a piece that starts with `next` right after `out` would glue two tokens into a
+/// different token or an HTML-significant sequence (the module documentation lists the rule).
+fn needs_space(out: &str, next: char) -> bool {
+  let mut tail = out.chars().rev();
+  let last = match tail.next() {
+    std::option::Option::Some(ch) => ch,
+    std::option::Option::None => return false,
+  };
+  if is_word_char(last) && is_word_char(next) {
+    return true;
+  }
+  match (last, next) {
+    ('<', '!') | ('<', '/') | ('-', '-') | ('+', '+') | ('/', '/') | ('/', '*') => true,
+    ('<', letter) => letter.is_ascii_alphabetic(),
+    ('-', '>') => tail.next() == std::option::Option::Some('-'),
+    _ => false,
+  }
+}
+
+/// An identifier character as a generated name spells one (`JsIdent`'s ASCII set).
+fn is_word_char(ch: char) -> bool {
+  ch.is_ascii_alphanumeric() || ch == '_' || ch == '$'
+}
+
+#[cfg(test)]
+mod tests {
+  /// What a writer holds after writing `pieces` in order on one line, with no explicit space.
+  fn glued(pieces: &[&'static str]) -> std::string::String {
+    let mut writer =
+      super::ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::HouseClassic);
+    for piece in pieces.iter().copied() {
+      writer.fixed(piece);
+    }
+    writer.finish()
+  }
+
+  #[test]
+  fn html_comment_and_script_sequences_never_form_across_a_boundary() {
+    // Test: `<` then `!`, `/` or a letter, and `--` then `>`, each get one space between them;
+    // `-` then `>` alone does not.
+    // Justification: plan D5 (CORRECTED): in a classic script `<!--` and `-->` are Annex B comments
+    // (`a < !--b` must never print as `a<!--b`, nor `x-- > y` as `x-->y`), and `</script` ends an
+    // inline script, whatever the tokens around them mean.
+    std::assert_eq!(glued(&["a", "<", "!", "--", "b"]), "a< !--b");
+    std::assert_eq!(glued(&["x", "--", ">", "y"]), "x-- >y");
+    std::assert_eq!(glued(&["<", "/"]), "< /");
+    std::assert_eq!(glued(&["<", "script"]), "< script");
+    std::assert_eq!(glued(&["<", "S"]), "< S");
+    std::assert_eq!(glued(&["-", ">"]), "->");
+  }
+
+  #[test]
+  fn signs_comments_and_words_never_fuse() {
+    // Test: `a - -b`, `a + +b`, `/` `/`, `/` `*` and two words each keep a separating space; the
+    // harmless pairs `+-`, `()` and `a(` stay glued.
+    // Justification: a fused pair is a different token (a decrement, an increment, a comment, one
+    // longer name), so the program would parse into a different tree.
+    std::assert_eq!(glued(&["a", "-", "-", "b"]), "a- -b");
+    std::assert_eq!(glued(&["a", "+", "+", "b"]), "a+ +b");
+    std::assert_eq!(glued(&["/", "/"]), "/ /");
+    std::assert_eq!(glued(&["/", "*"]), "/ *");
+    std::assert_eq!(glued(&["return", "value"]), "return value");
+    std::assert_eq!(glued(&["+", "-"]), "+-");
+    std::assert_eq!(glued(&["(", ")"]), "()");
+    std::assert_eq!(glued(&["a", "("]), "a(");
+  }
+
+  #[test]
+  fn an_explicit_space_is_never_doubled() {
+    // Test: `a`, space, `-`, space, `-`, `b` prints `a - -b`: the boundary rule adds no second space
+    // after an explicit one, and still separates the two signs.
+    // Justification: the printer writes explicit spaces around binary operators; the rule must
+    // compose with them without moving a byte.
+    let mut writer =
+      super::ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::HouseClassic);
+    writer.fixed("a");
+    writer.space();
+    writer.fixed("-");
+    writer.space();
+    writer.fixed("-");
+    writer.fixed("b");
+    std::assert_eq!(writer.finish(), "a - -b");
+  }
+
+  #[test]
+  fn a_line_starts_with_its_indent_and_never_with_a_space() {
+    // Test: after a newline at level two the next piece is indented twice; a space requested at a
+    // line start or after a space is not written; dedent below zero stays at zero.
+    // Justification: the byte pins depend on the indent being the writer's depth and nothing else.
+    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let mut writer = super::ScriptWriter::new(style);
+    writer.space();
+    writer.fixed("a");
+    writer.space();
+    writer.space();
+    writer.indent();
+    writer.indent();
+    writer.newline();
+    writer.space();
+    writer.fixed("b");
+    writer.dedent();
+    writer.dedent();
+    writer.dedent();
+    writer.newline();
+    writer.fixed("c");
+    std::assert_eq!(writer.finish(), "a \n    b\nc");
+  }
+
+  #[test]
+  fn a_string_literal_is_exactly_the_encoder_output_in_the_style_quote() {
+    // Test: hazards, the style's own quote, a backslash, a newline and the line separators come out
+    // as the one encoder writes them, single-quoted.
+    // Justification: the writer must never escape on its own (one encoder, plan D5).
+    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let value = "it's \\ </script> <!-- \u{2028}\u{2029}\n";
+    let mut writer = super::ScriptWriter::new(style);
+    writer.string_literal(value);
+    let printed = writer.finish();
+    std::assert_eq!(
+      printed,
+      "'it\\'s \\\\ \\u003c/script> \\u003c!-- \\u2028\\u2029\\n'"
+    );
+    let expected = crate::domain::js_literal::encode::encode(
+      value,
+      crate::domain::ts_module::print_style::PrintStyle::quote_style(style),
+    );
+    std::assert_eq!(printed, expected);
+  }
+
+  #[test]
+  fn numbers_print_shortest_digits_signs_and_global_reads() {
+    // Test: finite values print their shortest round-trip digits with no exponent; the sign is a
+    // separate `-`; NaN and the infinities print as the two global reads.
+    // Justification: the number printer is total over every f64, and its digits must parse back to
+    // the same value in JavaScript.
+    let cases: [(f64, &str); 9] = [
+      (0.0, "0"),
+      (1.5, "1.5"),
+      (0.1, "0.1"),
+      (1e21, "1000000000000000000000"),
+      (-2.0, "-2"),
+      (-0.0, "-0"),
+      (f64::NAN, "NaN"),
+      (f64::INFINITY, "Infinity"),
+      (f64::NEG_INFINITY, "-Infinity"),
+    ];
+    for (value, expected) in cases {
+      let mut writer =
+        super::ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::HouseClassic);
+      writer.number(value);
+      std::assert_eq!(writer.finish(), expected, "{value:?}");
+    }
+  }
+}

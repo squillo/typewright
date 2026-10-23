@@ -1,0 +1,88 @@
+//! Why a name could not become a `JsIdent`: the identifier area's closed refusal set.
+//!
+//! A generated identifier is an ASCII identifier that is not a reserved word and not a restricted
+//! global; every way a candidate can fail that is a variant here, and each `Display` message names
+//! the candidate and the fix, because a refusal a caller cannot act on is a refusal that gets
+//! unwrapped. No `Other` arm: a new refusal is a LAST-POSITION variant (SQUILLO_BOOK ch15 §172).
+//!
+//! Revision History
+//! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. Empty, invalid start, invalid character, reserved.
+//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): LAST-POSITION `RestrictedGlobal`
+//!   (`undefined`, `NaN`, `Infinity`).
+
+/// Why a candidate name was refused as a [`crate::domain::js_literal::js_ident::JsIdent`].
+#[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
+pub enum IdentError {
+  /// The candidate was the empty string. An empty name cannot bind anything.
+  #[error("an identifier must not be empty: name the binding")]
+  Empty,
+  /// The first character cannot start a generated identifier.
+  #[error(
+    "identifier {ident:?} starts with {found:?}: a generated identifier starts with an ASCII \
+     letter, `_` or `$`"
+  )]
+  InvalidStart {
+    /// The candidate as given.
+    ident: std::string::String,
+    /// The offending first character.
+    found: char,
+  },
+  /// A later character cannot continue a generated identifier.
+  #[error(
+    "identifier {ident:?} carries {found:?} at byte {index}: a generated identifier continues \
+     with ASCII letters, ASCII digits, `_` or `$` only"
+  )]
+  InvalidCharacter {
+    /// The candidate as given.
+    ident: std::string::String,
+    /// The offending character.
+    found: char,
+    /// The byte offset of `found` in `ident`.
+    index: usize,
+  },
+  /// The candidate is a reserved word (strict-mode JavaScript, which modules always are).
+  #[error("identifier {ident:?} is a reserved word in strict-mode JavaScript: choose another name")]
+  ReservedWord {
+    /// The candidate as given.
+    ident: std::string::String,
+  },
+  /// The candidate names a non-configurable global property (`undefined`, `NaN`, `Infinity`),
+  /// which a classic script cannot declare at top level.
+  #[error(
+    "identifier {ident:?} names a non-configurable global property: a top-level declaration of it \
+     throws in a classic script; choose another name"
+  )]
+  RestrictedGlobal {
+    /// The candidate as given.
+    ident: std::string::String,
+  },
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn every_message_names_the_candidate() {
+    // Test: each variant's Display carries the refused text.
+    // Justification: a refusal that does not say WHAT it refused cannot be acted on.
+    let invalid_start = super::IdentError::InvalidStart {
+      ident: std::string::String::from("1abc"),
+      found: '1',
+    };
+    std::assert!(invalid_start.to_string().contains("\"1abc\""));
+    let invalid_char = super::IdentError::InvalidCharacter {
+      ident: std::string::String::from("a-b"),
+      found: '-',
+      index: 1,
+    };
+    std::assert!(invalid_char.to_string().contains("byte 1"));
+    let reserved = super::IdentError::ReservedWord {
+      ident: std::string::String::from("class"),
+    };
+    std::assert!(reserved.to_string().contains("\"class\""));
+    std::assert!(super::IdentError::Empty.to_string().contains("empty"));
+    let restricted = super::IdentError::RestrictedGlobal {
+      ident: std::string::String::from("NaN"),
+    };
+    std::assert!(restricted.to_string().contains("\"NaN\""));
+  }
+}

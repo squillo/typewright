@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/typed/eq_different_types.rs:12:30
+   |
+12 |       let _ = text.strict_eq(&number);
+   |                    --------- ^^^^^^^ expected `&Ex<'_, TsString>`, found `&Ex<'_, TsNumber>`
+   |                    |
+   |                    arguments to this method are incorrect
+   |
+   = note: expected reference `&Ex<'_, TsString>`
+              found reference `&Ex<'_, TsNumber>`
+note: method defined here
+  --> src/domain/typed/ex.rs
+   |
+   |   pub fn strict_eq(
+   |          ^^^^^^^^^

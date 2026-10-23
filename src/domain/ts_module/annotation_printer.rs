@@ -1,0 +1,60 @@
+//! The erasable `: Type` slot: an annotation in the TypeScript projection, nothing in JavaScript.
+//!
+//! Part of THE ONE PRINTER (`printer`'s `//!` lists the parts). `print_annotation` is the one
+//! projection test for an annotation, used by a `Binding` (`binding_printer`) and by an arrow's
+//! return (`expr_printer`), so erasing annotations is exactly emptying this slot. The type itself is
+//! spelled by `type_printer::print_type`.
+//!
+//! Revision History
+//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW leaf, one item per file:
+//!   `print_annotation` and its test moved here from `type_printer.rs`, code unchanged.
+
+/// Writes `: Type` for a present annotation in the TypeScript projection, and nothing otherwise.
+pub(crate) fn print_annotation(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  annotation: std::option::Option<&crate::domain::ts_module::types::TsType>,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  if !crate::domain::ts_module::projection::Projection::prints_types(projection) {
+    return;
+  }
+  if let std::option::Option::Some(ty) = annotation {
+    writer.token(crate::domain::ts_module::token::Token::Colon);
+    writer.space();
+    crate::domain::ts_module::type_printer::print_type(writer, ty);
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  /// `annotation` printed alone in `projection`.
+  fn annotated(
+    annotation: std::option::Option<&crate::domain::ts_module::types::TsType>,
+    projection: crate::domain::ts_module::projection::Projection,
+  ) -> std::string::String {
+    let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    );
+    super::print_annotation(&mut writer, annotation, projection);
+    writer.finish()
+  }
+
+  #[test]
+  fn an_annotation_prints_only_in_typescript_and_only_when_present() {
+    // Test: `: HTMLVideoElement | null` in TypeScript; nothing in JavaScript; nothing for `None`.
+    // Justification: this slot is the annotation erasure; JavaScript must keep no `:` and no type.
+    let ty = crate::domain::ts_module::types::TsType::or_null(
+      crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement,
+      ),
+    );
+    let typescript = crate::domain::ts_module::projection::Projection::TypeScript;
+    let javascript = crate::domain::ts_module::projection::Projection::JavaScript;
+    std::assert_eq!(
+      annotated(std::option::Option::Some(&ty), typescript),
+      ": HTMLVideoElement | null"
+    );
+    std::assert_eq!(annotated(std::option::Option::Some(&ty), javascript), "");
+    std::assert_eq!(annotated(std::option::Option::None, typescript), "");
+  }
+}

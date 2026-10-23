@@ -1,0 +1,715 @@
+//! `Block`: the statements of one function body, built under the typing and scope rules.
+//!
+//! A block is the only place a statement can be written. Every statement it accepts has been
+//! checked: each declaration it reads is in a scope that is still open (`OutOfScope` otherwise), a
+//! new name is not already visible (`Redeclared` otherwise), and every operand has the type its
+//! position wants (a Rust compile error otherwise). The type `R` is the enclosing function's return
+//! type; the early-return guards exist only in a `void` block, so `return;` can never contradict a
+//! signature.
+//!
+//! Narrowing is a statement, not a cast: `guard_instance_of` and `guard_not_null` push the
+//! `if (...) { return; }` TypeScript itself narrows on, and hand back a NEW handle of the narrowed
+//! type. That handle is valid only in the block that proved it, so it cannot outlive the proof.
+//!
+//! Revision History
+//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. Constants, expression statements, `if`,
+//!   zero-parameter `void` arrows, typed event listeners, member assignment and the two guards.
+//! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): the narrowing forms the shipped `ended` and `play`
+//!   listeners need: `if_instance_of` (narrow inside an `if`), `if_unknown_function` (narrow an
+//!   `unknown` to `Function`), `null_or` (`x === null || <rhs using x narrowed>`) and
+//!   `guard_instance_of_or` (an early-return guard with an extra bail condition on the narrowed
+//!   value); plus `global_this` and `reflect_get` for `Reflect.get(globalThis, key)`.
+
+/// The statements of one function body.
+pub struct Block<'s, 'b, R: crate::domain::typed::ty::Ty> {
+  scope: &'b mut crate::domain::typed::scope::Scope<'s>,
+  stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  ret: std::marker::PhantomData<fn(R) -> R>,
+}
+
+impl<'s, 'b, R: crate::domain::typed::ty::Ty> Block<'s, 'b, R> {
+  /// The root block of a script.
+  pub(crate) fn root(scope: &'b mut crate::domain::typed::scope::Scope<'s>) -> Block<'s, 'b, R> {
+    Block {
+      scope,
+      stmts: std::vec::Vec::new(),
+      ret: std::marker::PhantomData,
+    }
+  }
+
+  /// The statements built so far, in order.
+  pub(crate) fn into_stmts(self) -> std::vec::Vec<crate::domain::ts_module::stmt::Stmt> {
+    self.stmts
+  }
+
+  /// The ambient `document`.
+  pub fn document(
+    &self,
+  ) -> crate::domain::typed::var::Var<'s, crate::domain::typed::document::Document> {
+    self.scope.document()
+  }
+
+  /// The ambient `globalThis`.
+  pub fn global_this(
+    &self,
+  ) -> crate::domain::typed::var::Var<'s, crate::domain::typed::global_this::GlobalThis> {
+    self.scope.global_this()
+  }
+
+  /// `Reflect.get(target, key)`: reads a property of `target` by name. Its type is `unknown` (the DOM
+  /// library says `any`; `unknown` is stricter and prints the same), so using the result needs a
+  /// narrowing, exactly as TypeScript demands.
+  pub fn reflect_get(
+    &self,
+    target: &crate::domain::typed::var::Var<'s, crate::domain::typed::global_this::GlobalThis>,
+    key: &crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::domain::typed::ex::Ex<'s, crate::domain::typed::unknown::Unknown>,
+    crate::error::build_error::BuildError,
+  > {
+    let reflect = self.scope.reflect_ref();
+    let call = crate::domain::ts_module::expr::Expr::method_call(
+      crate::domain::ts_module::expr::Expr::ident(reflect.name().clone()),
+      crate::domain::ts_module::member_name::MemberName::new("get")?,
+      std::vec![target.expr().clone(), key.expr().clone()],
+    );
+    let mut refs = std::vec![reflect];
+    refs.extend(target.refs().iter().cloned());
+    refs.extend(key.refs().iter().cloned());
+    std::result::Result::Ok(crate::domain::typed::ex::Ex::from_parts(call, refs))
+  }
+
+  /// `if (subject instanceof C) { body }`: `body` gets `subject` as a `C`, in its own scope only.
+  pub fn if_instance_of<P, C, F>(
+    &mut self,
+    subject: &crate::domain::typed::var::Var<'s, crate::domain::typed::nullable::Nullable<P>>,
+    then: F,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>
+  where
+    P: crate::domain::typed::non_null::NonNull,
+    C: crate::domain::typed::instance_class::InstanceClass
+      + crate::domain::typed::extends::Extends<P>,
+    F: FnOnce(
+      &mut Block<'s, '_, R>,
+      &crate::domain::typed::var::Var<'s, C>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self.scope.check(subject.refs())?;
+    let test = crate::domain::ts_module::expr::Expr::binary(
+      crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+      subject.expr().clone(),
+      <C as crate::domain::typed::instance_class::InstanceClass>::class_read(),
+    );
+    let name = subject.name().clone();
+    let (consequent, free) = self.framed(|me| {
+      let alias = me.scope.alias();
+      let narrowed: crate::domain::typed::var::Var<'s, C> =
+        crate::domain::typed::var::Var::declared(name, alias);
+      let mut inner = me.child::<R>();
+      then(&mut inner, &narrowed)?;
+      std::result::Result::Ok(inner.stmts)
+    })?;
+    let mut refs = subject.refs().to_vec();
+    refs.extend(free);
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::If {
+        test,
+        consequent,
+        alternate: std::option::Option::None,
+      },
+      &refs,
+    )
+  }
+
+  /// `if (subject instanceof Function) { body }`: `body` gets `subject` as a `Function`, in its own
+  /// scope only.
+  pub fn if_unknown_function<F>(
+    &mut self,
+    subject: &crate::domain::typed::var::Var<'s, crate::domain::typed::unknown::Unknown>,
+    then: F,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>
+  where
+    F: FnOnce(
+      &mut Block<'s, '_, R>,
+      &crate::domain::typed::var::Var<'s, crate::domain::typed::any_function::AnyFunction>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self.scope.check(subject.refs())?;
+    let function = self.scope.function_ref();
+    let test = crate::domain::ts_module::expr::Expr::binary(
+      crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+      subject.expr().clone(),
+      crate::domain::ts_module::expr::Expr::ident(function.name().clone()),
+    );
+    let name = subject.name().clone();
+    let (consequent, free) = self.framed(|me| {
+      let alias = me.scope.alias();
+      let narrowed: crate::domain::typed::var::Var<
+        's,
+        crate::domain::typed::any_function::AnyFunction,
+      > = crate::domain::typed::var::Var::declared(name, alias);
+      let mut inner = me.child::<R>();
+      then(&mut inner, &narrowed)?;
+      std::result::Result::Ok(inner.stmts)
+    })?;
+    let mut refs = subject.refs().to_vec();
+    refs.push(function);
+    refs.extend(free);
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::If {
+        test,
+        consequent,
+        alternate: std::option::Option::None,
+      },
+      &refs,
+    )
+  }
+
+  /// `subject === null || <rhs>`, where `rhs` sees `subject` as a `P` (TypeScript narrows the right
+  /// side of `||` after the null test). The narrowing lives for `rhs` only: it is made in a frame that
+  /// closes before this returns, so the narrowed handle cannot be used afterwards.
+  pub fn null_or<P, F>(
+    &mut self,
+    subject: &crate::domain::typed::var::Var<'s, crate::domain::typed::nullable::Nullable<P>>,
+    rhs: F,
+  ) -> std::result::Result<
+    crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    P: crate::domain::typed::non_null::NonNull,
+    F: FnOnce(
+      &crate::domain::typed::var::Var<'s, P>,
+    ) -> std::result::Result<
+      crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_boolean::TsBoolean>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    self.scope.check(subject.refs())?;
+    let name = subject.name().clone();
+    let left = subject.is_null();
+    let ((right_expr, right_refs), _free) = self.framed(|me| {
+      let alias = me.scope.alias();
+      let narrowed: crate::domain::typed::var::Var<'s, P> =
+        crate::domain::typed::var::Var::declared(name, alias);
+      let right = rhs(&narrowed)?;
+      me.scope.check(right.refs())?;
+      let outer: std::vec::Vec<crate::domain::typed::decl_ref::DeclRef> = right
+        .refs()
+        .iter()
+        .filter(|used| used.id() != alias)
+        .cloned()
+        .collect();
+      std::result::Result::Ok((right.expr().clone(), outer))
+    })?;
+    let expr = crate::domain::ts_module::expr::Expr::binary(
+      crate::domain::ts_module::binary_op::BinaryOp::Or,
+      left.expr().clone(),
+      right_expr,
+    );
+    std::result::Result::Ok(crate::domain::typed::ex::Ex::from_parts(
+      expr,
+      [left.refs(), &right_refs[..]].concat(),
+    ))
+  }
+
+  /// A string literal (any text; the one encoder makes it safe to print).
+  pub fn string(
+    &self,
+    value: &str,
+  ) -> crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_string::TsString> {
+    crate::domain::typed::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::string(value),
+      std::vec::Vec::new(),
+    )
+  }
+
+  /// A number literal.
+  pub fn number(
+    &self,
+    value: f64,
+  ) -> crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_number::TsNumber> {
+    crate::domain::typed::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::number(value),
+      std::vec::Vec::new(),
+    )
+  }
+
+  /// `true` or `false`.
+  pub fn boolean(
+    &self,
+    value: bool,
+  ) -> crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_boolean::TsBoolean> {
+    crate::domain::typed::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::boolean(value),
+      std::vec::Vec::new(),
+    )
+  }
+
+  /// `const name = init;`: declares `name` (refused when already visible) and returns its handle.
+  /// A constant is never annotated: TypeScript infers it, which is the shipped convention.
+  pub fn constant<T: crate::domain::typed::ty::Ty>(
+    &mut self,
+    name: &str,
+    init: &crate::domain::typed::ex::Ex<'s, T>,
+  ) -> std::result::Result<
+    crate::domain::typed::var::Var<'s, T>,
+    crate::error::build_error::BuildError,
+  > {
+    self.scope.check(init.refs())?;
+    let (ident, id) = self.scope.declare(name)?;
+    let binding = crate::domain::ts_module::binding::Binding::untyped(ident.clone());
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Const {
+        binding,
+        init: init.expr().clone(),
+      },
+      init.refs(),
+    )?;
+    std::result::Result::Ok(crate::domain::typed::var::Var::declared(ident, id))
+  }
+
+  /// `expression;` as a statement.
+  pub fn run<T: crate::domain::typed::ty::Ty>(
+    &mut self,
+    expression: &crate::domain::typed::ex::Ex<'s, T>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Expression(expression.expr().clone()),
+      expression.refs(),
+    )
+  }
+
+  /// `if (test) { body }`: `body` builds the consequent in a new scope.
+  pub fn if_<F>(
+    &mut self,
+    test: &crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_boolean::TsBoolean>,
+    body: F,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>
+  where
+    F: FnOnce(
+      &mut Block<'s, '_, R>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self.scope.check(test.refs())?;
+    let (consequent, free) = self.nested::<R, F>(body)?;
+    let mut refs = test.refs().to_vec();
+    refs.extend(free);
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::If {
+        test: test.expr().clone(),
+        consequent,
+        alternate: std::option::Option::None,
+      },
+      &refs,
+    )
+  }
+
+  /// `(): void => { body }`: a function of no parameters that returns nothing.
+  pub fn void_arrow<F>(
+    &mut self,
+    body: F,
+  ) -> std::result::Result<
+    crate::domain::typed::ex::Ex<
+      's,
+      crate::domain::typed::fn0::Fn0<crate::domain::typed::ts_void::TsVoid>,
+    >,
+    crate::error::build_error::BuildError,
+  >
+  where
+    F: FnOnce(
+      &mut Block<'s, '_, crate::domain::typed::ts_void::TsVoid>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let (stmts, free) = self.nested::<crate::domain::typed::ts_void::TsVoid, F>(body)?;
+    let arrow = crate::domain::ts_module::expr::Expr::arrow(
+      std::vec::Vec::new(),
+      <crate::domain::typed::ts_void::TsVoid as crate::domain::typed::ty::Ty>::ts_type(),
+      stmts,
+    );
+    std::result::Result::Ok(crate::domain::typed::ex::Ex::from_parts(arrow, free))
+  }
+
+  /// `target.addEventListener('name', (param: Event): void => { handler }, capture);`.
+  ///
+  /// The event name and the parameter's type come from `key`, so the handler's parameter is the
+  /// event the name delivers and nothing else. The parameter is annotated from its type; a type the
+  /// model cannot spell yet is refused as `Unannotatable`.
+  pub fn add_event_listener<E, F>(
+    &mut self,
+    target: &crate::domain::typed::var::Var<'s, crate::domain::typed::document::Document>,
+    _key: E,
+    param: &str,
+    capture: bool,
+    handler: F,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>
+  where
+    E: crate::domain::typed::event_key::EventKey,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::domain::typed::ts_void::TsVoid>,
+      &crate::domain::typed::var::Var<'s, E::Event>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self.scope.check(target.refs())?;
+    let ((ident, annotation, body), free) =
+      self.framed(|me| me.listener_body::<E, F>(param, handler))?;
+    let listener = crate::domain::ts_module::expr::Expr::arrow(
+      std::vec![crate::domain::ts_module::binding::Binding::typed(
+        ident, annotation
+      )],
+      <crate::domain::typed::ts_void::TsVoid as crate::domain::typed::ty::Ty>::ts_type(),
+      body,
+    );
+    let call = crate::domain::ts_module::expr::Expr::method_call(
+      target.expr().clone(),
+      crate::domain::ts_module::member_name::MemberName::new("addEventListener")?,
+      std::vec![
+        crate::domain::ts_module::expr::Expr::string(
+          <E as crate::domain::typed::event_key::EventKey>::NAME
+        ),
+        listener,
+        crate::domain::ts_module::expr::Expr::boolean(capture),
+      ],
+    );
+    let mut refs = target.refs().to_vec();
+    refs.extend(free);
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Expression(call),
+      &refs,
+    )
+  }
+
+  /// `object.property = value;`; only the interface setters call this.
+  pub(crate) fn assign_member<T: crate::domain::typed::ty::Ty, V: crate::domain::typed::ty::Ty>(
+    &mut self,
+    object: &crate::domain::typed::ex::Ex<'s, T>,
+    property: &str,
+    value: &crate::domain::typed::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    let member = crate::domain::ts_module::member_name::MemberName::new(property)?;
+    let place =
+      crate::domain::ts_module::reference::Reference::member(object.expr().clone(), member);
+    let refs = [object.refs(), value.refs()].concat();
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Expression(
+        crate::domain::ts_module::expr::Expr::assign(place, value.expr().clone()),
+      ),
+      &refs,
+    )
+  }
+
+  /// Appends `stmt` after checking that every declaration it reads is in an open scope.
+  fn push(
+    &mut self,
+    stmt: crate::domain::ts_module::stmt::Stmt,
+    refs: &[crate::domain::typed::decl_ref::DeclRef],
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    self.scope.check(refs)?;
+    self.scope.record_used(refs);
+    self.stmts.push(stmt);
+    std::result::Result::Ok(())
+  }
+
+  /// A new, empty block over the same scope, for a nested body.
+  fn child<Q: crate::domain::typed::ty::Ty>(&mut self) -> Block<'s, '_, Q> {
+    Block {
+      scope: &mut *self.scope,
+      stmts: std::vec::Vec::new(),
+      ret: std::marker::PhantomData,
+    }
+  }
+
+  /// Runs `build` inside a new frame, closing the frame even when `build` refuses, and returns
+  /// what it built with the outer declarations the closed frame read.
+  fn framed<T, F>(
+    &mut self,
+    build: F,
+  ) -> std::result::Result<
+    (T, std::vec::Vec<crate::domain::typed::decl_ref::DeclRef>),
+    crate::error::build_error::BuildError,
+  >
+  where
+    F: FnOnce(
+      &mut Block<'s, 'b, R>,
+    ) -> std::result::Result<T, crate::error::build_error::BuildError>,
+  {
+    self.scope.push_frame();
+    let built = build(self);
+    let free = self.scope.pop_frame();
+    let value = built?;
+    std::result::Result::Ok((value, free))
+  }
+
+  /// Builds a nested body of return type `Q` in a new frame.
+  fn nested<Q, F>(
+    &mut self,
+    body: F,
+  ) -> std::result::Result<
+    (
+      std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+      std::vec::Vec<crate::domain::typed::decl_ref::DeclRef>,
+    ),
+    crate::error::build_error::BuildError,
+  >
+  where
+    Q: crate::domain::typed::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, Q>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self.framed(|me| {
+      let mut inner = me.child::<Q>();
+      body(&mut inner)?;
+      std::result::Result::Ok(inner.stmts)
+    })
+  }
+
+  /// Declares the listener's parameter in the open frame and runs the handler over a `void` block.
+  fn listener_body<E, F>(
+    &mut self,
+    param: &str,
+    handler: F,
+  ) -> std::result::Result<
+    (
+      crate::domain::js_literal::js_ident::JsIdent,
+      crate::domain::ts_module::types::TsType,
+      std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+    ),
+    crate::error::build_error::BuildError,
+  >
+  where
+    E: crate::domain::typed::event_key::EventKey,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::domain::typed::ts_void::TsVoid>,
+      &crate::domain::typed::var::Var<'s, E::Event>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let (ident, id) = self.scope.declare(param)?;
+    let annotation = <E::Event as crate::domain::typed::ty::Ty>::ts_type().ok_or_else(|| {
+      crate::error::build_error::BuildError::Unannotatable {
+        ident: std::string::String::from(ident.as_str()),
+      }
+    })?;
+    let event: crate::domain::typed::var::Var<'s, E::Event> =
+      crate::domain::typed::var::Var::declared(ident.clone(), id);
+    let mut inner = self.child::<crate::domain::typed::ts_void::TsVoid>();
+    handler(&mut inner, &event)?;
+    std::result::Result::Ok((ident, annotation, inner.stmts))
+  }
+}
+
+impl<'s, 'b> Block<'s, 'b, crate::domain::typed::ts_void::TsVoid> {
+  /// `return;`.
+  pub fn bail(&mut self) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::None),
+      &[],
+    )
+  }
+
+  /// `if (!(subject instanceof C)) { return; }`, then `subject` as a `C`.
+  ///
+  /// `C` must be a subtype of the type `subject` may hold, so the test can only narrow. The handle
+  /// returned reads the same name and is valid in this block only.
+  pub fn guard_instance_of<P, C>(
+    &mut self,
+    subject: &crate::domain::typed::var::Var<'s, crate::domain::typed::nullable::Nullable<P>>,
+  ) -> std::result::Result<
+    crate::domain::typed::var::Var<'s, C>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    P: crate::domain::typed::non_null::NonNull,
+    C: crate::domain::typed::instance_class::InstanceClass
+      + crate::domain::typed::extends::Extends<P>,
+  {
+    let test = crate::domain::ts_module::expr::Expr::logical_not(
+      crate::domain::ts_module::expr::Expr::binary(
+        crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+        subject.expr().clone(),
+        <C as crate::domain::typed::instance_class::InstanceClass>::class_read(),
+      ),
+    );
+    self.push_early_return(test, subject.refs())?;
+    std::result::Result::Ok(self.narrowed(subject))
+  }
+
+  /// `if (!(subject instanceof C) || <bail_when>) { return; }`, then `subject` as a `C`: an early-return
+  /// guard with an extra bail condition that sees `subject` already narrowed (TypeScript narrows the
+  /// right side of `||` after the `instanceof` test, and the rest of the block after the guard).
+  pub fn guard_instance_of_or<P, C, F>(
+    &mut self,
+    subject: &crate::domain::typed::var::Var<'s, crate::domain::typed::nullable::Nullable<P>>,
+    bail_when: F,
+  ) -> std::result::Result<
+    crate::domain::typed::var::Var<'s, C>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    P: crate::domain::typed::non_null::NonNull,
+    C: crate::domain::typed::instance_class::InstanceClass
+      + crate::domain::typed::extends::Extends<P>,
+    F: FnOnce(
+      &crate::domain::typed::var::Var<'s, C>,
+    ) -> std::result::Result<
+      crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_boolean::TsBoolean>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    self.scope.check(subject.refs())?;
+    let narrowed: crate::domain::typed::var::Var<'s, C> = self.narrowed(subject);
+    let extra = bail_when(&narrowed)?;
+    let not_instance = crate::domain::ts_module::expr::Expr::logical_not(
+      crate::domain::ts_module::expr::Expr::binary(
+        crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+        subject.expr().clone(),
+        <C as crate::domain::typed::instance_class::InstanceClass>::class_read(),
+      ),
+    );
+    let test = crate::domain::ts_module::expr::Expr::binary(
+      crate::domain::ts_module::binary_op::BinaryOp::Or,
+      not_instance,
+      extra.expr().clone(),
+    );
+    let refs = [subject.refs(), extra.refs()].concat();
+    self.push_early_return(test, &refs)?;
+    std::result::Result::Ok(narrowed)
+  }
+
+  /// `if (subject === null) { return; }`, then `subject` as a `P`.
+  pub fn guard_not_null<P: crate::domain::typed::non_null::NonNull>(
+    &mut self,
+    subject: &crate::domain::typed::var::Var<'s, crate::domain::typed::nullable::Nullable<P>>,
+  ) -> std::result::Result<
+    crate::domain::typed::var::Var<'s, P>,
+    crate::error::build_error::BuildError,
+  > {
+    let test = subject.is_null();
+    self.push_early_return(test.expr().clone(), test.refs())?;
+    std::result::Result::Ok(self.narrowed(subject))
+  }
+
+  /// `if (test) { return; }`.
+  fn push_early_return(
+    &mut self,
+    test: crate::domain::ts_module::expr::Expr,
+    refs: &[crate::domain::typed::decl_ref::DeclRef],
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::If {
+        test,
+        consequent: std::vec![crate::domain::ts_module::stmt::Stmt::Return(
+          std::option::Option::None
+        )],
+        alternate: std::option::Option::None,
+      },
+      refs,
+    )
+  }
+
+  /// A handle that reads `subject`'s name as an `U`, valid in this block only: the narrowing alias
+  /// is declared in this block's frame, so the handle is `OutOfScope` once the block closes.
+  fn narrowed<S, U>(
+    &mut self,
+    subject: &crate::domain::typed::var::Var<'s, S>,
+  ) -> crate::domain::typed::var::Var<'s, U>
+  where
+    S: crate::domain::typed::ty::Ty,
+    U: crate::domain::typed::ty::Ty,
+  {
+    let alias = self.scope.alias();
+    crate::domain::typed::var::Var::declared(subject.name().clone(), alias)
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  /// An event key whose event type the model cannot spell yet (`EventTarget` has no `DomInterface`).
+  /// Only this crate can write one: the key trait is sealed.
+  struct Unspelled;
+
+  impl crate::domain::typed::seal::Seal for Unspelled {}
+
+  impl crate::domain::typed::event_key::EventKey for Unspelled {
+    type Event = crate::domain::typed::event_target::EventTarget;
+
+    const NAME: &'static str = "unspelled";
+  }
+
+  #[test]
+  fn a_listener_parameter_the_model_cannot_spell_is_refused() {
+    // Test: registering a listener whose event type has no spelling fails as `Unannotatable`
+    // naming the parameter.
+    // Justification: an annotation is always derived, never guessed or dropped; a type the model
+    // cannot spell must force a model addition instead of printing an unannotated parameter.
+    let built = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let document = b.document();
+        b.add_event_listener(&document, Unspelled, "event", true, |_h, _event| {
+          std::result::Result::Ok(())
+        })
+      },
+    );
+    std::assert_eq!(
+      built,
+      std::result::Result::Err(crate::error::build_error::BuildError::Unannotatable {
+        ident: std::string::String::from("event"),
+      })
+    );
+  }
+
+  #[test]
+  fn a_failed_body_still_closes_its_frame() {
+    // Test: after an `if` body refuses, the refusal is the script's result and the name the body
+    // declared is not left behind to poison a later declaration in the same scope.
+    // Justification: `framed` pops the frame before it propagates the error.
+    let built = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let yes = b.boolean(true);
+        let first = b.if_(&yes, |h| {
+          let one = h.number(1.0);
+          h.constant("x", &one)?;
+          h.constant("x", &one)?;
+          std::result::Result::Ok(())
+        });
+        std::assert!(first.is_err());
+        let one = b.number(1.0);
+        b.constant("x", &one)?;
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert!(built.is_ok(), "{built:?}");
+  }
+
+  #[test]
+  fn an_empty_void_arrow_prints_the_swallow_handler()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `void_arrow` with an empty body prints `(): void => {}` in TypeScript and `() => {}` in
+    // JavaScript.
+    // Justification: it is the handled-rejection handler every seam uses; the return annotation is
+    // derived from `TsVoid`.
+    let module = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let swallow = b.void_arrow(|_| std::result::Result::Ok(()))?;
+        b.constant("swallow", &swallow)?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    std::assert_eq!(
+      artifact.ts(),
+      "(function () {\n  const swallow = (): void => {};\n})();\n"
+    );
+    std::assert_eq!(
+      artifact.js(),
+      "(function () {\n  const swallow = () => {};\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+}

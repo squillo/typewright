@@ -1,0 +1,205 @@
+//! `JsIdent`: the one validated JavaScript identifier every generated VALUE binding and path uses.
+//!
+//! A generated identifier is ASCII (`[A-Za-z_$][A-Za-z0-9_$]*`), is not a strict-mode reserved
+//! word (`reserved_words`), and is not one of the three non-configurable globals a classic script
+//! cannot declare at top level (`restricted_globals`: `undefined`, `NaN`, `Infinity`). JavaScript
+//! admits far more (Unicode letters, escapes), but a generator never needs them, and the narrow set
+//! is what makes a printed name byte-stable and impossible to confuse with a look-alike. The check
+//! runs once, at construction; a `JsIdent` that exists is valid as a VALUE binding (a variable, a
+//! function, a parameter, a property-path segment) in a classic script and in a module
+//! (SQUILLO_BOOK ch15 §527, `JsIdent` "validated at construction"; ch15 §151, emitted identifiers
+//! are a projection contract).
+//!
+//! A `JsIdent` is NOT thereby a valid TypeScript declared-TYPE name. TypeScript also refuses its
+//! predefined type names as a class, interface, enum or type-alias name (TS2414, TS2427, TS2431,
+//! TS2457: `any`, `unknown`, `never`, `number`, `bigint`, `boolean`, `string`, `symbol`, `void`,
+//! `object`, `undefined`; `checkTypeNameIsReserved` in TypeScript 5.9.3's `lib/typescript.js`).
+//! That refusal is M1B's, in `domain::ts_module::types` (a `TsTypeName` over `JsIdent`, or a
+//! LAST-POSITION `IdentError` variant), never a second identifier validator. Per the 2026-10-15
+//! boundary row of §527 (UCE-JOINT question 8), the nlang_x engine's TypeScript target validates
+//! value bindings through this type and type names through M1B's.
+//!
+//! Revision History
+//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `JsIdent::new`, `as_str`, `Display`, `HexValueItem`.
+//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the three restricted globals are refused
+//!   (`IdentError::RestrictedGlobal`); the contract is narrowed to value bindings, and the TypeScript
+//!   declared-type-name refusal is named as M1B's.
+
+/// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
+/// a restricted global.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct JsIdent {
+  /// The identifier text, already checked.
+  text: std::string::String,
+}
+
+impl JsIdent {
+  /// Checks `candidate` and returns it as an identifier, or the first reason it cannot be one.
+  ///
+  /// ```
+  /// let name = squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("applyStep");
+  /// std::assert_eq!(name.map(|ident| ident.to_string()), std::result::Result::Ok("applyStep".to_string()));
+  /// std::assert!(squillo_tsgen::domain::js_literal::js_ident::JsIdent::new("class").is_err());
+  /// ```
+  pub fn new(
+    candidate: &str,
+  ) -> std::result::Result<JsIdent, crate::error::ident_error::IdentError> {
+    check(candidate)?;
+    std::result::Result::Ok(JsIdent {
+      text: std::string::String::from(candidate),
+    })
+  }
+
+  /// The identifier text.
+  pub fn as_str(&self) -> &str {
+    &self.text
+  }
+}
+
+impl std::fmt::Display for JsIdent {
+  fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    formatter.write_str(&self.text)
+  }
+}
+
+impl hexser::HexValueItem for JsIdent {
+  fn validate(&self) -> hexser::HexResult<()> {
+    match check(&self.text) {
+      std::result::Result::Ok(()) => std::result::Result::Ok(()),
+      std::result::Result::Err(refusal) => {
+        std::result::Result::Err(hexser::Hexserror::validation(&refusal.to_string()))
+      }
+    }
+  }
+}
+
+/// The one identifier check: the first rule `candidate` breaks, in a fixed order.
+fn check(candidate: &str) -> std::result::Result<(), crate::error::ident_error::IdentError> {
+  let mut chars = candidate.char_indices();
+  let first = match chars.next() {
+    std::option::Option::Some((_, ch)) => ch,
+    std::option::Option::None => {
+      return std::result::Result::Err(crate::error::ident_error::IdentError::Empty);
+    }
+  };
+  if !(first.is_ascii_alphabetic() || first == '_' || first == '$') {
+    return std::result::Result::Err(crate::error::ident_error::IdentError::InvalidStart {
+      ident: std::string::String::from(candidate),
+      found: first,
+    });
+  }
+  if let std::option::Option::Some((index, found)) =
+    chars.find(|(_, ch)| !(ch.is_ascii_alphanumeric() || *ch == '_' || *ch == '$'))
+  {
+    return std::result::Result::Err(crate::error::ident_error::IdentError::InvalidCharacter {
+      ident: std::string::String::from(candidate),
+      found,
+      index,
+    });
+  }
+  if crate::domain::js_literal::reserved_words::RESERVED_WORDS.contains(&candidate) {
+    return std::result::Result::Err(crate::error::ident_error::IdentError::ReservedWord {
+      ident: std::string::String::from(candidate),
+    });
+  }
+  if crate::domain::js_literal::restricted_globals::RESTRICTED_GLOBALS.contains(&candidate) {
+    return std::result::Result::Err(crate::error::ident_error::IdentError::RestrictedGlobal {
+      ident: std::string::String::from(candidate),
+    });
+  }
+  std::result::Result::Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn well_formed_names_are_accepted_verbatim() {
+    // Test: letters, digits, `_` and `$` in the allowed positions construct and print unchanged.
+    // Justification: the printer writes `as_str` as is; any rewrite would break byte identity.
+    for name in [
+      "a",
+      "_private",
+      "$el",
+      "camelCase2",
+      "A_B$9",
+      "async",
+      "of",
+      "globalThis",
+    ] {
+      let ident = super::JsIdent::new(name);
+      std::assert_eq!(
+        ident.map(|value| value.to_string()),
+        std::result::Result::Ok(name.to_string())
+      );
+    }
+  }
+
+  #[test]
+  fn each_rule_has_its_own_refusal() {
+    // Test: empty, bad start, bad later character, reserved word and restricted global each map to
+    // their variant.
+    // Justification: the refusal must say WHICH rule broke so the caller can fix the right thing.
+    std::assert_eq!(
+      super::JsIdent::new(""),
+      std::result::Result::Err(crate::error::ident_error::IdentError::Empty)
+    );
+    std::assert_eq!(
+      super::JsIdent::new("9lives"),
+      std::result::Result::Err(crate::error::ident_error::IdentError::InvalidStart {
+        ident: std::string::String::from("9lives"),
+        found: '9',
+      })
+    );
+    std::assert_eq!(
+      super::JsIdent::new("a-b"),
+      std::result::Result::Err(crate::error::ident_error::IdentError::InvalidCharacter {
+        ident: std::string::String::from("a-b"),
+        found: '-',
+        index: 1,
+      })
+    );
+    std::assert_eq!(
+      super::JsIdent::new("return"),
+      std::result::Result::Err(crate::error::ident_error::IdentError::ReservedWord {
+        ident: std::string::String::from("return"),
+      })
+    );
+  }
+
+  #[test]
+  fn the_three_restricted_globals_are_refused() {
+    // Test: `undefined`, `NaN` and `Infinity` are each refused as a restricted global; a case
+    // variant is not.
+    // Justification: a top-level `let`/`const`/`class` of one throws in a classic script, so a
+    // `JsIdent` that exists could not be declared; matching is case-sensitive, as JavaScript's is.
+    for name in ["undefined", "NaN", "Infinity"] {
+      std::assert_eq!(
+        super::JsIdent::new(name),
+        std::result::Result::Err(crate::error::ident_error::IdentError::RestrictedGlobal {
+          ident: std::string::String::from(name),
+        })
+      );
+    }
+    std::assert!(super::JsIdent::new("Undefined").is_ok());
+  }
+
+  #[test]
+  fn non_ascii_and_markup_characters_are_refused() {
+    // Test: a Unicode letter, a space, a dot and a `<` are each refused.
+    // Justification: the narrow ASCII set is what keeps a printed name byte-stable and markup-free.
+    for name in ["caf\u{e9}", "a b", "a.b", "a<b", "\u{3bb}"] {
+      std::assert!(
+        super::JsIdent::new(name).is_err(),
+        "{name:?} must be refused"
+      );
+    }
+  }
+
+  #[test]
+  fn validate_agrees_with_construction() {
+    // Test: hexser's `validate` passes for a constructed identifier.
+    // Justification: the HexValueItem contract must restate the constructor's invariant, never a second rule.
+    let ident = super::JsIdent::new("ok");
+    std::assert!(ident.is_ok_and(|value| hexser::HexValueItem::validate(&value).is_ok()));
+  }
+}

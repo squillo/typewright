@@ -1,0 +1,30 @@
+error[E0277]: the trait bound `Nullable<squillo_tsgen::domain::typed::element::Element>: squillo_tsgen::domain::typed::non_null::NonNull` is not satisfied
+  --> tests/ui/typed/nullable_of_nullable.rs:6:7
+   |
+ 6 |     _: &squillo_tsgen::domain::typed::ex::Ex<
+   |  _______^
+ 7 | |     '_,
+ 8 | |     squillo_tsgen::domain::typed::nullable::Nullable<
+ 9 | |       squillo_tsgen::domain::typed::nullable::Nullable<
+...  |
+12 | |     >,
+13 | |   >,
+   | |___^ unsatisfied trait bound
+   |
+   = help: the trait `squillo_tsgen::domain::typed::non_null::NonNull` is not implemented for `Nullable<squillo_tsgen::domain::typed::element::Element>`
+   = help: the following other types implement trait `squillo_tsgen::domain::typed::non_null::NonNull`:
+             AnyFunction
+             Document
+             EventTarget
+             Fn0<R>
+             GlobalThis
+             Promise<T>
+             TsBoolean
+             TsNumber
+           and $N others
+   = note: required for `Nullable<Nullable<squillo_tsgen::domain::typed::element::Element>>` to implement `Ty`
+note: required by a bound in `Ex`
+  --> src/domain/typed/ex.rs
+   |
+   | pub struct Ex<'s, T: crate::domain::typed::ty::Ty> {
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Ex`

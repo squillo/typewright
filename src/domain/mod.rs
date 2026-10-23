@@ -1,0 +1,34 @@
+//! The generator's domain: pure values and pure functions, no I/O, no state, no lock.
+//!
+//! `js_literal`, `artifact` and `vectors` are filled at the charter (PRD-875 W0-A). `ts_module`
+//! (M1A, M1B) and `compile_native` (M1B) are PARTLY filled: the model, the one printer and the
+//! compile cover the subset the first generated seam needs (`ts_module`'s `//!` lists which leaves
+//! are filled and which are still placeholders). `py_module` (W5-HERMES) and `syntax` (W0-C, behind
+//! the `syntax` feature) are pre-declared so each later section edits only its own leaf files.
+//!
+//! Revision History
+//! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. Every planned domain module declared.
+//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//!   docs only: `ts_module` and `compile_native` are partly filled; no declaration changes.
+//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): `typed` declared, appended after `ts_module`: the
+//!   typed construction facade over the one body model. No other declaration changes.
+//! - 2026-10-22T19:50:00Z @AI(PRD-875-EXT TW-3): the `typed` declaration is WITHHELD (commented out
+//!   below) until the typed layer's first green compile in a claimed build turn. The files exist on
+//!   disk and are inert while undeclared; they had never been compiled, and this crate is built by
+//!   every workspace build and by the squillo.com realizer root, so declaring unverified code here
+//!   would turn every other lane's build red on a compile error of mine. The line comes back, and
+//!   this entry is superseded, in the same edit that records the green compile.
+//! - 2026-10-23T00:05:00Z @AI(PRD-875-EXT TW-3): `typed` RE-DECLARED for the typed layer's first
+//!   compile, in a claimed step (the entry above is superseded). The gate is ONE line, `cargo check -p
+//!   squillo_tsgen --lib --tests --locked`; RED returns this file to its withheld form by a guarded
+//!   reverse of this unit only.
+
+pub mod artifact;
+pub mod compile_native;
+pub mod js_literal;
+pub mod py_module;
+#[cfg(feature = "syntax")]
+pub mod syntax;
+pub mod ts_module;
+pub mod typed;
+pub mod vectors;
