@@ -9,6 +9,7 @@
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. Equality, member read and method call; the
 //!   per-interface members live beside each interface marker.
+//! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): tests for strict_eq/strict_ne and Debug (strict_eq had none).
 
 /// An expression of TypeScript type `T`.
 pub struct Ex<'s, T: crate::domain::typed::ty::Ty> {
@@ -116,5 +117,53 @@ impl<'s, T: crate::domain::typed::ty::Ty> std::fmt::Debug for Ex<'s, T> {
       .field("expr", &self.expr)
       .field("refs", &self.refs)
       .finish()
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn strict_equality_and_inequality_print_their_own_operators()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `strict_eq` prints `===` and `strict_ne` prints `!==`, left operand first.
+    // Justification: `strict_eq` had no test at all; the two share one builder and differ in the
+    // operator, and the guards TypeScript narrows on are written with them.
+    let module = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let one = b.number(1.0);
+        let two = b.number(2.0);
+        b.constant("same", &one.strict_eq(&two))?;
+        b.constant("differs", &one.strict_ne(&two))?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).js(),
+      "(function () {\n  const same = 1 === 2;\n  const differs = 1 !== 2;\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn debug_shows_the_expression_and_the_declarations_it_reads()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: an expression's `Debug` names its type, its expression and its reads.
+    // Justification: a build refusal is read by a person; an expression that formatted as nothing would
+    // leave them with a handle they cannot identify.
+    crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let one = b.number(1.0);
+        let shown = std::format!("{one:?}");
+        std::assert!(shown.starts_with("Ex {"), "{shown}");
+        std::assert!(shown.contains("expr"), "{shown}");
+        std::assert!(shown.contains("refs"), "{shown}");
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::result::Result::Ok(())
   }
 }

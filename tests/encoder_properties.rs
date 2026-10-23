@@ -8,6 +8,7 @@
 //! - in every style the output never contains a raw hazard, U+2028/U+2029 or a C0 control, never an
 //!   unescaped quote of its own style, and (in `Template`) never an unescaped `${`;
 //! - `serde_json::from_str` of `Double` output returns the input.
+//!
 //! Fixed vectors pin each escape in each style, and a 1 MiB input proves the encoder is linear and
 //! complete at size.
 //!
@@ -23,6 +24,7 @@
 //!   soup's cases carried a hazard, so most of them passed without testing anything).
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): the `trybuild` marker for the new dev-dependency.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-10-23T14:19:01Z @AI(PRD-875-EXT production readiness): a blank doc line ends the property list before the paragraph (clippy::doc_lazy_continuation); no test or pin changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.

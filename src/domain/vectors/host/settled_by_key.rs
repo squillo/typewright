@@ -11,6 +11,7 @@
 //! Revision History
 //! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): NEW. Shared by `StorageSeed` and
 //!   `CookieJar`, so mirroring the storage rule onto the cookie jar mints no twin.
+//! - 2026-10-23T14:18:34Z @AI(PRD-875-EXT production readiness): `map(&key_of)` instead of a redundant closure (clippy::redundant_closure); same behaviour.
 
 /// One item per key of `items`, as `key_of` reads keys: the last item written for that key, in
 /// ascending key order.
@@ -19,7 +20,7 @@ where
   T: Clone,
   F: Fn(&T) -> &str,
 {
-  let mut keys: std::vec::Vec<&str> = items.iter().map(|item| key_of(item)).collect();
+  let mut keys: std::vec::Vec<&str> = items.iter().map(&key_of).collect();
   keys.sort_unstable();
   keys.dedup();
   keys

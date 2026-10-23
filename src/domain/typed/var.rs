@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
+//! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): a test for Debug (it had none).
 
 /// A declared name of TypeScript type `T`.
 pub struct Var<'s, T: crate::domain::typed::ty::Ty> {
@@ -59,5 +60,28 @@ impl<'s, T: crate::domain::typed::ty::Ty> std::fmt::Debug for Var<'s, T> {
       .debug_struct("Var")
       .field("name", &self.name)
       .finish()
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn debug_names_the_variable() -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a handle's `Debug` carries its declared name.
+    // Justification: a build refusal is read by a person; a handle that formatted without its name
+    // would leave them unable to tell which declaration it was.
+    crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let one = b.number(1.0);
+        let handle = b.constant("counter", &one)?;
+        let shown = std::format!("{handle:?}");
+        std::assert!(shown.starts_with("Var {"), "{shown}");
+        std::assert!(shown.contains("counter"), "{shown}");
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::result::Result::Ok(())
   }
 }

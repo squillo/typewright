@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `catch` for `Promise<void>`.
+//! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): the same annotation-contract test.
 
 /// `Promise<T>`.
 #[derive(Debug)]
@@ -34,5 +35,20 @@ impl<'s> crate::domain::typed::ex::Ex<'s, Promise<crate::domain::typed::ts_void:
     crate::error::build_error::BuildError,
   > {
     self.call_method("catch", std::vec![handler.expr().clone()], handler.refs())
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn the_marker_has_no_spelling_so_a_parameter_of_it_is_refused_as_unannotatable() {
+    // Test: the marker reports no spelling.
+    // Justification: an annotation is always derived, never guessed: a type the model cannot spell must
+    // read `None` so that declaring a parameter of it fails as `Unannotatable` and forces a model
+    // addition. A marker that silently claimed a spelling would print a type TypeScript never checked.
+    std::assert_eq!(
+      <super::Promise<crate::domain::typed::ts_void::TsVoid> as crate::domain::typed::ty::Ty>::ts_type(),
+      std::option::Option::None
+    );
   }
 }

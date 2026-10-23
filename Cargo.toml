@@ -23,6 +23,10 @@
 name = "typewright"
 version = "0.1.0"
 edition = "2024"
+# Tested on the pinned toolchain (rust-toolchain.toml) ONLY. No older compiler has been tried, so no lower
+# minimum is claimed.
+rust-version = "1.98"
+repository = "https://github.com/squillo/typewright"
 license = "LicenseRef-Proprietary"
 publish = false
 description = "The pure core of the one script generator: the one JavaScript literal encoder, validated identifiers, the script artifact, and the round-trip vector and host data every executor runs. Kernel-free, I/O-free, wasm32-clean by default."

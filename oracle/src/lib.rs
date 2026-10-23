@@ -1,6 +1,6 @@
 //! typewright-oracle: independent checks of generated TypeScript/JavaScript pairs, through oxc.
 //!
-//! The generator (`squillo_tsgen`, becoming `typewright`) prints a program twice: TypeScript, and the
+//! The generator (the `typewright` crate in this repository) prints a program twice: TypeScript, and the
 //! JavaScript that is the same program with its types removed. Its own tests can only check that claim
 //! with the generator's own logic. This crate checks it with a different implementation:
 //!
@@ -21,6 +21,8 @@
 //!
 //! Revision History
 //! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
+//! - 2026-10-23T14:20:00Z @AI(PRD-875-EXT TW-1): the doc names the generator by its real name,
+//!   `typewright` (it still said `squillo_tsgen, becoming typewright` after the rename).
 
 pub mod check_pair;
 pub mod corpus;

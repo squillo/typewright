@@ -34,6 +34,7 @@
 //!   `Expr::dom_class`.
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): the `trybuild` marker for the new dev-dependency.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-10-23T14:19:01Z @AI(PRD-875-EXT production readiness): a `type Fixture` alias for the fixture tuple (clippy::type_complexity); no test or pin changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -533,14 +534,17 @@ fn media(typed: bool) -> Built<typewright::domain::ts_module::module::TsModule> 
   ))
 }
 
-/// Both fixtures, `(label, fixture builder, pinned TypeScript, pinned JavaScript, TS-only texts)`.
-fn fixtures() -> [(
+/// One fixture: `(label, fixture builder, pinned TypeScript, pinned JavaScript, TS-only texts)`.
+type Fixture = (
   &'static str,
   fn(bool) -> Built<typewright::domain::ts_module::module::TsModule>,
   &'static str,
   &'static str,
   &'static [&'static str],
-); 2] {
+);
+
+/// Both fixtures.
+fn fixtures() -> [Fixture; 2] {
   [
     (
       "panel",
