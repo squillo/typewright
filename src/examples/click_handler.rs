@@ -1,0 +1,87 @@
+//! `click_handler`: a generic click handler, built only through the typed layer.
+//!
+//! A worked, runnable specimen of the typed layer (`Script::iife`, `Block`, the narrowing guards), and the
+//! program the test suites share: its printed bytes are pinned in `tests/typed_script.rs`, and the Boa
+//! harness runs it against a DOM in `harness/`. GENERIC ONLY (SQUILLO_BOOK ch15 §478): the selectors are
+//! `data-role` values, not a product's.
+//!
+//! Revision History
+//! - 2026-10-23T15:44:08Z @AI(PRD-875-EXT P1): NEW. Moved verbatim from `tests/typed_script.rs` so the byte pins and the
+//!   behaviour vectors build ONE program, not two.
+
+/// A generic click handler, built ONLY through the typed layer, as a script of the given kind.
+///
+/// It listens for `click` on the document (capture phase), finds the nearest `[data-role="trigger"]`
+/// ancestor of the target, finds the `[data-role="media"] video`, then either pauses and mutes it (when the
+/// trigger has `aria-expanded="true"`, leaving picture-in-picture first) or unmutes it and, for a plain
+/// primary-button click with no modifier key, restarts it from 0.
+pub fn click_handler(
+  kind: crate::domain::artifact::script_kind::ScriptKind,
+) -> std::result::Result<
+  crate::domain::ts_module::module::TsModule,
+  crate::error::build_error::BuildError,
+> {
+  crate::domain::typed::script::Script::iife(
+    kind,
+    crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    |b| {
+      let trigger_selector = b.string("[data-role=\"trigger\"]");
+      let trigger = b.constant("TRIGGER", &trigger_selector)?;
+      let media_selector = b.string("[data-role=\"media\"] video");
+      let media = b.constant("MEDIA", &media_selector)?;
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        crate::domain::typed::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw_target = event.target()?;
+          let target = h.constant("target", &raw_target)?;
+          let target = h.guard_instance_of::<_, crate::domain::typed::element::Element>(&target)?;
+          let found = target.closest(&trigger)?;
+          let watch = h.constant("watch", &found)?;
+          let watch = h.guard_not_null(&watch)?;
+          let looked_up = document.query_selector(&media)?;
+          let film = h.constant("film", &looked_up)?;
+          let film = h
+            .guard_instance_of::<_, crate::domain::typed::html_video_element::HtmlVideoElement>(
+              &film,
+            )?;
+          let aria = h.string("aria-expanded");
+          let yes = h.string("true");
+          let open = watch.get_attribute(&aria)?.strict_eq_value(&yes);
+          h.if_(&open, |h| {
+            let floating = document
+              .picture_in_picture_element()?
+              .strict_eq_value(&film);
+            h.if_(&floating, |h| {
+              let exit = document.exit_picture_in_picture()?;
+              let swallow = h.void_arrow(|_| std::result::Result::Ok(()))?;
+              h.run(&exit.catch(&swallow)?)
+            })?;
+            h.run(&film.pause()?)?;
+            let on = h.boolean(true);
+            film.set_muted(h, &on)?;
+            h.bail()
+          })?;
+          let off = h.boolean(false);
+          film.set_muted(h, &off)?;
+          let zero = h.number(0.0);
+          let aside = event
+            .button()?
+            .strict_ne(&zero)
+            .or(&event.meta_key()?)
+            .or(&event.ctrl_key()?)
+            .or(&event.shift_key()?)
+            .or(&event.alt_key()?);
+          h.if_(&aside, |h| h.bail())?;
+          film.set_current_time(h, &zero)?;
+          let started = film.play()?;
+          let swallow = h.void_arrow(|_| std::result::Result::Ok(()))?;
+          h.run(&started.catch(&swallow)?)
+        },
+      )
+    },
+  )
+}

@@ -1,0 +1,27 @@
+//! `element.focus()`: makes the element the document's `activeElement` if it is in the document.
+//!
+//! LIMITATION, stated: a browser focuses only FOCUSABLE elements (a link, a button, an input, anything
+//! with a tabindex). This host has no focusability rule, so any element in the document takes focus.
+//! A detached element does not.
+//!
+//! Revision History
+//! - 2026-10-23T15:37:43Z @AI(PRD-875-EXT P1): NEW.
+
+/// The native `focus`.
+pub fn focus(
+  this: &boa_engine::JsValue,
+  _arguments: &[boa_engine::JsValue],
+  context: &mut boa_engine::Context,
+) -> boa_engine::JsResult<boa_engine::JsValue> {
+  let element = crate::dom::this_object::this_object(this, "focus")?;
+  if crate::dom::is_attached::is_attached(&element, context)? {
+    let document = crate::dom::protos::entry("document", context)?;
+    document.set(
+      boa_engine::JsString::from("activeElement"),
+      boa_engine::JsValue::from(element),
+      true,
+      context,
+    )?;
+  }
+  std::result::Result::Ok(boa_engine::JsValue::undefined())
+}

@@ -15,6 +15,7 @@
 //! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `Call`.
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the object-conversion rule
 //!   (`json_member_order`), so an argument's observable key order is one answer in every cargo root.
+//! - 2026-10-23T15:41:02Z @AI(PRD-875-EXT P1): `Dispatch` added LAST-POSITION (§172): a DOM event dispatched at a node, as typed data.
 
 /// One step that starts or drives a loaded session.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -25,5 +26,13 @@ pub enum Kickoff {
     path: crate::domain::vectors::global_path::GlobalPath,
     /// The arguments, in order, as JSON values; objects convert in `json_member_order`.
     args: std::vec::Vec<serde_json::Value>,
+  },
+  /// Dispatch `event` at the node the global `target` names: the capture phase down the ancestors, the
+  /// target, then (if the event bubbles) the bubble phase up. A listener that throws fails the session.
+  Dispatch {
+    /// The event target, walked from the global object.
+    target: crate::domain::vectors::global_path::GlobalPath,
+    /// The event to dispatch.
+    event: crate::domain::vectors::dom_event::DomEvent,
   },
 }

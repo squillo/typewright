@@ -1,0 +1,95 @@
+//! `DomEvent`: a DOM event a kickoff dispatches at a node, as typed data.
+//!
+//! Closed over the events the generated seams listen for; a new event is a LAST-POSITION variant
+//! (SQUILLO_BOOK ch15 §172), added when a seam needs it (the host's coverage is scoped by a census of
+//! what the seams touch, §527). A vector never builds an event by script: it names one of these, and the
+//! executor makes the event object, so every executor dispatches the same event.
+//!
+//! Revision History
+//! - 2026-10-23T15:41:02Z @AI(PRD-875-EXT P1): NEW. `Click`, `Ended`, `Play`.
+//! - 2026-10-23T16:00:53Z @AI(PRD-875-EXT P1): variants named `MouseClick`, `MediaEnded`, `MediaPlay`, NOT `Click`, `Ended`, `Play`: those names are the typed layer's marker structs, and a shared name makes rustc print the markers with long paths, which reorders and changes the sealed-implementor sample in the `forge_a_type` compile-fail diagnostic (measured). Distinct names keep that pinned diagnostic stable.
+
+/// An event to dispatch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DomEvent {
+  /// A `click` `MouseEvent`: it bubbles and can be cancelled.
+  MouseClick {
+    /// `MouseEvent.button`: 0 is the primary button.
+    button: u8,
+    /// `MouseEvent.metaKey`.
+    meta_key: bool,
+    /// `MouseEvent.ctrlKey`.
+    ctrl_key: bool,
+    /// `MouseEvent.shiftKey`.
+    shift_key: bool,
+    /// `MouseEvent.altKey`.
+    alt_key: bool,
+  },
+  /// The media `ended` `Event`: it does NOT bubble, so only a capturing ancestor listener sees it.
+  MediaEnded,
+  /// The media `play` `Event`: it does NOT bubble.
+  MediaPlay,
+}
+
+impl DomEvent {
+  /// The event's `type`, as a listener registers for it.
+  pub const fn type_name(self) -> &'static str {
+    match self {
+      DomEvent::MouseClick { .. } => "click",
+      DomEvent::MediaEnded => "ended",
+      DomEvent::MediaPlay => "play",
+    }
+  }
+
+  /// Whether the event bubbles.
+  pub const fn bubbles(self) -> bool {
+    match self {
+      DomEvent::MouseClick { .. } => true,
+      DomEvent::MediaEnded | DomEvent::MediaPlay => false,
+    }
+  }
+
+  /// A primary-button `click` with no modifier key: the plain click a user makes.
+  pub const fn plain_click() -> DomEvent {
+    DomEvent::MouseClick {
+      button: 0,
+      meta_key: false,
+      ctrl_key: false,
+      shift_key: false,
+      alt_key: false,
+    }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn each_event_names_its_type_and_whether_it_bubbles() {
+    // Test: a click bubbles and is "click"; ended and play do not bubble.
+    // Justification: bubbling is what decides whether a non-capturing ancestor listener sees the event;
+    // every executor must agree, so the answer lives in the data, not in each executor.
+    std::assert_eq!(super::DomEvent::plain_click().type_name(), "click");
+    std::assert!(super::DomEvent::plain_click().bubbles());
+    std::assert_eq!(super::DomEvent::MediaEnded.type_name(), "ended");
+    std::assert!(!super::DomEvent::MediaEnded.bubbles());
+    std::assert_eq!(super::DomEvent::MediaPlay.type_name(), "play");
+    std::assert!(!super::DomEvent::MediaPlay.bubbles());
+  }
+
+  #[test]
+  fn the_plain_click_is_the_primary_button_with_no_modifier() {
+    // Test: `plain_click` is button 0 and every modifier false.
+    // Justification: the shipped click listener returns early on any other button or modifier, so the
+    // "plain" click is the one that reaches the playing branch.
+    std::assert_eq!(
+      super::DomEvent::plain_click(),
+      super::DomEvent::MouseClick {
+        button: 0,
+        meta_key: false,
+        ctrl_key: false,
+        shift_key: false,
+        alt_key: false
+      }
+    );
+  }
+}

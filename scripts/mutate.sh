@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# scripts/mutate.sh: the mutation gate. THIN GLUE, FAIL-CLOSED: it breaks the code on purpose, one literal
+# edit at a time, and requires the tests to notice. A test suite that stays green on broken code proves
+# nothing, so a green run here is the evidence that the suite can FAIL.
+#
+#   bash scripts/mutate.sh                       every mutant in scripts/mutants.tsv, run in harness/
+#   bash scripts/mutate.sh --only T0             only mutants whose label starts with "T0"
+#   bash scripts/mutate.sh --list                list the mutants and exit
+#   bash scripts/mutate.sh FILE.tsv DIR          another mutant list, another cargo root to run in
+#
+# mutants.tsv: one mutant per line, 6 TAB-separated columns, no empty column (use `1` and `-` as defaults):
+#   label  file(relative to the repo root)  old(literal)  new(literal)  nth(1-based)  note
+# `old` is a LITERAL one-line fragment (no regex), replaced at its nth occurrence in the file. A `note`
+# other than `-` says why the mutant is EXPECTED to survive (an equivalent mutant, or one no program in the
+# suite reaches); a survivor with a note is reported, not failed, and a note on a KILLED mutant is flagged
+# because it is stale.
+#
+# Each verdict is one of:
+#   KILLED       the tests failed or crashed: the suite noticed.
+#   SURVIVED     the tests passed on broken code: a GAP, and the run fails.
+#   EXPECTED     survived, and the note says why that is fine.
+#   INVALID      the mutant did not compile: it tested nothing, and the run fails (fix the mutant).
+#   NOT APPLIED  `old` was not found at that occurrence: the list is stale, and the run fails.
+# The mutated file is ALWAYS restored (a trap), and the run verifies the restoration byte for byte.
+
+set -u
+cd "$(dirname "$0")/.." || exit 1
+ROOT=$(pwd)
+
+only=""
+list=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --only) only=${2:-}; shift 2 ;;
+    --list) list=1; shift ;;
+    *) break ;;
+  esac
+done
+TSV=${1:-scripts/mutants.tsv}
+RUN_DIR=${2:-harness}
+[ -f "$TSV" ] || { echo "no such mutant list: $TSV" >&2; exit 2; }
+[ -d "$ROOT/$RUN_DIR" ] || { echo "no such directory: $RUN_DIR" >&2; exit 2; }
+
+work=$(mktemp -d)
+current_file=""
+current_backup=""
+restore() {
+  if [ -n "$current_file" ] && [ -f "$current_backup" ]; then
+    cp -- "$current_backup" "$ROOT/$current_file"
+    current_file=""
+  fi
+}
+cleanup() { restore; rm -rf -- "${work:?}"; }
+trap cleanup EXIT INT TERM
+
+# Replaces the nth occurrence of the LITERAL $1 with $2 in file $3, writing to $4. Prints the number of
+# occurrences found. ENVIRON carries the strings so awk does no escape processing on them.
+replace_nth() {
+  MUT_OLD=$1 MUT_NEW=$2 MUT_NTH=$5 awk '
+    BEGIN { old = ENVIRON["MUT_OLD"]; new = ENVIRON["MUT_NEW"]; nth = ENVIRON["MUT_NTH"] + 0; seen = 0 }
+    {
+      line = $0; out = ""
+      while ((at = index(line, old)) > 0) {
+        seen++
+        out = out substr(line, 1, at - 1) ((seen == nth) ? new : old)
+        line = substr(line, at + length(old))
+      }
+      print out line
+    }
+    END { print seen > "/dev/stderr" }
+  ' "$3" >"$4" 2>"$work/count"
+  cat "$work/count"
+}
+
+killed=0 survived=0 expected=0 invalid=0 stale=0 total=0 flagged=0
+survivors=""
+echo "mutation gate: $TSV, tests run in $RUN_DIR/"
+while IFS=$'\t' read -r label file old new nth note; do
+  case "$label" in ''|'#'*) continue ;; esac
+  case "$label" in "$only"*) ;; *) continue ;; esac
+  if [ "$list" -eq 1 ]; then printf '%-8s %s  [%s]\n' "$label" "$file" "$note"; continue; fi
+  total=$((total + 1))
+  if [ -z "$old" ] || [ -z "$new" ] || [ -z "$nth" ] || [ -z "$note" ]; then
+    echo "NOT APPLIED  $label: a column is empty (use 1 and - as defaults)"; stale=$((stale + 1)); continue
+  fi
+  if [ ! -f "$ROOT/$file" ]; then echo "NOT APPLIED  $label: no file $file"; stale=$((stale + 1)); continue; fi
+  current_file=$file
+  current_backup="$work/backup"
+  cp -- "$ROOT/$file" "$current_backup"
+  found=$(replace_nth "$old" "$new" "$ROOT/$file" "$work/mutated" "$nth")
+  if [ "${found:-0}" -lt "$nth" ]; then
+    echo "NOT APPLIED  $label: \`$old\` occurs ${found:-0} time(s) in $file, wanted occurrence $nth"
+    stale=$((stale + 1)); restore; continue
+  fi
+  cp -- "$work/mutated" "$ROOT/$file"
+  ( cd "$ROOT/$RUN_DIR" && cargo test --quiet ) >"$work/log" 2>&1
+  status=$?
+  restore
+  cmp -s "$work/backup" "$ROOT/$file" || { echo "RESTORE FAILED for $file: stopping" >&2; exit 3; }
+  if grep -qE '^error(\[E[0-9]+\])?: (could not compile|aborting)|^error\[E[0-9]+\]' "$work/log"; then
+    echo "INVALID      $label: did not compile (it tested nothing)"; invalid=$((invalid + 1))
+  elif [ "$status" -ne 0 ]; then
+    if [ "$note" != "-" ]; then echo "KILLED       $label  [STALE NOTE: it says this survives: $note]"; flagged=$((flagged + 1))
+    else echo "KILLED       $label"; fi
+    killed=$((killed + 1))
+  elif [ "$note" != "-" ]; then
+    echo "EXPECTED     $label  ($note)"; expected=$((expected + 1))
+  else
+    echo "SURVIVED     $label   <- the tests did not notice"; survived=$((survived + 1)); survivors="$survivors $label"
+  fi
+done <"$TSV"
+
+[ "$list" -eq 1 ] && exit 0
+counted=$((killed + survived))
+echo
+echo "== $total mutants: $killed KILLED, $survived SURVIVED, $expected EXPECTED, $invalid INVALID, $stale NOT APPLIED, $flagged stale note(s)"
+if [ "$counted" -gt 0 ]; then
+  echo "== kill rate over the mutants that count (killed / (killed + survived)): $killed of $counted"
+fi
+[ -z "$survivors" ] || echo "== SURVIVORS:$survivors"
+if [ "$survived" -ne 0 ] || [ "$invalid" -ne 0 ] || [ "$stale" -ne 0 ] || [ "$total" -eq 0 ]; then
+  echo "MUTATION GATE FAILED"; exit 1
+fi
+echo "MUTATION GATE OK"

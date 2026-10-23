@@ -18,6 +18,11 @@
 #   7  deny         advisories, bans, licenses, sources         (every root; policy in each deny.toml)
 #   8  oracle       the independent oxc check of the generated TypeScript/JavaScript corpus
 #   9  harness      round-trip vectors executed through the one Boa harness
+#
+# NOT part of this run, because it is slow (one cargo test per mutant) and edits source files while it runs:
+# the mutation gates, which prove the tests above can FAIL. Run both before any push that changes code:
+#   bash scripts/mutate.sh                                              the typed layer (scripts/mutants.tsv)
+#   bash scripts/mutate.sh scripts/mutants-harness.tsv harness          the harness (scripts/mutants-harness.tsv)
 
 set -u
 cd "$(dirname "$0")/.." || exit 1

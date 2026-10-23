@@ -26,6 +26,7 @@
 //!   pin changed.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-10-23T13:57:31Z @AI(PRD-875-EXT TW-5): the click handler is also built as a MODULE and emitted as a `module` corpus pair, so the oracle parses the generated code under strict mode too.
+//! - 2026-10-23T15:44:22Z @AI(PRD-875-EXT P1): the fixture builder moved to `typewright::examples` (one program for the pins and the Boa vectors); the pinned bytes are unchanged.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -90,66 +91,9 @@ fn click_script() -> Built {
   click_script_of(typewright::domain::artifact::script_kind::ScriptKind::Classic)
 }
 
-/// The same handler, typed only through the typed layer, as a script of the given kind.
+/// The same handler, typed only through the typed layer, as a script of the given kind: the SHARED example.
 fn click_script_of(kind: typewright::domain::artifact::script_kind::ScriptKind) -> Built {
-  typewright::domain::typed::script::Script::iife(
-    kind,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
-    |b| {
-      let trigger_selector = b.string("[data-role=\"trigger\"]");
-      let trigger = b.constant("TRIGGER", &trigger_selector)?;
-      let media_selector = b.string("[data-role=\"media\"] video");
-      let media = b.constant("MEDIA", &media_selector)?;
-      let document = b.document();
-      b.add_event_listener(
-        &document,
-        typewright::domain::typed::click::Click,
-        "event",
-        true,
-        |h, event| {
-          let raw_target = event.target()?;
-          let target = h.constant("target", &raw_target)?;
-          let target = h.guard_instance_of::<_, typewright::domain::typed::element::Element>(&target)?;
-          let found = target.closest(&trigger)?;
-          let watch = h.constant("watch", &found)?;
-          let watch = h.guard_not_null(&watch)?;
-          let looked_up = document.query_selector(&media)?;
-          let film = h.constant("film", &looked_up)?;
-          let film = h.guard_instance_of::<_, typewright::domain::typed::html_video_element::HtmlVideoElement>(&film)?;
-          let aria = h.string("aria-expanded");
-          let yes = h.string("true");
-          let open = watch.get_attribute(&aria)?.strict_eq_value(&yes);
-          h.if_(&open, |h| {
-            let floating = document.picture_in_picture_element()?.strict_eq_value(&film);
-            h.if_(&floating, |h| {
-              let exit = document.exit_picture_in_picture()?;
-              let swallow = h.void_arrow(|_| std::result::Result::Ok(()))?;
-              h.run(&exit.catch(&swallow)?)
-            })?;
-            h.run(&film.pause()?)?;
-            let on = h.boolean(true);
-            film.set_muted(h, &on)?;
-            h.bail()
-          })?;
-          let off = h.boolean(false);
-          film.set_muted(h, &off)?;
-          let zero = h.number(0.0);
-          let aside = event
-            .button()?
-            .strict_ne(&zero)
-            .or(&event.meta_key()?)
-            .or(&event.ctrl_key()?)
-            .or(&event.shift_key()?)
-            .or(&event.alt_key()?);
-          h.if_(&aside, |h| h.bail())?;
-          film.set_current_time(h, &zero)?;
-          let started = film.play()?;
-          let swallow = h.void_arrow(|_| std::result::Result::Ok(()))?;
-          h.run(&started.catch(&swallow)?)
-        },
-      )
-    },
-  )
+  typewright::examples::click_handler::click_handler(kind)
 }
 
 /// A script that runs `build` over the root block, for the refusal tests.

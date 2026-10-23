@@ -1,0 +1,85 @@
+//! `make_element`: a new, detached element with the prototype its tag selects.
+//!
+//! `video` gets `HTMLVideoElement.prototype`, everything else `HTMLElement.prototype`. A video starts
+//! `muted: false`, `paused: true`, `currentTime: 0`. The public properties are data properties on the
+//! element (a browser puts accessors on the prototype); the host never reads them back as logic.
+//!
+//! Revision History
+//! - 2026-10-23T15:36:36Z @AI(PRD-875-EXT P1): NEW.
+
+/// A detached element for `tag`.
+pub fn make_element(
+  tag: &str,
+  context: &mut boa_engine::Context,
+) -> boa_engine::JsResult<boa_engine::JsObject> {
+  let lowered = tag.to_ascii_lowercase();
+  let is_video = lowered == "video";
+  let prototype = crate::dom::protos::entry(
+    if is_video {
+      "HTMLVideoElement"
+    } else {
+      "HTMLElement"
+    },
+    context,
+  )?;
+  let element = boa_engine::JsObject::with_object_proto(context.intrinsics());
+  element.set_prototype(std::option::Option::Some(prototype));
+  let attributes = boa_engine::JsObject::with_null_proto();
+  let children = boa_engine::object::builtins::JsArray::new(context);
+  let listeners = boa_engine::object::builtins::JsArray::new(context);
+  crate::dom::hidden::set(
+    &element,
+    "__tag",
+    boa_engine::JsValue::from(boa_engine::JsString::from(lowered.as_str())),
+    context,
+  )?;
+  crate::dom::hidden::set(
+    &element,
+    "__attrs",
+    boa_engine::JsValue::from(attributes),
+    context,
+  )?;
+  crate::dom::hidden::set(
+    &element,
+    "__children",
+    boa_engine::JsValue::from(children),
+    context,
+  )?;
+  crate::dom::hidden::set(
+    &element,
+    "__listeners",
+    boa_engine::JsValue::from(listeners),
+    context,
+  )?;
+  crate::dom::hidden::set(&element, "__parent", boa_engine::JsValue::null(), context)?;
+  element.create_data_property_or_throw(
+    boa_engine::JsString::from("tagName"),
+    boa_engine::JsValue::from(boa_engine::JsString::from(
+      lowered.to_ascii_uppercase().as_str(),
+    )),
+    context,
+  )?;
+  element.create_data_property_or_throw(
+    boa_engine::JsString::from("parentNode"),
+    boa_engine::JsValue::null(),
+    context,
+  )?;
+  if is_video {
+    element.create_data_property_or_throw(
+      boa_engine::JsString::from("muted"),
+      boa_engine::JsValue::from(false),
+      context,
+    )?;
+    element.create_data_property_or_throw(
+      boa_engine::JsString::from("paused"),
+      boa_engine::JsValue::from(true),
+      context,
+    )?;
+    element.create_data_property_or_throw(
+      boa_engine::JsString::from("currentTime"),
+      boa_engine::JsValue::from(0),
+      context,
+    )?;
+  }
+  std::result::Result::Ok(element)
+}

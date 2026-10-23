@@ -1,0 +1,104 @@
+//! `media_listeners`: two generic media listeners (`ended`, `play`), built only through the typed layer.
+//!
+//! The second shared specimen: its printed bytes are pinned in `tests/typed_listeners.rs`, and the Boa
+//! harness runs it against a DOM in `harness/`. GENERIC ONLY (SQUILLO_BOOK ch15 §478).
+//!
+//! Revision History
+//! - 2026-10-23T15:44:08Z @AI(PRD-875-EXT P1): NEW. Moved verbatim from `tests/typed_listeners.rs`.
+
+/// Two generic media listeners (`ended` and `play`), built ONLY through the typed layer.
+///
+/// Together they use every narrowing form and member the typed layer has: a compound early-return guard,
+/// `if (x instanceof C)`, `x === null || ...`, `Reflect.get(globalThis, key)` narrowed by `instanceof Function`
+/// and called through the visible untyped escape, `contains`, `focus`, and the document's
+/// `fullscreenElement`, `activeElement` and `exitFullscreen`.
+pub fn media_listeners() -> std::result::Result<
+  crate::domain::ts_module::module::TsModule,
+  crate::error::build_error::BuildError,
+> {
+  crate::domain::typed::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    |b| {
+      let area = b.string("[data-role=\"area\"]");
+      let area = b.constant("AREA", &area)?;
+      let link_selector = b.string("[data-role=\"link\"]");
+      let link_selector = b.constant("LINK", &link_selector)?;
+      let key = b.string("hook");
+      let key = b.constant("KEY", &key)?;
+      let done = b.string("done");
+      let done = b.constant("DONE", &done)?;
+      let document = b.document();
+      let global = b.global_this();
+      b.add_event_listener(
+        &document,
+        crate::domain::typed::ended::Ended,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let target = h.guard_instance_of_or::<
+            _,
+            crate::domain::typed::html_video_element::HtmlVideoElement,
+            _,
+          >(&target, |video| {
+            std::result::Result::Ok(video.closest(&area)?.is_null())
+          })?;
+          let fullscreen = document.fullscreen_element()?.strict_eq_value(&target);
+          h.if_(&fullscreen, |h| {
+            let exit = document.exit_fullscreen()?;
+            let swallow = h.void_arrow(|_| std::result::Result::Ok(()))?;
+            h.run(&exit.catch(&swallow)?)
+          })?;
+          let inside = target.contains(&document.active_element()?)?;
+          h.if_(&inside, |h| {
+            let found = document.query_selector(&link_selector)?;
+            let link = h.constant("link", &found)?;
+            h.if_instance_of::<_, crate::domain::typed::html_element::HtmlElement, _>(
+              &link,
+              |h, element| h.run(&element.focus()?),
+            )
+          })?;
+          let on = h.boolean(true);
+          target.set_muted(h, &on)?;
+          let looked = h.reflect_get(&global, &key)?;
+          let hook = h.constant("hook", &looked)?;
+          h.if_unknown_function(&hook, |h, function| {
+            let call = function.call_untyped(&[done.untyped(), event.untyped()]);
+            h.run(&call)
+          })
+        },
+      )?;
+      b.add_event_listener(
+        &document,
+        crate::domain::typed::play::Play,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let target = h.guard_instance_of_or::<
+            _,
+            crate::domain::typed::html_video_element::HtmlVideoElement,
+            _,
+          >(&target, |video| {
+            std::result::Result::Ok(video.closest(&area)?.is_null())
+          })?;
+          let found = document.query_selector(&link_selector)?;
+          let link = h.constant("link", &found)?;
+          let attribute = h.string("aria-expanded");
+          let open = h.string("true");
+          let closed = h.null_or(&link, |link| {
+            std::result::Result::Ok(link.get_attribute(&attribute)?.strict_ne_value(&open))
+          })?;
+          h.if_(&closed, |h| {
+            h.run(&target.pause()?)?;
+            let on = h.boolean(true);
+            target.set_muted(h, &on)
+          })
+        },
+      )
+    },
+  )
+}

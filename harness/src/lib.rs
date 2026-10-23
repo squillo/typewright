@@ -18,6 +18,7 @@
 #![forbid(unsafe_code)]
 
 pub mod describe_error;
+pub mod dom;
 pub mod drain_jobs;
 pub mod eval_classic;
 pub mod from_js;
@@ -26,9 +27,15 @@ pub mod install_console;
 pub mod kick_off;
 pub mod limits;
 pub mod new_context;
+pub mod node_view;
 pub mod read_console;
 pub mod read_one;
 pub mod rejection_log;
 pub mod run_session;
+pub mod run_vector;
+pub mod selector;
+pub mod selector_error;
+pub mod selector_matches;
 pub mod to_js;
+pub mod vector_failure;
 pub mod walk_path;

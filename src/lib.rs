@@ -93,11 +93,13 @@
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): docs only: `DomInterface` joins
 //!   the body model, and `ident` is listed as a still-empty leaf again (`Binding` has its own leaf).
 //!   The F3 statement below now matches the code: the model has no type-assertion node.
+//! - 2026-10-23T15:44:22Z @AI(PRD-875-EXT P1): `examples` declared: worked typed-layer specimens shared by the byte pins and the Boa harness.
 
 #![forbid(unsafe_code)]
 
 pub mod dev_dependency_links;
 pub mod domain;
 pub mod error;
+pub mod examples;
 pub mod hex_arch;
 pub mod ports;

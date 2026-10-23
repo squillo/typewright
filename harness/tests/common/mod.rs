@@ -7,6 +7,10 @@
 //! Revision History
 //! - 2026-10-23T15:05:33Z @AI(PRD-875-EXT P1): NEW.
 
+// This module is compiled separately into every test target, and each target uses only some of the helpers:
+// an unused one is expected here, so this is the one place `dead_code` is allowed.
+#![allow(dead_code)]
+
 /// Any test failure: a model refusal, a harness refusal, or an assertion helper's message.
 pub type Failure = std::boxed::Box<dyn std::error::Error>;
 
@@ -112,4 +116,105 @@ pub fn path_of(
       .map(|member| ident(member))
       .collect::<std::result::Result<std::vec::Vec<_>, Failure>>()?,
   })
+}
+
+/// The model's expression type, under a short name for the helpers below.
+pub type Expr = typewright::domain::ts_module::expr::Expr;
+
+/// The model's statement type.
+pub type Stmt = typewright::domain::ts_module::stmt::Stmt;
+
+/// A string literal.
+pub fn text(value: &str) -> Expr {
+  Expr::string(value)
+}
+
+/// `object.property`.
+pub fn dot(object: Expr, property: &str) -> std::result::Result<Expr, Failure> {
+  std::result::Result::Ok(Expr::member(
+    object,
+    typewright::domain::ts_module::member_name::MemberName::new(property)?,
+  ))
+}
+
+/// `object.method(args...)`.
+pub fn call(
+  object: Expr,
+  method: &str,
+  args: std::vec::Vec<Expr>,
+) -> std::result::Result<Expr, Failure> {
+  std::result::Result::Ok(Expr::method_call(
+    object,
+    typewright::domain::ts_module::member_name::MemberName::new(method)?,
+    args,
+  ))
+}
+
+/// `const binding = init;`
+pub fn bind(binding: &str, init: Expr) -> std::result::Result<Stmt, Failure> {
+  std::result::Result::Ok(Stmt::Const {
+    binding: typewright::domain::ts_module::binding::Binding::untyped(ident(binding)?),
+    init,
+  })
+}
+
+/// An expression statement.
+pub fn run(expression: Expr) -> Stmt {
+  Stmt::Expression(expression)
+}
+
+/// `left === right`.
+pub fn same(left: Expr, right: Expr) -> Expr {
+  Expr::binary(
+    typewright::domain::ts_module::binary_op::BinaryOp::StrictEquals,
+    left,
+    right,
+  )
+}
+
+/// `value instanceof class` (the class named by a global).
+pub fn instance_of(value: Expr, class: &str) -> std::result::Result<Expr, Failure> {
+  std::result::Result::Ok(Expr::binary(
+    typewright::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+    value,
+    name(class)?,
+  ))
+}
+
+/// `() => { body }`.
+pub fn thunk(body: std::vec::Vec<Stmt>) -> Expr {
+  Expr::arrow(std::vec![], std::option::Option::None, body)
+}
+
+/// Runs `body` as a classic script and returns the JSON value of each global in `reads`, in order. A
+/// read that is `undefined` fails the helper: a test that wants one reads through the session itself.
+pub fn values(
+  body: std::vec::Vec<Stmt>,
+  reads: &[&str],
+) -> std::result::Result<std::vec::Vec<serde_json::Value>, Failure> {
+  let outcome = typewright_boa::run_session::run_session(&session(body, std::vec![], reads)?)?;
+  outcome
+    .values
+    .into_iter()
+    .map(|row| match row.value {
+      typewright::domain::vectors::read_value::ReadValue::Json(value) => {
+        std::result::Result::Ok(value)
+      }
+      typewright::domain::vectors::read_value::ReadValue::Undefined => std::result::Result::Err(
+        Failure::from(std::format!("`{}` read as undefined", row.path)),
+      ),
+    })
+    .collect()
+}
+
+/// The refusal a script's run ends in.
+pub fn failure_of(
+  body: std::vec::Vec<Stmt>,
+) -> std::result::Result<typewright_boa::harness_error::HarnessError, Failure> {
+  match typewright_boa::run_session::run_session(&session(body, std::vec![], &[])?) {
+    std::result::Result::Err(error) => std::result::Result::Ok(error),
+    std::result::Result::Ok(outcome) => std::result::Result::Err(Failure::from(std::format!(
+      "expected a failure, got {outcome:?}"
+    ))),
+  }
 }

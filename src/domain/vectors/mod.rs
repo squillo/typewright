@@ -14,6 +14,7 @@
 
 pub mod console_level;
 pub mod console_line;
+pub mod dom_event;
 pub mod global_path;
 pub mod host;
 pub mod json_member_order;

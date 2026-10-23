@@ -1,0 +1,58 @@
+# mutants.tsv: the mutation gate's list (see mutate.sh). 6 TAB-separated columns: label, file, old (literal), new, nth, note.
+# T = the typed layer, P = the printer and its tokens, E = the example programs (a bug in a GENERATED program).
+# A note other than "-" says why a survivor is expected; the vectors alone must kill every other mutant.
+T01-guard-no-negation	src/domain/typed/block.rs	crate::domain::ts_module::expr::Expr::logical_not(	std::convert::identity(	1	-
+T02-guard-or-no-negation	src/domain/typed/block.rs	crate::domain::ts_module::expr::Expr::logical_not(	std::convert::identity(	2	-
+T03-bail-does-nothing	src/domain/typed/block.rs	crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::None),	crate::domain::ts_module::stmt::Stmt::Block(std::vec::Vec::new()),	1	-
+T04-capture-flag-inverted	src/domain/typed/block.rs	crate::domain::ts_module::expr::Expr::boolean(capture),	crate::domain::ts_module::expr::Expr::boolean(!capture),	1	-
+T05-wrong-event-name	src/domain/typed/block.rs	<E as crate::domain::typed::event_key::EventKey>::NAME	"click"	1	-
+T06-if-negates-its-test	src/domain/typed/block.rs	test: test.expr().clone(),	test: crate::domain::ts_module::expr::Expr::logical_not(test.expr().clone()),	1	-
+T07-null-or-joins-with-and	src/domain/typed/block.rs	crate::domain::ts_module::binary_op::BinaryOp::Or,	crate::domain::ts_module::binary_op::BinaryOp::And,	1	-
+T08-guard-or-joins-with-and	src/domain/typed/block.rs	crate::domain::ts_module::binary_op::BinaryOp::Or,	crate::domain::ts_module::binary_op::BinaryOp::And,	2	-
+T09-or-prints-and	src/domain/typed/ts_boolean.rs	BinaryOp::Or, other	BinaryOp::And, other	1	-
+T10-and-prints-or	src/domain/typed/ts_boolean.rs	BinaryOp::And, other	BinaryOp::Or, other	1	-
+T11-eq-prints-ne	src/domain/typed/ex.rs	BinaryOp::StrictEquals,	BinaryOp::StrictNotEquals,	1	-
+T12-ne-prints-eq	src/domain/typed/ex.rs	BinaryOp::StrictNotEquals,	BinaryOp::StrictEquals,	1	-
+T13-fullscreen-wrong-slot	src/domain/typed/document.rs	self.read_member("fullscreenElement")	self.read_member("pictureInPictureElement")	1	-
+T14-exit-fullscreen-wrong	src/domain/typed/document.rs	"exitFullscreen"	"exitPictureInPicture"	1	-
+T15-pip-wrong-slot	src/domain/typed/document.rs	self.read_member("pictureInPictureElement")	self.read_member("fullscreenElement")	1	-
+T16-exit-pip-wrong	src/domain/typed/document.rs	"exitPictureInPicture"	"exitFullscreen"	1	-
+T17-muted-wrong-property	src/domain/typed/html_video_element.rs	block.assign_member(self, "muted", value)	block.assign_member(self, "defaultMuted", value)	1	-
+T18-time-wrong-property	src/domain/typed/html_video_element.rs	block.assign_member(self, "currentTime", value)	block.assign_member(self, "currentTimeX", value)	1	-
+T19-pause-calls-play	src/domain/typed/html_video_element.rs	self.call_method("pause",	self.call_method("play",	1	-
+T20-play-calls-pause	src/domain/typed/html_video_element.rs	self.call_method("play",	self.call_method("pause",	1	-
+T21-button-reads-buttons	src/domain/typed/mouse_event.rs	self.read_member("button")	self.read_member("buttons")	1	-
+T22-meta-reads-ctrl	src/domain/typed/mouse_event.rs	self.read_member("metaKey")	self.read_member("ctrlKey")	1	-
+T23-ctrl-reads-shift	src/domain/typed/mouse_event.rs	self.read_member("ctrlKey")	self.read_member("shiftKey")	1	-
+T24-shift-reads-alt	src/domain/typed/mouse_event.rs	self.read_member("shiftKey")	self.read_member("altKey")	1	-
+T25-alt-reads-meta	src/domain/typed/mouse_event.rs	self.read_member("altKey")	self.read_member("metaKey")	1	-
+T26-mouse-target-current	src/domain/typed/mouse_event.rs	self.read_member("target")	self.read_member("currentTarget")	1	-
+T27-event-target-current	src/domain/typed/event.rs	self.read_member("target")	self.read_member("currentTarget")	1	-
+T28-closest-queries-down	src/domain/typed/element.rs	"closest",	"querySelector",	1	-
+T29-contains-calls-closest	src/domain/typed/element.rs	self.call_method("contains",	self.call_method("closest",	1	-
+T30-getattribute-renamed	src/domain/typed/element.rs	self.call_method("getAttribute",	self.call_method("getAttributeNS",	1	-
+T31-focus-renamed	src/domain/typed/html_element.rs	self.call_method("focus",	self.call_method("blur",	1	-
+T32-catch-becomes-then	src/domain/typed/promise.rs	self.call_method("catch",	self.call_method("then",	1	the harness DOM never rejects play() and the examples only call an exit when it is active, so no promise in these programs rejects; a browser can reject play() (an autoplay policy). Covering `.catch` needs a host option that makes play() reject.
+P01-negation-prints-nothing	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::Bang);	{}	1	-
+P02-negated-operand-unparenthesised	src/domain/ts_module/expr_printer.rs	< crate::domain::ts_module::precedence::Precedence::Unary;	< crate::domain::ts_module::precedence::Precedence::Unary && false;	1	-
+P03-strict-eq-prints-loose	src/domain/ts_module/token.rs	Token::StrictEquals => "==="	Token::StrictEquals => "=="	1	`==` and `===` agree on every pair these programs compare (nodes, strings, null, numbers of one type)
+P04-strict-ne-prints-loose	src/domain/ts_module/token.rs	Token::StrictNotEquals => "!=="	Token::StrictNotEquals => "!="	1	`!=` and `!==` agree on every pair these programs compare (nodes, strings, null, numbers of one type)
+P05-or-prints-and	src/domain/ts_module/token.rs	Token::Or => "||"	Token::Or => "&&"	1	-
+P06-and-prints-or	src/domain/ts_module/token.rs	Token::And => "&&"	Token::And => "||"	1	-
+P07-instanceof-prints-eq	src/domain/ts_module/token.rs	Token::InstanceOf => "instanceof"	Token::InstanceOf => "==="	1	-
+P08-return-prints-nothing	src/domain/ts_module/stmt_printer.rs	writer.token(crate::domain::ts_module::token::Token::Return);	{}	1	-
+E01-click-unmute-becomes-mute	src/examples/click_handler.rs	let off = h.boolean(false);	let off = h.boolean(true);	1	-
+E02-click-restart-at-one	src/examples/click_handler.rs	let zero = h.number(0.0);	let zero = h.number(1.0);	1	-
+E03-close-plays-not-pauses	src/examples/click_handler.rs	h.run(&film.pause()?)?;	h.run(&film.play()?)?;	1	-
+E04-open-branch-falls-through	src/examples/click_handler.rs	h.bail()	std::result::Result::Ok(())	1	-
+E05-modifier-guard-no-bail	src/examples/click_handler.rs	h.bail()	std::result::Result::Ok(())	2	-
+E06-alt-key-ignored	src/examples/click_handler.rs	.or(&event.alt_key()?);	;	1	-
+E07-ended-never-mutes	src/examples/media_listeners.rs	target.set_muted(h, &on)?;	std::result::Result::<(), crate::error::build_error::BuildError>::Ok(())?;	1	-
+E08-play-never-pauses	src/examples/media_listeners.rs	h.run(&target.pause()?)?;	std::result::Result::<(), crate::error::build_error::BuildError>::Ok(())?;	1	-
+E09-ended-never-focuses	src/examples/media_listeners.rs	|h, element| h.run(&element.focus()?),	|_h, _element| std::result::Result::Ok(()),	1	-
+E10-ended-exits-wrong-slot	src/examples/media_listeners.rs	document.exit_fullscreen()?	document.exit_picture_in_picture()?	1	-
+E11-hook-arguments-swapped	src/examples/media_listeners.rs	function.call_untyped(&[done.untyped(), event.untyped()])	function.call_untyped(&[event.untyped(), done.untyped()])	1	-
+E12-play-polarity-flipped	src/examples/media_listeners.rs	strict_ne_value(&open)	strict_eq_value(&open)	1	-
+E13-gate-joins-with-or	src/examples/primary_click_gate.rs	let both = primary.and(&covers);	let both = primary.or(&covers);	1	-
+E14-gate-button-inequality	src/examples/primary_click_gate.rs	let primary = event.button()?.strict_eq(&zero);	let primary = event.button()?.strict_ne(&zero);	1	-
+E15-gate-unmutes	src/examples/primary_click_gate.rs	let on = h.boolean(true);	let on = h.boolean(false);	1	-

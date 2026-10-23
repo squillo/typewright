@@ -1,7 +1,12 @@
 //! `kick_off`: run one kickoff step, then drain the jobs it queued.
 //!
+//! Two kinds: `Call` a function by path, and `Dispatch` a DOM event at a node by path. Either way the
+//! promise jobs it queued run before the next step, because a seam's async tail is part of its behaviour.
+//!
 //! Revision History
-//! - 2026-10-23T15:02:48Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T15:42:04Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T15:42:04Z @AI(PRD-875-EXT P1): `Dispatch` (the core's last-position variant) handled: the event is dispatched
+//!   at the node the path names.
 
 /// Runs `kickoff` (position `index`).
 pub fn kick_off(
@@ -12,29 +17,70 @@ pub fn kick_off(
   let stage = std::format!("kickoff {index}");
   match kickoff {
     typewright::domain::vectors::kickoff::Kickoff::Call { path, args } => {
-      let function = crate::walk_path::walk_path(path, context)
-        .ok()
-        .and_then(|value| value.as_object())
-        .filter(|object| object.is_callable())
-        .ok_or_else(|| crate::harness_error::HarnessError::NotCallable {
-          index,
-          path: path.to_string(),
-        })?;
-      let converted = args
-        .iter()
-        .map(|argument| crate::to_js::to_js(argument, context))
-        .collect::<boa_engine::JsResult<std::vec::Vec<boa_engine::JsValue>>>()
-        .map_err(|error| crate::harness_error::HarnessError::ScriptFailed {
-          stage: stage.clone(),
-          message: crate::describe_error::describe_error(&error, context),
-        })?;
-      function
-        .call(&boa_engine::JsValue::undefined(), &converted, context)
-        .map_err(|error| crate::harness_error::HarnessError::ScriptFailed {
-          stage: stage.clone(),
-          message: crate::describe_error::describe_error(&error, context),
-        })?;
-      crate::drain_jobs::drain_jobs(context, &stage)
+      call_function(context, index, &stage, path, args)?;
     }
+    typewright::domain::vectors::kickoff::Kickoff::Dispatch { target, event } => {
+      dispatch_at(context, index, &stage, target, *event)?;
+    }
+  }
+  crate::drain_jobs::drain_jobs(context, &stage)
+}
+
+/// Calls the function at `path` with `args`.
+fn call_function(
+  context: &mut boa_engine::Context,
+  index: usize,
+  stage: &str,
+  path: &typewright::domain::vectors::global_path::GlobalPath,
+  args: &[serde_json::Value],
+) -> std::result::Result<(), crate::harness_error::HarnessError> {
+  let function = crate::walk_path::walk_path(path, context)
+    .ok()
+    .and_then(|value| value.as_object())
+    .filter(|object| object.is_callable())
+    .ok_or_else(|| crate::harness_error::HarnessError::NotCallable {
+      index,
+      path: path.to_string(),
+    })?;
+  let converted = args
+    .iter()
+    .map(|argument| crate::to_js::to_js(argument, context))
+    .collect::<boa_engine::JsResult<std::vec::Vec<boa_engine::JsValue>>>()
+    .map_err(|error| failed(stage, &error, context))?;
+  function
+    .call(&boa_engine::JsValue::undefined(), &converted, context)
+    .map(|_| ())
+    .map_err(|error| failed(stage, &error, context))
+}
+
+/// Dispatches `event` at the node `target` names.
+fn dispatch_at(
+  context: &mut boa_engine::Context,
+  index: usize,
+  stage: &str,
+  target: &typewright::domain::vectors::global_path::GlobalPath,
+  event: typewright::domain::vectors::dom_event::DomEvent,
+) -> std::result::Result<(), crate::harness_error::HarnessError> {
+  let node = crate::walk_path::walk_path(target, context)
+    .ok()
+    .and_then(|value| value.as_object())
+    .filter(|object| crate::dom::hidden::get_object(object, "__listeners", context).is_some())
+    .ok_or_else(|| crate::harness_error::HarnessError::NotAnEventTarget {
+      index,
+      path: target.to_string(),
+    })?;
+  crate::dom::dispatch_event::dispatch_event(&node, event, context)
+    .map_err(|error| failed(stage, &error, context))
+}
+
+/// A `ScriptFailed` at `stage` for `error`.
+fn failed(
+  stage: &str,
+  error: &boa_engine::JsError,
+  context: &mut boa_engine::Context,
+) -> crate::harness_error::HarnessError {
+  crate::harness_error::HarnessError::ScriptFailed {
+    stage: std::string::String::from(stage),
+    message: crate::describe_error::describe_error(error, context),
   }
 }

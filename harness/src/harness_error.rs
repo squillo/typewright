@@ -30,6 +30,14 @@ pub enum HarnessError {
     /// The path as a dotted string.
     path: std::string::String,
   },
+  /// A dispatch kickoff named a path that does not resolve to an event target (a DOM node).
+  #[error("kickoff {index}: `{path}` is not an event target")]
+  NotAnEventTarget {
+    /// The kickoff position.
+    index: usize,
+    /// The path as a dotted string.
+    path: std::string::String,
+  },
   /// A read found a value JSON cannot hold (a function, a symbol, a bigint, a cycle, a non-finite
   /// number, a Date, a Map, a class instance...). Refused, never coerced.
   #[error("read `{path}` found a value JSON cannot hold: {reason}")]

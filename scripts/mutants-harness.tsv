@@ -1,0 +1,46 @@
+# mutants-harness.tsv: the mutation gate's list for the HARNESS and its DOM host (see mutate.sh; format as mutants.tsv).
+# H = harness (session, reads, console, rejections), D = the DOM host, S = the selector engine.
+H01-no-job-drain-after-load	harness/src/run_session.rs	crate::drain_jobs::drain_jobs(&mut context, "jobs")?;	();	1	-
+H02-prelude-never-runs	harness/src/run_session.rs	crate::eval_classic::eval_classic(&mut context, &stage, prelude.js())?;	let _ = (&stage, prelude);	1	-
+H03-seeded-host-allowed	harness/src/run_session.rs	if seeded {	if false {	1	-
+H04-rejections-unchecked	harness/src/run_session.rs	rejections.unhandled()	std::vec::Vec::<std::string::String>::new()	1	-
+H05-function-not-refused	harness/src/from_js.rs	if object.is_callable() {	if false {	1	-
+H06-cycle-unchecked	harness/src/from_js.rs	if stack.contains(object) {	if false {	1	-
+H07-rejection-never-recorded	harness/src/rejection_log.rs	self.pending.borrow_mut().push((promise.clone(), reason));	let _ = (promise, reason);	1	-
+H08-handled-never-forgotten	harness/src/rejection_log.rs	.retain(|(seen, _)| seen != promise);	.retain(|(_seen, _)| { let _ = promise; true });	1	-
+H09-member-order-ignored	harness/src/to_js.rs	typewright::domain::vectors::json_member_order::json_member_order(members)	members.iter().map(|(key, value)| (key.as_str(), value)).collect::<std::vec::Vec<_>>()	1	-
+H10-integral-double-is-float	harness/src/from_js.rs	return std::result::Result::Ok(serde_json::Value::from(number as i64));	return serde_json::Number::from_f64(number).map(serde_json::Value::Number).ok_or_else(std::string::String::new);	1	-
+H11-non-plain-object-accepted	harness/src/from_js.rs	std::option::Option::Some(prototype) if prototype == object_prototype => {}	std::option::Option::Some(_prototype) => {}	1	-
+H12-console-level-shifted	harness/src/install_console.rs	boa_engine::JsString::from(level.method_name()),	boa_engine::JsString::from(LEVELS[(index + 2) % 5].method_name()),	1	-
+H13-console-joined-by-comma	harness/src/install_console.rs	parts.join(" ")	parts.join(",")	1	-
+H14-kickoff-arguments-dropped	harness/src/kick_off.rs	.map(|argument| crate::to_js::to_js(argument, context))	.map(|_argument| std::result::Result::Ok(boa_engine::JsValue::undefined()))	1	-
+H15-path-members-ignored	harness/src/walk_path.rs	for segment in path.segments() {	for segment in std::iter::once(&path.root) {	1	-
+H16-broken-path-reads-parent	harness/src/walk_path.rs	std::option::Option::None => return std::result::Result::Ok(boa_engine::JsValue::undefined()),	std::option::Option::None => return std::result::Result::Ok(current),	1	-
+H17-clock-not-fixed	harness/src/new_context.rs	.clock(clock)	.clock(std::rc::Rc::new(boa_engine::context::time::StdClock))	1	-
+D01-closest-never-matches	harness/src/dom/closest.rs	if crate::selector_matches::matches(&selector, &node, context) {	if false {	1	-
+D02-closest-skips-the-element	harness/src/dom/closest.rs	let mut current = std::option::Option::Some(crate::dom::boa_node::BoaNode(element));	let mut current = crate::node_view::NodeView::parent(&crate::dom::boa_node::BoaNode(element), context);	1	-
+D03-contains-never-true	harness/src/dom/contains.rs	if candidate == node {	if false {	1	-
+D04-append-cycle-allowed	harness/src/dom/append_child.rs	if ancestor == child {	if false {	1	-
+D05-append-keeps-old-parent	harness/src/dom/append_child.rs	.filter(|sibling| *sibling != child)	.filter(|_sibling| true)	1	-
+D06-media-events-bubble	harness/src/dom/dispatch_event.rs	if event.bubbles() {	if true {	1	-
+D07-capture-runs-inside-out	harness/src/dom/dispatch_event.rs	for node in ancestors.iter().rev() {	for node in ancestors.iter() {	1	-
+D08-target-bubble-before-capture	harness/src/dom/call_listeners.rs	capturing.into_iter().chain(rest).collect()	rest.into_iter().chain(capturing).collect()	1	-
+D09-capture-phase-runs-bubblers	harness/src/dom/call_listeners.rs	.filter(|listener| listener.capture)	.filter(|listener| !listener.capture)	1	-
+D10-bubble-phase-runs-capturers	harness/src/dom/call_listeners.rs	.filter(|listener| !listener.capture)	.filter(|listener| listener.capture)	1	-
+D11-duplicate-listeners-kept	harness/src/dom/add_event_listener.rs	if already {	if false {	1	-
+D12-exit-never-rejects	harness/src/dom/exit_slot.rs	if held.is_null() || held.is_undefined() {	if false {	1	-
+D13-detached-focus-allowed	harness/src/dom/focus.rs	if crate::dom::is_attached::is_attached(&element, context)? {	if true {	1	-
+D14-missing-attribute-undefined	harness/src/dom/get_attribute.rs	boa_engine::JsValue::null()	boa_engine::JsValue::undefined()	1	-
+D15-attribute-name-case-kept	harness/src/dom/set_attribute.rs	.to_ascii_lowercase();	;	1	-
+D16-descendants-reversed	harness/src/dom/descendants.rs	.rev()	.map(|same| same)	1	-
+D17-play-leaves-paused	harness/src/dom/play.rs	boa_engine::JsValue::from(false),	boa_engine::JsValue::from(true),	1	-
+D18-pause-leaves-playing	harness/src/dom/pause.rs	boa_engine::JsValue::from(true),	boa_engine::JsValue::from(false),	1	-
+D19-event-bubbles-always	harness/src/dom/make_event.rs	boa_engine::JsValue::from(event.bubbles()),	boa_engine::JsValue::from(true),	1	-
+D20-event-has-no-target	harness/src/dom/make_event.rs	put("target", boa_engine::JsValue::from(target.clone()), context)?;	put("target", boa_engine::JsValue::null(), context)?;	1	-
+D21-document-counts-as-element	harness/src/dom/boa_node.rs	crate::dom::hidden::get_string(&parent, "__tag", cx).map(|_| BoaNode(parent))	std::option::Option::Some(BoaNode(parent))	1	-
+D22-query-selector-returns-last	harness/src/dom/query_selector.rs	for candidate in crate::dom::descendants::descendants(&root, context)? {	for candidate in crate::dom::descendants::descendants(&root, context)?.into_iter().rev() {	1	-
+S01-compounds-in-wrong-order	harness/src/selector_matches.rs	for needed in earlier.iter().rev() {	for needed in earlier.iter() {	1	-
+S02-attribute-value-by-prefix	harness/src/selector_matches.rs	(std::option::Option::Some(actual), std::option::Option::Some(wanted)) => actual == *wanted,	(std::option::Option::Some(actual), std::option::Option::Some(wanted)) => actual.starts_with(wanted.as_str()),	1	-
+S03-missing-attribute-matches	harness/src/selector_matches.rs	(std::option::Option::None, _) => false,	(std::option::Option::None, _) => true,	1	-
+S04-tag-not-lowercased	harness/src/selector.rs	tag = std::option::Option::Some(text[begin..at].to_ascii_lowercase());	tag = std::option::Option::Some(std::string::String::from(&text[begin..at]));	1	-
+D23-grandchildren-reversed	harness/src/dom/descendants.rs	.rev()	.map(|same| same)	2	-

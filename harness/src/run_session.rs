@@ -24,6 +24,11 @@ pub fn run_session(
       message: crate::describe_error::describe_error(&error, &mut context),
     }
   })?;
+  crate::dom::install_dom::install_dom(&mut context).map_err(|error| {
+    crate::harness_error::HarnessError::Context {
+      message: crate::describe_error::describe_error(&error, &mut context),
+    }
+  })?;
   for (index, prelude) in session.preludes.iter().enumerate() {
     let stage = std::format!("prelude {index}");
     crate::eval_classic::eval_classic(&mut context, &stage, prelude.js())?;
