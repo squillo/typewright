@@ -1,0 +1,37 @@
+# typewright-boa: the ONE Boa harness (PRD-875-EXT P1; SQUILLO_BOOK ch15 §527 "One Script Generator, a Typed
+# TypeScript Model and One Boa Harness"; the law it serves is ch15 §526).
+#
+# It runs the core's `ScriptSession` in a fresh Boa context and returns the core's `SessionOutcome`; a Rust
+# `RoundTripVector` is accepted only when what this returns equals what Rust expected. The hosts BIND the
+# core's host types and define none of their own, so a real-browser executor realizes the same types without
+# depending on this crate (dependencies point inward).
+#
+# ⛔ DEV-ONLY. This crate links a JavaScript engine: nothing that ships may depend on it (§527). It is its own
+# cargo root with its own lock, like `oracle/`, so the engine never enters the shipped crate's lock.
+#
+# Boa is pinned EXACTLY (pre-1.0, moving API) and built with `annex-b`, because browsers parse classic scripts
+# with Annex B. ZERO `unsafe` (`#![forbid(unsafe_code)]`), ZERO lock primitives: a Boa `Context` holds `Rc`
+# fields and is neither `Send` nor `Sync`, so a context is built per session and never shared (§10).
+#
+#   cd harness && cargo test --locked
+
+[package]
+name = "typewright-boa"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+repository = "https://github.com/squillo/typewright"
+license = "LicenseRef-Proprietary"
+publish = false
+description = "Runs typewright round-trip vectors in a fresh Boa context per session and returns what it observed."
+
+[dependencies]
+typewright = { path = ".." }
+boa_engine = { version = "=0.21.1", features = ["annex-b"] }
+# `preserve_order` ON on purpose: it makes `serde_json::Map` iterate in INSERTION order, so a test that inserts
+# `b` before `a` proves the harness converts in `json_member_order` (ascending bytes), not in map order.
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+
+[lints.rust]
+unused_crate_dependencies = "warn"

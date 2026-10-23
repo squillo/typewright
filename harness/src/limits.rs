@@ -1,0 +1,21 @@
+//! The runtime limits and the clock every session starts with.
+//!
+//! A script that never ends must fail the session, not hang the gate: each limit is a number a failing
+//! run can report. The values are generous for generated seam code (a handful of listeners) and small
+//! enough that a runaway fails in well under a second.
+//!
+//! Revision History
+//! - 2026-10-23T15:00:30Z @AI(PRD-875-EXT P1): NEW.
+
+/// The most iterations any one loop may run before Boa raises its runtime-limit error.
+pub const LOOP_ITERATION_LIMIT: u64 = 1_000_000;
+
+/// The deepest call recursion before Boa raises its runtime-limit error.
+pub const RECURSION_LIMIT: usize = 256;
+
+/// The deepest value stack before Boa raises its runtime-limit error.
+pub const STACK_SIZE_LIMIT: usize = 4096;
+
+/// The virtual clock's fixed start, in milliseconds since the epoch: 2026-01-01T00:00:00Z. A session
+/// observes the same time on every run, on every machine.
+pub const CLOCK_START_MILLIS: u64 = 1_767_225_600_000;

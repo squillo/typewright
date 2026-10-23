@@ -1,0 +1,34 @@
+//! typewright-boa: the one Boa harness.
+//!
+//! Runs a core `ScriptSession` in a fresh Boa `Context` and returns the core's `SessionOutcome`. A Rust
+//! `RoundTripVector` is accepted only when [`run_session::run_session`] returns what Rust expected
+//! (SQUILLO_BOOK ch15 §527 "The law"). One context per session, never shared: a Boa `Context` is neither
+//! `Send` nor `Sync`, so there is no lock here (§10).
+//!
+//! Every refusal is typed: a script that throws, a loop or recursion past the limits, and a value JSON
+//! cannot hold are each an error naming the cause, never a pass. A host API the harness has not bound
+//! yet is a script `ReferenceError`, which is a failed run, so a green vector never claims what it did not
+//! run.
+//!
+//! DEV-ONLY: it links a JavaScript engine, so nothing that ships may depend on it (§527).
+//!
+//! Revision History
+//! - 2026-10-23T15:00:30Z @AI(PRD-875-EXT P1): NEW. Classic scripts, kickoffs, strict reads, console, limits.
+
+#![forbid(unsafe_code)]
+
+pub mod describe_error;
+pub mod drain_jobs;
+pub mod eval_classic;
+pub mod from_js;
+pub mod harness_error;
+pub mod install_console;
+pub mod kick_off;
+pub mod limits;
+pub mod new_context;
+pub mod read_console;
+pub mod read_one;
+pub mod rejection_log;
+pub mod run_session;
+pub mod to_js;
+pub mod walk_path;

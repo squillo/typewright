@@ -1,0 +1,29 @@
+//! `new_context`: a fresh Boa context with the harness's limits, virtual clock and rejection log.
+//!
+//! One per session (a `Context` is not `Send`, so it is never shared). The clock is fixed, so a script
+//! that reads the time sees the same instant on every run. The host hooks are the rejection log, so an
+//! unhandled promise rejection is recorded instead of dropped.
+//!
+//! Revision History
+//! - 2026-10-23T15:02:48Z @AI(PRD-875-EXT P1): NEW.
+
+/// A new context: fixed clock, loop / recursion / stack limits set, rejections recorded in `log`.
+pub fn new_context(
+  log: std::rc::Rc<crate::rejection_log::RejectionLog>,
+) -> std::result::Result<boa_engine::Context, crate::harness_error::HarnessError> {
+  let clock = std::rc::Rc::new(boa_engine::context::time::FixedClock::from_millis(
+    crate::limits::CLOCK_START_MILLIS,
+  ));
+  let mut context = boa_engine::Context::builder()
+    .clock(clock)
+    .host_hooks(log)
+    .build()
+    .map_err(|error| crate::harness_error::HarnessError::Context {
+      message: error.to_string(),
+    })?;
+  let limits = context.runtime_limits_mut();
+  limits.set_loop_iteration_limit(crate::limits::LOOP_ITERATION_LIMIT);
+  limits.set_recursion_limit(crate::limits::RECURSION_LIMIT);
+  limits.set_stack_size_limit(crate::limits::STACK_SIZE_LIMIT);
+  std::result::Result::Ok(context)
+}

@@ -6,25 +6,31 @@
 #
 #   bash scripts/verify.sh
 #
-# Steps, in order (each prints its own name; the toolchain is pinned by rust-toolchain.toml):
-#   1  fmt          cargo fmt --check           (root and oracle)
-#   2  clippy       warnings denied, all targets, all features (root and oracle)
-#   3  test         default features, serialised; also writes the corpus
-#   4  test         all features
-#   5  doc          rustdoc with warnings denied
-#   6  wasm32       the library builds for wasm32-unknown-unknown and wasm32-wasip1
-#   7  deny         advisories, bans, licenses, sources (root and oracle; policy in deny.toml)
+# The repository has three cargo roots, each with its own lock: the crate itself (`.`), the independent oxc
+# oracle (`oracle/`) and the Boa harness (`harness/`). The two engine-linking roots are DEV-ONLY and are
+# never dependencies of the crate. Steps, in order (the toolchain is pinned by rust-toolchain.toml):
+#   1  fmt          cargo fmt --check                          (every root)
+#   2  clippy       warnings denied, all targets, all features  (every root)
+#   3  test         the crate, default features, serialised; also writes the corpus
+#   4  test         the crate, all features
+#   5  doc          rustdoc with warnings denied                (the crate)
+#   6  wasm32       the library builds for wasm32-unknown-unknown and wasm32-wasip1 (the crate)
+#   7  deny         advisories, bans, licenses, sources         (every root; policy in each deny.toml)
 #   8  oracle       the independent oxc check of the generated TypeScript/JavaScript corpus
+#   9  harness      round-trip vectors executed through the one Boa harness
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
 ROOT=$(pwd)
 CORPUS=$ROOT/target/tmp/typewright-corpus
+ROOTS=". oracle harness"
 step=0
 
 die() { echo; echo "VERIFY FAILED at step $step: $*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "missing tool: $1 (a gate that cannot run is not a pass)"; }
 run() { step=$((step + 1)); printf '\n== %s: %s\n' "$step" "$*"; }
+# Runs "$@" inside the cargo root $1 (a path relative to the repository root).
+in_root() { root=$1; shift; ( cd "$ROOT/$root" && "$@" ); }
 
 need cargo
 cargo clippy --version >/dev/null 2>&1 || die "missing tool: cargo clippy"
@@ -34,13 +40,13 @@ for target in wasm32-unknown-unknown wasm32-wasip1; do
   case "$installed" in *"$target"*) ;; *) die "missing rustup target: $target" ;; esac
 done
 
-run "fmt (root, oracle)"
-cargo fmt --check || die "root is not formatted"
-( cd oracle && cargo fmt --check ) || die "oracle is not formatted"
+run "fmt ($ROOTS)"
+for root in $ROOTS; do in_root "$root" cargo fmt --check || die "$root is not formatted"; done
 
-run "clippy, warnings denied (root, oracle)"
-cargo clippy --all-targets --all-features --locked -- -D warnings || die "clippy (root)"
-( cd oracle && cargo clippy --all-targets --all-features --locked -- -D warnings ) || die "clippy (oracle)"
+run "clippy, warnings denied ($ROOTS)"
+for root in $ROOTS; do
+  in_root "$root" cargo clippy --all-targets --all-features --locked -- -D warnings || die "clippy ($root)"
+done
 
 run "test, default features (writes the corpus)"
 rm -rf "$CORPUS"
@@ -57,16 +63,23 @@ run "wasm32"
 cargo check --lib --target wasm32-unknown-unknown --locked || die "wasm32-unknown-unknown"
 cargo check --lib --target wasm32-wasip1 --locked || die "wasm32-wasip1"
 
-run "deny (root, oracle)"
-cargo deny --locked check || die "cargo deny (root)"
-( cd oracle && cargo deny --locked check ) || die "cargo deny (oracle)"
+run "deny ($ROOTS)"
+for root in $ROOTS; do in_root "$root" cargo deny --locked check || die "cargo deny ($root)"; done
 
 run "oracle, over the corpus the tests just wrote"
 log=$(mktemp)
-( cd oracle && TYPEWRIGHT_CORPUS="$CORPUS" cargo test --locked --no-fail-fast -- --test-threads 1 --nocapture ) 2>&1 | tee "$log"
+in_root oracle env TYPEWRIGHT_CORPUS="$CORPUS" cargo test --locked --no-fail-fast -- --test-threads 1 --nocapture 2>&1 | tee "$log"
 [ "${PIPESTATUS[0]}" -eq 0 ] || { rm -f "$log"; die "oracle tests"; }
 # The count is the proof the gate looked at something: a missing count is a failure, not a note.
 grep -oE 'corpus: [0-9]+ pair\(s\) verified in [^ ]+' "$log" || { rm -f "$log"; die "no 'corpus: N pair(s) verified' line"; }
+rm -f "$log"
+
+run "harness, vectors through the one Boa harness"
+log=$(mktemp)
+in_root harness cargo test --locked --no-fail-fast -- --test-threads 1 2>&1 | tee "$log"
+[ "${PIPESTATUS[0]}" -eq 0 ] || { rm -f "$log"; die "harness tests"; }
+# A harness that ran no test has proven nothing: at least one non-empty `test result` line must exist.
+grep -qE 'test result: ok\. [1-9][0-9]* passed' "$log" || { rm -f "$log"; die "the harness ran no tests"; }
 rm -f "$log"
 
 echo; echo "VERIFY OK: every step passed."
