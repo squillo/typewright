@@ -16,7 +16,7 @@ H13-console-joined-by-comma	harness/src/install_console.rs	parts.join(" ")	parts
 H14-kickoff-arguments-dropped	harness/src/kick_off.rs	.map(|argument| crate::to_js::to_js(argument, context))	.map(|_argument| std::result::Result::Ok(boa_engine::JsValue::undefined()))	1	-
 H15-path-members-ignored	harness/src/walk_path.rs	for segment in path.segments() {	for segment in std::iter::once(&path.root) {	1	-
 H16-broken-path-reads-parent	harness/src/walk_path.rs	std::option::Option::None => return std::result::Result::Ok(boa_engine::JsValue::undefined()),	std::option::Option::None => return std::result::Result::Ok(current),	1	-
-H17-clock-not-fixed	harness/src/new_context.rs	.clock(clock)	.clock(std::rc::Rc::new(boa_engine::context::time::StdClock))	1	-
+H17-clock-not-fixed	harness/src/new_context.rs	.clock(clock)	.clock(std::rc::Rc::new(boa_engine::context::time::StdClock::new()))	1	-
 D01-closest-never-matches	harness/src/dom/closest.rs	if crate::selector_matches::matches(&selector, &node, context) {	if false {	1	-
 D02-closest-skips-the-element	harness/src/dom/closest.rs	let mut current = std::option::Option::Some(crate::dom::boa_node::BoaNode(element));	let mut current = crate::node_view::NodeView::parent(&crate::dom::boa_node::BoaNode(element), context);	1	-
 D03-contains-never-true	harness/src/dom/contains.rs	if candidate == node {	if false {	1	-
@@ -44,3 +44,24 @@ S02-attribute-value-by-prefix	harness/src/selector_matches.rs	(std::option::Opti
 S03-missing-attribute-matches	harness/src/selector_matches.rs	(std::option::Option::None, _) => false,	(std::option::Option::None, _) => true,	1	-
 S04-tag-not-lowercased	harness/src/selector.rs	tag = std::option::Option::Some(text[begin..at].to_ascii_lowercase());	tag = std::option::Option::Some(std::string::String::from(&text[begin..at]));	1	-
 D23-grandchildren-reversed	harness/src/dom/descendants.rs	.rev()	.map(|same| same)	2	-
+# L = the module LOADER and the module steps (stub_loader, check_stubs, register_stubs, eval_module, settle, run_session's module wiring).
+L01-request-never-recorded	harness/src/stub_loader.rs	self.requested.borrow_mut().push(text.clone());	let _ = text.clone();	1	-
+L02-any-specifier-gets-the-first-stub	harness/src/stub_loader.rs	let found = self.modules.borrow().get(&text).cloned();	let found = self.modules.borrow().values().next().cloned();	1	-
+L03-second-declaration-replaces-the-first	harness/src/stub_loader.rs	if modules.contains_key(specifier) {	if false {	1	-
+L04-refusal-records-no-specifier	harness/src/stub_loader.rs	typewright::domain::vectors::refusal::Refusal::UnknownSpecifier { specifier: text },	typewright::domain::vectors::refusal::Refusal::UnknownSpecifier { specifier: std::string::String::new() },	1	-
+L05-refused-import-rejects-as-a-plain-error	harness/src/stub_loader.rs	boa_engine::JsNativeError::typ()	boa_engine::JsNativeError::error()	1	the rejection of a refused import is observable only to a script that catches a dynamic import(), which the model cannot express yet
+L06-a-refusal-is-a-failure	harness/src/eval_module.rs	!loader.refusals().is_empty()	loader.refusals().is_empty()	1	-
+L07-any-load-failure-is-forgiven	harness/src/eval_module.rs	!loader.refusals().is_empty()	true	1	a load can only fail through a refusal while every stub is parsed before the run, so no generated program reaches a load failure with no refusal
+L08-link-errors-swallowed	harness/src/eval_module.rs	.link(context)	.link(context).or_else(|_| std::result::Result::Ok(()))	1	-
+L09-a-rejection-is-not-consumed	harness/src/settle.rs	let _ = promise.catch(consume, context);	let _ = consume;	1	-
+L10-pending-module-passes	harness/src/settle.rs	boa_engine::builtins::promise::PromiseState::Pending => {	boa_engine::builtins::promise::PromiseState::Pending => { return std::result::Result::Ok(());	1	-
+L11-classic-stub-allowed	harness/src/check_stubs.rs	if stub.source.kind() != module {	if false {	1	-
+L12-distinct-specifiers-are-duplicates	harness/src/check_stubs.rs	earlier.specifier == stub.specifier	earlier.specifier != stub.specifier	1	-
+L13-stubs-never-registered	harness/src/register_stubs.rs	loader.register(&stub.specifier, module);	let _ = (&stub.specifier, module);	1	-
+L14-requests-not-reported	harness/src/run_session.rs	outcome.requested_specifiers = loader.requested();	outcome.requested_specifiers = std::vec::Vec::new();	1	-
+L15-refusals-not-reported	harness/src/run_session.rs	outcome.refusals = loader.refusals();	outcome.refusals = std::vec::Vec::new();	1	-
+L16-stubs-not-checked	harness/src/run_session.rs	crate::check_stubs::check_stubs(&session.stub_modules)?;	();	1	-
+L17-stubs-not-parsed	harness/src/run_session.rs	crate::register_stubs::register_stubs(&mut context, &loader, &session.stub_modules)?;	();	1	-
+L18-module-run-as-classic	harness/src/run_session.rs	crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?	crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?	1	-
+L19-classic-run-as-module	harness/src/run_session.rs	crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?	crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?	1	a generated classic program is an IIFE with no sloppy-only syntax and no `this`, so it behaves the same under the module grammar; only module syntax tells the two apart
+L20-default-loader-reads-the-file-system	harness/src/new_context.rs	.module_loader(loader)	.module_loader(std::rc::Rc::new(boa_engine::module::SimpleModuleLoader::new(".").unwrap()))	1	-

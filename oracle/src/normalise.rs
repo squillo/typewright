@@ -5,6 +5,8 @@
 //!
 //! Revision History
 //! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
+//! - 2026-10-24T01:15:00Z @AI(PRD-875-EXT P2): an empty named import is folded to a side-effect import
+//!   (`fold_empty_imports`), the same fold `erase` applies, so the two spellings of one program compare equal.
 
 /// The JavaScript as oxc prints it after parsing it. The text must parse; this returns the parse
 /// errors if it does not.
@@ -25,5 +27,7 @@ pub fn normalise_js(
       diagnostics: crate::describe::describe(&parsed.diagnostics),
     });
   }
-  std::result::Result::Ok(oxc::codegen::Codegen::new().build(&parsed.program).code)
+  let mut program = parsed.program;
+  crate::fold_empty_imports::fold_empty_imports(&mut program);
+  std::result::Result::Ok(oxc::codegen::Codegen::new().build(&program).code)
 }

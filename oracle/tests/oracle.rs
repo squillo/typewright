@@ -14,6 +14,11 @@
 //!
 //! Revision History
 //! - 2026-10-23T08:40:00Z @AI(PRD-875-EXT TW-5): NEW.
+//! - 2026-10-23T23:05:00Z @AI(PRD-875-EXT P2): a corpus pair now carries a `.digest` file (the generator's
+//!   digest of its model), so the two fixtures that build a corpus by hand write one for `GOOD_*`; their
+//!   assertions are unchanged. New: the digest check's own controls (a missing, stray or malformed digest
+//!   is refused; the oracle's digest of each node kind equals the hand-derived grammar; a one-token tamper
+//!   of each kind still parses but digests differently).
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -25,6 +30,10 @@ extern crate thiserror as _;
 const GOOD_TS: &str = "(function () {\n  document.addEventListener('ended', (event: Event): void => {\n    const target = event.target;\n    if (!(target instanceof HTMLVideoElement)) {\n      return;\n    }\n    target.muted = true;\n  }, true);\n})();\n";
 const GOOD_JS: &str = "(function () {\n  document.addEventListener('ended', (event) => {\n    const target = event.target;\n    if (!(target instanceof HTMLVideoElement)) {\n      return;\n    }\n    target.muted = true;\n  }, true);\n})();\n";
 
+/// The model digests of the good pair, as the generator would write them (`ts <digest>`, `js <digest>`),
+/// derived by hand from the digest grammar for the program above, not copied from any output.
+const GOOD_DIGEST: &str = "ts (program (iife (expr (call (member (name document) addEventListener) (str \"ended\") (arrow (params (bind event (ty dom Event))) (returns (ty void)) (body (const (bind target) (member (name event) target)) (if (unary not (binary instanceof (name target) (name HTMLVideoElement))) (then (return))) (expr (assign (member (name target) muted) (bool true))))) (bool true)))))\njs (program (iife (expr (call (member (name document) addEventListener) (str \"ended\") (arrow (params (bind event)) (body (const (bind target) (member (name event) target)) (if (unary not (binary instanceof (name target) (name HTMLVideoElement))) (then (return))) (expr (assign (member (name target) muted) (bool true))))) (bool true)))))\n";
+
 /// A fresh empty directory under the target's scratch space.
 fn scratch(name: &str) -> std::io::Result<std::path::PathBuf> {
   let directory = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
@@ -33,6 +42,36 @@ fn scratch(name: &str) -> std::io::Result<std::path::PathBuf> {
   }
   std::fs::create_dir_all(&directory)?;
   std::result::Result::Ok(directory)
+}
+
+#[test]
+fn erasure_removes_only_types_so_an_unused_import_stays() {
+  // Test: a module with an import nothing uses, printed identically in both projections, agrees; and a
+  // `import type` is the only import the strip removes.
+  // Justification: the generator's contract is that the JavaScript is the TypeScript with its TYPES
+  // removed. oxc's default strip also elides imports never used as values (TypeScript's import elision),
+  // which would make a correct pair that keeps `import { c } from 'a'` read as a mismatch. Found by the
+  // generated-program corpus (`p001.module`); the strip now removes type imports only.
+  let kept = "import { c, b } from 'a';\nimport {} from 'x';\nimport 'y';\n";
+  std::assert!(
+    typewright_oracle::check_pair::check_pair(
+      kept,
+      kept,
+      typewright_oracle::source_kind::SourceKind::Module
+    )
+    .is_ok()
+  );
+  let with_type_import = "import type { T } from 'a';\nimport 'y';\n";
+  let without = "import 'y';\n";
+  std::assert!(
+    typewright_oracle::check_pair::check_pair(
+      with_type_import,
+      without,
+      typewright_oracle::source_kind::SourceKind::Module
+    )
+    .is_ok(),
+    "a type-only import must still be erased"
+  );
 }
 
 #[test]
@@ -271,6 +310,7 @@ fn a_good_corpus_passes_and_counts_its_pairs() -> std::io::Result<()> {
   for name in ["a.classic", "b.classic"] {
     std::fs::write(directory.join([name, ".ts"].concat()), GOOD_TS)?;
     std::fs::write(directory.join([name, ".js"].concat()), GOOD_JS)?;
+    std::fs::write(directory.join([name, ".digest"].concat()), GOOD_DIGEST)?;
   }
   let verdict = typewright_oracle::corpus::check_corpus(&directory);
   std::assert!(
@@ -288,6 +328,8 @@ fn a_tampered_pair_in_a_corpus_names_the_pair() -> std::io::Result<()> {
   let directory = scratch("oracle-tampered-corpus")?;
   std::fs::write(directory.join("good.classic.ts"), GOOD_TS)?;
   std::fs::write(directory.join("good.classic.js"), GOOD_JS)?;
+  std::fs::write(directory.join("good.classic.digest"), GOOD_DIGEST)?;
+  std::fs::write(directory.join("bad.classic.digest"), GOOD_DIGEST)?;
   std::fs::write(directory.join("bad.classic.ts"), GOOD_TS)?;
   std::fs::write(
     directory.join("bad.classic.js"),

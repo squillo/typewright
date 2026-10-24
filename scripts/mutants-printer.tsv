@@ -1,0 +1,30 @@
+# mutants-printer.tsv: the mutation gate's list for the ES MODULE PRINTER (see mutate.sh; format as mutants.tsv).
+# Run in the ROOT crate, whose in-file pins and integration pins judge the printed bytes (the harness only sees behaviour):
+#   bash scripts/mutate.sh scripts/mutants-printer.tsv .
+X01-empty-module-prints-nothing	src/domain/ts_module/module_item_printer.rs	if items.is_empty() {	if false {	1	-
+X02-names-joined-by-space	src/domain/ts_module/module_item_printer.rs	writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);	writer.space();	1	-
+X03-name-always-renamed	src/domain/ts_module/module_item_printer.rs	if name.imported() != name.local() {	if true {	1	-
+X04-rename-never-printed	src/domain/ts_module/module_item_printer.rs	if name.imported() != name.local() {	if false {	1	-
+X05-from-printed-as-as	src/domain/ts_module/module_item_printer.rs	Token::From);	Token::As);	1	-
+X06-export-const-prints-let	src/domain/ts_module/module_item_printer.rs	Token::Const,	Token::Let,	1	-
+X07-export-let-prints-const	src/domain/ts_module/module_item_printer.rs	Token::Let,	Token::Const,	1	-
+X08-export-const-loses-its-initializer	src/domain/ts_module/module_item_printer.rs	std::option::Option::Some(init),	std::option::Option::None,	1	-
+X09-export-let-loses-its-initializer	src/domain/ts_module/module_item_printer.rs	init.as_ref(),	std::option::Option::None,	1	-
+X10-names-not-printed	src/domain/ts_module/module_item_printer.rs	print_names(writer, names);	();	1	-
+X11-specifier-erased	src/domain/ts_module/module_item_printer.rs	writer.string_literal(specifier);	writer.string_literal("");	1	-
+X12-empty-list-prints-inner-space	src/domain/ts_module/module_item_printer.rs	if names.is_empty() {	if false {	1	-
+X13-separator-before-first-name	src/domain/ts_module/module_item_printer.rs	if index > 0 {	if index >= 0 {	1	-
+X14-module-form-ignored	src/domain/ts_module/module.rs	items: std::option::Option::Some(items),	items: std::option::Option::None,	1	-
+X15-module-form-printed-as-iife	src/domain/ts_module/printer.rs	match module.items() {	match module.items().filter(|_| false) {	1	-
+X16-import-keyword-misspelled	src/domain/ts_module/token.rs	Token::Import => "import",	Token::Import => "imports",	1	-
+X17-as-keyword-misspelled	src/domain/ts_module/token.rs	Token::As => "as",	Token::As => "is",	1	-
+X18-module-kind-lost	src/domain/ts_module/module.rs	kind: crate::domain::artifact::script_kind::ScriptKind::Module,	kind: crate::domain::artifact::script_kind::ScriptKind::Classic,	1	-
+X19-the-statement-head-guard-never-fires	src/domain/ts_module/stmt_printer.rs	} else if writer.begins_with_since(mark, '{') {	} else if false {	1	-
+X20-the-guard-looks-for-a-parenthesis	src/domain/ts_module/stmt_printer.rs	} else if writer.begins_with_since(mark, '{') {	} else if writer.begins_with_since(mark, '(') {	1	-
+X21-the-guard-wraps-nothing	src/domain/ts_module/stmt_printer.rs	writer.parenthesize_since(mark);	();	1	-
+X22-the-string-guard-never-opens	src/domain/ts_module/stmt_printer.rs	if directive_like {	if false {	1	-
+X23-the-mark-is-taken-before-the-indent	src/domain/ts_module/script_writer.rs	self.begin('(');	();	1	-
+X24-the-wrap-opens-at-the-start-of-the-buffer	src/domain/ts_module/script_writer.rs	self.out.insert(mark, '(');	self.out.insert(0, '(');	1	-
+X25-the-wrap-never-closes	src/domain/ts_module/script_writer.rs	self.out.push(')');	self.out.push(' ');	1	-
+X26-begins-with-reads-the-end	src/domain/ts_module/script_writer.rs	self.out[mark..].starts_with(first)	self.out[mark..].ends_with(first)	1	-
+X27-the-mark-ignores-what-is-written	src/domain/ts_module/script_writer.rs	self.out.len()	0	1	-

@@ -1,0 +1,26 @@
+# mutants-digest.tsv: the mutation gate's list for the MODEL-SIDE digest walker, tests/corpus/digest.rs (see mutate.sh; format as mutants.tsv).
+# It is judged by the hand-derived pins in tests/printer_digest.rs, in the ROOT crate:
+#   bash scripts/mutate.sh scripts/mutants-digest.tsv . "--test printer_digest"
+D01-equality-spelled-inequality	tests/corpus/digest.rs	BinaryOp::StrictEquals => "eq",	BinaryOp::StrictEquals => "ne",	1	-
+D02-inequality-spelled-equality	tests/corpus/digest.rs	BinaryOp::StrictNotEquals => "ne",	BinaryOp::StrictNotEquals => "eq",	1	-
+D03-addition-spelled-instanceof	tests/corpus/digest.rs	BinaryOp::Add => "add",	BinaryOp::Add => "instanceof",	1	-
+D04-instanceof-spelled-addition	tests/corpus/digest.rs	BinaryOp::InstanceOf => "instanceof",	BinaryOp::InstanceOf => "add",	1	-
+D05-and-spelled-or	tests/corpus/digest.rs	BinaryOp::And => "and",	BinaryOp::And => "or",	1	-
+D06-or-spelled-and	tests/corpus/digest.rs	BinaryOp::Or => "or",	BinaryOp::Or => "and",	1	-
+D07-not-spelled-typeof	tests/corpus/digest.rs	UnaryOp::Not => "not",	UnaryOp::Not => "typeof",	1	-
+D08-typeof-spelled-not	tests/corpus/digest.rs	UnaryOp::TypeOf => "typeof",	UnaryOp::TypeOf => "not",	1	-
+D09-nan-written-as-bits	tests/corpus/digest.rs	if value.is_nan() {	if false {	1	-
+D10-bits-lose-their-padding	tests/corpus/digest.rs	std::format!("{:#018x}", value.to_bits())	std::format!("{:#x}", value.to_bits())	1	-
+D11-a-quote-is-not-escaped	tests/corpus/digest.rs	'"' => quoted.push_str("\\\""),	'"' => quoted.push('"'),	1	-
+D12-non-ascii-is-not-escaped	tests/corpus/digest.rs	(c as u32) > 0x7e	(c as u32) > 0x2100	1	-
+D13-a-control-character-is-not-escaped	tests/corpus/digest.rs	(c as u32) < 0x20	(c as u32) < 0x09	1	-
+D14-a-binding-type-is-always-dropped	tests/corpus/digest.rs	if typed && let Some(annotation) = binding.annotation() {	if false && let Some(annotation) = binding.annotation() {	1	-
+D15-a-return-type-is-always-dropped	tests/corpus/digest.rs	if typed && let Some(returns) = returns {	if false && let Some(returns) = returns {	1	-
+D16-an-else-branch-is-dropped	tests/corpus/digest.rs	if let Some(alternate) = alternate {	if false && let Some(alternate) = alternate {	1	-
+D17-a-union-keeps-only-its-left	tests/corpus/digest.rs	flatten(right, members);	();	1	-
+D18-import-names-are-misspelled	tests/corpus/digest.rs	out.push_str(" (names");	out.push_str(" (nams");	1	-
+D19-an-object-key-is-not-quoted	tests/corpus/digest.rs	out.push_str(&string(entry.key()));	out.push_str(entry.key());	1	-
+D20-a-bare-return-is-spelled-oddly	tests/corpus/digest.rs	None => out.push_str("(return)"),	None => out.push_str("(return )"),	1	-
+D21-a-member-is-misspelled	tests/corpus/digest.rs	out.push_str("(member ");	out.push_str("(memb ");	1	-
+D22-call-arguments-are-dropped	tests/corpus/digest.rs	for arg in args {	for arg in args.iter().take(0) {	1	-
+D23-arrow-parameters-are-misspelled	tests/corpus/digest.rs	out.push_str("(arrow (params");	out.push_str("(arrow (parms");	1	-

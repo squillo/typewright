@@ -7,11 +7,20 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:02:17Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: the hook receives the typed promise object
+//!   (`JsObject<Promise>`). The move to 0.22 is also the REAL fix for a false positive: 0.21.1 marked a
+//!   promise handled only when a handler attached after the rejection, so a handler attached while the
+//!   promise was pending (`p.then(f).catch(g)`) was reported here as unhandled; 0.22 follows the spec.
 
 /// Unhandled promise rejections, oldest first.
 #[derive(Debug, Default)]
 pub struct RejectionLog {
-  pending: std::cell::RefCell<std::vec::Vec<(boa_engine::JsObject, std::string::String)>>,
+  pending: std::cell::RefCell<
+    std::vec::Vec<(
+      boa_engine::JsObject<boa_engine::builtins::promise::Promise>,
+      std::string::String,
+    )>,
+  >,
 }
 
 impl RejectionLog {
@@ -29,13 +38,13 @@ impl RejectionLog {
 impl boa_engine::context::HostHooks for RejectionLog {
   fn promise_rejection_tracker(
     &self,
-    promise: &boa_engine::JsObject,
+    promise: &boa_engine::JsObject<boa_engine::builtins::promise::Promise>,
     operation: boa_engine::builtins::promise::OperationType,
     context: &mut boa_engine::Context,
   ) {
     match operation {
       boa_engine::builtins::promise::OperationType::Reject => {
-        let reason = boa_engine::object::builtins::JsPromise::from_object(promise.clone())
+        let reason = boa_engine::object::builtins::JsPromise::from_object(promise.clone().upcast())
           .ok()
           .map(|settled| settled.state())
           .and_then(|state| match state {

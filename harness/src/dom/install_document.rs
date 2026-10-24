@@ -12,6 +12,7 @@
 //!   `document.documentElement`: the first draft hung the body directly off the document, which no
 //!   browser does. Found by the mutation gate (D21): nothing could tell "the document is a parent" from
 //!   "the document is an element" while no element sat above the body.
+//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `JsArray::new` returns a `JsResult`.
 
 /// Creates and registers the document.
 pub fn install_document(
@@ -28,8 +29,8 @@ pub fn install_document(
     })?;
   let document = boa_engine::JsObject::with_object_proto(context.intrinsics());
   document.set_prototype(std::option::Option::Some(prototype));
-  let children = boa_engine::object::builtins::JsArray::new(context);
-  let listeners = boa_engine::object::builtins::JsArray::new(context);
+  let children = boa_engine::object::builtins::JsArray::new(context)?;
+  let listeners = boa_engine::object::builtins::JsArray::new(context)?;
   crate::dom::hidden::set(
     &document,
     "__children",

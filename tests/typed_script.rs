@@ -342,8 +342,9 @@ fn the_click_handler_is_emitted_as_a_corpus_pair_with_the_generators_own_bytes()
   // Test: the corpus pair on disk holds exactly the artifact's two projections.
   // Justification: the independent verifiers read these files and nothing else; a pair that differed
   // from the generator's output would verify something the generator never printed.
-  let artifact = typewright::domain::compile_native::compile_native(&click_script()?);
-  let (typescript, javascript) = corpus::emit("click", &artifact)?;
+  let program = click_script()?;
+  let artifact = typewright::domain::compile_native::compile_native(&program);
+  let (typescript, javascript) = corpus::emit("click", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -358,16 +359,15 @@ fn the_module_kind_prints_the_same_bytes_and_is_emitted_for_a_strict_parse()
   // changes is the grammar an independent verifier must read it under (an ES module is always strict), and
   // the corpus label is what tells the verifier to do that.
   let classic = typewright::domain::compile_native::compile_native(&click_script()?);
-  let module = typewright::domain::compile_native::compile_native(&click_script_of(
-    typewright::domain::artifact::script_kind::ScriptKind::Module,
-  )?);
+  let program = click_script_of(typewright::domain::artifact::script_kind::ScriptKind::Module)?;
+  let module = typewright::domain::compile_native::compile_native(&program);
   std::assert_eq!(
     module.kind(),
     typewright::domain::artifact::script_kind::ScriptKind::Module
   );
   std::assert_eq!(module.ts(), classic.ts());
   std::assert_eq!(module.js(), classic.js());
-  let (typescript, javascript) = corpus::emit("click", &module)?;
+  let (typescript, javascript) = corpus::emit("click", &program)?;
   std::assert!(typescript.ends_with("click.module.ts"));
   std::assert!(javascript.ends_with("click.module.js"));
   std::result::Result::Ok(())

@@ -46,9 +46,10 @@ syntax = [
 hexser = "0.6.0"
 serde_json = "1"
 thiserror = "2"
-boa_ast = { version = "0.21", optional = true }
-boa_interner = { version = "0.21", optional = true }
-boa_parser = { version = "0.21", optional = true }
+# The same Boa family as `harness/` (0.22), so a parse verdict and a run verdict come from one engine version.
+boa_ast = { version = "0.22", optional = true }
+boa_interner = { version = "0.22", optional = true }
+boa_parser = { version = "0.22", optional = true }
 
 [dev-dependencies]
 proptest = "1"

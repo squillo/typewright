@@ -5,9 +5,12 @@
 //! Every statement except a block and an `if` ends with `;`, and a `return`'s value starts on the
 //! `return` line (a line break after `return` is an automatic semicolon).
 //!
-//! STATEMENT HEADS. An expression statement whose expression is a bare string literal is printed in
-//! parentheses, so it is never a directive (`'use strict'`). That is the one statement-head guard the
-//! model needs. TypeScript also reads a statement that starts with `type`, `interface`, `module`,
+//! STATEMENT HEADS. Two guards. An expression statement whose expression is a bare string literal is
+//! printed in parentheses, so it is never a directive (`'use strict'`). And an expression statement whose
+//! printed text BEGINS with `{` is wrapped whole, so it is never a block (`({}.b);`): the writer takes a
+//! mark before the expression, and if the text written since it begins with `{`, wraps it. The first
+//! token decides, so the rule needs no copy of the expression printer's precedence logic. Those are the
+//! statement-head guards the model needs. TypeScript also reads a statement that starts with `type`, `interface`, `module`,
 //! `namespace`, `using`, `declare`, `abstract`, `async` or `global` as the start of a declaration
 //! when the next token on the same line is an identifier (after `module`/`namespace` also a string,
 //! after `global` also `{`; `isStartOfDeclaration`). No node here can put any of those right after a
@@ -24,6 +27,13 @@
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): an expression statement led by
 //!   an object literal is parenthesized like the bare-string directive (a `{` at a statement head is
 //!   a block); one test pins it.
+//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): `print_declaration` is crate-visible, because an
+//!   `export const` / `export let` is the same declaration behind `export ` (`module_item_printer`).
+//! - 2026-10-24T00:40:00Z @AI(PRD-875-EXT P2): the object-literal guard looks at the statement's FIRST
+//!   TOKEN, not at whether the expression is an object: an expression statement whose printed text begins
+//!   with `{` is wrapped whole (`({}.b);`). The ONS-6 guard parenthesized only `Expr::Object` itself, so
+//!   `{}.b;` printed as a block and `{} + 1;` as a block then a unary plus (a different program). Found by
+//!   the generated-program check; the whole-object output is byte-identical (`({ ok: true });`).
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt(
@@ -64,7 +74,7 @@ pub(crate) fn print_stmt(
 }
 
 /// Writes `keyword binding;` or `keyword binding = init;`.
-fn print_declaration(
+pub(crate) fn print_declaration(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
   keyword: crate::domain::ts_module::token::Token,
   binding: &crate::domain::ts_module::binding::Binding,
@@ -94,14 +104,19 @@ fn print_expression_stmt(
     expr,
     crate::domain::ts_module::expr::Expr::Literal(
       crate::domain::ts_module::literal::Literal::String(_)
-    ) | crate::domain::ts_module::expr::Expr::Object(_)
+    )
   );
+  let mark = writer.mark();
   if directive_like {
     writer.token(crate::domain::ts_module::token::Token::OpenParen);
   }
   crate::domain::ts_module::expr_printer::print_expr(writer, expr, projection);
   if directive_like {
     writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  } else if writer.begins_with_since(mark, '{') {
+    // A statement may not BEGIN with `{`: that reads as a block. The first token is what matters, not
+    // whether the whole expression is an object literal (`{}.b`, `{} + 1`, `{}.m()`, `{ k: 1 }.x = 2`).
+    writer.parenthesize_since(mark);
   }
   writer.token(crate::domain::ts_module::token::Token::Semicolon);
 }
@@ -149,6 +164,24 @@ mod tests {
   /// A read of a checked name.
   fn name(text: &str) -> crate::domain::ts_module::expr::Expr {
     crate::domain::ts_module::expr::Expr::ident(ident(text))
+  }
+
+  /// An object literal of `entries`.
+  fn object(
+    entries: std::vec::Vec<(&str, crate::domain::ts_module::expr::Expr)>,
+  ) -> crate::domain::ts_module::expr::Expr {
+    match crate::domain::ts_module::expr::Expr::object(entries) {
+      std::result::Result::Ok(expr) => expr,
+      std::result::Result::Err(refusal) => std::panic!("fixture object: {refusal}"),
+    }
+  }
+
+  /// The member name `text`.
+  fn property(text: &str) -> crate::domain::ts_module::member_name::MemberName {
+    match crate::domain::ts_module::member_name::MemberName::new(text) {
+      std::result::Result::Ok(member) => member,
+      std::result::Result::Err(refusal) => std::panic!("fixture member {text:?}: {refusal}"),
+    }
   }
 
   /// The DOM type `interface`.
@@ -309,6 +342,102 @@ mod tests {
     };
     let stmt = crate::domain::ts_module::stmt::Stmt::Expression(object);
     pins(&stmt, "({ ok: true });", "({ ok: true });");
+  }
+
+  #[test]
+  fn a_statement_led_by_an_object_literal_is_wrapped_whole() {
+    // Test: `{}.b`, `{} + 1`, `{}.m()` and `{ k: 1 }.x = 2` as statements print inside one pair of
+    // parentheses: `({}.b);`, `({} + 1);`, `({}.m());`, `({ k: 1 }.x = 2);`.
+    // Justification: it is the statement's FIRST TOKEN that matters, not whether the expression IS an
+    // object. `{}.b;` is a syntax error (a block, then `.b`), and `{} + 1;` is worse: it parses as an empty
+    // block followed by a unary plus, a valid but DIFFERENT program. The generated-program check found
+    // `{}.b;` (`tests/printer_roundtrip.rs`); the guard used to test only for a whole-object expression.
+    expression_pins(
+      crate::domain::ts_module::expr::Expr::member(object(std::vec![]), property("b")),
+      "({}.b);",
+    );
+    expression_pins(
+      crate::domain::ts_module::expr::Expr::binary(
+        crate::domain::ts_module::binary_op::BinaryOp::Add,
+        object(std::vec![]),
+        crate::domain::ts_module::expr::Expr::number(1.0),
+      ),
+      "({} + 1);",
+    );
+    expression_pins(
+      crate::domain::ts_module::expr::Expr::method_call(
+        object(std::vec![]),
+        property("m"),
+        std::vec![],
+      ),
+      "({}.m());",
+    );
+    expression_pins(
+      crate::domain::ts_module::expr::Expr::assign(
+        crate::domain::ts_module::reference::Reference::member(
+          object(std::vec![(
+            "k",
+            crate::domain::ts_module::expr::Expr::number(1.0)
+          )]),
+          property("x"),
+        ),
+        crate::domain::ts_module::expr::Expr::number(2.0),
+      ),
+      "({ k: 1 }.x = 2);",
+    );
+  }
+
+  #[test]
+  fn an_object_literal_that_is_not_the_first_token_is_left_alone() {
+    // Test: `a.b({})` and `a + {}` as statements print with no added parentheses.
+    // Justification: the guard must not over-fire: parentheses are only for a statement that BEGINS with
+    // `{`, so an object elsewhere in the expression changes nothing.
+    expression_pins(
+      crate::domain::ts_module::expr::Expr::method_call(
+        name("a"),
+        property("b"),
+        std::vec![object(std::vec![])],
+      ),
+      "a.b({});",
+    );
+    expression_pins(
+      crate::domain::ts_module::expr::Expr::binary(
+        crate::domain::ts_module::binary_op::BinaryOp::Add,
+        name("a"),
+        object(std::vec![]),
+      ),
+      "a + {};",
+    );
+  }
+
+  #[test]
+  fn the_wrap_follows_the_indent_and_never_precedes_it() {
+    // Test: a statement led by an object, printed one level deep, is `  ({}.b);` (indent, then the
+    // parenthesis), in both projections.
+    // Justification: the wrap is spliced into the buffer after the fact; a mark taken before the line's
+    // indent was written would put the `(` in front of the indentation.
+    let stmt = crate::domain::ts_module::stmt::Stmt::Expression(
+      crate::domain::ts_module::expr::Expr::member(object(std::vec![]), property("b")),
+    );
+    let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    );
+    writer.indent();
+    super::print_stmt(
+      &mut writer,
+      &stmt,
+      crate::domain::ts_module::projection::Projection::JavaScript,
+    );
+    std::assert_eq!(writer.finish(), "  ({}.b);");
+  }
+
+  /// Asserts the expression statement of `value` prints `text` in both projections.
+  fn expression_pins(value: crate::domain::ts_module::expr::Expr, text: &str) {
+    pins(
+      &crate::domain::ts_module::stmt::Stmt::Expression(value),
+      text,
+      text,
+    );
   }
 
   #[test]

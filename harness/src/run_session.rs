@@ -6,8 +6,17 @@
 //! outcome's host is the fixture's, settled, because no host binding exists yet to change it: a session
 //! that seeds storage, cookies or fetch rows is REFUSED as unsupported rather than silently ignored.
 //!
+//! The script under test runs as a classic script or as an ES module, by its kind. Imports are served
+//! only by the session's declared stub modules (`StubLoader`); every specifier the engine asked for is
+//! reported in the outcome (`requested_specifiers`), and every one no stub was declared for is a
+//! recorded `Refusal`, so a refusal is part of what a vector must expect.
+//!
 //! Revision History
 //! - 2026-10-23T15:02:48Z @AI(PRD-875-EXT P1): NEW. Classic scripts only; modules and host bindings follow.
+//! - 2026-10-23T19:40:00Z @AI(PRD-875-EXT P1): ES modules and stub modules are bound: the artifact runs
+//!   by its kind, stubs are checked and registered, and the outcome reports requested specifiers and
+//!   refusals. A classic or module-kind prelude is still `Malformed`; only a seeded host stays
+//!   `Unsupported`.
 
 /// Runs `session` to an outcome, or says why it cannot.
 pub fn run_session(
@@ -17,8 +26,10 @@ pub fn run_session(
   crate::harness_error::HarnessError,
 > {
   refuse_what_is_not_bound(session)?;
+  crate::check_stubs::check_stubs(&session.stub_modules)?;
   let rejections = std::rc::Rc::new(crate::rejection_log::RejectionLog::default());
-  let mut context = crate::new_context::new_context(rejections.clone())?;
+  let loader = crate::stub_loader::StubLoader::new();
+  let mut context = crate::new_context::new_context(rejections.clone(), loader.clone())?;
   let log = crate::install_console::install_console(&mut context).map_err(|error| {
     crate::harness_error::HarnessError::Context {
       message: crate::describe_error::describe_error(&error, &mut context),
@@ -29,11 +40,19 @@ pub fn run_session(
       message: crate::describe_error::describe_error(&error, &mut context),
     }
   })?;
+  crate::register_stubs::register_stubs(&mut context, &loader, &session.stub_modules)?;
   for (index, prelude) in session.preludes.iter().enumerate() {
     let stage = std::format!("prelude {index}");
     crate::eval_classic::eval_classic(&mut context, &stage, prelude.js())?;
   }
-  crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?;
+  match session.artifact.kind() {
+    typewright::domain::artifact::script_kind::ScriptKind::Classic => {
+      crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?
+    }
+    typewright::domain::artifact::script_kind::ScriptKind::Module => {
+      crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?
+    }
+  }
   crate::drain_jobs::drain_jobs(&mut context, "jobs")?;
   for (index, kickoff) in session.kickoffs.iter().enumerate() {
     crate::kick_off::kick_off(&mut context, index, kickoff)?;
@@ -59,11 +78,12 @@ pub fn run_session(
     typewright::domain::vectors::session_outcome::SessionOutcome::empty(session.host.env.settled());
   outcome.values = values;
   outcome.console = console;
+  outcome.requested_specifiers = loader.requested();
+  outcome.refusals = loader.refusals();
   std::result::Result::Ok(outcome)
 }
 
-/// Refuses a session that declares what the harness has not bound: a malformed kind, ES modules, stub
-/// modules, or a seeded host.
+/// Refuses a session that declares what the harness has not bound: a malformed kind, or a seeded host.
 fn refuse_what_is_not_bound(
   session: &typewright::domain::vectors::script_session::ScriptSession,
 ) -> std::result::Result<(), crate::harness_error::HarnessError> {
@@ -75,11 +95,6 @@ fn refuse_what_is_not_bound(
   {
     return std::result::Result::Err(crate::harness_error::HarnessError::Malformed {
       reason: std::string::String::from("a prelude must be a classic script"),
-    });
-  }
-  if session.artifact.kind() != classic || !session.stub_modules.is_empty() {
-    return std::result::Result::Err(crate::harness_error::HarnessError::Unsupported {
-      what: std::string::String::from("ES modules and stub modules"),
     });
   }
   let env = &session.host.env;

@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:37:43Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `JsPromise::resolve` and `reject` return a `JsResult`.
 
 /// Clears `property` of the document and returns the promise a browser returns.
 pub fn exit_slot(
@@ -16,9 +17,8 @@ pub fn exit_slot(
   if held.is_null() || held.is_undefined() {
     let error =
       boa_engine::JsNativeError::typ().with_message(std::format!("{property} is not set"));
-    return std::result::Result::Ok(boa_engine::JsValue::from(
-      boa_engine::object::builtins::JsPromise::reject(error, context),
-    ));
+    let rejected = boa_engine::object::builtins::JsPromise::reject(error, context)?;
+    return std::result::Result::Ok(boa_engine::JsValue::from(rejected));
   }
   document.set(
     boa_engine::JsString::from(property),
@@ -26,9 +26,9 @@ pub fn exit_slot(
     true,
     context,
   )?;
-  std::result::Result::Ok(boa_engine::JsValue::from(
-    boa_engine::object::builtins::JsPromise::resolve(boa_engine::JsValue::undefined(), context),
-  ))
+  let resolved =
+    boa_engine::object::builtins::JsPromise::resolve(boa_engine::JsValue::undefined(), context)?;
+  std::result::Result::Ok(boa_engine::JsValue::from(resolved))
 }
 
 /// Makes `element` the value of `property` of the document and resolves.
@@ -44,7 +44,7 @@ pub fn enter_slot(
     true,
     context,
   )?;
-  std::result::Result::Ok(boa_engine::JsValue::from(
-    boa_engine::object::builtins::JsPromise::resolve(boa_engine::JsValue::undefined(), context),
-  ))
+  let resolved =
+    boa_engine::object::builtins::JsPromise::resolve(boa_engine::JsValue::undefined(), context)?;
+  std::result::Result::Ok(boa_engine::JsValue::from(resolved))
 }

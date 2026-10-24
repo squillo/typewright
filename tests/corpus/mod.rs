@@ -1,9 +1,11 @@
 //! The corpus a test target hands to the independent verifiers.
 //!
-//! A fixture that builds a `ScriptArtifact` calls `emit`, which writes the artifact's TypeScript and
+//! A fixture that builds a `TsModule` calls `emit`, which compiles it and writes its TypeScript and
 //! JavaScript projections side by side under `CARGO_TARGET_TMPDIR/typewright-corpus/` as
-//! `<name>.<kind>.ts` and `<name>.<kind>.js` (`<kind>` is `classic` or `module`). The files are the
-//! generator's own bytes, unmodified: a verifier reads them and trusts nothing else about the
+//! `<name>.<kind>.ts` and `<name>.<kind>.js` (`<kind>` is `classic` or `module`), plus
+//! `<name>.<kind>.digest`: the structural digest of the MODEL (`digest`), one line per projection, that the
+//! oracle compares with its own digest of oxc's parse of the printed text. The `.ts` and `.js` files are
+//! the generator's own bytes, unmodified: a verifier reads them and trusts nothing else about the
 //! generator, so one fixture builder feeds every verifier (the oracle today, a type checker next) and
 //! no fixture is written twice.
 //!
@@ -15,6 +17,11 @@
 //! Revision History
 //! - 2026-10-23T08:20:00Z @AI(PRD-875-EXT TW-5): NEW.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-10-23T21:50:00Z @AI(PRD-875-EXT P2): `emit` takes the MODEL (it compiles the artifact itself) and
+//!   also writes the `.digest` file; `digest` is the model-side structural digest. The five call sites
+//!   pass the module they already built; the bytes written to `.ts` and `.js` are unchanged.
+
+pub mod digest;
 
 /// The directory the corpus is written to, under the target directory cargo gives integration tests.
 pub fn directory() -> std::path::PathBuf {
@@ -29,12 +36,13 @@ fn label(kind: typewright::domain::artifact::script_kind::ScriptKind) -> &'stati
   }
 }
 
-/// Write `artifact` as `<name>.<kind>.ts` and `<name>.<kind>.js`, replacing any earlier pair of that
-/// name, and return the two paths. `name` is a plain stem: no dot and no path separator, so a pair's
-/// file name always splits into exactly name, kind and extension.
+/// Compile `module` and write it as `<name>.<kind>.ts` and `<name>.<kind>.js`, plus the model's digest
+/// as `<name>.<kind>.digest` (`ts <digest>` and `js <digest>`, one per line), replacing any earlier files
+/// of that name, and return the two script paths. `name` is a plain stem: no dot and no path separator,
+/// so a pair's file name always splits into exactly name, kind and extension.
 pub fn emit(
   name: &str,
-  artifact: &typewright::domain::artifact::script_artifact::ScriptArtifact,
+  module: &typewright::domain::ts_module::module::TsModule,
 ) -> std::io::Result<(std::path::PathBuf, std::path::PathBuf)> {
   if name.is_empty() || name.contains(['.', '/', '\\']) {
     return std::result::Result::Err(std::io::Error::new(
@@ -42,12 +50,22 @@ pub fn emit(
       "a corpus name is a plain stem: no dot, no path separator",
     ));
   }
+  let artifact = typewright::domain::compile_native::compile_native(module);
   let directory = directory();
   std::fs::create_dir_all(&directory)?;
   let stem = [name, ".", label(artifact.kind())].concat();
   let typescript = directory.join([stem.as_str(), ".ts"].concat());
   let javascript = directory.join([stem.as_str(), ".js"].concat());
+  let digests = directory.join([stem.as_str(), ".digest"].concat());
   std::fs::write(&typescript, artifact.ts())?;
   std::fs::write(&javascript, artifact.js())?;
+  std::fs::write(
+    &digests,
+    std::format!(
+      "ts {}\njs {}\n",
+      digest::digest(module, true),
+      digest::digest(module, false)
+    ),
+  )?;
   std::result::Result::Ok((typescript, javascript))
 }

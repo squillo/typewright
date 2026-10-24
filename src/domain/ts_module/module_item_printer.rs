@@ -1,0 +1,301 @@
+//! The items of an ES module printed: `import`, `export const`, `export let`, and the house IIFE.
+//!
+//! Part of THE ONE PRINTER (`printer`'s `//!` lists the parts). One item per line, in order, no
+//! wrapper, each ending in `;`, so no item relies on ASI. A named import is `import { a, b as c }
+//! from 'specifier';` with one space inside the braces and the one list separator between entries
+//! (`import {} from 'specifier';` when the list is empty); a side-effect import is `import
+//! 'specifier';`. The specifier goes through the one string encoder, so it carries the same hazard
+//! guards as every other string (`</script`, `<!--`, U+2028, U+2029). An export is the statement
+//! printer's declaration behind `export `. An empty module prints `export {};`, the idiom that keeps a
+//! file a module, so a module's text is never empty.
+//!
+//! Revision History
+//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW leaf: `print_items` and its private helpers.
+
+/// Writes `items`, one per line (`export {};` when there are none).
+pub(crate) fn print_items(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  items: &[crate::domain::ts_module::module_item::ModuleItem],
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  if items.is_empty() {
+    writer.token(crate::domain::ts_module::token::Token::Export);
+    writer.space();
+    writer.token(crate::domain::ts_module::token::Token::OpenBrace);
+    writer.token(crate::domain::ts_module::token::Token::CloseBrace);
+    writer.token(crate::domain::ts_module::token::Token::Semicolon);
+    writer.newline();
+    return;
+  }
+  for item in items {
+    print_item(writer, item, projection);
+    writer.newline();
+  }
+}
+
+/// Writes one item, without its line break.
+fn print_item(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  item: &crate::domain::ts_module::module_item::ModuleItem,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  match item {
+    crate::domain::ts_module::module_item::ModuleItem::Import { specifier, clause } => {
+      print_import(writer, specifier, clause)
+    }
+    crate::domain::ts_module::module_item::ModuleItem::ExportConst { binding, init } => {
+      writer.token(crate::domain::ts_module::token::Token::Export);
+      writer.space();
+      crate::domain::ts_module::stmt_printer::print_declaration(
+        writer,
+        crate::domain::ts_module::token::Token::Const,
+        binding,
+        std::option::Option::Some(init),
+        projection,
+      );
+    }
+    crate::domain::ts_module::module_item::ModuleItem::ExportLet { binding, init } => {
+      writer.token(crate::domain::ts_module::token::Token::Export);
+      writer.space();
+      crate::domain::ts_module::stmt_printer::print_declaration(
+        writer,
+        crate::domain::ts_module::token::Token::Let,
+        binding,
+        init.as_ref(),
+        projection,
+      );
+    }
+    crate::domain::ts_module::module_item::ModuleItem::Run(body) => {
+      crate::domain::ts_module::iife_printer::print_iife(writer, body, projection)
+    }
+  }
+}
+
+/// Writes `import 'specifier';` or `import { names } from 'specifier';`.
+fn print_import(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  specifier: &str,
+  clause: &crate::domain::ts_module::import_clause::ImportClause,
+) {
+  writer.token(crate::domain::ts_module::token::Token::Import);
+  writer.space();
+  match clause {
+    crate::domain::ts_module::import_clause::ImportClause::SideEffect => {}
+    crate::domain::ts_module::import_clause::ImportClause::Named(names) => {
+      print_names(writer, names);
+      writer.space();
+      writer.token(crate::domain::ts_module::token::Token::From);
+      writer.space();
+    }
+  }
+  writer.string_literal(specifier);
+  writer.token(crate::domain::ts_module::token::Token::Semicolon);
+}
+
+/// Writes `{ a, b as c }` (`{}` when empty): one space inside each brace, entries joined by the one
+/// list separator, a name written once when it is imported under its own name.
+fn print_names(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  names: &[crate::domain::ts_module::import_name::ImportName],
+) {
+  writer.token(crate::domain::ts_module::token::Token::OpenBrace);
+  if names.is_empty() {
+    writer.token(crate::domain::ts_module::token::Token::CloseBrace);
+    return;
+  }
+  writer.space();
+  for (index, name) in names.iter().enumerate() {
+    if index > 0 {
+      writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
+    }
+    writer.ident(name.imported());
+    if name.imported() != name.local() {
+      writer.space();
+      writer.token(crate::domain::ts_module::token::Token::As);
+      writer.space();
+      writer.ident(name.local());
+    }
+  }
+  writer.space();
+  writer.token(crate::domain::ts_module::token::Token::CloseBrace);
+}
+
+#[cfg(test)]
+mod tests {
+  /// A string carrying every D5 hazard class: the house quote, a backslash, `</script`, `<!--`,
+  /// U+2028, U+2029 and a newline.
+  const HAZARD: &str = "it's \\ </script> <!-- \u{2028}\u{2029}\n";
+
+  /// `HAZARD` as the one encoder prints it in the house (single) quote.
+  const ENCODED: &str = "'it\\'s \\\\ \\u003c/script> \\u003c!-- \\u2028\\u2029\\n'";
+
+  /// A checked name.
+  fn ident(text: &str) -> crate::domain::js_literal::js_ident::JsIdent {
+    match crate::domain::js_literal::js_ident::JsIdent::new(text) {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name {text:?}: {refusal}"),
+    }
+  }
+
+  /// `import { names } from 'specifier'` where each name is `(imported, local)`.
+  fn named(
+    specifier: &str,
+    names: &[(&str, &str)],
+  ) -> crate::domain::ts_module::module_item::ModuleItem {
+    crate::domain::ts_module::module_item::ModuleItem::Import {
+      specifier: std::string::String::from(specifier),
+      clause: crate::domain::ts_module::import_clause::ImportClause::Named(
+        names
+          .iter()
+          .map(|(imported, local)| {
+            crate::domain::ts_module::import_name::ImportName::new(ident(imported), ident(local))
+          })
+          .collect(),
+      ),
+    }
+  }
+
+  /// `items` printed as a module in `projection`.
+  fn printed(
+    items: std::vec::Vec<crate::domain::ts_module::module_item::ModuleItem>,
+    projection: crate::domain::ts_module::projection::Projection,
+  ) -> std::string::String {
+    let module = crate::domain::ts_module::module::TsModule::module(
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      items,
+    );
+    crate::domain::ts_module::printer::print_module(&module, projection)
+  }
+
+  /// `items` printed in both projections, which must agree (nothing here is erasable).
+  fn same_in_both(
+    items: std::vec::Vec<crate::domain::ts_module::module_item::ModuleItem>,
+  ) -> std::string::String {
+    let ts = printed(
+      items.clone(),
+      crate::domain::ts_module::projection::Projection::TypeScript,
+    );
+    let js = printed(
+      items,
+      crate::domain::ts_module::projection::Projection::JavaScript,
+    );
+    std::assert_eq!(ts, js, "an unannotated module prints one way");
+    js
+  }
+
+  #[test]
+  fn a_side_effect_import_is_the_specifier_alone() {
+    // Test: `import 'stub';` and nothing bound.
+    // Justification: the form that loads a module for its effects must not print a brace list, or it
+    // would be the (different) empty named import.
+    let item = crate::domain::ts_module::module_item::ModuleItem::Import {
+      specifier: std::string::String::from("stub"),
+      clause: crate::domain::ts_module::import_clause::ImportClause::SideEffect,
+    };
+    std::assert_eq!(same_in_both(std::vec![item]), "import 'stub';\n");
+  }
+
+  #[test]
+  fn a_named_import_lists_its_names_and_a_rename_prints_as() {
+    // Test: names are comma separated inside one-space braces; a name imported under its own name is
+    // written once, and a renamed one prints `imported as local`.
+    // Justification: `{ a, b as c }` is the whole grammar of the list; a doubled `a as a` would be a
+    // different (if equivalent) program text for one model.
+    std::assert_eq!(
+      same_in_both(std::vec![named("stub", &[("a", "a"), ("b", "c")])]),
+      "import { a, b as c } from 'stub';\n"
+    );
+  }
+
+  #[test]
+  fn an_empty_named_import_is_its_own_program() {
+    // Test: an empty list prints `import {} from 'stub';`, not the side-effect form.
+    // Justification: the two load the module identically but are different text, and the printer is
+    // injective: two models never share one text.
+    std::assert_eq!(
+      same_in_both(std::vec![named("stub", &[])]),
+      "import {} from 'stub';\n"
+    );
+  }
+
+  #[test]
+  fn an_export_is_the_declaration_behind_export() {
+    // Test: `export const x = 1;`, `export let y;` and `export let z = 2;`, with the annotation in the
+    // TypeScript projection only.
+    // Justification: an export reuses the statement printer's declaration, so an export and a local
+    // declaration can never spell their initializer differently, and the erasure holds for exports.
+    let items = std::vec![
+      crate::domain::ts_module::module_item::ModuleItem::ExportConst {
+        binding: crate::domain::ts_module::binding::Binding::typed(
+          ident("x"),
+          crate::domain::ts_module::types::TsType::Number,
+        ),
+        init: crate::domain::ts_module::expr::Expr::number(1.0),
+      },
+      crate::domain::ts_module::module_item::ModuleItem::ExportLet {
+        binding: crate::domain::ts_module::binding::Binding::untyped(ident("y")),
+        init: std::option::Option::None,
+      },
+      crate::domain::ts_module::module_item::ModuleItem::ExportLet {
+        binding: crate::domain::ts_module::binding::Binding::untyped(ident("z")),
+        init: std::option::Option::Some(crate::domain::ts_module::expr::Expr::number(2.0)),
+      },
+    ];
+    std::assert_eq!(
+      printed(
+        items.clone(),
+        crate::domain::ts_module::projection::Projection::TypeScript
+      ),
+      "export const x: number = 1;\nexport let y;\nexport let z = 2;\n"
+    );
+    std::assert_eq!(
+      printed(
+        items,
+        crate::domain::ts_module::projection::Projection::JavaScript
+      ),
+      "export const x = 1;\nexport let y;\nexport let z = 2;\n"
+    );
+  }
+
+  #[test]
+  fn a_run_is_the_house_iife_and_items_keep_their_order() {
+    // Test: an import, a run and an export print in the order given, the run as the house IIFE.
+    // Justification: order is the program: an IIFE that reads an import must follow it textually in the
+    // output exactly as the model orders it, and a `return` inside a run is valid because the run is
+    // a function body.
+    let run = crate::domain::ts_module::module_item::ModuleItem::Run(std::vec![
+      crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::None)
+    ]);
+    let export = crate::domain::ts_module::module_item::ModuleItem::ExportConst {
+      binding: crate::domain::ts_module::binding::Binding::untyped(ident("done")),
+      init: crate::domain::ts_module::expr::Expr::number(0.0),
+    };
+    std::assert_eq!(
+      same_in_both(std::vec![named("stub", &[("a", "a")]), run, export]),
+      "import { a } from 'stub';\n(function () {\n  return;\n})();\nexport const done = 0;\n"
+    );
+  }
+
+  #[test]
+  fn an_empty_module_prints_export_braces() {
+    // Test: no items print `export {};`, never the empty string.
+    // Justification: an empty module must still be a module (the idiom), and a module's text is never
+    // empty, so an artifact's text always ends in a newline.
+    std::assert_eq!(same_in_both(std::vec![]), "export {};\n");
+  }
+
+  #[test]
+  fn a_specifier_goes_through_the_one_string_encoder() {
+    // Test: a specifier carrying every hazard class prints exactly as any other string literal does.
+    // Justification: a specifier is script text in an HTML-embeddable artifact; a second, hand-rolled
+    // quote would reopen the `</script` and line-separator hazards the one encoder closed.
+    let item = crate::domain::ts_module::module_item::ModuleItem::Import {
+      specifier: std::string::String::from(HAZARD),
+      clause: crate::domain::ts_module::import_clause::ImportClause::SideEffect,
+    };
+    std::assert_eq!(
+      same_in_both(std::vec![item]),
+      std::format!("import {ENCODED};\n")
+    );
+  }
+}

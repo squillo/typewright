@@ -219,6 +219,30 @@ fn a_rejection_handled_in_the_same_turn_does_not_fail_the_session()
   std::result::Result::Ok(())
 }
 
+#[test]
+fn a_rejection_handled_before_it_happens_does_not_fail_the_session()
+-> std::result::Result<(), Failure> {
+  // Test: `Promise.resolve().then(() => { null.x; }).catch(() => {})` passes: the `.catch` is attached
+  // while the promise is still pending, and the promise rejects later, when the job runs.
+  // Justification: this is the ordinary shape of a handled rejection (`p.then(f).catch(g)`), and a browser
+  // reports nothing for it. Boa 0.21.1 marked a promise handled only when the handler attached AFTER the
+  // rejection, so it reported this as unhandled and the harness failed a healthy run; Boa 0.22 applies the
+  // spec's step 12 to every state. The control above only covers the case Boa always got right.
+  let throws = common::thunk(std::vec![common::run(common::dot(
+    typewright::domain::ts_module::expr::Expr::null(),
+    "x",
+  )?)]);
+  let resolved = common::call(common::name("Promise")?, "resolve", std::vec![])?;
+  let chained = common::call(resolved, "then", std::vec![throws])?;
+  let caught = common::call(chained, "catch", std::vec![common::thunk(std::vec![])])?;
+  run_ok(&common::session(
+    std::vec![common::run(caught)],
+    std::vec![],
+    &[],
+  )?)?;
+  std::result::Result::Ok(())
+}
+
 /// `Promise.resolve(1).then(() => { globalThis.<property> = <value>; })`, as a statement: a job the
 /// engine queues and only a drain runs.
 fn queue_job_setting(

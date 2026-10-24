@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:36:36Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `JsArray::new` returns a `JsResult`.
 
 /// A detached element for `tag`.
 pub fn make_element(
@@ -25,8 +26,8 @@ pub fn make_element(
   let element = boa_engine::JsObject::with_object_proto(context.intrinsics());
   element.set_prototype(std::option::Option::Some(prototype));
   let attributes = boa_engine::JsObject::with_null_proto();
-  let children = boa_engine::object::builtins::JsArray::new(context);
-  let listeners = boa_engine::object::builtins::JsArray::new(context);
+  let children = boa_engine::object::builtins::JsArray::new(context)?;
+  let listeners = boa_engine::object::builtins::JsArray::new(context)?;
   crate::dom::hidden::set(
     &element,
     "__tag",

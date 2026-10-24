@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:37:43Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `JsPromise::resolve` returns a `JsResult`.
 
 /// The native `play`.
 pub fn play(
@@ -20,7 +21,7 @@ pub fn play(
     true,
     context,
   )?;
-  std::result::Result::Ok(boa_engine::JsValue::from(
-    boa_engine::object::builtins::JsPromise::resolve(boa_engine::JsValue::undefined(), context),
-  ))
+  let resolved =
+    boa_engine::object::builtins::JsPromise::resolve(boa_engine::JsValue::undefined(), context)?;
+  std::result::Result::Ok(boa_engine::JsValue::from(resolved))
 }

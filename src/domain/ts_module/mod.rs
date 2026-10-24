@@ -30,6 +30,9 @@
 //!   leaves `binding` (moved out of `ident`, which is W0-A's placeholder again) and `dom_interface`,
 //!   and the printer parts `annotation_printer`, `binding_printer`, `block_printer`, `stmt_printer`
 //!   (one crate-visible function per file). The sixteen charter lines are unchanged.
+//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): five leaves appended LAST-POSITION as a fourth group
+//!   after a blank line: the ES module form (`import_clause`, `import_name`, `module_item`) and its
+//!   printer parts (`iife_printer`, `module_item_printer`). No earlier line moved.
 
 pub mod decl;
 pub mod expr;
@@ -67,3 +70,12 @@ pub mod dom_interface;
 // PRD-608-EXT ONS-6 (2026-10-20): the object-literal entry, appended LAST.
 pub mod object_entry;
 pub(crate) mod stmt_printer;
+
+// PRD-875-EXT P1 (2026-10-23): the ES module form, appended LAST after a blank line, alphabetical
+// inside the group: the model leaves `import_clause`, `import_name`, `module_item` and the printer
+// parts `iife_printer`, `module_item_printer`.
+pub(crate) mod iife_printer;
+pub mod import_clause;
+pub mod import_name;
+pub mod module_item;
+pub(crate) mod module_item_printer;

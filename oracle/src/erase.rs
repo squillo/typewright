@@ -5,13 +5,19 @@
 //! string replacement, which is the generator vouching for itself. Here a separate implementation of
 //! "remove the types" does the removal, so the claim is checked by something that did not write it.
 //!
-//! The options are oxc's defaults. `TransformOptions` and `EnvOptions` derive `Default` and are not
-//! documented to lower syntax by default; the oracle's own test strips a program full of modern syntax
-//! and requires every construct to survive, so a default that lowered anything reads RED there, not
-//! as a silent mismatch here.
+//! The options are oxc's defaults EXCEPT ONE: `only_remove_type_imports` is on. `TransformOptions` and
+//! `EnvOptions` derive `Default` and are not documented to lower syntax by default; the oracle's own test
+//! strips a program full of modern syntax and requires every construct to survive, so a default that
+//! lowered anything reads RED there, not as a silent mismatch here. The one change is the generator's
+//! contract: its JavaScript is its TypeScript with the TYPES removed. By default oxc also elides an import
+//! that is never used as a value (TypeScript's import elision), which would read a correct pair that keeps
+//! `import { c } from 'a'` as a mismatch; with the option on, only a type-only import is removed.
 //!
 //! Revision History
 //! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
+//! - 2026-10-24T01:05:00Z @AI(PRD-875-EXT P2): `only_remove_type_imports` on. Found by the generated-program
+//!   corpus: the strip dropped unused value imports the printer correctly kept. An empty named import is
+//!   folded to a side-effect import (`fold_empty_imports`), as `normalise_js` does for the JavaScript.
 
 /// The TypeScript with its types stripped by oxc, printed by oxc. The text must already parse; this
 /// returns the strip's own errors if it does not.
@@ -37,7 +43,13 @@ pub fn erase(
     .build(&program)
     .semantic
     .into_scoping();
-  let options = oxc::transformer::TransformOptions::default();
+  let options = oxc::transformer::TransformOptions {
+    typescript: oxc::transformer::TypeScriptOptions {
+      only_remove_type_imports: true,
+      ..oxc::transformer::TypeScriptOptions::default()
+    },
+    ..oxc::transformer::TransformOptions::default()
+  };
   let transformed =
     oxc::transformer::Transformer::new(&allocator, std::path::Path::new("oracle.ts"), &options)
       .build_with_scoping(scoping, &mut program);
@@ -46,5 +58,6 @@ pub fn erase(
       diagnostics: crate::describe::describe(&transformed.diagnostics),
     });
   }
+  crate::fold_empty_imports::fold_empty_imports(&mut program);
   std::result::Result::Ok(oxc::codegen::Codegen::new().build(&program).code)
 }

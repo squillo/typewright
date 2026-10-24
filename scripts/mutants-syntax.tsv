@@ -1,0 +1,14 @@
+# mutants-syntax.tsv: the mutation gate's list for the PARSE-ONLY CHECK (see mutate.sh; format as mutants.tsv).
+# The code exists only behind the `syntax` feature, so run it with the feature on, in the ROOT crate:
+#   bash scripts/mutate.sh scripts/mutants-syntax.tsv . --all-features
+Y01-a-classic-script-parsed-as-a-module	src/domain/syntax/check.rs	parser.parse_script(&scope, &mut interner).map(|_| ())	parser.parse_module(&scope, &mut interner).map(|_| ())	1	-
+Y02-a-module-parsed-as-a-script	src/domain/syntax/check.rs	parser.parse_module(&scope, &mut interner).map(|_| ())	parser.parse_script(&scope, &mut interner).map(|_| ())	1	-
+Y03-every-classic-script-is-invalid	src/domain/syntax/check.rs	parser.parse_script(&scope, &mut interner).map(|_| ())	parser.parse_script(&scope, &mut interner).and_then(|_| std::result::Result::Err(boa_parser::Error::AbruptEnd))	1	-
+Y04-every-parse-error-is-valid	src/domain/syntax/check.rs	std::result::Result::Err(error) => {	std::result::Result::Err(error) => { let _ = &error; return crate::domain::syntax::syntax_verdict::SyntaxVerdict::Valid;	1	-
+Y05-an-expected-fault-swaps-line-and-column	src/domain/syntax/fault_of.rs	span.start().line_number(), span.start().column_number()	span.start().column_number(), span.start().line_number()	1	-
+Y06-a-general-fault-swaps-line-and-column	src/domain/syntax/fault_of.rs	position.line_number(), position.column_number()	position.column_number(), position.line_number()	1	-
+Y07-a-lexer-fault-swaps-line-and-column	src/domain/syntax/fault_of.rs	position.line_number(), position.column_number()	position.column_number(), position.line_number()	2	-
+Y08-the-message-is-dropped	src/domain/syntax/fault_of.rs	message: error.to_string(),	message: std::string::String::new(),	1	-
+Y09-an-unplaceable-fault-gets-a-position	src/domain/syntax/fault_of.rs	std::option::Option::None	std::option::Option::Some(at(1, 1))	1	-
+Y10-at-swaps-its-fields	src/domain/syntax/fault_of.rs	SourcePosition { line, column }	SourcePosition { line: column, column: line }	1	-
+Y11-is-valid-is-inverted	src/domain/syntax/syntax_verdict.rs	std::matches!(self, SyntaxVerdict::Valid)	!std::matches!(self, SyntaxVerdict::Valid)	1	-

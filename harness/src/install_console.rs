@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:02:17Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `JsArray::new` returns a `JsResult`.
 
 /// The five levels in the order their index names them; `read_console` reads the same table.
 pub const LEVELS: [typewright::domain::vectors::console_level::ConsoleLevel; 5] = [
@@ -20,7 +21,7 @@ pub const LEVELS: [typewright::domain::vectors::console_level::ConsoleLevel; 5] 
 pub fn install_console(
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::object::builtins::JsArray> {
-  let log = boa_engine::object::builtins::JsArray::new(context);
+  let log = boa_engine::object::builtins::JsArray::new(context)?;
   let mut builder = boa_engine::object::ObjectInitializer::new(context);
   for (index, level) in LEVELS.iter().enumerate() {
     builder.function(

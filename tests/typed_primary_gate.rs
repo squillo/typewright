@@ -97,8 +97,9 @@ fn the_gate_is_emitted_as_a_corpus_pair_with_the_generators_own_bytes()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
   // Test: the corpus pair on disk holds exactly the artifact's two projections.
   // Justification: the independent oxc oracle reads these files and nothing else.
-  let artifact = typewright::domain::compile_native::compile_native(&gate()?);
-  let (typescript, javascript) = corpus::emit("gate", &artifact)?;
+  let module = gate()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let (typescript, javascript) = corpus::emit("gate", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

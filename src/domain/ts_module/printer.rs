@@ -15,8 +15,9 @@
 //! `else` follows the closing brace on the same line; every statement except a block and an `if`
 //! ends with `;` (no reliance on ASI), and a `return`'s value starts on the `return` line (a line
 //! break after `return` is an automatic semicolon). An expression statement whose expression is a
-//! bare string literal is parenthesized, so it is never a directive. The module is wrapped in the
-//! house IIFE, `(function () {` … `})();`, and the output ends with one newline.
+//! bare string literal is parenthesized, so it is never a directive. A house-IIFE module is wrapped
+//! in `(function () {` … `})();`; an ES module (`TsModule::module`) prints its items one per line
+//! with no wrapper (`module_item_printer`); either way the output ends with one newline.
 //!
 //! Revision History
 //! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1A.
@@ -28,25 +29,26 @@
 //!   `binding_printer` and `stmt_printer`; this file keeps `print_module`. The layout paragraph is
 //!   corrected: an `if` ends with `}` like a block, and a `return`'s value starts on the `return` line
 //!   (the old text said it sat on its own line, the ASI hazard the code avoids).
+//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): `print_module` dispatches on the module's form: the
+//!   house IIFE (now `iife_printer::print_iife`, bytes unchanged) or the ES module's items
+//!   (`module_item_printer::print_items`). The layout paragraph names both.
 
-/// Prints `module` in `projection`: the house IIFE around its body, then one newline.
+/// Prints `module` in `projection`: for the house IIFE form the IIFE around its body, then one
+/// newline; for the ES module form its items, one per line.
 pub(crate) fn print_module(
   module: &crate::domain::ts_module::module::TsModule,
   projection: crate::domain::ts_module::projection::Projection,
 ) -> std::string::String {
   let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(module.style());
-  writer.token(crate::domain::ts_module::token::Token::OpenParen);
-  writer.token(crate::domain::ts_module::token::Token::Function);
-  writer.space();
-  writer.token(crate::domain::ts_module::token::Token::OpenParen);
-  writer.token(crate::domain::ts_module::token::Token::CloseParen);
-  writer.space();
-  crate::domain::ts_module::block_printer::print_block(&mut writer, module.body(), projection);
-  writer.token(crate::domain::ts_module::token::Token::CloseParen);
-  writer.token(crate::domain::ts_module::token::Token::OpenParen);
-  writer.token(crate::domain::ts_module::token::Token::CloseParen);
-  writer.token(crate::domain::ts_module::token::Token::Semicolon);
-  writer.newline();
+  match module.items() {
+    std::option::Option::Some(items) => {
+      crate::domain::ts_module::module_item_printer::print_items(&mut writer, items, projection)
+    }
+    std::option::Option::None => {
+      crate::domain::ts_module::iife_printer::print_iife(&mut writer, module.body(), projection);
+      writer.newline();
+    }
+  }
   writer.finish()
 }
 

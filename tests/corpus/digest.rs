@@ -1,0 +1,378 @@
+//! The structural digest of a program, computed from the generator's MODEL.
+//!
+//! The digest is a canonical one-line S-expression of the program's tree. Two independent implementations
+//! of this one grammar exist on purpose: this one walks the generator's model; the oracle's walks oxc's
+//! parse of the PRINTED text (`oracle/src/digest.rs`). If the printer is right, the two are byte-equal. A
+//! printer bug that makes the text parse to a different tree (a missing parenthesis, a wrong precedence, an
+//! ASI hazard, two tokens run together) makes them differ, which neither the erasure check nor a
+//! hand-picked vector can show (SQUILLO_BOOK ch15 §527: a total, injective projection).
+//!
+//! GRAMMAR (tokens separated by exactly one space; no other whitespace):
+//!
+//! ```text
+//! program  := (program ITEM*)
+//! ITEM     := (iife STMT*) | (import STR) | (import STR (names (NAME NAME)*)) | (export const BIND EXPR)
+//!           | (export let BIND) | (export let BIND EXPR)
+//! STMT     := (const BIND EXPR) | (let BIND) | (let BIND EXPR) | (expr EXPR) | (return) | (return EXPR)
+//!           | (block STMT*) | (if EXPR (then STMT*)) | (if EXPR (then STMT*) (else STMT*))
+//! BIND     := (bind NAME) | (bind NAME TYPE)                    TYPE only in the TypeScript projection
+//! EXPR     := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
+//!           | (call EXPR EXPR*) | (arrow (params BIND*) BODY) | (arrow (params BIND*) (returns TYPE) BODY)
+//!           | (assign EXPR EXPR) | (unary not|typeof EXPR) | (binary OP EXPR EXPR) | (object (entry STR EXPR)*)
+//! BODY     := (body STMT*)
+//! OP       := eq | ne | and | or | instanceof | add
+//! TYPE     := (ty dom NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
+//!           | (ty union TYPE TYPE+)                               nested unions are FLATTENED
+//! NUM      := NaN | 0x followed by the 16 hex digits of the f64's IEEE-754 bits (so 0 and -0 differ)
+//! STR      := " ... " where `"` and `\` are escaped with a backslash and every char below U+0020 or above
+//!             U+007E is written \u{hex} (lowercase hex, no padding)
+//! NAME     := the identifier text
+//! ```
+//!
+//! CANONICALISATIONS, because the printer spells some model values with a different tree shape: a
+//! negative number prints as a unary minus on a literal, `NaN` and `Infinity` print as global reads, and
+//! `Expr::DomClass` prints as a global read; each is folded back to the model's value (`num`, `name`). An
+//! assignment target is digested as the expression it is. An empty ES module (no items) is `(program)`:
+//! the printer writes `export {};` for it, and the oracle reads that one statement back as the empty
+//! program. The house IIFE, whether the whole program or a
+//! `ModuleItem::Run`, is `(iife ...)`. Parenthesised expressions have no node. A model that holds two
+//! nodes that print to the same text (a `DomClass` and a `Name` of the same word) digests the same: this
+//! check catches a printer that changes a program, not a model that cannot tell two programs apart.
+//!
+//! Revision History
+//! - 2026-10-23T21:40:00Z @AI(PRD-875-EXT P2): NEW.
+
+/// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
+/// reads (`!typed`: no annotations).
+pub fn digest(module: &typewright::domain::ts_module::module::TsModule, typed: bool) -> String {
+  let mut out = String::from("(program");
+  match module.items() {
+    Some(items) => {
+      for item in items {
+        out.push(' ');
+        item_digest(item, typed, &mut out);
+      }
+    }
+    None => {
+      out.push(' ');
+      iife(module.body(), typed, &mut out);
+    }
+  }
+  out.push(')');
+  out
+}
+
+/// `(iife STMT*)`.
+fn iife(body: &[typewright::domain::ts_module::stmt::Stmt], typed: bool, out: &mut String) {
+  out.push_str("(iife");
+  for stmt in body {
+    out.push(' ');
+    stmt_digest(stmt, typed, out);
+  }
+  out.push(')');
+}
+
+/// One module item.
+fn item_digest(
+  item: &typewright::domain::ts_module::module_item::ModuleItem,
+  typed: bool,
+  out: &mut String,
+) {
+  match item {
+    typewright::domain::ts_module::module_item::ModuleItem::Import { specifier, clause } => {
+      out.push_str("(import ");
+      out.push_str(&string(specifier));
+      match clause {
+        typewright::domain::ts_module::import_clause::ImportClause::SideEffect => {}
+        typewright::domain::ts_module::import_clause::ImportClause::Named(names) => {
+          out.push_str(" (names");
+          for name in names {
+            out.push_str(&std::format!(
+              " ({} {})",
+              name.imported().as_str(),
+              name.local().as_str()
+            ));
+          }
+          out.push(')');
+        }
+      }
+      out.push(')');
+    }
+    typewright::domain::ts_module::module_item::ModuleItem::ExportConst { binding, init } => {
+      out.push_str("(export const ");
+      bind(binding, typed, out);
+      out.push(' ');
+      expr(init, typed, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::module_item::ModuleItem::ExportLet { binding, init } => {
+      out.push_str("(export let ");
+      bind(binding, typed, out);
+      if let Some(init) = init {
+        out.push(' ');
+        expr(init, typed, out);
+      }
+      out.push(')');
+    }
+    typewright::domain::ts_module::module_item::ModuleItem::Run(body) => iife(body, typed, out),
+  }
+}
+
+/// One statement.
+fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, out: &mut String) {
+  match stmt {
+    typewright::domain::ts_module::stmt::Stmt::Const { binding, init } => {
+      out.push_str("(const ");
+      bind(binding, typed, out);
+      out.push(' ');
+      expr(init, typed, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::stmt::Stmt::Let { binding, init } => {
+      out.push_str("(let ");
+      bind(binding, typed, out);
+      if let Some(init) = init {
+        out.push(' ');
+        expr(init, typed, out);
+      }
+      out.push(')');
+    }
+    typewright::domain::ts_module::stmt::Stmt::Expression(value) => {
+      out.push_str("(expr ");
+      expr(value, typed, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::stmt::Stmt::If {
+      test,
+      consequent,
+      alternate,
+    } => {
+      out.push_str("(if ");
+      expr(test, typed, out);
+      out.push_str(" (then");
+      stmts(consequent, typed, out);
+      out.push(')');
+      if let Some(alternate) = alternate {
+        out.push_str(" (else");
+        stmts(alternate, typed, out);
+        out.push(')');
+      }
+      out.push(')');
+    }
+    typewright::domain::ts_module::stmt::Stmt::Return(value) => match value {
+      Some(value) => {
+        out.push_str("(return ");
+        expr(value, typed, out);
+        out.push(')');
+      }
+      None => out.push_str("(return)"),
+    },
+    typewright::domain::ts_module::stmt::Stmt::Block(body) => {
+      out.push_str("(block");
+      stmts(body, typed, out);
+      out.push(')');
+    }
+  }
+}
+
+/// ` STMT` for each statement (each preceded by one space).
+fn stmts(body: &[typewright::domain::ts_module::stmt::Stmt], typed: bool, out: &mut String) {
+  for stmt in body {
+    out.push(' ');
+    stmt_digest(stmt, typed, out);
+  }
+}
+
+/// `(bind NAME)` or `(bind NAME TYPE)`.
+fn bind(binding: &typewright::domain::ts_module::binding::Binding, typed: bool, out: &mut String) {
+  out.push_str("(bind ");
+  out.push_str(binding.name().as_str());
+  if typed && let Some(annotation) = binding.annotation() {
+    out.push(' ');
+    ty(annotation, out);
+  }
+  out.push(')');
+}
+
+/// One expression.
+fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mut String) {
+  match value {
+    typewright::domain::ts_module::expr::Expr::Literal(literal) => match literal {
+      typewright::domain::ts_module::literal::Literal::String(text) => {
+        out.push_str("(str ");
+        out.push_str(&string(text));
+        out.push(')');
+      }
+      typewright::domain::ts_module::literal::Literal::Number(number) => {
+        out.push_str("(num ");
+        out.push_str(&num(*number));
+        out.push(')');
+      }
+      typewright::domain::ts_module::literal::Literal::Boolean(flag) => {
+        out.push_str(if *flag { "(bool true)" } else { "(bool false)" });
+      }
+      typewright::domain::ts_module::literal::Literal::Null => out.push_str("(null)"),
+    },
+    typewright::domain::ts_module::expr::Expr::Reference(reference) => {
+      reference_digest(reference, typed, out)
+    }
+    typewright::domain::ts_module::expr::Expr::Call { callee, args } => {
+      out.push_str("(call ");
+      expr(callee, typed, out);
+      for arg in args {
+        out.push(' ');
+        expr(arg, typed, out);
+      }
+      out.push(')');
+    }
+    typewright::domain::ts_module::expr::Expr::Arrow {
+      params,
+      returns,
+      body,
+    } => {
+      out.push_str("(arrow (params");
+      for param in params {
+        out.push(' ');
+        bind(param, typed, out);
+      }
+      out.push(')');
+      if typed && let Some(returns) = returns {
+        out.push_str(" (returns ");
+        ty(returns, out);
+        out.push(')');
+      }
+      out.push_str(" (body");
+      stmts(body, typed, out);
+      out.push_str("))");
+    }
+    typewright::domain::ts_module::expr::Expr::Assign { target, value } => {
+      out.push_str("(assign ");
+      reference_digest(target, typed, out);
+      out.push(' ');
+      expr(value, typed, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::expr::Expr::Unary { op, operand } => {
+      let word = match op {
+        typewright::domain::ts_module::unary_op::UnaryOp::Not => "not",
+        typewright::domain::ts_module::unary_op::UnaryOp::TypeOf => "typeof",
+      };
+      out.push_str(&std::format!("(unary {word} "));
+      expr(operand, typed, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::expr::Expr::Binary { op, left, right } => {
+      let word = match op {
+        typewright::domain::ts_module::binary_op::BinaryOp::StrictEquals => "eq",
+        typewright::domain::ts_module::binary_op::BinaryOp::StrictNotEquals => "ne",
+        typewright::domain::ts_module::binary_op::BinaryOp::And => "and",
+        typewright::domain::ts_module::binary_op::BinaryOp::Or => "or",
+        typewright::domain::ts_module::binary_op::BinaryOp::InstanceOf => "instanceof",
+        typewright::domain::ts_module::binary_op::BinaryOp::Add => "add",
+      };
+      out.push_str(&std::format!("(binary {word} "));
+      expr(left, typed, out);
+      out.push(' ');
+      expr(right, typed, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::expr::Expr::DomClass(interface) => {
+      out.push_str(&std::format!("(name {})", interface.text()));
+    }
+    typewright::domain::ts_module::expr::Expr::Object(entries) => {
+      out.push_str("(object");
+      for entry in entries {
+        out.push_str(" (entry ");
+        out.push_str(&string(entry.key()));
+        out.push(' ');
+        expr(entry.value(), typed, out);
+        out.push(')');
+      }
+      out.push(')');
+    }
+  }
+}
+
+/// A name or member read, as the expression it is.
+fn reference_digest(
+  reference: &typewright::domain::ts_module::reference::Reference,
+  typed: bool,
+  out: &mut String,
+) {
+  match reference {
+    typewright::domain::ts_module::reference::Reference::Name(name) => {
+      out.push_str(&std::format!("(name {})", name.as_str()));
+    }
+    typewright::domain::ts_module::reference::Reference::Member { object, property } => {
+      out.push_str("(member ");
+      expr(object, typed, out);
+      out.push(' ');
+      out.push_str(property.as_str());
+      out.push(')');
+    }
+  }
+}
+
+/// One type; a nested union is flattened.
+fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut String) {
+  match annotation {
+    typewright::domain::ts_module::types::TsType::Dom(interface) => {
+      out.push_str(&std::format!("(ty dom {})", interface.text()));
+    }
+    typewright::domain::ts_module::types::TsType::Void => out.push_str("(ty void)"),
+    typewright::domain::ts_module::types::TsType::Null => out.push_str("(ty null)"),
+    typewright::domain::ts_module::types::TsType::String => out.push_str("(ty string)"),
+    typewright::domain::ts_module::types::TsType::Number => out.push_str("(ty number)"),
+    typewright::domain::ts_module::types::TsType::Boolean => out.push_str("(ty boolean)"),
+    typewright::domain::ts_module::types::TsType::Union(_, _) => {
+      let mut members = Vec::new();
+      flatten(annotation, &mut members);
+      out.push_str("(ty union");
+      for member in members {
+        out.push(' ');
+        ty(member, out);
+      }
+      out.push(')');
+    }
+  }
+}
+
+/// The non-union members of a (possibly nested) union, left to right.
+fn flatten<'a>(
+  annotation: &'a typewright::domain::ts_module::types::TsType,
+  members: &mut Vec<&'a typewright::domain::ts_module::types::TsType>,
+) {
+  match annotation {
+    typewright::domain::ts_module::types::TsType::Union(left, right) => {
+      flatten(left, members);
+      flatten(right, members);
+    }
+    other => members.push(other),
+  }
+}
+
+/// A number: `NaN`, or `0x` and the 16 hex digits of its bits.
+fn num(value: f64) -> String {
+  if value.is_nan() {
+    String::from("NaN")
+  } else {
+    std::format!("{:#018x}", value.to_bits())
+  }
+}
+
+/// A string in the digest's one quoting.
+fn string(text: &str) -> String {
+  let mut quoted = String::from("\"");
+  for c in text.chars() {
+    match c {
+      '"' => quoted.push_str("\\\""),
+      '\\' => quoted.push_str("\\\\"),
+      c if (c as u32) < 0x20 || (c as u32) > 0x7e => {
+        quoted.push_str(&std::format!("\\u{{{:x}}}", c as u32));
+      }
+      c => quoted.push(c),
+    }
+  }
+  quoted.push('"');
+  quoted
+}

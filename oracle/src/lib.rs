@@ -24,10 +24,14 @@
 //! - 2026-10-23T14:20:00Z @AI(PRD-875-EXT TW-1): the doc names the generator by its real name,
 //!   `typewright` (it still said `squillo_tsgen, becoming typewright` after the rename).
 
+pub mod check_digest;
 pub mod check_pair;
 pub mod corpus;
 pub mod describe;
+pub mod digest;
+pub mod digest_file;
 pub mod erase;
+pub mod fold_empty_imports;
 pub mod language;
 pub mod normalise;
 pub mod oracle_error;

@@ -7,6 +7,12 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:07:42Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T19:55:00Z @AI(PRD-875-EXT P1): REMOVED `an_es_module_artifact_is_refused_until_modules_are_bound`,
+//!   with Scott's per-edit permission (asked on a card this session; CLAUDE.md forbids changing an
+//!   expected value without it). The test pinned `Unsupported` for any module artifact and its own name
+//!   said it expired when modules were bound; they are bound now. Its replacement is `modules.rs`
+//!   (a module runs as a module, a declared stub is served, an undeclared specifier is refused and
+//!   recorded, a malformed stub is reported). No other test in this file changed.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -314,30 +320,6 @@ fn a_seeded_host_is_refused_not_silently_ignored() -> std::result::Result<(), Fa
       key: std::string::String::from("k"),
       value: std::string::String::from("v"),
     },
-  );
-  let error = refusal(&session)?;
-  std::assert!(
-    std::matches!(
-      error,
-      typewright_boa::harness_error::HarnessError::Unsupported { .. }
-    ),
-    "{error:?}"
-  );
-  std::result::Result::Ok(())
-}
-
-#[test]
-fn an_es_module_artifact_is_refused_until_modules_are_bound() -> std::result::Result<(), Failure> {
-  // Test: a session whose script is a module is `Unsupported`.
-  // Justification: evaluating a module as a classic script would parse it under the wrong grammar.
-  let module = typewright::domain::ts_module::module::TsModule::iife(
-    typewright::domain::artifact::script_kind::ScriptKind::Module,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
-    std::vec![],
-  );
-  let mut session = common::session(std::vec![], std::vec![], &[])?;
-  session.artifact = typewright::domain::vectors::script_source::ScriptSource::Generated(
-    typewright::domain::compile_native::compile_native(&module),
   );
   let error = refusal(&session)?;
   std::assert!(

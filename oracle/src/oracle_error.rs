@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
+//! - 2026-10-23T22:45:00Z @AI(PRD-875-EXT P2): `DigestMismatch` and `DigestFormat`, for the digest check.
 
 /// A refusal from the oracle.
 #[derive(Debug, thiserror::Error)]
@@ -32,6 +33,28 @@ pub enum OracleError {
     erased: std::string::String,
     /// The generator's JavaScript, parsed and printed by oxc.
     javascript: std::string::String,
+  },
+  /// The printed text parses to a different tree than the model it was printed from: oxc's structural
+  /// digest of the text is not the generator's digest of the model. This is the printer-correctness
+  /// failure the digest exists to catch (a precedence, ASI or token-boundary bug).
+  #[error(
+    "{language:?} parses to a different tree than the model it was printed from (first difference at byte {first_difference})\n--- the model ---\n{expected}\n--- oxc's parse of the printed text ---\n{found}"
+  )]
+  DigestMismatch {
+    /// Which projection was compared.
+    language: crate::language::Language,
+    /// The generator's digest of its model.
+    expected: std::string::String,
+    /// oxc's digest of the printed text.
+    found: std::string::String,
+    /// The byte offset where the two first differ.
+    first_difference: usize,
+  },
+  /// A digest file is not exactly `ts <digest>` then `js <digest>`.
+  #[error("malformed digest file: {reason}")]
+  DigestFormat {
+    /// What is wrong with it.
+    reason: std::string::String,
   },
   /// The corpus directory holds no pair at all. An empty corpus verifies nothing, so it is a failure.
   #[error("the corpus at {directory} holds no pairs")]

@@ -7,6 +7,9 @@
 #   bash scripts/mutate.sh --only T0             only mutants whose label starts with "T0"
 #   bash scripts/mutate.sh --list                list the mutants and exit
 #   bash scripts/mutate.sh FILE.tsv DIR          another mutant list, another cargo root to run in
+#   bash scripts/mutate.sh FILE.tsv DIR FLAGS    the same, with FLAGS added to `cargo test` (e.g. --all-features, for
+#                                                code that only exists behind a feature: without the flag its tests
+#                                                are not compiled and every mutant in it would falsely survive)
 #
 # mutants.tsv: one mutant per line, 6 TAB-separated columns, no empty column (use `1` and `-` as defaults):
 #   label  file(relative to the repo root)  old(literal)  new(literal)  nth(1-based)  note
@@ -38,6 +41,7 @@ while [ $# -gt 0 ]; do
 done
 TSV=${1:-scripts/mutants.tsv}
 RUN_DIR=${2:-harness}
+CARGO_FLAGS=${3:-}
 [ -f "$TSV" ] || { echo "no such mutant list: $TSV" >&2; exit 2; }
 [ -d "$ROOT/$RUN_DIR" ] || { echo "no such directory: $RUN_DIR" >&2; exit 2; }
 
@@ -93,7 +97,8 @@ while IFS=$'\t' read -r label file old new nth note; do
     stale=$((stale + 1)); restore; continue
   fi
   cp -- "$work/mutated" "$ROOT/$file"
-  ( cd "$ROOT/$RUN_DIR" && cargo test --quiet ) >"$work/log" 2>&1
+  # shellcheck disable=SC2086  # CARGO_FLAGS is a list of flags on purpose: it must split into words
+  ( cd "$ROOT/$RUN_DIR" && cargo test --quiet $CARGO_FLAGS ) >"$work/log" 2>&1
   status=$?
   restore
   cmp -s "$work/backup" "$ROOT/$file" || { echo "RESTORE FAILED for $file: stopping" >&2; exit 3; }

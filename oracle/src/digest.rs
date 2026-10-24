@@ -1,0 +1,608 @@
+//! `digest`: the structural digest of a program, computed from oxc's parse of its PRINTED text.
+//!
+//! This is the oracle's half of the printer-correctness check (the ladder's R3, parse-back). The
+//! generator computes the same digest from its MODEL (`tests/corpus/digest.rs` in the `typewright`
+//! crate, which also holds the grammar), and the two must be byte-equal. They are two independent
+//! implementations of one grammar: this one reads oxc's tree, that one reads the generator's, so a printer
+//! bug that makes the text parse to a different tree (a missing parenthesis, a wrong precedence, an ASI
+//! hazard, two tokens run together) makes them differ. The oracle depends on oxc ONLY and shares no code
+//! with the generator, so the grammar is restated here in its own words, not imported.
+//!
+//! GRAMMAR (tokens separated by exactly one space):
+//!
+//! ```text
+//! program := (program ITEM*)        ITEM := (iife STMT*) | (import STR) | (import STR (names (NAME NAME)*))
+//!                                         | (export const BIND EXPR) | (export let BIND [EXPR])
+//! STMT    := (const BIND EXPR) | (let BIND [EXPR]) | (expr EXPR) | (return [EXPR]) | (block STMT*)
+//!          | (if EXPR (then STMT*) [(else STMT*)])
+//! BIND    := (bind NAME [TYPE])     TYPE only where the TypeScript parse carries one
+//! EXPR    := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
+//!          | (call EXPR EXPR*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
+//!          | (unary not|typeof EXPR) | (binary eq|ne|and|or|instanceof|add EXPR EXPR) | (object (entry STR EXPR)*)
+//! TYPE    := (ty dom NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
+//! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
+//! ```
+//!
+//! Where the printer spells a value with a different tree, the parse is folded back: a unary minus on a
+//! numeric literal is a negative number, the global reads `NaN` and `Infinity` are numbers, and the house
+//! IIFE `(function () { ... })()` is `(iife ...)`, and a program whose ONLY statement is `export {};` is the
+//! empty module `(program)` (the printer writes that to keep an empty module a module). Parentheses have no
+//! node (the parse drops them).
+//!
+//! ANYTHING ELSE is written `(unsupported WHAT)` and never silently skipped, so a construct the grammar
+//! does not cover makes the digests differ instead of vanishing from the comparison. A directive
+//! (`'use strict'`) is `(directive STR)`: the printer guards against one, and this shows it if it fails.
+//!
+//! Revision History
+//! - 2026-10-23T22:20:00Z @AI(PRD-875-EXT P2): NEW.
+//! - 2026-10-23T23:30:00Z @AI(PRD-875-EXT P2): `variable` takes its opening text (the first real comparison found the
+//!   export digest nested one level too deep); `num` lost an unreachable NaN case.
+//! - 2026-10-24T01:30:00Z @AI(PRD-875-EXT P2): a program whose only statement is `export {};` digests as
+//!   `(program)` (found by the generated corpus: the printer's empty-module idiom against the model's empty
+//!   item list).
+
+/// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
+pub fn digest(
+  source: &str,
+  language: crate::language::Language,
+  kind: crate::source_kind::SourceKind,
+) -> std::result::Result<std::string::String, crate::oracle_error::OracleError> {
+  let allocator = oxc::allocator::Allocator::default();
+  let options = oxc::parser::ParseOptions {
+    preserve_parens: false,
+    ..oxc::parser::ParseOptions::default()
+  };
+  let parsed = oxc::parser::Parser::new(&allocator, source, language.source_type(kind))
+    .with_options(options)
+    .parse();
+  if parsed.fatal_error || parsed.diagnostics.has_errors() {
+    return std::result::Result::Err(crate::oracle_error::OracleError::Parse {
+      language,
+      diagnostics: crate::describe::describe(&parsed.diagnostics),
+    });
+  }
+  let mut out = std::string::String::from("(program");
+  for directive in &parsed.program.directives {
+    out.push_str(" (directive ");
+    out.push_str(&string(directive.directive.as_str()));
+    out.push(')');
+  }
+  if !is_the_empty_module(&parsed.program.body) {
+    for statement in &parsed.program.body {
+      out.push(' ');
+      item(statement, &mut out);
+    }
+  }
+  out.push(')');
+  std::result::Result::Ok(out)
+}
+
+/// Whether `body` is exactly the one statement `export {};`, which is how the printer keeps an EMPTY module
+/// a module. It is the empty program `(program)`; anywhere else (a second statement beside it) it is not
+/// part of the grammar and is marked unsupported like any other statement.
+fn is_the_empty_module(body: &[oxc::ast::ast::Statement]) -> bool {
+  match body {
+    [oxc::ast::ast::Statement::ExportNamedDeclaration(export)] => export.specifiers.is_empty(),
+    _ => false,
+  }
+}
+
+/// One top-level statement: an import, an export, the house IIFE, or (anything else) a statement.
+fn item(statement: &oxc::ast::ast::Statement, out: &mut std::string::String) {
+  match statement {
+    oxc::ast::ast::Statement::ImportDeclaration(import) => {
+      out.push_str("(import ");
+      out.push_str(&string_literal(&import.source));
+      if let std::option::Option::Some(specifiers) = &import.specifiers {
+        out.push_str(" (names");
+        for specifier in specifiers {
+          match specifier {
+            oxc::ast::ast::ImportDeclarationSpecifier::ImportSpecifier(named) => {
+              out.push_str(" (");
+              out.push_str(&export_name(&named.imported));
+              out.push(' ');
+              out.push_str(named.local.name.as_str());
+              out.push(')');
+            }
+            oxc::ast::ast::ImportDeclarationSpecifier::ImportDefaultSpecifier(_) => {
+              out.push_str(" (unsupported default-import)");
+            }
+            oxc::ast::ast::ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => {
+              out.push_str(" (unsupported namespace-import)");
+            }
+          }
+        }
+        out.push(')');
+      }
+      out.push(')');
+    }
+    oxc::ast::ast::Statement::ExportDeclaration(export) => match &export.declaration {
+      oxc::ast::ast::Declaration::VariableDeclaration(declaration) => {
+        variable(declaration, "(export ", out);
+      }
+      _ => out.push_str("(unsupported export-declaration)"),
+    },
+    oxc::ast::ast::Statement::ExpressionStatement(expression) => {
+      match house_iife(&expression.expression) {
+        std::option::Option::Some(body) => {
+          out.push_str("(iife");
+          statements(&body.statements, out);
+          out.push(')');
+        }
+        std::option::Option::None => statement_digest(statement, out),
+      }
+    }
+    other => statement_digest(other, out),
+  }
+}
+
+/// The body of `(function () { ... })()`, when `expression` is exactly that.
+fn house_iife<'a, 'b>(
+  expression: &'b oxc::ast::ast::Expression<'a>,
+) -> std::option::Option<&'b oxc::ast::ast::FunctionBody<'a>> {
+  let oxc::ast::ast::Expression::CallExpression(call) = expression else {
+    return std::option::Option::None;
+  };
+  if !call.arguments.is_empty() || call.optional {
+    return std::option::Option::None;
+  }
+  let oxc::ast::ast::Expression::FunctionExpression(function) = &call.callee else {
+    return std::option::Option::None;
+  };
+  let plain = function.id.is_none()
+    && !function.generator
+    && !function.r#async
+    && function.params.items.is_empty()
+    && function.params.rest.is_none();
+  match (&function.body, plain) {
+    (std::option::Option::Some(body), true) if body.directives.is_empty() => {
+      std::option::Option::Some(body)
+    }
+    _ => std::option::Option::None,
+  }
+}
+
+/// ` STMT` for each statement, each preceded by one space.
+fn statements(list: &[oxc::ast::ast::Statement], out: &mut std::string::String) {
+  for statement in list {
+    out.push(' ');
+    statement_digest(statement, out);
+  }
+}
+
+/// One statement.
+fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut std::string::String) {
+  match statement {
+    oxc::ast::ast::Statement::VariableDeclaration(declaration) => variable(declaration, "(", out),
+    oxc::ast::ast::Statement::ExpressionStatement(expression) => {
+      out.push_str("(expr ");
+      expr(&expression.expression, out);
+      out.push(')');
+    }
+    oxc::ast::ast::Statement::ReturnStatement(statement) => match &statement.argument {
+      std::option::Option::Some(value) => {
+        out.push_str("(return ");
+        expr(value, out);
+        out.push(')');
+      }
+      std::option::Option::None => out.push_str("(return)"),
+    },
+    oxc::ast::ast::Statement::BlockStatement(block) => {
+      out.push_str("(block");
+      statements(&block.body, out);
+      out.push(')');
+    }
+    oxc::ast::ast::Statement::IfStatement(branch) => {
+      out.push_str("(if ");
+      expr(&branch.test, out);
+      out.push_str(" (then");
+      block_body(&branch.consequent, out);
+      out.push(')');
+      if let std::option::Option::Some(alternate) = &branch.alternate {
+        out.push_str(" (else");
+        block_body(alternate, out);
+        out.push(')');
+      }
+      out.push(')');
+    }
+    _ => out.push_str("(unsupported statement)"),
+  }
+}
+
+/// The statements of `statement` when it is a block, else a marker (the printer only prints blocks).
+fn block_body(statement: &oxc::ast::ast::Statement, out: &mut std::string::String) {
+  match statement {
+    oxc::ast::ast::Statement::BlockStatement(block) => statements(&block.body, out),
+    _ => out.push_str(" (unsupported non-block-branch)"),
+  }
+}
+
+/// `OPEN const BIND EXPR)` / `OPEN let BIND [EXPR])` for a declaration of exactly one `const` or `let`
+/// binding, where `OPEN` is `(` for a statement and `(export ` for an export.
+fn variable(
+  declaration: &oxc::ast::ast::VariableDeclaration,
+  open: &str,
+  out: &mut std::string::String,
+) {
+  let word = match declaration.kind {
+    oxc::ast::ast::VariableDeclarationKind::Const => "const",
+    oxc::ast::ast::VariableDeclarationKind::Let => "let",
+    _ => {
+      out.push_str("(unsupported declaration-kind)");
+      return;
+    }
+  };
+  let [one] = declaration.declarations.as_slice() else {
+    out.push_str("(unsupported multiple-declarators)");
+    return;
+  };
+  out.push_str(open);
+  out.push_str(word);
+  out.push(' ');
+  binding(&one.id, one.type_annotation.as_deref(), out);
+  if let std::option::Option::Some(init) = &one.init {
+    out.push(' ');
+    expr(init, out);
+  }
+  out.push(')');
+}
+
+/// `(bind NAME [TYPE])`.
+fn binding(
+  pattern: &oxc::ast::ast::BindingPattern,
+  annotation: std::option::Option<&oxc::ast::ast::TSTypeAnnotation>,
+  out: &mut std::string::String,
+) {
+  match pattern {
+    oxc::ast::ast::BindingPattern::BindingIdentifier(identifier) => {
+      out.push_str("(bind ");
+      out.push_str(identifier.name.as_str());
+      if let std::option::Option::Some(annotation) = annotation {
+        out.push(' ');
+        ty(&annotation.type_annotation, out);
+      }
+      out.push(')');
+    }
+    _ => out.push_str("(unsupported destructuring)"),
+  }
+}
+
+/// One expression.
+fn expr(expression: &oxc::ast::ast::Expression, out: &mut std::string::String) {
+  match expression {
+    oxc::ast::ast::Expression::StringLiteral(literal) => {
+      out.push_str("(str ");
+      out.push_str(&string_literal(literal));
+      out.push(')');
+    }
+    oxc::ast::ast::Expression::NumericLiteral(literal) => {
+      out.push_str("(num ");
+      out.push_str(&num(literal.value));
+      out.push(')');
+    }
+    oxc::ast::ast::Expression::BooleanLiteral(literal) => {
+      out.push_str(if literal.value {
+        "(bool true)"
+      } else {
+        "(bool false)"
+      });
+    }
+    oxc::ast::ast::Expression::NullLiteral(_) => out.push_str("(null)"),
+    oxc::ast::ast::Expression::Identifier(identifier) => match identifier.name.as_str() {
+      "NaN" => out.push_str("(num NaN)"),
+      "Infinity" => {
+        out.push_str("(num ");
+        out.push_str(&num(f64::INFINITY));
+        out.push(')');
+      }
+      name => {
+        out.push_str("(name ");
+        out.push_str(name);
+        out.push(')');
+      }
+    },
+    oxc::ast::ast::Expression::StaticMemberExpression(access) => {
+      out.push_str("(member ");
+      expr(&access.object, out);
+      out.push(' ');
+      out.push_str(access.property.name.as_str());
+      out.push(')');
+    }
+    oxc::ast::ast::Expression::CallExpression(call) => {
+      if call.optional {
+        out.push_str("(unsupported optional-call)");
+        return;
+      }
+      out.push_str("(call ");
+      expr(&call.callee, out);
+      for argument in &call.arguments {
+        out.push(' ');
+        match argument.as_expression() {
+          std::option::Option::Some(value) => expr(value, out),
+          std::option::Option::None => out.push_str("(unsupported spread-argument)"),
+        }
+      }
+      out.push(')');
+    }
+    oxc::ast::ast::Expression::ArrowFunctionExpression(arrow) => arrow_digest(arrow, out),
+    oxc::ast::ast::Expression::AssignmentExpression(assignment) => {
+      if assignment.operator != oxc::ast::ast::AssignmentOperator::Assign {
+        out.push_str("(unsupported compound-assignment)");
+        return;
+      }
+      out.push_str("(assign ");
+      target(&assignment.left, out);
+      out.push(' ');
+      expr(&assignment.right, out);
+      out.push(')');
+    }
+    oxc::ast::ast::Expression::UnaryExpression(unary) => unary_digest(unary, out),
+    oxc::ast::ast::Expression::BinaryExpression(binary) => {
+      let word = match binary.operator {
+        oxc::ast::ast::BinaryOperator::StrictEquality => "eq",
+        oxc::ast::ast::BinaryOperator::StrictInequality => "ne",
+        oxc::ast::ast::BinaryOperator::Instanceof => "instanceof",
+        oxc::ast::ast::BinaryOperator::Addition => "add",
+        _ => {
+          out.push_str("(unsupported binary-operator)");
+          return;
+        }
+      };
+      out.push_str("(binary ");
+      out.push_str(word);
+      out.push(' ');
+      expr(&binary.left, out);
+      out.push(' ');
+      expr(&binary.right, out);
+      out.push(')');
+    }
+    oxc::ast::ast::Expression::LogicalExpression(logical) => {
+      let word = match logical.operator {
+        oxc::ast::ast::LogicalOperator::And => "and",
+        oxc::ast::ast::LogicalOperator::Or => "or",
+        oxc::ast::ast::LogicalOperator::Coalesce => {
+          out.push_str("(unsupported coalesce)");
+          return;
+        }
+      };
+      out.push_str("(binary ");
+      out.push_str(word);
+      out.push(' ');
+      expr(&logical.left, out);
+      out.push(' ');
+      expr(&logical.right, out);
+      out.push(')');
+    }
+    oxc::ast::ast::Expression::ObjectExpression(object) => {
+      out.push_str("(object");
+      for property in &object.properties {
+        out.push(' ');
+        entry(property, out);
+      }
+      out.push(')');
+    }
+    oxc::ast::ast::Expression::ParenthesizedExpression(inner) => expr(&inner.expression, out),
+    _ => out.push_str("(unsupported expression)"),
+  }
+}
+
+/// A unary expression: `!`, `typeof`, or the minus of a numeric literal (a negative number).
+fn unary_digest(unary: &oxc::ast::ast::UnaryExpression, out: &mut std::string::String) {
+  match unary.operator {
+    oxc::ast::ast::UnaryOperator::LogicalNot => {
+      out.push_str("(unary not ");
+      expr(&unary.argument, out);
+      out.push(')');
+    }
+    oxc::ast::ast::UnaryOperator::Typeof => {
+      out.push_str("(unary typeof ");
+      expr(&unary.argument, out);
+      out.push(')');
+    }
+    oxc::ast::ast::UnaryOperator::UnaryNegation => match negated_number(&unary.argument) {
+      std::option::Option::Some(value) => {
+        out.push_str("(num ");
+        out.push_str(&num(-value));
+        out.push(')');
+      }
+      std::option::Option::None => out.push_str("(unsupported negation)"),
+    },
+    _ => out.push_str("(unsupported unary-operator)"),
+  }
+}
+
+/// The value of a numeric literal or of the global read `Infinity`, if `expression` is one.
+fn negated_number(expression: &oxc::ast::ast::Expression) -> std::option::Option<f64> {
+  match expression {
+    oxc::ast::ast::Expression::NumericLiteral(literal) => std::option::Option::Some(literal.value),
+    oxc::ast::ast::Expression::Identifier(identifier) if identifier.name == "Infinity" => {
+      std::option::Option::Some(f64::INFINITY)
+    }
+    _ => std::option::Option::None,
+  }
+}
+
+/// An assignment target as the expression it is.
+fn target(target: &oxc::ast::ast::AssignmentTarget, out: &mut std::string::String) {
+  match target {
+    oxc::ast::ast::AssignmentTarget::AssignmentTargetIdentifier(identifier) => {
+      out.push_str("(name ");
+      out.push_str(identifier.name.as_str());
+      out.push(')');
+    }
+    oxc::ast::ast::AssignmentTarget::StaticMemberExpression(access) => {
+      out.push_str("(member ");
+      expr(&access.object, out);
+      out.push(' ');
+      out.push_str(access.property.name.as_str());
+      out.push(')');
+    }
+    _ => out.push_str("(unsupported assignment-target)"),
+  }
+}
+
+/// An arrow function with a block body.
+fn arrow_digest(arrow: &oxc::ast::ast::ArrowFunctionExpression, out: &mut std::string::String) {
+  let oxc::ast::ast::ArrowFunctionBody::FunctionBody(body) = &arrow.body else {
+    out.push_str("(unsupported expression-bodied-arrow)");
+    return;
+  };
+  if arrow.r#async || arrow.type_parameters.is_some() || arrow.params.rest.is_some() {
+    out.push_str("(unsupported arrow-form)");
+    return;
+  }
+  out.push_str("(arrow (params");
+  for parameter in &arrow.params.items {
+    out.push(' ');
+    if parameter.initializer.is_some() || parameter.optional {
+      out.push_str("(unsupported parameter-form)");
+    } else {
+      binding(
+        &parameter.pattern,
+        parameter.type_annotation.as_deref(),
+        out,
+      );
+    }
+  }
+  out.push(')');
+  if let std::option::Option::Some(returns) = &arrow.return_type {
+    out.push_str(" (returns ");
+    ty(&returns.type_annotation, out);
+    out.push(')');
+  }
+  out.push_str(" (body");
+  statements(&body.statements, out);
+  out.push_str("))");
+}
+
+/// One object-literal entry.
+fn entry(property: &oxc::ast::ast::ObjectPropertyKind, out: &mut std::string::String) {
+  let oxc::ast::ast::ObjectPropertyKind::ObjectProperty(property) = property else {
+    out.push_str("(unsupported spread-property)");
+    return;
+  };
+  let key = match &property.key {
+    oxc::ast::ast::PropertyKey::StaticIdentifier(name) => {
+      std::option::Option::Some(string(name.name.as_str()))
+    }
+    oxc::ast::ast::PropertyKey::StringLiteral(text) => {
+      std::option::Option::Some(string_literal(text))
+    }
+    _ => std::option::Option::None,
+  };
+  let plain = property.kind == oxc::ast::ast::PropertyKind::Init
+    && !property.method
+    && !property.shorthand
+    && !property.computed;
+  match (key, plain) {
+    (std::option::Option::Some(key), true) => {
+      out.push_str("(entry ");
+      out.push_str(&key);
+      out.push(' ');
+      expr(&property.value, out);
+      out.push(')');
+    }
+    _ => out.push_str("(unsupported property-form)"),
+  }
+}
+
+/// One type; a union is flattened through nested unions and parentheses.
+fn ty(annotation: &oxc::ast::ast::TSType, out: &mut std::string::String) {
+  match annotation {
+    oxc::ast::ast::TSType::TSVoidKeyword(_) => out.push_str("(ty void)"),
+    oxc::ast::ast::TSType::TSNullKeyword(_) => out.push_str("(ty null)"),
+    oxc::ast::ast::TSType::TSStringKeyword(_) => out.push_str("(ty string)"),
+    oxc::ast::ast::TSType::TSNumberKeyword(_) => out.push_str("(ty number)"),
+    oxc::ast::ast::TSType::TSBooleanKeyword(_) => out.push_str("(ty boolean)"),
+    oxc::ast::ast::TSType::TSTypeReference(reference) => match &reference.type_name {
+      oxc::ast::ast::TSTypeName::IdentifierReference(name)
+        if reference.type_arguments.is_none() =>
+      {
+        out.push_str("(ty dom ");
+        out.push_str(name.name.as_str());
+        out.push(')');
+      }
+      _ => out.push_str("(unsupported type-reference)"),
+    },
+    oxc::ast::ast::TSType::TSUnionType(_) | oxc::ast::ast::TSType::TSParenthesizedType(_) => {
+      let mut members = std::vec::Vec::new();
+      flatten(annotation, &mut members);
+      if let [only] = members.as_slice() {
+        ty(only, out);
+        return;
+      }
+      out.push_str("(ty union");
+      for member in members {
+        out.push(' ');
+        ty(member, out);
+      }
+      out.push(')');
+    }
+    _ => out.push_str("(unsupported type)"),
+  }
+}
+
+/// The non-union, non-parenthesised members of a type, left to right.
+fn flatten<'a, 'b>(
+  annotation: &'b oxc::ast::ast::TSType<'a>,
+  members: &mut std::vec::Vec<&'b oxc::ast::ast::TSType<'a>>,
+) {
+  match annotation {
+    oxc::ast::ast::TSType::TSUnionType(union) => {
+      for member in &union.types {
+        flatten(member, members);
+      }
+    }
+    oxc::ast::ast::TSType::TSParenthesizedType(inner) => flatten(&inner.type_annotation, members),
+    other => members.push(other),
+  }
+}
+
+/// The text of an import specifier's exported name.
+fn export_name(name: &oxc::ast::ast::ModuleExportName) -> std::string::String {
+  match name {
+    oxc::ast::ast::ModuleExportName::IdentifierName(identifier) => {
+      std::string::String::from(identifier.name.as_str())
+    }
+    oxc::ast::ast::ModuleExportName::IdentifierReference(identifier) => {
+      std::string::String::from(identifier.name.as_str())
+    }
+    oxc::ast::ast::ModuleExportName::StringLiteral(_) => {
+      std::string::String::from("(unsupported string-export-name)")
+    }
+  }
+}
+
+/// A string literal's value in the digest's quoting. A JavaScript string may hold a lone surrogate, which
+/// is not text and has no digest spelling; the model never produces one, so it is a marker that makes the
+/// digests differ.
+fn string_literal(literal: &oxc::ast::ast::StringLiteral) -> std::string::String {
+  match literal.value.as_str() {
+    std::option::Option::Some(text) => string(text),
+    std::option::Option::None => std::string::String::from("(unsupported lone-surrogate)"),
+  }
+}
+
+/// A number: `0x` and the 16 hex digits of its bits. oxc never hands this a NaN (`NaN` is the global read,
+/// folded to `(num NaN)` where an expression is read), so unlike the generator's twin it has no NaN case.
+fn num(value: f64) -> std::string::String {
+  std::format!("{:#018x}", value.to_bits())
+}
+
+/// A string in the digest's one quoting: `"` and `\` are backslash-escaped and every char below U+0020 or
+/// above U+007E is written `\u{hex}` (lowercase hex, no padding).
+fn string(text: &str) -> std::string::String {
+  let mut quoted = std::string::String::from("\"");
+  for c in text.chars() {
+    match c {
+      '"' => quoted.push_str("\\\""),
+      '\\' => quoted.push_str("\\\\"),
+      c if (c as u32) < 0x20 || (c as u32) > 0x7e => {
+        quoted.push_str(&std::format!("\\u{{{:x}}}", c as u32));
+      }
+      c => quoted.push(c),
+    }
+  }
+  quoted.push('"');
+  quoted
+}

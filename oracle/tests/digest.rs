@@ -1,0 +1,801 @@
+//! The structural digest's own proof: it is spelled by the grammar, it is required, and it can FAIL.
+//!
+//! The digest check (`check_digest`) compares oxc's digest of the PRINTED text with the generator's digest
+//! of its MODEL. This file holds what a check that can fail owes:
+//!
+//! 1. the corpus contract: a pair with no `.digest` is refused (never skipped), as is a `.digest` with no
+//!    pair and a malformed digest file; a wrong model digest is a `DigestMismatch` naming the projection;
+//! 2. `the_digest_of_each_node_kind_follows_the_grammar`: for every node kind the grammar covers, a small
+//!    program whose digest is written here BY HAND from the grammar (the oracle's walker is not trusted to
+//!    define it), then a ONE-TOKEN TAMPER of that program that still parses and must digest DIFFERENTLY.
+//!    The tampers include the printer-bug classes the check exists for: a dropped parenthesis changing
+//!    precedence, a statement-head object literal read as a block, and an `else` that became `else if`.
+//!
+//! The program texts are test DATA for a parser-oracle: it must be shown the exact text, so they are
+//! literal. Nothing here is ever evaluated.
+//!
+//! PRD-875-EXT P2.
+//!
+//! Revision History
+//! - 2026-10-23T23:15:00Z @AI(PRD-875-EXT P2): NEW.
+
+// The oracle's dependencies are used by the library; the house marker keeps
+// `unused_crate_dependencies` (`warn`) quiet for this test target.
+extern crate oxc as _;
+extern crate thiserror as _;
+
+/// A fresh empty directory under the target's scratch space.
+fn scratch(name: &str) -> std::io::Result<std::path::PathBuf> {
+  let directory = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+  if directory.exists() {
+    std::fs::remove_dir_all(&directory)?;
+  }
+  std::fs::create_dir_all(&directory)?;
+  std::result::Result::Ok(directory)
+}
+
+const PROGRAM: &str = "(function () {\n  const a = 1;\n})();\n";
+const DIGEST: &str = "ts (program (iife (const (bind a) (num 0x3ff0000000000000))))\njs (program (iife (const (bind a) (num 0x3ff0000000000000))))\n";
+
+/// The refusal a corpus directory ends in.
+fn refusal(
+  directory: &std::path::Path,
+) -> std::result::Result<typewright_oracle::oracle_error::OracleError, std::string::String> {
+  match typewright_oracle::corpus::check_corpus(directory) {
+    std::result::Result::Err(error) => std::result::Result::Ok(error),
+    std::result::Result::Ok(count) => {
+      std::result::Result::Err(std::format!("expected a refusal, {count} pair(s) passed"))
+    }
+  }
+}
+
+#[test]
+fn a_pair_with_no_digest_is_refused_not_skipped() -> std::result::Result<(), std::string::String> {
+  // Test: a `.ts` and `.js` with no `.digest` beside them is a `Corpus` refusal naming the digest.
+  // Justification: a pair with no model digest verifies nothing about the tree; if it were skipped, a
+  // generator that stopped writing digests would make the whole check pass on nothing.
+  let directory = scratch("digest-missing").map_err(|e| e.to_string())?;
+  std::fs::write(directory.join("a.classic.ts"), PROGRAM).map_err(|e| e.to_string())?;
+  std::fs::write(directory.join("a.classic.js"), PROGRAM).map_err(|e| e.to_string())?;
+  match refusal(&directory)? {
+    typewright_oracle::oracle_error::OracleError::Corpus { reason, .. } => {
+      std::assert!(reason.contains(".digest"), "{reason}");
+    }
+    other => std::panic!("expected Corpus, got {other:?}"),
+  }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_digest_with_no_pair_is_refused() -> std::result::Result<(), std::string::String> {
+  // Test: a `.digest` whose `.ts` is absent is a `Corpus` refusal.
+  // Justification: a leftover digest of a pair that is gone is a stale file; the corpus must be exactly
+  // what the generator just wrote.
+  let directory = scratch("digest-stray").map_err(|e| e.to_string())?;
+  std::fs::write(directory.join("a.classic.ts"), PROGRAM).map_err(|e| e.to_string())?;
+  std::fs::write(directory.join("a.classic.js"), PROGRAM).map_err(|e| e.to_string())?;
+  std::fs::write(directory.join("a.classic.digest"), DIGEST).map_err(|e| e.to_string())?;
+  std::fs::write(directory.join("gone.classic.digest"), DIGEST).map_err(|e| e.to_string())?;
+  match refusal(&directory)? {
+    typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
+      std::assert!(file.ends_with("gone.classic.digest"), "{file}");
+      std::assert!(reason.contains("no .ts"), "{reason}");
+    }
+    other => std::panic!("expected Corpus, got {other:?}"),
+  }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_matching_digest_passes() -> std::result::Result<(), std::string::String> {
+  // Test: the control for the refusals: a pair with a correct digest is counted.
+  // Justification: the refusals above mean nothing if a correct corpus is refused too.
+  let directory = scratch("digest-good").map_err(|e| e.to_string())?;
+  std::fs::write(directory.join("a.classic.ts"), PROGRAM).map_err(|e| e.to_string())?;
+  std::fs::write(directory.join("a.classic.js"), PROGRAM).map_err(|e| e.to_string())?;
+  std::fs::write(directory.join("a.classic.digest"), DIGEST).map_err(|e| e.to_string())?;
+  let verdict = typewright_oracle::corpus::check_corpus(&directory);
+  std::assert!(
+    std::matches!(verdict, std::result::Result::Ok(1)),
+    "{verdict:?}"
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_wrong_model_digest_is_a_mismatch_naming_the_projection() {
+  // Test: changing the JavaScript line, then the TypeScript line, of an otherwise right digest is a
+  // `DigestMismatch` for THAT projection, with the byte where the digests first differ.
+  // Justification: the failure must say which projection's tree differs and where, or it cannot be acted on.
+  let check = |digest: &str| {
+    typewright_oracle::check_digest::check_digest(
+      PROGRAM,
+      PROGRAM,
+      typewright_oracle::source_kind::SourceKind::Classic,
+      digest,
+    )
+  };
+  std::assert!(check(DIGEST).is_ok());
+  let wrong_js = DIGEST.replace(
+    "js (program (iife (const (bind a) (num 0x3ff0",
+    "js (program (iife (let (bind a) (num 0x3ff0",
+  );
+  match check(&wrong_js) {
+    std::result::Result::Err(typewright_oracle::oracle_error::OracleError::DigestMismatch {
+      language,
+      first_difference,
+      ..
+    }) => {
+      std::assert_eq!(language, typewright_oracle::language::Language::JavaScript);
+      std::assert_eq!(first_difference, "(program (iife (".len());
+    }
+    other => std::panic!("expected a JavaScript DigestMismatch, got {other:?}"),
+  }
+  let wrong_ts = DIGEST.replace("ts (program (iife (const", "ts (program (iife (expr");
+  match check(&wrong_ts) {
+    std::result::Result::Err(typewright_oracle::oracle_error::OracleError::DigestMismatch {
+      language,
+      ..
+    }) => std::assert_eq!(language, typewright_oracle::language::Language::TypeScript),
+    other => std::panic!("expected a TypeScript DigestMismatch, got {other:?}"),
+  }
+}
+
+#[test]
+fn a_malformed_digest_file_is_refused_by_name() {
+  // Test: no trailing newline, a swapped or mislabelled line, a third line, and an empty file are each
+  // `DigestFormat`.
+  // Justification: a digest the oracle half-understood would compare something other than the model.
+  for (label, text) in [
+    ("no trailing newline", "ts (a)\njs (b)"),
+    ("lines swapped", "js (b)\nts (a)\n"),
+    ("first line mislabelled", "tsx (a)\njs (b)\n"),
+    ("second line mislabelled", "ts (a)\nJS (b)\n"),
+    ("a third line", "ts (a)\njs (b)\nts (c)\n"),
+    ("one line only", "ts (a)\n"),
+    ("empty", ""),
+  ] {
+    std::assert!(
+      std::matches!(
+        typewright_oracle::digest_file::digest_file(text),
+        std::result::Result::Err(typewright_oracle::oracle_error::OracleError::DigestFormat { .. })
+      ),
+      "{label}"
+    );
+  }
+  std::assert_eq!(
+    typewright_oracle::digest_file::digest_file("ts (a)\njs (b)\n").ok(),
+    std::option::Option::Some((
+      std::string::String::from("(a)"),
+      std::string::String::from("(b)")
+    ))
+  );
+}
+
+/// One node kind: a program, the digest the GRAMMAR gives it, and a one-token tamper.
+struct Row {
+  label: &'static str,
+  language: typewright_oracle::language::Language,
+  kind: typewright_oracle::source_kind::SourceKind,
+  /// The whole program text.
+  text: std::string::String,
+  /// The whole program's digest, written by hand.
+  expected: std::string::String,
+  /// The substring the tamper replaces (it must occur exactly once).
+  from: &'static str,
+  /// What it is replaced with; the result must still parse.
+  to: &'static str,
+}
+
+/// A classic JavaScript row: `statement` inside the house IIFE, digest `(program (iife INNER))`.
+fn js(
+  label: &'static str,
+  statement: &str,
+  inner: &str,
+  from: &'static str,
+  to: &'static str,
+) -> Row {
+  Row {
+    label,
+    language: typewright_oracle::language::Language::JavaScript,
+    kind: typewright_oracle::source_kind::SourceKind::Classic,
+    text: std::format!("(function () {{\n  {statement}\n}})();\n"),
+    expected: std::format!("(program (iife {inner}))"),
+    from,
+    to,
+  }
+}
+
+/// A classic TypeScript row, as `js` but read with types.
+fn ts(
+  label: &'static str,
+  statement: &str,
+  inner: &str,
+  from: &'static str,
+  to: &'static str,
+) -> Row {
+  Row {
+    language: typewright_oracle::language::Language::TypeScript,
+    ..js(label, statement, inner, from, to)
+  }
+}
+
+/// A module row: the program text is the items themselves, digest `(program ITEMS)`.
+fn module(
+  label: &'static str,
+  items: &str,
+  digest: &str,
+  from: &'static str,
+  to: &'static str,
+) -> Row {
+  Row {
+    label,
+    language: typewright_oracle::language::Language::JavaScript,
+    kind: typewright_oracle::source_kind::SourceKind::Module,
+    text: std::format!("{items}\n"),
+    expected: if digest.is_empty() {
+      std::string::String::from("(program)")
+    } else {
+      std::format!("(program {digest})")
+    },
+    from,
+    to,
+  }
+}
+
+/// Every node kind the grammar covers, with its hand-derived digest and a one-token tamper.
+fn rows() -> std::vec::Vec<Row> {
+  let one = "(num 0x3ff0000000000000)";
+  let one_and_a_half = "(num 0x3ff8000000000000)";
+  std::vec![
+    js(
+      "string",
+      "x('a');",
+      "(expr (call (name x) (str \"a\")))",
+      "'a'",
+      "'b'"
+    ),
+    js(
+      "string with a double quote",
+      "x('a\"b');",
+      "(expr (call (name x) (str \"a\\\"b\")))",
+      "\"",
+      "-"
+    ),
+    js(
+      "string escapes",
+      "x('it\\'s \\\\ \\u2028');",
+      "(expr (call (name x) (str \"it's \\\\ \\u{2028}\")))",
+      "\\u2028",
+      "\\u2029"
+    ),
+    js(
+      "string with a control character",
+      "x('a\\nb');",
+      "(expr (call (name x) (str \"a\\u{a}b\")))",
+      "\\n",
+      "\\t"
+    ),
+    js(
+      "number",
+      "x(1.5);",
+      &std::format!("(expr (call (name x) {one_and_a_half}))"),
+      "1.5",
+      "2.5"
+    ),
+    js(
+      "zero is not negative zero",
+      "x(0);",
+      "(expr (call (name x) (num 0x0000000000000000)))",
+      "(0)",
+      "(-0)"
+    ),
+    js(
+      "negative number",
+      "x(-1.5);",
+      "(expr (call (name x) (num 0xbff8000000000000)))",
+      "-1.5",
+      "1.5"
+    ),
+    js(
+      "NaN",
+      "x(NaN);",
+      "(expr (call (name x) (num NaN)))",
+      "NaN",
+      "Infinity"
+    ),
+    js(
+      "Infinity",
+      "x(Infinity);",
+      "(expr (call (name x) (num 0x7ff0000000000000)))",
+      "(Infinity)",
+      "(-Infinity)"
+    ),
+    js(
+      "negative Infinity",
+      "x(-Infinity);",
+      "(expr (call (name x) (num 0xfff0000000000000)))",
+      "-Infinity",
+      "Infinity"
+    ),
+    js(
+      "true",
+      "x(true);",
+      "(expr (call (name x) (bool true)))",
+      "true",
+      "false"
+    ),
+    js(
+      "false",
+      "x(false);",
+      "(expr (call (name x) (bool false)))",
+      "false",
+      "true"
+    ),
+    js(
+      "null",
+      "x(null);",
+      "(expr (call (name x) (null)))",
+      "null",
+      "true"
+    ),
+    js(
+      "name",
+      "x(a);",
+      "(expr (call (name x) (name a)))",
+      "(a)",
+      "(b)"
+    ),
+    js(
+      "member chain",
+      "a.b.c();",
+      "(expr (call (member (member (name a) b) c)))",
+      "a.b.c",
+      "a.c.b"
+    ),
+    js(
+      "argument order",
+      "f(a, b);",
+      "(expr (call (name f) (name a) (name b)))",
+      "f(a, b)",
+      "f(b, a)"
+    ),
+    js(
+      "strict equality",
+      "x(a === b);",
+      "(expr (call (name x) (binary eq (name a) (name b))))",
+      "===",
+      "!=="
+    ),
+    js(
+      "strict inequality",
+      "x(a !== b);",
+      "(expr (call (name x) (binary ne (name a) (name b))))",
+      "!==",
+      "==="
+    ),
+    js(
+      "addition",
+      "x(a + b);",
+      "(expr (call (name x) (binary add (name a) (name b))))",
+      "+",
+      "*"
+    ),
+    js(
+      "instanceof",
+      "x(a instanceof B);",
+      "(expr (call (name x) (binary instanceof (name a) (name B))))",
+      "instanceof",
+      "in"
+    ),
+    js(
+      "and",
+      "x(a && b);",
+      "(expr (call (name x) (binary and (name a) (name b))))",
+      "&&",
+      "||"
+    ),
+    js(
+      "or",
+      "x(a || b);",
+      "(expr (call (name x) (binary or (name a) (name b))))",
+      "||",
+      "&&"
+    ),
+    js(
+      "not",
+      "x(!a);",
+      "(expr (call (name x) (unary not (name a))))",
+      "!a",
+      "typeof a"
+    ),
+    js(
+      "typeof",
+      "x(typeof a);",
+      "(expr (call (name x) (unary typeof (name a))))",
+      "typeof a",
+      "!a"
+    ),
+    js(
+      "PRECEDENCE: a dropped parenthesis around an or",
+      "x(a && (b || c));",
+      "(expr (call (name x) (binary and (name a) (binary or (name b) (name c)))))",
+      "(b || c)",
+      "b || c"
+    ),
+    js(
+      "PRECEDENCE: a dropped parenthesis around an equality",
+      "x(a + (b === c));",
+      "(expr (call (name x) (binary add (name a) (binary eq (name b) (name c)))))",
+      "(b === c)",
+      "b === c"
+    ),
+    js(
+      "PRECEDENCE: a dropped parenthesis after a not",
+      "x(!(a instanceof B));",
+      "(expr (call (name x) (unary not (binary instanceof (name a) (name B)))))",
+      "!(a instanceof B)",
+      "!a instanceof B"
+    ),
+    js(
+      "object",
+      "x({ k: 1.5, 'a-b': null });",
+      &std::format!(
+        "(expr (call (name x) (object (entry \"k\" {one_and_a_half}) (entry \"a-b\" (null)))))"
+      ),
+      "k: 1.5",
+      "j: 1.5"
+    ),
+    js(
+      "object entry order",
+      "x({ k: 1, j: 2 });",
+      "(expr (call (name x) (object (entry \"k\" (num 0x3ff0000000000000)) (entry \"j\" (num 0x4000000000000000)))))",
+      "{ k: 1, j: 2 }",
+      "{ j: 2, k: 1 }"
+    ),
+    js(
+      "STATEMENT HEAD: an object literal read as a block",
+      "({ a: 1 });",
+      &std::format!("(expr (object (entry \"a\" {one})))"),
+      "({ a: 1 });",
+      "{ a: 1 };"
+    ),
+    js(
+      "member assignment",
+      "a.b = c;",
+      "(expr (assign (member (name a) b) (name c)))",
+      "= c",
+      "= d"
+    ),
+    js(
+      "name assignment",
+      "a = 1;",
+      &std::format!("(expr (assign (name a) {one}))"),
+      "a = 1",
+      "a += 1"
+    ),
+    js(
+      "const",
+      "const a = 1;",
+      &std::format!("(const (bind a) {one})"),
+      "const",
+      "let"
+    ),
+    js(
+      "let with no initializer",
+      "let a;",
+      "(let (bind a))",
+      "let a;",
+      "let a = 1;"
+    ),
+    js(
+      "return with a value",
+      "return a;",
+      "(return (name a))",
+      "return a",
+      "return b"
+    ),
+    js(
+      "return with none",
+      "return;",
+      "(return)",
+      "return;",
+      "return 1;"
+    ),
+    js("block", "{ a; }", "(block (expr (name a)))", "{ a; }", "a;"),
+    js(
+      "if with else",
+      "if (a) { b; } else { c; }",
+      "(if (name a) (then (expr (name b))) (else (expr (name c))))",
+      "else {",
+      "else if (d) {"
+    ),
+    js(
+      "if with an empty else",
+      "if (a) { b; } else {}",
+      "(if (name a) (then (expr (name b))) (else))",
+      "else {}",
+      "else { c; }"
+    ),
+    js(
+      "if with no else",
+      "if (a) { b; }",
+      "(if (name a) (then (expr (name b))))",
+      "{ b; }",
+      "{ b; } else {}"
+    ),
+    js(
+      "arrow with a parameter",
+      "x((p) => { return p; });",
+      "(expr (call (name x) (arrow (params (bind p)) (body (return (name p))))))",
+      "(p) =>",
+      "(q) =>"
+    ),
+    js(
+      "arrow body",
+      "x(() => { return; });",
+      "(expr (call (name x) (arrow (params) (body (return)))))",
+      "return;",
+      ""
+    ),
+    ts(
+      "TypeScript annotations",
+      "x((e: Event): void => { return; });",
+      "(expr (call (name x) (arrow (params (bind e (ty dom Event))) (returns (ty void)) (body (return)))))",
+      ": void",
+      ": null"
+    ),
+    ts(
+      "TypeScript binding type",
+      "const n: number = 1;",
+      &std::format!("(const (bind n (ty number)) {one})"),
+      ": number",
+      ": string"
+    ),
+    ts(
+      "TypeScript union is flat",
+      "let u: number | (string | boolean);",
+      "(let (bind u (ty union (ty number) (ty string) (ty boolean))))",
+      "boolean",
+      "null"
+    ),
+    module(
+      "import for effect",
+      "import 'x';",
+      "(import \"x\")",
+      "'x'",
+      "'y'"
+    ),
+    module(
+      "named import with a rename",
+      "import { a, b as c } from 'x';",
+      "(import \"x\" (names (a a) (b c)))",
+      "b as c",
+      "b as d"
+    ),
+    module(
+      "an empty named import is not an import for effect",
+      "import {} from 'x';",
+      "(import \"x\" (names))",
+      "import {} from 'x';",
+      "import 'x';"
+    ),
+    module(
+      "export const",
+      "export const a = 1;",
+      &std::format!("(export const (bind a) {one})"),
+      "export const",
+      "export let"
+    ),
+    module(
+      "export let with no initializer",
+      "export let a;",
+      "(export let (bind a))",
+      "export let a;",
+      "export let a = 1;"
+    ),
+    module(
+      "an empty module is the one statement `export {};`",
+      "export {};",
+      "",
+      "export {};",
+      "export {};\nexport {};"
+    ),
+    module(
+      "a run is the house IIFE",
+      "(function () { return; })();",
+      "(iife (return))",
+      "return;",
+      "return a;"
+    ),
+  ]
+}
+
+#[test]
+fn the_digest_of_each_node_kind_follows_the_grammar() {
+  // Test: for every row, (1) the oracle's digest of the program equals the hand-written one; (2) the
+  // tamper changes exactly one place in the text, the tampered text still parses, and its digest differs.
+  // Justification: (1) holds the oracle's walker to the grammar, which is written in the generator's own
+  // crate and is the other half of the comparison; (2) shows the check can FAIL on each kind of change, so
+  // a printer that dropped a parenthesis, swapped two arguments or turned `else {` into `else if` could not
+  // pass unnoticed. A tamper that did not parse would prove nothing (an error is not a digest).
+  let mut failures = std::vec::Vec::new();
+  for row in rows() {
+    let found = typewright_oracle::digest::digest(&row.text, row.language, row.kind);
+    match found {
+      std::result::Result::Ok(digest) if digest == row.expected => {}
+      std::result::Result::Ok(digest) => failures.push(std::format!(
+        "[{}] the digest is not the grammar's:\n  expected {}\n  found    {digest}",
+        row.label,
+        row.expected
+      )),
+      std::result::Result::Err(error) => {
+        failures.push(std::format!(
+          "[{}] the program does not parse: {error}",
+          row.label
+        ));
+        continue;
+      }
+    }
+    if row.text.matches(row.from).count() != 1 {
+      failures.push(std::format!(
+        "[{}] the tamper `{}` must occur exactly once, it occurs {} times",
+        row.label,
+        row.from,
+        row.text.matches(row.from).count()
+      ));
+      continue;
+    }
+    let tampered = row.text.replace(row.from, row.to);
+    match typewright_oracle::digest::digest(&tampered, row.language, row.kind) {
+      std::result::Result::Ok(digest) if digest != row.expected => {}
+      std::result::Result::Ok(_) => failures.push(std::format!(
+        "[{}] the tamper `{}` -> `{}` did not change the digest: the check cannot see it",
+        row.label,
+        row.from,
+        row.to
+      )),
+      std::result::Result::Err(error) => failures.push(std::format!(
+        "[{}] the tamper `{}` -> `{}` does not parse (so it proves nothing): {error}",
+        row.label,
+        row.from,
+        row.to
+      )),
+    }
+  }
+  std::assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+}
+
+#[test]
+fn a_construct_outside_the_grammar_is_marked_never_skipped() {
+  // Test: each construct the grammar does not cover digests with ITS OWN `(unsupported ...)` marker (or
+  // `(directive ...)`), and the marker is the one for that construct.
+  // Justification: a construct the grammar does not cover must make the digests DIFFER, not vanish from the
+  // comparison; a walker that silently skipped it would let a printer emit anything it liked there. The
+  // marker is asserted exactly, so a walker that filed one construct under another's marker is seen too.
+  let classic = typewright_oracle::source_kind::SourceKind::Classic;
+  let language = typewright_oracle::language::Language::JavaScript;
+  let wrapped = |statement: &str| std::format!("(function () {{\n  {statement}\n}})();\n");
+  for (label, text, marker) in [
+    ("for", wrapped("for (;;) {}"), "(unsupported statement)"),
+    (
+      "var",
+      wrapped("var a = 1;"),
+      "(unsupported declaration-kind)",
+    ),
+    ("template", wrapped("x(`t`);"), "(unsupported expression)"),
+    (
+      "spread",
+      wrapped("x(...a);"),
+      "(unsupported spread-argument)",
+    ),
+    (
+      "compound assignment",
+      wrapped("a += 1;"),
+      "(unsupported compound-assignment)",
+    ),
+    (
+      "a directive",
+      std::string::String::from("'use strict';\n(function () {})();\n"),
+      "(directive \"use strict\")",
+    ),
+    (
+      "else if",
+      wrapped("if (a) {} else if (b) {}"),
+      "(unsupported non-block-branch)",
+    ),
+    (
+      "an IIFE with an argument",
+      std::string::String::from("(function () {})(1);\n"),
+      "(unsupported expression)",
+    ),
+    (
+      "an IIFE with a parameter",
+      std::string::String::from("(function (p) {})();\n"),
+      "(unsupported expression)",
+    ),
+    (
+      "an arrow with an expression body",
+      wrapped("x(() => 1);"),
+      "(unsupported expression-bodied-arrow)",
+    ),
+    (
+      "an async arrow",
+      wrapped("x(async () => {});"),
+      "(unsupported arrow-form)",
+    ),
+    (
+      "a default parameter",
+      wrapped("x((p = 1) => {});"),
+      "(unsupported parameter-form)",
+    ),
+    (
+      "destructuring",
+      wrapped("const { a } = b;"),
+      "(unsupported destructuring)",
+    ),
+    (
+      "two declarators",
+      wrapped("const a = 1, b = 2;"),
+      "(unsupported multiple-declarators)",
+    ),
+    (
+      "a computed member",
+      wrapped("a[b]();"),
+      "(unsupported expression)",
+    ),
+    (
+      "a method definition",
+      wrapped("x({ m() {} });"),
+      "(unsupported property-form)",
+    ),
+    (
+      "a shorthand property",
+      wrapped("x({ a });"),
+      "(unsupported property-form)",
+    ),
+    (
+      "a coalesce",
+      wrapped("x(a ?? b);"),
+      "(unsupported coalesce)",
+    ),
+  ] {
+    let digest = typewright_oracle::digest::digest(&text, language, classic);
+    let digest = digest.unwrap_or_else(|error| std::panic!("[{label}] {error}"));
+    std::assert!(
+      digest.contains(marker),
+      "[{label}] expected the marker {marker}, got: {digest}"
+    );
+  }
+}
+
+#[test]
+fn a_corpus_pair_whose_model_digest_is_wrong_names_the_pair()
+-> std::result::Result<(), std::string::String> {
+  // Test: a corpus whose `.ts` and `.js` are fine (they parse and erase consistently) but whose digest says
+  // the model was a different program is refused as `InPair`, naming the pair, wrapping a `DigestMismatch`.
+  // Justification: this is the whole point of the check at the level the gate runs it: text that is a valid,
+  // self-consistent pair but is not the program that was built. The pair-level checks alone pass it.
+  let directory = scratch("digest-wrong-corpus").map_err(|e| e.to_string())?;
+  std::fs::write(directory.join("a.classic.ts"), PROGRAM).map_err(|e| e.to_string())?;
+  std::fs::write(directory.join("a.classic.js"), PROGRAM).map_err(|e| e.to_string())?;
+  std::fs::write(
+    directory.join("a.classic.digest"),
+    DIGEST.replace("(const (bind a)", "(const (bind b)"),
+  )
+  .map_err(|e| e.to_string())?;
+  match refusal(&directory)? {
+    typewright_oracle::oracle_error::OracleError::InPair { pair, source } => {
+      std::assert_eq!(pair, "a.classic");
+      std::assert!(
+        std::matches!(
+          *source,
+          typewright_oracle::oracle_error::OracleError::DigestMismatch { .. }
+        ),
+        "{source:?}"
+      );
+    }
+    other => std::panic!("expected InPair, got {other:?}"),
+  }
+  std::result::Result::Ok(())
+}

@@ -27,6 +27,9 @@
 //!   second generated seam needs: `Plus` (`BinaryOp::Add`), `TypeOf` (`UnaryOp::TypeOf`, a reserved
 //!   word), and the three primitive type keywords `StringType`/`NumberType`/`BooleanType` (`TsType::String`/`Number`/`Boolean`,
 //!   TypeScript projection only; contextual, not reserved).
+//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): four LAST-POSITION tokens the ES module form needs:
+//!   `Import` and `Export` (reserved words) and `From` and `As` (contextual, so a test pins that
+//!   they are NOT reserved).
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -100,6 +103,15 @@ pub(crate) enum Token {
   NumberType,
   /// `boolean` (`TsType::Boolean`; TypeScript projection only).
   BooleanType,
+  /// `import` (`ModuleItem::Import`), a reserved word.
+  Import,
+  /// `export` (`ModuleItem::ExportConst`, `ExportLet`, and the empty module's `export {};`), a
+  /// reserved word.
+  Export,
+  /// `from` (`import { … } from 'specifier'`), a contextual keyword, not reserved.
+  From,
+  /// `as` (`imported as local`), a contextual keyword, not reserved.
+  As,
 }
 
 impl Token {
@@ -140,6 +152,10 @@ impl Token {
       Token::StringType => "string",
       Token::NumberType => "number",
       Token::BooleanType => "boolean",
+      Token::Import => "import",
+      Token::Export => "export",
+      Token::From => "from",
+      Token::As => "as",
     }
   }
 }
@@ -147,7 +163,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 34] = [
+  const ALL: [super::Token; 38] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -182,6 +198,10 @@ mod tests {
     super::Token::StringType,
     super::Token::NumberType,
     super::Token::BooleanType,
+    super::Token::Import,
+    super::Token::Export,
+    super::Token::From,
+    super::Token::As,
   ];
 
   #[test]
@@ -216,11 +236,28 @@ mod tests {
       super::Token::False,
       super::Token::Void,
       super::Token::TypeOf,
+      super::Token::Import,
+      super::Token::Export,
     ] {
       std::assert!(
         crate::domain::js_literal::reserved_words::RESERVED_WORDS
           .contains(&super::Token::text(keyword)),
         "{keyword:?}"
+      );
+    }
+  }
+
+  #[test]
+  fn the_contextual_keywords_are_not_reserved_words() {
+    // Test: `from` and `as` are NOT in the reserved-word list.
+    // Justification: they are legal binding names (`import { from } from 'x'`), so a list that reserved
+    // them would refuse a program the language accepts, and the printer's keyword use of them is only
+    // ever positional.
+    for contextual in [super::Token::From, super::Token::As] {
+      std::assert!(
+        !crate::domain::js_literal::reserved_words::RESERVED_WORDS
+          .contains(&super::Token::text(contextual)),
+        "{contextual:?}"
       );
     }
   }

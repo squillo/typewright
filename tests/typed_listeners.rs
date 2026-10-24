@@ -194,8 +194,9 @@ fn the_listeners_are_emitted_as_a_corpus_pair_with_the_generators_own_bytes()
   // Test: the corpus pair on disk holds exactly the artifact's two projections.
   // Justification: the independent verifiers read these files and nothing else; a pair that differed
   // from the generator's output would verify something the generator never printed.
-  let artifact = typewright::domain::compile_native::compile_native(&listeners()?);
-  let (typescript, javascript) = corpus::emit("listeners", &artifact)?;
+  let module = listeners()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let (typescript, javascript) = corpus::emit("listeners", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

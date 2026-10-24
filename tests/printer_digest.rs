@@ -1,0 +1,363 @@
+//! The model-side structural digest, pinned node by node.
+//!
+//! The digest (`corpus/digest.rs`, grammar at its head) is one half of the printer-correctness check: the
+//! oracle computes the other half from oxc's parse of the printed text, and the two must be byte-equal.
+//! If this half were wrong the comparison would fail, or worse pass, for the wrong reason, so each node
+//! kind is pinned here against the GRAMMAR, with the expected text derived by hand from it and not copied
+//! from the walker's output (a number's bits are the IEEE-754 pattern: 1.5 is 0x3ff8..., -0 is 0x8000...).
+//!
+//! Revision History
+//! - 2026-10-23T22:05:00Z @AI(PRD-875-EXT P2): NEW.
+
+// The crate's other dependencies are not exercised here; the house marker keeps
+// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
+extern crate hexser as _;
+extern crate proptest as _;
+extern crate serde_json as _;
+extern crate squillo_neutrality_guard as _;
+extern crate thiserror as _;
+extern crate trybuild as _;
+// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
+#[cfg(feature = "syntax")]
+extern crate boa_ast as _;
+#[cfg(feature = "syntax")]
+extern crate boa_interner as _;
+#[cfg(feature = "syntax")]
+extern crate boa_parser as _;
+
+// Only the digest walker is under test here; `emit` and the rest of `corpus` are not used by this target.
+#[path = "corpus/digest.rs"]
+mod digest;
+
+type Failure = std::boxed::Box<dyn std::error::Error>;
+type Expr = typewright::domain::ts_module::expr::Expr;
+type Stmt = typewright::domain::ts_module::stmt::Stmt;
+type Ty = typewright::domain::ts_module::types::TsType;
+
+/// A checked name.
+fn id(text: &str) -> Result<typewright::domain::js_literal::js_ident::JsIdent, Failure> {
+  Ok(typewright::domain::js_literal::js_ident::JsIdent::new(
+    text,
+  )?)
+}
+
+/// The read of the name `text`.
+fn name(text: &str) -> Result<Expr, Failure> {
+  Ok(Expr::ident(id(text)?))
+}
+
+/// `object.property`.
+fn member(object: Expr, property: &str) -> Result<Expr, Failure> {
+  Ok(Expr::member(
+    object,
+    typewright::domain::ts_module::member_name::MemberName::new(property)?,
+  ))
+}
+
+/// An untyped binding.
+fn plain(text: &str) -> Result<typewright::domain::ts_module::binding::Binding, Failure> {
+  Ok(typewright::domain::ts_module::binding::Binding::untyped(
+    id(text)?,
+  ))
+}
+
+/// A binding annotated `ty`.
+fn typed(text: &str, ty: Ty) -> Result<typewright::domain::ts_module::binding::Binding, Failure> {
+  Ok(typewright::domain::ts_module::binding::Binding::typed(
+    id(text)?,
+    ty,
+  ))
+}
+
+/// The digest of the house IIFE of `body`, in the TypeScript (`true`) or JavaScript (`false`) reading.
+fn of_body(body: Vec<Stmt>, typed: bool) -> String {
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  digest::digest(&module, typed)
+}
+
+/// The digest of the ES module of `items`.
+fn of_items(
+  items: Vec<typewright::domain::ts_module::module_item::ModuleItem>,
+  typed: bool,
+) -> String {
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    items,
+  );
+  digest::digest(&module, typed)
+}
+
+/// The digest of one expression statement, JavaScript reading.
+fn of_expr(value: Expr) -> String {
+  of_body(vec![Stmt::Expression(value)], false)
+}
+
+#[test]
+fn literals_are_digested_by_value_with_one_string_quoting() {
+  // Test: a string with a quote, a backslash, a newline and a non-ASCII char; the numbers 1.5, 0, -0, NaN,
+  // +infinity and -infinity; both booleans; null.
+  // Justification: the digest compares VALUES, so a string is quoted one way (`\u{hex}` for anything
+  // outside printable ASCII), and a number is its bit pattern so that 0 and -0 differ and NaN is one word.
+  std::assert_eq!(
+    of_expr(Expr::string("a\"b\\c\n\u{e9}")),
+    "(program (iife (expr (str \"a\\\"b\\\\c\\u{a}\\u{e9}\"))))"
+  );
+  for (value, bits) in [
+    (1.5, "0x3ff8000000000000"),
+    (0.0, "0x0000000000000000"),
+    (-0.0, "0x8000000000000000"),
+    (f64::INFINITY, "0x7ff0000000000000"),
+    (f64::NEG_INFINITY, "0xfff0000000000000"),
+  ] {
+    std::assert_eq!(
+      of_expr(Expr::number(value)),
+      std::format!("(program (iife (expr (num {bits}))))")
+    );
+  }
+  std::assert_eq!(
+    of_expr(Expr::number(f64::NAN)),
+    "(program (iife (expr (num NaN))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::boolean(true)),
+    "(program (iife (expr (bool true))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::boolean(false)),
+    "(program (iife (expr (bool false))))"
+  );
+  std::assert_eq!(of_expr(Expr::null()), "(program (iife (expr (null))))");
+}
+
+#[test]
+fn names_members_calls_and_assignments_keep_their_shape() -> Result<(), Failure> {
+  // Test: `a.b`, `f('x', 1)`, `a.m()` and `a.b = true`.
+  // Justification: a call is the callee then its arguments; a method call is a call of a member; an
+  // assignment target is digested as the expression it is, so `a.b = ...` is `(assign (member ...) ...)`.
+  std::assert_eq!(
+    of_expr(member(name("a")?, "b")?),
+    "(program (iife (expr (member (name a) b))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::call(
+      name("f")?,
+      vec![Expr::string("x"), Expr::number(1.5)]
+    )),
+    "(program (iife (expr (call (name f) (str \"x\") (num 0x3ff8000000000000)))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::method_call(
+      name("a")?,
+      typewright::domain::ts_module::member_name::MemberName::new("m")?,
+      vec![]
+    )),
+    "(program (iife (expr (call (member (name a) m)))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::assign(
+      typewright::domain::ts_module::reference::Reference::member(
+        name("a")?,
+        typewright::domain::ts_module::member_name::MemberName::new("b")?
+      ),
+      Expr::boolean(true)
+    )),
+    "(program (iife (expr (assign (member (name a) b) (bool true)))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn every_operator_has_its_own_word() -> Result<(), Failure> {
+  // Test: the six binary operators and the two unary ones digest as eq, ne, and, or, instanceof, add and
+  // not, typeof, each over the operands in source order.
+  // Justification: a digest that spelled two operators alike would let a printer swap them unnoticed.
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  for (op, word) in [
+    (Op::StrictEquals, "eq"),
+    (Op::StrictNotEquals, "ne"),
+    (Op::And, "and"),
+    (Op::Or, "or"),
+    (Op::InstanceOf, "instanceof"),
+    (Op::Add, "add"),
+  ] {
+    std::assert_eq!(
+      of_expr(Expr::binary(op, name("l")?, name("r")?)),
+      std::format!("(program (iife (expr (binary {word} (name l) (name r)))))")
+    );
+  }
+  std::assert_eq!(
+    of_expr(Expr::logical_not(name("a")?)),
+    "(program (iife (expr (unary not (name a)))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::type_of(name("a")?)),
+    "(program (iife (expr (unary typeof (name a)))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn an_object_and_a_dom_class_read_digest_as_the_model_says() -> Result<(), Failure> {
+  // Test: `{ k: 1, 'a-b': null }` and the class read `MouseEvent`.
+  // Justification: entries keep their order and their keys as strings; a DOM class is printed as a global
+  // read, so it digests as a name (the canonicalisation the grammar documents).
+  std::assert_eq!(
+    of_expr(Expr::object(vec![
+      ("k", Expr::number(1.5)),
+      ("a-b", Expr::null())
+    ])?),
+    "(program (iife (expr (object (entry \"k\" (num 0x3ff8000000000000)) (entry \"a-b\" (null))))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::dom_class(
+      typewright::domain::ts_module::dom_interface::DomInterface::MouseEvent
+    )),
+    "(program (iife (expr (name MouseEvent))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn an_arrow_keeps_its_types_only_in_the_typescript_reading() -> Result<(), Failure> {
+  // Test: `(event: MouseEvent): void => { return; }`, read as TypeScript and as JavaScript.
+  // Justification: the TypeScript reading carries the parameter annotation and the return type; the
+  // JavaScript reading is the same program with both erased, which is what the printer promises.
+  let arrow = Expr::arrow(
+    vec![typed(
+      "event",
+      Ty::Dom(typewright::domain::ts_module::dom_interface::DomInterface::MouseEvent),
+    )?],
+    Some(Ty::Void),
+    vec![Stmt::Return(None)],
+  );
+  let body = vec![Stmt::Expression(arrow)];
+  std::assert_eq!(
+    of_body(body.clone(), true),
+    "(program (iife (expr (arrow (params (bind event (ty dom MouseEvent))) (returns (ty void)) (body (return))))))"
+  );
+  std::assert_eq!(
+    of_body(body, false),
+    "(program (iife (expr (arrow (params (bind event)) (body (return))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn statements_keep_their_shape() -> Result<(), Failure> {
+  // Test: const, let with and without an initializer, if with no else / an empty else / a real else,
+  // return with and without a value, and a nested block.
+  // Justification: `else {}` is an alternate that exists and is empty, which is not the same program as no
+  // else; the digest must tell them apart or a printer could drop it unnoticed.
+  std::assert_eq!(
+    of_body(
+      vec![
+        Stmt::Const {
+          binding: plain("a")?,
+          init: Expr::number(1.5)
+        },
+        Stmt::Let {
+          binding: plain("b")?,
+          init: None
+        },
+        Stmt::Let {
+          binding: plain("c")?,
+          init: Some(Expr::null())
+        },
+        Stmt::Return(Some(Expr::boolean(false))),
+        Stmt::Block(vec![Stmt::Return(None)]),
+      ],
+      false
+    ),
+    "(program (iife (const (bind a) (num 0x3ff8000000000000)) (let (bind b)) (let (bind c) (null)) (return (bool false)) (block (return))))"
+  );
+  let branch = |alternate| Stmt::If {
+    test: Expr::boolean(true),
+    consequent: vec![Stmt::Return(None)],
+    alternate,
+  };
+  std::assert_eq!(
+    of_body(vec![branch(None)], false),
+    "(program (iife (if (bool true) (then (return)))))"
+  );
+  std::assert_eq!(
+    of_body(vec![branch(Some(vec![]))], false),
+    "(program (iife (if (bool true) (then (return)) (else))))"
+  );
+  std::assert_eq!(
+    of_body(vec![branch(Some(vec![Stmt::Return(None)]))], false),
+    "(program (iife (if (bool true) (then (return)) (else (return)))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_nested_union_is_flattened_whichever_side_it_nests_on() -> Result<(), Failure> {
+  // Test: `number | (string | boolean)` and `(number | string) | boolean` digest the same flat union.
+  // Justification: `A | B | C` has no associativity in the language; oxc reads one flat list, so the
+  // digest flattens either nesting to the same text, and an annotation is dropped from the JS reading.
+  let left = Ty::Union(
+    Box::new(Ty::Union(Box::new(Ty::Number), Box::new(Ty::String))),
+    Box::new(Ty::Boolean),
+  );
+  let right = Ty::Union(
+    Box::new(Ty::Number),
+    Box::new(Ty::Union(Box::new(Ty::String), Box::new(Ty::Boolean))),
+  );
+  for union in [left, right] {
+    let body = vec![Stmt::Let {
+      binding: typed("u", union)?,
+      init: None,
+    }];
+    std::assert_eq!(
+      of_body(body.clone(), true),
+      "(program (iife (let (bind u (ty union (ty number) (ty string) (ty boolean))))))"
+    );
+    std::assert_eq!(of_body(body, false), "(program (iife (let (bind u))))");
+  }
+  Ok(())
+}
+
+#[test]
+fn module_items_digest_in_order() -> Result<(), Failure> {
+  // Test: a side-effect import, a named import with a rename, a typed export const, an export let and a run.
+  // Justification: the ES module form has no wrapper, so the program is the item list in order; a `Run`
+  // is the same `(iife ...)` as the house IIFE form.
+  type Item = typewright::domain::ts_module::module_item::ModuleItem;
+  let names = vec![
+    typewright::domain::ts_module::import_name::ImportName::new(id("a")?, id("a")?),
+    typewright::domain::ts_module::import_name::ImportName::new(id("b")?, id("c")?),
+  ];
+  let items = vec![
+    Item::Import {
+      specifier: String::from("x"),
+      clause: typewright::domain::ts_module::import_clause::ImportClause::SideEffect,
+    },
+    Item::Import {
+      specifier: String::from("y"),
+      clause: typewright::domain::ts_module::import_clause::ImportClause::Named(names),
+    },
+    Item::ExportConst {
+      binding: typed("n", Ty::Number)?,
+      init: Expr::number(1.5),
+    },
+    Item::ExportLet {
+      binding: plain("m")?,
+      init: None,
+    },
+    Item::Run(vec![Stmt::Return(None)]),
+  ];
+  std::assert_eq!(
+    of_items(items.clone(), true),
+    "(program (import \"x\") (import \"y\" (names (a a) (b c))) (export const (bind n (ty number)) (num 0x3ff8000000000000)) (export let (bind m)) (iife (return)))"
+  );
+  std::assert_eq!(
+    of_items(items, false),
+    "(program (import \"x\") (import \"y\" (names (a a) (b c))) (export const (bind n) (num 0x3ff8000000000000)) (export let (bind m)) (iife (return)))"
+  );
+  std::assert_eq!(of_items(vec![], false), "(program)");
+  Ok(())
+}

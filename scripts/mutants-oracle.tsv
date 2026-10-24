@@ -1,0 +1,44 @@
+# mutants-oracle.tsv: the mutation gate's list for the ORACLE'S digest check (see mutate.sh; format as mutants.tsv).
+# The oracle is its own cargo root. Its tests include the corpus gate, which reads the generator's output on disk, so the
+# corpus must exist and TYPEWRIGHT_CORPUS must name it (`scripts/verify.sh` writes it); then judge with every oracle test:
+#   TYPEWRIGHT_CORPUS=$(pwd)/target/tmp/typewright-corpus bash scripts/mutate.sh scripts/mutants-oracle.tsv oracle
+O01-quote-not-escaped	oracle/src/digest.rs	'"' => quoted.push_str("\\\""),	'"' => quoted.push('"'),	1	-
+O02-backslash-not-escaped	oracle/src/digest.rs	'\\' => quoted.push_str("\\\\"),	'\\' => quoted.push('\\'),	1	-
+O03-non-ascii-not-escaped	oracle/src/digest.rs	(c as u32) > 0x7e	(c as u32) > 0x2100	1	-
+O04-control-char-not-escaped	oracle/src/digest.rs	(c as u32) < 0x20	(c as u32) < 0x09	1	-
+O05-negation-lost	oracle/src/digest.rs	out.push_str(&num(-value));	out.push_str(&num(value));	1	-
+O06-negative-infinity-unrecognised	oracle/src/digest.rs	identifier.name == "Infinity"	identifier.name == "Infinit"	1	-
+O07-nan-read-as-a-name	oracle/src/digest.rs	"NaN" => out.push_str("(num NaN)"),	"NaN" => out.push_str("(name NaN)"),	1	-
+O08-and-read-as-or	oracle/src/digest.rs	oxc::ast::ast::LogicalOperator::And => "and",	oxc::ast::ast::LogicalOperator::And => "or",	1	-
+O09-equality-read-as-inequality	oracle/src/digest.rs	oxc::ast::ast::BinaryOperator::StrictEquality => "eq",	oxc::ast::ast::BinaryOperator::StrictEquality => "ne",	1	-
+O10-instanceof-read-as-add	oracle/src/digest.rs	oxc::ast::ast::BinaryOperator::Instanceof => "instanceof",	oxc::ast::ast::BinaryOperator::Instanceof => "add",	1	-
+O11-addition-read-as-instanceof	oracle/src/digest.rs	oxc::ast::ast::BinaryOperator::Addition => "add",	oxc::ast::ast::BinaryOperator::Addition => "instanceof",	1	-
+O12-not-read-as-typeof	oracle/src/digest.rs	out.push_str("(unary not ");	out.push_str("(unary typeof ");	1	-
+O13-typeof-read-as-not	oracle/src/digest.rs	out.push_str("(unary typeof ");	out.push_str("(unary not ");	1	-
+O14-member-property-dropped	oracle/src/digest.rs	out.push_str(access.property.name.as_str());	out.push_str("");	1	-
+O15-assignment-target-property-dropped	oracle/src/digest.rs	out.push_str(access.property.name.as_str());	out.push_str("");	2	-
+O16-call-arguments-dropped	oracle/src/digest.rs	for argument in &call.arguments {	for argument in call.arguments.iter().take(0) {	1	-
+O17-arrow-parameters-dropped	oracle/src/digest.rs	for parameter in &arrow.params.items {	for parameter in arrow.params.items.iter().take(0) {	1	-
+O18-arrow-return-type-dropped	oracle/src/digest.rs	if let std::option::Option::Some(returns) = &arrow.return_type {	if false && let std::option::Option::Some(returns) = &arrow.return_type {	1	-
+O19-binding-type-dropped	oracle/src/digest.rs	if let std::option::Option::Some(annotation) = annotation {	if false && let std::option::Option::Some(annotation) = annotation {	1	-
+O20-const-read-as-let	oracle/src/digest.rs	oxc::ast::ast::VariableDeclarationKind::Const => "const",	oxc::ast::ast::VariableDeclarationKind::Const => "let",	1	-
+O21-initializer-dropped	oracle/src/digest.rs	if let std::option::Option::Some(init) = &one.init {	if false && let std::option::Option::Some(init) = &one.init {	1	-
+O22-else-branch-dropped	oracle/src/digest.rs	if let std::option::Option::Some(alternate) = &branch.alternate {	if false && let std::option::Option::Some(alternate) = &branch.alternate {	1	-
+O23-import-names-dropped	oracle/src/digest.rs	if let std::option::Option::Some(specifiers) = &import.specifiers {	if false && let std::option::Option::Some(specifiers) = &import.specifiers {	1	-
+O24-import-local-name-wrong	oracle/src/digest.rs	out.push_str(named.local.name.as_str());	out.push_str("x");	1	-
+O25-iife-arguments-ignored	oracle/src/digest.rs	if !call.arguments.is_empty() || call.optional {	if call.optional {	1	-
+O26-iife-parameters-ignored	oracle/src/digest.rs	&& function.params.items.is_empty()	&& true	1	-
+O27-a-wrong-digest-passes	oracle/src/check_digest.rs	if found == expected {	if true {	1	-
+O28-first-difference-is-the-first-match	oracle/src/check_digest.rs	.position(|(left, right)| left != right)	.position(|(left, right)| left == right)	1	-
+O29-typescript-compared-with-the-javascript-digest	oracle/src/check_digest.rs	&model_typescript,	&model_javascript,	1	-
+O30-a-third-line-is-accepted	oracle/src/digest_file.rs	if lines.next().is_some() {	if false {	1	-
+O31-the-ts-label-needs-no-space	oracle/src/digest_file.rs	.and_then(|line| line.strip_prefix("ts "))	.and_then(|line| line.strip_prefix("ts"))	1	-
+O32-a-missing-digest-is-skipped	oracle/src/corpus.rs	if !digests.contains(&path.with_extension("digest")) {	if false {	1	-
+O33-a-stray-digest-is-accepted	oracle/src/corpus.rs	if !typescript.contains(&path.with_extension("ts")) {	if false {	2	-
+O34-the-corpus-never-runs-the-digest-check	oracle/src/corpus.rs	crate::check_digest::check_digest(&ts_text, &js_text, kind, &digest_text).map_err(in_pair)	std::result::Result::Ok(())	1	-
+O35-the-empty-module-is-not-recognised	oracle/src/digest.rs	[oxc::ast::ast::Statement::ExportNamedDeclaration(export)] => export.specifiers.is_empty(),	[oxc::ast::ast::Statement::ExportNamedDeclaration(export)] => false,	1	-
+O36-the-empty-module-is-always-walked	oracle/src/digest.rs	if !is_the_empty_module(&parsed.program.body) {	if true {	1	-
+O37-a-non-empty-import-is-folded	oracle/src/fold_empty_imports.rs	.is_some_and(|specifiers| specifiers.is_empty())	.is_some_and(|specifiers| !specifiers.is_empty())	1	-
+O38-the-strip-never-folds	oracle/src/erase.rs	crate::fold_empty_imports::fold_empty_imports(&mut program);	();	1	oxc 0.155's strip already writes an empty named import as an import for effect, so folding its output again changes nothing; the fold stays so the comparison does not depend on that oxc behaviour (a version that kept `import {}` would still compare equal)
+O39-the-javascript-is-never-folded	oracle/src/normalise.rs	crate::fold_empty_imports::fold_empty_imports(&mut program);	();	1	-
+O40-the-strip-elides-unused-imports	oracle/src/erase.rs	only_remove_type_imports: true,	only_remove_type_imports: false,	1	-

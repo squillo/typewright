@@ -27,6 +27,10 @@
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): RENAMED to `script_writer.rs`, a
 //!   file named for its item. Code unchanged; the docs name the DOM interface table as a `fixed`
 //!   source (the type printer's inline names moved there).
+//! - 2026-10-24T00:40:00Z @AI(PRD-875-EXT P2): `mark`, `begins_with_since` and `parenthesize_since`: a
+//!   statement printer can ask whether what it just wrote begins with a given character and, if that is a
+//!   hazard, wrap it. Found by the generated-program check (`tests/printer_roundtrip.rs`): a statement
+//!   LED by an object literal but not equal to one (`{}.b;`) printed as a block.
 
 /// The printer's output buffer and position.
 #[derive(Debug)]
@@ -50,6 +54,26 @@ impl ScriptWriter {
       depth: 0,
       line_start: true,
     }
+  }
+
+  /// A mark at the START of the next piece, for `begins_with_since` and `parenthesize_since`. The line's
+  /// owed indent is written first, so the mark is after the indent and a wrap never touches it.
+  pub(crate) fn mark(&mut self) -> usize {
+    if self.line_start {
+      self.begin('(');
+    }
+    self.out.len()
+  }
+
+  /// Whether the text written since `mark` begins with `first`.
+  pub(crate) fn begins_with_since(&self, mark: usize, first: char) -> bool {
+    self.out[mark..].starts_with(first)
+  }
+
+  /// Wraps everything written since `mark` in parentheses.
+  pub(crate) fn parenthesize_since(&mut self, mark: usize) {
+    self.out.insert(mark, '(');
+    self.out.push(')');
   }
 
   /// Writes one token from the closed token table.
@@ -258,6 +282,54 @@ mod tests {
     writer.newline();
     writer.fixed("c");
     std::assert_eq!(writer.finish(), "a \n    b\nc");
+  }
+
+  #[test]
+  fn a_mark_is_taken_after_the_owed_indent_and_a_wrap_never_precedes_it() {
+    // Test: at level two with an indent owed, `mark` writes the indent and returns the offset after it;
+    // `begins_with_since` reads the text after the mark; `parenthesize_since` puts `(` right after the
+    // indent and `)` at the end.
+    // Justification: the wrap is spliced into the buffer, so a mark taken before the indent was written
+    // would put the parenthesis in front of the indentation.
+    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let mut writer = super::ScriptWriter::new(style);
+    writer.indent();
+    writer.indent();
+    let mark = writer.mark();
+    std::assert_eq!(mark, 4);
+    writer.fixed("x");
+    std::assert!(writer.begins_with_since(mark, 'x'));
+    std::assert!(!writer.begins_with_since(mark, 'y'));
+    writer.parenthesize_since(mark);
+    std::assert_eq!(writer.finish(), "    (x)");
+  }
+
+  #[test]
+  fn a_wrap_touches_only_what_was_written_since_its_mark() {
+    // Test: text written before the mark, on an earlier line, is left exactly as it was.
+    // Justification: `parenthesize_since` must splice at the mark and nowhere else.
+    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let mut writer = super::ScriptWriter::new(style);
+    writer.fixed("pre");
+    writer.newline();
+    let mark = writer.mark();
+    std::assert_eq!(mark, 4);
+    writer.fixed("x");
+    writer.fixed(".");
+    writer.fixed("y");
+    writer.parenthesize_since(mark);
+    std::assert_eq!(writer.finish(), "pre\n(x.y)");
+  }
+
+  #[test]
+  fn a_mark_in_the_middle_of_a_line_writes_nothing() {
+    // Test: with a line already started, `mark` returns the current length and changes nothing.
+    // Justification: only an owed indent is written by `mark`; it must not add a space or a character.
+    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let mut writer = super::ScriptWriter::new(style);
+    writer.fixed("a");
+    std::assert_eq!(writer.mark(), 1);
+    std::assert_eq!(writer.finish(), "a");
   }
 
   #[test]

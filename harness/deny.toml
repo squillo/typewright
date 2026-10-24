@@ -9,21 +9,15 @@ all-features = true
 
 [advisories]
 version = 2
-ignore = [
-  # RUSTSEC-2024-0436: `paste` is unmaintained. An informational notice, NOT a vulnerability, and the
-  # advisory itself says no safe upgrade is available. It arrives through the JavaScript engine itself
-  # (boa_engine -> boa_string -> paste), which this crate cannot do without. The crate is DEV-ONLY
-  # (SQUILLO_BOOK ch15 §527: nothing that ships may depend on the engine harness), so the notice never
-  # reaches a shipped artifact. EXIT: remove this entry when Boa drops `paste`.
-  { id = "RUSTSEC-2024-0436", reason = "unmaintained notice; arrives via boa_engine; dev-only crate; no upgrade exists" },
-]
+# No advisory is ignored. (RUSTSEC-2024-0436, `paste` unmaintained, was ignored while Boa 0.21 depended on it;
+# Boa 0.22 uses `pastey`, so the entry's own EXIT condition was met on 2026-10-23 and it was removed: a stale
+# ignore would silently pre-approve that advisory if a crate ever brought it back.)
+ignore = []
 
 [licenses]
 version = 2
 allow = [
   "Apache-2.0",
-  "Apache-2.0 WITH LLVM-exception",
-  "BSD-2-Clause",
   "BSD-3-Clause",
   "BSL-1.0",
   "MIT",

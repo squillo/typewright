@@ -1,0 +1,40 @@
+//! `ModuleItem`: one top-level item of an ES module (`TsModule::module`).
+//!
+//! Imports and exports are legal only at the top level of a module, so they are not `Stmt`s (a
+//! `Stmt` can sit inside an `if`, a block or a function body, where an `import` is a SyntaxError).
+//! Every sequence of `ModuleItem`s is a valid module, whatever the order: imports are hoisted, an
+//! export is a declaration, and `Run` is the house IIFE, inside which a `return` is valid.
+//!
+//! TypeScript-only in the sense that Python has no `export`: this node lives with the other
+//! TypeScript module forms, not in the language-neutral `Stmt`.
+//!
+//! Revision History
+//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW. `Import`, `ExportConst`, `ExportLet`, `Run`.
+
+/// One top-level item of an ES module.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ModuleItem {
+  /// `import 'specifier';` or `import { … } from 'specifier';`.
+  Import {
+    /// The specifier, printed as a string literal by the one encoder (any text is a valid one).
+    specifier: std::string::String,
+    /// What the import binds.
+    clause: crate::domain::ts_module::import_clause::ImportClause,
+  },
+  /// `export const binding = init;`.
+  ExportConst {
+    /// The exported name and its annotation.
+    binding: crate::domain::ts_module::binding::Binding,
+    /// The initializer (a `const` always has one).
+    init: crate::domain::ts_module::expr::Expr,
+  },
+  /// `export let binding;` or `export let binding = init;`.
+  ExportLet {
+    /// The exported name and its annotation.
+    binding: crate::domain::ts_module::binding::Binding,
+    /// The initializer, if any.
+    init: std::option::Option<crate::domain::ts_module::expr::Expr>,
+  },
+  /// The house IIFE of these statements, `(function () { … })();`.
+  Run(std::vec::Vec<crate::domain::ts_module::stmt::Stmt>),
+}

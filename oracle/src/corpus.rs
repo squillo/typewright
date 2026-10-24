@@ -1,12 +1,16 @@
 //! `check_corpus`: run the oracle over every pair in a corpus directory, strictly.
 //!
-//! The corpus is the generator's own output on disk: `<name>.<kind>.ts` beside `<name>.<kind>.js`.
+//! The corpus is the generator's own output on disk: `<name>.<kind>.ts` beside `<name>.<kind>.js` and
+//! `<name>.<kind>.digest`, the generator's structural digest of the MODEL that both were printed from.
 //! The reader refuses everything that could let a pair escape unchecked: an empty directory, a `.ts`
 //! with no `.js` (or the reverse), an unknown kind label, and any file that is not a corpus file. A
 //! gate that passes on nothing is no gate, so "nothing here" is an error, not a pass.
 //!
 //! Revision History
 //! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
+//! - 2026-10-23T22:45:00Z @AI(PRD-875-EXT P2): a `.digest` file is part of a pair and is REQUIRED beside every
+//!   one (a pair with no model digest verifies nothing about the tree, so it is refused, never skipped);
+//!   `check_digest` runs after `check_pair`.
 
 /// A refusal about one path.
 fn refuse(path: &std::path::Path, reason: &str) -> crate::oracle_error::OracleError {
@@ -16,30 +20,41 @@ fn refuse(path: &std::path::Path, reason: &str) -> crate::oracle_error::OracleEr
   }
 }
 
-/// The `.ts` and the `.js` files of the directory, each sorted. Any other entry is refused.
+/// The corpus files of a directory, each kind sorted.
+struct Listing {
+  /// The `.ts` files.
+  typescript: std::vec::Vec<std::path::PathBuf>,
+  /// The `.js` files.
+  javascript: std::vec::Vec<std::path::PathBuf>,
+  /// The `.digest` files.
+  digests: std::vec::Vec<std::path::PathBuf>,
+}
+
+/// The `.ts`, `.js` and `.digest` files of the directory, each sorted. Any other entry is refused.
 fn list(
   directory: &std::path::Path,
-) -> std::result::Result<
-  (
-    std::vec::Vec<std::path::PathBuf>,
-    std::vec::Vec<std::path::PathBuf>,
-  ),
-  crate::oracle_error::OracleError,
-> {
+) -> std::result::Result<Listing, crate::oracle_error::OracleError> {
   let entries = std::fs::read_dir(directory).map_err(|e| refuse(directory, &e.to_string()))?;
-  let mut typescript = std::vec::Vec::new();
-  let mut javascript = std::vec::Vec::new();
+  let mut listing = Listing {
+    typescript: std::vec::Vec::new(),
+    javascript: std::vec::Vec::new(),
+    digests: std::vec::Vec::new(),
+  };
   for entry in entries {
     let path = entry.map_err(|e| refuse(directory, &e.to_string()))?.path();
     match path.extension().and_then(|extension| extension.to_str()) {
-      std::option::Option::Some("ts") => typescript.push(path),
-      std::option::Option::Some("js") => javascript.push(path),
-      _ => return std::result::Result::Err(refuse(&path, "not a .ts or .js corpus file")),
+      std::option::Option::Some("ts") => listing.typescript.push(path),
+      std::option::Option::Some("js") => listing.javascript.push(path),
+      std::option::Option::Some("digest") => listing.digests.push(path),
+      _ => {
+        return std::result::Result::Err(refuse(&path, "not a .ts, .js or .digest corpus file"));
+      }
     }
   }
-  typescript.sort();
-  javascript.sort();
-  std::result::Result::Ok((typescript, javascript))
+  listing.typescript.sort();
+  listing.javascript.sort();
+  listing.digests.sort();
+  std::result::Result::Ok(listing)
 }
 
 /// The pair `<stem>.ts` / `<stem>.js` named by the TypeScript path, checked.
@@ -67,20 +82,27 @@ fn check_one(
     std::fs::read_to_string(typescript).map_err(|e| refuse(typescript, &e.to_string()))?;
   let js_text = std::fs::read_to_string(&javascript_path)
     .map_err(|e| refuse(&javascript_path, &e.to_string()))?;
-  crate::check_pair::check_pair(&ts_text, &js_text, kind).map_err(|source| {
-    crate::oracle_error::OracleError::InPair {
-      pair,
-      source: std::boxed::Box::new(source),
-    }
-  })
+  let digest_path = typescript.with_extension("digest");
+  let digest_text =
+    std::fs::read_to_string(&digest_path).map_err(|e| refuse(&digest_path, &e.to_string()))?;
+  let in_pair = |source| crate::oracle_error::OracleError::InPair {
+    pair: pair.clone(),
+    source: std::boxed::Box::new(source),
+  };
+  crate::check_pair::check_pair(&ts_text, &js_text, kind).map_err(in_pair)?;
+  crate::check_digest::check_digest(&ts_text, &js_text, kind, &digest_text).map_err(in_pair)
 }
 
 /// Check every pair under `directory` and return how many were checked. Fails on the first refusal.
 pub fn check_corpus(
   directory: &std::path::Path,
 ) -> std::result::Result<usize, crate::oracle_error::OracleError> {
-  let (typescript, javascript) = list(directory)?;
-  if typescript.is_empty() && javascript.is_empty() {
+  let Listing {
+    typescript,
+    javascript,
+    digests,
+  } = list(directory)?;
+  if typescript.is_empty() && javascript.is_empty() && digests.is_empty() {
     return std::result::Result::Err(crate::oracle_error::OracleError::EmptyCorpus {
       directory: directory.display().to_string(),
     });
@@ -90,9 +112,20 @@ pub fn check_corpus(
       return std::result::Result::Err(refuse(path, "a .js with no .ts beside it"));
     }
   }
+  for path in &digests {
+    if !typescript.contains(&path.with_extension("ts")) {
+      return std::result::Result::Err(refuse(path, "a .digest with no .ts beside it"));
+    }
+  }
   for path in &typescript {
     if !javascript.contains(&path.with_extension("js")) {
       return std::result::Result::Err(refuse(path, "a .ts with no .js beside it"));
+    }
+    if !digests.contains(&path.with_extension("digest")) {
+      return std::result::Result::Err(refuse(
+        path,
+        "a .ts with no .digest beside it (a pair with no model digest verifies nothing about the tree)",
+      ));
     }
     check_one(path)?;
   }
