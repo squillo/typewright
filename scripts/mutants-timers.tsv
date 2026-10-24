@@ -1,0 +1,28 @@
+# mutants-timers.tsv: the mutation gate's list for TIMERS in the Boa harness (setTimeout, setInterval, the clears, AdvanceTime). See mutate.sh.
+# Judged by the harness's own tests (harness/tests/host_timers.rs and the next_due unit tests), run in harness/:
+#   bash scripts/mutate.sh scripts/mutants-timers.tsv harness
+M01-a-timer-due-at-the-target-does-not-run	harness/src/host/next_due.rs	.filter(|(_, (due, _))| *due <= target)	.filter(|(_, (due, _))| *due < target)	1	-
+M02-the-latest-timer-runs-first	harness/src/host/next_due.rs	.min_by_key(|(_, key)| **key)	.max_by_key(|(_, key)| **key)	1	-
+M03-timers-are-ordered-by-creation-only	harness/src/host/next_due.rs	.min_by_key(|(_, key)| **key)	.min_by_key(|(_, key)| key.1)	1	-
+M04-a-non-function-callback-is-accepted	harness/src/host/create_timer.rs	.filter(|object| object.is_callable())	.filter(|_object| true)	1	-
+M05-a-zero-delay-becomes-one	harness/src/host/create_timer.rs	value.to_i32(context)?.max(0) as u64	value.to_i32(context)?.max(1) as u64	1	-
+M06-an-interval-keeps-a-zero-period	harness/src/host/create_timer.rs	std::option::Option::Some(delay.max(1))	std::option::Option::Some(delay)	1	-
+M07-a-timer-is-due-at-its-delay-not-after-it	harness/src/host/create_timer.rs	due: now + delay,	due: delay,	1	-
+M08-the-first-extra-argument-is-lost	harness/src/host/create_timer.rs	.skip(2)	.skip(3)	1	-
+M09-ids-share-the-creation-order-counter	harness/src/host/create_timer.rs	crate::host::next_counter::next_counter("next_timer_id", context)? as u32	crate::host::next_counter::next_counter("next_timer_seq", context)? as u32	1	-
+M10-clear-keeps-only-the-cleared-timer	harness/src/host/clear_timer.rs	timers.retain(|timer| i64::from(timer.id) != i64::from(id));	timers.retain(|timer| i64::from(timer.id) == i64::from(id));	1	-
+M11-the-clock-does-not-move-to-a-timer	harness/src/host/advance_time.rs	if due > current {	if false {	1	-
+M12-an-interval-is-never-pushed-on	harness/src/host/advance_time.rs	timers[index].due = due + period;	timers[index].due = due;	1	-
+M13-a-timeout-is-never-removed	harness/src/host/advance_time.rs	timers.remove(index);	();	1	-
+M14-promise-jobs-are-not-drained-between-timers	harness/src/host/advance_time.rs	crate::drain_jobs::drain_jobs(context, stage)?;	();	1	-
+M15-the-firing-limit-is-ignored	harness/src/host/advance_time.rs	if fired > crate::limits::TIMER_FIRING_LIMIT {	if false {	1	-
+M16-the-clock-stops-at-the-last-timer	harness/src/host/advance_time.rs	if current < target {	if false {	1	-
+M17-the-callback-gets-no-arguments	harness/src/host/advance_time.rs	.call(&boa_engine::JsValue::undefined(), &timer.args, context)	.call(&boa_engine::JsValue::undefined(), &[], context)	1	-
+M18-a-timeout-is-stored-as-an-interval	harness/src/host/write_timers.rs	timer.period.map_or(0.0, |period| period as f64)	timer.period.map_or(5.0, |period| period as f64)	1	-
+M19-advance-time-does-nothing	harness/src/kick_off.rs	crate::host::advance_time::advance_time(context, clock, &stage, *millis)?;	();	1	-
+M20-the-timers-are-never-installed	harness/src/host/install_host.rs	crate::host::install_timers::install_timers(context)?;	();	1	-
+M21-an-interval-runs-once	harness/src/host/set_interval.rs	create_timer("setInterval", arguments, true, context)	create_timer("setInterval", arguments, false, context)	1	-
+M22-a-timeout-repeats	harness/src/host/set_timeout.rs	create_timer("setTimeout", arguments, false, context)	create_timer("setTimeout", arguments, true, context)	1	-
+M23-ids-skip-a-number	harness/src/host/next_counter.rs	current as u64 + 1	current as u64 + 2	1	-
+M24-ids-start-at-six	harness/src/host/registry.rs	boa_engine::JsValue::from(0),	boa_engine::JsValue::from(5),	1	-
+M25-a-zero-period-is-an-interval	harness/src/host/read_timers.rs	period: if period < 1.0 {	period: if period < 0.0 {	1	-

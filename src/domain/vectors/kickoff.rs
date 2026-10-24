@@ -16,6 +16,9 @@
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the object-conversion rule
 //!   (`json_member_order`), so an argument's observable key order is one answer in every cargo root.
 //! - 2026-10-23T15:41:02Z @AI(PRD-875-EXT P1): `Dispatch` added LAST-POSITION (§172): a DOM event dispatched at a node, as typed data.
+//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): `AdvanceTime` added LAST-POSITION (§172): virtual time moves
+//!   forward, and the timers that fall due run. A session's time never moves on its own, so a vector says
+//!   exactly how much passes, the same way it says which events happen.
 
 /// One step that starts or drives a loaded session.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,5 +37,14 @@ pub enum Kickoff {
     target: crate::domain::vectors::global_path::GlobalPath,
     /// The event to dispatch.
     event: crate::domain::vectors::dom_event::DomEvent,
+  },
+  /// Move virtual time forward by `millis` milliseconds. Every timer that falls due within the span runs,
+  /// in the order of its due time (ties in the order the timers were created), with the promise jobs each
+  /// one queued drained before the next runs; a timer a callback creates runs in the same span if it falls
+  /// due within it. `0` runs the timers that are due now (a `setTimeout(f, 0)`). The clock a script reads
+  /// (`Date.now()`) moves with it.
+  AdvanceTime {
+    /// How many milliseconds pass.
+    millis: u64,
   },
 }

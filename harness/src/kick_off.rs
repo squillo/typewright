@@ -1,16 +1,18 @@
 //! `kick_off`: run one kickoff step, then drain the jobs it queued.
 //!
-//! Two kinds: `Call` a function by path, and `Dispatch` a DOM event at a node by path. Either way the
+//! Three kinds: `Call` a function by path, `Dispatch` a DOM event at a node by path, and `AdvanceTime`. Either way the
 //! promise jobs it queued run before the next step, because a seam's async tail is part of its behaviour.
 //!
 //! Revision History
 //! - 2026-10-23T15:42:04Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-23T15:42:04Z @AI(PRD-875-EXT P1): `Dispatch` (the core's last-position variant) handled: the event is dispatched
 //!   at the node the path names.
+//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): `AdvanceTime` handled (`host::advance_time`); the clock is a parameter.
 
 /// Runs `kickoff` (position `index`).
 pub fn kick_off(
   context: &mut boa_engine::Context,
+  clock: &boa_engine::context::time::FixedClock,
   index: usize,
   kickoff: &typewright::domain::vectors::kickoff::Kickoff,
 ) -> std::result::Result<(), crate::harness_error::HarnessError> {
@@ -21,6 +23,9 @@ pub fn kick_off(
     }
     typewright::domain::vectors::kickoff::Kickoff::Dispatch { target, event } => {
       dispatch_at(context, index, &stage, target, *event)?;
+    }
+    typewright::domain::vectors::kickoff::Kickoff::AdvanceTime { millis } => {
+      crate::host::advance_time::advance_time(context, clock, &stage, *millis)?;
     }
   }
   crate::drain_jobs::drain_jobs(context, &stage)

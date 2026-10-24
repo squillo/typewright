@@ -2,7 +2,7 @@
 # H = harness (session, reads, console, rejections), D = the DOM host, S = the selector engine.
 H01-no-job-drain-after-load	harness/src/run_session.rs	crate::drain_jobs::drain_jobs(&mut context, "jobs")?;	();	1	-
 H02-prelude-never-runs	harness/src/run_session.rs	crate::eval_classic::eval_classic(&mut context, &stage, prelude.js())?;	let _ = (&stage, prelude);	1	-
-H03-seeded-host-allowed	harness/src/run_session.rs	if seeded {	if false {	1	-
+H03-seeded-host-allowed	harness/src/run_session.rs	if !session.host.fetch.rows.is_empty() {	if false {	1	-
 H04-rejections-unchecked	harness/src/run_session.rs	rejections.unhandled()	std::vec::Vec::<std::string::String>::new()	1	-
 H05-function-not-refused	harness/src/from_js.rs	if object.is_callable() {	if false {	1	-
 H06-cycle-unchecked	harness/src/from_js.rs	if stack.contains(object) {	if false {	1	-
@@ -63,5 +63,5 @@ L15-refusals-not-reported	harness/src/run_session.rs	outcome.refusals = loader.r
 L16-stubs-not-checked	harness/src/run_session.rs	crate::check_stubs::check_stubs(&session.stub_modules)?;	();	1	-
 L17-stubs-not-parsed	harness/src/run_session.rs	crate::register_stubs::register_stubs(&mut context, &loader, &session.stub_modules)?;	();	1	-
 L18-module-run-as-classic	harness/src/run_session.rs	crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?	crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?	1	-
-L19-classic-run-as-module	harness/src/run_session.rs	crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?	crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?	1	a generated classic program is an IIFE with no sloppy-only syntax and no `this`, so it behaves the same under the module grammar; only module syntax tells the two apart
+L19-classic-run-as-module	harness/src/run_session.rs	crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?	crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?	1	-
 L20-default-loader-reads-the-file-system	harness/src/new_context.rs	.module_loader(loader)	.module_loader(std::rc::Rc::new(boa_engine::module::SimpleModuleLoader::new(".").unwrap()))	1	-

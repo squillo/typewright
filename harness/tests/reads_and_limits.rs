@@ -13,11 +13,16 @@
 //!   said it expired when modules were bound; they are bound now. Its replacement is `modules.rs`
 //!   (a module runs as a module, a declared stub is served, an undeclared specifier is refused and
 //!   recorded, a malformed stub is reported). No other test in this file changed.
+//! - 2026-10-24T04:10:00Z @AI(PRD-875-EXT P1): `a_seeded_host_is_refused_not_silently_ignored` now seeds a
+//!   FETCH ROW instead of localStorage, with Scott's per-edit permission (asked on a card). Storage and
+//!   cookies are bound (`host_state.rs` holds their tests), so seeding them is no longer refused; the
+//!   test's expected value (`Unsupported`) is unchanged and its seed moved to what is still unbound.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
 extern crate boa_engine as _;
 extern crate thiserror as _;
+extern crate url as _;
 
 mod common;
 
@@ -312,15 +317,21 @@ fn the_clock_is_fixed_so_a_script_sees_the_same_time_every_run() -> std::result:
 
 #[test]
 fn a_seeded_host_is_refused_not_silently_ignored() -> std::result::Result<(), Failure> {
-  // Test: a session that seeds localStorage is `Unsupported` until the storage host is bound.
-  // Justification: running it would report the seed back unchanged, a pass for a host nothing bound.
+  // Test: a session that seeds a fetch row is `Unsupported` until the fetch host is bound.
+  // Justification: running it would ignore the scripted response, a pass for a host nothing bound. (This
+  // test seeded localStorage until storage was bound; its expected value is unchanged and only the seed
+  // moved to what is still unbound, with Scott's permission.)
   let mut session = common::session(std::vec![], std::vec![], &[])?;
-  session.host.env.local_storage.entries.push(
-    typewright::domain::vectors::host::storage_entry::StorageEntry {
-      key: std::string::String::from("k"),
-      value: std::string::String::from("v"),
-    },
-  );
+  session
+    .host
+    .fetch
+    .rows
+    .push(typewright::domain::vectors::host::fetch_row::FetchRow::new(
+      typewright::domain::vectors::host::fetch_method::FetchMethod::Get,
+      "https://example.test/data",
+      200,
+      "ok",
+    )?);
   let error = refusal(&session)?;
   std::assert!(
     std::matches!(

@@ -1,0 +1,42 @@
+# mutants-host.tsv: the mutation gate's list for the HOST STATE in the Boa harness (storage, cookies, location, effects). See mutate.sh.
+# Judged by the harness's own tests (harness/tests/host_state.rs and the host unit tests), run in harness/:
+#   bash scripts/mutate.sh scripts/mutants-host.tsv harness
+W01-a-missing-key-reads-undefined	harness/src/host/storage_get_item.rs	.unwrap_or_else(boa_engine::JsValue::null)	.unwrap_or_else(boa_engine::JsValue::undefined)	1	-
+W02-an-overwrite-is-lost	harness/src/host/storage_set_item.rs	std::option::Option::Some(slot) => slot.1 = value,	std::option::Option::Some(_slot) => {}	1	-
+W03-a-new-key-is-never-stored	harness/src/host/storage_set_item.rs	std::option::Option::None => pairs.push((key, value)),	std::option::Option::None => {}	1	-
+W04-remove-keeps-only-the-removed-key	harness/src/host/storage_remove_item.rs	pairs.retain(|(stored, _)| *stored != key);	pairs.retain(|(stored, _)| *stored == key);	1	-
+W05-clear-clears-nothing	harness/src/host/storage_clear.rs	crate::host::write_entries::write_entries(&holder, &[], context)?;	();	1	-
+W06-key-always-reads-the-first	harness/src/host/storage_key.rs	.get(index as usize)	.get(0)	1	-
+W07-length-is-always-zero	harness/src/host/storage_length.rs	pairs.len() as i32	0	1	-
+W08-a-missing-argument-is-coerced	harness/src/host/required_string.rs	if arguments.len() < needed {	if false {	1	-
+W09-the-plural-is-swapped	harness/src/host/required_string.rs	if needed == 1 { "" } else { "s" },	if needed == 1 { "s" } else { "" },	1	-
+W10-a-seeded-repeat-keeps-the-first-value	harness/src/host/make_storage.rs	std::option::Option::Some(slot) => slot.1 = entry.value.clone(),	std::option::Option::Some(_slot) => {}	1	-
+W11-define-property-is-a-way-round-the-guard	harness/src/host/make_storage.rs	.define_property(crate::host::storage_guard::storage_guard)	 	1	-
+W12-the-set-trap-is-dropped	harness/src/host/make_storage.rs	.set(crate::host::storage_guard::storage_guard)	 	1	the defineProperty trap also fires for an ordinary [[Set]] on the proxy (OrdinarySet defines through the receiver), so the set trap is redundant by the spec; it stays so the refusal does not depend on that chain
+W13-expires-is-accepted	harness/src/host/cookie_assignment.rs	if key.eq_ignore_ascii_case("expires") {	if false {	1	-
+W14-max-age-zero-does-not-delete	harness/src/host/cookie_assignment.rs	.is_ok_and(|seconds| seconds <= 0)	.is_ok_and(|seconds| seconds < 0)	1	-
+W15-an-unstorable-cookie-is-stored	harness/src/host/cookie_assignment.rs	if typewright::domain::vectors::host::cookie::Cookie::new(name, value).is_err() {	if false {	1	-
+W16-a-cookie-is-never-replaced	harness/src/host/cookie_set.rs	std::option::Option::Some(slot) => slot.1 = value,	std::option::Option::Some(_slot) => {}	1	-
+W17-a-delete-keeps-the-others-only	harness/src/host/cookie_set.rs	pairs.retain(|(stored, _)| *stored != name);	pairs.retain(|(stored, _)| *stored == name);	1	-
+W18-cookies-join-without-a-space	harness/src/host/cookie_get.rs	.join("; ")	.join(";")	1	-
+W19-a-seeded-repeat-cookie-keeps-the-first	harness/src/host/install_cookies.rs	std::option::Option::Some(slot) => slot.1 = std::string::String::from(cookie.value()),	std::option::Option::Some(_slot) => {}	1	-
+W20-session-storage-is-reported-as-local	harness/src/host/read_env.rs	env.local_storage = seed;	env.session_storage = seed;	1	-
+W21-a-navigation-is-not-resolved	harness/src/host/navigate.rs	base.join(target)	url::Url::parse(target)	1	-
+W22-every-navigation-is-an-assign	harness/src/host/record_navigation.rs	boa_engine::JsString::from(api.js_name())	boa_engine::JsString::from("location.assign")	1	-
+W23-the-effect-kind-is-misread	harness/src/host/read_effects.rs	"navigation" => {	"nav" => {	1	-
+W24-every-part-can-be-assigned	harness/src/host/part_setter.rs	if part != crate::host::location_part::LocationPart::Href {	if false {	1	-
+W25-an-href-set-is-recorded-as-an-assign	harness/src/host/part_setter.rs	typewright::domain::vectors::host::navigation_api::NavigationApi::HrefSet,	typewright::domain::vectors::host::navigation_api::NavigationApi::Assign,	1	-
+W26-an-assign-is-recorded-as-a-replace	harness/src/host/location_assign.rs	typewright::domain::vectors::host::navigation_api::NavigationApi::Assign,	typewright::domain::vectors::host::navigation_api::NavigationApi::Replace,	1	-
+W27-a-replace-is-recorded-as-an-assign	harness/src/host/location_replace.rs	typewright::domain::vectors::host::navigation_api::NavigationApi::Replace,	typewright::domain::vectors::host::navigation_api::NavigationApi::Assign,	1	-
+W28-every-part-reads-the-first	harness/src/host/part_getter.rs	let part = crate::host::location_part::LocationPart::ALL[*index];	let part = crate::host::location_part::LocationPart::ALL[0];	1	-
+W29-an-empty-query-is-spelled-with-its-mark	harness/src/host/location_part.rs	std::option::Option::Some(query) if !query.is_empty() => std::format!("?{query}"),	std::option::Option::Some(query) => std::format!("?{query}"),	1	-
+W30-the-protocol-loses-its-colon	harness/src/host/location_part.rs	LocationPart::Protocol => std::format!("{}:", url.scheme()),	LocationPart::Protocol => std::format!("{}", url.scheme()),	1	-
+W31-the-pathname-is-empty	harness/src/host/location_part.rs	LocationPart::Pathname => std::string::String::from(url.path()),	LocationPart::Pathname => std::string::String::new(),	1	-
+W32-the-origin-is-the-href	harness/src/host/location_part.rs	LocationPart::Origin => url.origin().ascii_serialization(),	LocationPart::Origin => std::string::String::from(url.as_str()),	1	-
+W33-a-foreign-receiver-is-accepted-with-another-message	harness/src/host/storage_holder.rs	.ok_or_else(|| crate::host::type_error::type_error("Illegal invocation"))	.ok_or_else(|| crate::host::type_error::type_error("bad receiver"))	1	-
+W34-the-registry-is-writable	harness/src/host/registry.rs	boa_engine::property::Attribute::empty(),	boa_engine::property::Attribute::WRITABLE,	1	-
+W35-location-is-never-installed	harness/src/host/install_host.rs	crate::host::install_location::install_location(env, context)?;	();	1	-
+W36-cookies-are-never-installed	harness/src/host/install_host.rs	crate::host::install_cookies::install_cookies(env, context)?;	();	1	-
+W38-a-bad-location-is-not-refused	harness/src/run_session.rs	if let std::result::Result::Err(error) = url::Url::parse(href) {	if let std::result::Result::Err(error) = url::Url::parse("https://valid.test/") {	1	-
+W39-the-outcome-host-is-the-seed	harness/src/run_session.rs	let host = crate::host::read_env::read_env(&session.host.env, &mut context)?;	let host = session.host.env.settled();	1	-
+W40-the-outcome-has-no-effects	harness/src/run_session.rs	outcome.effects = effects;	();	1	-

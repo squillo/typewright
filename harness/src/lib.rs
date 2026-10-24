@@ -27,6 +27,7 @@ pub mod eval_classic;
 pub mod eval_module;
 pub mod from_js;
 pub mod harness_error;
+pub mod host;
 pub mod install_console;
 pub mod kick_off;
 pub mod limits;

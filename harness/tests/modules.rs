@@ -13,6 +13,7 @@
 // `unused_crate_dependencies` quiet.
 extern crate boa_engine as _;
 extern crate thiserror as _;
+extern crate url as _;
 
 mod common;
 

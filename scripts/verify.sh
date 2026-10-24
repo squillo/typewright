@@ -20,7 +20,7 @@
 #   9  harness      round-trip vectors executed through the one Boa harness
 #
 # NOT part of this run, because it is slow (one cargo test per mutant) and edits source files while it runs:
-# the mutation gates, which prove the tests above can FAIL. Run all six before any push that changes code:
+# the mutation gates, which prove the tests above can FAIL. Run all nine before any push that changes code:
 #   bash scripts/mutate.sh                                              the typed layer (scripts/mutants.tsv)
 #   bash scripts/mutate.sh scripts/mutants-harness.tsv harness          the harness (scripts/mutants-harness.tsv)
 #   bash scripts/mutate.sh scripts/mutants-printer.tsv .                the ES module printer (scripts/mutants-printer.tsv),
@@ -30,6 +30,9 @@
 #   TYPEWRIGHT_CORPUS=$PWD/target/tmp/typewright-corpus bash scripts/mutate.sh scripts/mutants-oracle.tsv oracle   the oracle (scripts/mutants-oracle.tsv),
 #                                                                       judged by every oracle test; run verify.sh first (it writes the corpus)
 #   bash scripts/mutate.sh scripts/mutants-digest.tsv . "--test printer_digest"  the model-side digest walker (scripts/mutants-digest.tsv)
+#   bash scripts/mutate.sh scripts/mutants-host-core.tsv . "--lib"      the core's navigation types (scripts/mutants-host-core.tsv)
+#   bash scripts/mutate.sh scripts/mutants-host.tsv harness             host state: storage, cookies, location (scripts/mutants-host.tsv)
+#   bash scripts/mutate.sh scripts/mutants-timers.tsv harness           timers and AdvanceTime (scripts/mutants-timers.tsv)
 
 set -u
 cd "$(dirname "$0")/.." || exit 1

@@ -3,8 +3,8 @@
 //! In order: build a fresh context; install the console; load each prelude (classic), then the script
 //! under test; drain the promise jobs; run each kickoff in order, draining after each; read each
 //! requested path, strictly; then fail the session if any promise rejection went unhandled. The
-//! outcome's host is the fixture's, settled, because no host binding exists yet to change it: a session
-//! that seeds storage, cookies or fetch rows is REFUSED as unsupported rather than silently ignored.
+//! outcome's host is the env the run left, settled (`host`), and its effects are what the host recorded; a
+//! session that seeds fetch rows is REFUSED as unsupported (the fetch host is not bound), never ignored.
 //!
 //! The script under test runs as a classic script or as an ES module, by its kind. Imports are served
 //! only by the session's declared stub modules (`StubLoader`); every specifier the engine asked for is
@@ -17,6 +17,13 @@
 //!   by its kind, stubs are checked and registered, and the outcome reports requested specifiers and
 //!   refusals. A classic or module-kind prelude is still `Malformed`; only a seeded host stays
 //!   `Unsupported`.
+//! - 2026-10-24T04:00:00Z @AI(PRD-875-EXT P1): the host state is bound (`host`): storage, cookies and
+//!   location are seeded from the session's `HostEnv` before any script loads, and the outcome carries the
+//!   env as the run left it (`settled()`) and the effects it recorded (navigations). A seeded host is no
+//!   longer refused wholesale: only FETCH ROWS stay `Unsupported`, and a location that is not a URL is
+//!   `Malformed`.
+//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): the session owns its fixed clock and hands it to the context and to
+//!   the kickoffs, so `AdvanceTime` moves the time a script reads.
 
 /// Runs `session` to an outcome, or says why it cannot.
 pub fn run_session(
@@ -29,13 +36,22 @@ pub fn run_session(
   crate::check_stubs::check_stubs(&session.stub_modules)?;
   let rejections = std::rc::Rc::new(crate::rejection_log::RejectionLog::default());
   let loader = crate::stub_loader::StubLoader::new();
-  let mut context = crate::new_context::new_context(rejections.clone(), loader.clone())?;
+  let clock = std::rc::Rc::new(boa_engine::context::time::FixedClock::from_millis(
+    crate::limits::CLOCK_START_MILLIS,
+  ));
+  let mut context =
+    crate::new_context::new_context(clock.clone(), rejections.clone(), loader.clone())?;
   let log = crate::install_console::install_console(&mut context).map_err(|error| {
     crate::harness_error::HarnessError::Context {
       message: crate::describe_error::describe_error(&error, &mut context),
     }
   })?;
   crate::dom::install_dom::install_dom(&mut context).map_err(|error| {
+    crate::harness_error::HarnessError::Context {
+      message: crate::describe_error::describe_error(&error, &mut context),
+    }
+  })?;
+  crate::host::install_host::install_host(&session.host.env, &mut context).map_err(|error| {
     crate::harness_error::HarnessError::Context {
       message: crate::describe_error::describe_error(&error, &mut context),
     }
@@ -55,7 +71,7 @@ pub fn run_session(
   }
   crate::drain_jobs::drain_jobs(&mut context, "jobs")?;
   for (index, kickoff) in session.kickoffs.iter().enumerate() {
-    crate::kick_off::kick_off(&mut context, index, kickoff)?;
+    crate::kick_off::kick_off(&mut context, &clock, index, kickoff)?;
   }
   let values = session
     .reads
@@ -74,8 +90,10 @@ pub fn run_session(
       message: crate::describe_error::describe_error(&error, &mut context),
     }
   })?;
-  let mut outcome =
-    typewright::domain::vectors::session_outcome::SessionOutcome::empty(session.host.env.settled());
+  let host = crate::host::read_env::read_env(&session.host.env, &mut context)?;
+  let effects = crate::host::read_effects::read_effects(&mut context)?;
+  let mut outcome = typewright::domain::vectors::session_outcome::SessionOutcome::empty(host);
+  outcome.effects = effects;
   outcome.values = values;
   outcome.console = console;
   outcome.requested_specifiers = loader.requested();
@@ -83,7 +101,8 @@ pub fn run_session(
   std::result::Result::Ok(outcome)
 }
 
-/// Refuses a session that declares what the harness has not bound: a malformed kind, or a seeded host.
+/// Refuses a session that declares what the harness has not bound or cannot start from: a prelude that
+/// is not classic, a location that is not a URL, or fetch rows (the fetch host is not bound yet).
 fn refuse_what_is_not_bound(
   session: &typewright::domain::vectors::script_session::ScriptSession,
 ) -> std::result::Result<(), crate::harness_error::HarnessError> {
@@ -97,14 +116,15 @@ fn refuse_what_is_not_bound(
       reason: std::string::String::from("a prelude must be a classic script"),
     });
   }
-  let env = &session.host.env;
-  let seeded = !env.local_storage.entries.is_empty()
-    || !env.session_storage.entries.is_empty()
-    || !env.cookies.cookies.is_empty()
-    || !session.host.fetch.rows.is_empty();
-  if seeded {
+  let href = session.host.env.location.href();
+  if let std::result::Result::Err(error) = url::Url::parse(href) {
+    return std::result::Result::Err(crate::harness_error::HarnessError::Malformed {
+      reason: std::format!("the location `{href}` is not a URL: {error}"),
+    });
+  }
+  if !session.host.fetch.rows.is_empty() {
     return std::result::Result::Err(crate::harness_error::HarnessError::Unsupported {
-      what: std::string::String::from("a seeded host (storage, cookies, fetch rows)"),
+      what: std::string::String::from("a seeded host (fetch rows)"),
     });
   }
   std::result::Result::Ok(())

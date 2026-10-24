@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:00:30Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): `TIMER_FIRING_LIMIT`, the bound on one `AdvanceTime`.
 
 /// The most iterations any one loop may run before Boa raises its runtime-limit error.
 pub const LOOP_ITERATION_LIMIT: u64 = 1_000_000;
@@ -19,3 +20,8 @@ pub const STACK_SIZE_LIMIT: usize = 4096;
 /// The virtual clock's fixed start, in milliseconds since the epoch: 2026-01-01T00:00:00Z. A session
 /// observes the same time on every run, on every machine.
 pub const CLOCK_START_MILLIS: u64 = 1_767_225_600_000;
+
+/// The most timer callbacks one `AdvanceTime` may run before the session fails. An interval with a short
+/// period over a long span is otherwise an unbounded loop in virtual time; the limit turns it into an error
+/// that names itself.
+pub const TIMER_FIRING_LIMIT: usize = 10_000;

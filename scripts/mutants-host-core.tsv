@@ -1,0 +1,6 @@
+# mutants-host-core.tsv: the mutation gate's list for the CORE's navigation types (see mutate.sh). Judged by the root crate's library tests:
+#   bash scripts/mutate.sh scripts/mutants-host-core.tsv . "--lib"
+C01-from-js-name-finds-everything-else	src/domain/vectors/host/navigation_api.rs	.find(|api| api.js_name() == name)	.find(|api| api.js_name() != name)	1	-
+C02-replace-is-spelled-as-assign	src/domain/vectors/host/navigation_api.rs	NavigationApi::Replace => "location.replace",	NavigationApi::Replace => "location.assign",	1	-
+C03-all-misses-replace	src/domain/vectors/host/navigation_api.rs	NavigationApi::Replace,	NavigationApi::Assign,	1	-
+C04-a-navigation-loses-its-url	src/domain/vectors/host/host_effect.rs	url: std::string::String::from(url),	url: std::string::String::new(),	1	-

@@ -15,6 +15,7 @@
 // `unused_crate_dependencies` quiet for this test target.
 extern crate boa_engine as _;
 extern crate thiserror as _;
+extern crate url as _;
 
 mod common;
 

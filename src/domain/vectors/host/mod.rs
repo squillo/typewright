@@ -35,6 +35,8 @@
 //! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): the shared-rules list names
 //!   `HostEnv::settled` (the one comparable form of a whole env) and `Cookie::new` (the replayable
 //!   cookie check); `Cookie` keeps its fields private too.
+//! - 2026-10-24T02:30:00Z @AI(PRD-875-EXT P1): `navigation_api` declared LAST (the closed set of ways a
+//!   script asks the page to navigate), for `HostEffect::Navigation`.
 
 pub mod cookie;
 pub mod cookie_jar;
@@ -52,3 +54,6 @@ pub mod last_by_key;
 pub mod settled_by_key;
 pub mod storage_entry;
 pub mod storage_seed;
+
+// PRD-875-EXT P1 (2026-10-24): the navigation effect's API set, appended LAST.
+pub mod navigation_api;
