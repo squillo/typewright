@@ -1,0 +1,18 @@
+# mutate-fixture (PRD-875-EXT P14 phase 1): a deliberately tiny crate whose cargo test output the mutation
+# orchestrator's tests read. It is its OWN root (the empty [workspace] below stops cargo from looking upward for
+# another one) and it has no dependencies, so its lock is trivial. The three features exist only to make each
+# kind of judge outcome reproducible without editing any file: `fail` (a test that fails), `abort` (a test that
+# kills its own process, which libtest cannot report as a failure) and `nocompile` (a compile error).
+[package]
+name = "mutate-fixture"
+version = "0.1.0"
+edition = "2024"
+license = "LicenseRef-Proprietary"
+publish = false
+
+[features]
+fail = []
+abort = []
+nocompile = []
+
+[workspace]

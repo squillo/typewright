@@ -1,0 +1,70 @@
+# mutants-mutate.tsv: the mutation gate's list for the ORCHESTRATOR's own pure core (PRD-875-EXT P14 phase 1; see mutate.sh).
+# Judged by the crate's unit tests and the gate-table parity test, run in mutate/ (NOT by parity_lists, which reads live sources a concurrent gate may be editing; SQUILLO_BOOK ch15 §320):
+#   bash scripts/mutate.sh scripts/mutants-mutate.tsv mutate "--lib --test parity_gates"
+# Run by the BASH tool on purpose: the instrument that judges the orchestrator must not be the orchestrator (ch15 §78).
+MR01-the-note-stops-at-a-tab	mutate/src/mutant_row.rs	line.splitn(6, '\t')	line.splitn(7, '\t')	1	-
+MR02-a-five-column-row-is-accepted	mutate/src/mutant_row.rs	if columns.len() < 6 {	if columns.len() < 5 {	1	-
+MR03-an-empty-column-is-accepted	mutate/src/mutant_row.rs	if column.is_empty() {	if false {	1	-
+MR04-the-empty-column-number-is-zero-based	mutate/src/mutant_row.rs	column: index + 1,	column: index,	1	-
+MR05-the-empty-column-is-always-named-label	mutate/src/mutant_row.rs	name: COLUMN_NAMES[index],	name: COLUMN_NAMES[0],	1	-
+MR06-an-occurrence-of-zero-is-accepted	mutate/src/mutant_row.rs	if number >= 1 => number,	if number >= 0 => number,	1	-
+MR07-the-note-dash-is-inverted	mutate/src/mutant_row.rs	note: if columns[5] == "-" {	note: if columns[5] != "-" {	1	-
+MR08-the-label-is-the-file	mutate/src/mutant_row.rs	label: std::string::String::from(columns[0]),	label: std::string::String::from(columns[1]),	1	-
+MR09-old-is-new	mutate/src/mutant_row.rs	old: std::string::String::from(columns[2]),	old: std::string::String::from(columns[3]),	1	-
+PL01-a-blank-line-of-spaces-is-a-row	mutate/src/parse_list.rs	if line.trim().is_empty() || line.starts_with('#') {	if line.is_empty() || line.starts_with('#') {	1	-
+PL02-comments-are-rows	mutate/src/parse_list.rs	if line.trim().is_empty() || line.starts_with('#') {	if line.trim().is_empty() || line.starts_with('!') {	1	-
+PL03-line-numbers-are-zero-based	mutate/src/parse_list.rs	let line_number = index + 1;	let line_number = index;	1	-
+PL04-the-first-use-is-remembered-as-line-zero	mutate/src/parse_list.rs	first_seen.insert(row.label.clone(), line_number);	first_seen.insert(row.label.clone(), 0);	1	-
+PL05-a-duplicate-label-is-never-seen	mutate/src/parse_list.rs	first_seen.get(&row.label)	first_seen.get("")	1	-
+PL06-rows-are-dropped	mutate/src/parse_list.rs	rows.push(row);	();	1	-
+OC01-an-empty-needle-matches-everywhere	mutate/src/occurrences.rs	let searchable = !needle.is_empty();	let searchable = true;	1	-
+OC02-the-line-offset-forgets-the-newline	mutate/src/occurrences.rs	line_start += line.len() + 1;	line_start += line.len();	1	-
+OC03-lines-are-zero-based	mutate/src/occurrences.rs	line: index + 1,	line: index,	1	-
+OC04-columns-are-zero-based	mutate/src/occurrences.rs	column: column + 1,	column: column,	1	-
+OC05-the-offset-ignores-the-line	mutate/src/occurrences.rs	offset: base + column,	offset: column,	1	-
+OC06-every-line-starts-at-zero	mutate/src/occurrences.rs	let base = line_start;	let base = 0;	1	-
+LN01-occurrence-zero-is-not-refused	mutate/src/locate_nth.rs	if nth == 0 {	if false {	1	-
+LN02-the-nth-is-the-next	mutate/src/locate_nth.rs	.nth(nth - 1)	.nth(nth)	1	-
+RN01-the-replacement-is-the-original	mutate/src/replace_nth.rs	mutated.push_str(new);	mutated.push_str(old);	1	-
+RN02-the-tail-skips-the-wrong-length	mutate/src/replace_nth.rs	mutated.push_str(&text[at.offset + old.len()..]);	mutated.push_str(&text[at.offset + new.len()..]);	1	-
+RN03-the-wrong-occurrence-is-replaced	mutate/src/replace_nth.rs	locate_nth(text, old, nth)?	locate_nth(text, old, nth + 1)?	1	-
+CO01-the-line-is-off-by-one	mutate/src/classify_occurrence.rs	.nth(position.line - 1)	.nth(position.line)	1	-
+CO02-a-single-slash-is-a-comment	mutate/src/classify_occurrence.rs	starts_with("//")	starts_with("/")	1	-
+CO03-an-indented-mod-tests-opens-the-module	mutate/src/classify_occurrence.rs	line.starts_with("mod tests {")	line.contains("mod tests {")	1	-
+CO04-the-module-line-is-zero-based	mutate/src/classify_occurrence.rs	.map(|index| index + 1);	.map(|index| index);	1	-
+CO05-the-module-line-itself-is-test-code	mutate/src/classify_occurrence.rs	if position.line > first =>	if position.line >= first =>	1	-
+FC01-the-last-occurrence-is-stale	mutate/src/fragment_check.rs	if found < occurrence {	if found <= occurrence {	1	-
+FC02-code-is-a-noop	mutate/src/fragment_check.rs	crate::code_position::CodePosition::Code => FragmentCheck::Sound,	crate::code_position::CodePosition::Code => FragmentCheck::NoOp { position: crate::code_position::CodePosition::Code },	1	-
+FC03-occurrence-zero-is-sound	mutate/src/fragment_check.rs	std::option::Option::None => FragmentCheck::Stale { found },	std::option::Option::None => FragmentCheck::Sound,	1	-
+CF01-a-mention-of-a-compile-error-is-one	mutate/src/compile_failed.rs	line.starts_with("error: could not compile")	line.contains("error: could not compile")	1	-
+CF02-aborting-is-not-a-compile-error	mutate/src/compile_failed.rs	line.starts_with("error: aborting")	line.starts_with("error: abortin_")	1	-
+CF03-an-error-code-needs-no-digits	mutate/src/compile_failed.rs	digits > 0 && rest[digits..].starts_with	digits >= 0 && rest[digits..].starts_with	1	-
+CF04-the-code-closes-with-the-wrong-bracket	mutate/src/compile_failed.rs	starts_with(']')	starts_with('[')	1	-
+CF05-the-error-code-letter-is-wrong	mutate/src/compile_failed.rs	line.strip_prefix("error[E")	line.strip_prefix("error[X")	1	-
+TR01-both-endings-are-required	mutate/src/tests_ran.rs	rest.ends_with(" tests") || rest.ends_with(" test")	rest.ends_with(" tests") && rest.ends_with(" test")	1	-
+TR02-the-space-after-running-is-optional	mutate/src/tests_ran.rs	.strip_prefix("running ")	.strip_prefix("running")	1	-
+TR03-any-word-ending-in-test-counts	mutate/src/tests_ran.rs	rest.ends_with(" test")	rest.ends_with("test")	1	-
+HF01-a-mention-of-the-summary-counts	mutate/src/has_failed_result.rs	.any(|line| line.starts_with("test result: FAILED."))	.any(|line| line.contains("test result: FAILED."))	1	-
+FT01-the-heading-test-is-inverted	mutate/src/failing_tests.rs	if *line != "failures:" {	if *line == "failures:" {	1	-
+FT02-three-spaces-make-a-name	mutate/src/failing_tests.rs	candidate.starts_with("    ")	candidate.starts_with("   ")	1	-
+FT03-a-name-is-listed-twice	mutate/src/failing_tests.rs	if !names.contains(&name) {	if true {	1	-
+FT04-the-list-starts-at-the-heading	mutate/src/failing_tests.rs	&lines[at + 1..]	&lines[at..]	1	-
+FT05-a-blank-line-does-not-end-the-list	mutate/src/failing_tests.rs	|| candidate.trim().is_empty() {	|| false {	1	-
+CH01-an-empty-pair-of-parentheses-is-a-hint	mutate/src/crash_hint.rs	if close > open + 1 {	if close >= open + 1 {	1	-
+CH02-the-first-parenthesis-is-the-cause	mutate/src/crash_hint.rs	line.rfind('(')?	line.find('(')?	1	-
+CH03-any-line-about-a-process-is-the-line	mutate/src/crash_hint.rs	line.contains("process didn't exit successfully")	line.contains("process")	1	-
+CJ01-a-timeout-is-not-a-crash	mutate/src/classify_judge.rs	if timed_out {	if false {	1	-
+CJ02-exit-one-is-a-pass	mutate/src/classify_judge.rs	if exit_code == std::option::Option::Some(0) {	if exit_code == std::option::Option::Some(1) {	1	-
+CJ03-tests-that-ran-do-not-stop-a-compile-error	mutate/src/classify_judge.rs	compile_failed(log) && !crate::tests_ran::tests_ran(log)	compile_failed(log)	1	-
+CJ04-no-tests-means-no-compile	mutate/src/classify_judge.rs	crate::compile_failed::compile_failed(log) && !crate::tests_ran::tests_ran(log)	!crate::tests_ran::tests_ran(log)	1	-
+CJ05-either-proof-of-failure-is-enough	mutate/src/classify_judge.rs	!tests.is_empty() && crate::has_failed_result	!tests.is_empty() || crate::has_failed_result	1	-
+CJ06-the-summary-alone-is-a-failure	mutate/src/classify_judge.rs	!tests.is_empty() && crate::has_failed_result	true && crate::has_failed_result	1	-
+CJ07-the-names-alone-are-a-failure	mutate/src/classify_judge.rs	&& crate::has_failed_result::has_failed_result(log) {	&& true {	1	-
+CJ08-the-signal-case-is-worded-as-an-exit	mutate/src/classify_judge.rs	std::string::String::from("the judge was terminated by a signal")	std::string::String::from("the judge exited")	1	-
+CJ09-the-hint-is-dropped	mutate/src/classify_judge.rs	std::option::Option::Some(hint) => std::format!("{how} ({hint})"),	std::option::Option::Some(_) => std::format!("{how}"),	1	-
+GT01-the-harness-does-not-build-the-crate	mutate/src/gates.rs	const HARNESS: &[&str] = &[".", "harness"];	const HARNESS: &[&str] = &["harness"];	1	-
+GT02-a-list-name-is-wrong	mutate/src/gates.rs	list: "mutants-fetch.tsv",	list: "mutants-fetch2.tsv",	1	-
+GT03-the-oracle-is-in-lane-b	mutate/src/gates.rs	lane: crate::lane::Lane::A,	lane: crate::lane::Lane::B,	1	-
+GT04-the-oracle-is-rooted-in-the-harness	mutate/src/gates.rs	root: "oracle",	root: "harness",	1	-
+GT05-host-core-runs-a-different-judge	mutate/src/gates.rs	flags: &["--lib"],	flags: &["--lib", "--release"],	1	-
+GT06-a-gate-is-misnamed	mutate/src/gates.rs	name: "digest",	name: "digestx",	1	-

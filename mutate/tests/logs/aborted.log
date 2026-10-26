@@ -1,0 +1,6 @@
+
+running 2 tests
+error: test failed, to rerun pass `--lib`
+
+Caused by:
+  process didn't exit successfully: `/work/mutate/tests/fixture/target/debug/deps/mutate_fixture-c18ce2194a27f3b7 --quiet` (signal: 6, SIGABRT: process abort signal)

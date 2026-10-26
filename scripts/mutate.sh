@@ -30,6 +30,10 @@
 # Revision History
 # - 2026-10-24T23:55:00Z @AI(PRD-875-EXT P1): the baseline check (exit 4), found while planning a run on a second
 #   machine: without it a broken copy reports every mutant killed.
+# - 2026-10-26T06:10:00Z @AI(PRD-875-EXT P14 phase 1): INVALID also requires that no `running N tests` line is in the
+#   log (see the comment at the check). It can only turn a would-be INVALID into KILLED or SURVIVED, never change a
+#   verdict this tool already reported as KILLED, SURVIVED or EXPECTED, and every earlier run of the 17 gates
+#   reported 0 INVALID, so no earlier result changes.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -119,7 +123,12 @@ while IFS=$'\t' read -r label file old new nth note; do
   status=$?
   restore
   cmp -s "$work/backup" "$ROOT/$file" || { echo "RESTORE FAILED for $file: stopping" >&2; exit 3; }
-  if grep -qE '^error(\[E[0-9]+\])?: (could not compile|aborting)|^error\[E[0-9]+\]' "$work/log"; then
+  # INVALID needs a compile error AND no test having started: libtest prints `running N tests` as a binary starts,
+  # and cargo builds every target before running any, so a log with that line compiled. Without the second
+  # condition, a failing test whose own assertion message begins a line with `error: aborting...` was reported
+  # INVALID, which hides a real kill (found when the orchestrator's own gate called four kills INVALID).
+  if grep -qE '^error(\[E[0-9]+\])?: (could not compile|aborting)|^error\[E[0-9]+\]' "$work/log" \
+    && ! grep -qE '^running [0-9]+ tests?$' "$work/log"; then
     echo "INVALID      $label: did not compile (it tested nothing)"; invalid=$((invalid + 1))
   elif [ "$status" -ne 0 ]; then
     if [ "$note" != "-" ]; then echo "KILLED       $label  [STALE NOTE: it says this survives: $note]"; flagged=$((flagged + 1))

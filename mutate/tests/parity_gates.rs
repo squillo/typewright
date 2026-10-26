@@ -1,0 +1,58 @@
+//! PARITY of the gate table with the shipped bash tool's own table (`mutate-all.sh --list`).
+//!
+//! `GATES` is the Rust home of what the bash tool keeps as a string. While both exist they must not drift, so
+//! this test runs the bash tool's `--list` and compares every gate: name, list, root, lane and judge flags.
+//! (`--list` prints and exits before the tool's overlap check and touches no source file, so it is safe beside
+//! a running gate; it is excluded from the `mutate` gate's judge anyway, with `parity_lists`, to keep that judge
+//! hermetic.) It FAILS if the bash tool cannot run.
+//!
+//! Revision History
+//! - 2026-10-26T05:20:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
+
+extern crate thiserror as _;
+
+type Failure = std::boxed::Box<dyn std::error::Error>;
+
+#[test]
+fn the_gate_table_equals_what_mutate_all_prints() -> Result<(), Failure> {
+  // Test: `bash scripts/mutate-all.sh --list` prints one line per gate in `GATES`' order, with the same name,
+  // list, root, lane and judge flags (`(every oracle test)` for an empty flag list).
+  // Justification: two copies of one table drift; the Rust one is about to become the only one, and until then
+  // a gate that exists in one and not the other, or runs a different judge, must fail loudly.
+  let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+    .parent()
+    .map(std::path::Path::to_path_buf)
+    .ok_or_else(|| Failure::from("mutate/ has no parent directory"))?;
+  let output = std::process::Command::new("bash")
+    .arg(root.join("scripts").join("mutate-all.sh"))
+    .arg("--list")
+    .current_dir(&root)
+    .output()?;
+  std::assert!(output.status.success(), "mutate-all.sh --list failed");
+  let text = String::from_utf8(output.stdout)?;
+  let printed: Vec<&str> = text.lines().skip(1).collect();
+  std::assert_eq!(printed.len(), typewright_mutate::gates::GATES.len());
+  for (line, gate) in printed.iter().zip(typewright_mutate::gates::GATES.iter()) {
+    let mut words = line.split_whitespace();
+    let name = words.next().unwrap_or("");
+    let list = words.next().unwrap_or("");
+    let cargo_root = words.next().unwrap_or("");
+    let lane = words.next().unwrap_or("");
+    let judge = words.collect::<Vec<&str>>().join(" ");
+    let wanted_judge = if gate.flags.is_empty() {
+      "(every oracle test)".to_string()
+    } else {
+      gate.flags.join(" ")
+    };
+    let wanted_lane = match gate.lane {
+      typewright_mutate::lane::Lane::A => "A",
+      typewright_mutate::lane::Lane::B => "B",
+    };
+    std::assert_eq!(name, gate.name);
+    std::assert_eq!(list, gate.list, "{name}");
+    std::assert_eq!(cargo_root, gate.root, "{name}");
+    std::assert_eq!(lane, wanted_lane, "{name}");
+    std::assert_eq!(judge, wanted_judge, "{name}");
+  }
+  Ok(())
+}

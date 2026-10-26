@@ -1,0 +1,26 @@
+# typewright-mutate (PRD-875-EXT P14): the mutation orchestrator, in the typewright repository as its OWN cargo
+# root (the fourth, beside the crate, `oracle/` and `harness/`), with its own lock and target/. Nothing in the
+# crate depends on it and it is dev-only.
+#
+# WHAT IT REPLACES. `scripts/mutate.sh` and `scripts/mutate-all.sh` (about 340 lines of bash and awk whose
+# defects cost hours in PRD-875-EXT slice 6). The mutant lists (`scripts/mutants*.tsv`) keep their format, so the
+# 593 rows move over unchanged. The bash tools stay as the independent instrument until Scott retires them
+# (SQUILLO_BOOK ch15 §78: an instrument may not share the failure domain of its subject).
+#
+# PHASE 1 (this commit) is the pure core only: parsing a list, counting and locating an occurrence, classifying
+# where it falls, the gate table, and classifying one judge run. It runs no cargo and edits no file.
+# Dependencies are added by the phase that needs them (blake3 and serde at the ledger, phase 3).
+
+[package]
+name = "typewright-mutate"
+version = "0.1.0"
+edition = "2024"
+license = "LicenseRef-Proprietary"
+publish = false
+description = "Mutation-gate orchestrator for the typewright repository: parses mutant lists, classifies judge runs soundly, and (from phase 3) keeps a content-addressed verdict ledger."
+
+[dependencies]
+thiserror = "2"
+
+[lints.rust]
+unused_crate_dependencies = "warn"

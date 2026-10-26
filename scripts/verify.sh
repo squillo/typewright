@@ -6,8 +6,8 @@
 #
 #   bash scripts/verify.sh
 #
-# The repository has three cargo roots, each with its own lock: the crate itself (`.`), the independent oxc
-# oracle (`oracle/`) and the Boa harness (`harness/`). The two engine-linking roots are DEV-ONLY and are
+# The repository has four cargo roots, each with its own lock: the crate itself (`.`), the independent oxc
+# oracle (`oracle/`), the Boa harness (`harness/`) and the mutation orchestrator (`mutate/`). The three dev roots are
 # never dependencies of the crate. Steps, in order (the toolchain is pinned by rust-toolchain.toml):
 #   1  fmt          cargo fmt --check                          (every root)
 #   2  clippy       warnings denied, all targets, all features  (every root)
@@ -18,6 +18,7 @@
 #   7  deny         advisories, bans, licenses, sources         (every root; policy in each deny.toml)
 #   8  oracle       the independent oxc check of the generated TypeScript/JavaScript corpus
 #   9  harness      round-trip vectors executed through the one Boa harness
+#  10  mutate       the orchestrator's own tests, including its parity with the bash gate tools over every list
 #
 # NOT part of this run, because it is slow (one cargo test per mutant) and edits source files while it runs:
 # the mutation gates, which prove the tests above can FAIL. Run them all before any push that changes code:
@@ -27,6 +28,10 @@
 #                                       table of gates, their mutant lists and the judge each one uses.
 #
 
+# Revision History
+# - 2026-10-26T05:45:00Z @AI(PRD-875-EXT P14 phase 1): the fourth root `mutate/` (fmt, clippy, deny via ROOTS) and step 10, its own tests; the step
+#   requires the printed `mutate parity: N row(s)` line, so a run that compared no list cannot pass.
+
 set -u
 cd "$(dirname "$0")/.." || exit 1
 ROOT=$(pwd)
@@ -34,7 +39,7 @@ CORPUS=$ROOT/target/tmp/typewright-corpus
 # The typed HTML sink's candidate constants live in their OWN directory: the pair checker refuses any entry
 # that is not a .ts, .js or .digest file, by design.
 HTML_CORPUS=$ROOT/target/tmp/typewright-html-corpus
-ROOTS=". oracle harness"
+ROOTS=". oracle harness mutate"
 step=0
 
 die() { echo; echo "VERIFY FAILED at step $step: $*" >&2; exit 1; }
@@ -93,6 +98,14 @@ in_root harness cargo test --locked --no-fail-fast -- --test-threads 1 2>&1 | te
 [ "${PIPESTATUS[0]}" -eq 0 ] || { rm -f "$log"; die "harness tests"; }
 # A harness that ran no test has proven nothing: at least one non-empty `test result` line must exist.
 grep -qE 'test result: ok\. [1-9][0-9]* passed' "$log" || { rm -f "$log"; die "the harness ran no tests"; }
+rm -f "$log"
+
+run "mutate, the orchestrator's own tests (with its parity against the bash tools over every list)"
+log=$(mktemp)
+in_root mutate cargo test --locked --no-fail-fast -- --test-threads 1 --nocapture 2>&1 | tee "$log"
+[ "${PIPESTATUS[0]}" -eq 0 ] || { rm -f "$log"; die "mutate tests"; }
+# The count is the proof the parity test compared something: a missing or zero count is a failure, not a note.
+grep -oE 'mutate parity: [1-9][0-9]* row\(s\) and [1-9][0-9]* occurrence\(s\)' "$log" || { rm -f "$log"; die "no 'mutate parity: N row(s)' line"; }
 rm -f "$log"
 
 echo; echo "VERIFY OK: every step passed."

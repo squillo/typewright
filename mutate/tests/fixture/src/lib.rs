@@ -1,0 +1,46 @@
+//! The fixture the mutation orchestrator's tests judge (PRD-875-EXT P14).
+//!
+//! `double` is the code a mutant edits. Its one test uses the argument 2, on purpose: for 2, `x * 2` and `x + 2`
+//! are the same number, so the mutant `x * 2` to `x + 2` SURVIVES this test, which is exactly the kind of
+//! blind spot the gate exists to find, and the fixture needs one survivor that is genuinely a survivor.
+//!
+//! The three features below add a test (or a compile error) so each outcome a judge can have is reproducible
+//! without editing a file; see Cargo.toml.
+//!
+//! Revision History
+//! - 2026-10-26T04:30:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
+
+/// Twice `x`.
+pub fn double(x: i32) -> i32 {
+  x * 2
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn doubles_two() {
+    // Test: `double(2)` is 4.
+    // Justification: the one honest test of the fixture; it cannot tell `x * 2` from `x + 2` (both are 4 at 2).
+    assert_eq!(super::double(2), 4);
+  }
+
+  #[cfg(feature = "fail")]
+  #[test]
+  fn fails_on_purpose() {
+    // Test: asserts a wrong value, so the run fails with this test named.
+    // Justification: the ordinary way a test notices a broken program.
+    assert_eq!(super::double(2), 5);
+  }
+
+  #[cfg(feature = "abort")]
+  #[test]
+  fn aborts_on_purpose() {
+    // Test: kills its own process.
+    // Justification: a crash is NOT a failed assertion. The process dies with no failure list, which is what a
+    // stack overflow, an out-of-memory kill or a native abort look like to the judge's caller.
+    std::process::abort();
+  }
+
+  #[cfg(feature = "nocompile")]
+  compile_error!("the fixture does not compile on purpose");
+}
