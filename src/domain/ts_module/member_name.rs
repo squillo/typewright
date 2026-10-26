@@ -18,6 +18,9 @@
 //! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
 //!   NEW. `MemberName::new`, `as_str`, `Display`.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-10-24T19:45:00Z @AI(PRD-875-EXT P1): `new` refuses the three HTML sink names (`HtmlSinkName`), so a
+//!   sink is written only through `HtmlSinkWrite`; `sink` is the crate-private bypass that node prints through,
+//!   and `shaped` is the shape check without the refusal (an object literal's key defines, it does not access).
 
 /// A name that may follow `.` in a member access: `JsIdent`'s shape, reserved words allowed.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -39,6 +42,23 @@ impl MemberName {
   pub fn new(
     candidate: &str,
   ) -> std::result::Result<MemberName, crate::error::ident_error::IdentError> {
+    if crate::domain::vectors::host::html_sink_api::HtmlSinkApi::ALL
+      .iter()
+      .any(|api| api.member_names().contains(&candidate))
+    {
+      return std::result::Result::Err(crate::error::ident_error::IdentError::HtmlSinkName {
+        ident: std::string::String::from(candidate),
+      });
+    }
+    MemberName::shaped(candidate)
+  }
+
+  /// The shape check alone, without the HTML sink refusal: is `candidate` an IdentifierName? For a use that
+  /// DEFINES a property rather than accessing one (an object literal's key), where `{ innerHTML: 1 }` is an
+  /// ordinary entry and must keep printing as a bare key. An access goes through `new`.
+  pub(crate) fn shaped(
+    candidate: &str,
+  ) -> std::result::Result<MemberName, crate::error::ident_error::IdentError> {
     match crate::domain::js_literal::js_ident::JsIdent::new(candidate) {
       std::result::Result::Ok(ident) => std::result::Result::Ok(MemberName {
         text: std::string::String::from(ident.as_str()),
@@ -52,8 +72,17 @@ impl MemberName {
       std::result::Result::Err(
         refusal @ (crate::error::ident_error::IdentError::Empty
         | crate::error::ident_error::IdentError::InvalidStart { .. }
-        | crate::error::ident_error::IdentError::InvalidCharacter { .. }),
+        | crate::error::ident_error::IdentError::InvalidCharacter { .. }
+        | crate::error::ident_error::IdentError::HtmlSinkName { .. }),
       ) => std::result::Result::Err(refusal),
+    }
+  }
+
+  /// The member name of an HTML sink, for the typed sink node alone: the one place the refusal in `new`
+  /// is bypassed, because the node that takes a `TrustedHtml` is the one way to name a sink.
+  pub(crate) fn sink(name: &'static str) -> MemberName {
+    MemberName {
+      text: std::string::String::from(name),
     }
   }
 
@@ -99,6 +128,61 @@ mod tests {
         super::MemberName::new(name),
         std::result::Result::Err(refusal)
       );
+    }
+  }
+
+  #[test]
+  fn the_sink_names_are_refused_as_members_exactly() {
+    // Test: `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `write` and `writeln` are refused with
+    // `HtmlSinkName` naming the candidate; near-misses (another case, a suffix, a prefix, a neighbouring
+    // property, `writeText`, `writer`) are ordinary member names.
+    // Justification: the refusal must close the untyped door without closing any other. A match that
+    // ignored case or took a prefix would refuse `innerHtml`, `innerHTMLx` or `writer`, which are different
+    // properties. JavaScript property names are exact. `write` and `writeln` are refused for every receiver
+    // on purpose: an alias hides the receiver, and no seam calls either.
+    for name in [
+      "innerHTML",
+      "outerHTML",
+      "insertAdjacentHTML",
+      "write",
+      "writeln",
+    ] {
+      std::assert_eq!(
+        super::MemberName::new(name),
+        std::result::Result::Err(crate::error::ident_error::IdentError::HtmlSinkName {
+          ident: std::string::String::from(name)
+        })
+      );
+    }
+    for name in [
+      "innerHtml",
+      "INNERHTML",
+      "innerHTMLx",
+      "xinnerHTML",
+      "inner",
+      "textContent",
+      "insertAdjacentText",
+      "insertAdjacentElement",
+      "writeText",
+      "writer",
+      "Write",
+      "rewrite",
+    ] {
+      std::assert_eq!(
+        super::MemberName::new(name).map(|member| member.to_string()),
+        std::result::Result::Ok(std::string::String::from(name)),
+        "{name:?}"
+      );
+    }
+  }
+
+  #[test]
+  fn the_sink_constructor_is_the_one_bypass_and_keeps_the_name_verbatim() {
+    // Test: `sink` returns a member that prints as the name it was given, for each of the three.
+    // Justification: the typed sink node prints through this; if it altered the name the printed
+    // program would write a different property than the one the model says it writes.
+    for name in ["innerHTML", "outerHTML", "insertAdjacentHTML", "write"] {
+      std::assert_eq!(super::MemberName::sink(name).as_str(), name);
     }
   }
 }

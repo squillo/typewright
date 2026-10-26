@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:37:04Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): children can be text now, so only ELEMENTS are returned.
 
 /// The elements below `root` (not `root` itself), in document order.
 pub fn descendants(
@@ -24,7 +25,12 @@ pub fn descendants(
     {
       stack.push(child);
     }
-    ordered.push(node);
+    // Text nodes are walked (they have no children) but never returned: a selector matches ELEMENTS.
+    if crate::dom::node_kind::node_kind(&node, context)
+      == std::option::Option::Some(crate::dom::node_kind::NodeKind::Element)
+    {
+      ordered.push(node);
+    }
   }
   std::result::Result::Ok(ordered)
 }

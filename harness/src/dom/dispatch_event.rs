@@ -1,12 +1,16 @@
 //! `dispatch_event`: dispatch a `DomEvent` at a node, the way a browser walks the tree.
 //!
-//! The path is the target, its parent, ... up to the document. Capture phase from the outermost ancestor
-//! down to the target's parent; then the target; then, ONLY if the event bubbles, back up. So a media event
-//! (which does not bubble) reaches a `capture: true` listener on the document and never a plain one, which
-//! is why the shipped listeners register with `true`.
+//! The path is the target, its parent, ... up to the document, and then the window: the window sits above the
+//! document in every ATTACHED tree. A detached tree's path ends at its own root (it is not on the page, so
+//! page-level listeners do not see it). Capture phase from the outermost ancestor down to the target's
+//! parent; then the target; then, ONLY if the event bubbles, back up. So a media event (which does not
+//! bubble) reaches a `capture: true` listener on the document or the window and never a plain one, which is
+//! why the shipped listeners register with `true`.
 //!
 //! Revision History
 //! - 2026-10-23T15:41:48Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T15:40:00Z @AI(PRD-875-EXT P1): the window is the last node of an attached tree's path (and a
+//!   dispatch at the document has it as its only ancestor).
 
 /// Dispatches `event` at `target`.
 pub fn dispatch_event(
@@ -20,6 +24,10 @@ pub fn dispatch_event(
   while let std::option::Option::Some(node) = cursor {
     cursor = crate::dom::hidden::get_object(&node, "__parent", context);
     ancestors.push(node);
+  }
+  let document = crate::dom::protos::entry("document", context)?;
+  if *ancestors.last().unwrap_or(target) == document {
+    ancestors.push(context.global_object());
   }
   let event_type = event.type_name();
   for node in ancestors.iter().rev() {

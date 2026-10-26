@@ -2,7 +2,6 @@
 # H = harness (session, reads, console, rejections), D = the DOM host, S = the selector engine.
 H01-no-job-drain-after-load	harness/src/run_session.rs	crate::drain_jobs::drain_jobs(&mut context, "jobs")?;	();	1	-
 H02-prelude-never-runs	harness/src/run_session.rs	crate::eval_classic::eval_classic(&mut context, &stage, prelude.js())?;	let _ = (&stage, prelude);	1	-
-H03-seeded-host-allowed	harness/src/run_session.rs	if !session.host.fetch.rows.is_empty() {	if false {	1	-
 H04-rejections-unchecked	harness/src/run_session.rs	rejections.unhandled()	std::vec::Vec::<std::string::String>::new()	1	-
 H05-function-not-refused	harness/src/from_js.rs	if object.is_callable() {	if false {	1	-
 H06-cycle-unchecked	harness/src/from_js.rs	if stack.contains(object) {	if false {	1	-
@@ -17,11 +16,9 @@ H14-kickoff-arguments-dropped	harness/src/kick_off.rs	.map(|argument| crate::to_
 H15-path-members-ignored	harness/src/walk_path.rs	for segment in path.segments() {	for segment in std::iter::once(&path.root) {	1	-
 H16-broken-path-reads-parent	harness/src/walk_path.rs	std::option::Option::None => return std::result::Result::Ok(boa_engine::JsValue::undefined()),	std::option::Option::None => return std::result::Result::Ok(current),	1	-
 H17-clock-not-fixed	harness/src/new_context.rs	.clock(clock)	.clock(std::rc::Rc::new(boa_engine::context::time::StdClock::new()))	1	-
-D01-closest-never-matches	harness/src/dom/closest.rs	if crate::selector_matches::matches(&selector, &node, context) {	if false {	1	-
+D01-closest-never-matches	harness/src/dom/closest.rs	if crate::selector_matches::matches_list(&selector, &node, context) {	if false {	1	-
 D02-closest-skips-the-element	harness/src/dom/closest.rs	let mut current = std::option::Option::Some(crate::dom::boa_node::BoaNode(element));	let mut current = crate::node_view::NodeView::parent(&crate::dom::boa_node::BoaNode(element), context);	1	-
 D03-contains-never-true	harness/src/dom/contains.rs	if candidate == node {	if false {	1	-
-D04-append-cycle-allowed	harness/src/dom/append_child.rs	if ancestor == child {	if false {	1	-
-D05-append-keeps-old-parent	harness/src/dom/append_child.rs	.filter(|sibling| *sibling != child)	.filter(|_sibling| true)	1	-
 D06-media-events-bubble	harness/src/dom/dispatch_event.rs	if event.bubbles() {	if true {	1	-
 D07-capture-runs-inside-out	harness/src/dom/dispatch_event.rs	for node in ancestors.iter().rev() {	for node in ancestors.iter() {	1	-
 D08-target-bubble-before-capture	harness/src/dom/call_listeners.rs	capturing.into_iter().chain(rest).collect()	rest.into_iter().chain(capturing).collect()	1	-

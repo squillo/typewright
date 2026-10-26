@@ -1,0 +1,41 @@
+//! `document.getElementById(id)`: the first element in the document, in tree order, whose `id` is `id`.
+//!
+//! Only the document's own tree is searched, so a detached element is never found. The empty id matches
+//! nothing (an element with `id=""` has no id), and no match is `null`. The method lives on the document
+//! alone: an element has `querySelector` but no `getElementById`, and a receiver that is not the document is
+//! a `TypeError`.
+//!
+//! Revision History
+//! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
+
+/// The native `getElementById`.
+pub fn get_element_by_id(
+  this: &boa_engine::JsValue,
+  arguments: &[boa_engine::JsValue],
+  context: &mut boa_engine::Context,
+) -> boa_engine::JsResult<boa_engine::JsValue> {
+  let receiver = crate::dom::this_object::this_object(this, "getElementById")?;
+  let document = crate::dom::protos::entry("document", context)?;
+  if receiver != document {
+    return std::result::Result::Err(crate::host::type_error::type_error("Illegal invocation"));
+  }
+  let id = crate::host::required_string::required_string(
+    arguments,
+    0,
+    1,
+    "Document",
+    "getElementById",
+    context,
+  )?;
+  if id.is_empty() {
+    return std::result::Result::Ok(boa_engine::JsValue::null());
+  }
+  for candidate in crate::dom::descendants::descendants(&document, context)? {
+    let found =
+      crate::dom::read_attribute::read_attribute(&candidate, "id", "getElementById", context)?;
+    if found.as_deref() == std::option::Option::Some(id.as_str()) {
+      return std::result::Result::Ok(boa_engine::JsValue::from(candidate));
+    }
+  }
+  std::result::Result::Ok(boa_engine::JsValue::null())
+}

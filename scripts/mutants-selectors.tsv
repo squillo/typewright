@@ -1,0 +1,22 @@
+# mutants-selectors.tsv: the mutation gate's list for the SELECTOR ENGINE of the Boa host (.class, #id, comma lists, matches). See mutate.sh.
+# Judged by the harness's own tests (the selector and matcher unit tests and the suite's dom_selectors module), run in harness/:
+#   bash scripts/mutate-all.sh --only selectors
+Q01-a-class-or-id-name-may-start-with-a-digit	harness/src/selector.rs	  if at >= bytes.len() || !(bytes[at].is_ascii_alphabetic() || matches!(bytes[at], b'_' | b'-')) {	  if at >= bytes.len() || !(bytes[at].is_ascii_alphanumeric() || matches!(bytes[at], b'_' | b'-')) {	1	-
+Q02-a-leading-dash-is-not-skipped	harness/src/selector.rs	  if at < bytes.len() && bytes[at] == b'-' {	  if false {	1	-
+Q03-a-name-may-not-contain-a-dash	harness/src/selector.rs	  while at < bytes.len() && (bytes[at].is_ascii_alphanumeric() || matches!(bytes[at], b'_' | b'-'))	  while at < bytes.len() && (bytes[at].is_ascii_alphanumeric() || matches!(bytes[at], b'_'))	1	-
+Q04-an-id-tests-the-wrong-attribute	harness/src/selector.rs	          name: std::string::String::from("id"),	          name: std::string::String::from("ident"),	1	-
+Q05-a-class-is-dropped	harness/src/selector.rs	        classes.push(name);	        let _ = name;	1	-
+Q06-a-single-selector-ignores-a-trailing-comma-part	harness/src/selector.rs	  if next < text.len() {	  if false {	1	-
+Q07-a-blank-list-is-not-empty	harness/src/selector.rs	      if selectors.is_empty() && text.trim_ascii().is_empty() {	      if false {	1	-
+Q08-the-list-does-not-advance-past-the-comma	harness/src/selector.rs	    at = next + 1;	    at = next;	1	-
+Q09-a-comma-after-a-compound-is-a-stray-character	harness/src/selector.rs	    if at < bytes.len() && !bytes[at].is_ascii_whitespace() && bytes[at] != b',' {	    if at < bytes.len() && !bytes[at].is_ascii_whitespace() {	1	-
+Q10-a-comma-does-not-end-a-chain	harness/src/selector.rs	    if at >= bytes.len() || bytes[at] == b',' {	    if at >= bytes.len() {	1	-
+Q11-classes-are-never-tested	harness/src/selector_matches.rs	  if !compound.classes.is_empty() {	  if false {	1	-
+Q12-a-class-matches-as-a-substring	harness/src/selector_matches.rs	        .any(|token| token == wanted.as_str())	        .any(|token| token.contains(wanted.as_str()))	1	-
+Q13-one-class-of-several-is-enough	harness/src/selector_matches.rs	    if !compound.classes.iter().all(holds) {	    if !compound.classes.iter().any(holds) {	1	-
+Q14-a-class-matches-ignoring-case	harness/src/selector_matches.rs	        .any(|token| token == wanted.as_str())	        .any(|token| token.eq_ignore_ascii_case(wanted.as_str()))	1	-
+Q15-a-list-needs-every-part-to-match	harness/src/selector_matches.rs	    .any(|selector| matches(selector, node, cx))	    .all(|selector| matches(selector, node, cx))	1	-
+Q16-the-class-is-read-from-the-wrong-attribute	harness/src/selector_matches.rs	    let class_attribute = node.attribute("class", cx).unwrap_or_default();	    let class_attribute = node.attribute("classes", cx).unwrap_or_default();	1	-
+Q17-matches-is-always-true	harness/src/dom/element_matches.rs	    crate::selector_matches::matches_list(&selector, &node, context),	    true,	1	-
+Q18-matches-accepts-no-argument	harness/src/dom/element_matches.rs	  if arguments.is_empty() {	  if false {	1	-
+Q19-matches-is-closest	harness/src/dom/install_methods.rs	    crate::dom::element_matches::element_matches,	    crate::dom::closest::closest,	1	-

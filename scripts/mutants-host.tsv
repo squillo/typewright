@@ -1,5 +1,5 @@
 # mutants-host.tsv: the mutation gate's list for the HOST STATE in the Boa harness (storage, cookies, location, effects). See mutate.sh.
-# Judged by the harness's own tests (harness/tests/host_state.rs and the host unit tests), run in harness/:
+# Judged by the harness's own tests (harness/tests/suite/host_state.rs and the host unit tests), run in harness/:
 #   bash scripts/mutate.sh scripts/mutants-host.tsv harness
 W01-a-missing-key-reads-undefined	harness/src/host/storage_get_item.rs	.unwrap_or_else(boa_engine::JsValue::null)	.unwrap_or_else(boa_engine::JsValue::undefined)	1	-
 W02-an-overwrite-is-lost	harness/src/host/storage_set_item.rs	std::option::Option::Some(slot) => slot.1 = value,	std::option::Option::Some(_slot) => {}	1	-
@@ -23,7 +23,7 @@ W19-a-seeded-repeat-cookie-keeps-the-first	harness/src/host/install_cookies.rs	s
 W20-session-storage-is-reported-as-local	harness/src/host/read_env.rs	env.local_storage = seed;	env.session_storage = seed;	1	-
 W21-a-navigation-is-not-resolved	harness/src/host/navigate.rs	base.join(target)	url::Url::parse(target)	1	-
 W22-every-navigation-is-an-assign	harness/src/host/record_navigation.rs	boa_engine::JsString::from(api.js_name())	boa_engine::JsString::from("location.assign")	1	-
-W23-the-effect-kind-is-misread	harness/src/host/read_effects.rs	"navigation" => {	"nav" => {	1	-
+W23-the-effect-kind-is-misread	harness/src/host/read_effects.rs	      std::option::Option::Some("navigation") if cells.len() == 3 => {	      std::option::Option::Some("nav") if cells.len() == 3 => {	1	-
 W24-every-part-can-be-assigned	harness/src/host/part_setter.rs	if part != crate::host::location_part::LocationPart::Href {	if false {	1	-
 W25-an-href-set-is-recorded-as-an-assign	harness/src/host/part_setter.rs	typewright::domain::vectors::host::navigation_api::NavigationApi::HrefSet,	typewright::domain::vectors::host::navigation_api::NavigationApi::Assign,	1	-
 W26-an-assign-is-recorded-as-a-replace	harness/src/host/location_assign.rs	typewright::domain::vectors::host::navigation_api::NavigationApi::Assign,	typewright::domain::vectors::host::navigation_api::NavigationApi::Replace,	1	-
@@ -35,8 +35,9 @@ W31-the-pathname-is-empty	harness/src/host/location_part.rs	LocationPart::Pathna
 W32-the-origin-is-the-href	harness/src/host/location_part.rs	LocationPart::Origin => url.origin().ascii_serialization(),	LocationPart::Origin => std::string::String::from(url.as_str()),	1	-
 W33-a-foreign-receiver-is-accepted-with-another-message	harness/src/host/storage_holder.rs	.ok_or_else(|| crate::host::type_error::type_error("Illegal invocation"))	.ok_or_else(|| crate::host::type_error::type_error("bad receiver"))	1	-
 W34-the-registry-is-writable	harness/src/host/registry.rs	boa_engine::property::Attribute::empty(),	boa_engine::property::Attribute::WRITABLE,	1	-
-W35-location-is-never-installed	harness/src/host/install_host.rs	crate::host::install_location::install_location(env, context)?;	();	1	-
-W36-cookies-are-never-installed	harness/src/host/install_host.rs	crate::host::install_cookies::install_cookies(env, context)?;	();	1	-
+W35-location-is-never-installed	harness/src/host/install_host.rs	crate::host::install_location::install_location(&fixture.env, context)?;	();	1	-
+W36-cookies-are-never-installed	harness/src/host/install_host.rs	crate::host::install_cookies::install_cookies(&fixture.env, context)?;	();	1	-
 W38-a-bad-location-is-not-refused	harness/src/run_session.rs	if let std::result::Result::Err(error) = url::Url::parse(href) {	if let std::result::Result::Err(error) = url::Url::parse("https://valid.test/") {	1	-
 W39-the-outcome-host-is-the-seed	harness/src/run_session.rs	let host = crate::host::read_env::read_env(&session.host.env, &mut context)?;	let host = session.host.env.settled();	1	-
 W40-the-outcome-has-no-effects	harness/src/run_session.rs	outcome.effects = effects;	();	1	-
+W37-fetch-is-never-installed	harness/src/host/install_host.rs	crate::host::install_fetch::install_fetch(fixture, context)?;	();	1	-

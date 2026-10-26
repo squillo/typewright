@@ -1,13 +1,19 @@
 //! `install_dom`: the minimal DOM a generated seam touches, installed into a fresh context.
 //!
 //! In order: the hidden registry, every interface (constructor + prototype, parents first), the methods
-//! on their prototypes, then the `document`. A DOM API that is NOT here is simply absent, so a script
+//! on their prototypes, then the `document`, then the window (the global object, made an event target).
+//! A DOM API that is NOT here is simply absent, so a script
 //! that uses it fails with a `TypeError`/`ReferenceError` the session reports: a green vector never
 //! claims an API the host does not have. HTML is never parsed (SQUILLO_BOOK ch15 §527: HTML sink writes
 //! are recorded, not parsed): a page is built with `createElement`/`appendChild`.
 //!
 //! Revision History
 //! - 2026-10-23T15:38:18Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T15:40:00Z @AI(PRD-875-EXT P1): the window is installed last (`install_window`).
+//! - 2026-10-24T17:10:00Z @AI(PRD-875-EXT P1): the element accessors (`install_accessors`) go in after the
+//!   methods, before the document is built.
+//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): `install_node_accessors` (the tree accessors) runs after `install_node_list`.
+//! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): `install_node_list` runs after the methods (it copies `Array.prototype` members onto `NodeList.prototype`).
 
 /// Installs the DOM into `context`.
 pub fn install_dom(context: &mut boa_engine::Context) -> boa_engine::JsResult<()> {
@@ -35,6 +41,10 @@ pub fn install_dom(context: &mut boa_engine::Context) -> boa_engine::JsResult<()
     built.push((name, prototype));
   }
   crate::dom::install_methods::install_methods(&registry, context)?;
+  crate::dom::install_node_list::install_node_list(context)?;
+  crate::dom::install_node_accessors::install_node_accessors(context)?;
+  crate::dom::install_accessors::install_accessors(context)?;
   crate::dom::install_document::install_document(&registry, context)?;
+  crate::dom::install_window::install_window(&registry, context)?;
   std::result::Result::Ok(())
 }

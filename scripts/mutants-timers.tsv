@@ -1,5 +1,5 @@
 # mutants-timers.tsv: the mutation gate's list for TIMERS in the Boa harness (setTimeout, setInterval, the clears, AdvanceTime). See mutate.sh.
-# Judged by the harness's own tests (harness/tests/host_timers.rs and the next_due unit tests), run in harness/:
+# Judged by the harness's own tests (harness/tests/suite/host_timers.rs and the next_due unit tests), run in harness/:
 #   bash scripts/mutate.sh scripts/mutants-timers.tsv harness
 M01-a-timer-due-at-the-target-does-not-run	harness/src/host/next_due.rs	.filter(|(_, (due, _))| *due <= target)	.filter(|(_, (due, _))| *due < target)	1	-
 M02-the-latest-timer-runs-first	harness/src/host/next_due.rs	.min_by_key(|(_, key)| **key)	.max_by_key(|(_, key)| **key)	1	-
@@ -26,3 +26,6 @@ M22-a-timeout-repeats	harness/src/host/set_timeout.rs	create_timer("setTimeout",
 M23-ids-skip-a-number	harness/src/host/next_counter.rs	current as u64 + 1	current as u64 + 2	1	-
 M24-ids-start-at-six	harness/src/host/registry.rs	boa_engine::JsValue::from(0),	boa_engine::JsValue::from(5),	1	-
 M25-a-zero-period-is-an-interval	harness/src/host/read_timers.rs	period: if period < 1.0 {	period: if period < 0.0 {	1	-
+M26-the-cap-is-inclusive	harness/src/host/advance_time.rs	if fired > crate::limits::TIMER_FIRING_LIMIT {	if fired >= crate::limits::TIMER_FIRING_LIMIT {	1	-
+M27-the-limit-is-one-too-many	harness/src/limits.rs	pub const TIMER_FIRING_LIMIT: usize = 1_000;	pub const TIMER_FIRING_LIMIT: usize = 1_001;	1	-
+M28-the-limit-is-one-too-few	harness/src/limits.rs	pub const TIMER_FIRING_LIMIT: usize = 1_000;	pub const TIMER_FIRING_LIMIT: usize = 999;	1	-

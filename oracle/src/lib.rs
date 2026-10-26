@@ -8,7 +8,8 @@
 //! 2. oxc's TypeScript strip of the TypeScript prints exactly what oxc prints for the JavaScript
 //!    (`check_pair`).
 //!
-//! It reads pairs from disk (`check_corpus`) and depends on nothing but oxc, so it trusts nothing about
+//! It reads pairs from disk (`check_corpus`) and depends on nothing but oxc and html5ever (the HTML5
+//! parser, for the typed HTML sink check: `check_html_corpus`), so it trusts nothing about
 //! the generator and has no path dependency a neutral repository would have to rewrite.
 //!
 //! NOT CLAIMED. A pair that parses and erases consistently can still mean something other than what
@@ -23,8 +24,12 @@
 //! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
 //! - 2026-10-23T14:20:00Z @AI(PRD-875-EXT TW-1): the doc names the generator by its real name,
 //!   `typewright` (it still said `squillo_tsgen, becoming typewright` after the rename).
+//! - 2026-10-24T22:25:00Z @AI(PRD-875-EXT P1): html5ever (with its rcdom tree builder) joins oxc as the
+//!   second dependency, for `check_html_corpus`: nothing the generator accepted as trusted HTML parses with a
+//!   foreign-content script. `foreign_script` and `hex_lines` are its two leaves.
 
 pub mod check_digest;
+pub mod check_html_corpus;
 pub mod check_pair;
 pub mod corpus;
 pub mod describe;
@@ -32,6 +37,8 @@ pub mod digest;
 pub mod digest_file;
 pub mod erase;
 pub mod fold_empty_imports;
+pub mod foreign_script;
+pub mod hex_lines;
 pub mod language;
 pub mod normalise;
 pub mod oracle_error;

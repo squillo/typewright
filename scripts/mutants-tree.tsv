@@ -1,0 +1,44 @@
+# mutants-tree.tsv: the mutation gate's list for the NODE TREE of the Boa host (text nodes, textContent, siblings, insertBefore, removeChild, cloneNode, fragments). See mutate.sh.
+# Judged by the harness's own tests (the natives' unit tests and the suite's dom_nodes module and every older dom module), run in harness/:
+#   bash scripts/mutate-all.sh --only tree
+N01-a-text-node-is-not-recognised	harness/src/dom/node_kind.rs	    std::option::Option::Some("text") => return std::option::Option::Some(NodeKind::Text),	    std::option::Option::Some("txt") => return std::option::Option::Some(NodeKind::Text),	1	-
+N02-a-fragment-is-not-recognised	harness/src/dom/node_kind.rs	    std::option::Option::Some("fragment") => return std::option::Option::Some(NodeKind::Fragment),	    std::option::Option::Some("fragmnt") => return std::option::Option::Some(NodeKind::Fragment),	1	-
+N03-the-document-is-not-recognised	harness/src/dom/node_kind.rs	    std::result::Result::Ok(document) if document == *node => {	    std::result::Result::Ok(document) if false && document == *node => {	1	-
+N04-unlink-keeps-only-the-node	harness/src/dom/unlink_node.rs	      .filter(|sibling| sibling != node)	      .filter(|sibling| sibling == node)	1	-
+N05-unlink-leaves-the-parent-set	harness/src/dom/unlink_node.rs	  crate::dom::hidden::set(node, "__parent", boa_engine::JsValue::null(), context)?;	  let _ = node;	1	-
+N06-link-ignores-the-index	harness/src/dom/link_node.rs	  children.insert(index.min(children.len()), node.clone());	  children.push(node.clone());	1	-
+N07-link-forgets-the-new-parent	harness/src/dom/link_node.rs	    "__parent",	    "__parentX",	1	-
+N08-a-text-node-may-be-a-documents-child	harness/src/dom/insert_node.rs	  if kind == crate::dom::node_kind::NodeKind::Text	  if false && kind == crate::dom::node_kind::NodeKind::Text	1	-
+N09-a-node-may-contain-itself	harness/src/dom/insert_node.rs	    if ancestor == *node {	    if false {	1	-
+N10-a-fragment-is-inserted-as-a-node	harness/src/dom/insert_node.rs	    if kind == crate::dom::node_kind::NodeKind::Fragment {	    if false {	1	-
+N11-a-node-before-itself-is-not-a-no-op	harness/src/dom/insert_node.rs	  if reference.as_ref() == std::option::Option::Some(node) {	  if false {	1	-
+N12-before-itself-takes-the-previous-sibling	harness/src/dom/insert_node.rs	    reference = crate::dom::sibling_of::sibling_of(node, 1, context)?;	    reference = crate::dom::sibling_of::sibling_of(node, -1, context)?;	1	-
+N13-a-fragments-children-are-inserted-in-the-same-slot	harness/src/dom/insert_node.rs	      index += 1;	      index += 0;	1	-
+N14-the-reference-is-not-checked	harness/src/dom/insert_node.rs	      != std::option::Option::Some(parent)	      == std::option::Option::Some(parent)	1	-
+N15-a-missing-reference-inserts-first	harness/src/dom/insert_node.rs	    std::option::Option::None => usize::MAX,	    std::option::Option::None => 0,	1	-
+N16-next-sibling-goes-the-wrong-way	harness/src/dom/sibling_of.rs	    usize::try_from(here + delta)	    usize::try_from(here - delta)	1	-
+N18-remove-child-skips-the-parent-check	harness/src/dom/remove_child.rs	    != std::option::Option::Some(&parent)	    == std::option::Option::Some(&parent)	1	-
+N19-remove-child-accepts-any-receiver	harness/src/dom/remove_child.rs	  if crate::dom::node_kind::node_kind(&parent, context).is_none() {	  if false {	1	-
+N20-insert-before-needs-only-one-argument	harness/src/dom/insert_before.rs	  if arguments.len() < 2 {	  if arguments.len() < 1 {	1	-
+N21-undefined-is-not-a-null-reference	harness/src/dom/insert_before.rs	  let reference = if arguments[1].is_null() || arguments[1].is_undefined() {	  let reference = if arguments[1].is_null() {	1	-
+N22-null-is-not-an-absent-text	harness/src/dom/set_text_content.rs	  let text = if value.is_null() || value.is_undefined() {	  let text = if value.is_undefined() {	1	-
+N23-undefined-is-not-an-absent-text	harness/src/dom/set_text_content.rs	  let text = if value.is_null() || value.is_undefined() {	  let text = if value.is_null() {	1	-
+N24-an-empty-text-leaves-an-empty-text-node	harness/src/dom/set_text_content.rs	      if !text.is_empty() {	      if true {	1	-
+N27-the-document-has-text	harness/src/dom/get_text_content.rs	  if kind == crate::dom::node_kind::NodeKind::Document {	  if false {	1	-
+N28-text-is-joined-in-reverse	harness/src/dom/text_of.rs	      .rev()	      .map(|c| c)	1	-
+N29-an-element-is-node-type-3	harness/src/dom/get_node_type.rs	    crate::dom::node_kind::NodeKind::Element => 1,	    crate::dom::node_kind::NodeKind::Element => 3,	1	-
+N30-a-text-node-is-node-type-1	harness/src/dom/get_node_type.rs	    crate::dom::node_kind::NodeKind::Text => 3,	    crate::dom::node_kind::NodeKind::Text => 1,	1	-
+N31-the-document-is-node-type-1	harness/src/dom/get_node_type.rs	    crate::dom::node_kind::NodeKind::Document => 9,	    crate::dom::node_kind::NodeKind::Document => 1,	1	-
+N32-a-fragment-is-node-type-9	harness/src/dom/get_node_type.rs	    crate::dom::node_kind::NodeKind::Fragment => 11,	    crate::dom::node_kind::NodeKind::Fragment => 9,	1	-
+N33-node-name-is-lower-case	harness/src/dom/get_node_name.rs	        .to_ascii_uppercase()	        .to_ascii_lowercase()	1	-
+N34-text-node-name-is-misspelled	harness/src/dom/get_node_name.rs	    crate::dom::node_kind::NodeKind::Text => std::string::String::from("#text"),	    crate::dom::node_kind::NodeKind::Text => std::string::String::from("text"),	1	-
+N35-document-node-name-is-misspelled	harness/src/dom/get_node_name.rs	    crate::dom::node_kind::NodeKind::Document => std::string::String::from("#document"),	    crate::dom::node_kind::NodeKind::Document => std::string::String::from("document"),	1	-
+N36-fragment-node-name-is-misspelled	harness/src/dom/get_node_name.rs	    crate::dom::node_kind::NodeKind::Fragment => std::string::String::from("#document-fragment"),	    crate::dom::node_kind::NodeKind::Fragment => std::string::String::from("#fragment"),	1	-
+N37-clone-defaults-to-deep	harness/src/dom/clone_node.rs	  let deep = arguments.first().is_some_and(|value| value.to_boolean());	  let deep = arguments.first().is_none_or(|value| value.to_boolean());	1	-
+N38-deep-clone-copies-no-children	harness/src/dom/clone_tree.rs	  if deep {	  if false {	1	-
+N39-a-shallow-clone-copies-children	harness/src/dom/clone_tree.rs	  if deep {	  if true {	1	-
+N40-a-selector-may-return-text	harness/src/dom/descendants.rs	      == std::option::Option::Some(crate::dom::node_kind::NodeKind::Element)	      != std::option::Option::None	1	-
+N41-a-text-node-is-made-with-the-wrong-kind	harness/src/dom/make_text.rs	    boa_engine::JsValue::from(boa_engine::JsString::from("text")),	    boa_engine::JsValue::from(boa_engine::JsString::from("fragment")),	1	-
+N42-a-fragment-is-made-with-the-wrong-kind	harness/src/dom/make_fragment.rs	    boa_engine::JsValue::from(boa_engine::JsString::from("fragment")),	    boa_engine::JsValue::from(boa_engine::JsString::from("text")),	1	-
+N17-a-sibling-is-found-by-a-wrong-offset	harness/src/dom/sibling_of.rs	    usize::try_from(here + delta)	    usize::try_from(here + delta + delta)	1	-
+N25-assigning-to-the-documents-text-throws	harness/src/dom/set_text_content.rs	    crate::dom::node_kind::NodeKind::Document => {}	    crate::dom::node_kind::NodeKind::Document => return std::result::Result::Err(crate::host::type_error::type_error("x")),	1	-

@@ -5,14 +5,15 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:37:04Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T20:30:00Z @AI(PRD-875-EXT P1): the selector is a comma list (`parse_list`, `matches_list`); a single selector is a list of one.
 
-/// Argument 0 parsed as a selector.
+/// Argument 0 parsed as a selector list (a single selector is a list of one).
 pub fn parse_selector(
   arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
-) -> boa_engine::JsResult<crate::selector::Selector> {
+) -> boa_engine::JsResult<crate::selector::SelectorList> {
   let text = crate::dom::arg_string::arg_string(arguments, 0, context)?;
-  crate::selector::parse(&text).map_err(|error| {
+  crate::selector::parse_list(&text).map_err(|error| {
     boa_engine::JsError::from(boa_engine::JsNativeError::syntax().with_message(error.to_string()))
   })
 }

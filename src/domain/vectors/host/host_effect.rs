@@ -14,6 +14,10 @@
 //! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `HtmlSinkWrite`.
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `html_sink_write` and a `#[non_exhaustive]`
 //!   variant, so the announced widening has one construction site.
+//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): LAST-POSITION variant `FetchRequest` (method, resolved URL, body), built through `fetch_request`: every `fetch` is recorded, answered or refused (Scott's card). The four in-crate exhaustive matches in the tests gained its arm; no expected value changed.
+//! - 2026-10-24T20:45:00Z @AI(PRD-875-EXT P1): LAST-POSITION field `position` on `HtmlSinkWrite` (what
+//!   `insertAdjacentHTML` was told), with `html_sink_write_with_position` beside the frozen constructor. The one
+//!   in-crate pattern in the first test gained `..`; no expected value changed.
 //! - 2026-10-24T02:30:00Z @AI(PRD-875-EXT P1): `Navigation` (LAST-POSITION), built through `navigation`.
 //!   The existing test's exhaustive match gained the new arm (it asserts a sink write, so the arm panics);
 //!   no expected value changed.
@@ -28,6 +32,9 @@ pub enum HostEffect {
     api: crate::domain::vectors::host::html_sink_api::HtmlSinkApi,
     /// The string, exactly as the script passed it.
     html: std::string::String,
+    /// Where `insertAdjacentHTML` was told to insert; `None` for every other API.
+    position:
+      std::option::Option<crate::domain::vectors::host::adjacent_position::AdjacentPosition>,
   },
   /// A navigation the script requested: recorded, never performed, so the document stays where it is.
   #[non_exhaustive]
@@ -38,6 +45,19 @@ pub enum HostEffect {
     /// WHATWG URL standard does.
     url: std::string::String,
   },
+  /// A `fetch` the script made: recorded for EVERY request (answered by a scripted row or refused), in order
+  /// with the other effects, so a vector can assert what the script SENT and not only what it got back.
+  #[non_exhaustive]
+  FetchRequest {
+    /// The request's method, normalized by `FetchMethod::from_request`.
+    method: crate::domain::vectors::host::fetch_method::FetchMethod,
+    /// The request's URL, resolved against the document's location and serialized (`FetchRow`'s URL
+    /// contract), the one spelling `FetchScript::answer` compares.
+    url: std::string::String,
+    /// The request body when the script sent one (a string), `None` when it sent none. An empty string is a
+    /// body (`Some("")`), and is not the same request as no body.
+    body: std::option::Option<std::string::String>,
+  },
 }
 
 impl HostEffect {
@@ -46,9 +66,36 @@ impl HostEffect {
     api: crate::domain::vectors::host::html_sink_api::HtmlSinkApi,
     html: &str,
   ) -> HostEffect {
+    HostEffect::html_sink_write_with_position(api, std::option::Option::None, html)
+  }
+
+  /// A write of `html` through `api`, with the `position` an `insertAdjacentHTML` was given. The frozen
+  /// `html_sink_write` is this with no position (ch15 §172: a shipped signature is extended beside, not
+  /// grown).
+  pub fn html_sink_write_with_position(
+    api: crate::domain::vectors::host::html_sink_api::HtmlSinkApi,
+    position: std::option::Option<
+      crate::domain::vectors::host::adjacent_position::AdjacentPosition,
+    >,
+    html: &str,
+  ) -> HostEffect {
     HostEffect::HtmlSinkWrite {
       api,
       html: std::string::String::from(html),
+      position,
+    }
+  }
+
+  /// A fetch of `method` and `url` (already resolved and serialized), with `body` if the script sent one.
+  pub fn fetch_request(
+    method: crate::domain::vectors::host::fetch_method::FetchMethod,
+    url: &str,
+    body: std::option::Option<&str>,
+  ) -> HostEffect {
+    HostEffect::FetchRequest {
+      method,
+      url: std::string::String::from(url),
+      body: body.map(std::string::String::from),
     }
   }
 
@@ -76,14 +123,16 @@ mod tests {
       written,
     );
     match effect {
-      super::HostEffect::HtmlSinkWrite { api, html } => {
+      super::HostEffect::HtmlSinkWrite { api, html, .. } => {
         std::assert_eq!(
           api,
           crate::domain::vectors::host::html_sink_api::HtmlSinkApi::InnerHtml
         );
         std::assert_eq!(html, written);
       }
-      super::HostEffect::Navigation { .. } => std::panic!("a sink write is not a navigation"),
+      super::HostEffect::Navigation { .. } | super::HostEffect::FetchRequest { .. } => {
+        std::panic!("a sink write is not another kind of effect")
+      }
     }
   }
 
@@ -106,12 +155,101 @@ mod tests {
         );
         std::assert_eq!(recorded, url);
       }
-      super::HostEffect::HtmlSinkWrite { .. } => std::panic!("a navigation is not a sink write"),
+      super::HostEffect::HtmlSinkWrite { .. } | super::HostEffect::FetchRequest { .. } => {
+        std::panic!("a navigation is not another kind of effect")
+      }
     }
     std::assert_ne!(
       effect,
       super::HostEffect::html_sink_write(
         crate::domain::vectors::host::html_sink_api::HtmlSinkApi::InnerHtml,
+        url
+      )
+    );
+  }
+
+  #[test]
+  fn the_frozen_constructor_records_no_position_and_the_new_one_records_it() {
+    // Test: `html_sink_write` yields `position: None`; `html_sink_write_with_position` keeps the position
+    // it was given; and the same API and markup at two positions are two different effects.
+    // Justification: a write at `beforebegin` and one at `afterbegin` change the page in different places,
+    // so a log that compared equal would hide a wrong position. The frozen constructor must keep meaning
+    // "no position" for every existing caller.
+    let api = crate::domain::vectors::host::html_sink_api::HtmlSinkApi::InsertAdjacentHtml;
+    let before = crate::domain::vectors::host::adjacent_position::AdjacentPosition::BeforeBegin;
+    let after = crate::domain::vectors::host::adjacent_position::AdjacentPosition::AfterBegin;
+    match super::HostEffect::html_sink_write(api, "x") {
+      super::HostEffect::HtmlSinkWrite { position, .. } => {
+        std::assert_eq!(position, std::option::Option::None)
+      }
+      super::HostEffect::Navigation { .. } | super::HostEffect::FetchRequest { .. } => {
+        std::panic!("a sink write is not another kind of effect")
+      }
+    }
+    let at_before =
+      super::HostEffect::html_sink_write_with_position(api, std::option::Option::Some(before), "x");
+    let at_after =
+      super::HostEffect::html_sink_write_with_position(api, std::option::Option::Some(after), "x");
+    match &at_before {
+      super::HostEffect::HtmlSinkWrite { position, .. } => {
+        std::assert_eq!(*position, std::option::Option::Some(before))
+      }
+      super::HostEffect::Navigation { .. } | super::HostEffect::FetchRequest { .. } => {
+        std::panic!("a sink write is not another kind of effect")
+      }
+    }
+    std::assert_ne!(at_before, at_after);
+    std::assert_ne!(at_before, super::HostEffect::html_sink_write(api, "x"));
+  }
+
+  #[test]
+  fn a_fetch_request_keeps_method_url_and_body_and_an_empty_body_is_not_no_body() {
+    // Test: the constructor records the method, the exact URL and the body; `Some("")` and `None` are two
+    // different requests; a different method or URL is a different request; and no fetch request equals a
+    // navigation to the same URL.
+    // Justification: effects are compared with `==` and a vector asserts the log; a POST with an empty body and
+    // a POST with none are different requests on the wire, and a fetch of a URL is not a navigation to it.
+    let method = crate::domain::vectors::host::fetch_method::FetchMethod::Post;
+    let url = "https://a.example/v1/x";
+    let sent =
+      super::HostEffect::fetch_request(method, url, std::option::Option::Some("{\"a\":1}"));
+    match &sent {
+      super::HostEffect::FetchRequest {
+        method: recorded_method,
+        url: recorded_url,
+        body,
+        ..
+      } => {
+        std::assert_eq!(*recorded_method, method);
+        std::assert_eq!(recorded_url, url);
+        std::assert_eq!(body.as_deref(), std::option::Option::Some("{\"a\":1}"));
+      }
+      other => std::panic!("expected a fetch request, got {other:?}"),
+    }
+    let empty = super::HostEffect::fetch_request(method, url, std::option::Option::Some(""));
+    let none = super::HostEffect::fetch_request(method, url, std::option::Option::None);
+    std::assert_ne!(empty, none);
+    std::assert_ne!(sent, empty);
+    std::assert_ne!(
+      sent,
+      super::HostEffect::fetch_request(
+        crate::domain::vectors::host::fetch_method::FetchMethod::Put,
+        url,
+        std::option::Option::Some("{\"a\":1}")
+      )
+    );
+    std::assert_ne!(
+      sent,
+      super::HostEffect::fetch_request(
+        method,
+        "https://a.example/v1/y",
+        std::option::Option::Some("{\"a\":1}")
+      )
+    );
+    std::assert_ne!(
+      none,
+      super::HostEffect::navigation(
+        crate::domain::vectors::host::navigation_api::NavigationApi::Assign,
         url
       )
     );

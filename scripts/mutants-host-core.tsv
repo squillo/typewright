@@ -1,6 +1,26 @@
-# mutants-host-core.tsv: the mutation gate's list for the CORE's navigation types (see mutate.sh). Judged by the root crate's library tests:
+# mutants-host-core.tsv: the mutation gate's list for the CORE's navigation and FETCH types (HostEffect, FetchMethod, FetchRow, FetchScript; see mutate.sh). Judged by the root crate's library tests:
 #   bash scripts/mutate.sh scripts/mutants-host-core.tsv . "--lib"
 C01-from-js-name-finds-everything-else	src/domain/vectors/host/navigation_api.rs	.find(|api| api.js_name() == name)	.find(|api| api.js_name() != name)	1	-
 C02-replace-is-spelled-as-assign	src/domain/vectors/host/navigation_api.rs	NavigationApi::Replace => "location.replace",	NavigationApi::Replace => "location.assign",	1	-
 C03-all-misses-replace	src/domain/vectors/host/navigation_api.rs	NavigationApi::Replace,	NavigationApi::Assign,	1	-
-C04-a-navigation-loses-its-url	src/domain/vectors/host/host_effect.rs	url: std::string::String::from(url),	url: std::string::String::new(),	1	-
+C04-a-navigation-loses-its-url	src/domain/vectors/host/host_effect.rs	url: std::string::String::from(url),	url: std::string::String::new(),	2	-
+C05-a-fetch-request-loses-its-url	src/domain/vectors/host/host_effect.rs	url: std::string::String::from(url),	url: std::string::String::new(),	1	-
+C06-a-fetch-request-keeps-no-body	src/domain/vectors/host/host_effect.rs	body: body.map(std::string::String::from),	body: std::option::Option::None,	1	-
+C07-a-fetch-request-keeps-an-empty-body	src/domain/vectors/host/host_effect.rs	body: body.map(std::string::String::from),	body: body.map(|_| std::string::String::new()),	1	-
+C08-a-fetch-request-method-is-always-get	src/domain/vectors/host/host_effect.rs	method,	method: crate::domain::vectors::host::fetch_method::FetchMethod::Get,	3	-
+C09-put-is-spelled-as-post	src/domain/vectors/host/fetch_method.rs	FetchMethod::Put => "PUT",	FetchMethod::Put => "POST",	1	-
+C10-options-is-missing-from-all	src/domain/vectors/host/fetch_method.rs	FetchMethod::Options,	FetchMethod::Head,	1	-
+C11-from-request-finds-everything-else	src/domain/vectors/host/fetch_method.rs	.find(|candidate| FetchMethod::matches(*candidate, method))	.find(|candidate| !FetchMethod::matches(*candidate, method))	1	-
+C12-patch-is-case-normalized	src/domain/vectors/host/fetch_method.rs	FetchMethod::Patch => method == FetchMethod::as_str(self),	FetchMethod::Patch => method.eq_ignore_ascii_case(FetchMethod::as_str(self)),	1	-
+C13-the-others-are-case-sensitive	src/domain/vectors/host/fetch_method.rs	| FetchMethod::Options => method.eq_ignore_ascii_case(FetchMethod::as_str(self)),	| FetchMethod::Options => method == FetchMethod::as_str(self),	1	-
+C14-the-last-match-wins	src/domain/vectors/host/fetch_script.rs	.iter()	.iter().rev()	1	-
+C15-a-row-matches-on-method-or-url	src/domain/vectors/host/fetch_script.rs	.find(|row| row.method() == method && row.url() == url)	.find(|row| row.method() == method || row.url() == url)	1	-
+C16-a-row-matches-on-url-alone	src/domain/vectors/host/fetch_script.rs	.find(|row| row.method() == method && row.url() == url)	.find(|row| row.url() == url)	1	-
+C17-a-row-matches-on-method-alone	src/domain/vectors/host/fetch_script.rs	.find(|row| row.method() == method && row.url() == url)	.find(|row| row.method() == method)	1	-
+C18-a-relative-row-url-is-accepted	src/domain/vectors/host/fetch_row.rs	if !crate::domain::vectors::host::has_scheme::has_scheme(url) {	if crate::domain::vectors::host::has_scheme::has_scheme(url) && false {	1	-
+C19-status-599-is-refused	src/domain/vectors/host/fetch_row.rs	(200..=599)	(200..=598)	1	-
+C20-status-200-is-refused	src/domain/vectors/host/fetch_row.rs	(200..=599)	(201..=599)	1	-
+C21-304-carries-a-body	src/domain/vectors/host/fetch_row.rs	[204, 205, 304]	[204, 205, 303]	1	-
+C22-205-carries-a-body	src/domain/vectors/host/fetch_row.rs	[204, 205, 304]	[204, 206, 304]	1	-
+C23-a-null-body-status-needs-an-empty-body-or-not	src/domain/vectors/host/fetch_row.rs	&& !body.is_empty() {	&& body.is_empty() {	1	-
+C24-every-status-with-a-body-is-refused	src/domain/vectors/host/fetch_row.rs	if NULL_BODY_STATUSES.contains(&status) && !body.is_empty() {	if NULL_BODY_STATUSES.contains(&status) || !body.is_empty() {	1	-

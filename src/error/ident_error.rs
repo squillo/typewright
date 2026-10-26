@@ -9,6 +9,9 @@
 //! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. Empty, invalid start, invalid character, reserved.
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): LAST-POSITION `RestrictedGlobal`
 //!   (`undefined`, `NaN`, `Infinity`).
+//! - 2026-10-24T19:45:00Z @AI(PRD-875-EXT P1): LAST-POSITION `HtmlSinkName` (a member named `innerHTML`,
+//!   `outerHTML`, `insertAdjacentHTML`, `write` or `writeln`), refused by `MemberName`; `JsIdent` itself
+//!   does not produce it.
 
 /// Why a candidate name was refused as a [`crate::domain::js_literal::js_ident::JsIdent`].
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -56,6 +59,19 @@ pub enum IdentError {
     /// The candidate as given.
     ident: std::string::String,
   },
+  /// The candidate is a member name through which a script reaches an HTML sink (`innerHTML`, `outerHTML`,
+  /// `insertAdjacentHTML`, `write`, `writeln`). A sink is written only through the typed sink node, which
+  /// takes a `TrustedHtml`; an untyped member access of the same name, read or written, is refused so there
+  /// is no second way (plan D10).
+  #[error(
+    "member name {ident:?} reaches an HTML sink: write markup through `HtmlSinkWrite` with a \
+     `TrustedHtml`; an untyped access of it, read or written, is refused so no markup reaches a \
+     sink unchecked"
+  )]
+  HtmlSinkName {
+    /// The candidate as given.
+    ident: std::string::String,
+  },
 }
 
 #[cfg(test)]
@@ -84,5 +100,11 @@ mod tests {
       ident: std::string::String::from("NaN"),
     };
     std::assert!(restricted.to_string().contains("\"NaN\""));
+    let sink = super::IdentError::HtmlSinkName {
+      ident: std::string::String::from("innerHTML"),
+    };
+    let message = sink.to_string();
+    std::assert!(message.contains("\"innerHTML\""));
+    std::assert!(message.contains("HtmlSinkWrite") && message.contains("TrustedHtml"));
   }
 }

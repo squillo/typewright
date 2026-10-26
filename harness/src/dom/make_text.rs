@@ -1,0 +1,39 @@
+//! `make_text`: a new, detached `Text` node holding `data`.
+//!
+//! An ordinary object with `Text.prototype` and hidden state like an element's: `__kind` `"text"`, `__text`
+//! (the data), `__parent` (null) and `__listeners` (a text node is an event target, so `addEventListener` works
+//! on it and an event dispatched at it walks up its parents). It has no children and no attributes.
+//!
+//! Revision History
+//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+
+/// A detached text node with `data`.
+pub fn make_text(
+  data: &str,
+  context: &mut boa_engine::Context,
+) -> boa_engine::JsResult<boa_engine::JsObject> {
+  let prototype = crate::dom::protos::entry("Text", context)?;
+  let text = boa_engine::JsObject::with_object_proto(context.intrinsics());
+  text.set_prototype(std::option::Option::Some(prototype));
+  let listeners = boa_engine::object::builtins::JsArray::new(context)?;
+  crate::dom::hidden::set(
+    &text,
+    "__kind",
+    boa_engine::JsValue::from(boa_engine::JsString::from("text")),
+    context,
+  )?;
+  crate::dom::hidden::set(
+    &text,
+    "__text",
+    boa_engine::JsValue::from(boa_engine::JsString::from(data)),
+    context,
+  )?;
+  crate::dom::hidden::set(&text, "__parent", boa_engine::JsValue::null(), context)?;
+  crate::dom::hidden::set(
+    &text,
+    "__listeners",
+    boa_engine::JsValue::from(listeners),
+    context,
+  )?;
+  std::result::Result::Ok(text)
+}

@@ -1,0 +1,26 @@
+//! `unlink_node`: take `node` out of its parent, if it has one.
+//!
+//! The node is removed from the parent's child list and its `__parent` becomes `null`. A node with no parent
+//! is left as it is. Returns the parent it had, so a caller can tell whether anything moved.
+//!
+//! Revision History
+//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+
+/// Detaches `node`; returns its former parent.
+pub fn unlink_node(
+  node: &boa_engine::JsObject,
+  context: &mut boa_engine::Context,
+) -> boa_engine::JsResult<std::option::Option<boa_engine::JsObject>> {
+  let parent = match crate::dom::hidden::get_object(node, "__parent", context) {
+    std::option::Option::Some(parent) => parent,
+    std::option::Option::None => return std::result::Result::Ok(std::option::Option::None),
+  };
+  let kept: std::vec::Vec<boa_engine::JsObject> =
+    crate::dom::children_of::children_of(&parent, context)?
+      .into_iter()
+      .filter(|sibling| sibling != node)
+      .collect();
+  crate::dom::write_children::write_children(&parent, &kept, context)?;
+  crate::dom::hidden::set(node, "__parent", boa_engine::JsValue::null(), context)?;
+  std::result::Result::Ok(std::option::Option::Some(parent))
+}

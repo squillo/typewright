@@ -1,0 +1,18 @@
+# mutants-window.tsv: the mutation gate's list for the WINDOW in the Boa harness (the global object as `window` and `self`, an EventTarget, and the last stop on an event's path). See mutate.sh.
+# Judged by the harness's own tests (harness/tests/suite/host_window.rs), run in harness/:
+#   bash scripts/mutate.sh scripts/mutants-window.tsv harness
+W01-the-window-is-never-installed	harness/src/dom/install_dom.rs	crate::dom::install_window::install_window(&registry, context)?;	let _ = &registry;	1	-
+W02-the-global-object-is-a-plain-event-target	harness/src/dom/install_window.rs	.get(boa_engine::JsString::from("Window"), context)?	.get(boa_engine::JsString::from("EventTarget"), context)?	1	-
+W03-the-window-has-no-listener-list	harness/src/dom/install_window.rs	"__listeners",	"__unlisteners",	1	-
+W04-window-is-writable	harness/src/dom/install_window.rs	boa_engine::property::Attribute::empty(),	boa_engine::property::Attribute::WRITABLE,	1	-
+W05-self-is-not-replaceable	harness/src/dom/install_window.rs	boa_engine::property::Attribute::WRITABLE | boa_engine::property::Attribute::CONFIGURABLE,	boa_engine::property::Attribute::empty(),	1	-
+W06-self-is-not-defined	harness/src/dom/install_window.rs	boa_engine::JsString::from("self"),	boa_engine::JsString::from("selff"),	1	-
+W07-window-is-misnamed	harness/src/dom/install_window.rs	boa_engine::JsString::from("window"),	boa_engine::JsString::from("windows"),	1	-
+W08-the-window-is-never-on-the-path	harness/src/dom/dispatch_event.rs	if *ancestors.last().unwrap_or(target) == document {	if false && *ancestors.last().unwrap_or(target) == document {	1	-
+W09-the-window-is-on-every-path	harness/src/dom/dispatch_event.rs	if *ancestors.last().unwrap_or(target) == document {	if true || *ancestors.last().unwrap_or(target) == document {	1	-
+W10-the-first-ancestor-decides-whether-the-tree-is-attached	harness/src/dom/dispatch_event.rs	ancestors.last().unwrap_or(target)	ancestors.first().unwrap_or(target)	1	-
+W11-the-target-decides-whether-the-tree-is-attached	harness/src/dom/dispatch_event.rs	*ancestors.last().unwrap_or(target) == document	*target == document	1	-
+W12-the-window-is-the-innermost-ancestor	harness/src/dom/dispatch_event.rs	ancestors.push(context.global_object());	ancestors.insert(0, context.global_object());	1	-
+W13-the-document-is-looked-up-by-the-wrong-name	harness/src/dom/dispatch_event.rs	crate::dom::protos::entry("document", context)?;	crate::dom::protos::entry("Document", context)?;	1	-
+W14-a-window-is-a-node	harness/src/dom/interfaces.rs	("Window", std::option::Option::Some("EventTarget")),	("Window", std::option::Option::Some("Node")),	1	-
+W15-a-window-is-not-an-event-target	harness/src/dom/interfaces.rs	("Window", std::option::Option::Some("EventTarget")),	("Window", std::option::Option::None),	1	-

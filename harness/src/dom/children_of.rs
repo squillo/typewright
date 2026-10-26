@@ -1,7 +1,8 @@
-//! `children_of`: a node's child elements, in order.
+//! `children_of`: a node's child NODES (elements and text), in order.
 //!
 //! Revision History
 //! - 2026-10-23T15:37:04Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): returns every child node, text included (it said "child elements" when only elements could be children).
 
 /// The children of `node` (empty when it has none or is not a node).
 pub fn children_of(

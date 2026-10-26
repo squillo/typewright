@@ -3,8 +3,9 @@
 //! In order: build a fresh context; install the console; load each prelude (classic), then the script
 //! under test; drain the promise jobs; run each kickoff in order, draining after each; read each
 //! requested path, strictly; then fail the session if any promise rejection went unhandled. The
-//! outcome's host is the env the run left, settled (`host`), and its effects are what the host recorded; a
-//! session that seeds fetch rows is REFUSED as unsupported (the fetch host is not bound), never ignored.
+//! outcome's host is the env the run left, settled (`host`), and its effects are what the host recorded
+//! (navigations, HTML sink writes, fetch requests); the fixture's fetch rows answer the script's `fetch`, and a
+//! `fetch` no row answers is a recorded refusal.
 //!
 //! The script under test runs as a classic script or as an ES module, by its kind. Imports are served
 //! only by the session's declared stub modules (`StubLoader`); every specifier the engine asked for is
@@ -24,6 +25,10 @@
 //!   `Malformed`.
 //! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): the session owns its fixed clock and hands it to the context and to
 //!   the kickoffs, so `AdvanceTime` moves the time a script reads.
+//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): FETCH IS BOUND: a session with fetch rows is no longer refused
+//!   (`Unsupported`); `install_host` takes the whole fixture, the outcome's refusals gain the fetch refusals
+//!   (`read_refusals`), and its effects gain the recorded requests. Scott's per-edit permission covered the
+//!   one test that pinned the old refusal.
 
 /// Runs `session` to an outcome, or says why it cannot.
 pub fn run_session(
@@ -51,7 +56,7 @@ pub fn run_session(
       message: crate::describe_error::describe_error(&error, &mut context),
     }
   })?;
-  crate::host::install_host::install_host(&session.host.env, &mut context).map_err(|error| {
+  crate::host::install_host::install_host(&session.host, &mut context).map_err(|error| {
     crate::harness_error::HarnessError::Context {
       message: crate::describe_error::describe_error(&error, &mut context),
     }
@@ -98,11 +103,16 @@ pub fn run_session(
   outcome.console = console;
   outcome.requested_specifiers = loader.requested();
   outcome.refusals = loader.refusals();
+  // Fetch refusals follow the import refusals: an import is refused while the graph loads, before the script's own
+  // fetches run, so within each kind the order is the order it happened.
+  outcome
+    .refusals
+    .extend(crate::host::read_refusals::read_refusals(&mut context)?);
   std::result::Result::Ok(outcome)
 }
 
 /// Refuses a session that declares what the harness has not bound or cannot start from: a prelude that
-/// is not classic, a location that is not a URL, or fetch rows (the fetch host is not bound yet).
+/// is not classic, or a location that is not a URL.
 fn refuse_what_is_not_bound(
   session: &typewright::domain::vectors::script_session::ScriptSession,
 ) -> std::result::Result<(), crate::harness_error::HarnessError> {
@@ -120,11 +130,6 @@ fn refuse_what_is_not_bound(
   if let std::result::Result::Err(error) = url::Url::parse(href) {
     return std::result::Result::Err(crate::harness_error::HarnessError::Malformed {
       reason: std::format!("the location `{href}` is not a URL: {error}"),
-    });
-  }
-  if !session.host.fetch.rows.is_empty() {
-    return std::result::Result::Err(crate::harness_error::HarnessError::Unsupported {
-      what: std::string::String::from("a seeded host (fetch rows)"),
     });
   }
   std::result::Result::Ok(())

@@ -17,6 +17,8 @@
 //!   FILLED. `Stmt::{Const, Let, Expression, If, Return, Block}`.
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): `Binding` is read from its own
 //!   leaf (`binding::Binding`); the nodes are unchanged.
+//! - 2026-10-24T19:55:00Z @AI(PRD-875-EXT P1): `HtmlSink` added LAST-POSITION (§172): the typed way to write
+//!   an HTML sink (plan D10).
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -51,4 +53,8 @@ pub enum Stmt {
   Return(std::option::Option<crate::domain::ts_module::expr::Expr>),
   /// `{ statements }`.
   Block(std::vec::Vec<Stmt>),
+  /// A write through an HTML-parsing DOM API (`innerHTML`, `outerHTML`, `insertAdjacentHTML`,
+  /// `document.write`). It prints as the ordinary assignment or call, but the model keeps the fact that it
+  /// is a sink write and that its markup is a `TrustedHtml`; this is the only way to write one.
+  HtmlSink(crate::domain::ts_module::html_sink::HtmlSinkWrite),
 }

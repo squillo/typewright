@@ -1,0 +1,31 @@
+# mutants-sink-host.tsv: the mutation gate's list for the HTML SINKS in the Boa host (innerHTML, outerHTML, insertAdjacentHTML, and the effect rows they record). See mutate.sh.
+# Judged by the harness's own tests (the natives' unit tests and harness/tests/suite/dom_sinks.rs), run in harness/:
+#   bash scripts/mutate-all.sh --only sink-host   (the judge for each gate is the table in scripts/mutate-all.sh)
+H01-null-is-recorded-as-the-text-null	harness/src/dom/inner_html_set.rs	  let markup = if value.is_null() {	  let markup = if false {	1	-
+H02-the-inner-html-setter-skips-the-element-check	harness/src/dom/inner_html_set.rs	  crate::dom::attributes_of::attributes_of(&element, "innerHTML", context)?;	  let _ = &element;	1	-
+H03-the-inner-html-setter-records-the-outer-api	harness/src/dom/inner_html_set.rs	    typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::InnerHtml,	    typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::OuterHtml,	1	-
+H04-the-inner-html-setter-records-a-position	harness/src/dom/inner_html_set.rs	    std::option::Option::None,	    std::option::Option::Some(typewright::domain::vectors::host::adjacent_position::AdjacentPosition::AfterEnd),	1	-
+H05-the-inner-html-getter-skips-the-element-check	harness/src/dom/inner_html_get.rs	  crate::dom::attributes_of::attributes_of(&element, "innerHTML", context)?;	  let _ = &element;	1	-
+H06-the-inner-html-getter-returns-undefined	harness/src/dom/inner_html_get.rs	  std::result::Result::Err(crate::host::type_error::type_error(	  return std::result::Result::Ok(boa_engine::JsValue::undefined()); std::result::Result::Err(crate::host::type_error::type_error(	1	-
+H07-the-outer-html-native-skips-the-element-check	harness/src/dom/outer_html_refuse.rs	  crate::dom::attributes_of::attributes_of(&element, "outerHTML", context)?;	  let _ = &element;	1	-
+H08-the-outer-html-native-accepts	harness/src/dom/outer_html_refuse.rs	  std::result::Result::Err(crate::host::type_error::type_error(	  return std::result::Result::Ok(boa_engine::JsValue::undefined()); std::result::Result::Err(crate::host::type_error::type_error(	1	-
+H09-insert-adjacent-skips-the-element-check	harness/src/dom/insert_adjacent_html.rs	  crate::dom::attributes_of::attributes_of(&element, "insertAdjacentHTML", context)?;	  let _ = &element;	1	-
+H11-a-missing-position-is-not-counted	harness/src/dom/insert_adjacent_html.rs	    2,	    0,	1	-
+H12-afterend-needs-no-parent	harness/src/dom/insert_adjacent_html.rs	      | typewright::domain::vectors::host::adjacent_position::AdjacentPosition::AfterEnd	      | typewright::domain::vectors::host::adjacent_position::AdjacentPosition::AfterBegin	1	-
+H13-beforebegin-needs-no-parent	harness/src/dom/insert_adjacent_html.rs	    typewright::domain::vectors::host::adjacent_position::AdjacentPosition::BeforeBegin	    typewright::domain::vectors::host::adjacent_position::AdjacentPosition::BeforeEnd	1	-
+H14-the-parent-check-is-inverted	harness/src/dom/insert_adjacent_html.rs	  if outside && !has_element_parent(&element, context) {	  if outside && has_element_parent(&element, context) {	1	-
+H15-the-parent-check-never-fires	harness/src/dom/insert_adjacent_html.rs	  if outside && !has_element_parent(&element, context) {	  if false && !has_element_parent(&element, context) {	1	-
+H16-a-document-parent-counts-as-an-element	harness/src/dom/insert_adjacent_html.rs	    .is_some_and(|parent| crate::dom::hidden::get_string(&parent, "__tag", context).is_some())	    .is_some()	1	-
+H17-insert-adjacent-records-the-inner-api	harness/src/dom/insert_adjacent_html.rs	    typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::InsertAdjacentHtml,	    typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::InnerHtml,	1	-
+H18-insert-adjacent-records-no-position	harness/src/dom/insert_adjacent_html.rs	    std::option::Option::Some(position),	    std::option::Option::None,	1	-
+H19-a-bad-position-is-a-type-error	harness/src/dom/insert_adjacent_html.rs	      boa_engine::JsError::from(boa_engine::JsNativeError::syntax().with_message(std::format!(	      boa_engine::JsError::from(boa_engine::JsNativeError::typ().with_message(std::format!(	1	-
+H20-the-row-kind-is-misspelled	harness/src/host/record_html_sink.rs	      text("html_sink"),	      text("html-sink"),	1	-
+H21-the-row-api-is-the-markup	harness/src/host/record_html_sink.rs	      text(api.js_name()),	      text(html),	1	-
+H22-the-row-position-is-always-empty	harness/src/host/record_html_sink.rs	      text(position.map_or("", |place| place.js_name())),	      text(""),	1	-
+H23-the-row-markup-is-lost	harness/src/host/record_html_sink.rs	      text(html),	      text(""),	1	-
+H24-a-navigation-may-have-any-width	harness/src/host/read_effects.rs	      std::option::Option::Some("navigation") if cells.len() == 3 => {	      std::option::Option::Some("navigation") => {	1	-
+H25-a-sink-row-may-have-any-width	harness/src/host/read_effects.rs	      std::option::Option::Some("html_sink") if cells.len() == 4 => {	      std::option::Option::Some("html_sink") => {	1	-
+H26-an-empty-position-cell-is-read-as-a-position	harness/src/host/read_effects.rs	        let position = if cells[2].is_empty() {	        let position = if false {	1	-
+H27-the-inner-html-accessor-has-no-setter	harness/src/dom/install_accessors.rs	      crate::dom::inner_html_set::inner_html_set,	      crate::dom::outer_html_refuse::outer_html_refuse,	1	-
+H28-outer-html-has-no-refusal-on-write	harness/src/dom/install_accessors.rs	      crate::dom::outer_html_refuse::outer_html_refuse,	      crate::dom::inner_html_set::inner_html_set,	1	-
+H29-insert-adjacent-html-is-not-installed-with-two-parameters	harness/src/dom/install_methods.rs	    "insertAdjacentHTML",	    "insertAdjacentText",	1	-

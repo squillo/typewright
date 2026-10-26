@@ -23,6 +23,12 @@ description = "Independent checks of generated TypeScript/JavaScript pairs throu
 [dependencies]
 oxc = { version = "=0.155.0", features = ["semantic", "transformer", "codegen"] }
 thiserror = "2"
+# The independent HTML5 parser for the typed HTML sink check (plan D10; the plan names html5ever as the
+# tokenizer proof). `markup5ever_rcdom` is the tree builder html5ever's own tests use ("unsupported", by its
+# own description), so both are pinned EXACTLY as a matching pair (0.39), which keeps one html5ever in the
+# lock; the newest html5ever (0.40) has no matching rcdom yet.
+html5ever = "=0.39.0"
+markup5ever_rcdom = "=0.39.0"
 
 [lints.rust]
 unused_crate_dependencies = "warn"

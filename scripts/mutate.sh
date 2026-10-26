@@ -25,6 +25,11 @@
 #   INVALID      the mutant did not compile: it tested nothing, and the run fails (fix the mutant).
 #   NOT APPLIED  `old` was not found at that occurrence: the list is stale, and the run fails.
 # The mutated file is ALWAYS restored (a trap), and the run verifies the restoration byte for byte.
+# Before any mutant the judge is run once on the UNMUTATED tree and must pass (exit 4, "BASELINE RED", otherwise).
+#
+# Revision History
+# - 2026-10-24T23:55:00Z @AI(PRD-875-EXT P1): the baseline check (exit 4), found while planning a run on a second
+#   machine: without it a broken copy reports every mutant killed.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -79,6 +84,18 @@ replace_nth() {
 killed=0 survived=0 expected=0 invalid=0 stale=0 total=0 flagged=0
 survivors=""
 echo "mutation gate: $TSV, tests run in $RUN_DIR/"
+# BASELINE FIRST, FAIL-CLOSED. If the UNMUTATED tests already fail (a broken copy, a missing corpus, a toolchain
+# that differs), every mutant would read KILLED and the gate would "pass" having proven nothing. So the judge runs
+# once on the untouched tree and must pass before any file is edited. (--list does not run anything.)
+if [ "$list" -eq 0 ]; then
+  # shellcheck disable=SC2086  # CARGO_FLAGS is a list of flags on purpose: it must split into words
+  if ! ( cd "$ROOT/$RUN_DIR" && cargo test --quiet $CARGO_FLAGS ) >"$work/baseline" 2>&1; then
+    echo "BASELINE RED: the unmutated tests already fail, so every verdict would be meaningless; nothing was mutated" >&2
+    tail -n 25 "$work/baseline" >&2
+    exit 4
+  fi
+  echo "baseline: the unmutated tree passes its judge"
+fi
 while IFS=$'\t' read -r label file old new nth note; do
   case "$label" in ''|'#'*) continue ;; esac
   case "$label" in "$only"*) ;; *) continue ;; esac

@@ -1,0 +1,72 @@
+# mutants-fetch.tsv: the mutation gate's list for FETCH in the Boa harness (the global, Response, Headers, and the request and refusal records). See mutate.sh.
+# Judged by the harness's own tests (harness/tests/suite/host_fetch.rs and the unit tests beside each native), run in harness/:
+#   bash scripts/mutate.sh scripts/mutants-fetch.tsv harness "--lib --test suite"
+FR01-the-argument-message-names-two	harness/src/host/fetch_response.rs	Failed to execute 'fetch' on 'Window': 1 argument required, but only 0 present.	Failed to execute 'fetch' on 'Window': 2 arguments required, but only 0 present.	1	-
+FR02-the-response-url-keeps-the-fragment	harness/src/host/fetch_response.rs	shown.set_fragment(std::option::Option::None);	let _ = &mut shown;	1	-
+FR03-the-default-method-is-post	harness/src/host/fetch_response.rs	std::string::String::from("GET")	std::string::String::from("POST")	1	-
+FR04-an-unknown-method-records-swapped-cells	harness/src/host/fetch_response.rs	&["unknown_fetch_method", &method_text, &url],	&["unknown_fetch_method", &url, &method_text],	1	-
+FR05-an-unknown-method-fails-with-another-message	harness/src/host/fetch_response.rs	return std::result::Result::Err(failed());	return std::result::Result::Err(crate::host::type_error::type_error("nope"));	1	-
+FR06-a-non-string-body-is-named-differently	harness/src/host/fetch_response.rs	"fetch with a body that is not a string",	"fetch with a body",	1	-
+FR07-a-string-body-is-lost	harness/src/host/fetch_response.rs	std::option::Option::Some(text) => std::option::Option::Some(text.to_std_string_escaped()),	std::option::Option::Some(_) => std::option::Option::Some(std::string::String::new()),	1	-
+FR08-a-body-on-get-is-allowed-and-on-post-refused	harness/src/host/fetch_response.rs	&& std::matches!(	&& !std::matches!(	1	-
+FR09-a-request-without-a-body-is-refused	harness/src/host/fetch_response.rs	if body.is_some()	if body.is_none()	1	-
+FR10-head-may-carry-a-body	harness/src/host/fetch_response.rs	| typewright::domain::vectors::host::fetch_method::FetchMethod::Head	| typewright::domain::vectors::host::fetch_method::FetchMethod::Get	1	-
+FR11-the-request-is-never-recorded	harness/src/host/fetch_response.rs	crate::host::record_fetch_request::record_fetch_request(method, &url, body.as_deref(), context)?;	let _ = (&method, &url, &body);	1	-
+FR12-the-request-records-the-shown-url	harness/src/host/fetch_response.rs	record_fetch_request(method, &url, body.as_deref(), context)?;	record_fetch_request(method, shown.as_str(), body.as_deref(), context)?;	1	-
+FR13-the-row-is-matched-on-the-shown-url	harness/src/host/fetch_response.rs	fetch_answer(method, &url, context)?	fetch_answer(method, shown.as_str(), context)?	1	-
+FR14-the-response-carries-the-full-url	harness/src/host/fetch_response.rs	make_response(status, &text, shown.as_str(), context)	make_response(status, &text, &url, context)	1	-
+FR15-an-unscripted-post-is-recorded-as-get	harness/src/host/fetch_response.rs	&["unscripted_fetch", method.as_str(), &url],	&["unscripted_fetch", "GET", &url],	1	-
+FR16-the-network-error-has-another-message	harness/src/host/fetch_response.rs	type_error("Failed to fetch")	type_error("Failed to fetch!")	1	-
+FA01-the-status-is-read-from-the-body-cell	harness/src/host/fetch_answer.rs	let status = row.get(2, context)?.to_u32(context)?;	let status = row.get(3, context)?.to_u32(context)?;	1	-
+FA02-the-body-is-dropped	harness/src/host/fetch_answer.rs	let body = text(3, context)?;	let body = std::string::String::new();	1	-
+FA03-the-lookup-asks-for-another-url	harness/src/host/fetch_answer.rs	.answer(method, url)	.answer(method, "")	1	-
+FA04-the-answer-loses-its-body	harness/src/host/fetch_answer.rs	.map(|row| (row.status(), std::string::String::from(row.body()))),	.map(|row| (row.status(), std::string::String::new())),	1	-
+FA05-the-row-method-is-read-from-the-url	harness/src/host/fetch_answer.rs	FetchMethod::from_request(&method_text)	FetchMethod::from_request(&row_url)	1	-
+TB01-a-body-can-be-read-twice	harness/src/host/take_body.rs	if crate::dom::hidden::get(&response, "__used", context)?.to_boolean() {	if false {	1	-
+TB02-reading-does-not-mark-the-body-used	harness/src/host/take_body.rs	boa_engine::JsValue::from(true),	boa_engine::JsValue::from(false),	1	-
+TB03-the-error-names-a-request	harness/src/host/take_body.rs	body stream already read	body stream already consumed	2	-
+TB04-any-object-passes-the-brand	harness/src/host/take_body.rs	.is_ok_and(|value| value.is_number())	.is_ok_and(|_| true)	1	-
+TB05-the-body-is-the-url	harness/src/host/take_body.rs	crate::dom::hidden::get(&response, "__body", context)?	crate::dom::hidden::get(&response, "__url", context)?	1	-
+RG01-ok-includes-300	harness/src/host/response_getter.rs	(200..=299)	(200..=300)	1	-
+RG02-ok-excludes-200	harness/src/host/response_getter.rs	(200..=299)	(201..=299)	1	-
+RG03-the-status-text-is-a-space	harness/src/host/response_getter.rs	"statusText" => string(""),	"statusText" => string(" "),	1	-
+RG04-every-response-is-redirected	harness/src/host/response_getter.rs	"redirected" => boa_engine::JsValue::from(false),	"redirected" => boa_engine::JsValue::from(true),	1	-
+RG05-the-type-is-cors	harness/src/host/response_getter.rs	"type" => string("basic"),	"type" => string("cors"),	1	-
+RG06-the-url-is-the-body	harness/src/host/response_getter.rs	"url" => crate::dom::hidden::get(&response, "__url", context)?,	"url" => crate::dom::hidden::get(&response, "__body", context)?,	1	-
+RG07-body-used-reads-the-url	harness/src/host/response_getter.rs	"bodyUsed" => crate::dom::hidden::get(&response, "__used", context)?,	"bodyUsed" => crate::dom::hidden::get(&response, "__url", context)?,	1	-
+RG08-headers-reads-the-body	harness/src/host/response_getter.rs	_ => crate::dom::hidden::get(&response, "__headers", context)?,	_ => crate::dom::hidden::get(&response, "__body", context)?,	1	-
+RG09-the-status-is-off-by-one	harness/src/host/response_getter.rs	"status" => boa_engine::JsValue::from(status),	"status" => boa_engine::JsValue::from(status + 1),	1	-
+RG10-any-object-passes-the-brand	harness/src/host/response_getter.rs	.is_ok_and(|value| value.is_number())	.is_ok_and(|_| true)	1	-
+HG01-an-absent-header-is-undefined	harness/src/host/headers_get.rs	std::result::Result::Ok(boa_engine::JsValue::null())	std::result::Result::Ok(boa_engine::JsValue::undefined())	1	-
+HG02-the-name-is-optional	harness/src/host/headers_get.rs	required_string(arguments, 0, 1, "Headers", "get", context)?;	required_string(arguments, 0, 0, "Headers", "get", context)?;	1	-
+HG03-the-brand-is-the-response-slot	harness/src/host/headers_get.rs	"__is_headers"	"__headers"	1	-
+HH01-an-absent-header-is-present	harness/src/host/headers_has.rs	std::result::Result::Ok(boa_engine::JsValue::from(false))	std::result::Result::Ok(boa_engine::JsValue::from(true))	1	-
+HH02-the-name-is-optional	harness/src/host/headers_has.rs	required_string(arguments, 0, 1, "Headers", "has", context)?;	required_string(arguments, 0, 0, "Headers", "has", context)?;	1	-
+HH03-the-brand-is-the-response-slot	harness/src/host/headers_has.rs	"__is_headers"	"__headers"	1	-
+MR01-a-new-response-has-a-used-body	harness/src/host/make_response.rs	boa_engine::JsValue::from(false),	boa_engine::JsValue::from(true),	1	-
+MR02-a-response-is-not-a-response	harness/src/host/make_response.rs	response.set_prototype(std::option::Option::Some(prototype));	let _ = prototype;	1	-
+MH01-a-headers-is-not-a-headers	harness/src/host/make_headers.rs	headers.set_prototype(std::option::Option::Some(prototype));	let _ = prototype;	1	-
+RU01-a-relative-url-is-not-resolved	harness/src/host/resolve_fetch_url.rs	base.join(&text).map_err(|_| {	url::Url::parse(&text).map_err(|_| {	1	-
+RU02-the-base-is-the-row-list	harness/src/host/resolve_fetch_url.rs	"fetch_base"	"fetch_rows"	1	-
+RU03-the-parse-error-loses-the-url	harness/src/host/resolve_fetch_url.rs	Failed to parse URL from {text}	Failed to parse URL	1	-
+RI01-a-null-init-is-refused	harness/src/host/read_fetch_init.rs	if value.is_undefined() || value.is_null() => {	if value.is_undefined() => {	1	-
+RI02-an-undefined-init-is-refused	harness/src/host/read_fetch_init.rs	if value.is_undefined() || value.is_null() => {	if value.is_null() => {	1	-
+RI03-an-undefined-method-is-the-text-undefined	harness/src/host/read_fetch_init.rs	let method = if method.is_undefined() {	let method = if method.is_null() {	1	-
+RI04-a-null-body-is-a-body	harness/src/host/read_fetch_init.rs	let body = if body.is_undefined() || body.is_null() {	let body = if body.is_undefined() {	1	-
+RI05-an-undefined-body-is-a-body	harness/src/host/read_fetch_init.rs	let body = if body.is_undefined() || body.is_null() {	let body = if body.is_null() {	1	-
+TP01-a-failure-is-a-fulfilled-promise	harness/src/host/to_promise.rs	boa_engine::object::builtins::JsPromise::reject(error, context).map(boa_engine::JsValue::from)	boa_engine::object::builtins::JsPromise::resolve(error.into_opaque(context)?, context).map(boa_engine::JsValue::from)	1	-
+RQ01-the-body-flag-is-inverted	harness/src/host/record_fetch_request.rs	text(if body.is_some() { "1" } else { "0" }),	text(if body.is_some() { "0" } else { "1" }),	1	-
+RQ02-the-body-is-never-recorded	harness/src/host/record_fetch_request.rs	text(body.unwrap_or("")),	text(""),	1	-
+RQ03-the-method-is-always-get	harness/src/host/record_fetch_request.rs	text(method.as_str()),	text("GET"),	1	-
+RQ04-the-url-is-never-recorded	harness/src/host/record_fetch_request.rs	text(url),	text(""),	1	-
+RR01-an-unknown-method-row-is-two-cells	harness/src/host/read_refusals.rs	std::option::Option::Some("unknown_fetch_method") if cells.len() == 3 => {	std::option::Option::Some("unknown_fetch_method") if cells.len() == 2 => {	1	-
+RR02-an-unscripted-method-is-always-get	harness/src/host/read_refusals.rs	method: method_of(&cells[1])?,	method: typewright::domain::vectors::host::fetch_method::FetchMethod::Get,	1	-
+RR03-an-unscripted-url-is-lost	harness/src/host/read_refusals.rs	url: cells[2].clone(),	url: std::string::String::new(),	1	-
+RR04-an-unknown-method-url-is-lost	harness/src/host/read_refusals.rs	url: cells[2].clone(),	url: std::string::String::new(),	2	-
+RR05-the-api-is-lost	harness/src/host/read_refusals.rs	api: cells[1].clone(),	api: std::string::String::new(),	1	-
+RE01-a-flagged-body-is-read-as-none	harness/src/host/read_effects.rs	"1" => std::option::Option::Some(cells[4].as_str()),	"1" => std::option::Option::None,	1	-
+RE02-no-body-is-read-as-a-body	harness/src/host/read_effects.rs	"0" => std::option::Option::None,	"0" => std::option::Option::Some(cells[4].as_str()),	1	-
+RE03-a-fetch-row-is-four-cells	harness/src/host/read_effects.rs	std::option::Option::Some("fetch_request") if cells.len() == 5 => {	std::option::Option::Some("fetch_request") if cells.len() == 4 => {	1	-
+RE04-the-method-is-read-from-the-url	harness/src/host/read_effects.rs	FetchMethod::from_request(&cells[1])	FetchMethod::from_request(&cells[2])	1	-
+IF01-a-rows-body-is-its-url	harness/src/host/install_fetch.rs	boa_engine::JsValue::from(boa_engine::JsString::from(row.body())),	boa_engine::JsValue::from(boa_engine::JsString::from(row.url())),	1	-
+IF02-the-base-is-empty	harness/src/host/install_fetch.rs	boa_engine::JsString::from(fixture.env.location.href())	boa_engine::JsString::from("")	1	-

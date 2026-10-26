@@ -30,6 +30,7 @@
 //!   `method()`, `url()`, `status()` and `body()` (public fields under `#[non_exhaustive]` let any
 //!   crate assign `row.status = 101` after `new`); `has_scheme` moved to its own leaf, shared with
 //!   `HostLocation::new`; the tests read through the accessors.
+//! - 2026-10-25T00:25:00Z @AI(PRD-875-EXT P1): a test that pins the null-body statuses as exactly 204, 205 and 304 and their neighbours (the mutation gate found 205 and 304 untested); no existing test changed.
 
 /// The statuses whose response has no body (WHATWG Fetch "null body status") in 200..=599.
 const NULL_BODY_STATUSES: [u16; 3] = [204, 205, 304];
@@ -148,5 +149,35 @@ mod tests {
         crate::error::vector_error::VectorError::BodyOnNullBodyStatus { status: 204 }
       )
     );
+  }
+
+  #[test]
+  fn exactly_204_205_and_304_are_null_body_statuses() {
+    // Test: 204, 205 and 304 each build with an empty body and are refused with one (naming that status);
+    // 203, 206, 303 and 305, the statuses beside them, each accept a body.
+    // Justification: the Fetch standard's null body statuses are exactly these three; the test above pins only
+    // 204, so a constant that named 303 for 304, or 206 for 205, built a row every executor serves differently
+    // (a mutant doing each survived). The neighbours fail the other way, a status wrongly treated as bodiless.
+    let get = crate::domain::vectors::host::fetch_method::FetchMethod::Get;
+    let url = "https://a.example/";
+    for status in [204, 205, 304] {
+      std::assert!(
+        super::FetchRow::new(get, url, status, "").is_ok(),
+        "{status} empty"
+      );
+      std::assert_eq!(
+        super::FetchRow::new(get, url, status, "x"),
+        std::result::Result::Err(
+          crate::error::vector_error::VectorError::BodyOnNullBodyStatus { status }
+        ),
+        "{status} with a body"
+      );
+    }
+    for status in [203, 206, 303, 305] {
+      std::assert!(
+        super::FetchRow::new(get, url, status, "x").is_ok(),
+        "{status} with a body"
+      );
+    }
   }
 }

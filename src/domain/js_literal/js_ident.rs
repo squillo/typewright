@@ -25,6 +25,8 @@
 //!   (`IdentError::RestrictedGlobal`); the contract is narrowed to value bindings, and the TypeScript
 //!   declared-type-name refusal is named as M1B's.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-10-24T19:50:00Z @AI(PRD-875-EXT P1): crate-private `document()`, the fixed name the typed
+//!   `document.write` sink prints; a test pins it equal to `new("document")`.
 
 /// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
 /// a restricted global.
@@ -49,6 +51,15 @@ impl JsIdent {
     std::result::Result::Ok(JsIdent {
       text: std::string::String::from(candidate),
     })
+  }
+
+  /// The global name `document`, for the typed sink node that prints `document.write(...)`. The name is a
+  /// constant that passes the one identifier check (a test pins that it equals `JsIdent::new("document")`),
+  /// so the node needs neither a fallible call nor an `unwrap`.
+  pub(crate) fn document() -> JsIdent {
+    JsIdent {
+      text: std::string::String::from("document"),
+    }
   }
 
   /// The identifier text.
@@ -113,6 +124,18 @@ fn check(candidate: &str) -> std::result::Result<(), crate::error::ident_error::
 
 #[cfg(test)]
 mod tests {
+  #[test]
+  fn the_document_constant_is_exactly_what_the_identifier_check_accepts() {
+    // Test: `JsIdent::document()` equals `JsIdent::new("document")`.
+    // Justification: the constant skips the check, so it must never drift from what the check would give;
+    // if `document` ever became a refused name this test fails before a sink prints a name the check
+    // rejects.
+    std::assert_eq!(
+      std::result::Result::Ok(super::JsIdent::document()),
+      super::JsIdent::new("document")
+    );
+  }
+
   #[test]
   fn well_formed_names_are_accepted_verbatim() {
     // Test: letters, digits, `_` and `$` in the allowed positions construct and print unchanged.

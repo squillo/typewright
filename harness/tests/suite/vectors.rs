@@ -1,0 +1,790 @@
+//! The generated listeners, EXECUTED: round-trip vectors for the click handler and the two media
+//! listeners, run through the one Boa harness against a DOM page.
+//!
+//! This is SQUILLO_BOOK ch15 §527's law at work: a script is accepted only when Rust-declared vectors,
+//! executed through the one harness, return what Rust expected. Each vector declares its starting page,
+//! the events dispatched, and the EXACT outcome expected; `run_vector` compares the whole outcome. The
+//! programs are the library's shared examples (`typewright::examples`), the same ones whose printed bytes
+//! `tests/typed_*.rs` pin, so the bytes and the behaviour describe one program. Page and probes are built
+//! through the model, never as hand-written script.
+//!
+//! Revision History
+//! - 2026-10-23T00:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+
+// The harness's dependencies are used by the library; the house marker keeps
+// `unused_crate_dependencies` quiet for this test target.
+
+use crate::common::{Expr, Failure, Stmt};
+
+type Read = (
+  &'static [&'static str],
+  typewright::domain::vectors::read_value::ReadValue,
+);
+
+fn json(value: serde_json::Value) -> typewright::domain::vectors::read_value::ReadValue {
+  typewright::domain::vectors::read_value::ReadValue::Json(value)
+}
+
+fn undefined() -> typewright::domain::vectors::read_value::ReadValue {
+  typewright::domain::vectors::read_value::ReadValue::Undefined
+}
+
+/// `const <name> = document.createElement(<tag>);`
+fn element(name: &str, tag: &str) -> std::result::Result<Stmt, Failure> {
+  crate::common::bind(
+    name,
+    crate::common::call(
+      crate::common::name("document")?,
+      "createElement",
+      std::vec![crate::common::text(tag)],
+    )?,
+  )
+}
+
+/// `<element>.setAttribute(<attribute>, <value>);`
+fn attribute(element: &str, attribute: &str, value: &str) -> std::result::Result<Stmt, Failure> {
+  std::result::Result::Ok(crate::common::run(crate::common::call(
+    crate::common::name(element)?,
+    "setAttribute",
+    std::vec![crate::common::text(attribute), crate::common::text(value)],
+  )?))
+}
+
+/// `<parent>.appendChild(<child>);`
+fn append(parent: Expr, child: &str) -> std::result::Result<Stmt, Failure> {
+  std::result::Result::Ok(crate::common::run(crate::common::call(
+    parent,
+    "appendChild",
+    std::vec![crate::common::name(child)?],
+  )?))
+}
+
+/// `<element>.<property> = <value>;`
+fn assign(element: &str, property: &str, value: Expr) -> std::result::Result<Stmt, Failure> {
+  std::result::Result::Ok(crate::common::run(Expr::assign(
+    typewright::domain::ts_module::reference::Reference::member(
+      crate::common::name(element)?,
+      typewright::domain::ts_module::member_name::MemberName::new(property)?,
+    ),
+    value,
+  )))
+}
+
+/// `<element>.<method>();`
+fn invoke(element: &str, method: &str) -> std::result::Result<Stmt, Failure> {
+  std::result::Result::Ok(crate::common::run(crate::common::call(
+    crate::common::name(element)?,
+    method,
+    std::vec![],
+  )?))
+}
+
+/// `globalThis.<name> = <name>;`: publishes a bound node so a kickoff can name it.
+fn publish(name: &str) -> std::result::Result<Stmt, Failure> {
+  crate::common::set_global(name, crate::common::name(name)?)
+}
+
+fn body() -> std::result::Result<Expr, Failure> {
+  crate::common::dot(crate::common::name("document")?, "body")
+}
+
+/// `(<params>) => { <body> }`.
+fn arrow(params: &[&str], statements: std::vec::Vec<Stmt>) -> std::result::Result<Expr, Failure> {
+  std::result::Result::Ok(Expr::arrow(
+    params
+      .iter()
+      .map(|param| {
+        crate::common::ident(param).map(typewright::domain::ts_module::binding::Binding::untyped)
+      })
+      .collect::<std::result::Result<std::vec::Vec<_>, _>>()?,
+    std::option::Option::None,
+    statements,
+  ))
+}
+
+/// A kickoff that dispatches `event` at the global `target`.
+fn dispatch(
+  target: &str,
+  event: typewright::domain::vectors::dom_event::DomEvent,
+) -> std::result::Result<typewright::domain::vectors::kickoff::Kickoff, Failure> {
+  std::result::Result::Ok(typewright::domain::vectors::kickoff::Kickoff::Dispatch {
+    target: crate::common::path(target)?,
+    event,
+  })
+}
+
+/// A kickoff that calls the global function `name` with no arguments.
+fn call_global(
+  name: &str,
+) -> std::result::Result<typewright::domain::vectors::kickoff::Kickoff, Failure> {
+  std::result::Result::Ok(typewright::domain::vectors::kickoff::Kickoff::Call {
+    path: crate::common::path(name)?,
+    args: std::vec![],
+  })
+}
+
+/// A vector: `page` runs as the prelude, `script` is the script under test, `kickoffs` run in order, and
+/// `expect` is exactly what the reads must return and the ONLY thing observed (no console line, no
+/// refusal).
+fn vector(
+  name: &str,
+  page: std::vec::Vec<Stmt>,
+  script: typewright::domain::ts_module::module::TsModule,
+  kickoffs: std::vec::Vec<typewright::domain::vectors::kickoff::Kickoff>,
+  expect: std::vec::Vec<Read>,
+) -> std::result::Result<typewright::domain::vectors::round_trip_vector::RoundTripVector, Failure> {
+  let mut session = crate::common::session(std::vec![], kickoffs, &[])?;
+  session.preludes = std::vec![crate::common::script(page)];
+  session.artifact = typewright::domain::vectors::script_source::ScriptSource::Generated(
+    typewright::domain::compile_native::compile_native(&script),
+  );
+  let mut paths = std::vec::Vec::new();
+  let mut rows = std::vec::Vec::new();
+  for (segments, value) in expect {
+    let path = crate::common::path_of(segments[0], &segments[1..])?;
+    paths.push(path.clone());
+    rows.push(typewright::domain::vectors::read_row::ReadRow { path, value });
+  }
+  session.reads = paths;
+  let mut expected =
+    typewright::domain::vectors::session_outcome::SessionOutcome::empty(session.host.env.settled());
+  expected.values = rows;
+  std::result::Result::Ok(
+    typewright::domain::vectors::round_trip_vector::RoundTripVector {
+      name: std::string::String::from(name),
+      session,
+      expected,
+    },
+  )
+}
+
+/// Runs every vector and reports ALL failures together (a suite that stopped at the first would hide how
+/// many cases a change broke).
+fn accept_all(
+  vectors: std::vec::Vec<typewright::domain::vectors::round_trip_vector::RoundTripVector>,
+) -> std::result::Result<(), Failure> {
+  let count = vectors.len();
+  let failures: std::vec::Vec<std::string::String> = vectors
+    .iter()
+    .filter_map(|vector| {
+      typewright_boa::run_vector::run_vector(vector)
+        .err()
+        .map(|failure| failure.to_string())
+    })
+    .collect();
+  if failures.is_empty() {
+    std::result::Result::Ok(())
+  } else {
+    std::result::Result::Err(Failure::from(std::format!(
+      "{} of {count} vectors were not accepted:\n{}",
+      failures.len(),
+      failures.join("\n\n")
+    )))
+  }
+}
+
+fn click_handler() -> std::result::Result<typewright::domain::ts_module::module::TsModule, Failure>
+{
+  std::result::Result::Ok(typewright::examples::click_handler::click_handler(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+  )?)
+}
+
+fn media_listeners() -> std::result::Result<typewright::domain::ts_module::module::TsModule, Failure>
+{
+  std::result::Result::Ok(typewright::examples::media_listeners::media_listeners()?)
+}
+
+/// The click handler's page: a media box holding `film_tag` (a video, normally), a trigger button holding
+/// a label span, and a stranger div, all under the body; then the `extra` statements (starting state); then
+/// the `probe` that records `pip_cleared`.
+fn click_page(
+  film_tag: &str,
+  extra: std::vec::Vec<Stmt>,
+) -> std::result::Result<std::vec::Vec<Stmt>, Failure> {
+  let mut page = std::vec![
+    element("media", "div")?,
+    attribute("media", "data-role", "media")?,
+    element("film", film_tag)?,
+    append(crate::common::name("media")?, "film")?,
+    element("trigger", "button")?,
+    attribute("trigger", "data-role", "trigger")?,
+    element("label", "span")?,
+    append(crate::common::name("trigger")?, "label")?,
+    element("stranger", "div")?,
+    append(body()?, "media")?,
+    append(body()?, "trigger")?,
+    append(body()?, "stranger")?,
+    publish("media")?,
+    publish("film")?,
+    publish("trigger")?,
+    publish("label")?,
+    publish("stranger")?,
+  ];
+  page.extend(extra);
+  page.push(crate::common::set_global(
+    "probe",
+    arrow(
+      &[],
+      std::vec![crate::common::set_global(
+        "pip_cleared",
+        crate::common::same(
+          crate::common::dot(crate::common::name("document")?, "pictureInPictureElement")?,
+          Expr::null()
+        ),
+      )?],
+    )?,
+  )?);
+  std::result::Result::Ok(page)
+}
+
+/// The film starts muted at 7 seconds, paused: the state in which "unmuted" and "restarted" are visible.
+fn muted_at_seven() -> std::result::Result<std::vec::Vec<Stmt>, Failure> {
+  std::result::Result::Ok(std::vec![
+    assign("film", "muted", Expr::boolean(true))?,
+    assign("film", "currentTime", Expr::number(7.0))?,
+  ])
+}
+
+fn film_reads(muted: bool, paused: bool, time: i64) -> std::vec::Vec<Read> {
+  std::vec![
+    (&["film", "muted"], json(serde_json::json!(muted))),
+    (&["film", "paused"], json(serde_json::json!(paused))),
+    (&["film", "currentTime"], json(serde_json::json!(time))),
+  ]
+}
+
+#[test]
+fn a_plain_click_on_the_trigger_unmutes_and_restarts_the_film_whether_or_not_the_label_was_the_target()
+-> std::result::Result<(), Failure> {
+  // Vectors: a plain primary click at the trigger, and at the span INSIDE the trigger (so `closest` has to
+  // walk up), both start the film from 0, unmuted.
+  // Justification: the happy path of the shipped click listener; the label case proves `closest` is what
+  // finds the trigger, not the event target.
+  let plain = typewright::domain::vectors::dom_event::DomEvent::plain_click();
+  accept_all(std::vec![
+    vector(
+      "click on the trigger",
+      click_page("video", muted_at_seven()?)?,
+      click_handler()?,
+      std::vec![dispatch("trigger", plain)?],
+      film_reads(false, false, 0)
+    )?,
+    vector(
+      "click on the label inside the trigger",
+      click_page("video", muted_at_seven()?)?,
+      click_handler()?,
+      std::vec![dispatch("label", plain)?],
+      film_reads(false, false, 0)
+    )?,
+  ])
+}
+
+#[test]
+fn a_click_with_a_modifier_key_or_another_button_unmutes_but_does_not_restart()
+-> std::result::Result<(), Failure> {
+  // Vectors: meta, ctrl, shift and alt each, and the middle and secondary buttons: the film is unmuted but
+  // stays paused at 7.
+  // Justification: the listener unmutes BEFORE it checks for the modified click, then returns; a host or a
+  // generator that moved the check would restart the film for "open in a new tab" clicks.
+  let click = |button: u8, meta_key: bool, ctrl_key: bool, shift_key: bool, alt_key: bool| {
+    typewright::domain::vectors::dom_event::DomEvent::MouseClick {
+      button,
+      meta_key,
+      ctrl_key,
+      shift_key,
+      alt_key,
+    }
+  };
+  let cases = [
+    ("meta", click(0, true, false, false, false)),
+    ("ctrl", click(0, false, true, false, false)),
+    ("shift", click(0, false, false, true, false)),
+    ("alt", click(0, false, false, false, true)),
+    ("middle button", click(1, false, false, false, false)),
+    ("secondary button", click(2, false, false, false, false)),
+  ];
+  let mut vectors = std::vec::Vec::new();
+  for (label, event) in cases {
+    vectors.push(vector(
+      &std::format!("{label} click"),
+      click_page("video", muted_at_seven()?)?,
+      click_handler()?,
+      std::vec![dispatch("trigger", event)?],
+      film_reads(false, true, 7),
+    )?);
+  }
+  accept_all(vectors)
+}
+
+#[test]
+fn a_click_on_an_open_trigger_pauses_and_mutes_and_leaves_picture_in_picture()
+-> std::result::Result<(), Failure> {
+  // Vectors: with the trigger expanded and the film playing and in picture-in-picture, a click pauses it,
+  // mutes it, and the picture-in-picture slot is cleared; with the film playing but NOT in
+  // picture-in-picture it still pauses and mutes (and the exit is not an unhandled rejection).
+  // Justification: the close branch, including the `document.exitPictureInPicture().catch(...)`.
+  let plain = typewright::domain::vectors::dom_event::DomEvent::plain_click();
+  let playing_in_pip = std::vec![
+    attribute("trigger", "aria-expanded", "true")?,
+    invoke("film", "play")?,
+    invoke("film", "requestPictureInPicture")?,
+  ];
+  let playing = std::vec![
+    attribute("trigger", "aria-expanded", "true")?,
+    invoke("film", "play")?
+  ];
+  let mut with_pip = film_reads(true, true, 0);
+  with_pip.push((&["pip_cleared"], json(serde_json::json!(true))));
+  accept_all(std::vec![
+    vector(
+      "open trigger, film in picture-in-picture",
+      click_page("video", playing_in_pip)?,
+      click_handler()?,
+      std::vec![dispatch("trigger", plain)?, call_global("probe")?],
+      with_pip
+    )?,
+    vector(
+      "open trigger, film not in picture-in-picture",
+      click_page("video", playing)?,
+      click_handler()?,
+      std::vec![dispatch("trigger", plain)?],
+      film_reads(true, true, 0)
+    )?,
+  ])
+}
+
+#[test]
+fn a_click_that_is_not_on_the_trigger_or_finds_no_video_changes_nothing()
+-> std::result::Result<(), Failure> {
+  // Vectors: a click on the stranger, a click on the document itself (not an Element), and a click on the
+  // trigger when the media box holds a `div` instead of a video: no state changes and no error.
+  // Justification: each is an early-return guard (`instanceof Element`, `closest === null`,
+  // `instanceof HTMLVideoElement`); a guard that fell through would act on the wrong thing.
+  let plain = typewright::domain::vectors::dom_event::DomEvent::plain_click();
+  let unchanged = film_reads(true, true, 7);
+  let no_video = std::vec![(&["film", "muted"] as &'static [&'static str], undefined())];
+  accept_all(std::vec![
+    vector(
+      "click on a stranger",
+      click_page("video", muted_at_seven()?)?,
+      click_handler()?,
+      std::vec![dispatch("stranger", plain)?],
+      unchanged.clone()
+    )?,
+    vector(
+      "click on the document",
+      click_page("video", muted_at_seven()?)?,
+      click_handler()?,
+      std::vec![dispatch("document", plain)?],
+      unchanged
+    )?,
+    vector(
+      "click on the trigger when the media is a div",
+      click_page("div", std::vec![])?,
+      click_handler()?,
+      std::vec![dispatch("trigger", plain)?],
+      no_video
+    )?,
+  ])
+}
+
+/// The listeners' page: an area holding a video and an inner button, another video OUTSIDE the area, a
+/// link, all under the body; the `extra` statements; and a probe recording the three things a vector reads
+/// off the document.
+fn listener_page(
+  with_link: bool,
+  extra: std::vec::Vec<Stmt>,
+) -> std::result::Result<std::vec::Vec<Stmt>, Failure> {
+  let mut page = std::vec![
+    element("area", "div")?,
+    attribute("area", "data-role", "area")?,
+    element("vid", "video")?,
+    element("inner", "button")?,
+    append(crate::common::name("vid")?, "inner")?,
+    append(crate::common::name("area")?, "vid")?,
+    element("outside", "video")?,
+    append(body()?, "area")?,
+    append(body()?, "outside")?,
+    publish("area")?,
+    publish("vid")?,
+    publish("inner")?,
+    publish("outside")?,
+  ];
+  if with_link {
+    page.push(element("link", "a")?);
+    page.push(attribute("link", "data-role", "link")?);
+    page.push(append(body()?, "link")?);
+    page.push(publish("link")?);
+  }
+  page.extend(extra);
+  let active_is = |name: &str| -> std::result::Result<Stmt, Failure> {
+    crate::common::set_global(
+      &std::format!("focus_on_{name}"),
+      crate::common::same(
+        crate::common::dot(crate::common::name("document")?, "activeElement")?,
+        crate::common::name(name)?,
+      ),
+    )
+  };
+  let mut probe = std::vec![crate::common::set_global(
+    "fullscreen_cleared",
+    crate::common::same(
+      crate::common::dot(crate::common::name("document")?, "fullscreenElement")?,
+      Expr::null()
+    ),
+  )?];
+  probe.push(active_is("inner")?);
+  if with_link {
+    probe.push(active_is("link")?);
+  }
+  page.push(crate::common::set_global("probe", arrow(&[], probe)?)?);
+  std::result::Result::Ok(page)
+}
+
+/// A hook the listener calls: records its arguments.
+fn recording_hook() -> std::result::Result<Stmt, Failure> {
+  crate::common::set_global(
+    "hook",
+    arrow(
+      &["what", "event"],
+      std::vec![
+        crate::common::set_global("hook_what", crate::common::name("what")?)?,
+        crate::common::set_global(
+          "hook_type",
+          crate::common::dot(crate::common::name("event")?, "type")?
+        )?,
+      ],
+    )?,
+  )
+}
+
+#[test]
+fn ended_mutes_the_video_and_calls_the_hook_with_the_event_only_for_a_video_in_the_area()
+-> std::result::Result<(), Failure> {
+  // Vectors: `ended` on the video in the area mutes it and calls the hook with ("done", the event); on a
+  // video outside the area, and on the area div itself, nothing happens and the hook is not called.
+  // Justification: the listener's two guards (`instanceof HTMLVideoElement`, `closest(AREA) !== null`) and
+  // its `Reflect.get(globalThis, KEY)` call, as the shipped hero's `ended` listener does.
+  let ended = typewright::domain::vectors::dom_event::DomEvent::MediaEnded;
+  let hooked = std::vec![
+    (
+      &["vid", "muted"] as &'static [&'static str],
+      json(serde_json::json!(true))
+    ),
+    (&["hook_what"], json(serde_json::json!("done"))),
+    (&["hook_type"], json(serde_json::json!("ended")))
+  ];
+  let untouched = std::vec![
+    (
+      &["vid", "muted"] as &'static [&'static str],
+      json(serde_json::json!(false))
+    ),
+    (&["hook_what"], undefined())
+  ];
+  accept_all(std::vec![
+    vector(
+      "ended on the video in the area",
+      listener_page(true, std::vec![recording_hook()?])?,
+      media_listeners()?,
+      std::vec![dispatch("vid", ended)?],
+      hooked
+    )?,
+    vector(
+      "ended on a video outside the area",
+      listener_page(true, std::vec![recording_hook()?])?,
+      media_listeners()?,
+      std::vec![dispatch("outside", ended)?],
+      untouched.clone()
+    )?,
+    vector(
+      "ended on the area div",
+      listener_page(true, std::vec![recording_hook()?])?,
+      media_listeners()?,
+      std::vec![dispatch("area", ended)?],
+      untouched
+    )?,
+  ])
+}
+
+#[test]
+fn ended_with_no_usable_hook_still_mutes_and_calls_nothing() -> std::result::Result<(), Failure> {
+  // Vectors: no `hook` global, and a `hook` that is a string: `instanceof Function` is false, so nothing
+  // is called, nothing throws, and the video is still muted.
+  // Justification: the narrowing `if (hook instanceof Function)` is the only thing between a missing hook
+  // and a TypeError.
+  let ended = typewright::domain::vectors::dom_event::DomEvent::MediaEnded;
+  let muted = std::vec![
+    (
+      &["vid", "muted"] as &'static [&'static str],
+      json(serde_json::json!(true))
+    ),
+    (&["hook_what"], undefined())
+  ];
+  accept_all(std::vec![
+    vector(
+      "ended, no hook",
+      listener_page(true, std::vec![])?,
+      media_listeners()?,
+      std::vec![dispatch("vid", ended)?],
+      muted.clone()
+    )?,
+    vector(
+      "ended, hook is a string",
+      listener_page(
+        true,
+        std::vec![crate::common::set_global(
+          "hook",
+          crate::common::text("not a function")
+        )?]
+      )?,
+      media_listeners()?,
+      std::vec![dispatch("vid", ended)?],
+      muted
+    )?,
+  ])
+}
+
+#[test]
+fn ended_leaves_fullscreen_and_moves_focus_to_the_link_only_when_it_should()
+-> std::result::Result<(), Failure> {
+  // Vectors: a fullscreen video leaves fullscreen when it ends; focus INSIDE the video moves to the link;
+  // focus elsewhere does not move; and with no link on the page, focus inside the video stays put.
+  // Justification: `document.fullscreenElement === target`, `target.contains(document.activeElement)`,
+  // and `link instanceof HTMLElement` are three separate branches.
+  let ended = typewright::domain::vectors::dom_event::DomEvent::MediaEnded;
+  let probe = |reads: std::vec::Vec<Read>| -> std::vec::Vec<Read> { reads };
+  accept_all(std::vec![
+    vector(
+      "ended while fullscreen",
+      listener_page(true, std::vec![invoke("vid", "requestFullscreen")?])?,
+      media_listeners()?,
+      std::vec![dispatch("vid", ended)?, call_global("probe")?],
+      probe(std::vec![(
+        &["fullscreen_cleared"],
+        json(serde_json::json!(true))
+      )]),
+    )?,
+    vector(
+      "ended with focus inside the video",
+      listener_page(true, std::vec![invoke("inner", "focus")?])?,
+      media_listeners()?,
+      std::vec![dispatch("vid", ended)?, call_global("probe")?],
+      probe(std::vec![
+        (&["focus_on_link"], json(serde_json::json!(true))),
+        (&["focus_on_inner"], json(serde_json::json!(false)))
+      ]),
+    )?,
+    vector(
+      "ended with focus elsewhere",
+      listener_page(true, std::vec![])?,
+      media_listeners()?,
+      std::vec![dispatch("vid", ended)?, call_global("probe")?],
+      probe(std::vec![
+        (&["focus_on_link"], json(serde_json::json!(false))),
+        (&["focus_on_inner"], json(serde_json::json!(false)))
+      ]),
+    )?,
+    vector(
+      "ended with focus inside the video and no link",
+      listener_page(false, std::vec![invoke("inner", "focus")?])?,
+      media_listeners()?,
+      std::vec![dispatch("vid", ended)?, call_global("probe")?],
+      probe(std::vec![(
+        &["focus_on_inner"],
+        json(serde_json::json!(true))
+      )]),
+    )?,
+  ])
+}
+
+#[test]
+fn play_pauses_and_mutes_unless_the_link_says_it_is_open() -> std::result::Result<(), Failure> {
+  // Vectors: with the link expanded the playing video is left alone; with the link not expanded, expanded
+  // "false", or absent, it is paused and muted; a `play` on a video outside the area changes nothing.
+  // Justification: `link === null || link.getAttribute("aria-expanded") !== "true"`: the null arm and the
+  // value arm are separate; and the area guard keeps other videos on the page alone.
+  let play = typewright::domain::vectors::dom_event::DomEvent::MediaPlay;
+  let playing = || -> std::result::Result<std::vec::Vec<Stmt>, Failure> {
+    std::result::Result::Ok(std::vec![invoke("vid", "play")?])
+  };
+  let reads = |muted: bool, paused: bool| -> std::vec::Vec<Read> {
+    std::vec![
+      (&["vid", "muted"], json(serde_json::json!(muted))),
+      (&["vid", "paused"], json(serde_json::json!(paused)))
+    ]
+  };
+  let with_link = |value: &str| -> std::result::Result<std::vec::Vec<Stmt>, Failure> {
+    let mut extra = playing()?;
+    extra.push(attribute("link", "aria-expanded", value)?);
+    std::result::Result::Ok(extra)
+  };
+  accept_all(std::vec![
+    vector(
+      "play, link open",
+      listener_page(true, with_link("true")?)?,
+      media_listeners()?,
+      std::vec![dispatch("vid", play)?],
+      reads(false, false)
+    )?,
+    vector(
+      "play, link closed",
+      listener_page(true, with_link("false")?)?,
+      media_listeners()?,
+      std::vec![dispatch("vid", play)?],
+      reads(true, true)
+    )?,
+    vector(
+      "play, link has no aria-expanded",
+      listener_page(true, playing()?)?,
+      media_listeners()?,
+      std::vec![dispatch("vid", play)?],
+      reads(true, true)
+    )?,
+    vector(
+      "play, no link on the page",
+      listener_page(false, playing()?)?,
+      media_listeners()?,
+      std::vec![dispatch("vid", play)?],
+      reads(true, true)
+    )?,
+    vector(
+      "play on a video outside the area",
+      listener_page(true, std::vec![invoke("outside", "play")?])?,
+      media_listeners()?,
+      std::vec![dispatch("outside", play)?],
+      std::vec![
+        (&["outside", "muted"], json(serde_json::json!(false))),
+        (&["outside", "paused"], json(serde_json::json!(false)))
+      ]
+    )?,
+  ])
+}
+
+#[test]
+fn a_vector_whose_expectation_is_wrong_is_not_accepted() -> std::result::Result<(), Failure> {
+  // Test: the same click vector with `muted` expected the wrong way round is a Mismatch carrying both
+  // outcomes, and a vector the harness refuses is Refused; neither is accepted.
+  // Justification: a runner that accepted a wrong expectation would make every green vector meaningless;
+  // this is the control that the runner can fail.
+  let plain = typewright::domain::vectors::dom_event::DomEvent::plain_click();
+  let wrong = vector(
+    "wrong expectation",
+    click_page("video", muted_at_seven()?)?,
+    click_handler()?,
+    std::vec![dispatch("trigger", plain)?],
+    film_reads(true, false, 0),
+  )?;
+  match typewright_boa::run_vector::run_vector(&wrong) {
+    std::result::Result::Err(typewright_boa::vector_failure::VectorFailure::Mismatch {
+      name,
+      expected,
+      actual,
+    }) => {
+      std::assert_eq!(name, "wrong expectation");
+      std::assert_ne!(expected, actual);
+    }
+    other => std::panic!("expected a Mismatch, got {other:?}"),
+  }
+  let mut refused = vector(
+    "refused",
+    click_page("video", std::vec![])?,
+    click_handler()?,
+    std::vec![dispatch("ghost", plain)?],
+    std::vec![],
+  )?;
+  refused.expected = typewright::domain::vectors::session_outcome::SessionOutcome::empty(
+    refused.session.host.env.settled(),
+  );
+  std::assert!(std::matches!(
+    typewright_boa::run_vector::run_vector(&refused),
+    std::result::Result::Err(typewright_boa::vector_failure::VectorFailure::Refused { .. })
+  ));
+  std::result::Result::Ok(())
+}
+
+/// The gate's script: a primary click on anything that contains the film mutes it.
+fn primary_click_gate()
+-> std::result::Result<typewright::domain::ts_module::module::TsModule, Failure> {
+  std::result::Result::Ok(
+    typewright::examples::primary_click_gate::primary_click_gate(
+      typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    )?,
+  )
+}
+
+#[test]
+fn a_primary_click_on_anything_that_contains_the_film_mutes_it_and_nothing_else_does()
+-> std::result::Result<(), Failure> {
+  // Vectors: a primary click on the media box, and on the film itself, mutes it; a secondary click on the
+  // media box, a primary click on a stranger, on the trigger (which does not contain the film), and on the
+  // document do not; with a `div` in place of the video the guard returns and nothing throws.
+  // Justification: the program is `event.button === 0 && target.contains(found)`. The secondary click on
+  // the box separates `&&` from `||` (`button === 0` is false but `contains` is true); the primary click on
+  // the box separates `===` from `!==`. These are the vectors the first mutation run lacked.
+  let click = |button: u8| typewright::domain::vectors::dom_event::DomEvent::MouseClick {
+    button,
+    meta_key: false,
+    ctrl_key: false,
+    shift_key: false,
+    alt_key: false,
+  };
+  let unmuted = film_reads_muted(false);
+  let muted = film_reads_muted(true);
+  accept_all(std::vec![
+    vector(
+      "primary click on the media box",
+      click_page("video", std::vec![])?,
+      primary_click_gate()?,
+      std::vec![dispatch("media", click(0))?],
+      muted.clone()
+    )?,
+    vector(
+      "primary click on the film itself",
+      click_page("video", std::vec![])?,
+      primary_click_gate()?,
+      std::vec![dispatch("film", click(0))?],
+      muted
+    )?,
+    vector(
+      "secondary click on the media box",
+      click_page("video", std::vec![])?,
+      primary_click_gate()?,
+      std::vec![dispatch("media", click(2))?],
+      unmuted.clone()
+    )?,
+    vector(
+      "primary click on a stranger",
+      click_page("video", std::vec![])?,
+      primary_click_gate()?,
+      std::vec![dispatch("stranger", click(0))?],
+      unmuted.clone()
+    )?,
+    vector(
+      "primary click on the trigger",
+      click_page("video", std::vec![])?,
+      primary_click_gate()?,
+      std::vec![dispatch("trigger", click(0))?],
+      unmuted.clone()
+    )?,
+    vector(
+      "primary click on the document",
+      click_page("video", std::vec![])?,
+      primary_click_gate()?,
+      std::vec![dispatch("document", click(0))?],
+      unmuted
+    )?,
+    vector(
+      "primary click on the media box when the media is a div",
+      click_page("div", std::vec![])?,
+      primary_click_gate()?,
+      std::vec![dispatch("media", click(0))?],
+      std::vec![(&["film", "muted"] as &'static [&'static str], undefined())],
+    )?,
+  ])
+}
+
+fn film_reads_muted(muted: bool) -> std::vec::Vec<Read> {
+  std::vec![(&["film", "muted"], json(serde_json::json!(muted)))]
+}

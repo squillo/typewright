@@ -1,0 +1,22 @@
+# mutants-nodelist.tsv: the mutation gate's list for querySelectorAll and the static NodeList in the Boa host. See mutate.sh.
+# Judged by the harness's own tests (the natives' unit tests and the suite's dom_selectors module), run in harness/:
+#   bash scripts/mutate-all.sh --only nodelist
+L01-an-index-is-writable	harness/src/dom/make_node_list.rs	        .writable(false)	        .writable(true)	1	-
+L02-length-is-writable	harness/src/dom/make_node_list.rs	      .writable(false)	      .writable(true)	2	-
+L03-an-index-is-configurable	harness/src/dom/make_node_list.rs	        .configurable(false),	        .configurable(true),	1	-
+L04-an-index-is-not-enumerable	harness/src/dom/make_node_list.rs	        .enumerable(true)	        .enumerable(false)	1	-
+L05-length-is-enumerable	harness/src/dom/make_node_list.rs	      .enumerable(false)	      .enumerable(true)	1	-
+L06-length-is-off-by-one	harness/src/dom/make_node_list.rs	      .value(items.len() as u32)	      .value(items.len() as u32 + 1)	1	-
+L07-the-brand-slot-is-misnamed	harness/src/dom/make_node_list.rs	    "__nodeList",	    "__nodelist",	1	-
+L08-the-list-has-the-element-prototype	harness/src/dom/make_node_list.rs	  let prototype = crate::dom::protos::entry("NodeList", context)?;	  let prototype = crate::dom::protos::entry("HTMLElement", context)?;	1	-
+L09-item-at-length-is-not-null	harness/src/dom/node_list_item.rs	  if index >= length {	  if index > length {	1	-
+L10-item-does-not-wrap-an-unsigned-long	harness/src/dom/node_list_item.rs	    number.trunc().rem_euclid(4_294_967_296.0)	    number.trunc()	1	-
+L11-item-accepts-any-receiver	harness/src/dom/node_list_item.rs	        .map(|value| value.to_boolean())	        .map(|_value| true)	1	-
+L12-for-each-is-not-copied	harness/src/dom/install_node_list.rs	const COPIED: [&str; 4] = ["forEach", "entries", "keys", "values"];	const COPIED: [&str; 4] = ["map", "entries", "keys", "values"];	1	-
+L13-the-iterator-is-not-installed	harness/src/dom/install_node_list.rs	  define(boa_engine::JsSymbol::iterator().into(), values, context)?;	  let _ = values;	1	-
+L14-the-matches-come-back-reversed	harness/src/dom/query_selector_all.rs	      found.push(candidate);	      found.insert(0, candidate);	1	-
+L15-only-the-first-match-is-kept	harness/src/dom/query_selector_all.rs	      found.push(candidate);	      found.push(candidate); break;	1	-
+L16-the-node-list-prototype-is-never-filled	harness/src/dom/install_dom.rs	  crate::dom::install_node_list::install_node_list(context)?;	  let _ = &registry;	1	-
+L17-a-node-list-is-a-node	harness/src/dom/interfaces.rs	  ("NodeList", std::option::Option::None),	  ("NodeList", std::option::Option::Some("Node")),	1	-
+L18-a-node-list-is-an-event-target	harness/src/dom/interfaces.rs	  ("NodeList", std::option::Option::None),	  ("NodeList", std::option::Option::Some("EventTarget")),	1	-
+L19-length-is-configurable	harness/src/dom/make_node_list.rs	      .configurable(false),	      .configurable(true),	2	-

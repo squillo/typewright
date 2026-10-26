@@ -1,7 +1,8 @@
 # mutants-oracle.tsv: the mutation gate's list for the ORACLE'S digest check (see mutate.sh; format as mutants.tsv).
-# The oracle is its own cargo root. Its tests include the corpus gate, which reads the generator's output on disk, so the
+# The oracle is its own cargo root. Its tests include the corpus gate, which reads the generator's output on disk (scripts/mutate-all.sh regenerates it and snapshots it; the commands below are for running this one list by hand, after verify.sh), so the
 # corpus must exist and TYPEWRIGHT_CORPUS must name it (`scripts/verify.sh` writes it); then judge with every oracle test:
-#   TYPEWRIGHT_CORPUS=$(pwd)/target/tmp/typewright-corpus bash scripts/mutate.sh scripts/mutants-oracle.tsv oracle
+#   TYPEWRIGHT_CORPUS=$(pwd)/target/tmp/typewright-corpus TYPEWRIGHT_HTML_CORPUS=$(pwd)/target/tmp/typewright-html-corpus bash scripts/mutate.sh scripts/mutants-oracle.tsv oracle
+# (the typed HTML sink check, O41 onward, also needs TYPEWRIGHT_HTML_CORPUS: the generator's tests write it)
 O01-quote-not-escaped	oracle/src/digest.rs	'"' => quoted.push_str("\\\""),	'"' => quoted.push('"'),	1	-
 O02-backslash-not-escaped	oracle/src/digest.rs	'\\' => quoted.push_str("\\\\"),	'\\' => quoted.push('\\'),	1	-
 O03-non-ascii-not-escaped	oracle/src/digest.rs	(c as u32) > 0x7e	(c as u32) > 0x2100	1	-
@@ -42,3 +43,20 @@ O37-a-non-empty-import-is-folded	oracle/src/fold_empty_imports.rs	.is_some_and(|
 O38-the-strip-never-folds	oracle/src/erase.rs	crate::fold_empty_imports::fold_empty_imports(&mut program);	();	1	oxc 0.155's strip already writes an empty named import as an import for effect, so folding its output again changes nothing; the fold stays so the comparison does not depend on that oxc behaviour (a version that kept `import {}` would still compare equal)
 O39-the-javascript-is-never-folded	oracle/src/normalise.rs	crate::fold_empty_imports::fold_empty_imports(&mut program);	();	1	-
 O40-the-strip-elides-unused-imports	oracle/src/erase.rs	only_remove_type_imports: true,	only_remove_type_imports: false,	1	-
+O41-an-html-script-is-reported-as-foreign	oracle/src/foreign_script.rs	    if name.local == html5ever::local_name!("script") && name.ns != html5ever::ns!(html) {	    if name.local == html5ever::local_name!("script") && name.ns == html5ever::ns!(html) {	1	-
+O42-any-script-in-any-namespace-is-reported-including-html	oracle/src/foreign_script.rs	    if name.local == html5ever::local_name!("script") && name.ns != html5ever::ns!(html) {	    if name.local == html5ever::local_name!("script") {	1	-
+O43-the-namespace-is-not-reported	oracle/src/foreign_script.rs	      found.push(name.ns.to_string());	      found.push(std::string::String::new());	1	-
+O44-a-template-is-not-searched	oracle/src/foreign_script.rs	      collect(contents, found);	      let _ = contents;	1	-
+O45-the-svg-context-parses-as-html	oracle/src/foreign_script.rs	      html5ever::ns!(svg),	      html5ever::ns!(html),	1	-
+O46-a-hex-letter-is-off-by-one	oracle/src/hex_lines.rs	      b'a'..=b'f' => std::option::Option::Some(byte - b'a' + 10),	      b'a'..=b'f' => std::option::Option::Some(byte - b'a' + 9),	1	-
+O47-a-hex-digit-is-off-by-one	oracle/src/hex_lines.rs	      b'0'..=b'9' => std::option::Option::Some(byte - b'0'),	      b'0'..=b'9' => std::option::Option::Some(byte - b'0' + 1),	1	-
+O48-the-high-nibble-is-weighted-wrong	oracle/src/hex_lines.rs	        bytes.push(high * 16 + low)	        bytes.push(high * 15 + low)	1	-
+O49-an-empty-file-is-a-pass	oracle/src/hex_lines.rs	  if lines.is_empty() {	  if false {	1	-
+O50-an-unsafe-accepted-constant-is-not-reported	oracle/src/check_html_corpus.rs	    if let std::option::Option::Some(namespace) = found.into_iter().next() {	    if let std::option::Option::Some(namespace) = std::option::Option::<std::string::String>::None {	1	-
+O51-the-over-refusal-is-measured-in-the-svg-context	oracle/src/check_html_corpus.rs	foreign_scripts(markup, crate::foreign_script::ParseContext::Html)	foreign_scripts(markup, crate::foreign_script::ParseContext::Svg)	1	-
+O52-the-over-refusal-counts-the-unsafe	oracle/src/check_html_corpus.rs	        .is_empty()	        .is_empty() || true	1	-
+O53-the-refused-count-is-the-accepted-count	oracle/src/check_html_corpus.rs	    refused: refused.len(),	    refused: accepted.len(),	1	-
+O54-accepted-constants-are-parsed-only-as-a-div	oracle/src/check_html_corpus.rs	for context in crate::foreign_script::ParseContext::ALL {	for context in [crate::foreign_script::ParseContext::Html] {	1	-
+O55-the-math-context-parses-as-html	oracle/src/foreign_script.rs	html5ever::ns!(mathml),	html5ever::ns!(html),	1	-
+O56-the-failure-does-not-name-the-context	oracle/src/check_html_corpus.rs	context: std::format!("{context:?}"),	context: std::string::String::new(),	1	-
+O57-all-lacks-the-math-context	oracle/src/foreign_script.rs	ParseContext::Html, ParseContext::Svg, ParseContext::MathMl]	ParseContext::Html, ParseContext::Svg, ParseContext::Svg]	1	-

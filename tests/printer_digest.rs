@@ -361,3 +361,43 @@ fn module_items_digest_in_order() -> Result<(), Failure> {
   std::assert_eq!(of_items(vec![], false), "(program)");
   Ok(())
 }
+
+#[test]
+fn a_typed_html_sink_digests_as_the_expression_statement_it_prints_as() -> Result<(), Failure> {
+  // Test: the four sink writes digest as the assignment or call they print as: `el.innerHTML = '<b>'`,
+  // `el.outerHTML = '<b>'`, `el.insertAdjacentHTML('beforeend', '<b>')` and `document.write('<b>')`.
+  // Justification: the oracle reads the printed text and has no node for "sink", so the model-side digest of
+  // a sink must be exactly the digest of its ordinary form; the expected text is derived by hand from the
+  // grammar (`(expr (assign (member OBJ NAME) STR))` and `(expr (call (member OBJ NAME) STR*))`), not copied
+  // from the walker.
+  type Sink = typewright::domain::ts_module::html_sink::HtmlSinkWrite;
+  let html = || typewright::domain::ts_module::html_sink::TrustedHtml::constant("<b>");
+  let write = |sink: Sink| of_body(vec![Stmt::HtmlSink(sink)], false);
+  std::assert_eq!(
+    write(Sink::InnerHtml {
+      target: name("el")?,
+      html: html()?
+    }),
+    "(program (iife (expr (assign (member (name el) innerHTML) (str \"<b>\")))))"
+  );
+  std::assert_eq!(
+    write(Sink::OuterHtml {
+      target: name("el")?,
+      html: html()?
+    }),
+    "(program (iife (expr (assign (member (name el) outerHTML) (str \"<b>\")))))"
+  );
+  std::assert_eq!(
+    write(Sink::InsertAdjacentHtml {
+      target: name("el")?,
+      position: typewright::domain::vectors::host::adjacent_position::AdjacentPosition::BeforeEnd,
+      html: html()?
+    }),
+    "(program (iife (expr (call (member (name el) insertAdjacentHTML) (str \"beforeend\") (str \"<b>\")))))"
+  );
+  std::assert_eq!(
+    write(Sink::DocumentWrite { html: html()? }),
+    "(program (iife (expr (call (member (name document) write) (str \"<b>\")))))"
+  );
+  Ok(())
+}

@@ -35,12 +35,15 @@
 //! assignment target is digested as the expression it is. An empty ES module (no items) is `(program)`:
 //! the printer writes `export {};` for it, and the oracle reads that one statement back as the empty
 //! program. The house IIFE, whether the whole program or a
-//! `ModuleItem::Run`, is `(iife ...)`. Parenthesised expressions have no node. A model that holds two
+//! `ModuleItem::Run`, is `(iife ...)`. A typed HTML sink write (`Stmt::HtmlSink`) is the `(expr ...)` of the
+//! assignment or call it prints as. Parenthesised expressions have no node. A model that holds two
 //! nodes that print to the same text (a `DomClass` and a `Name` of the same word) digests the same: this
 //! check catches a printer that changes a program, not a model that cannot tell two programs apart.
 //!
 //! Revision History
 //! - 2026-10-23T21:40:00Z @AI(PRD-875-EXT P2): NEW.
+//! - 2026-10-24T20:05:00Z @AI(PRD-875-EXT P1): `Stmt::HtmlSink` digests as the expression statement of its
+//!   untyped form (no new grammar node, so the oracle's walker is unchanged).
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -170,6 +173,13 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
     typewright::domain::ts_module::stmt::Stmt::Block(body) => {
       out.push_str("(block");
       stmts(body, typed, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::stmt::Stmt::HtmlSink(write) => {
+      // A sink write prints as the ordinary assignment or call, so it digests as that expression
+      // statement: the oracle reads the printed text and has no node for "sink".
+      out.push_str("(expr ");
+      expr(&write.as_untyped_expr(), typed, out);
       out.push(')');
     }
   }

@@ -12,6 +12,7 @@
 //! Revision History
 //! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. Seven methods; `as_str`, `from_request`.
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the any-case test now covers mixed case.
+//! - 2026-10-25T00:20:00Z @AI(PRD-875-EXT P1): a test that pins `all()` independently of itself (the mutation gate found `Options` could be dropped from `all()` unnoticed); no existing test changed.
 
 /// An HTTP method a fetch row answers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -83,6 +84,56 @@ impl FetchMethod {
 
 #[cfg(test)]
 mod tests {
+
+  /// A position for each method, by an EXHAUSTIVE match: adding a variant to `FetchMethod` stops compiling here
+  /// until it is given a place, and `all_lists_every_method_once_in_declaration_order` then holds it to `all()`.
+  fn position(method: super::FetchMethod) -> usize {
+    match method {
+      super::FetchMethod::Get => 0,
+      super::FetchMethod::Post => 1,
+      super::FetchMethod::Put => 2,
+      super::FetchMethod::Patch => 3,
+      super::FetchMethod::Delete => 4,
+      super::FetchMethod::Head => 5,
+      super::FetchMethod::Options => 6,
+    }
+  }
+
+  #[test]
+  fn all_lists_every_method_once_in_declaration_order() {
+    // Test: `all()` is exactly Get, Post, Put, Patch, Delete, Head, Options (positions 0 to 6, each once),
+    // each method spells itself as the seven literal strings below, and `from_request` finds each from that
+    // spelling.
+    // Justification: `from_request` searches `all()`, and the any-case test above iterates `all()` too, so a
+    // method missing from `all()` was neither found nor tested (a mutant that replaced `Options` by `Head` in
+    // it survived the whole suite). This test names the seven independently of `all()`, so such a loss, a
+    // duplicate, a reorder and a mis-spelling each fail HERE.
+    let expected = [
+      ("GET", super::FetchMethod::Get),
+      ("POST", super::FetchMethod::Post),
+      ("PUT", super::FetchMethod::Put),
+      ("PATCH", super::FetchMethod::Patch),
+      ("DELETE", super::FetchMethod::Delete),
+      ("HEAD", super::FetchMethod::Head),
+      ("OPTIONS", super::FetchMethod::Options),
+    ];
+    let listed = super::FetchMethod::all();
+    std::assert_eq!(listed.len(), expected.len());
+    for (index, (spelling, method)) in expected.iter().enumerate() {
+      std::assert_eq!(listed[index], *method, "all()[{index}]");
+      std::assert_eq!(
+        position(listed[index]),
+        index,
+        "all()[{index}] is out of order"
+      );
+      std::assert_eq!(super::FetchMethod::as_str(*method), *spelling);
+      std::assert_eq!(
+        super::FetchMethod::from_request(spelling),
+        std::option::Option::Some(*method),
+        "{spelling}"
+      );
+    }
+  }
   #[test]
   fn the_six_normalized_methods_match_in_any_ascii_case() {
     // Test: each of the six is found from lower, upper and mixed case.

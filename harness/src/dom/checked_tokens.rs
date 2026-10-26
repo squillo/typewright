@@ -1,0 +1,25 @@
+//! `checked_tokens`: every argument of a variadic `classList` method as a token, ALL validated first.
+//!
+//! The DOM checks every token before it changes anything, so a call that is refused leaves the element
+//! exactly as it was; checking each token as it is applied would leave it half updated.
+//!
+//! Revision History
+//! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
+
+/// The tokens `arguments` name, or the first refusal.
+pub fn checked_tokens(
+  method: &str,
+  arguments: &[boa_engine::JsValue],
+  context: &mut boa_engine::Context,
+) -> boa_engine::JsResult<std::vec::Vec<std::string::String>> {
+  let mut tokens = std::vec::Vec::with_capacity(arguments.len());
+  for index in 0..arguments.len() {
+    tokens.push(crate::dom::arg_string::arg_string(
+      arguments, index, context,
+    )?);
+  }
+  for token in &tokens {
+    crate::dom::check_token::check_token(method, token)?;
+  }
+  std::result::Result::Ok(tokens)
+}

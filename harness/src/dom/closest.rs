@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:37:04Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T20:30:00Z @AI(PRD-875-EXT P1): the selector is a comma list (`parse_list`, `matches_list`); a single selector is a list of one.
 
 /// The native `closest`.
 pub fn closest(
@@ -15,7 +16,7 @@ pub fn closest(
   let selector = crate::dom::parse_selector::parse_selector(arguments, context)?;
   let mut current = std::option::Option::Some(crate::dom::boa_node::BoaNode(element));
   while let std::option::Option::Some(node) = current {
-    if crate::selector_matches::matches(&selector, &node, context) {
+    if crate::selector_matches::matches_list(&selector, &node, context) {
       return std::result::Result::Ok(boa_engine::JsValue::from(node.0));
     }
     current = crate::node_view::NodeView::parent(&node, context);

@@ -1,0 +1,386 @@
+//! The harness end to end on classic scripts: what it observes, and every way it must REFUSE.
+//!
+//! Every script is built through the generator's model (`common`), never hand-written. A test names the
+//! single behaviour it pins, and the refusals are asserted by VARIANT, not by "some error", so a
+//! different failure cannot satisfy them.
+//!
+//! Revision History
+//! - 2026-10-23T15:06:01Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+
+// The harness's dependencies are used by the library; the house marker keeps
+// `unused_crate_dependencies` quiet for this test target.
+
+use crate::common::Failure;
+
+/// Runs `session`, expecting an outcome.
+fn run_ok(
+  session: &typewright::domain::vectors::script_session::ScriptSession,
+) -> std::result::Result<typewright::domain::vectors::session_outcome::SessionOutcome, Failure> {
+  std::result::Result::Ok(typewright_boa::run_session::run_session(session)?)
+}
+
+/// The value at the single read of `outcome`.
+fn only_value(
+  outcome: &typewright::domain::vectors::session_outcome::SessionOutcome,
+) -> std::result::Result<&typewright::domain::vectors::read_value::ReadValue, Failure> {
+  outcome
+    .values
+    .first()
+    .map(|row| &row.value)
+    .ok_or_else(|| Failure::from("the outcome has no read row"))
+}
+
+#[test]
+fn a_global_the_script_wrote_is_read_back_and_a_missing_one_is_undefined()
+-> std::result::Result<(), Failure> {
+  // Test: `globalThis.answer = 42` reads back as the JSON integer 42, in request order, and a name
+  // nobody defined reads as `Undefined`, not `null`.
+  // Justification: the two answers are the harness's whole vocabulary; conflating them would hide the
+  // commonest wrong answer a script gives.
+  let body = std::vec![crate::common::set_global(
+    "answer",
+    typewright::domain::ts_module::expr::Expr::number(42.0)
+  )?];
+  let outcome = run_ok(&crate::common::session(
+    body,
+    std::vec![],
+    &["answer", "nobody"],
+  )?)?;
+  std::assert_eq!(outcome.values.len(), 2);
+  std::assert_eq!(
+    outcome.values[0].value,
+    typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(42))
+  );
+  std::assert_eq!(
+    outcome.values[1].value,
+    typewright::domain::vectors::read_value::ReadValue::Undefined
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_plain_object_reads_back_whole() -> std::result::Result<(), Failure> {
+  // Test: an object literal with a nested object reads back as the JSON it names.
+  // Justification: vectors compare whole state objects; nesting must survive the strict reader.
+  let literal = typewright::domain::ts_module::expr::Expr::object(std::vec![
+    ("a", typewright::domain::ts_module::expr::Expr::number(1.0)),
+    (
+      "inner",
+      typewright::domain::ts_module::expr::Expr::object(std::vec![(
+        "ok",
+        typewright::domain::ts_module::expr::Expr::boolean(true)
+      )])?
+    ),
+  ])?;
+  let body = std::vec![crate::common::set_global("state", literal)?];
+  let outcome = run_ok(&crate::common::session(body, std::vec![], &["state"])?)?;
+  std::assert_eq!(
+    only_value(&outcome)?,
+    &typewright::domain::vectors::read_value::ReadValue::Json(
+      serde_json::json!({"a": 1, "inner": {"ok": true}})
+    )
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn an_integral_double_reads_as_an_integer_and_a_fraction_stays_a_fraction()
+-> std::result::Result<(), Failure> {
+  // Test: `3.0` reads as the JSON integer 3 (equal to `json!(3)`), and `1.5` stays 1.5.
+  // Justification: JavaScript has one number type and `serde_json` distinguishes 1 from 1.0, so without
+  // this rule a vector written as `json!(3)` could never match.
+  let body = std::vec![
+    crate::common::set_global(
+      "whole",
+      typewright::domain::ts_module::expr::Expr::number(3.0)
+    )?,
+    crate::common::set_global(
+      "half",
+      typewright::domain::ts_module::expr::Expr::number(1.5)
+    )?,
+  ];
+  let outcome = run_ok(&crate::common::session(
+    body,
+    std::vec![],
+    &["whole", "half"],
+  )?)?;
+  std::assert_eq!(
+    outcome.values[0].value,
+    typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(3))
+  );
+  std::assert_eq!(
+    outcome.values[1].value,
+    typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(1.5))
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn console_lines_are_captured_in_call_order_with_their_levels() -> std::result::Result<(), Failure>
+{
+  // Test: `console.log("a", 1)` then `console.warn("w")` yield two lines, in that order, with their
+  // levels and the arguments joined by one space.
+  // Justification: the console is an observable; order and level are part of the outcome.
+  let body = std::vec![
+    crate::common::call_method(
+      "console",
+      "log",
+      std::vec![
+        typewright::domain::ts_module::expr::Expr::string("a"),
+        typewright::domain::ts_module::expr::Expr::number(1.0)
+      ]
+    )?,
+    crate::common::call_method(
+      "console",
+      "warn",
+      std::vec![typewright::domain::ts_module::expr::Expr::string("w")]
+    )?,
+  ];
+  let outcome = run_ok(&crate::common::session(body, std::vec![], &[])?)?;
+  std::assert_eq!(
+    outcome.console,
+    std::vec![
+      typewright::domain::vectors::console_line::ConsoleLine {
+        level: typewright::domain::vectors::console_level::ConsoleLevel::Log,
+        text: std::string::String::from("a 1"),
+      },
+      typewright::domain::vectors::console_line::ConsoleLine {
+        level: typewright::domain::vectors::console_level::ConsoleLevel::Warn,
+        text: std::string::String::from("w"),
+      },
+    ]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_script_that_throws_fails_the_session_naming_its_stage() -> std::result::Result<(), Failure> {
+  // Test: calling an undefined function is a `ScriptFailed` at stage `artifact` whose message names
+  // the missing identifier.
+  // Justification: an unbound host API surfaces as a ReferenceError; it must fail the run, never pass.
+  let body = std::vec![crate::common::call_method("missing", "go", std::vec![])?];
+  let result =
+    typewright_boa::run_session::run_session(&crate::common::session(body, std::vec![], &[])?);
+  match result {
+    std::result::Result::Err(typewright_boa::harness_error::HarnessError::ScriptFailed {
+      stage,
+      message,
+    }) => {
+      std::assert_eq!(stage, "artifact");
+      std::assert!(message.contains("missing"), "{message}");
+    }
+    other => std::panic!("expected ScriptFailed at artifact, got {other:?}"),
+  }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn an_unhandled_promise_rejection_fails_the_session() -> std::result::Result<(), Failure> {
+  // Test: `Promise.reject("boom")` with no handler fails the session with the reason in the message.
+  // Justification: job-queue errors are surfaced, never discarded (SQUILLO_BOOK ch15 §527); Boa drops
+  // them by default.
+  let body = std::vec![crate::common::call_method(
+    "Promise",
+    "reject",
+    std::vec![typewright::domain::ts_module::expr::Expr::string("boom")]
+  )?];
+  let result =
+    typewright_boa::run_session::run_session(&crate::common::session(body, std::vec![], &[])?);
+  match result {
+    std::result::Result::Err(typewright_boa::harness_error::HarnessError::ScriptFailed {
+      stage,
+      message,
+    }) => {
+      std::assert_eq!(stage, "jobs");
+      std::assert!(message.contains("boom"), "{message}");
+    }
+    other => std::panic!("expected ScriptFailed at jobs, got {other:?}"),
+  }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_rejection_handled_in_the_same_turn_does_not_fail_the_session()
+-> std::result::Result<(), Failure> {
+  // Test: `Promise.reject("x").catch(() => {})` passes.
+  // Justification: the control for the test above: the rejection log must forget a rejection whose
+  // handler is attached, or every handled rejection would fail a healthy run.
+  let handled = typewright::domain::ts_module::expr::Expr::method_call(
+    typewright::domain::ts_module::expr::Expr::method_call(
+      crate::common::name("Promise")?,
+      typewright::domain::ts_module::member_name::MemberName::new("reject")?,
+      std::vec![typewright::domain::ts_module::expr::Expr::string("x")],
+    ),
+    typewright::domain::ts_module::member_name::MemberName::new("catch")?,
+    std::vec![typewright::domain::ts_module::expr::Expr::arrow(
+      std::vec![],
+      std::option::Option::None,
+      std::vec![]
+    )],
+  );
+  let body = std::vec![typewright::domain::ts_module::stmt::Stmt::Expression(
+    handled
+  )];
+  run_ok(&crate::common::session(body, std::vec![], &[])?)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_rejection_handled_before_it_happens_does_not_fail_the_session()
+-> std::result::Result<(), Failure> {
+  // Test: `Promise.resolve().then(() => { null.x; }).catch(() => {})` passes: the `.catch` is attached
+  // while the promise is still pending, and the promise rejects later, when the job runs.
+  // Justification: this is the ordinary shape of a handled rejection (`p.then(f).catch(g)`), and a browser
+  // reports nothing for it. Boa 0.21.1 marked a promise handled only when the handler attached AFTER the
+  // rejection, so it reported this as unhandled and the harness failed a healthy run; Boa 0.22 applies the
+  // spec's step 12 to every state. The control above only covers the case Boa always got right.
+  let throws = crate::common::thunk(std::vec![crate::common::run(crate::common::dot(
+    typewright::domain::ts_module::expr::Expr::null(),
+    "x",
+  )?)]);
+  let resolved = crate::common::call(crate::common::name("Promise")?, "resolve", std::vec![])?;
+  let chained = crate::common::call(resolved, "then", std::vec![throws])?;
+  let caught = crate::common::call(
+    chained,
+    "catch",
+    std::vec![crate::common::thunk(std::vec![])],
+  )?;
+  run_ok(&crate::common::session(
+    std::vec![crate::common::run(caught)],
+    std::vec![],
+    &[],
+  )?)?;
+  std::result::Result::Ok(())
+}
+
+/// `Promise.resolve(1).then(() => { globalThis.<property> = <value>; })`, as a statement: a job the
+/// engine queues and only a drain runs.
+fn queue_job_setting(
+  property: &str,
+  value: f64,
+) -> std::result::Result<typewright::domain::ts_module::stmt::Stmt, Failure> {
+  let then = typewright::domain::ts_module::expr::Expr::method_call(
+    typewright::domain::ts_module::expr::Expr::method_call(
+      crate::common::name("Promise")?,
+      typewright::domain::ts_module::member_name::MemberName::new("resolve")?,
+      std::vec![typewright::domain::ts_module::expr::Expr::number(1.0)],
+    ),
+    typewright::domain::ts_module::member_name::MemberName::new("then")?,
+    std::vec![typewright::domain::ts_module::expr::Expr::arrow(
+      std::vec![],
+      std::option::Option::None,
+      std::vec![crate::common::set_global(
+        property,
+        typewright::domain::ts_module::expr::Expr::number(value)
+      )?],
+    )],
+  );
+  std::result::Result::Ok(typewright::domain::ts_module::stmt::Stmt::Expression(then))
+}
+
+#[test]
+fn jobs_the_script_queued_have_run_before_the_reads() -> std::result::Result<(), Failure> {
+  // Test: a promise reaction queued while the script loads has run by the time the read happens.
+  // Justification: the engine only queues a job; without the drain after load, every async seam would
+  // read its state before it settled and pass or fail by accident.
+  let outcome = run_ok(&crate::common::session(
+    std::vec![queue_job_setting("done", 1.0)?],
+    std::vec![],
+    &["done"],
+  )?)?;
+  std::assert_eq!(
+    only_value(&outcome)?,
+    &typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(1))
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn jobs_a_kickoff_queued_have_run_before_the_reads() -> std::result::Result<(), Failure> {
+  // Test: a promise reaction queued by a kickoff's call has run by the time the read happens.
+  // Justification: a kickoff drives the seam (an event handler), and its async tail is part of the
+  // behaviour under test.
+  let go = typewright::domain::ts_module::expr::Expr::arrow(
+    std::vec![],
+    std::option::Option::None,
+    std::vec![queue_job_setting("later", 2.0)?],
+  );
+  let kickoff = typewright::domain::vectors::kickoff::Kickoff::Call {
+    path: crate::common::path("go")?,
+    args: std::vec![],
+  };
+  let outcome = run_ok(&crate::common::session(
+    std::vec![crate::common::set_global("go", go)?],
+    std::vec![kickoff],
+    &["later"],
+  )?)?;
+  std::assert_eq!(
+    only_value(&outcome)?,
+    &typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(2))
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn preludes_run_in_order_before_the_script_under_test() -> std::result::Result<(), Failure> {
+  // Test: two preludes and an artifact chain a value (`base`, then `base + 1`, then `+ 1`), so the
+  // result is only right if every prelude ran, in order, before the script.
+  // Justification: a prelude is the scaffolding a seam's test stands on; one that silently did not run
+  // would turn a missing dependency into a different failure, or into a pass.
+  let add = |left: &str, right: f64| -> std::result::Result<_, Failure> {
+    std::result::Result::Ok(typewright::domain::ts_module::expr::Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::Add,
+      crate::common::name(left)?,
+      typewright::domain::ts_module::expr::Expr::number(right),
+    ))
+  };
+  let mut session = crate::common::session(
+    std::vec![crate::common::set_global("total", add("second", 1.0)?)?],
+    std::vec![],
+    &["total"],
+  )?;
+  session.preludes = std::vec![
+    crate::common::script(std::vec![crate::common::set_global(
+      "first",
+      typewright::domain::ts_module::expr::Expr::number(10.0)
+    )?]),
+    crate::common::script(std::vec![crate::common::set_global(
+      "second",
+      add("first", 1.0)?
+    )?]),
+  ];
+  let outcome = run_ok(&session)?;
+  std::assert_eq!(
+    only_value(&outcome)?,
+    &typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(12))
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_prelude_that_is_a_module_is_malformed() -> std::result::Result<(), Failure> {
+  // Test: a prelude whose kind is Module is `Malformed`, and is not loaded.
+  // Justification: the core's own docs say a prelude is classic and a vector that declares otherwise is
+  // malformed; the runner must say so rather than load it under the wrong grammar.
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Module,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    std::vec![],
+  );
+  let mut session = crate::common::session(std::vec![], std::vec![], &[])?;
+  session.preludes = std::vec![
+    typewright::domain::vectors::script_source::ScriptSource::Generated(
+      typewright::domain::compile_native::compile_native(&module),
+    )
+  ];
+  let result = typewright_boa::run_session::run_session(&session);
+  std::assert!(
+    std::matches!(
+      result,
+      std::result::Result::Err(typewright_boa::harness_error::HarnessError::Malformed { .. })
+    ),
+    "{result:?}"
+  );
+  std::result::Result::Ok(())
+}

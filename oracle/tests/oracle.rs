@@ -22,6 +22,8 @@
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
+extern crate html5ever as _;
+extern crate markup5ever_rcdom as _;
 extern crate oxc as _;
 extern crate thiserror as _;
 

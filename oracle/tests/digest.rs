@@ -18,9 +18,13 @@
 //!
 //! Revision History
 //! - 2026-10-23T23:15:00Z @AI(PRD-875-EXT P2): NEW.
+//! - 2026-10-24T22:35:00Z @AI(PRD-875-EXT P1): the dependency marker for html5ever and its tree builder (the
+//!   library now uses them); no test changed.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
+extern crate html5ever as _;
+extern crate markup5ever_rcdom as _;
 extern crate oxc as _;
 extern crate thiserror as _;
 

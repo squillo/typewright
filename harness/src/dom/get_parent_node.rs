@@ -1,0 +1,21 @@
+//! `node.parentNode`: the parent, or `null`.
+//!
+//! An accessor on `Node.prototype` that reads the hidden parent, so it is always what the tree says (it used to
+//! be a data property written by `appendChild`, which a second tree operation could have left stale). The
+//! document is the parent of the root element and has none itself (`null`, where it used to read `undefined`).
+//!
+//! Revision History
+//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+
+/// The native getter of `Node.prototype.parentNode`.
+pub fn get_parent_node(
+  this: &boa_engine::JsValue,
+  _arguments: &[boa_engine::JsValue],
+  context: &mut boa_engine::Context,
+) -> boa_engine::JsResult<boa_engine::JsValue> {
+  let (node, _) = crate::dom::node_receiver::node_receiver(this, context)?;
+  std::result::Result::Ok(
+    crate::dom::hidden::get_object(&node, "__parent", context)
+      .map_or_else(boa_engine::JsValue::null, boa_engine::JsValue::from),
+  )
+}

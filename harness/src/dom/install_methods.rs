@@ -3,10 +3,19 @@
 //! The placement is the browser's: `addEventListener` on `EventTarget`; `appendChild` and `contains` on
 //! `Node`; attributes, `closest`, `querySelector` and `requestFullscreen` on `Element`; `focus` on
 //! `HTMLElement`; `play`, `pause` and `requestPictureInPicture` on `HTMLVideoElement`; `createElement`
-//! and the two exits on `Document`.
+//! and the two exits on `Document`. `removeAttribute` and `hasAttribute` sit with the other attribute methods
+//! on `Element`, `getElementById` on `Document` ONLY, and `add`, `remove`, `contains` and `toggle` on
+//! `DOMTokenList`.
 //!
 //! Revision History
 //! - 2026-10-23T15:38:18Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T17:10:00Z @AI(PRD-875-EXT P1): the attribute methods, `getElementById` and the four
+//!   `DOMTokenList` methods (7 rows).
+//! - 2026-10-24T21:10:00Z @AI(PRD-875-EXT P1): `insertAdjacentHTML` on `Element` (1 row): the second bound
+//!   HTML sink.
+//! - 2026-10-24T20:30:00Z @AI(PRD-875-EXT P1): `matches` on `Element` (1 row).
+//! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): `querySelectorAll` on `Element` and `Document`, and `NodeList.item` (3 rows).
+//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): `insertBefore`, `removeChild`, `cloneNode` on `Node`; `createTextNode`, `createDocumentFragment` on `Document` (5 rows).
 
 /// One row: the prototype, the method name, its length, its native body.
 type Row = (
@@ -17,7 +26,7 @@ type Row = (
 );
 
 /// Every method the host provides.
-const METHODS: [Row; 16] = [
+const METHODS: [Row; 33] = [
   (
     "EventTarget",
     "addEventListener",
@@ -32,6 +41,19 @@ const METHODS: [Row; 16] = [
   ),
   ("Node", "contains", 1, crate::dom::contains::contains),
   (
+    "Node",
+    "insertBefore",
+    2,
+    crate::dom::insert_before::insert_before,
+  ),
+  (
+    "Node",
+    "removeChild",
+    1,
+    crate::dom::remove_child::remove_child,
+  ),
+  ("Node", "cloneNode", 0, crate::dom::clone_node::clone_node),
+  (
     "Element",
     "setAttribute",
     2,
@@ -43,7 +65,49 @@ const METHODS: [Row; 16] = [
     1,
     crate::dom::get_attribute::get_attribute,
   ),
+  (
+    "Element",
+    "removeAttribute",
+    1,
+    crate::dom::remove_attribute::remove_attribute,
+  ),
+  (
+    "Element",
+    "hasAttribute",
+    1,
+    crate::dom::has_attribute::has_attribute,
+  ),
+  (
+    "Element",
+    "insertAdjacentHTML",
+    2,
+    crate::dom::insert_adjacent_html::insert_adjacent_html,
+  ),
   ("Element", "closest", 1, crate::dom::closest::closest),
+  (
+    "Element",
+    "querySelectorAll",
+    1,
+    crate::dom::query_selector_all::query_selector_all,
+  ),
+  (
+    "Document",
+    "querySelectorAll",
+    1,
+    crate::dom::query_selector_all::query_selector_all,
+  ),
+  (
+    "NodeList",
+    "item",
+    1,
+    crate::dom::node_list_item::node_list_item,
+  ),
+  (
+    "Element",
+    "matches",
+    1,
+    crate::dom::element_matches::element_matches,
+  ),
   (
     "Element",
     "querySelector",
@@ -73,9 +137,51 @@ const METHODS: [Row; 16] = [
   ),
   (
     "Document",
+    "createTextNode",
+    1,
+    crate::dom::create_text_node::create_text_node,
+  ),
+  (
+    "Document",
+    "createDocumentFragment",
+    0,
+    crate::dom::create_document_fragment::create_document_fragment,
+  ),
+  (
+    "Document",
     "querySelector",
     1,
     crate::dom::query_selector::query_selector,
+  ),
+  (
+    "Document",
+    "getElementById",
+    1,
+    crate::dom::get_element_by_id::get_element_by_id,
+  ),
+  (
+    "DOMTokenList",
+    "add",
+    0,
+    crate::dom::class_list_add::class_list_add,
+  ),
+  (
+    "DOMTokenList",
+    "remove",
+    0,
+    crate::dom::class_list_remove::class_list_remove,
+  ),
+  (
+    "DOMTokenList",
+    "contains",
+    1,
+    crate::dom::class_list_contains::class_list_contains,
+  ),
+  (
+    "DOMTokenList",
+    "toggle",
+    1,
+    crate::dom::class_list_toggle::class_list_toggle,
   ),
   (
     "Document",

@@ -7,6 +7,19 @@
 //! Revision History
 //! - 2026-10-23T15:32:49Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-23T16:10:15Z @AI(PRD-875-EXT P1): the tag test is one let-chain condition (clippy::collapsible_if); same behaviour.
+//! - 2026-10-24T20:00:00Z @AI(PRD-875-EXT P1): class tokens in a compound (`Compound::classes`) and `matches_list` for a comma list; the existing tests are unchanged.
+
+/// Whether `node` satisfies ANY selector of `list` (a comma list matches what any of its parts matches).
+pub fn matches_list<N: crate::node_view::NodeView>(
+  list: &crate::selector::SelectorList,
+  node: &N,
+  cx: &mut N::Cx,
+) -> bool {
+  list
+    .selectors
+    .iter()
+    .any(|selector| matches(selector, node, cx))
+}
 
 /// Whether `node` satisfies `selector`.
 pub fn matches<N: crate::node_view::NodeView>(
@@ -50,6 +63,19 @@ fn compound_matches<N: crate::node_view::NodeView>(
     && node.tag(cx) != *tag
   {
     return false;
+  }
+  if !compound.classes.is_empty() {
+    // Tokens split on ASCII whitespace (the DOM's set; `split_ascii_whitespace` is the same five characters),
+    // each compared exactly: class matching is case-sensitive, as in a document with a doctype.
+    let class_attribute = node.attribute("class", cx).unwrap_or_default();
+    let holds = |wanted: &std::string::String| {
+      class_attribute
+        .split_ascii_whitespace()
+        .any(|token| token == wanted.as_str())
+    };
+    if !compound.classes.iter().all(holds) {
+      return false;
+    }
   }
   compound
     .attributes
@@ -170,5 +196,98 @@ mod tests {
     std::assert!(super::matches(&s, &both, &mut ()));
     std::assert!(!super::matches(&s, &wrong_tag, &mut ()));
     std::assert!(!super::matches(&s, &no_attr, &mut ()));
+  }
+
+  #[test]
+  fn a_class_test_needs_the_token_not_a_substring_and_every_class_listed() {
+    // Test: `.a` matches class="a", "x a y" and a tab/newline separated list, not "ab", "ba", "A" or no class;
+    // `.a.b` needs BOTH tokens, in any order.
+    // Justification: class matching is whole-token and exact (case-sensitive). A substring match would let
+    // `.row` select `.arrow`; ignoring case would select `.Row`; and `.a.b` is a conjunction.
+    let with = |class: &'static str| node("div", &[("class", class)], std::vec![]);
+    let a = selector(".a");
+    for yes in ["a", "x a y", "x\ta\ny", "  a  "] {
+      std::assert!(super::matches(&a, &with(yes), &mut ()), "{yes:?}");
+    }
+    for no in ["ab", "ba", "A", "", "a-b", "xa"] {
+      std::assert!(!super::matches(&a, &with(no), &mut ()), "{no:?}");
+    }
+    std::assert!(!super::matches(&a, &node("div", &[], std::vec![]), &mut ()));
+    let both = selector(".a.b");
+    std::assert!(super::matches(&both, &with("b a"), &mut ()));
+    std::assert!(!super::matches(&both, &with("a"), &mut ()));
+    std::assert!(!super::matches(&both, &with("a ab"), &mut ()));
+  }
+
+  #[test]
+  fn an_id_test_is_exact_equality_of_the_id_attribute() {
+    // Test: `#x` matches id="x" only, not "xy", "X" or no id; `div#x` needs the tag too.
+    // Justification: `#x` is `[id="x"]`; whole-value, case-sensitive.
+    let with = |tag: &'static str, id: &'static str| node(tag, &[("id", id)], std::vec![]);
+    std::assert!(super::matches(&selector("#x"), &with("div", "x"), &mut ()));
+    std::assert!(!super::matches(
+      &selector("#x"),
+      &with("div", "xy"),
+      &mut ()
+    ));
+    std::assert!(!super::matches(&selector("#x"), &with("div", "X"), &mut ()));
+    std::assert!(!super::matches(
+      &selector("#x"),
+      &node("div", &[], std::vec![]),
+      &mut ()
+    ));
+    std::assert!(super::matches(
+      &selector("div#x"),
+      &with("div", "x"),
+      &mut ()
+    ));
+    std::assert!(!super::matches(
+      &selector("div#x"),
+      &with("span", "x"),
+      &mut ()
+    ));
+  }
+
+  #[test]
+  fn a_list_matches_what_any_of_its_selectors_matches() {
+    // Test: `input, textarea` matches an input and a textarea and not a div; `.a, #b` matches either alone.
+    // Justification: a comma is a union. Requiring all parts (an intersection) would match nothing here, and
+    // the first part alone would miss the second.
+    let list = |text: &str| crate::selector::parse_list(text).expect("the test list parses");
+    let input = node("input", &[], std::vec![]);
+    let textarea = node("textarea", &[], std::vec![]);
+    let div = node("div", &[], std::vec![]);
+    let l = list("input, textarea");
+    std::assert!(super::matches_list(&l, &input, &mut ()));
+    std::assert!(super::matches_list(&l, &textarea, &mut ()));
+    std::assert!(!super::matches_list(&l, &div, &mut ()));
+    let mixed = list(".a, #b");
+    std::assert!(super::matches_list(
+      &mixed,
+      &node("p", &[("class", "a")], std::vec![]),
+      &mut ()
+    ));
+    std::assert!(super::matches_list(
+      &mixed,
+      &node("p", &[("id", "b")], std::vec![]),
+      &mut ()
+    ));
+    std::assert!(!super::matches_list(
+      &mixed,
+      &node("p", &[("id", "c")], std::vec![]),
+      &mut ()
+    ));
+  }
+
+  #[test]
+  fn a_class_works_through_a_descendant_chain() {
+    // Test: `.card .title` matches a `.title` that has a `.card` ancestor, not one without.
+    // Justification: the class test is part of a compound like any other, so the ancestor walk applies to it.
+    let card = node("div", &[("class", "card wide")], std::vec![]);
+    let inside = node("span", &[("class", "title")], std::vec![card]);
+    let outside = node("span", &[("class", "title")], std::vec![]);
+    let s = selector(".card .title");
+    std::assert!(super::matches(&s, &inside, &mut ()));
+    std::assert!(!super::matches(&s, &outside, &mut ()));
   }
 }

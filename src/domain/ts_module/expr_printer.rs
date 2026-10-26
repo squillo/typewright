@@ -33,6 +33,9 @@
 //!   `{ key: value, … }` (a bare key when the text is a member name, a string literal through the
 //!   one encoder otherwise; `{}` when empty), `UnaryOp::TypeOf` prints the word with one space
 //!   before its operand, `BinaryOp::Add` prints `+`. Tests pin each in both projections.
+//! - 2026-10-24T20:15:00Z @AI(PRD-875-EXT P1): an object key's bare-or-quoted decision uses
+//!   `MemberName::shaped` (the shape check without the HTML sink refusal), so `{ innerHTML: a }` keeps
+//!   printing a bare key; one test pins it.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -95,7 +98,7 @@ fn print_object_literal(
     if index > 0 {
       writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
     }
-    match crate::domain::ts_module::member_name::MemberName::new(entry.key()) {
+    match crate::domain::ts_module::member_name::MemberName::shaped(entry.key()) {
       std::result::Result::Ok(bare) => writer.member_name(&bare),
       std::result::Result::Err(_) => writer.string_literal(entry.key()),
     }
@@ -664,6 +667,28 @@ mod tests {
       &nested,
       "{ headers: { method: 'POST', 'Content-Type': value } }",
       "{ headers: { method: 'POST', 'Content-Type': value } }",
+    );
+  }
+
+  #[test]
+  fn an_object_key_named_like_an_html_sink_is_still_a_bare_key() {
+    // Test: `{ innerHTML: a, outerHTML: b, insertAdjacentHTML: c }` prints with bare keys.
+    // Justification: `MemberName::new` refuses those three names as ACCESSES, but an object literal key
+    // DEFINES a property and writes nothing to any element; routing keys through the access check would
+    // have printed `{ 'innerHTML': a }`, a silent change of bytes for every existing object with such a
+    // key. Keys use the shape check alone.
+    let init = match crate::domain::ts_module::expr::Expr::object(std::vec![
+      ("innerHTML", name("a")),
+      ("outerHTML", name("b")),
+      ("insertAdjacentHTML", name("c")),
+    ]) {
+      std::result::Result::Ok(expr) => expr,
+      std::result::Result::Err(refusal) => std::panic!("fixture object: {refusal}"),
+    };
+    pins(
+      &init,
+      "{ innerHTML: a, outerHTML: b, insertAdjacentHTML: c }",
+      "{ innerHTML: a, outerHTML: b, insertAdjacentHTML: c }",
     );
   }
 

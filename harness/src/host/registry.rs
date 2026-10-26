@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T03:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): the `refusals` list (what the host declined: fetches, today).
 //! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): the timer table (`timers`) and its two counters
 //!   (`next_timer_id`, `next_timer_seq`).
 
@@ -20,6 +21,12 @@ pub fn install(context: &mut boa_engine::Context) -> boa_engine::JsResult<boa_en
   registry.create_data_property_or_throw(
     boa_engine::JsString::from("effects"),
     boa_engine::JsValue::from(effects),
+    context,
+  )?;
+  let refusals = boa_engine::object::builtins::JsArray::new(context)?;
+  registry.create_data_property_or_throw(
+    boa_engine::JsString::from("refusals"),
+    boa_engine::JsValue::from(refusals),
     context,
   )?;
   let timers = boa_engine::object::builtins::JsArray::new(context)?;

@@ -14,6 +14,11 @@
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): LAST-POSITION `ProtoKey` (`object_body`).
 //! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): `ProtoKey`'s one producer is
 //!   `property_key::check_property_key` (the rule moved out of `object_body`); docs only.
+//! - 2026-10-24T19:20:00Z @AI(PRD-875-EXT P1): LAST-POSITION `ForeignContentScript` (`TrustedHtml::constant`).
+//! - 2026-10-25T01:10:00Z @AI(PRD-875-EXT P1): `ForeignContentScript { foreign, script }` became
+//!   `ScriptInTrustedHtml { script }` (Scott's ruling D1: every `<script` start is refused, so there is no
+//!   foreign offset). Never pushed, so no consumer exists. Its message test changed with it (Scott's per-edit
+//!   permission).
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -54,6 +59,21 @@ pub enum PrintError {
     /// The index of the refused entry in the slice.
     entry: usize,
   },
+  /// A trusted HTML constant has a `<script` start. The check cannot see the receiver, and inside foreign
+  /// content (an `svg` or `math` element, or a fragment parsed as the children of one) a script element runs
+  /// and entities decode, so the encoder's escapes do not hold there (SQUILLO_BOOK ch15 §527:118). The check
+  /// is a deliberate OVER-approximation (it refuses a script written for an HTML receiver too), so it may
+  /// refuse markup that is in fact inert, and never accepts markup that is not. Returned only by
+  /// `domain::ts_module::html_sink::TrustedHtml::constant`.
+  #[error(
+    "trusted HTML has a `<script` at byte {script}: the receiver is not known, and a script inside \
+     foreign content (`<svg`, `<math`) is not covered by the encoder's escapes; build the markup \
+     without it"
+  )]
+  ScriptInTrustedHtml {
+    /// The byte offset of the first `<script` start.
+    script: usize,
+  },
 }
 
 #[cfg(test)]
@@ -83,5 +103,17 @@ mod tests {
     let message = refusal.to_string();
     std::assert!(message.contains("entry 2"));
     std::assert!(message.contains("`__proto__`"));
+  }
+
+  #[test]
+  fn the_script_refusal_names_the_offset_and_the_two_foreign_tags() {
+    // Test: the message carries the byte offset and spells the tags as they appear in markup.
+    // Justification: a caller must find the script to move, and see WHY a script is refused although it is
+    // not inside an svg in the markup (the foreign tags it may meet at the receiver).
+    let refusal = super::PrintError::ScriptInTrustedHtml { script: 11 };
+    let message = refusal.to_string();
+    std::assert!(message.contains("byte 11"));
+    std::assert!(message.contains("`<script`"));
+    std::assert!(message.contains("`<svg`") && message.contains("`<math`"));
   }
 }

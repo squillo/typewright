@@ -1,0 +1,34 @@
+# mutants-sink.tsv: the mutation gate's list for the TYPED HTML SINK in the core (TrustedHtml, the sink node, the member-name refusal, the closed API and position sets, the recorded effect's position). See mutate.sh.
+# Judged by the crate's own tests (the lib tests, tests/html_sink.rs and the model-side digest), run in the repository root:
+#   bash scripts/mutate.sh scripts/mutants-sink.tsv . "--lib --test html_sink --test printer_digest"
+K07-an-ampersand-is-not-escaped	src/domain/ts_module/html_sink.rs	        '&' => markup.push_str("&amp;"),	        '&' => markup.push('&'),	1	-
+K08-a-lt-is-not-escaped	src/domain/ts_module/html_sink.rs	        '<' => markup.push_str("&lt;"),	        '<' => markup.push('<'),	1	-
+K09-a-gt-is-not-escaped	src/domain/ts_module/html_sink.rs	        '>' => markup.push_str("&gt;"),	        '>' => markup.push('>'),	1	-
+K10-a-double-quote-is-not-escaped	src/domain/ts_module/html_sink.rs	        '"' => markup.push_str("&quot;"),	        '"' => markup.push('"'),	1	-
+K11-a-single-quote-is-not-escaped	src/domain/ts_module/html_sink.rs	        '\'' => markup.push_str("&#39;"),	        '\'' => markup.push('\''),	1	-
+K12-a-single-quote-is-escaped-as-apos	src/domain/ts_module/html_sink.rs	        '\'' => markup.push_str("&#39;"),	        '\'' => markup.push_str("&apos;"),	1	-
+K14-outer-html-reports-the-inner-api	src/domain/ts_module/html_sink.rs	        crate::domain::vectors::host::html_sink_api::HtmlSinkApi::OuterHtml	        crate::domain::vectors::host::html_sink_api::HtmlSinkApi::InnerHtml	1	-
+K15-an-assignment-sink-prints-the-inner-property	src/domain/ts_module/html_sink.rs	          crate::domain::ts_module::member_name::MemberName::sink(self.api().js_name());	          crate::domain::ts_module::member_name::MemberName::sink("innerHTML");	1	-
+K16-insert-adjacent-prints-the-wrong-method	src/domain/ts_module/html_sink.rs	        crate::domain::ts_module::member_name::MemberName::sink(self.api().js_name()),	        crate::domain::ts_module::member_name::MemberName::sink("insertAdjacentText"),	1	-
+K17-the-position-is-always-beforebegin	src/domain/ts_module/html_sink.rs	          crate::domain::ts_module::expr::Expr::string(position.js_name()),	          crate::domain::ts_module::expr::Expr::string("beforebegin"),	1	-
+K18-document-write-prints-writeln	src/domain/ts_module/html_sink.rs	          crate::domain::ts_module::member_name::MemberName::sink("write"),	          crate::domain::ts_module::member_name::MemberName::sink("writeln"),	1	-
+K19-the-sink-statement-prints-nothing-useful	src/domain/ts_module/stmt_printer.rs	      print_expression_stmt(writer, &write.as_untyped_expr(), projection)	      print_expression_stmt(writer, &crate::domain::ts_module::expr::Expr::null(), projection)	1	-
+K20-the-sink-names-are-not-refused	src/domain/ts_module/member_name.rs	      .any(|api| api.member_names().contains(&candidate))	      .any(|_api| false)	1	-
+K21-the-refusal-ignores-case	src/domain/ts_module/member_name.rs	      .any(|api| api.member_names().contains(&candidate))	      .any(|api| api.member_names().iter().any(|name| name.eq_ignore_ascii_case(candidate)))	1	-
+K22-the-sink-bypass-alters-the-name	src/domain/ts_module/member_name.rs	      text: std::string::String::from(name),	      text: std::string::String::from("x"),	1	-
+K23-document-write-loses-writeln	src/domain/vectors/host/html_sink_api.rs	      HtmlSinkApi::DocumentWrite => &["write", "writeln"],	      HtmlSinkApi::DocumentWrite => &["write"],	1	-
+K24-inner-html-is-refused-in-lower-case	src/domain/vectors/host/html_sink_api.rs	      HtmlSinkApi::InnerHtml => &["innerHTML"],	      HtmlSinkApi::InnerHtml => &["innerhtml"],	1	-
+K25-the-api-lookup-ignores-case	src/domain/vectors/host/html_sink_api.rs	      .find(|api| api.js_name() == name)	      .find(|api| api.js_name().eq_ignore_ascii_case(name))	1	-
+K26-the-position-lookup-is-case-sensitive	src/domain/vectors/host/adjacent_position.rs	      .find(|position| position.js_name().eq_ignore_ascii_case(name))	      .find(|position| position.js_name() == name)	1	-
+K27-afterbegin-is-misspelled	src/domain/vectors/host/adjacent_position.rs	      AdjacentPosition::AfterBegin => "afterbegin",	      AdjacentPosition::AfterBegin => "afterbeginn",	1	-
+K28-beforeend-and-afterend-swap	src/domain/vectors/host/adjacent_position.rs	      AdjacentPosition::BeforeEnd => "beforeend",	      AdjacentPosition::BeforeEnd => "afterend",	1	-
+K29-the-frozen-constructor-records-a-position	src/domain/vectors/host/host_effect.rs	    HostEffect::html_sink_write_with_position(api, std::option::Option::None, html)	    HostEffect::html_sink_write_with_position(api, std::option::Option::Some(crate::domain::vectors::host::adjacent_position::AdjacentPosition::AfterEnd), html)	1	-
+K30-the-position-is-dropped	src/domain/vectors/host/host_effect.rs	      position,	      position: std::option::Option::None,	1	-
+K31-the-scan-looks-for-anything-but-a-lt	src/domain/ts_module/html_sink.rs	window[0] == b'<'	window[0] != b'<'	1	-
+K32-an-end-tag-counts-as-a-start	src/domain/ts_module/html_sink.rs	window[0] == b'<'	(window[0] == b'<' || window[0] == b'/')	1	-
+K33-the-name-is-matched-case-sensitively	src/domain/ts_module/html_sink.rs	window[1..].eq_ignore_ascii_case(b"script")	window[1..] == *b"script"	1	-
+K34-a-style-start-counts-as-the-script	src/domain/ts_module/html_sink.rs	eq_ignore_ascii_case(b"script")	eq_ignore_ascii_case(b"style")	1	-
+K35-the-window-is-one-short	src/domain/ts_module/html_sink.rs	.windows(7)	.windows(6)	1	-
+K36-the-last-script-is-reported	src/domain/ts_module/html_sink.rs	.position(	.rposition(	1	-
+K37-the-constant-door-never-refuses	src/domain/ts_module/html_sink.rs	if let std::option::Option::Some(script) = script_start(markup) {	if let std::option::Option::Some(script) = std::option::Option::<usize>::None {	1	-
+K38-the-refusal-offset-is-zero	src/domain/ts_module/html_sink.rs	PrintError::ScriptInTrustedHtml { script },	PrintError::ScriptInTrustedHtml { script: 0 },	1	-

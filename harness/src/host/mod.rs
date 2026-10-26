@@ -1,4 +1,4 @@
-//! The host state bound into Boa: Web Storage, cookies, location, and the effects they record.
+//! The host state bound into Boa: Web Storage, cookies, location, `fetch`, and the effects they record.
 //!
 //! Everything lives in the engine heap, in non-enumerable own properties of ordinary objects (the same
 //! idiom as `dom`): no Rust state is shared across the engine boundary and no lock exists. A session's
@@ -15,8 +15,32 @@
 //! 1`, which real browsers treat as `setItem`), an assignment to `location.hash`, `search` or `pathname`,
 //! `location.reload`, and the cookie `Expires` attribute (use `Max-Age`). Storage has no quota.
 //!
+//! FETCH is answered from the session's scripted rows and never from a network. `fetch(input, init)` resolves
+//! `input` against the document's location (`resolve_fetch_url`), normalizes `init.method` (`GET` when absent;
+//! lower-case `post` is `POST`, but `patch` is NOT `PATCH`, as the Fetch standard has it), RECORDS the request
+//! (method, resolved URL, string body) in the effect log, and asks the core's `FetchScript::answer` (the first
+//! row whose method and URL match). A row becomes a `Response` with `ok`, `status`, `statusText` (`""`), `url`
+//! (no fragment), `redirected` (false), `type` (`basic`), `bodyUsed`, `headers`, and `json()` / `text()` (a body
+//! is read once). No row, a method outside the closed set, or a body that is not a string is a RECORDED REFUSAL
+//! (`Refusal::UnscriptedFetch`, `UnknownFetchMethod`, `UnimplementedHostApi`) and the promise rejects with
+//! `TypeError: Failed to fetch`; a missing argument, an unparseable URL, a GET/HEAD with a body and a second body
+//! read are the script's own `TypeError`s, rejected and not refused. `fetch` never throws synchronously.
+//!
+//! FETCH, NOT MODELLED: a response header (a scripted row has none, so `headers.get` is `null` and `has` is
+//! `false` for every name; a row that carries headers is a LAST-POSITION extension of `FetchRow`); the init keys
+//! `headers`, `credentials` and `keepalive` (the shipped seams pass them, and none can change a scripted answer,
+//! so they are accepted and IGNORED, and a request's headers are not recorded); `signal`, `mode`, `cache` and
+//! `redirect` (likewise ignored); redirects; and `Response.clone()` / `blob()` / `arrayBuffer()` / `formData()` /
+//! `body`, `new Response` / `new Headers` / `new Request`, which are absent, so a script that uses one fails.
+//!
 //! Revision History
 //! - 2026-10-24T03:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): FETCH declared: `install_fetch`, `fetch`, `fetch_response`, `fetch_answer`, `resolve_fetch_url`, `read_fetch_init`, `record_fetch_request`, `record_refusal`, `read_refusals`, `to_promise`, and the `Response` / `Headers` pieces (`make_response`, `make_headers`, `response_getter`, `response_members`, `response_json`, `response_text`, `take_body`, `headers_get`, `headers_has`).
+//! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): the FETCH paragraphs (what is bound and what is not).
+//! - 2026-10-24T23:55:00Z @AI(PRD-875-EXT P1): `test_receivers` declared (tests only): the foreign receivers
+//!   a brand-checked `Response` / `Headers` native must refuse.
+//! - 2026-10-24T21:15:00Z @AI(PRD-875-EXT P1): `record_html_sink` declared: HTML sink writes are recorded in
+//!   the effects log beside navigations (the bound sinks are `innerHTML` and `insertAdjacentHTML`).
 
 pub mod advance_time;
 pub mod clear_timer;
@@ -24,7 +48,13 @@ pub mod cookie_assignment;
 pub mod cookie_get;
 pub mod cookie_set;
 pub mod create_timer;
+pub mod fetch;
+pub mod fetch_answer;
+pub mod fetch_response;
+pub mod headers_get;
+pub mod headers_has;
 pub mod install_cookies;
+pub mod install_fetch;
 pub mod install_host;
 pub mod install_location;
 pub mod install_storage;
@@ -34,6 +64,8 @@ pub mod location_part;
 pub mod location_replace;
 pub mod location_to_string;
 pub mod location_url;
+pub mod make_headers;
+pub mod make_response;
 pub mod make_storage;
 pub mod navigate;
 pub mod next_counter;
@@ -44,10 +76,20 @@ pub mod read_cookies;
 pub mod read_effects;
 pub mod read_entries;
 pub mod read_env;
+pub mod read_fetch_init;
+pub mod read_refusals;
 pub mod read_timers;
+pub mod record_fetch_request;
+pub mod record_html_sink;
 pub mod record_navigation;
+pub mod record_refusal;
 pub mod registry;
 pub mod required_string;
+pub mod resolve_fetch_url;
+pub mod response_getter;
+pub mod response_json;
+pub mod response_members;
+pub mod response_text;
 pub mod set_interval;
 pub mod set_timeout;
 pub mod storage_clear;
@@ -58,7 +100,11 @@ pub mod storage_key;
 pub mod storage_length;
 pub mod storage_remove_item;
 pub mod storage_set_item;
+pub mod take_body;
+#[cfg(test)]
+pub(crate) mod test_receivers;
 pub mod timer;
+pub mod to_promise;
 pub mod type_error;
 pub mod write_cookies;
 pub mod write_entries;

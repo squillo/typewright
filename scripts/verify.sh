@@ -20,24 +20,20 @@
 #   9  harness      round-trip vectors executed through the one Boa harness
 #
 # NOT part of this run, because it is slow (one cargo test per mutant) and edits source files while it runs:
-# the mutation gates, which prove the tests above can FAIL. Run all nine before any push that changes code:
-#   bash scripts/mutate.sh                                              the typed layer (scripts/mutants.tsv)
-#   bash scripts/mutate.sh scripts/mutants-harness.tsv harness          the harness (scripts/mutants-harness.tsv)
-#   bash scripts/mutate.sh scripts/mutants-printer.tsv .                the ES module printer (scripts/mutants-printer.tsv),
-#                                                                       judged by the crate's own byte pins, not the harness
-#   bash scripts/mutate.sh scripts/mutants-syntax.tsv . --all-features  the parse-only check (scripts/mutants-syntax.tsv),
-#                                                                       whose code exists only behind the `syntax` feature
-#   TYPEWRIGHT_CORPUS=$PWD/target/tmp/typewright-corpus bash scripts/mutate.sh scripts/mutants-oracle.tsv oracle   the oracle (scripts/mutants-oracle.tsv),
-#                                                                       judged by every oracle test; run verify.sh first (it writes the corpus)
-#   bash scripts/mutate.sh scripts/mutants-digest.tsv . "--test printer_digest"  the model-side digest walker (scripts/mutants-digest.tsv)
-#   bash scripts/mutate.sh scripts/mutants-host-core.tsv . "--lib"      the core's navigation types (scripts/mutants-host-core.tsv)
-#   bash scripts/mutate.sh scripts/mutants-host.tsv harness             host state: storage, cookies, location (scripts/mutants-host.tsv)
-#   bash scripts/mutate.sh scripts/mutants-timers.tsv harness           timers and AdvanceTime (scripts/mutants-timers.tsv)
+# the mutation gates, which prove the tests above can FAIL. Run them all before any push that changes code:
+#
+#   bash scripts/mutate-all.sh          every gate, in two lanes (the oracle's own tree in parallel, the rest one
+#                                       at a time); it exits non-zero unless every gate held. `--list` prints the
+#                                       table of gates, their mutant lists and the judge each one uses.
+#
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
 ROOT=$(pwd)
 CORPUS=$ROOT/target/tmp/typewright-corpus
+# The typed HTML sink's candidate constants live in their OWN directory: the pair checker refuses any entry
+# that is not a .ts, .js or .digest file, by design.
+HTML_CORPUS=$ROOT/target/tmp/typewright-html-corpus
 ROOTS=". oracle harness"
 step=0
 
@@ -64,9 +60,10 @@ for root in $ROOTS; do
 done
 
 run "test, default features (writes the corpus)"
-rm -rf "$CORPUS"
+rm -rf "$CORPUS" "$HTML_CORPUS"
 cargo test --locked --no-fail-fast -- --test-threads 1 || die "tests (default features)"
 [ -d "$CORPUS" ] || die "the tests wrote no corpus at $CORPUS"
+[ -d "$HTML_CORPUS" ] || die "the tests wrote no HTML sink corpus at $HTML_CORPUS"
 
 run "test, all features"
 cargo test --all-features --locked --no-fail-fast -- --test-threads 1 || die "tests (all features)"
@@ -83,10 +80,11 @@ for root in $ROOTS; do in_root "$root" cargo deny --locked check || die "cargo d
 
 run "oracle, over the corpus the tests just wrote"
 log=$(mktemp)
-in_root oracle env TYPEWRIGHT_CORPUS="$CORPUS" cargo test --locked --no-fail-fast -- --test-threads 1 --nocapture 2>&1 | tee "$log"
+in_root oracle env TYPEWRIGHT_CORPUS="$CORPUS" TYPEWRIGHT_HTML_CORPUS="$HTML_CORPUS" cargo test --locked --no-fail-fast -- --test-threads 1 --nocapture 2>&1 | tee "$log"
 [ "${PIPESTATUS[0]}" -eq 0 ] || { rm -f "$log"; die "oracle tests"; }
 # The count is the proof the gate looked at something: a missing count is a failure, not a note.
 grep -oE 'corpus: [0-9]+ pair\(s\) verified in [^ ]+' "$log" || { rm -f "$log"; die "no 'corpus: N pair(s) verified' line"; }
+grep -oE 'html corpus: [1-9][0-9]* accepted constant\(s\) parsed' "$log" || { rm -f "$log"; die "no 'html corpus: N accepted constant(s) parsed' line"; }
 rm -f "$log"
 
 run "harness, vectors through the one Boa harness"

@@ -34,6 +34,8 @@
 //!   with `{` is wrapped whole (`({}.b);`). The ONS-6 guard parenthesized only `Expr::Object` itself, so
 //!   `{}.b;` printed as a block and `{} + 1;` as a block then a unary plus (a different program). Found by
 //!   the generated-program check; the whole-object output is byte-identical (`({ ok: true });`).
+//! - 2026-10-24T19:55:00Z @AI(PRD-875-EXT P1): `Stmt::HtmlSink` prints as the expression statement of
+//!   `HtmlSinkWrite::as_untyped_expr`, so a typed sink write is byte-identical to the untyped form.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt(
@@ -69,6 +71,9 @@ pub(crate) fn print_stmt(
     }
     crate::domain::ts_module::stmt::Stmt::Block(stmts) => {
       crate::domain::ts_module::block_printer::print_block(writer, stmts, projection)
+    }
+    crate::domain::ts_module::stmt::Stmt::HtmlSink(write) => {
+      print_expression_stmt(writer, &write.as_untyped_expr(), projection)
     }
   }
 }
@@ -571,5 +576,135 @@ mod tests {
       pins(stmt, expected, expected);
       std::assert!(!expected.contains('\n') && !expected.contains('\u{2028}'));
     }
+  }
+
+  /// A trusted constant, which the fixtures below only build from markup the type accepts.
+  fn trusted(markup: &str) -> crate::domain::ts_module::html_sink::TrustedHtml {
+    match crate::domain::ts_module::html_sink::TrustedHtml::constant(markup) {
+      std::result::Result::Ok(html) => html,
+      std::result::Result::Err(refusal) => std::panic!("fixture markup {markup:?}: {refusal}"),
+    }
+  }
+
+  #[test]
+  fn each_html_sink_write_prints_as_the_ordinary_assignment_or_call() {
+    // Test: the four sink writes print `box.innerHTML = '...';`, `box.outerHTML = '...';`,
+    // `box.insertAdjacentHTML('afterbegin', '...');` and `document.write('...');`, identically in
+    // TypeScript and JavaScript.
+    // Justification: the sink node exists to be typed, not to look different: every reader of the printed
+    // program (the oracle, the digest, Boa) must see an ordinary program, and the erasure invariant (the
+    // JavaScript projection equals the TypeScript one with annotations removed) holds trivially.
+    let write = |sink: crate::domain::ts_module::html_sink::HtmlSinkWrite| {
+      crate::domain::ts_module::stmt::Stmt::HtmlSink(sink)
+    };
+    let html = || trusted("<b>x</b>");
+    pins(
+      &write(
+        crate::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml {
+          target: name("box"),
+          html: html(),
+        },
+      ),
+      "box.innerHTML = '<b>x</b>';",
+      "box.innerHTML = '<b>x</b>';",
+    );
+    pins(
+      &write(
+        crate::domain::ts_module::html_sink::HtmlSinkWrite::OuterHtml {
+          target: name("box"),
+          html: html(),
+        },
+      ),
+      "box.outerHTML = '<b>x</b>';",
+      "box.outerHTML = '<b>x</b>';",
+    );
+    pins(
+      &write(
+        crate::domain::ts_module::html_sink::HtmlSinkWrite::InsertAdjacentHtml {
+          target: name("box"),
+          position: crate::domain::vectors::host::adjacent_position::AdjacentPosition::AfterBegin,
+          html: html(),
+        },
+      ),
+      "box.insertAdjacentHTML('afterbegin', '<b>x</b>');",
+      "box.insertAdjacentHTML('afterbegin', '<b>x</b>');",
+    );
+    pins(
+      &write(crate::domain::ts_module::html_sink::HtmlSinkWrite::DocumentWrite { html: html() }),
+      "document.write('<b>x</b>');",
+      "document.write('<b>x</b>');",
+    );
+  }
+
+  #[test]
+  fn each_adjacent_position_prints_its_own_word() {
+    // Test: all four positions print as the lower-case word the standard defines.
+    // Justification: the position selects where the markup lands; printing the wrong word would move the
+    // write without any test of the markup noticing.
+    for position in crate::domain::vectors::host::adjacent_position::AdjacentPosition::ALL {
+      let stmt = crate::domain::ts_module::stmt::Stmt::HtmlSink(
+        crate::domain::ts_module::html_sink::HtmlSinkWrite::InsertAdjacentHtml {
+          target: name("box"),
+          position,
+          html: trusted("x"),
+        },
+      );
+      let expected = std::format!("box.insertAdjacentHTML('{}', 'x');", position.js_name());
+      pins(&stmt, &expected, &expected);
+    }
+  }
+
+  #[test]
+  fn sink_markup_goes_through_the_one_encoder() {
+    // Test: markup holding `</script`, `<!--`, a quote and a backslash prints with the encoder's escapes,
+    // so the printed literal holds no `<script` or `<!--` and ends where it should.
+    // Justification: escaping for a medium that compiles belongs to the generator (ch15 §527). A sink
+    // node that wrote its markup around the encoder would reopen exactly the hole the encoder closes.
+    let stmt = crate::domain::ts_module::stmt::Stmt::HtmlSink(
+      crate::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml {
+        target: name("box"),
+        html: trusted("a</script>b<!--c'd\\e"),
+      },
+    );
+    let printed = printed(
+      &stmt,
+      crate::domain::ts_module::projection::Projection::JavaScript,
+    );
+    std::assert_eq!(
+      printed,
+      "box.innerHTML = 'a\\u003c/script>b\\u003c!--c\\'d\\\\e';"
+    );
+    std::assert!(!printed.contains("</script") && !printed.contains("<!--"));
+  }
+
+  #[test]
+  fn a_sink_target_that_is_not_a_simple_name_keeps_its_grouping() {
+    // Test: a target that is an addition prints in parentheses (`(a + b).innerHTML = ...`), and a target
+    // that is an object literal makes the whole statement parenthesized.
+    // Justification: the sink reuses the expression printer's member access, so its precedence and its
+    // statement-head guard apply to the target without a second copy of either rule.
+    let sum = crate::domain::ts_module::expr::Expr::binary(
+      crate::domain::ts_module::binary_op::BinaryOp::Add,
+      name("a"),
+      name("b"),
+    );
+    let on_sum = crate::domain::ts_module::stmt::Stmt::HtmlSink(
+      crate::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml {
+        target: sum,
+        html: trusted("x"),
+      },
+    );
+    pins(
+      &on_sum,
+      "(a + b).innerHTML = 'x';",
+      "(a + b).innerHTML = 'x';",
+    );
+    let on_object = crate::domain::ts_module::stmt::Stmt::HtmlSink(
+      crate::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml {
+        target: object(std::vec![]),
+        html: trusted("x"),
+      },
+    );
+    pins(&on_object, "({}.innerHTML = 'x');", "({}.innerHTML = 'x');");
   }
 }

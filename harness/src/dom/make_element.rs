@@ -7,6 +7,8 @@
 //! Revision History
 //! - 2026-10-23T15:36:36Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `JsArray::new` returns a `JsResult`.
+//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): no `parentNode` data property: it is an accessor on
+//!   `Node.prototype` that reads the hidden parent (a data property here would shadow it and go stale).
 
 /// A detached element for `tag`.
 pub fn make_element(
@@ -58,11 +60,6 @@ pub fn make_element(
     boa_engine::JsValue::from(boa_engine::JsString::from(
       lowered.to_ascii_uppercase().as_str(),
     )),
-    context,
-  )?;
-  element.create_data_property_or_throw(
-    boa_engine::JsString::from("parentNode"),
-    boa_engine::JsValue::null(),
     context,
   )?;
   if is_video {

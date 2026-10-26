@@ -6,6 +6,10 @@
 //! Revision History
 //! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
 //! - 2026-10-23T22:45:00Z @AI(PRD-875-EXT P2): `DigestMismatch` and `DigestFormat`, for the digest check.
+//! - 2026-10-24T22:15:00Z @AI(PRD-875-EXT P1): LAST-POSITION `HtmlSinkForeignScript`, for the typed HTML
+//!   sink check.
+//! - 2026-10-25T01:30:00Z @AI(PRD-875-EXT P1): `HtmlSinkForeignScript` gains a LAST field `context` (the receiver the
+//!   script was found in); it was added in this slice and never pushed. Its message text only gains words.
 
 /// A refusal from the oracle.
 #[derive(Debug, thiserror::Error)]
@@ -78,5 +82,19 @@ pub enum OracleError {
     /// The refusal.
     #[source]
     source: std::boxed::Box<OracleError>,
+  },
+  /// Markup the generator ACCEPTED as a trusted HTML constant holds a script element in foreign content,
+  /// which is the one thing the typed HTML sink exists to stop (plan D10). A real hole in the generator's
+  /// check, never a corpus problem.
+  #[error(
+    "the generator accepted markup that html5ever parses with a `script` element in the {namespace} namespace, as the children of the {context} context: {markup:?}"
+  )]
+  HtmlSinkForeignScript {
+    /// The accepted markup.
+    markup: std::string::String,
+    /// The namespace URL of the foreign `script` element.
+    namespace: std::string::String,
+    /// The parse context the script was found in (`Html`, `Svg` or `MathMl`).
+    context: std::string::String,
   },
 }
