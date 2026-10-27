@@ -1,0 +1,13 @@
+# fixture_mutants.tsv: one mutant of every kind a gate can meet, run against the fixture crate by tests/fixture_verdicts.rs.
+# Same six-column format as scripts/mutants*.tsv. 'x * 2' occurs in two doc comments (1 and 2), in code (3) and in a test comment (4).
+F01-killed	mutate/tests/fixture/src/lib.rs	x * 2	x * 3	3	-
+F02-survived	mutate/tests/fixture/src/lib.rs	x * 2	x + 2	3	-
+F03-expected	mutate/tests/fixture/src/lib.rs	x * 2	x + 2	3	equal at 2
+F04-invalid	mutate/tests/fixture/src/lib.rs	x * 2	x *	3	-
+F05-aborts	mutate/tests/fixture/src/lib.rs	x * 2	std::process::abort()	3	-
+F06-hangs	mutate/tests/fixture/src/lib.rs	x * 2	loop {}	3	-
+F07-comment	mutate/tests/fixture/src/lib.rs	x * 2	x * 3	1	-
+F08-test-code	mutate/tests/fixture/src/lib.rs	super::double(2)	super::double(3)	1	-
+F09-stale	mutate/tests/fixture/src/lib.rs	no such text anywhere	x	1	-
+F11-killed-with-a-stale-note	mutate/tests/fixture/src/lib.rs	x * 2	x * 3	3	says it survives
+F10-no-file	mutate/tests/fixture/src/absent.rs	x	y	1	-

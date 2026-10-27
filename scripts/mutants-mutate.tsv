@@ -1,6 +1,6 @@
 # mutants-mutate.tsv: the mutation gate's list for the ORCHESTRATOR's own pure core (PRD-875-EXT P14 phase 1; see mutate.sh).
-# Judged by the crate's unit tests and the gate-table parity test, run in mutate/ (NOT by parity_lists, which reads live sources a concurrent gate may be editing; SQUILLO_BOOK ch15 §320):
-#   bash scripts/mutate.sh scripts/mutants-mutate.tsv mutate "--lib --test parity_gates"
+# Judged by the crate's unit tests, the gate-table parity test and the end-to-end test on a COPY of the fixture crate (NOT parity_lists, which reads live sources a concurrent gate may be editing; SQUILLO_BOOK ch15 §320):
+#   bash scripts/mutate.sh scripts/mutants-mutate.tsv mutate "--lib --test parity_gates --test fixture_verdicts"
 # Run by the BASH tool on purpose: the instrument that judges the orchestrator must not be the orchestrator (ch15 §78).
 MR01-the-note-stops-at-a-tab	mutate/src/mutant_row.rs	line.splitn(6, '\t')	line.splitn(7, '\t')	1	-
 MR02-a-five-column-row-is-accepted	mutate/src/mutant_row.rs	if columns.len() < 6 {	if columns.len() < 5 {	1	-
@@ -68,3 +68,43 @@ GT03-the-oracle-is-in-lane-b	mutate/src/gates.rs	lane: crate::lane::Lane::A,	lan
 GT04-the-oracle-is-rooted-in-the-harness	mutate/src/gates.rs	root: "oracle",	root: "harness",	1	-
 GT05-host-core-runs-a-different-judge	mutate/src/gates.rs	flags: &["--lib"],	flags: &["--lib", "--release"],	1	-
 GT06-a-gate-is-misnamed	mutate/src/gates.rs	name: "digest",	name: "digestx",	1	-
+AE01-drop-never-restores	mutate/src/applied_edit.rs	restored: false,	restored: true,	1	-
+AE02-the-read-back-is-not-compared	mutate/src/applied_edit.rs	if back != self.original {	if false {	1	-
+AE03-a-restored-guard-restores-again-on-drop	mutate/src/applied_edit.rs	self.restored = true;	();	1	a second restore on drop repeats an idempotent write of the same bytes: no observable difference
+AE04-the-journal-entry-is-left-behind	mutate/src/applied_edit.rs	crate::journal_remove::journal_remove(&self.journal, &self.id)?;	();	1	-
+AE05-restore-writes-nothing-back	mutate/src/applied_edit.rs	std::fs::write(&self.target, &self.original)	std::fs::write(&self.target, b"")	1	-
+AE06-a-failed-write-is-not-cleaned-up	mutate/src/applied_edit.rs	crate::journal_remove::journal_remove(journal, &edit.id)?;	();	1	-
+AE07-drop-restores-only-after-a-restore	mutate/src/applied_edit.rs	if !self.restored	if self.restored	1	-
+RC01-there-is-no-time-limit	mutate/src/run_command.rs	if started.elapsed() >= timeout {	if false {	1	-
+RC02-a-timeout-is-not-reported	mutate/src/run_command.rs	timed_out = true;	timed_out = false;	1	-
+RC03-a-timeout-kills-nothing	mutate/src/run_command.rs	crate::kill_group::kill_group(child.id());	();	1	-
+RC04-the-write-end-stays-open	mutate/src/run_command.rs	drop(command);	();	1	-
+RC05-the-child-is-in-our-process-group	mutate/src/run_command.rs	std::os::unix::process::CommandExt::process_group(&mut command, 0);	();	1	-
+RC06-stdout-is-lost	mutate/src/run_command.rs	.stdout(second)	.stdout(std::process::Stdio::null())	1	-
+RC07-stderr-is-lost	mutate/src/run_command.rs	.stderr(writer);	.stderr(std::process::Stdio::null());	1	-
+RC08-the-exit-code-is-always-zero	mutate/src/run_command.rs	exit_code: status.code(),	exit_code: std::option::Option::Some(0),	1	-
+RC09-the-environment-is-not-passed	mutate/src/run_command.rs	command.env(name, value);	();	1	-
+RC10-output-is-cut-to-one-byte-a-read	mutate/src/run_command.rs	bytes.extend_from_slice(&chunk[..count]);	bytes.extend_from_slice(&chunk[..count.min(1)]);	1	-
+KG01-only-the-leader-is-killed	mutate/src/kill_group.rs	std::format!("-{leader}")	std::format!("{leader}")	1	-
+JA01-the-quiet-flag-is-misspelled	mutate/src/judge_arguments.rs	std::string::String::from("--quiet")	std::string::String::from("--quite")	1	-
+JA02-the-flags-are-dropped	mutate/src/judge_arguments.rs	arguments.extend(flags.iter().cloned());	();	1	-
+DV01-the-note-is-dropped-from-a-kill	mutate/src/decide_verdict.rs	stale_note: note.map(std::string::String::from),	stale_note: std::option::Option::None,	1	-
+DV02-a-pass-without-a-note-is-invalid	mutate/src/decide_verdict.rs	std::option::Option::None => crate::verdict::Verdict::Survived,	std::option::Option::None => crate::verdict::Verdict::Invalid,	1	-
+JW01-a-temporary-is-left-behind	mutate/src/journal_write.rs	std::fs::rename(&temporary, &finished)	std::fs::copy(&temporary, &finished).map(|_| ())	1	-
+JW02-the-original-is-not-recorded	mutate/src/journal_write.rs	("orig", original)	("orig", &b""[..])	1	-
+JW03-two-entries-share-an-id	mutate/src/journal_write.rs	let id = std::format!("{}-{nanos}", std::process::id());	let id = std::format!("{}-0", std::process::id());	1	-
+JR01-the-original-file-is-kept	mutate/src/journal_remove.rs	for suffix in ["target", "orig"] {	for suffix in ["target"] {	1	-
+JR02-removing-twice-is-an-error	mutate/src/journal_remove.rs	&& error.kind() != std::io::ErrorKind::NotFound	&& true	1	-
+JP01-entries-are-not-ordered	mutate/src/journal_entries_for.rs	ids.sort();	();	1	-
+JP02-an-empty-path-is-accepted	mutate/src/journal_entries_for.rs	if target.is_empty() {	if false {	1	-
+JP03-the-wrong-suffix-makes-an-entry	mutate/src/journal_pending.rs	.strip_suffix(".target")	.strip_suffix(".orig")	1	-
+JP04-a-missing-directory-is-an-error	mutate/src/journal_pending.rs	error.kind() == std::io::ErrorKind::NotFound	error.kind() != std::io::ErrorKind::NotFound	1	-
+JC01-recovery-does-not-compare	mutate/src/journal_recover.rs	if back != entry.original {	if false {	1	-
+JC02-a-recovered-entry-is-kept	mutate/src/journal_recover.rs	crate::journal_remove::journal_remove(directory, &entry.id)?;	();	1	-
+JC03-the-restored-list-is-empty	mutate/src/journal_recover.rs	restored.push(entry.target);	();	1	-
+JC04-recovery-writes-nothing-back	mutate/src/journal_recover.rs	std::fs::write(&entry.target, &entry.original)	std::fs::write(&entry.target, b"")	1	-
+RM01-the-judge-gets-no-time	mutate/src/run_mutant.rs	context.timeout,	std::time::Duration::from_millis(1),	1	-
+RM02-the-judge-runs-in-the-wrong-directory	mutate/src/run_mutant.rs	context.directory,	context.repository,	1	-
+RM03-the-environment-is-not-passed	mutate/src/run_mutant.rs	context.environment,	&[],	1	-
+RM04-the-note-is-ignored	mutate/src/run_mutant.rs	row.note.as_deref()	std::option::Option::None	1	-
+RM05-a-timeout-is-not-passed-on	mutate/src/run_mutant.rs	run.timed_out	false	1	-

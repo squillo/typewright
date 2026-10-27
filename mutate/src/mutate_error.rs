@@ -1,0 +1,55 @@
+//! `MutateError`: everything that can go wrong while editing a file or running a command, as a value.
+//!
+//! These are failures of the TOOL, never verdicts about a mutant: a mutant that cannot be applied is
+//! `Verdict::NotApplied`, one that crashes the judge is `Verdict::Crashed`. An error here means the run cannot be
+//! trusted to continue, most of all `RestoreFailed`, which means a source file may still hold a mutation.
+//!
+//! Revision History
+//! - 2026-10-26T08:30:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
+
+/// A failure of the orchestrator itself.
+#[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
+pub enum MutateError {
+  /// A file could not be read.
+  #[error("cannot read {path}: {reason}")]
+  Read {
+    /// The path.
+    path: std::string::String,
+    /// Why.
+    reason: std::string::String,
+  },
+  /// A file could not be written.
+  #[error("cannot write {path}: {reason}")]
+  Write {
+    /// The path.
+    path: std::string::String,
+    /// Why.
+    reason: std::string::String,
+  },
+  /// A mutated file could not be put back exactly. THE ONE TO TAKE SERIOUSLY: the file may still be mutated.
+  #[error(
+    "{path} was NOT restored exactly ({reason}); its original bytes are kept in the journal and `recover` puts them back"
+  )]
+  RestoreFailed {
+    /// The path.
+    path: std::string::String,
+    /// What was found.
+    reason: std::string::String,
+  },
+  /// A command could not be started or waited for.
+  #[error("cannot run `{command}`: {reason}")]
+  Spawn {
+    /// The command line.
+    command: std::string::String,
+    /// Why.
+    reason: std::string::String,
+  },
+  /// The recovery journal is unusable (a file missing, unreadable, or not a path).
+  #[error("the journal at {path} is unusable: {reason}")]
+  Journal {
+    /// The journal directory or entry.
+    path: std::string::String,
+    /// Why.
+    reason: std::string::String,
+  },
+}

@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-10-26T05:05:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
 //! - 2026-10-26T05:50:00Z @AI(PRD-875-EXT P14 phase 1): the `mutate` gate (18 gates); its judge omits `parity_lists` on purpose, see `scripts/mutate-all.sh`.
+//! - 2026-10-26T10:30:00Z @AI(PRD-875-EXT P14 phase 2): the `mutate` gate's judge also runs `fixture_verdicts`.
 
 /// The roots a harness-built judge compiles: the crate (the harness depends on it by path) and the harness.
 const HARNESS: &[&str] = &[".", "harness"];
@@ -172,7 +173,13 @@ pub const GATES: [crate::gate::Gate; 18] = [
     name: "mutate",
     list: "mutants-mutate.tsv",
     root: "mutate",
-    flags: &["--lib", "--test", "parity_gates"],
+    flags: &[
+      "--lib",
+      "--test",
+      "parity_gates",
+      "--test",
+      "fixture_verdicts",
+    ],
     lane: crate::lane::Lane::B,
     compiles: &["mutate"],
   },

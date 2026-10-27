@@ -9,6 +9,8 @@
 //!
 //! Revision History
 //! - 2026-10-26T04:30:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
+//! - 2026-10-26T10:00:00Z @AI(PRD-875-EXT P14 phase 2): `environment_gate`, a second test that fails only when
+//!   `MUTATE_FIXTURE_FAIL` is set; the four logs under `mutate/tests/logs` were captured again from this fixture.
 
 /// Twice `x`.
 pub fn double(x: i32) -> i32 {
@@ -22,6 +24,17 @@ mod tests {
     // Test: `double(2)` is 4.
     // Justification: the one honest test of the fixture; it cannot tell `x * 2` from `x + 2` (both are 4 at 2).
     assert_eq!(super::double(2), 4);
+  }
+
+  #[test]
+  fn environment_gate() {
+    // Test: fails if the variable `MUTATE_FIXTURE_FAIL` is set, and passes otherwise.
+    // Justification: lets the orchestrator's end-to-end test prove that the environment it gives a judge really
+    // reaches the tests being judged (the oracle gate's judge depends on exactly that for its corpus paths).
+    assert!(
+      std::env::var_os("MUTATE_FIXTURE_FAIL").is_none(),
+      "MUTATE_FIXTURE_FAIL is set"
+    );
   }
 
   #[cfg(feature = "fail")]

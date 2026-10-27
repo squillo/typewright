@@ -28,6 +28,7 @@
 #
 # Revision History
 # - 2026-10-26T05:50:00Z @AI(PRD-875-EXT P14 phase 1): the `mutate` gate (the orchestrator's own pure core, judged by its unit tests and the gate-table parity test; NOT by `parity_lists`, which reads live sources a concurrent gate may be editing, SQUILLO_BOOK ch15 §320).
+# - 2026-10-26T10:30:00Z @AI(PRD-875-EXT P14 phase 2): the `mutate` gate's judge also runs `fixture_verdicts` (the end-to-end test on a copy of the fixture), the only test that kills a mutant in `run_mutant` or `applied_edit`.
 # - 2026-10-25T02:50:00Z @AI(PRD-875-EXT P1): the PRE-FLIGHT also refuses a mutant whose nth occurrence is in a comment or in `mod tests` (a no-op that "survives"); found when `TB03` of the fetch list did exactly that on the M1.
 # - 2026-10-24T23:59:00Z @AI(PRD-875-EXT P1): the `fetch` gate (the harness's fetch, Response and Headers) and 20 core mutants for
 #   FetchRequest, FetchMethod, FetchScript and FetchRow in `host-core`; `C04` retargeted to its nth 2 (the fetch request's `url:` line was inserted above the navigation's, so occurrence 1 no longer was the navigation).
@@ -61,7 +62,7 @@ selectors|mutants-selectors.tsv|harness|--lib --test suite|B
 nodelist|mutants-nodelist.tsv|harness|--lib --test suite|B
 tree|mutants-tree.tsv|harness|--lib --test suite|B
 fetch|mutants-fetch.tsv|harness|--lib --test suite|B
-mutate|mutants-mutate.tsv|mutate|--lib --test parity_gates|B
+mutate|mutants-mutate.tsv|mutate|--lib --test parity_gates --test fixture_verdicts|B
 oracle|mutants-oracle.tsv|oracle||A'
 only=""
 list=0
