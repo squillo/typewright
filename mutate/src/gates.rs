@@ -8,6 +8,7 @@
 //! - 2026-10-26T05:05:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
 //! - 2026-10-26T05:50:00Z @AI(PRD-875-EXT P14 phase 1): the `mutate` gate (18 gates); its judge omits `parity_lists` on purpose, see `scripts/mutate-all.sh`.
 //! - 2026-10-26T10:30:00Z @AI(PRD-875-EXT P14 phase 2): the `mutate` gate's judge also runs `fixture_verdicts`.
+//! - 2026-10-28T00:10:00Z @AI(PRD-875-EXT P14 phase 3): the `reads` column; only the oracle has one (its two corpora, which its tests find through `TYPEWRIGHT_CORPUS` and `TYPEWRIGHT_HTML_CORPUS`).
 
 /// The roots a harness-built judge compiles: the crate (the harness depends on it by path) and the harness.
 const HARNESS: &[&str] = &[".", "harness"];
@@ -21,6 +22,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--test", "printer_digest"],
     lane: crate::lane::Lane::B,
     compiles: &["."],
+    reads: &[],
   },
   crate::gate::Gate {
     name: "host-core",
@@ -29,6 +31,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib"],
     lane: crate::lane::Lane::B,
     compiles: &["."],
+    reads: &[],
   },
   crate::gate::Gate {
     name: "sink",
@@ -37,6 +40,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "html_sink", "--test", "printer_digest"],
     lane: crate::lane::Lane::B,
     compiles: &["."],
+    reads: &[],
   },
   crate::gate::Gate {
     name: "syntax",
@@ -52,6 +56,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     ],
     lane: crate::lane::Lane::B,
     compiles: &["."],
+    reads: &[],
   },
   crate::gate::Gate {
     name: "printer",
@@ -80,6 +85,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     ],
     lane: crate::lane::Lane::B,
     compiles: &["."],
+    reads: &[],
   },
   crate::gate::Gate {
     name: "typed",
@@ -88,6 +94,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "suite"],
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
+    reads: &[],
   },
   crate::gate::Gate {
     name: "harness",
@@ -96,6 +103,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "suite"],
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
+    reads: &[],
   },
   crate::gate::Gate {
     name: "host",
@@ -104,6 +112,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "suite"],
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
+    reads: &[],
   },
   crate::gate::Gate {
     name: "timers",
@@ -112,6 +121,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "suite"],
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
+    reads: &[],
   },
   crate::gate::Gate {
     name: "window",
@@ -120,6 +130,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "suite"],
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
+    reads: &[],
   },
   crate::gate::Gate {
     name: "attributes",
@@ -128,6 +139,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "suite"],
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
+    reads: &[],
   },
   crate::gate::Gate {
     name: "sink-host",
@@ -136,6 +148,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "suite"],
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
+    reads: &[],
   },
   crate::gate::Gate {
     name: "selectors",
@@ -144,6 +157,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "suite"],
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
+    reads: &[],
   },
   crate::gate::Gate {
     name: "nodelist",
@@ -152,6 +166,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "suite"],
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
+    reads: &[],
   },
   crate::gate::Gate {
     name: "tree",
@@ -160,6 +175,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "suite"],
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
+    reads: &[],
   },
   crate::gate::Gate {
     name: "fetch",
@@ -168,6 +184,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &["--lib", "--test", "suite"],
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
+    reads: &[],
   },
   crate::gate::Gate {
     name: "mutate",
@@ -182,6 +199,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     ],
     lane: crate::lane::Lane::B,
     compiles: &["mutate"],
+    reads: &[],
   },
   crate::gate::Gate {
     name: "oracle",
@@ -190,6 +208,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     flags: &[],
     lane: crate::lane::Lane::A,
     compiles: &["oracle"],
+    reads: &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"],
   },
 ];
 
@@ -209,14 +228,21 @@ mod tests {
 
   #[test]
   fn only_the_oracle_is_in_lane_a_and_each_roots_judge_builds_what_it_depends_on() {
-    // Test: the oracle is the one lane-A gate and compiles only `oracle`; every gate rooted at `harness`
-    // compiles `.` and `harness`; every gate rooted at `.` compiles only `.`.
+    // Test: the oracle is the one lane-A gate, compiles only `oracle` and is the one gate that declares data it reads
+    // (the two corpus variables); every gate rooted at `harness` compiles `.` and `harness`; every gate rooted at `.`
+    // compiles only `.`.
     // Justification: `compiles` is the gate's input tree and a cache key will cover exactly it. Too narrow serves
     // a stale verdict (the harness builds the crate by path, so a crate change must invalidate harness gates);
     // too wide only costs re-runs. Lane A is only safe for a gate with its own tree.
     for gate in super::GATES.iter() {
       let lane_a = gate.lane == crate::lane::Lane::A;
       std::assert_eq!(lane_a, gate.name == "oracle", "{}", gate.name);
+      let reads: &[&str] = if gate.name == "oracle" {
+        &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"]
+      } else {
+        &[]
+      };
+      std::assert_eq!(gate.reads, reads, "{}", gate.name);
       match gate.root {
         "harness" => std::assert_eq!(gate.compiles, &[".", "harness"], "{}", gate.name),
         "oracle" => std::assert_eq!(gate.compiles, &["oracle"], "{}", gate.name),

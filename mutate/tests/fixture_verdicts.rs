@@ -23,6 +23,7 @@
 //! - 2026-10-26T10:15:00Z @AI(PRD-875-EXT P14 phase 2): the environment row (the judge's environment reaches the tests through `run_mutant`).
 //! - 2026-10-26T12:35:00Z @AI(PRD-875-EXT P14 phase 2): the leftover-process check matches this run's scratch path, not the bare name `mutate_fixture`.
 
+extern crate sha2 as _;
 extern crate thiserror as _;
 
 type Failure = std::boxed::Box<dyn std::error::Error>;

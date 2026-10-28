@@ -9,7 +9,8 @@
 #
 # PHASE 1 (this commit) is the pure core only: parsing a list, counting and locating an occurrence, classifying
 # where it falls, the gate table, and classifying one judge run. It runs no cargo and edits no file.
-# Dependencies are added by the phase that needs them (blake3 and serde at the ledger, phase 3).
+# Dependencies are added by the phase that needs them. Phase 3 added `sha2` (SHA-256, the hash N_BOOK names for
+# content-addressed caches; Scott's ruling D2, 2026-10-27): ten crates, no C build step, all `MIT OR Apache-2.0`.
 
 [package]
 name = "typewright-mutate"
@@ -20,6 +21,7 @@ publish = false
 description = "Mutation-gate orchestrator for the typewright repository: parses mutant lists, classifies judge runs soundly, and (from phase 3) keeps a content-addressed verdict ledger."
 
 [dependencies]
+sha2 = "0.11.1"
 thiserror = "2"
 
 [lints.rust]

@@ -108,3 +108,181 @@ RM02-the-judge-runs-in-the-wrong-directory	mutate/src/run_mutant.rs	context.dire
 RM03-the-environment-is-not-passed	mutate/src/run_mutant.rs	context.environment,	&[],	1	-
 RM04-the-note-is-ignored	mutate/src/run_mutant.rs	row.note.as_deref()	std::option::Option::None	1	-
 RM05-a-timeout-is-not-passed-on	mutate/src/run_mutant.rs	run.timed_out	false	1	-
+# --- PHASE 3 (cache key and ledger): the 31 modules added in PRD-875-EXT P14 phase 3. Same judge as above. ---
+HX01-one-digit-width	mutate/src/hex_lower.rs	{byte:02x}	{byte:x}	1	-
+HX02-upper-case	mutate/src/hex_lower.rs	{byte:02x}	{byte:02X}	1	-
+DG01-another-hash-function	mutate/src/digest.rs	<sha2::Sha256 as sha2::Digest>::digest(bytes)	<sha2::Sha224 as sha2::Digest>::digest(bytes)	1	-
+DG02-the-input-is-ignored	mutate/src/digest.rs	<sha2::Sha256 as sha2::Digest>::digest(bytes)	<sha2::Sha256 as sha2::Digest>::digest(b"x")	1	-
+KY01-sixty-five-digits-accepted	mutate/src/key.rs	text.len() == 64	text.len() >= 64	1	-
+KY02-sixty-three-digits-accepted	mutate/src/key.rs	text.len() == 64	text.len() <= 64	1	-
+KY03-upper-case-accepted	mutate/src/key.rs	b'a'..=b'f')	b'a'..=b'f' | b'A'..=b'F')	1	-
+KY04-any-alphanumeric-accepted	mutate/src/key.rs	matches!(byte, b'0'..=b'9' | b'a'..=b'f')	byte.is_ascii_alphanumeric()	1	-
+KY05-of-hashes-the-wrong-bytes	mutate/src/key.rs	Key(crate::digest::sha256_hex(bytes))	Key(crate::digest::sha256_hex(&bytes[1..]))	1	-
+EF01-the-length-is-zero	mutate/src/encode_fields.rs	(field.len() as u64)	(0 as u64)	1	-
+EF02-little-endian-length	mutate/src/encode_fields.rs	.to_be_bytes()	.to_le_bytes()	1	-
+EF03-the-content-is-dropped	mutate/src/encode_fields.rs	.chain(field.iter().copied())	.chain(std::iter::empty())	1	-
+GB01-the-tag-is-empty	mutate/src/gate_base.rs	text(TAG),	text(""),	1	-
+GB02-the-toolchain-is-ignored	mutate/src/gate_base.rs	text(inputs.toolchain),	text(""),	1	-
+GB03-the-instrument-is-ignored	mutate/src/gate_base.rs	text(inputs.instrument.as_str()),	text(""),	1	-
+GB04-the-flag-count-is-zero	mutate/src/gate_base.rs	number(inputs.flags.len()),	number(0),	1	-
+GB05-the-flags-are-dropped	mutate/src/gate_base.rs	.chain(inputs.flags.iter().map(|flag| text(flag)))	.chain(std::iter::empty())	1	-
+GB06-the-environment-is-not-sorted	mutate/src/gate_base.rs	environment.sort();	();	1	-
+GB07-the-roots-are-not-sorted	mutate/src/gate_base.rs	roots.sort();	();	1	-
+GB08-the-data-is-not-sorted	mutate/src/gate_base.rs	data.sort();	();	1	-
+GB09-the-environment-values-are-dropped	mutate/src/gate_base.rs	.flat_map(|(name, value)| [text(name), text(value)]),	.flat_map(|(name, _)| [text(name), text("")]),	1	-
+GB10-the-root-hashes-are-dropped	mutate/src/gate_base.rs	.flat_map(|(name, hash)| [text(name), text(hash.as_str())]),	.flat_map(|(name, _)| [text(name), text("")]),	1	-
+GB11-the-data-hashes-are-dropped	mutate/src/gate_base.rs	.flat_map(|(name, hash)| [text(name), text(hash.as_str())]),	.flat_map(|(name, _)| [text(name), text("")]),	2	-
+GB12-the-environment-count-is-zero	mutate/src/gate_base.rs	.chain([number(environment.len())])	.chain([number(0)])	1	-
+GB13-the-root-count-is-zero	mutate/src/gate_base.rs	.chain([number(roots.len())])	.chain([number(0)])	1	-
+MK01-the-occurrence-is-ignored	mutate/src/mutant_key.rs	occurrence.as_bytes(),	b"1",	1	-
+MK02-the-new-fragment-is-ignored	mutate/src/mutant_key.rs	row.new.as_bytes(),	b"",	1	-
+MK03-the-old-fragment-is-ignored	mutate/src/mutant_key.rs	row.old.as_bytes(),	b"",	1	-
+MK04-the-file-is-ignored	mutate/src/mutant_key.rs	row.file.as_bytes(),	b"",	1	-
+MK05-the-base-is-ignored	mutate/src/mutant_key.rs	base.as_str().as_bytes(),	b"",	1	-
+MK06-the-label-is-in-the-key	mutate/src/mutant_key.rs	row.file.as_bytes(),	row.label.as_bytes(),	1	-
+EN01-the-reason-is-wrong	mutate/src/entry_name.rs	the file name is not valid UTF-8	the file name is fine	1	-
+PF01-any-signature-is-accepted	mutate/src/path_files.rs	bytes.starts_with(CACHEDIR_SIGNATURE)	bytes.starts_with(b"")	1	-
+PF02-a-link-tag-is-followed	mutate/src/path_files.rs	std::fs::symlink_metadata(&tag).is_ok_and	std::fs::metadata(&tag).is_ok_and	1	-
+PF03-a-build-directory-is-walked	mutate/src/path_files.rs	if is_build_directory(path) {	if false {	1	-
+PF04-a-link-is-not-refused-as-one	mutate/src/path_files.rs	if kind.is_symlink() {	if false {	1	-
+PF05-the-child-is-not-prefixed	mutate/src/path_files.rs	std::format!("{relative}/{name}")	name.clone()	1	-
+PF06-the-prefix-test-is-inverted	mutate/src/path_files.rs	if relative.is_empty() {	if !relative.is_empty() {	1	-
+PF07-the-recursion-is-dropped	mutate/src/path_files.rs	files.extend(path_files(&item.path(), &child)?);	files.extend(std::vec::Vec::new());	1	-
+PF08-a-file-is-unnamed	mutate/src/path_files.rs	std::vec![(relative.to_string(), bytes)]	std::vec![(std::string::String::new(), bytes)]	1	-
+PF09-the-signature-is-wrong	mutate/src/path_files.rs	b"Signature: 8a477f597d28d172789f06886806bc55"	b"Signature: 8a477f597d28d172789f06886806bc56"	1	-
+TF01-the-lock-is-not-hashed	mutate/src/tree_files.rs	"Cargo.lock",	"Cargo.lck",	1	-
+TF02-the-toolchain-file-is-not-hashed	mutate/src/tree_files.rs	"rust-toolchain.toml",	"rust-toolchain.tml",	1	-
+TF03-the-build-script-is-not-hashed	mutate/src/tree_files.rs	"build.rs",	"build.rz",	1	-
+TF04-the-cargo-config-is-not-hashed	mutate/src/tree_files.rs	".cargo",	".cargx",	1	-
+TF05-the-sources-are-not-hashed	mutate/src/tree_files.rs	"src",	"srcx",	1	-
+TF06-the-tests-are-not-hashed	mutate/src/tree_files.rs	"tests",	"testx",	1	-
+TF07-the-benches-are-not-hashed	mutate/src/tree_files.rs	"benches",	"benchx",	1	-
+TF08-the-examples-are-not-hashed	mutate/src/tree_files.rs	"examples"]	"examplex"]	1	-
+TF09-a-missing-manifest-is-allowed	mutate/src/tree_files.rs	if files.iter().any(|(path, _)| path == "Cargo.toml") {	if true {	1	-
+TF10-a-denied-stat-is-skipped	mutate/src/tree_files.rs	if error.kind() == std::io::ErrorKind::NotFound => {}	if error.kind() != std::io::ErrorKind::NotFound => {}	1	-
+TH01-the-files-are-not-sorted	mutate/src/tree_hash.rs	sorted.sort_by(|left, right| left.0.cmp(&right.0));	();	1	-
+TH02-the-path-is-not-hashed	mutate/src/tree_hash.rs	.flat_map(|((path, _), digest)| [path.as_bytes(), digest.as_bytes()]),	.flat_map(|((_, _), digest)| [digest.as_bytes(), digest.as_bytes()]),	1	-
+TH03-the-content-is-not-hashed	mutate/src/tree_hash.rs	.map(|(_, bytes)| crate::digest::sha256_hex(bytes))	.map(|(_, _)| crate::digest::sha256_hex(b""))	1	-
+TH04-the-tag-is-empty	mutate/src/tree_hash.rs	[TAG.as_bytes()]	[&b""[..]]	1	-
+TI01-the-lines-are-not-trimmed	mutate/src/toolchain_identity.rs	.map(str::trim)	.map(|line| line)	1	-
+TI02-blank-lines-are-kept	mutate/src/toolchain_identity.rs	.filter(|line| !line.is_empty())	.filter(|_| true)	1	-
+TI03-the-os-is-not-named	mutate/src/toolchain_identity.rs	os: {os}	os: -	1	-
+TI04-the-architecture-is-not-named	mutate/src/toolchain_identity.rs	arch: {architecture}	arch: -	1	-
+TI05-the-cargo-text-is-the-compilers	mutate/src/toolchain_identity.rs	clean(cargo)	clean(rustc)	1	-
+RT01-the-exit-code-is-ignored	mutate/src/read_toolchain.rs	if run.exit_code == std::option::Option::Some(0) && !run.timed_out {	if !run.timed_out {	1	-
+RT02-the-os-is-wrong	mutate/src/read_toolchain.rs	std::env::consts::OS,	"x",	1	-
+RT03-the-architecture-is-wrong	mutate/src/read_toolchain.rs	std::env::consts::ARCH,	"x",	1	-
+RT04-the-compiler-is-asked-for-less	mutate/src/read_toolchain.rs	&answer("rustc", &["-vV"], directory)?,	&answer("rustc", &["-V"], directory)?,	1	-
+RT05-the-cargo-answer-is-the-compilers	mutate/src/read_toolchain.rs	&answer("cargo", &["-V"], directory)?,	&answer("rustc", &["-vV"], directory)?,	1	-
+AM01-rust-variables-are-dropped	mutate/src/ambient_environment.rs	name.starts_with("CARGO") || name.starts_with("RUST")	name.starts_with("CARGO")	1	-
+AM02-cargo-variables-are-dropped	mutate/src/ambient_environment.rs	name.starts_with("CARGO") || name.starts_with("RUST")	name.starts_with("RUST")	1	-
+AM03-the-ignored-names-are-kept	mutate/src/ambient_environment.rs	!IGNORED_NAMES.contains(&name.as_str())	true	1	-
+AM04-the-ignored-prefixes-are-kept	mutate/src/ambient_environment.rs	.any(|prefix| name.starts_with(prefix))	.any(|_| false)	1	-
+AM05-the-result-is-not-sorted	mutate/src/ambient_environment.rs	kept.sort();	();	1	-
+AM06-cargo-home-is-kept	mutate/src/ambient_environment.rs	"CARGO_HOME",	"CARGO_HOMX",	1	-
+AM07-the-target-dir-is-kept	mutate/src/ambient_environment.rs	"CARGO_TARGET_DIR",	"CARGO_TARGET_DIX",	1	-
+AM08-the-cargo-path-is-kept	mutate/src/ambient_environment.rs	"CARGO",	"CARGX",	1	-
+AM09-the-makeflags-are-kept	mutate/src/ambient_environment.rs	"CARGO_MAKEFLAGS",	"CARGO_MAKEFLAGX",	1	-
+AM10-the-package-variables-are-kept	mutate/src/ambient_environment.rs	"CARGO_PKG_",	"CARGO_PKX_",	1	-
+AM11-the-manifest-variables-are-kept	mutate/src/ambient_environment.rs	"CARGO_MANIFEST_",	"CARGO_MANIFES_",	1	-
+AM12-the-rustup-variables-are-kept	mutate/src/ambient_environment.rs	"RUSTUP_"]	"RUSTUQ_"]	1	-
+AM13-the-bin-variables-are-kept	mutate/src/ambient_environment.rs	"CARGO_BIN_",	"CARGO_BIX_",	1	-
+NL01-the-doc-lines-are-kept	mutate/src/normalized_lib.rs	.filter(|line| !line.trim_start().starts_with("//!"))	.filter(|_| true)	1	-
+NL02-the-wrong-prefix-is-dropped	mutate/src/normalized_lib.rs	starts_with("//!")	starts_with("///")	1	-
+NL03-indented-doc-lines-are-kept	mutate/src/normalized_lib.rs	!line.trim_start().starts_with("//!")	!line.starts_with("//!")	1	-
+NL04-a-look-alike-is-dropped	mutate/src/normalized_lib.rs	line.trim() == std::format!("pub mod {name};")	line.contains(*name)	1	-
+NL05-an-indented-declaration-is-kept	mutate/src/normalized_lib.rs	line.trim() == std::format!("pub mod {name};")	*line == std::format!("pub mod {name};")	1	-
+NL06-the-lines-are-joined-with-a-space	mutate/src/normalized_lib.rs	.join("\n")	.join(" ")	1	-
+II01-the-manifest-is-not-hashed	mutate/src/instrument_identity.rs	path == "Cargo.toml" ||	false ||	1	-
+II02-the-lock-is-not-hashed	mutate/src/instrument_identity.rs	|| path == "Cargo.lock"	|| false	1	-
+II03-the-wrong-directory-is-hashed	mutate/src/instrument_identity.rs	path.starts_with("src/")	path.starts_with("tests/")	1	-
+II04-excluded-modules-are-kept	mutate/src/instrument_identity.rs	.any(|name| *path == std::format!("src/{name}.rs"))	.any(|_| false)	1	-
+II05-lib-is-not-normalized	mutate/src/instrument_identity.rs	if path == "src/lib.rs"	if path == "src/lib.rx"	1	-
+II06-normalization-is-discarded	mutate/src/instrument_identity.rs	crate::normalized_lib::normalized_lib(text, excluded).into_bytes()	text.as_bytes().to_vec()	1	-
+KR01-a-kill-without-tests-is-cached	mutate/src/kill_record.rs	if !tests.is_empty() =>	if true =>	1	-
+KR02-the-label-is-lost	mutate/src/kill_record.rs	label: label.to_string(),	label: std::string::String::new(),	1	-
+KR03-the-time-is-lost	mutate/src/kill_record.rs	unix_seconds,	unix_seconds: 0,	1	-
+KR04-the-key-is-the-base	mutate/src/kill_record.rs	key: key.clone(),	key: base.clone(),	1	-
+KR05-the-base-is-the-key	mutate/src/kill_record.rs	base: base.clone(),	base: key.clone(),	1	-
+KR06-the-tests-are-lost	mutate/src/kill_record.rs	tests: tests.clone(),	tests: std::vec::Vec::new(),	1	-
+RE01-an-empty-label-is-encoded	mutate/src/record_encode.rs	record.label.is_empty() ||	false ||	1	-
+RE02-a-label-with-a-break-is-encoded	mutate/src/record_encode.rs	|| broken(&record.label)	|| false	1	-
+RE03-no-tests-are-encoded	mutate/src/record_encode.rs	if record.tests.is_empty() {	if false {	1	-
+RE04-an-empty-test-name-is-encoded	mutate/src/record_encode.rs	.any(|name| name.is_empty() || broken(name))	.any(|name| broken(name))	1	-
+RE05-a-name-with-a-break-is-encoded	mutate/src/record_encode.rs	.any(|name| name.is_empty() || broken(name))	.any(|name| name.is_empty())	1	-
+RE06-a-carriage-return-is-allowed	mutate/src/record_encode.rs	text.contains('\n') || text.contains('\r')	text.contains('\n')	1	-
+RE07-the-check-is-shortened	mutate/src/record_encode.rs	&check[..16]	&check[..15]	1	-
+RE08-the-check-covers-nothing	mutate/src/record_encode.rs	crate::digest::sha256_hex(body.as_bytes())	crate::digest::sha256_hex(b"")	1	-
+RE09-the-header-is-another-version	mutate/src/record_encode.rs	"typewright-mutate ledger record v1"	"typewright-mutate ledger record v2"	1	-
+RE10-the-count-is-wrong	mutate/src/record_encode.rs	record.tests.len(),	record.tests.len() + 1,	1	-
+RE11-the-names-are-not-terminated	mutate/src/record_encode.rs	std::format!("{name}\n")	std::format!("{name}")	1	-
+RD01-a-signed-number-is-a-number	mutate/src/record_decode.rs	if !text.bytes().all(|byte| byte.is_ascii_digit()) {	if false {	1	-
+RD02-a-missing-final-break-is-accepted	mutate/src/record_decode.rs	let Some(whole) = text.strip_suffix('\n') else {	let Some(whole) = text.strip_suffix('\n').or(Some(text)) else {	1	-
+RD03-the-header-is-not-checked	mutate/src/record_decode.rs	if lines.first() != std::option::Option::Some(&crate::record_encode::HEADER) {	if false {	1	-
+RD04-the-base-is-read-from-the-key-line	mutate/src/record_decode.rs	field(2, "base ")	field(1, "base ")	1	-
+RD05-an-empty-label-is-accepted	mutate/src/record_decode.rs	.filter(|label| !label.is_empty())	.filter(|_| true)	1	-
+RD06-zero-tests-are-accepted	mutate/src/record_decode.rs	.filter(|count| *count >= 1)	.filter(|count| *count >= 0)	1	-
+RD07-the-line-count-is-not-checked	mutate/src/record_decode.rs	if lines.len() != check_index + 1 {	if false {	1	-
+RD08-the-names-are-cut-short	mutate/src/record_decode.rs	lines[6..check_index]	lines[6..check_index - 1]	1	-
+RD09-an-empty-name-is-accepted	mutate/src/record_decode.rs	if tests.iter().any(|name| name.is_empty()) {	if false {	1	-
+RD10-the-check-prefix-is-wrong	mutate/src/record_decode.rs	strip_prefix("check ")	strip_prefix("chec")	1	-
+RD11-the-checked-bytes-include-the-check	mutate/src/record_decode.rs	let body_length = text.len() - lines[check_index].len() - 1;	let body_length = text.len() - lines[check_index].len();	1	-
+RD12-only-the-length-of-the-check-is-compared	mutate/src/record_decode.rs	if check != &expected[..16] {	if check.len() != 16 {	1	-
+RD13-the-expected-check-is-shortened	mutate/src/record_decode.rs	&expected[..16]	&expected[..15]	1	-
+RD14-the-name-count-is-offset	mutate/src/record_decode.rs	count.checked_add(6)	count.checked_add(5)	1	-
+RD15-the-unix-line-is-read-as-tests	mutate/src/record_decode.rs	field(4, "unix ")	field(4, "tests ")	1	-
+LP01-the-version-is-missing	mutate/src/ledger_path.rs	root.join("v1").join(&key.as_str()[..2]).join(key.as_str())	root.join(&key.as_str()[..2]).join(key.as_str())	1	-
+LP02-the-shard-is-three-digits	mutate/src/ledger_path.rs	[..2]	[..3]	1	-
+LP03-the-file-is-the-key-less-its-shard	mutate/src/ledger_path.rs	.join(key.as_str())	.join(&key.as_str()[2..])	1	-
+LU01-the-file-is-world-readable	mutate/src/ledger_put.rs	std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);	std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o644);	1	-
+LU02-the-directory-is-world-readable	mutate/src/ledger_put.rs	std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);	std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o755);	1	-
+LU03-the-record-is-never-renamed-into-place	mutate/src/ledger_put.rs	.and_then(|()| std::fs::rename(&temporary, &path));	.and_then(|()| std::result::Result::Ok(()));	1	-
+LU04-the-directories-are-not-created-recursively	mutate/src/ledger_put.rs	builder.recursive(true);	builder.recursive(false);	1	-
+LU05-a-failed-write-leaves-its-temporary	mutate/src/ledger_put.rs	let _ = std::fs::remove_file(&temporary);	();	1	-
+LG01-the-limit-is-doubled	mutate/src/ledger_get.rs	if metadata.len() > LIMIT {	if metadata.len() > LIMIT * 2 {	1	-
+LG02-the-limit-is-exclusive	mutate/src/ledger_get.rs	if metadata.len() > LIMIT {	if metadata.len() >= LIMIT {	1	-
+LG03-a-link-or-directory-is-read	mutate/src/ledger_get.rs	if !metadata.file_type().is_file() {	if false {	1	-
+LG04-another-keys-record-is-a-hit	mutate/src/ledger_get.rs	std::result::Result::Ok(record) if record.key == *key =>	std::result::Result::Ok(record) if true =>	1	-
+LG05-a-missing-file-is-unreadable	mutate/src/ledger_get.rs	if error.kind() == std::io::ErrorKind::NotFound => {	if error.kind() != std::io::ErrorKind::NotFound => {	1	-
+PA01-an-unreadable-row-is-not-listed	mutate/src/partition.rs	parts.unreadable.push((row, reason));	();	1	-
+PA02-an-unreadable-row-is-not-run	mutate/src/partition.rs	parts.to_run.push(row);	();	1	-
+PA03-a-missing-row-is-not-run	mutate/src/partition.rs	crate::lookup::Lookup::Miss => parts.to_run.push(row),	crate::lookup::Lookup::Miss => (),	1	-
+PA04-a-hit-is-run-and-not-served	mutate/src/partition.rs	crate::lookup::Lookup::Hit(record) => parts.served.push((row, record)),	crate::lookup::Lookup::Hit(_) => parts.to_run.push(row),	1	-
+HR01-the-share-is-truncated	mutate/src/hit_rate.rs	(self.served * 200 + total) / (2 * total)	(self.served * 100) / total	1	-
+HR02-an-empty-run-divides	mutate/src/hit_rate.rs	if total == 0 {	if total == 99 {	1	-
+HR03-the-total-is-the-run-count	mutate/src/hit_rate.rs	let total = self.served + self.run;	let total = self.run;	1	-
+HR04-the-served-count-is-the-run-list	mutate/src/hit_rate.rs	served: parts.served.len(),	served: parts.to_run.len(),	1	-
+HR05-the-unreadable-count-is-the-run-list	mutate/src/hit_rate.rs	unreadable: parts.unreadable.len(),	unreadable: parts.to_run.len(),	1	-
+HR06-the-run-count-is-the-served-list	mutate/src/hit_rate.rs	run: parts.to_run.len(),	run: parts.served.len(),	1	-
+HR07-the-counts-are-in-another-order	mutate/src/hit_rate.rs	"ledger: {} served, {} run ({share}), {} unreadable",	"ledger: {} run, {} served ({share}), {} unreadable",	1	-
+HR08-no-work-has-another-name	mutate/src/hit_rate.rs	std::string::String::from("n/a")	std::string::String::from("0%")	1	-
+CR01-a-vanished-root-is-unchanged	mutate/src/changed_roots.rs	.is_none_or(|(_, other_hash)| other_hash != hash)	.is_some_and(|(_, other_hash)| other_hash != hash)	1	-
+CR02-an-equal-hash-is-changed	mutate/src/changed_roots.rs	other_hash != hash	other_hash == hash	1	-
+CR03-a-new-root-is-unchanged	mutate/src/changed_roots.rs	.filter(|(name, _)| !before.iter().any(|(before_name, _)| before_name == name))	.filter(|_| false)	1	-
+CR04-roots-are-matched-by-position	mutate/src/changed_roots.rs	.find(|(other_name, _)| other_name == name)	.find(|_| true)	1	-
+DR01-var-os-is-not-found	mutate/src/data_reads.rs	["env::var(", "env::var_os("]	["env::var(", "env::var_o("]	1	-
+DR02-var-is-not-found	mutate/src/data_reads.rs	["env::var(", "env::var_os("]	["env::va(", "env::var_os("]	1	-
+DR03-the-name-is-not-trimmed-in	mutate/src/data_reads.rs	let rest = line[at + needle.len()..].trim_start();	let rest = &line[at + needle.len()..];	1	-
+DR04-a-computed-name-has-another-marker	mutate/src/data_reads.rs	std::string::String::from("<not a string literal>")	std::string::String::from("<computed>")	1	-
+DR05-vars-is-not-found	mutate/src/data_reads.rs	["env::vars(", "env::vars_os("]	["env::vars(", "env::vars_o("]	1	-
+DR06-the-every-variable-marker-changes	mutate/src/data_reads.rs	std::string::String::from("<every variable>")	std::string::String::from("<all>")	1	-
+DR07-include-bytes-is-not-found	mutate/src/data_reads.rs	["include_str!", "include_bytes!", "include!"]	["include_str!", "include_byte!", "include!"]	1	-
+DR08-include-is-not-found	mutate/src/data_reads.rs	["include_str!", "include_bytes!", "include!"]	["include_str!", "include_bytes!"]	1	-
+DR09-the-include-paren-is-not-required	mutate/src/data_reads.rs	.strip_prefix('(')	.strip_prefix('[')	1	-
+DR10-the-include-path-is-not-trimmed	mutate/src/data_reads.rs	.map(str::trim_start)	.map(|rest| rest)	1	-
+DR11-the-macro-name-is-lost	mutate/src/data_reads.rs	macro_name: needle.to_string(),	macro_name: std::string::String::new(),	1	-
+DR12-comments-are-scanned	mutate/src/data_reads.rs	.filter(|line| !line.trim_start().starts_with("//"))	.filter(|_| true)	1	-
+DR13-indented-comments-are-scanned	mutate/src/data_reads.rs	!line.trim_start().starts_with("//")	!line.starts_with("//")	1	-
+DR14-the-env-closing-quote-is-another-character	mutate/src/data_reads.rs	.and_then(|literal| literal.split('"').next())	.and_then(|literal| literal.split('\'').next())	1	-
+DR15-an-include-computed-path-has-another-marker	mutate/src/data_reads.rs	std::string::String::from("<not a string literal>")	std::string::String::from("<computed>")	2	-
+DR16-the-include-closing-quote-is-another-character	mutate/src/data_reads.rs	.and_then(|literal| literal.split('"').next())	.and_then(|literal| literal.split('\'').next())	2	-
+IT01-an-absolute-path-is-relative	mutate/src/include_target.rs	literal.starts_with('/')	literal.starts_with('\\')	1	-
+IT02-a-dot-names-a-file	mutate/src/include_target.rs	component.is_empty() || component == "."	component.is_empty()	1	-
+IT03-an-empty-literal-names-a-file	mutate/src/include_target.rs	component.is_empty() || component == "."	false || component == "."	1	-
+IT04-the-including-file-is-kept	mutate/src/include_target.rs	parts.pop();	();	1	-
+IT05-a-parent-is-a-name	mutate/src/include_target.rs	".." => {	"..." => {	1	-
+IT06-leaving-the-root-is-allowed	mutate/src/include_target.rs	parts.pop()?;	parts.pop();	1	-
+IT07-an-empty-path-is-a-file	mutate/src/include_target.rs	(!parts.is_empty()).then(|| parts.join("/"))	std::option::Option::Some(parts.join("/"))	1	-
+IT08-a-dot-is-pushed	mutate/src/include_target.rs	"" | "." => {}	"" => {}	1	-
+GR01-the-oracle-reads-one-corpus	mutate/src/gates.rs	reads: &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"],	reads: &["TYPEWRIGHT_CORPUS"],	1	-
+GR02-a-corpus-name-is-misspelled	mutate/src/gates.rs	"TYPEWRIGHT_HTML_CORPUS"],	"TYPEWRIGHT_HTML_CORPUZ"],	1	-

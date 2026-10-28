@@ -9,6 +9,7 @@
 //! Revision History
 //! - 2026-10-26T05:20:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
 
+extern crate sha2 as _;
 extern crate thiserror as _;
 
 type Failure = std::boxed::Box<dyn std::error::Error>;

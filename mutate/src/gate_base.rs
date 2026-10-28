@@ -1,0 +1,297 @@
+//! `gate_base`: the key shared by every mutant of one gate: a hash over all of the gate's inputs.
+//!
+//! The per-mutant key (`mutant_key`) is the base plus the mutant's edit, so the base is computed ONCE per gate and
+//! a mutant costs one more hash. Every field goes through `encode_fields` and every list but the LAST (the data
+//! hashes, which run to the end of the field list) is preceded by its count, so no two different inputs can
+//! produce the same bytes. Roots, data and environment are sorted by name
+//! first: the order a caller happened to list them in is not an input. FLAGS keep their order, which is.
+//!
+//! NOTHING TIME-DERIVED and nothing machine-specific beyond the toolchain text is in the key: a clock field would
+//! make the hit rate structurally zero (SQUILLO_BOOK ch15 §235, second instance), and a machine-specific one would
+//! make a verdict measured on the M1 useless here.
+//!
+//! Revision History
+//! - 2026-10-27T23:20:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+
+/// Names the key's layout. Changing the layout means changing this to `v2`, which discards every cached kill.
+const TAG: &str = "typewright-mutate/key/v1/gate";
+
+/// The base key of the gate whose inputs are `inputs`.
+pub fn gate_base(inputs: &crate::gate_inputs::GateInputs) -> crate::key::Key {
+  let text = |value: &str| value.as_bytes().to_vec();
+  let number = |count: usize| count.to_string().into_bytes();
+  let mut roots = inputs.roots.to_vec();
+  roots.sort();
+  let mut data = inputs.data.to_vec();
+  data.sort();
+  let mut environment = inputs.environment.to_vec();
+  environment.sort();
+  let fields: std::vec::Vec<std::vec::Vec<u8>> = [
+    text(TAG),
+    text(inputs.toolchain),
+    text(inputs.instrument.as_str()),
+    number(inputs.flags.len()),
+  ]
+  .into_iter()
+  .chain(inputs.flags.iter().map(|flag| text(flag)))
+  .chain([number(environment.len())])
+  .chain(
+    environment
+      .iter()
+      .flat_map(|(name, value)| [text(name), text(value)]),
+  )
+  .chain([number(roots.len())])
+  .chain(
+    roots
+      .iter()
+      .flat_map(|(name, hash)| [text(name), text(hash.as_str())]),
+  )
+  .chain(
+    data
+      .iter()
+      .flat_map(|(name, hash)| [text(name), text(hash.as_str())]),
+  )
+  .collect();
+  let views: std::vec::Vec<&[u8]> = fields.iter().map(|field| field.as_slice()).collect();
+  crate::key::Key::of(&crate::encode_fields::encode_fields(&views))
+}
+
+#[cfg(test)]
+mod tests {
+  fn key(seed: &str) -> crate::key::Key {
+    crate::key::Key::of(seed.as_bytes())
+  }
+
+  fn pair(name: &str, seed: &str) -> (std::string::String, crate::key::Key) {
+    (name.to_string(), key(seed))
+  }
+
+  fn strings(items: &[&str]) -> std::vec::Vec<std::string::String> {
+    items.iter().map(|item| item.to_string()).collect()
+  }
+
+  /// A base made from the given parts; the unchanged parts are the same in every call, so a test changes one.
+  fn base(
+    roots: &[(std::string::String, crate::key::Key)],
+    data: &[(std::string::String, crate::key::Key)],
+    instrument: &str,
+    toolchain: &str,
+    flags: &[std::string::String],
+    environment: &[(std::string::String, std::string::String)],
+  ) -> crate::key::Key {
+    let instrument = key(instrument);
+    super::gate_base(&crate::gate_inputs::GateInputs {
+      roots,
+      data,
+      instrument: &instrument,
+      toolchain,
+      flags,
+      environment,
+    })
+  }
+
+  fn reference() -> crate::key::Key {
+    base(
+      &[pair(".", "crate"), pair("harness", "harness")],
+      &[pair("CORPUS", "corpus")],
+      "instrument",
+      "rustc 1.98.1",
+      &strings(&["--lib", "--test", "suite"]),
+      &[("RUSTFLAGS".to_string(), "-D warnings".to_string())],
+    )
+  }
+
+  #[test]
+  fn the_layout_is_pinned_byte_for_byte_against_an_independent_computation() {
+    // Test: roots `r` = SHA-256("1"), no data, instrument SHA-256("2"), toolchain `tc`, flag `--lib`, environment
+    // `E=v` give the key `e19c44af...f877`. That value was computed OUTSIDE this crate: the field list built by
+    // hand with `printf` (8-byte big-endian length, then the bytes, for each of the eleven fields in the documented
+    // order) and hashed with the system `shasum -a 256`.
+    // Justification: the layout decides every key ever stored. A change to it must be a deliberate `v2`, never a
+    // refactor that happens to keep the tests green while discarding (or worse, mismatching) every cached kill.
+    let roots = [pair("r", "1")];
+    let instrument = key("2");
+    let flags = strings(&["--lib"]);
+    let environment = [("E".to_string(), "v".to_string())];
+    let made = super::gate_base(&crate::gate_inputs::GateInputs {
+      roots: &roots,
+      data: &[],
+      instrument: &instrument,
+      toolchain: "tc",
+      flags: &flags,
+      environment: &environment,
+    });
+    std::assert_eq!(
+      made.as_str(),
+      "e19c44af54725751ae57275c233a9e72aacdce4aea9e135c22a3ac1a3d25f877"
+    );
+  }
+
+  #[test]
+  fn the_same_inputs_give_the_same_key() {
+    // Test: two bases built from identical inputs are equal.
+    // Justification: a key that is not repeatable never hits.
+    std::assert_eq!(reference(), reference());
+  }
+
+  #[test]
+  fn changing_any_one_input_changes_the_key() {
+    // Test: a different root hash, a different root NAME, a different data hash, a different instrument, a
+    // different toolchain, one more flag, a different flag, a different environment value, and one more
+    // environment variable each give a key different from the reference (and from each other).
+    // Justification: this is §329. An input missing from the key serves a stale kill, so each input is changed
+    // alone and must change the key.
+    let others = [
+      base(
+        &[pair(".", "CHANGED"), pair("harness", "harness")],
+        &[pair("CORPUS", "corpus")],
+        "instrument",
+        "rustc 1.98.1",
+        &strings(&["--lib", "--test", "suite"]),
+        &[("RUSTFLAGS".to_string(), "-D warnings".to_string())],
+      ),
+      base(
+        &[pair(".", "crate"), pair("harness2", "harness")],
+        &[pair("CORPUS", "corpus")],
+        "instrument",
+        "rustc 1.98.1",
+        &strings(&["--lib", "--test", "suite"]),
+        &[("RUSTFLAGS".to_string(), "-D warnings".to_string())],
+      ),
+      base(
+        &[pair(".", "crate"), pair("harness", "harness")],
+        &[pair("CORPUS", "CHANGED")],
+        "instrument",
+        "rustc 1.98.1",
+        &strings(&["--lib", "--test", "suite"]),
+        &[("RUSTFLAGS".to_string(), "-D warnings".to_string())],
+      ),
+      base(
+        &[pair(".", "crate"), pair("harness", "harness")],
+        &[pair("CORPUS", "corpus")],
+        "CHANGED",
+        "rustc 1.98.1",
+        &strings(&["--lib", "--test", "suite"]),
+        &[("RUSTFLAGS".to_string(), "-D warnings".to_string())],
+      ),
+      base(
+        &[pair(".", "crate"), pair("harness", "harness")],
+        &[pair("CORPUS", "corpus")],
+        "instrument",
+        "rustc 1.98.2",
+        &strings(&["--lib", "--test", "suite"]),
+        &[("RUSTFLAGS".to_string(), "-D warnings".to_string())],
+      ),
+      base(
+        &[pair(".", "crate"), pair("harness", "harness")],
+        &[pair("CORPUS", "corpus")],
+        "instrument",
+        "rustc 1.98.1",
+        &strings(&["--lib", "--test", "suite", "--all-features"]),
+        &[("RUSTFLAGS".to_string(), "-D warnings".to_string())],
+      ),
+      base(
+        &[pair(".", "crate"), pair("harness", "harness")],
+        &[pair("CORPUS", "corpus")],
+        "instrument",
+        "rustc 1.98.1",
+        &strings(&["--lib", "--test", "other"]),
+        &[("RUSTFLAGS".to_string(), "-D warnings".to_string())],
+      ),
+      base(
+        &[pair(".", "crate"), pair("harness", "harness")],
+        &[pair("CORPUS", "corpus")],
+        "instrument",
+        "rustc 1.98.1",
+        &strings(&["--lib", "--test", "suite"]),
+        &[("RUSTFLAGS".to_string(), "-C opt-level=3".to_string())],
+      ),
+      base(
+        &[pair(".", "crate"), pair("harness", "harness")],
+        &[pair("CORPUS", "corpus")],
+        "instrument",
+        "rustc 1.98.1",
+        &strings(&["--lib", "--test", "suite"]),
+        &[
+          ("RUSTFLAGS".to_string(), "-D warnings".to_string()),
+          ("CARGO_INCREMENTAL".to_string(), "0".to_string()),
+        ],
+      ),
+    ];
+    let reference = reference();
+    for (index, other) in others.iter().enumerate() {
+      std::assert_ne!(other, &reference, "input {index} did not change the key");
+    }
+    for (first, one) in others.iter().enumerate() {
+      for (second, two) in others.iter().enumerate().skip(first + 1) {
+        std::assert_ne!(one, two, "inputs {first} and {second} collide");
+      }
+    }
+  }
+
+  #[test]
+  fn the_order_roots_data_and_environment_are_listed_in_is_not_an_input_but_the_flag_order_is() {
+    // Test: swapping the two roots, listing two data entries and two environment entries the other way round
+    // leaves the key as it was; swapping two flags changes it.
+    // Justification: a caller's listing order must not decide a hit, but flags are arguments, and
+    // `--lib --test x` is not the same judge as `--test x --lib` in the log's order of tests.
+    let roots_ab = [pair("a", "1"), pair("b", "2")];
+    let roots_ba = [pair("b", "2"), pair("a", "1")];
+    let data_ab = [pair("A", "1"), pair("B", "2")];
+    let data_ba = [pair("B", "2"), pair("A", "1")];
+    let env_ab = [
+      ("A".to_string(), "1".to_string()),
+      ("B".to_string(), "2".to_string()),
+    ];
+    let env_ba = [
+      ("B".to_string(), "2".to_string()),
+      ("A".to_string(), "1".to_string()),
+    ];
+    let flags = strings(&["--lib", "--test"]);
+    std::assert_eq!(
+      base(&roots_ab, &data_ab, "i", "t", &flags, &env_ab),
+      base(&roots_ba, &data_ba, "i", "t", &flags, &env_ba)
+    );
+    std::assert_ne!(
+      base(&roots_ab, &data_ab, "i", "t", &flags, &env_ab),
+      base(
+        &roots_ab,
+        &data_ab,
+        "i",
+        "t",
+        &strings(&["--test", "--lib"]),
+        &env_ab
+      )
+    );
+  }
+
+  #[test]
+  fn inputs_that_would_concatenate_to_the_same_text_still_differ() {
+    // Test: flags `a`,`bc` against `ab`,`c`; a flag `x` with no environment against no flags and an environment
+    // variable `x` with an empty value; a toolchain `ab` with instrument `c` against `a` with `bc`... (the
+    // instrument is a hash, so that last pair is flags and toolchain): all differ.
+    // Justification: the length-prefixed encoding and the counts are what make a key mean one question; a
+    // collision here is a verdict served for a different build.
+    let none: [(std::string::String, crate::key::Key); 0] = [];
+    let no_env: [(std::string::String, std::string::String); 0] = [];
+    std::assert_ne!(
+      base(&none, &none, "i", "t", &strings(&["a", "bc"]), &no_env),
+      base(&none, &none, "i", "t", &strings(&["ab", "c"]), &no_env)
+    );
+    std::assert_ne!(
+      base(&none, &none, "i", "t", &strings(&["x"]), &no_env),
+      base(
+        &none,
+        &none,
+        "i",
+        "t",
+        &[],
+        &[("x".to_string(), std::string::String::new())]
+      )
+    );
+    std::assert_ne!(
+      base(&none, &none, "i", "ab", &strings(&["c"]), &no_env),
+      base(&none, &none, "i", "a", &strings(&["bc"]), &no_env)
+    );
+  }
+}

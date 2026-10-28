@@ -31,6 +31,7 @@
 # Revision History
 # - 2026-10-26T05:45:00Z @AI(PRD-875-EXT P14 phase 1): the fourth root `mutate/` (fmt, clippy, deny via ROOTS) and step 10, its own tests; the step
 #   requires the printed `mutate parity: N row(s)` line, so a run that compared no list cannot pass.
+# - 2026-10-28T01:40:00Z @AI(PRD-875-EXT P14 phase 3): step 10 also requires the four lines phase 3's live-file tests print (`mutate digest:`, `keys:`, `reads:`, `instrument:`), each with a count above zero.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -106,6 +107,12 @@ in_root mutate cargo test --locked --no-fail-fast -- --test-threads 1 --nocaptur
 [ "${PIPESTATUS[0]}" -eq 0 ] || { rm -f "$log"; die "mutate tests"; }
 # The count is the proof the parity test compared something: a missing or zero count is a failure, not a note.
 grep -oE 'mutate parity: [1-9][0-9]* row\(s\) and [1-9][0-9]* occurrence\(s\)' "$log" || { rm -f "$log"; die "no 'mutate parity: N row(s)' line"; }
+# Phase 3's live-file checks print one line each, and a run that did not print one did not run it: each needs a count above zero
+# (digest: message lengths compared with the system tool; keys: files hashed; reads: sources scanned; instrument: sources checked).
+grep -oE 'mutate digest: [1-9][0-9]* message length\(s\)' "$log" || { rm -f "$log"; die "no 'mutate digest: N message length(s)' line"; }
+grep -oE 'mutate keys: [1-9][0-9]* file\(s\)' "$log" || { rm -f "$log"; die "no 'mutate keys: N file(s)' line"; }
+grep -oE 'mutate reads: [1-9][0-9]* source file\(s\)' "$log" || { rm -f "$log"; die "no 'mutate reads: N source file(s)' line"; }
+grep -oE 'mutate instrument: [1-9][0-9]* included source file\(s\)' "$log" || { rm -f "$log"; die "no 'mutate instrument: N included source file(s)' line"; }
 rm -f "$log"
 
 echo; echo "VERIFY OK: every step passed."

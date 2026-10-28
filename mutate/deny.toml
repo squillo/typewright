@@ -1,8 +1,10 @@
 # cargo-deny policy for typewright-mutate (PRD-875-EXT P14). Run from mutate/: `cargo deny --locked check`.
 # The licence list is MEASURED from this tree (`cargo deny --locked list`: proc-macro2, quote, syn, thiserror and
 # unicode-ident are `MIT OR Apache-2.0`, and unicode-ident also carries `Unicode-3.0`) and names nothing it does
-# not carry. It is re-measured when a dependency is added (phase 3: blake3, serde), not guessed, so a new
-# licence is a visible decision and not a silent allowance.
+# not carry. It is re-measured when a dependency is added, not guessed, so a new licence is a visible decision and
+# not a silent allowance. Re-measured at phase 3 (sha2 0.11.1 and its nine crates: block-buffer, cfg-if, const-oid,
+# cpufeatures, crypto-common, digest, hybrid-array, libc, typenum): every one is `MIT OR Apache-2.0`, so the list
+# below did not change.
 
 [graph]
 all-features = true

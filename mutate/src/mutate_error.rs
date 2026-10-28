@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-26T08:30:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
+//! - 2026-10-27T23:25:00Z @AI(PRD-875-EXT P14 phase 3): `Refused`, for an input the tool will not guess about (a symlink in a hashed tree, an empty tree, an unwritable record).
 
 /// A failure of the orchestrator itself.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -41,6 +42,15 @@ pub enum MutateError {
   Spawn {
     /// The command line.
     command: std::string::String,
+    /// Why.
+    reason: std::string::String,
+  },
+  /// The tool refuses an input rather than guess: a symbolic link or an odd file in a hashed tree, a tree with no
+  /// package files, a record it would not be able to read back.
+  #[error("refused {path}: {reason}")]
+  Refused {
+    /// The path or the thing refused.
+    path: std::string::String,
     /// Why.
     reason: std::string::String,
   },

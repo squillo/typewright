@@ -17,6 +17,7 @@
 
 // The library's dependency is used by the library; the house marker keeps `unused_crate_dependencies` quiet for
 // this test target.
+extern crate sha2 as _;
 extern crate thiserror as _;
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
