@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T00:25:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-28T15:10:00Z @AI(PRD-875-EXT P14 phase 4): `HitRate::of` (counts from a `Partition`) is gone: the core emits the three counts in a `GateEvent::Ledger` and this renders them, so nothing in the core refers to this module.
 
 /// The counts behind the line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,15 +22,6 @@ pub struct HitRate {
 }
 
 impl HitRate {
-  /// The counts of `parts`.
-  pub fn of(parts: &crate::partition::Partition) -> HitRate {
-    HitRate {
-      served: parts.served.len(),
-      run: parts.to_run.len(),
-      unreadable: parts.unreadable.len(),
-    }
-  }
-
   /// `ledger: S served, R run (P%), U unreadable`, with P rounded to the nearest whole percent of S out of S + R, or
   /// `n/a` when there was nothing to do.
   pub fn render(&self) -> std::string::String {
@@ -81,43 +73,5 @@ mod tests {
     // Test: no served and no run renders `n/a`.
     // Justification: an empty gate must print, not panic.
     std::assert_eq!(line(0, 0, 0), "ledger: 0 served, 0 run (n/a), 0 unreadable");
-  }
-
-  #[test]
-  fn the_counts_come_from_the_partition() {
-    // Test: a partition with 1 served, 2 to run (one of them unreadable) gives served 1, run 2, unreadable 1.
-    // Justification: `of` is the only way the runner builds the line.
-    let row = crate::mutant_row::MutantRow {
-      label: "x".to_string(),
-      file: "f".to_string(),
-      old: "a".to_string(),
-      new: "b".to_string(),
-      occurrence: 1,
-      note: std::option::Option::None,
-    };
-    let rows = [row.clone(), row.clone(), row];
-    let counter = std::cell::Cell::new(0);
-    let parts = crate::partition::Partition::of(&rows, |_| {
-      counter.set(counter.get() + 1);
-      match counter.get() {
-        1 => crate::lookup::Lookup::Hit(crate::ledger_record::LedgerRecord {
-          key: crate::key::Key::of(b"k"),
-          base: crate::key::Key::of(b"b"),
-          label: "x".to_string(),
-          tests: std::vec!["t".to_string()],
-          unix_seconds: 1,
-        }),
-        2 => crate::lookup::Lookup::Unreadable("why".to_string()),
-        _ => crate::lookup::Lookup::Miss,
-      }
-    });
-    std::assert_eq!(
-      super::HitRate::of(&parts),
-      super::HitRate {
-        served: 1,
-        run: 2,
-        unreadable: 1
-      }
-    );
   }
 }

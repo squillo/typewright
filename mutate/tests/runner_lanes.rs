@@ -1,0 +1,344 @@
+//! END TO END on two fixture crates: `run_gates` takes the lock, refuses what must be refused, runs lane A beside
+//! lane B, leaves each gate's `.out` and `.exit` where the M1 driver reads them, and stops a lane at an outcome that
+//! ends the run.
+//!
+//! Two scratch fixture crates, `fixture` (gate in lane B) and `fixture2` (gate in lane A), each with a one-row list
+//! (`K1` to `x * 3`, killed by `doubles_two`) written here. Every cargo run is real; expectations are by hand.
+//!
+//! Revision History
+//! - 2026-10-28T16:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+
+extern crate sha2 as _;
+extern crate thiserror as _;
+
+type Failure = std::boxed::Box<dyn std::error::Error>;
+type Exit = typewright_mutate::gate_exit::GateExit;
+
+const B: typewright_mutate::gate::Gate = typewright_mutate::gate::Gate {
+  name: "fixture",
+  list: "fixture.tsv",
+  root: "fixture",
+  flags: &[],
+  lane: typewright_mutate::lane::Lane::B,
+  compiles: &["fixture"],
+  reads: &[],
+};
+const A: typewright_mutate::gate::Gate = typewright_mutate::gate::Gate {
+  name: "fixture2",
+  list: "fixture2.tsv",
+  root: "fixture2",
+  flags: &[],
+  lane: typewright_mutate::lane::Lane::A,
+  compiles: &["fixture2"],
+  reads: &[],
+};
+const B2: typewright_mutate::gate::Gate = typewright_mutate::gate::Gate {
+  lane: typewright_mutate::lane::Lane::B,
+  ..A
+};
+
+fn row(label: &str, new: &str) -> String {
+  format!("{label}\t{{root}}/src/lib.rs\tx * 2\t{new}\t3\t-\n")
+}
+
+/// A scratch repository with the fixture crate as `fixture` and `fixture2`, each with its own list.
+fn setup(
+  name: &str,
+) -> Result<
+  (
+    std::path::PathBuf,
+    typewright_mutate::run_settings::RunSettings,
+  ),
+  Failure,
+> {
+  let tracked = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixture");
+  let repository = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+    .join(format!("lanes-{name}"))
+    .join("repository");
+  let _ = std::fs::remove_dir_all(&repository);
+  std::fs::create_dir_all(repository.join("scripts"))?;
+  for root in ["fixture", "fixture2"] {
+    std::fs::create_dir_all(repository.join(root).join("src"))?;
+    for file in ["Cargo.toml", "Cargo.lock", "src/lib.rs"] {
+      std::fs::copy(tracked.join(file), repository.join(root).join(file))?;
+    }
+    std::fs::write(
+      repository.join("scripts").join(format!("{root}.tsv")),
+      row("K1-killed", "x * 3").replace("{root}", root),
+    )?;
+  }
+  let settings = typewright_mutate::settings_for::settings_for(
+    &typewright_mutate::options::Options::default(),
+    &repository,
+    typewright_mutate::key::Key::of(b"lanes fixture"),
+    Vec::new(),
+    1_800_000_000,
+  );
+  Ok((
+    repository,
+    typewright_mutate::run_settings::RunSettings {
+      timeout: std::time::Duration::from_secs(120),
+      ..settings
+    },
+  ))
+}
+
+/// Runs the gates and returns the exit and every progress line.
+fn run(
+  settings: &typewright_mutate::run_settings::RunSettings,
+  gates: &[typewright_mutate::gate::Gate],
+) -> (Exit, Vec<String>) {
+  let lines = std::sync::Mutex::new(Vec::new());
+  let exit = typewright_mutate::run_gates::run_gates(settings, gates, &|line: &str| {
+    if let Ok(mut all) = lines.lock() {
+      all.push(line.to_string());
+    }
+  });
+  (exit, lines.into_inner().unwrap_or_default())
+}
+
+fn has(lines: &[String], prefix: &str) -> bool {
+  lines.iter().any(|line| line.starts_with(prefix))
+}
+
+#[test]
+fn both_lanes_run_and_each_gate_leaves_its_out_and_exit_files_and_the_lock_is_released()
+-> Result<(), Failure> {
+  // Test: with `fixture` in lane B and `fixture2` in lane A, one run ends Ok; both gates' progress lines appear
+  // (`lane B: fixture ...`, `lane A: fixture2 ...`); `fixture.out` and `fixture2.out` each hold the gate's lines
+  // ending `MUTATION GATE OK`; each `.exit` holds `0` and a line break; the summary lists both as OK and ends
+  // `ALL MUTATION GATES OK`; and the lock file is gone afterwards.
+  // Justification: this is the contract the M1 driver and `mutate-all.sh`'s summary read, plus the thread-scope plumbing.
+  let (_, settings) = setup("both")?;
+  let (exit, lines) = run(&settings, &[B, A]);
+  std::assert_eq!(exit, Exit::Ok, "{lines:#?}");
+  std::assert!(has(&lines, "lane B: fixture ..."), "{lines:#?}");
+  std::assert!(has(&lines, "lane A: fixture2 ..."), "{lines:#?}");
+  std::assert!(
+    has(&lines, "lane B: fixture exit=0 (== 1 mutants: 1 KILLED"),
+    "{lines:#?}"
+  );
+  std::assert!(has(&lines, "ALL MUTATION GATES OK"), "{lines:#?}");
+  for name in ["fixture", "fixture2"] {
+    let out = std::fs::read_to_string(settings.output.join(format!("{name}.out")))?;
+    std::assert!(
+      out.contains("KILLED       K1-killed  by: tests::doubles_two "),
+      "{name}: {out}"
+    );
+    std::assert!(
+      out.trim_end().ends_with("MUTATION GATE OK"),
+      "{name}: {out}"
+    );
+    std::assert_eq!(
+      std::fs::read_to_string(settings.output.join(format!("{name}.exit")))?,
+      "0\n"
+    );
+  }
+  std::assert!(
+    lines
+      .iter()
+      .any(|line| line.starts_with("  OK      fixture ")),
+    "{lines:#?}"
+  );
+  std::assert!(!settings.lock.exists(), "the lock was not released");
+  Ok(())
+}
+
+#[test]
+fn a_run_while_the_lock_is_held_is_refused_and_touches_nothing() -> Result<(), Failure> {
+  // Test: with the lock held, `run_gates` returns `Refused`, says another run holds the lock, and writes no `.out`.
+  // Justification: the gates edit sources in place; two runs would judge one mutant against the other's edit.
+  let (_, settings) = setup("locked")?;
+  let held = typewright_mutate::run_lock::RunLock::acquire(&settings.lock)?;
+  let (exit, lines) = run(&settings, &[B]);
+  std::assert_eq!(exit, Exit::Refused, "{lines:#?}");
+  std::assert!(
+    lines
+      .iter()
+      .any(|line| line.contains("another run holds the lock")),
+    "{lines:#?}"
+  );
+  std::assert!(!settings.output.join("fixture.out").exists());
+  drop(held);
+  Ok(())
+}
+
+#[test]
+fn a_pending_journal_entry_refuses_the_run_until_recovery_puts_the_file_back() -> Result<(), Failure>
+{
+  // Test: a source file left mutated with its journal entry makes `run_gates` return `JournalPending` (6) with a
+  // PENDING line and no `.out`; after `recover_command` the file is the original again, and the same run is Ok.
+  // Justification: this is Scott's "journal" ruling in running code: a possibly-mutated tree is never measured.
+  let (repository, settings) = setup("pending")?;
+  let file = repository.join("fixture/src/lib.rs");
+  let original = std::fs::read(&file)?;
+  typewright_mutate::journal_write::journal_write(&settings.journal, &file, &original)?;
+  std::fs::write(&file, "pub fn double(x: i32) -> i32 { x * 99 }\n")?;
+  let (exit, lines) = run(&settings, &[B]);
+  std::assert_eq!(exit, Exit::JournalPending, "{lines:#?}");
+  std::assert!(has(&lines, "PENDING "), "{lines:#?}");
+  std::assert!(!settings.output.join("fixture.out").exists());
+  let (recovered, _) = typewright_mutate::recover_command::recover_command(&settings.journal);
+  std::assert_eq!(recovered, Exit::Ok);
+  std::assert_eq!(std::fs::read(&file)?, original);
+  let (exit, lines) = run(&settings, &[B]);
+  std::assert_eq!(exit, Exit::Ok, "{lines:#?}");
+  Ok(())
+}
+
+#[test]
+fn a_stale_fragment_is_refused_in_the_preflight_before_any_gate_runs() -> Result<(), Failure> {
+  // Test: a list whose fragment is not in its file gives `Refused`, a `STALE` line naming the list and the mutant,
+  // the "retarget them first" line, and no `.out` (nothing ran, no baseline either).
+  // Justification: a stale mutant would stop its gate as NOT APPLIED after hours; this catches it in seconds.
+  let (repository, settings) = setup("stale")?;
+  std::fs::write(
+    repository.join("scripts/fixture.tsv"),
+    "M1-gone\tfixture/src/lib.rs\tthis text is nowhere\tx\t1\t-\n",
+  )?;
+  let (exit, lines) = run(&settings, &[B]);
+  std::assert_eq!(exit, Exit::Refused, "{lines:#?}");
+  std::assert!(has(&lines, "STALE fixture.tsv M1-gone"), "{lines:#?}");
+  std::assert!(
+    lines
+      .iter()
+      .any(|line| line.contains("retarget them first")),
+    "{lines:#?}"
+  );
+  std::assert!(!settings.output.join("fixture.out").exists());
+  Ok(())
+}
+
+#[test]
+fn an_outcome_that_ends_the_run_stops_its_lane_and_is_the_runs_exit() -> Result<(), Failure> {
+  // Test: with two gates in lane B, the first of which finds a FALSE record under `reverify`, the run ends
+  // `ReverifyFailed`, the second gate never starts (no `fixture2.out`), and the summary names the stopping outcome.
+  // Justification: after a ledger has been caught lying the rest of the run's served kills are in doubt; the run
+  // stops, as a restore failure or a moved tree stops it.
+  let (repository, settings) = setup("stops")?;
+  std::fs::write(
+    repository.join("scripts/fixture.tsv"),
+    row("S1-survives", "x + 2").replace("{root}", "fixture"),
+  )?;
+  let measured = typewright_mutate::measure_gate::measure_gate(&settings, &B, &[])?;
+  let rows = typewright_mutate::gate_rows::gate_rows(&settings, &B)?;
+  typewright_mutate::ledger_put::ledger_put(
+    &settings.ledger,
+    &typewright_mutate::ledger_record::LedgerRecord {
+      key: typewright_mutate::mutant_key::mutant_key(&measured.base, &rows[0]),
+      base: measured.base.clone(),
+      label: "S1-survives".to_string(),
+      tests: vec!["tests::doubles_two".to_string()],
+      unix_seconds: 1,
+    },
+  )?;
+  let settings = typewright_mutate::run_settings::RunSettings {
+    reverify: 10,
+    ..settings
+  };
+  let (exit, lines) = run(&settings, &[B, B2]);
+  std::assert_eq!(exit, Exit::ReverifyFailed, "{lines:#?}");
+  std::assert!(has(&lines, "lane B: fixture exit=7"), "{lines:#?}");
+  std::assert!(
+    !has(&lines, "lane B: fixture2"),
+    "the second gate must not start: {lines:#?}"
+  );
+  std::assert!(!settings.output.join("fixture2.out").exists());
+  std::assert_eq!(
+    std::fs::read_to_string(settings.output.join("fixture.exit"))?,
+    "7\n"
+  );
+  std::assert!(
+    lines
+      .iter()
+      .any(|line| line.contains("stopped by ReverifyFailed")),
+    "{lines:#?}"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_gate_that_reads_a_corpus_gets_a_snapshot_regenerated_from_the_unmutated_generator()
+-> Result<(), Failure> {
+  // Test: the scratch repository's ROOT is a tiny generator crate whose one test writes the two corpus directories
+  // (as the real crate's tests do). A lane-A gate that declares the two corpus variables is run: the run prints the
+  // corpus lines, the snapshots exist under the output directory with what the generator wrote, a stale file in the
+  // live corpus is not in the snapshot, and the gate ends Ok.
+  // Justification: this is the oracle lane's input in miniature, through `run_gates` rather than the unit test of
+  // `oracle_corpus`: the wiring from "a gate declares data it reads" to "it is given a private snapshot".
+  let (repository, settings) = setup("corpus")?;
+  std::fs::create_dir_all(repository.join("tests"))?;
+  std::fs::write(
+    repository.join("Cargo.toml"),
+    "[package]\nname = \"gen\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[workspace]\n",
+  )?;
+  std::fs::write(
+    repository.join("Cargo.lock"),
+    "# This file is automatically @generated by Cargo.\n# It is not intended for manual editing.\nversion = 4\n\n[[package]]\nname = \"gen\"\nversion = \"0.1.0\"\n",
+  )?;
+  std::fs::write(
+    repository.join("tests/gen.rs"),
+    "#[test]\nfn writes() {\n  let tmp = std::path::Path::new(env!(\"CARGO_TARGET_TMPDIR\"));\n  std::fs::create_dir_all(tmp.join(\"typewright-corpus\")).unwrap();\n  std::fs::write(tmp.join(\"typewright-corpus/a.ts\"), \"let a = 1;\").unwrap();\n  std::fs::create_dir_all(tmp.join(\"typewright-html-corpus\")).unwrap();\n  std::fs::write(tmp.join(\"typewright-html-corpus/b.html\"), \"<p>b</p>\").unwrap();\n}\n",
+  )?;
+  std::fs::create_dir_all(repository.join("target/tmp/typewright-corpus"))?;
+  std::fs::write(
+    repository.join("target/tmp/typewright-corpus/stale.ts"),
+    "old",
+  )?;
+  let reading = typewright_mutate::gate::Gate {
+    reads: &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"],
+    ..A
+  };
+  let (exit, lines) = run(&settings, &[reading]);
+  std::assert_eq!(exit, Exit::Ok, "{lines:#?}");
+  std::assert!(
+    has(
+      &lines,
+      "corpus: regenerating from the unmutated generator ..."
+    ),
+    "{lines:#?}"
+  );
+  std::assert!(
+    has(&lines, "corpus: snapshot taken (2 corpora)"),
+    "{lines:#?}"
+  );
+  std::assert_eq!(
+    std::fs::read_to_string(settings.output.join("oracle-corpus/a.ts"))?,
+    "let a = 1;"
+  );
+  std::assert_eq!(
+    std::fs::read_to_string(settings.output.join("oracle-html-corpus/b.html"))?,
+    "<p>b</p>"
+  );
+  std::assert!(!settings.output.join("oracle-corpus/stale.ts").exists());
+  Ok(())
+}
+
+#[test]
+fn a_tool_failure_inside_a_gate_is_written_to_its_out_and_ends_it_refused() -> Result<(), Failure> {
+  // Test: a gate whose cargo root does not exist (its list is fine, so the pre-flight passes) fails inside
+  // `run_gate`; the run ends Failed (one gate did not pass), the gate's `.exit` holds `2`, and its `.out` ends with
+  // the error naming the missing root.
+  // Justification: a failure of the tool must be written where the driver reads, and must not look like a verdict.
+  let (_, settings) = setup("broken")?;
+  let broken = typewright_mutate::gate::Gate {
+    name: "broken",
+    list: "fixture.tsv",
+    root: "nowhere",
+    compiles: &["nowhere"],
+    ..B
+  };
+  let (exit, lines) = run(&settings, &[broken]);
+  std::assert_eq!(exit, Exit::Failed, "{lines:#?}");
+  std::assert_eq!(
+    std::fs::read_to_string(settings.output.join("broken.exit"))?,
+    "2\n"
+  );
+  let out = std::fs::read_to_string(settings.output.join("broken.out"))?;
+  std::assert!(
+    out.contains("nowhere") && out.contains("not a cargo root"),
+    "{out}"
+  );
+  std::assert!(has(&lines, "  FAILED  broken"), "{lines:#?}");
+  Ok(())
+}

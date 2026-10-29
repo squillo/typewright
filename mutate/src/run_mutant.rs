@@ -13,6 +13,7 @@
 //!
 //! Revision History
 //! - 2026-10-26T08:45:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
+//! - 2026-10-28T09:40:00Z @AI(PRD-875-EXT P14 phase 4): a row's `file` must be a plain path below the repository (`list_file_path`); an absolute path or a `..` is `NotApplied` and nothing is read or edited (plan section 8: a list cannot make the tool edit `~/.ssh`).
 
 /// Runs `row` in `context` and returns its verdict.
 pub fn run_mutant(
@@ -22,7 +23,14 @@ pub fn run_mutant(
   let not_applied = |reason: std::string::String| {
     std::result::Result::Ok(crate::verdict::Verdict::NotApplied { reason })
   };
-  let path = context.repository.join(&row.file);
+  let std::option::Option::Some(path) =
+    crate::list_file_path::list_file_path(context.repository, &row.file)
+  else {
+    return not_applied(std::format!(
+      "{} is not a plain path below the repository (absolute, `..` or empty)",
+      row.file
+    ));
+  };
   let bytes = match std::fs::read(&path) {
     std::result::Result::Ok(bytes) => bytes,
     std::result::Result::Err(error) => {
@@ -76,4 +84,56 @@ pub fn run_mutant(
     judged,
     row.note.as_deref(),
   ))
+}
+
+#[cfg(test)]
+mod tests {
+  fn row(file: &str) -> crate::mutant_row::MutantRow {
+    crate::mutant_row::MutantRow {
+      label: "X01".to_string(),
+      file: file.to_string(),
+      old: "a".to_string(),
+      new: "b".to_string(),
+      occurrence: 1,
+      note: std::option::Option::None,
+    }
+  }
+
+  #[test]
+  fn a_file_outside_the_repository_is_not_applied_and_nothing_is_touched() {
+    // Test: with a real file OUTSIDE the repository directory holding the fragment, rows naming it by an absolute
+    // path and by `../` both give `NotApplied` ("not a plain path"), the file keeps its bytes, and no journal
+    // directory is created.
+    // Justification: this is the guard against a mutant list editing a file anywhere the user can write. The
+    // outside file really contains `a`, so only the path check can be what stops the edit; reaching the judge would
+    // also need cargo, which the directory below does not have a manifest for.
+    let base = std::env::temp_dir().join("typewright-mutate-run-mutant-escape");
+    let _ = std::fs::remove_dir_all(&base);
+    let repository = base.join("repository");
+    let journal = base.join("journal");
+    std::assert!(std::fs::create_dir_all(&repository).is_ok());
+    let outside = base.join("outside.rs");
+    std::assert!(std::fs::write(&outside, "let a = 1;\n").is_ok());
+    let context = crate::mutant_context::MutantContext {
+      repository: &repository,
+      directory: &repository,
+      flags: &[],
+      environment: &[],
+      timeout: std::time::Duration::from_secs(5),
+      journal: &journal,
+    };
+    for file in [outside.display().to_string(), "../outside.rs".to_string()] {
+      match super::run_mutant(&context, &row(&file)) {
+        std::result::Result::Ok(crate::verdict::Verdict::NotApplied { reason }) => {
+          std::assert!(reason.contains("not a plain path"), "{reason}");
+        }
+        other => std::panic!("expected NotApplied for {file}, got {other:?}"),
+      }
+    }
+    std::assert_eq!(
+      std::fs::read_to_string(&outside).unwrap_or_default(),
+      "let a = 1;\n"
+    );
+    std::assert!(!journal.exists());
+  }
 }

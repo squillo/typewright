@@ -1,0 +1,235 @@
+//! `measure_gate`: reads every input of a gate's judge and turns them into its base key.
+//!
+//! The roots it compiles (`measure_roots`), the data directories it reads (the environment variables `Gate.reads`
+//! names, each hashed by CONTENT, never by path, so a corpus copied elsewhere is the same input), the orchestrator's
+//! identity, the toolchain as seen from the gate's root, the judge's flags, and the ambient `CARGO*`/`RUST*`
+//! environment. A gate that declares a data directory the run did not give is a refusal: hashing "nothing" for it
+//! would key the gate as if the data did not matter.
+//!
+//! Revision History
+//! - 2026-10-28T11:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-10-28T18:10:00Z @AI(PRD-875-EXT P14 phase 4): an explicit judge variable that is not a declared data directory is now part of the key BY VALUE (found while writing the test for an `EXPECTED` mutant: the runner never put such a variable in the key, so a caller giving one would have keyed the gate as if it did not matter; `run_gates` only ever passes data directories, so no stored key changes).
+
+/// Measures `gate` under `settings`, with `judge_environment` the variables the judge will be given.
+pub fn measure_gate(
+  settings: &crate::run_settings::RunSettings,
+  gate: &crate::gate::Gate,
+  judge_environment: &[(std::string::String, std::string::String)],
+) -> std::result::Result<crate::measured_gate::MeasuredGate, crate::mutate_error::MutateError> {
+  let roots = crate::measure_roots::measure_roots(&settings.repository, gate.compiles)?;
+  let data = gate
+    .reads
+    .iter()
+    .map(|variable| {
+      let value = judge_environment
+        .iter()
+        .find(|(name, _)| name == variable)
+        .map(|(_, value)| value)
+        .ok_or_else(|| crate::mutate_error::MutateError::Refused {
+          path: gate.name.to_string(),
+          reason: std::format!("the gate reads `{variable}` but no directory was given for it"),
+        })?;
+      crate::path_files::path_files(std::path::Path::new(value), "")
+        .map(|files| (variable.to_string(), crate::tree_hash::tree_hash(&files)))
+    })
+    .collect::<std::result::Result<std::vec::Vec<_>, _>>()?;
+  let toolchain = crate::read_toolchain::read_toolchain(&settings.repository.join(gate.root))?;
+  let flags: std::vec::Vec<std::string::String> =
+    gate.flags.iter().map(|flag| flag.to_string()).collect();
+  // The ambient `CARGO*`/`RUST*` variables, plus every explicit judge variable that is NOT a declared data directory
+  // (those are keyed by content above, never by their machine-specific path): an explicit variable can change what
+  // the judge runs, so it is part of the question by value.
+  let environment: std::vec::Vec<(std::string::String, std::string::String)> = settings
+    .environment
+    .iter()
+    .cloned()
+    .chain(
+      judge_environment
+        .iter()
+        .filter(|(name, _)| !gate.reads.contains(&name.as_str()))
+        .cloned(),
+    )
+    .collect();
+  let base = crate::gate_base::gate_base(&crate::gate_inputs::GateInputs {
+    roots: &roots,
+    data: &data,
+    instrument: &settings.instrument,
+    toolchain: &toolchain,
+    flags: &flags,
+    environment: &environment,
+  });
+  std::result::Result::Ok(crate::measured_gate::MeasuredGate { roots, base })
+}
+
+#[cfg(test)]
+mod tests {
+  fn repository(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(std::format!("typewright-mutate-measure-gate-{name}"));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::assert!(std::fs::create_dir_all(dir.join("r/src")).is_ok());
+    std::assert!(std::fs::write(dir.join("r/Cargo.toml"), b"[package]").is_ok());
+    std::assert!(std::fs::write(dir.join("r/src/lib.rs"), b"fn f() {}").is_ok());
+    std::assert!(std::fs::create_dir_all(dir.join("corpus")).is_ok());
+    std::assert!(std::fs::write(dir.join("corpus/a.ts"), b"let a = 1;").is_ok());
+    dir
+  }
+
+  fn gate(reads: &'static [&'static str]) -> crate::gate::Gate {
+    crate::gate::Gate {
+      name: "t",
+      list: "t.tsv",
+      root: "r",
+      flags: &["--lib"],
+      lane: crate::lane::Lane::B,
+      compiles: &["r"],
+      reads,
+    }
+  }
+
+  fn settings(dir: &std::path::Path, instrument: &[u8]) -> crate::run_settings::RunSettings {
+    crate::settings_for::settings_for(
+      &crate::options::Options::default(),
+      dir,
+      crate::key::Key::of(instrument),
+      std::vec::Vec::new(),
+      0,
+    )
+  }
+
+  fn key(seed: &str) -> crate::key::Key {
+    crate::key::Key::of(seed.as_bytes())
+  }
+
+  fn strings(items: &[&str]) -> std::vec::Vec<std::string::String> {
+    items.iter().map(|item| item.to_string()).collect()
+  }
+
+  fn base(
+    dir: &std::path::Path,
+    instrument: &[u8],
+    reads: &'static [&'static str],
+    env: &[(std::string::String, std::string::String)],
+  ) -> crate::key::Key {
+    super::measure_gate(&settings(dir, instrument), &gate(reads), env)
+      .unwrap_or_else(|error| std::panic!("{error}"))
+      .base
+  }
+
+  #[test]
+  fn the_base_is_repeatable_and_moves_with_the_root_the_instrument_and_nothing_else() {
+    // Test: measuring twice gives the same base; editing a source under the root changes it (and the measured root
+    // hash, by name); a different instrument changes it; touching a file OUTSIDE the root (a sibling directory)
+    // does not.
+    // Justification: the base is the cache key's spine. Too sensitive and nothing is ever served; too blind and a
+    // stale kill is.
+    let dir = repository("moves");
+    let first = base(&dir, b"i", &[], &[]);
+    std::assert_eq!(first, base(&dir, b"i", &[], &[]));
+    std::assert_ne!(first, base(&dir, b"other instrument", &[], &[]));
+    std::assert!(std::fs::write(dir.join("corpus/unrelated.txt"), b"x").is_ok());
+    std::assert_eq!(first, base(&dir, b"i", &[], &[]));
+    let measured = super::measure_gate(&settings(&dir, b"i"), &gate(&[]), &[])
+      .unwrap_or_else(|error| std::panic!("{error}"));
+    std::assert_eq!(measured.roots.len(), 1);
+    std::assert_eq!(measured.roots[0].0, "r");
+    std::assert!(std::fs::write(dir.join("r/src/lib.rs"), b"fn f() { 1; }").is_ok());
+    std::assert_ne!(first, base(&dir, b"i", &[], &[]));
+  }
+
+  #[test]
+  fn a_declared_data_directory_is_hashed_by_content_not_by_path() {
+    // Test: with `CORPUS` declared and pointing at a directory, changing a byte in it changes the base; pointing
+    // at a COPY of the same content elsewhere gives the same base; a gate that declares `CORPUS` and is given no
+    // directory is `Refused` naming the variable.
+    // Justification: the oracle gate's kills depend on its corpus; the snapshot lives in a different path each run.
+    let dir = repository("data");
+    let copy = dir.join("elsewhere");
+    std::assert!(std::fs::create_dir_all(&copy).is_ok());
+    std::assert!(std::fs::copy(dir.join("corpus/a.ts"), copy.join("a.ts")).is_ok());
+    let given =
+      |path: &std::path::Path| std::vec![("CORPUS".to_string(), path.display().to_string())];
+    let original = base(&dir, b"i", &["CORPUS"], &given(&dir.join("corpus")));
+    std::assert_eq!(original, base(&dir, b"i", &["CORPUS"], &given(&copy)));
+    std::assert!(std::fs::write(dir.join("corpus/a.ts"), b"let a = 2;").is_ok());
+    std::assert_ne!(
+      original,
+      base(&dir, b"i", &["CORPUS"], &given(&dir.join("corpus")))
+    );
+    match super::measure_gate(&settings(&dir, b"i"), &gate(&["CORPUS"]), &[]) {
+      std::result::Result::Err(crate::mutate_error::MutateError::Refused { reason, .. }) => {
+        std::assert!(reason.contains("CORPUS"), "{reason}");
+      }
+      other => std::panic!("expected Refused, got {other:?}"),
+    }
+  }
+
+  #[test]
+  fn the_ambient_environment_and_the_flags_are_part_of_the_base() {
+    // Test: a different ambient variable set in the settings changes the base; a gate with other flags has another
+    // base.
+    // Justification: `RUSTFLAGS` and the judge's arguments change what is built and run.
+    let dir = repository("env");
+    let plain = base(&dir, b"i", &[], &[]);
+    let mut with_env = settings(&dir, b"i");
+    with_env.environment = std::vec![("RUSTFLAGS".to_string(), "-C opt-level=3".to_string())];
+    let changed = super::measure_gate(&with_env, &gate(&[]), &[])
+      .unwrap_or_else(|error| std::panic!("{error}"))
+      .base;
+    std::assert_ne!(plain, changed);
+    let other_flags = crate::gate::Gate {
+      flags: &["--lib", "--test", "x"],
+      ..gate(&[])
+    };
+    let flagged = super::measure_gate(&settings(&dir, b"i"), &other_flags, &[])
+      .unwrap_or_else(|error| std::panic!("{error}"))
+      .base;
+    std::assert_ne!(plain, flagged);
+  }
+
+  #[test]
+  fn the_base_is_exactly_gate_base_over_the_independently_measured_parts() {
+    // Test: the base `measure_gate` returns equals `gate_base` built here from its parts, each obtained on its own:
+    // `measure_roots` for the root, `read_toolchain` run from the gate's root, the instrument, the flags, and the
+    // ambient environment of the settings. Nothing in the expectation comes from `measure_gate`.
+    // Justification: the toolchain text is a real `rustc` and `cargo` query, which a test cannot change, so "the
+    // toolchain is in the base" cannot be shown by changing it; it is shown by rebuilding the base from the same
+    // pieces and requiring equality. A wiring that dropped any part (the toolchain included) would differ.
+    let dir = repository("exact");
+    let settings = crate::run_settings::RunSettings {
+      environment: std::vec![("RUSTFLAGS".to_string(), "-D warnings".to_string())],
+      ..settings(&dir, b"i")
+    };
+    let roots = crate::measure_roots::measure_roots(&dir, &["r"]).unwrap_or_default();
+    let toolchain = crate::read_toolchain::read_toolchain(&dir.join("r")).unwrap_or_default();
+    std::assert!(toolchain.contains("release: "), "{toolchain}");
+    let flags = strings(&["--lib"]);
+    let instrument = key("i");
+    let expected = crate::gate_base::gate_base(&crate::gate_inputs::GateInputs {
+      roots: &roots,
+      data: &[],
+      instrument: &instrument,
+      toolchain: &toolchain,
+      flags: &flags,
+      environment: &settings.environment,
+    });
+    let measured = super::measure_gate(&settings, &gate(&[]), &[])
+      .unwrap_or_else(|error| std::panic!("{error}"));
+    std::assert_eq!(measured.base, expected);
+    std::assert_eq!(measured.roots, roots);
+  }
+
+  #[test]
+  fn an_explicit_judge_variable_that_is_not_data_is_part_of_the_base_by_value() {
+    // Test: giving the judge `FLAG=1` changes the base against giving it nothing; `FLAG=2` differs from `FLAG=1`;
+    // the same `FLAG=1` twice is the same base.
+    // Justification: an explicit variable can change what the judge runs, so it is part of the question; a key that
+    // ignored it would serve a kill measured under another value.
+    let dir = repository("explicit");
+    let given = |value: &str| std::vec![("FLAG".to_string(), value.to_string())];
+    let none = base(&dir, b"i", &[], &[]);
+    let one = base(&dir, b"i", &[], &given("1"));
+    std::assert_ne!(none, one);
+    std::assert_ne!(one, base(&dir, b"i", &[], &given("2")));
+    std::assert_eq!(one, base(&dir, b"i", &[], &given("1")));
+  }
+}

@@ -32,6 +32,7 @@
 # - 2026-10-26T05:45:00Z @AI(PRD-875-EXT P14 phase 1): the fourth root `mutate/` (fmt, clippy, deny via ROOTS) and step 10, its own tests; the step
 #   requires the printed `mutate parity: N row(s)` line, so a run that compared no list cannot pass.
 # - 2026-10-28T01:40:00Z @AI(PRD-875-EXT P14 phase 3): step 10 also requires the four lines phase 3's live-file tests print (`mutate digest:`, `keys:`, `reads:`, `instrument:`), each with a count above zero.
+# - 2026-10-28T17:20:00Z @AI(PRD-875-EXT P14 phase 4): a PRECONDITION before step 1: `typewright-mutate pending` must say no journal entry is pending (a possibly-mutated tree is never verified, and so never pushed); a check that cannot run fails closed.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -56,6 +57,14 @@ installed=$(rustup target list --installed 2>/dev/null)
 for target in wasm32-unknown-unknown wasm32-wasip1; do
   case "$installed" in *"$target"*) ;; *) die "missing rustup target: $target" ;; esac
 done
+
+# PRECONDITION, before step 1: no mutation may still be live. A mutation run writes a journal entry BEFORE it edits a
+# file and removes it only after the original bytes are verified back, so an entry that is still there means a run
+# was killed in between and a source file may hold a mutant. Verifying (or pushing: typewright-push.sh runs this
+# script, and again in a fresh clone) a tree in that state would certify the mutant (Scott's "journal" ruling,
+# 2026-10-27; plan P14 phase 4, ruling D2). The definition of "pending" lives in ONE place, the orchestrator's
+# `pending` command, and a tool that cannot run fails this closed.
+in_root mutate cargo run --quiet --locked -- pending --repository "$ROOT" || die "a journal entry is pending or the check could not run: a source file may still hold a mutation (run: cargo run --manifest-path mutate/Cargo.toml -- recover)"
 
 run "fmt ($ROOTS)"
 for root in $ROOTS; do in_root "$root" cargo fmt --check || die "$root is not formatted"; done

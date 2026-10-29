@@ -2,20 +2,13 @@
 //!
 //! STRICT, because the text came from a disk that anything may have written: the exact header, every line in
 //! its place with its exact prefix, keys that are really keys (`Key::parse`), numbers that are only digits, a
-//! test count that matches the lines that follow, a `check` that matches the bytes before it, and NOTHING after
+//! test count that matches the lines that follow, a `check` that matches the s before it, and NOTHING after
 //! it. Anything else is an error. The caller treats an error as a miss and counts it, so a damaged record costs a
 //! re-run and is never believed (SQUILLO_BOOK ch15 §78: "I could not measure" is not a pass).
 //!
 //! Revision History
 //! - 2026-10-28T00:15:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
-
-/// `digits` as a number, if it is only ASCII digits (no sign, no space; the empty string is not a number to `parse`).
-fn digits(text: &str) -> std::option::Option<u64> {
-  if !text.bytes().all(|byte| byte.is_ascii_digit()) {
-    return std::option::Option::None;
-  }
-  text.parse::<u64>().ok()
-}
+//! - 2026-10-28T09:30:00Z @AI(PRD-875-EXT P14 phase 4): the private `digits` is now `ascii_number`, shared with the argument parser (one definition of what a number is). Behaviour unchanged.
 
 /// The record in `text`.
 pub fn record_decode(
@@ -40,11 +33,11 @@ pub fn record_decode(
   let Some(label) = field(3, "label ").filter(|label| !label.is_empty()) else {
     return fail("the label line is missing or empty");
   };
-  let Some(unix_seconds) = field(4, "unix ").and_then(digits) else {
+  let Some(unix_seconds) = field(4, "unix ").and_then(crate::ascii_number::ascii_number) else {
     return fail("the unix line is missing or not a number");
   };
   let Some(count) = field(5, "tests ")
-    .and_then(digits)
+    .and_then(crate::ascii_number::ascii_number)
     .and_then(|count| usize::try_from(count).ok())
     .filter(|count| *count >= 1)
   else {

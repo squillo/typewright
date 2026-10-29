@@ -2,7 +2,7 @@
 # orchestrator's tests read. It is its OWN root (the empty [workspace] below stops cargo from looking upward for
 # another one) and it has no dependencies, so its lock is trivial. The three features exist only to make each
 # kind of judge outcome reproducible without editing any file: `fail` (a test that fails), `abort` (a test that
-# kills its own process, which libtest cannot report as a failure) and `nocompile` (a compile error).
+# kills its own process, which libtest cannot report as a failure) and `nocompile` (a compile error); `needs_env` adds a test that FAILS unless `MUTATE_FIXTURE_NEEDS` is set, the reverse of `environment_gate`, so a judge run WITHOUT the environment it was given is observable.
 [package]
 name = "mutate-fixture"
 version = "0.1.0"
@@ -14,5 +14,6 @@ publish = false
 fail = []
 abort = []
 nocompile = []
+needs_env = []
 
 [workspace]

@@ -11,6 +11,7 @@
 //! - 2026-10-26T04:30:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
 //! - 2026-10-26T10:00:00Z @AI(PRD-875-EXT P14 phase 2): `environment_gate`, a second test that fails only when
 //!   `MUTATE_FIXTURE_FAIL` is set; the four logs under `mutate/tests/logs` were captured again from this fixture.
+//! - 2026-10-28T18:00:00Z @AI(PRD-875-EXT P14 phase 4): the `needs_env` feature and its test `needs_environment`, which fails unless `MUTATE_FIXTURE_NEEDS` is set (appended after the other tests, so no earlier line moved and the captured logs still match).
 
 /// Twice `x`.
 pub fn double(x: i32) -> i32 {
@@ -56,4 +57,17 @@ mod tests {
 
   #[cfg(feature = "nocompile")]
   compile_error!("the fixture does not compile on purpose");
+
+  #[cfg(feature = "needs_env")]
+  #[test]
+  fn needs_environment() {
+    // Test: fails unless the variable `MUTATE_FIXTURE_NEEDS` is set.
+    // Justification: the reverse of `environment_gate`. With the variable given, the unmutated tree passes; a judge
+    // run WITHOUT it fails this test, so a runner that dropped the environment for its mutants (but not its baseline)
+    // would read every mutant as killed, which is exactly what the oracle gate's corpus variables would do.
+    assert!(
+      std::env::var_os("MUTATE_FIXTURE_NEEDS").is_some(),
+      "MUTATE_FIXTURE_NEEDS is not set"
+    );
+  }
 }

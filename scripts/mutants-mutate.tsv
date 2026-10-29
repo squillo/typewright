@@ -216,7 +216,7 @@ RE08-the-check-covers-nothing	mutate/src/record_encode.rs	crate::digest::sha256_
 RE09-the-header-is-another-version	mutate/src/record_encode.rs	"typewright-mutate ledger record v1"	"typewright-mutate ledger record v2"	1	-
 RE10-the-count-is-wrong	mutate/src/record_encode.rs	record.tests.len(),	record.tests.len() + 1,	1	-
 RE11-the-names-are-not-terminated	mutate/src/record_encode.rs	std::format!("{name}\n")	std::format!("{name}")	1	-
-RD01-a-signed-number-is-a-number	mutate/src/record_decode.rs	if !text.bytes().all(|byte| byte.is_ascii_digit()) {	if false {	1	-
+RD01-a-signed-number-is-a-number	mutate/src/ascii_number.rs	if !text.bytes().all(|byte| byte.is_ascii_digit()) {	if false {	1	-
 RD02-a-missing-final-break-is-accepted	mutate/src/record_decode.rs	let Some(whole) = text.strip_suffix('\n') else {	let Some(whole) = text.strip_suffix('\n').or(Some(text)) else {	1	-
 RD03-the-header-is-not-checked	mutate/src/record_decode.rs	if lines.first() != std::option::Option::Some(&crate::record_encode::HEADER) {	if false {	1	-
 RD04-the-base-is-read-from-the-key-line	mutate/src/record_decode.rs	field(2, "base ")	field(1, "base ")	1	-
@@ -251,9 +251,9 @@ PA04-a-hit-is-run-and-not-served	mutate/src/partition.rs	crate::lookup::Lookup::
 HR01-the-share-is-truncated	mutate/src/hit_rate.rs	(self.served * 200 + total) / (2 * total)	(self.served * 100) / total	1	-
 HR02-an-empty-run-divides	mutate/src/hit_rate.rs	if total == 0 {	if total == 99 {	1	-
 HR03-the-total-is-the-run-count	mutate/src/hit_rate.rs	let total = self.served + self.run;	let total = self.run;	1	-
-HR04-the-served-count-is-the-run-list	mutate/src/hit_rate.rs	served: parts.served.len(),	served: parts.to_run.len(),	1	-
-HR05-the-unreadable-count-is-the-run-list	mutate/src/hit_rate.rs	unreadable: parts.unreadable.len(),	unreadable: parts.to_run.len(),	1	-
-HR06-the-run-count-is-the-served-list	mutate/src/hit_rate.rs	run: parts.to_run.len(),	run: parts.served.len(),	1	-
+HR04-the-served-count-is-the-run-list	mutate/src/run_gate.rs	served: parts.served.len(),	served: parts.to_run.len(),	1	-
+HR05-the-unreadable-count-is-the-run-list	mutate/src/run_gate.rs	unreadable: parts.unreadable.len(),	unreadable: parts.to_run.len(),	1	-
+HR06-the-run-count-is-the-served-list	mutate/src/run_gate.rs	run: parts.to_run.len(),	run: parts.served.len(),	1	-
 HR07-the-counts-are-in-another-order	mutate/src/hit_rate.rs	"ledger: {} served, {} run ({share}), {} unreadable",	"ledger: {} run, {} served ({share}), {} unreadable",	1	-
 HR08-no-work-has-another-name	mutate/src/hit_rate.rs	std::string::String::from("n/a")	std::string::String::from("0%")	1	-
 CR01-a-vanished-root-is-unchanged	mutate/src/changed_roots.rs	.is_none_or(|(_, other_hash)| other_hash != hash)	.is_some_and(|(_, other_hash)| other_hash != hash)	1	-
@@ -286,3 +286,281 @@ IT07-an-empty-path-is-a-file	mutate/src/include_target.rs	(!parts.is_empty()).th
 IT08-a-dot-is-pushed	mutate/src/include_target.rs	"" | "." => {}	"" => {}	1	-
 GR01-the-oracle-reads-one-corpus	mutate/src/gates.rs	reads: &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"],	reads: &["TYPEWRIGHT_CORPUS"],	1	-
 GR02-a-corpus-name-is-misspelled	mutate/src/gates.rs	"TYPEWRIGHT_HTML_CORPUS"],	"TYPEWRIGHT_HTML_CORPUZ"],	1	-
+# --- PHASE 4 (the runner: arguments, lanes, rendering, the commands, the gate loop). Same judge, which now also runs runner_fixture, runner_lanes and cli. ---
+AN02-the-number-is-always-zero	mutate/src/ascii_number.rs	text.parse::<u64>().ok()	std::option::Option::Some(0)	1	-
+PAR01-run-loses-reverify	mutate/src/parse_arguments.rs	"--reverify",	"--reverifx",	1	-
+PAR02-run-loses-timeout	mutate/src/parse_arguments.rs	"--timeout",	"--timeou",	1	-
+PAR03-run-loses-output	mutate/src/parse_arguments.rs	"--output",	"--outpu",	1	-
+PAR04-run-loses-ledger	mutate/src/parse_arguments.rs	"--ledger",	"--ledge",	1	-
+PAR05-prune-loses-ledger	mutate/src/parse_arguments.rs	"--ledger",	"--ledge",	2	-
+PAR06-prune-loses-older-than	mutate/src/parse_arguments.rs	"--older-than", "--yes"	"--older-tha", "--yes"	1	-
+PAR07-prune-loses-yes	mutate/src/parse_arguments.rs	"--yes"]	"--yeS"]	1	-
+PAR08-pending-loses-repository	mutate/src/parse_arguments.rs	"pending" | "recover" => std::option::Option::Some(&["--repository"]),	"pending" | "recover" => std::option::Option::Some(&[]),	1	-
+PAR09-preflight-loses-only	mutate/src/parse_arguments.rs	"preflight" => std::option::Option::Some(&["--repository", "--only"]),	"preflight" => std::option::Option::Some(&["--repository"]),	1	-
+PAR10-list-takes-flags	mutate/src/parse_arguments.rs	"list" | "compare" => std::option::Option::Some(&[]),	"list" | "compare" => std::option::Option::Some(&["--repository"]),	1	-
+PAR11-an-unknown-command-is-accepted	mutate/src/parse_arguments.rs	_ => std::option::Option::None,	_ => std::option::Option::Some(&[]),	1	-
+PAR12-the-least-is-exclusive	mutate/src/parse_arguments.rs	.filter(|number| *number >= least)	.filter(|number| *number > least)	1	-
+PAR13-the-least-is-ignored	mutate/src/parse_arguments.rs	.filter(|number| *number >= least)	.filter(|number| *number >= 0)	1	-
+PAR14-reverify-wants-one	mutate/src/parse_arguments.rs	usize::try_from(count(flag, value, 0)?)	usize::try_from(count(flag, value, 1)?)	1	-
+PAR15-timeout-takes-zero	mutate/src/parse_arguments.rs	timeout_seconds: count(flag, value, 1)?,	timeout_seconds: count(flag, value, 0)?,	1	-
+PAR16-older-than-takes-zero	mutate/src/parse_arguments.rs	older_than_days: count(flag, value, 1)?,	older_than_days: count(flag, value, 0)?,	1	-
+PAR17-an-empty-gate-name-is-accepted	mutate/src/parse_arguments.rs	if names.iter().any(std::string::String::is_empty) {	if false {	1	-
+PAR18-gates-split-on-a-semicolon	mutate/src/parse_arguments.rs	value.split(',')	value.split(';')	1	-
+PAR19-the-repository-flag-is-lost	mutate/src/parse_arguments.rs	repository: std::path::PathBuf::from(value),	repository: std::path::PathBuf::from("."),	1	-
+PAR20-the-ledger-flag-is-lost	mutate/src/parse_arguments.rs	ledger: std::option::Option::Some(std::path::PathBuf::from(value)),	ledger: std::option::Option::None,	1	-
+PAR21-the-output-flag-is-lost	mutate/src/parse_arguments.rs	output: std::option::Option::Some(std::path::PathBuf::from(value)),	output: std::option::Option::None,	1	-
+PAR22-a-repeated-flag-is-accepted	mutate/src/parse_arguments.rs	if seen.contains(&argument) {	if false {	1	-
+PAR23-yes-wants-a-value	mutate/src/parse_arguments.rs	if argument == "--yes" {	if argument == "--yesx" {	1	-
+PAR24-a-value-may-be-a-flag	mutate/src/parse_arguments.rs	.filter(|next| !next.starts_with("--"))	.filter(|_| true)	1	-
+PAR25-a-value-takes-one-word	mutate/src/parse_arguments.rs	index += 2;	index += 1;	1	-
+PAR26-run-parses-as-list	mutate/src/parse_arguments.rs	"run" => crate::command::Command::Run,	"run" => crate::command::Command::List,	1	-
+PAR27-pending-parses-as-recover	mutate/src/parse_arguments.rs	"pending" => crate::command::Command::Pending,	"pending" => crate::command::Command::Recover,	1	-
+PAR28-recover-parses-as-pending	mutate/src/parse_arguments.rs	"recover" => crate::command::Command::Recover,	"recover" => crate::command::Command::Pending,	1	-
+PAR29-prune-parses-as-list	mutate/src/parse_arguments.rs	_ => crate::command::Command::Prune,	_ => crate::command::Command::List,	1	-
+PAR30-preflight-parses-as-run	mutate/src/parse_arguments.rs	"preflight" => crate::command::Command::Preflight,	"preflight" => crate::command::Command::Run,	1	-
+PAR31-list-parses-as-run	mutate/src/parse_arguments.rs	"list" => crate::command::Command::List,	"list" => crate::command::Command::Run,	1	-
+PAR32-a-stray-word-is-accepted	mutate/src/parse_arguments.rs	(other, []) => match other {	(other, _) => match other {	1	-
+SEL01-the-bash-only-gate-is-another-name	mutate/src/select_gates.rs	pub const BASH_ONLY_GATE: &str = "mutate";	pub const BASH_ONLY_GATE: &str = "mutat";	1	-
+SEL02-valid-names-are-unknown	mutate/src/select_gates.rs	only.iter().find(|name| !names.contains(&name.as_str()))	only.iter().find(|name| names.contains(&name.as_str()))	1	-
+SEL03-the-bash-only-gate-may-be-named	mutate/src/select_gates.rs	if only.iter().any(|name| name == BASH_ONLY_GATE) {	if false {	1	-
+SEL04-a-bare-run-includes-the-bash-only-gate	mutate/src/select_gates.rs	.filter(|gate| gate.name != BASH_ONLY_GATE)	.filter(|_| true)	1	-
+SEL05-the-names-are-ignored	mutate/src/select_gates.rs	.filter(|gate| only.is_empty() || only.iter().any(|name| name == gate.name))	.filter(|_| true)	1	-
+SEL06-no-name-selects-nothing	mutate/src/select_gates.rs	only.is_empty() ||	false ||	1	-
+GEX01-failed-is-zero	mutate/src/gate_exit.rs	GateExit::Failed => 1,	GateExit::Failed => 0,	1	-
+GEX02-refused-is-three	mutate/src/gate_exit.rs	GateExit::Refused => 2,	GateExit::Refused => 3,	1	-
+GEX03-restore-failed-is-four	mutate/src/gate_exit.rs	GateExit::RestoreFailed => 3,	GateExit::RestoreFailed => 4,	1	-
+GEX04-baseline-red-is-five	mutate/src/gate_exit.rs	GateExit::BaselineRed => 4,	GateExit::BaselineRed => 5,	1	-
+GEX05-tree-changed-is-six	mutate/src/gate_exit.rs	GateExit::TreeChanged => 5,	GateExit::TreeChanged => 6,	1	-
+GEX06-journal-pending-is-seven	mutate/src/gate_exit.rs	GateExit::JournalPending => 6,	GateExit::JournalPending => 7,	1	-
+GEX07-reverify-failed-is-two	mutate/src/gate_exit.rs	GateExit::ReverifyFailed => 7,	GateExit::ReverifyFailed => 2,	1	-
+RXT01-restore-failed-does-not-stop	mutate/src/run_exit.rs	crate::gate_exit::GateExit::RestoreFailed,	crate::gate_exit::GateExit::Failed,	1	-
+RXT02-tree-changed-does-not-stop	mutate/src/run_exit.rs	crate::gate_exit::GateExit::TreeChanged,	crate::gate_exit::GateExit::Failed,	1	-
+RXT03-reverify-failed-does-not-stop	mutate/src/run_exit.rs	crate::gate_exit::GateExit::ReverifyFailed,	crate::gate_exit::GateExit::Failed,	1	-
+RXT04-an-empty-run-passes	mutate/src/run_exit.rs	if exits.is_empty()	if false	1	-
+RXT05-a-failed-gate-passes	mutate/src/run_exit.rs	.any(|exit| *exit != crate::gate_exit::GateExit::Ok)	.any(|_| false)	1	-
+RXT06-the-least-important-stop-wins	mutate/src/run_exit.rs	STOPPING.iter().find(|stop| exits.contains(stop))	STOPPING.iter().rev().find(|stop| exits.contains(stop))	1	-
+RGL01-the-name-column-is-narrower	mutate/src/render_gate_list.rs	{name:<11}	{name:<10}	1	-
+RGL02-the-list-column-is-narrower	mutate/src/render_gate_list.rs	{list:<26}	{list:<25}	1	-
+RGL03-the-root-column-is-narrower	mutate/src/render_gate_list.rs	{root:<8}	{root:<7}	1	-
+RGL04-the-lane-column-is-narrower	mutate/src/render_gate_list.rs	{lane:<4}	{lane:<3}	1	-
+RGL05-the-empty-judge-has-another-name	mutate/src/render_gate_list.rs	(every oracle test)	(all tests)	2	-
+RGL06-flags-are-joined-with-commas	mutate/src/render_gate_list.rs	gate.flags.join(" ")	gate.flags.join(",")	1	-
+RGL07-the-header-says-flags	mutate/src/render_gate_list.rs	line("gate", "list", "root", "lane", "judge")	line("gate", "list", "root", "lane", "flags")	1	-
+RGL08-an-empty-judge-is-printed-for-flags	mutate/src/render_gate_list.rs	if gate.flags.is_empty() {	if !gate.flags.is_empty() {	1	-
+LFP01-an-empty-path-is-plain	mutate/src/list_file_path.rs	path.components().count() > 0	path.components().count() >= 0	1	-
+LFP02-a-parent-is-plain	mutate/src/list_file_path.rs	matches!(component, std::path::Component::Normal(_))	matches!(component, std::path::Component::Normal(_) | std::path::Component::ParentDir)	1	-
+LFP03-a-root-is-plain	mutate/src/list_file_path.rs	matches!(component, std::path::Component::Normal(_))	matches!(component, std::path::Component::Normal(_) | std::path::Component::RootDir)	1	-
+LFP04-one-plain-component-is-enough	mutate/src/list_file_path.rs	.all(|component|	.any(|component|	1	-
+LFP05-the-path-is-not-joined-to-the-repository	mutate/src/list_file_path.rs	plain.then(|| repository.join(path))	plain.then(|| repository.join("x"))	1	-
+KLT01-thirteen-names-are-shown	mutate/src/killers_text.rs	const SHOWN: usize = 12;	const SHOWN: usize = 13;	1	-
+KLT02-twelve-names-print-a-count	mutate/src/killers_text.rs	if tests.len() > SHOWN {	if tests.len() >= SHOWN {	1	-
+KLT03-the-count-is-off	mutate/src/killers_text.rs	tests.len() - SHOWN	tests.len() - 1	1	-
+KLT04-an-extra-name-is-shown	mutate/src/killers_text.rs	.take(SHOWN)	.take(SHOWN + 1)	1	-
+KLT05-no-test-is-named-and-nothing-is-said	mutate/src/killers_text.rs	if tests.is_empty() {	if false {	1	-
+KLT06-names-run-together	mutate/src/killers_text.rs	std::format!("{name} ")	std::format!("{name}")	1	-
+RRW01-served-says-served	mutate/src/render_row.rs	(served from ledger)	(served)	1	-
+RRW02-reverified-says-reverified	mutate/src/render_row.rs	(re-verified)	(reverified)	1	-
+RRW03-the-stale-note-text-changes	mutate/src/render_row.rs	[STALE NOTE: it says this survives: {note}]	[STALE: {note}]	1	-
+RRW04-survived-has-two-spaces	mutate/src/render_row.rs	"SURVIVED     {label}   <- the tests did not notice"	"SURVIVED     {label}  <- the tests did not notice"	1	-
+RRW05-expected-has-no-note	mutate/src/render_row.rs	"EXPECTED     {label}  ({note})"	"EXPECTED     {label}"	1	-
+RRW06-invalid-says-invalid	mutate/src/render_row.rs	did not compile (it tested nothing)	did not compile	1	-
+RRW07-not-applied-has-one-space	mutate/src/render_row.rs	"NOT APPLIED  {label}: {reason}"	"NOT APPLIED {label}: {reason}"	1	-
+RRW08-crashed-has-one-space	mutate/src/render_row.rs	"CRASHED      {label}: {reason}"	"CRASHED {label}: {reason}"	1	-
+RRW09-killed-has-six-spaces	mutate/src/render_row.rs	"KILLED       {label}  by: {}",	"KILLED      {label}  by: {}",	1	-
+GCT01-total-is-not-counted	mutate/src/gate_counts.rs	total: counts.total + 1,	total: counts.total,	1	-
+GCT02-a-served-kill-is-not-counted	mutate/src/gate_counts.rs	killed: counts.killed + 1,	killed: counts.killed,	1	-
+GCT03-a-run-kill-is-not-counted	mutate/src/gate_counts.rs	killed: counts.killed + 1,	killed: counts.killed,	2	-
+GCT04-a-stale-note-is-not-flagged	mutate/src/gate_counts.rs	flagged: counts.flagged + usize::from(stale_note.is_some()),	flagged: counts.flagged,	1	-
+GCT05-a-missing-note-is-flagged	mutate/src/gate_counts.rs	usize::from(stale_note.is_some())	usize::from(stale_note.is_none())	1	-
+GCT06-a-survivor-is-not-counted	mutate/src/gate_counts.rs	survived: counts.survived + 1,	survived: counts.survived,	1	-
+GCT07-an-expected-is-not-counted	mutate/src/gate_counts.rs	expected: counts.expected + 1,	expected: counts.expected,	1	-
+GCT08-an-invalid-is-not-counted	mutate/src/gate_counts.rs	invalid: counts.invalid + 1,	invalid: counts.invalid,	1	-
+GCT09-a-not-applied-is-not-counted	mutate/src/gate_counts.rs	not_applied: counts.not_applied + 1,	not_applied: counts.not_applied,	1	-
+GCT10-a-crash-is-not-counted	mutate/src/gate_counts.rs	crashed: counts.crashed + 1,	crashed: counts.crashed,	1	-
+GCT11-an-empty-gate-passes	mutate/src/gate_counts.rs	self.total > 0	self.total >= 0	1	-
+GCT12-a-survivor-passes	mutate/src/gate_counts.rs	&& self.survived == 0	&& true	1	-
+GCT13-an-invalid-passes	mutate/src/gate_counts.rs	&& self.invalid == 0	&& true	1	-
+GCT14-a-not-applied-passes	mutate/src/gate_counts.rs	&& self.not_applied == 0	&& true	1	-
+GCT15-a-crash-passes	mutate/src/gate_counts.rs	&& self.crashed == 0	&& true	1	-
+RSM01-a-crash-suffix-needs-two	mutate/src/render_summary.rs	if counts.crashed > 0 {	if counts.crashed > 1 {	1	-
+RSM02-the-crash-suffix-is-shorter	mutate/src/render_summary.rs	, {} CRASHED	, {} CRASH	1	-
+RSM03-the-kill-rate-counts-only-kills	mutate/src/render_summary.rs	let counted = counts.killed + counts.survived;	let counted = counts.killed;	1	-
+RSM04-the-kill-rate-needs-two	mutate/src/render_summary.rs	if counted > 0 {	if counted > 1 {	1	-
+RSM05-the-survivors-line-needs-three	mutate/src/render_summary.rs	if counts.survived > 0 {	if counts.survived > 2 {	1	-
+RSM06-the-crashed-line-needs-two	mutate/src/render_summary.rs	if counts.crashed > 0 {	if counts.crashed > 1 {	2	-
+RSM07-the-survivors-have-a-double-space	mutate/src/render_summary.rs	"== SURVIVORS:{}"	"== SURVIVORS: {}"	1	-
+RSM08-labels-have-no-separator	mutate/src/render_summary.rs	std::format!(" {label}")	std::format!("{label}")	1	-
+RSM09-a-pass-says-passed	mutate/src/render_summary.rs	"MUTATION GATE OK"	"MUTATION GATE PASSED"	1	-
+RSM10-a-failure-says-fail	mutate/src/render_summary.rs	"MUTATION GATE FAILED"	"MUTATION GATE FAIL"	1	-
+RSM11-the-pass-is-inverted	mutate/src/render_summary.rs	if counts.passed() {	if !counts.passed() {	1	-
+RSM12-the-survivors-list-the-invalid	mutate/src/render_summary.rs	matches!(verdict, crate::verdict::Verdict::Survived)	matches!(verdict, crate::verdict::Verdict::Invalid)	1	-
+RSM13-the-crashed-list-the-survivors	mutate/src/render_summary.rs	matches!(verdict, crate::verdict::Verdict::Crashed { .. })	matches!(verdict, crate::verdict::Verdict::Survived)	1	-
+RSM14-killed-and-survived-swap	mutate/src/render_summary.rs	{} KILLED, {} SURVIVED	{} SURVIVED, {} KILLED	1	-
+RVP01-the-picks-are-not-sorted	mutate/src/reverify_pick.rs	ranked.sort();	();	1	-
+RVP02-one-extra-is-picked	mutate/src/reverify_pick.rs	.take(count)	.take(count + 1)	1	-
+RVP03-the-day-is-ignored	mutate/src/reverify_pick.rs	std::format!("{}:{day}", key.as_str())	std::format!("{}", key.as_str())	1	-
+RVP04-the-key-is-ignored	mutate/src/reverify_pick.rs	std::format!("{}:{day}", key.as_str())	std::format!("{day}")	1	-
+CMP01-not-applied-has-an-underscore	mutate/src/compare_outputs.rs	"NOT APPLIED",	"NOT_APPLIED",	1	-
+CMP02-crashed-is-shortened	mutate/src/compare_outputs.rs	"CRASHED",	"CRASH",	1	-
+CMP03-survived-is-shortened	mutate/src/compare_outputs.rs	"SURVIVED",	"SURVIVE",	1	-
+CMP04-expected-is-shortened	mutate/src/compare_outputs.rs	"EXPECTED",	"EXPECT",	1	-
+CMP05-invalid-is-shortened	mutate/src/compare_outputs.rs	"INVALID",	"INVALI",	1	-
+CMP06-killed-is-shortened	mutate/src/compare_outputs.rs	"KILLED",	"KILLE",	1	-
+CMP07-a-class-needs-no-space-after-it	mutate/src/compare_outputs.rs	.filter(|rest| rest.starts_with(' '))	.filter(|_| true)	1	-
+CMP08-an-empty-label-is-a-row	mutate/src/compare_outputs.rs	.filter(|label| !label.is_empty())	.filter(|_| true)	1	-
+CMP09-a-colon-is-part-of-the-label	mutate/src/compare_outputs.rs	c.is_whitespace() || c == ':'	c.is_whitespace()	1	-
+CMP10-agreeing-mutants-differ	mutate/src/compare_outputs.rs	.filter(|(_, one, two)| one != two)	.filter(|(_, one, two)| one == two)	1	-
+CMP11-the-count-is-the-first-outputs	mutate/src/compare_outputs.rs	compared: labels.len(),	compared: first_rows.len(),	1	-
+CMP12-the-seconds-extras-are-counted-twice	mutate/src/compare_outputs.rs	.filter(|label| class_in(&first_rows, label).is_none()),	.filter(|_| true),	1	-
+RCM01-an-absent-mutant-has-another-name	mutate/src/render_comparison.rs	unwrap_or("(absent)")	unwrap_or("absent")	1	-
+RCM02-differs-has-one-space	mutate/src/render_comparison.rs	"DIFFERS  {}: first {} / second {}"	"DIFFERS {}: first {} / second {}"	1	-
+RCM03-every-mutant-agrees	mutate/src/render_comparison.rs	comparison.compared - comparison.differences.len(),	comparison.compared,	1	-
+RCM04-the-count-line-says-mutants	mutate/src/render_comparison.rs	"== compared {} mutant(s): {} agree, {} differ"	"== compared {} mutants: {} agree, {} differ"	1	-
+PRP01-a-day-is-a-second-longer	mutate/src/prune_plan.rs	const DAY: u64 = 86_400;	const DAY: u64 = 86_401;	1	-
+PRP02-the-age-is-exclusive	mutate/src/prune_plan.rs	(days >= older_than_days)	(days > older_than_days)	1	-
+PRP03-a-future-record-overflows	mutate/src/prune_plan.rs	now_seconds.saturating_sub(record.unix_seconds)	(now_seconds - record.unix_seconds)	1	-
+PRP04-age-is-in-seconds	mutate/src/prune_plan.rs	/ DAY;	/ 1;	1	-
+RPR01-removed-is-deleted	mutate/src/render_prune.rs	"removed"	"deleted"	1	-
+RPR02-would-remove-is-will-remove	mutate/src/render_prune.rs	"would remove"	"will remove"	1	-
+RPR03-believed-is-trusted	mutate/src/render_prune.rs	cannot be believed ({text})	cannot be trusted ({text})	1	-
+RPR04-days-is-spelled-out	mutate/src/render_prune.rs	{days} day(s) old	{days} days old	1	-
+RPR05-records-is-plural	mutate/src/render_prune.rs	record(s) removed	records removed	1	-
+RPR06-the-dry-run-hint-is-short	mutate/src/render_prune.rs	(a dry run; pass --yes to remove them)	(a dry run)	1	-
+RPR07-the-removed-count-is-the-total	mutate/src/render_prune.rs	record(s) removed", plan.len()	record(s) removed", total	1	-
+LKY01-keys-are-not-sorted	mutate/src/ledger_keys.rs	keys.sort();	();	1	-
+LKY02-a-file-shard-is-walked	mutate/src/ledger_keys.rs	if !shard.file_type().is_ok_and(|kind| kind.is_dir()) {	if false {	1	-
+LKY03-keys-are-not-collected	mutate/src/ledger_keys.rs	keys.push(key);	();	1	-
+LKY04-a-missing-ledger-is-an-error	mutate/src/ledger_keys.rs	if error.kind() == std::io::ErrorKind::NotFound => {	if error.kind() != std::io::ErrorKind::NotFound => {	1	-
+LKY05-the-wrong-version-directory	mutate/src/ledger_keys.rs	let version = root.join("v1");	let version = root.join("v2");	1	-
+LRM01-removing-twice-is-an-error	mutate/src/ledger_remove.rs	if error.kind() == std::io::ErrorKind::NotFound => {	if error.kind() != std::io::ErrorKind::NotFound => {	1	-
+PAL01-every-process-exists	mutate/src/process_alive.rs	.is_ok_and(|status| status.success())	.is_ok_and(|_| true)	1	-
+PAL02-only-the-first-process-is-asked-about	mutate/src/process_alive.rs	.args(["-p", &pid.to_string()])	.args(["-p", "1"])	1	-
+RLK01-the-lock-does-not-exclude	mutate/src/run_lock.rs	options.write(true).create_new(true);	options.write(true).create(true);	1	-
+RLK02-the-lock-is-world-readable	mutate/src/run_lock.rs	std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);	std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o644);	1	-
+RLK03-a-live-lock-is-replaced	mutate/src/run_lock.rs	if crate::process_alive::process_alive(owner) || attempt == 1 {	if crate::process_alive::process_alive(owner) && attempt == 1 {	1	-
+RLK04-liveness-is-not-asked	mutate/src/run_lock.rs	if crate::process_alive::process_alive(owner) || attempt == 1 {	if false || attempt == 1 {	1	-
+RLK05-the-pid-written-is-wrong	mutate/src/run_lock.rs	pid.to_string().as_bytes()	b"1"	1	-
+RLK06-a-stale-lock-is-not-removed	mutate/src/run_lock.rs	std::fs::remove_file(path).map_err(|error| refused(error.to_string()))?;	();	1	-
+RLK07-a-foreign-lock-is-removed-on-drop	mutate/src/run_lock.rs	text.trim() == self.pid.to_string()	true	1	-
+RLK08-a-padded-pid-is-not-a-number	mutate/src/run_lock.rs	ascii_number(text.trim())	ascii_number(&text)	1	-
+MRS01-roots-lose-their-names	mutate/src/measure_roots.rs	(name.to_string(), crate::tree_hash::tree_hash(&files))	(std::string::String::new(), crate::tree_hash::tree_hash(&files))	1	-
+MRS02-every-root-hashes-alike	mutate/src/measure_roots.rs	crate::tree_hash::tree_hash(&files)	crate::tree_hash::tree_hash(&[])	1	-
+SFR01-the-ledger-moves	mutate/src/settings_for.rs	repository.join(".gate/ledger")	repository.join(".gate/ledgers")	1	-
+SFR02-the-journal-moves	mutate/src/settings_for.rs	repository.join(".gate/journal")	repository.join(".gate/journals")	1	-
+SFR03-the-lock-moves	mutate/src/settings_for.rs	repository.join(".gate/run.lock")	repository.join(".gate/run.lck")	1	-
+SFR04-the-output-moves	mutate/src/settings_for.rs	repository.join("target/mutation")	repository.join("target/mutations")	1	-
+SFR05-the-timeout-is-a-second-longer	mutate/src/settings_for.rs	std::time::Duration::from_secs(options.timeout_seconds)	std::time::Duration::from_secs(options.timeout_seconds + 1)	1	-
+SFR06-reverify-is-lost	mutate/src/settings_for.rs	reverify: options.reverify,	reverify: 0,	1	-
+SFR07-the-clock-is-lost	mutate/src/settings_for.rs	now_seconds,	now_seconds: 0,	1	-
+SFR08-the-instrument-is-lost	mutate/src/settings_for.rs	instrument,	instrument: crate::key::Key::of(b"x"),	1	-
+SFR09-the-environment-is-lost	mutate/src/settings_for.rs	environment,	environment: std::vec::Vec::new(),	1	-
+BSL01-a-pass-is-red	mutate/src/baseline.rs	crate::judged::Judged::Passed => std::option::Option::None,	crate::judged::Judged::Passed => std::option::Option::Some(std::vec::Vec::new()),	1	-
+BSL02-the-exit-code-is-ignored	mutate/src/baseline.rs	classify_judge(run.exit_code, run.timed_out, &run.output)	classify_judge(Some(0), run.timed_out, &run.output)	1	-
+BSL03-no-log-is-shown	mutate/src/baseline.rs	tail_lines(&run.output, SHOWN)	tail_lines(&run.output, 0)	1	-
+MGT01-no-root-is-measured	mutate/src/measure_gate.rs	measure_roots(&settings.repository, gate.compiles)?	measure_roots(&settings.repository, &[])?	1	-
+MGT02-the-instrument-is-not-in-the-base	mutate/src/measure_gate.rs	instrument: &settings.instrument,	instrument: &crate::key::Key::of(b""),	1	-
+MGT03-the-flags-are-not-in-the-base	mutate/src/measure_gate.rs	flags: &flags,	flags: &[],	1	-
+MGT04-the-environment-is-not-in-the-base	mutate/src/measure_gate.rs	environment: &environment,	environment: &[],	1	-
+MGT05-the-data-is-not-in-the-base	mutate/src/measure_gate.rs	data: &data,	data: &[],	1	-
+MGT06-the-roots-are-not-in-the-base	mutate/src/measure_gate.rs	roots: &roots,	roots: &[],	1	-
+MGT07-the-toolchain-is-not-in-the-base	mutate/src/measure_gate.rs	toolchain: &toolchain,	toolchain: "",	1	-
+RWT01-a-moved-tree-is-not-noticed	mutate/src/run_row.rs	if !moved.is_empty() {	if false {	1	-
+RWT02-a-moved-tree-is-a-failure	mutate/src/run_row.rs	crate::gate_exit::GateExit::TreeChanged,	crate::gate_exit::GateExit::Failed,	1	-
+RWT03-reverify-is-ignored	mutate/src/run_row.rs	if reverify {	if false {	1	-
+RWT04-a-false-record-is-kept	mutate/src/run_row.rs	crate::ledger_remove::ledger_remove(&run.settings.ledger, key)?;	();	1	-
+RWT05-a-false-record-is-a-failure	mutate/src/run_row.rs	crate::gate_exit::GateExit::ReverifyFailed,	crate::gate_exit::GateExit::Failed,	1	-
+RWT06-a-reverified-kill-is-served	mutate/src/run_row.rs	crate::row_outcome::RowOutcome::Reverified(tests)	crate::row_outcome::RowOutcome::Served(tests)	1	-
+RWT07-the-record-has-the-wrong-base	mutate/src/run_row.rs	&run.measured.base,	&crate::key::Key::of(b""),	1	-
+RWT08-the-record-has-no-time	mutate/src/run_row.rs	run.settings.now_seconds,	0,	1	-
+RWT09-nothing-is-recorded	mutate/src/run_row.rs	crate::ledger_put::ledger_put(&run.settings.ledger, &record)	std::result::Result::<(), crate::mutate_error::MutateError>::Ok(())	1	-
+RWT10-a-failed-record-is-not-reported	mutate/src/run_row.rs	reason: std::format!("{error}"),	reason: std::string::String::new(),	1	-
+RGT01-the-day-number-is-wrong	mutate/src/run_gate.rs	settings.now_seconds / 86_400,	settings.now_seconds / 86_401,	1	-
+RGT02-reverify-is-lost	mutate/src/run_gate.rs	settings.reverify,	0,	1	-
+RGT03-a-baseline-is-skipped-when-any-is-served	mutate/src/run_gate.rs	if parts.to_run.is_empty() && picked.is_empty() {	if parts.to_run.is_empty() || picked.is_empty() {	1	-
+RGT04-a-reverified-row-is-served	mutate/src/run_gate.rs	std::option::Option::Some((_, record)) if !reverify => {	std::option::Option::Some((_, record)) if reverify => {	1	-
+RGT05-a-red-baseline-is-a-failure	mutate/src/run_gate.rs	crate::gate_exit::GateExit::BaselineRed);	crate::gate_exit::GateExit::Failed);	1	-
+RGT06-every-gate-passes	mutate/src/run_gate.rs	let passed = crate::gate_counts::GateCounts::of(&outcomes).passed();	let passed = true;	1	-
+RGT07-the-wrong-served-record-is-used	mutate/src/run_gate.rs	.find(|(served_row, _)| served_row.label == row.label);	.find(|_| true);	1	-
+RGT08-the-pass-is-inverted	mutate/src/run_gate.rs	std::result::Result::Ok(if passed {	std::result::Result::Ok(if !passed {	1	-
+RGT09-nothing-is-reverified	mutate/src/run_gate.rs	let reverify = picked.contains(&row.label);	let reverify = false;	1	-
+RGT10-the-judge-has-no-time	mutate/src/run_gate.rs	timeout: settings.timeout,	timeout: std::time::Duration::from_millis(1),	1	-
+RGT11-the-judge-runs-in-the-repository-root	mutate/src/run_gate.rs	directory: &directory,	directory: &settings.repository,	1	-
+RGT12-the-journal-is-elsewhere	mutate/src/run_gate.rs	journal: &settings.journal,	journal: &settings.output,	1	-
+RGT13-the-judge-environment-is-not-passed-to-mutants	mutate/src/run_gate.rs	environment: judge_environment,	environment: &[],	1	-
+RGT14-the-baseline-gets-no-environment	mutate/src/run_gate.rs	baseline(&directory, &flags, judge_environment, settings.timeout)	baseline(&directory, &flags, &[], settings.timeout)	1	-
+REV01-the-header-has-no-slash	mutate/src/render_event.rs	"mutation gate: {list}, tests run in {root}/"	"mutation gate: {list}, tests run in {root}"	1	-
+REV02-unreadable-says-trusted	mutate/src/render_event.rs	cannot be believed ({reason}); it will run	cannot be trusted ({reason}); it will run	1	-
+REV03-skipped-says-skipped	mutate/src/render_event.rs	"baseline: not needed (every kill is served from the ledger)"	"baseline: skipped"	1	-
+REV04-passed-says-ok	mutate/src/render_event.rs	"baseline: the unmutated tree passes its judge"	"baseline: ok"	1	-
+REV05-red-says-failed	mutate/src/render_event.rs	"BASELINE RED: the unmutated tests already fail	"BASELINE FAILED: the unmutated tests already fail	1	-
+REV06-the-tree-moved	mutate/src/render_event.rs	"TREE CHANGED: {} changed while the gate ran	"TREE MOVED: {} changed while the gate ran	1	-
+REV07-roots-join-without-a-space	mutate/src/render_event.rs	roots.join(", ")	roots.join(",")	1	-
+REV08-reverify-says-failure	mutate/src/render_event.rs	"REVERIFY FAILED: {label} was served	"REVERIFY FAILURE: {label} was served	1	-
+REV09-record-says-cannot	mutate/src/render_event.rs	"ledger: could not record {label}: {reason}"	"ledger: cannot record {label}: {reason}"	1	-
+REV10-the-log-tail-is-dropped	mutate/src/render_event.rs	.chain(tail.iter().cloned())	.chain(std::iter::empty())	1	-
+REV11-the-served-count-is-the-run-count	mutate/src/render_event.rs	served: *served,	served: *run,	1	-
+REV12-the-run-count-is-the-served-count	mutate/src/render_event.rs	run: *run,	run: *served,	1	-
+REV13-the-unreadable-count-is-the-run-count	mutate/src/render_event.rs	unreadable: *unreadable }	unreadable: *run }	1	-
+RMT01-a-path-outside-the-repository-is-edited	mutate/src/run_mutant.rs	crate::list_file_path::list_file_path(context.repository, &row.file)	std::option::Option::Some(context.repository.join(&row.file))	1	-
+RGS01-a-pending-journal-is-ignored	mutate/src/run_gates.rs	if pending != crate::gate_exit::GateExit::Ok {	if false {	1	-
+RGS02-a-pending-journal-is-a-failure	mutate/src/run_gates.rs	return pending;	return crate::gate_exit::GateExit::Failed;	1	-
+RGS03-the-preflight-is-inverted	mutate/src/run_gates.rs	std::result::Result::Ok(problems) if problems.is_empty() => {}	std::result::Result::Ok(problems) if !problems.is_empty() => {}	1	-
+RGS04-a-held-lock-is-a-failure	mutate/src/run_gates.rs	return crate::gate_exit::GateExit::Refused;	return crate::gate_exit::GateExit::Failed;	1	-
+RGS05-a-stale-list-is-a-failure	mutate/src/run_gates.rs	return crate::gate_exit::GateExit::Refused;	return crate::gate_exit::GateExit::Failed;	2	-
+RGS06-the-corpus-step-is-skipped	mutate/src/run_gates.rs	let corpus = if gates.iter().any(|gate| !gate.reads.is_empty()) {	let corpus = if false {	1	-
+RGS07-the-lanes-are-swapped	mutate/src/run_gates.rs	let (lane_a, lane_b) = (lane(crate::lane::Lane::A), lane(crate::lane::Lane::B));	let (lane_a, lane_b) = (lane(crate::lane::Lane::B), lane(crate::lane::Lane::A));	1	-
+RLN01-a-stopping-outcome-does-not-stop	mutate/src/run_lane.rs	let stop = crate::run_exit::STOPPING.contains(&result.exit);	let stop = false;	1	-
+RLN02-the-lane-stops-at-the-first-gate	mutate/src/run_lane.rs	if stop {	if !stop {	1	-
+RLN03-the-progress-line-has-no-dots	mutate/src/run_lane.rs	"lane {letter}: {} ...",	"lane {letter}: {}",	1	-
+RLN04-the-exit-code-is-always-zero	mutate/src/run_lane.rs	result.exit.code(),	0,	1	-
+ROG01-the-summary-line-is-not-kept	mutate/src/run_one_gate.rs	if line.starts_with("== ") && line.contains(" mutants:") {	if false {	1	-
+ROG02-the-exit-file-has-no-line-break	mutate/src/run_one_gate.rs	std::format!("{}\n", exit.code())	std::format!("{}", exit.code())	1	-
+ROG03-a-tool-failure-is-not-written	mutate/src/run_one_gate.rs	write(&std::format!("{error}"));	();	1	-
+ROG04-the-out-file-is-the-exit-file	mutate/src/run_one_gate.rs	std::format!("{}.out", gate.name)	std::format!("{}.exit", gate.name)	1	-
+ERX01-a-failed-restore-is-a-refusal	mutate/src/error_exit.rs	crate::gate_exit::GateExit::RestoreFailed	crate::gate_exit::GateExit::Refused	1	-
+ERX02-other-failures-are-failures	mutate/src/error_exit.rs	_ => crate::gate_exit::GateExit::Refused,	_ => crate::gate_exit::GateExit::Failed,	1	-
+TLN01-the-tail-is-empty	mutate/src/tail_lines.rs	lines.len().saturating_sub(count)	lines.len()	1	-
+TLN02-the-tail-is-one-line-too-long	mutate/src/tail_lines.rs	.saturating_sub(count)	.saturating_sub(count + 1)	1	-
+GRW01-the-list-is-in-the-wrong-directory	mutate/src/gate_rows.rs	.join("scripts")	.join("script")	1	-
+SNT01-a-stale-copy-is-kept	mutate/src/snapshot_tree.rs	let _ = std::fs::remove_dir_all(to);	();	1	-
+SNT02-the-count-is-zero	mutate/src/snapshot_tree.rs	std::result::Result::Ok(files.len())	std::result::Result::Ok(0)	1	-
+SNT03-every-file-has-one-name	mutate/src/snapshot_tree.rs	let target = to.join(relative);	let target = to.join("x");	1	-
+PCM01-a-clean-journal-is-pending	mutate/src/pending_command.rs	std::result::Result::Ok(entries) if entries.is_empty() => (	std::result::Result::Ok(entries) if !entries.is_empty() => (	1	-
+PCM02-a-pending-entry-is-a-failure	mutate/src/pending_command.rs	crate::gate_exit::GateExit::JournalPending,	crate::gate_exit::GateExit::Failed,	1	-
+PCM03-an-unreadable-journal-is-clean	mutate/src/pending_command.rs	crate::gate_exit::GateExit::JournalPending,	crate::gate_exit::GateExit::Ok,	2	-
+RCV01-a-nothing-to-recover-run-restores	mutate/src/recover_command.rs	std::result::Result::Ok(files) if files.is_empty() => (	std::result::Result::Ok(files) if !files.is_empty() => (	1	-
+RCV02-a-failed-restore-is-a-failure	mutate/src/recover_command.rs	crate::gate_exit::GateExit::RestoreFailed,	crate::gate_exit::GateExit::Failed,	1	-
+PRC01-prune-does-the-opposite	mutate/src/prune_command.rs	if yes {	if !yes {	1	-
+PRC02-the-ledger-is-not-asked	mutate/src/prune_command.rs	crate::ledger_get::ledger_get(ledger, key)	crate::lookup::Lookup::Miss	1	-
+PRC03-the-age-is-ignored	mutate/src/prune_command.rs	crate::prune_plan::prune_plan(&found, now_seconds, older_than_days)	crate::prune_plan::prune_plan(&found, now_seconds, 30)	1	-
+CMC01-nothing-compared-agrees	mutate/src/compare_command.rs	comparison.compared > 0 &&	true &&	1	-
+CMC02-a-difference-agrees	mutate/src/compare_command.rs	comparison.differences.is_empty()	true	1	-
+PFP01-the-stale-line-changes	mutate/src/preflight_problems.rs	occurrence(s) in {}, wanted {}	found in {}, wanted {}	1	-
+PFP02-the-no-op-line-changes	mutate/src/preflight_problems.rs	"NOOP {} {}:	"NOP {} {}:	1	-
+PFP03-no-file-is-readable	mutate/src/preflight_problems.rs	.and_then(|path| std::fs::read_to_string(path).ok());	.and_then(|_| std::option::Option::<std::string::String>::None);	1	-
+RSS01-a-missing-instrument-is-fine-for-run	mutate/src/resolve_settings.rs	std::result::Result::Err(error) if needs_instrument => {	std::result::Result::Err(error) if false => {	1	-
+RSS02-the-repository-is-not-made-absolute	mutate/src/resolve_settings.rs	std::fs::canonicalize(&options.repository)	std::result::Result::<std::path::PathBuf, std::io::Error>::Ok(options.repository.clone())	1	-
+RSS03-the-environment-is-lost	mutate/src/resolve_settings.rs	crate::ambient_from_process::ambient_from_process(),	std::vec::Vec::new(),	1	-
+RSS04-the-clock-is-lost	mutate/src/resolve_settings.rs	crate::unix_now::unix_now(),	0,	1	-
+IFR01-the-identity-is-read-from-the-wrong-directory	mutate/src/instrument_for.rs	repository.join("mutate")	repository.join("mutat")	1	-
+IFR02-nothing-is-excluded	mutate/src/instrument_for.rs	&crate::instrument_excluded::INSTRUMENT_EXCLUDED	&[]	1	-
+UNW01-the-clock-is-in-milliseconds	mutate/src/unix_now.rs	elapsed.as_secs()	elapsed.as_millis() as u64	1	-
+OCP01-the-snapshot-has-another-name	mutate/src/oracle_corpus.rs	"oracle-corpus",	"oracle-corpu",	1	-
+OCP02-a-stale-live-corpus-is-kept	mutate/src/oracle_corpus.rs	let _ = std::fs::remove_dir_all(settings.repository.join(source));	();	1	-
+OCP04-a-missing-corpus-is-not-refused	mutate/src/oracle_corpus.rs	if !settings.repository.join(source).is_dir() {	if false {	1	-
+DSP01-a-usage-error-is-a-failure	mutate/src/dispatch.rs	crate::gate_exit::GateExit::Refused	crate::gate_exit::GateExit::Failed	1	-
+DSP02-a-usage-error-goes-to-standard-output	mutate/src/dispatch.rs	std::eprintln!("{message}");	std::println!("{message}");	1	-
+DSP03-list-prints-nothing	mutate/src/dispatch.rs	std::print!(	std::eprint!(	1	-
+DSP04-a-commands-lines-are-not-printed	mutate/src/dispatch.rs	result.1.iter().for_each(|line| std::println!("{line}"));	();	1	-
+DSP05-the-preflight-ok-line-changes	mutate/src/dispatch.rs	pre-flight OK: every selected mutant fragment occurs, in code	pre-flight ok	1	-
+DSP06-preflight-problems-go-to-standard-output	mutate/src/dispatch.rs	problems.iter().for_each(|line| std::eprintln!("{line}"));	problems.iter().for_each(|line| std::println!("{line}"));	1	-
+DSP07-pending-needs-the-orchestrator	mutate/src/dispatch.rs	crate::command::Command::Pending => match settings(false) {	crate::command::Command::Pending => match settings(true) {	1	-
+DSP08-recover-needs-the-orchestrator	mutate/src/dispatch.rs	crate::command::Command::Recover => match settings(false) {	crate::command::Command::Recover => match settings(true) {	1	-
+DSP09-prune-needs-the-orchestrator	mutate/src/dispatch.rs	crate::command::Command::Prune => match settings(false) {	crate::command::Command::Prune => match settings(true) {	1	-
+DSP10-run-does-not-need-the-orchestrator	mutate/src/dispatch.rs	crate::command::Command::Run => match (settings(true), gates()) {	crate::command::Command::Run => match (settings(false), gates()) {	1	-
+DSP11-prune-ignores-the-age	mutate/src/dispatch.rs	options.older_than_days,	30,	1	-
+DSP12-prune-never-deletes	mutate/src/dispatch.rs	options.yes,	false,	1	-
+MGT08-an-explicit-variable-is-ignored	mutate/src/measure_gate.rs	.filter(|(name, _)| !gate.reads.contains(&name.as_str()))	.filter(|_| false)	1	-
+MGT09-a-data-variable-is-also-keyed-by-value	mutate/src/measure_gate.rs	.filter(|(name, _)| !gate.reads.contains(&name.as_str()))	.filter(|_| true)	1	-
+AM14-build-jobs-are-kept	mutate/src/ambient_environment.rs	"CARGO_BUILD_JOBS",	"CARGO_BUILD_JOBX",	1	-
+AM15-the-recursion-count-is-kept	mutate/src/ambient_environment.rs	"RUST_RECURSION_COUNT",	"RUST_RECURSION_COUNX",	1	-
