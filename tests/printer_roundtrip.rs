@@ -19,6 +19,9 @@
 //!
 //! Revision History
 //! - 2026-10-24T00:10:00Z @AI(PRD-875-EXT P2): NEW.
+//! - 2026-11-01T15:18:19Z @AI(PRD-875-EXT P11 step A1): the generator draws conditional expressions (`Ex::Cond`) too, and the vacuity guard requires
+//!   `(cond ` in the digests; the 256 programs are a new population (one more kind of node to draw), still deterministic.
+//!   One more test hands the oracle the conditional shapes whose grouping matters, by hand (`cond`).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -158,6 +161,7 @@ enum Ex {
   TypeOf(Box<Ex>),
   Binary(usize, Box<Ex>, Box<Ex>),
   Object(Vec<(usize, Ex)>),
+  Cond(Box<Ex>, Box<Ex>, Box<Ex>),
 }
 
 /// A statement, as a spec.
@@ -316,6 +320,9 @@ fn ex(depth: u32) -> Boxed<Ex> {
       Ex::Binary(op, Box::new(left), Box::new(right))
     }),
     mapped(list(boxed((index(KEYS.len()), sub())), 0..3), Ex::Object),
+    mapped((sub(), sub(), sub()), |(test, consequent, alternate)| {
+      Ex::Cond(Box::new(test), Box::new(consequent), Box::new(alternate))
+    }),
   ])
 }
 
@@ -543,6 +550,11 @@ fn build_ex(spec: &Ex, namer: &mut Namer) -> Result<Expr, Failure> {
       }
       Expr::object(built)?
     }
+    Ex::Cond(test, consequent, alternate) => Expr::conditional(
+      build_ex(test, namer)?,
+      build_ex(consequent, namer)?,
+      build_ex(alternate, namer)?,
+    ),
   })
 }
 
@@ -756,6 +768,7 @@ fn the_generator_reaches_every_construct_the_digest_covers() -> Result<(), Failu
     "(binary add ",
     "(object ",
     "(entry ",
+    "(cond ",
     "(const ",
     "(let (bind v",
     "(expr ",
@@ -811,5 +824,154 @@ fn every_generated_javascript_parses_under_the_engines_own_parser() -> Result<()
   if let Err(failure) = result {
     return Err(Failure::from(std::format!("{failure}")));
   }
+  Ok(())
+}
+
+/// A checked name.
+fn name(text: &str) -> Result<Expr, Failure> {
+  Ok(Expr::ident(
+    typewright::domain::js_literal::js_ident::JsIdent::new(text)?,
+  ))
+}
+
+/// A checked assignment target.
+fn place(text: &str) -> Result<typewright::domain::ts_module::reference::Reference, Failure> {
+  Ok(typewright::domain::ts_module::reference::Reference::name(
+    typewright::domain::js_literal::js_ident::JsIdent::new(text)?,
+  ))
+}
+
+/// A checked member read `object.text`.
+fn dot(object: Expr, text: &str) -> Result<Expr, Failure> {
+  Ok(Expr::member(
+    object,
+    typewright::domain::ts_module::member_name::MemberName::new(text)?,
+  ))
+}
+
+/// `a ? b : c`.
+fn abc() -> Result<Expr, Failure> {
+  Ok(Expr::conditional(name("a")?, name("b")?, name("c")?))
+}
+
+/// The conditional inside itself, and the looser forms that must be grouped as a test.
+fn nested_shapes() -> Result<Vec<Expr>, Failure> {
+  let or = typewright::domain::ts_module::binary_op::BinaryOp::Or;
+  Ok(vec![
+    abc()?,
+    Expr::conditional(
+      name("a")?,
+      name("b")?,
+      Expr::conditional(name("c")?, name("d")?, name("e")?),
+    ),
+    Expr::conditional(
+      name("a")?,
+      Expr::conditional(name("b")?, name("c")?, name("d")?),
+      name("e")?,
+    ),
+    Expr::conditional(abc()?, name("d")?, name("e")?),
+    Expr::conditional(
+      Expr::assign(place("a")?, name("b")?),
+      name("c")?,
+      name("d")?,
+    ),
+    Expr::conditional(
+      Expr::binary(or, name("a")?, name("b")?),
+      name("c")?,
+      name("d")?,
+    ),
+  ])
+}
+
+/// The branches: an annotated arrow whose return type is erased, an assignment and an arrow, never grouped.
+fn branch_shapes() -> Result<Vec<Expr>, Failure> {
+  let void = typewright::domain::ts_module::types::TsType::Void;
+  Ok(vec![
+    Expr::conditional(
+      name("x")?,
+      Expr::arrow(vec![], Some(void), vec![]),
+      name("y")?,
+    ),
+    Expr::conditional(
+      name("x")?,
+      Expr::assign(place("a")?, name("b")?),
+      Expr::arrow(vec![], None, vec![]),
+    ),
+  ])
+}
+
+/// The conditional as a member object, a callee and a prefix operand; as the head of a statement led by a
+/// contextual keyword or an object literal; and returned from an arrow.
+fn tight_and_head_shapes() -> Result<Vec<Expr>, Failure> {
+  Ok(vec![
+    dot(abc()?, "d")?,
+    Expr::call(abc()?, vec![]),
+    Expr::logical_not(abc()?),
+    Expr::conditional(name("type")?, name("a")?, name("b")?),
+    Expr::conditional(name("async")?, name("declare")?, name("abstract")?),
+    Expr::conditional(dot(Expr::object(vec![])?, "x")?, name("a")?, name("b")?),
+    Expr::call(
+      name("f")?,
+      vec![Expr::arrow(vec![], None, vec![Stmt::Return(Some(abc()?))])],
+    ),
+  ])
+}
+
+/// A conditional on each side of each of the six binary operators.
+fn operand_shapes() -> Result<Vec<Expr>, Failure> {
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  let sides = |op: Op| -> Result<[Expr; 2], Failure> {
+    Ok([
+      Expr::binary(op, abc()?, name("x")?),
+      Expr::binary(op, name("x")?, abc()?),
+    ])
+  };
+  Ok(
+    [
+      Op::StrictEquals,
+      Op::StrictNotEquals,
+      Op::And,
+      Op::Or,
+      Op::InstanceOf,
+      Op::Add,
+    ]
+    .into_iter()
+    .map(sides)
+    .collect::<Result<Vec<[Expr; 2]>, Failure>>()?
+    .into_iter()
+    .flatten()
+    .collect(),
+  )
+}
+
+#[test]
+fn conditional_shapes_are_emitted_to_the_corpus_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding the conditional shapes whose grouping matters (a chain, a conditional in the
+  // consequent and as the test, an assignment or `||` as the test, an annotated arrow, an assignment and an arrow
+  // in the branches, a member object, a callee, a prefix operand, a conditional on each side of each binary
+  // operator, a statement led by a contextual keyword or an object literal, and one returned from an arrow) is
+  // built, printed twice (the prints are equal) and written to the corpus as `cond`.
+  // Justification: the generated programs reach the conditional by chance; these are the shapes whose grouping
+  // the printer must get right, handed to the oracle on purpose, so oxc's parse of the TypeScript and the engine's
+  // parse of the JavaScript must both read back the tree the model holds.
+  let values: Vec<Expr> = [
+    nested_shapes()?,
+    branch_shapes()?,
+    tight_and_head_shapes()?,
+    operand_shapes()?,
+  ]
+  .into_iter()
+  .flatten()
+  .collect();
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    values.into_iter().map(Stmt::Expression).collect(),
+  );
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&module),
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  corpus::emit("cond", &module)?;
   Ok(())
 }

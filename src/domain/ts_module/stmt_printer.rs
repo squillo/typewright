@@ -14,7 +14,7 @@
 //! `namespace`, `using`, `declare`, `abstract`, `async` or `global` as the start of a declaration
 //! when the next token on the same line is an identifier (after `module`/`namespace` also a string,
 //! after `global` also `{`; `isStartOfDeclaration`). No node here can put any of those right after a
-//! leading name: a name is followed only by `.`, `(`, `=`, a binary operator (a punctuator or the
+//! leading name: a name is followed only by `.`, `(`, `=`, `?` (a conditional), a binary operator (a punctuator or the
 //! reserved word `instanceof`), `,`, `)` or `;`, and there is no `as` node. So such a statement always
 //! prints as the expression it is (a test pins three).
 //!
@@ -36,6 +36,9 @@
 //!   the generated-program check; the whole-object output is byte-identical (`({ ok: true });`).
 //! - 2026-10-24T19:55:00Z @AI(PRD-875-EXT P1): `Stmt::HtmlSink` prints as the expression statement of
 //!   `HtmlSinkWrite::as_untyped_expr`, so a typed sink write is byte-identical to the untyped form.
+//! - 2026-11-01T15:16:20Z @AI(PRD-875-EXT P11 step A1): the statement-head paragraph now lists `?` among what can follow a leading name (a
+//!   conditional), and one test pins three such statements; no existing test or expectation changed.
+//! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 2 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt(
@@ -90,9 +93,7 @@ pub(crate) fn print_declaration(
   writer.space();
   crate::domain::ts_module::binding_printer::print_binding(writer, binding, projection);
   if let std::option::Option::Some(value) = init {
-    writer.space();
-    writer.token(crate::domain::ts_module::token::Token::Assign);
-    writer.space();
+    writer.spaced(crate::domain::ts_module::token::Token::Assign);
     crate::domain::ts_module::expr_printer::print_expr(writer, value, projection);
   }
   writer.token(crate::domain::ts_module::token::Token::Semicolon);
@@ -142,9 +143,7 @@ fn print_if(
   writer.space();
   crate::domain::ts_module::block_printer::print_block(writer, consequent, projection);
   if let std::option::Option::Some(otherwise) = alternate {
-    writer.space();
-    writer.token(crate::domain::ts_module::token::Token::Else);
-    writer.space();
+    writer.spaced(crate::domain::ts_module::token::Token::Else);
     crate::domain::ts_module::block_printer::print_block(writer, otherwise, projection);
   }
 }
@@ -706,5 +705,37 @@ mod tests {
       },
     );
     pins(&on_object, "({}.innerHTML = 'x');", "({}.innerHTML = 'x');");
+  }
+
+  #[test]
+  fn a_statement_led_by_a_contextual_keyword_and_a_conditional_stays_an_expression() {
+    // Test: `type ? a : b;`, `async ? declare : abstract;` and a conditional whose test is an object member
+    // (`event.target ? a : b;`) print the same in both projections, with nothing inserted.
+    // Justification: a conditional can now follow a leading name with `?`. TypeScript starts a declaration at
+    // `type`, `async` and the like only when an identifier follows on the same line, and `?` is not one, so these
+    // stay expressions; the generated-program check feeds the printed text to a real TypeScript parser.
+    let value = |test: crate::domain::ts_module::expr::Expr,
+                 consequent: crate::domain::ts_module::expr::Expr,
+                 alternate: crate::domain::ts_module::expr::Expr| {
+      crate::domain::ts_module::stmt::Stmt::Expression(
+        crate::domain::ts_module::expr::Expr::conditional(test, consequent, alternate),
+      )
+    };
+    pins(
+      &value(name("type"), name("a"), name("b")),
+      "type ? a : b;",
+      "type ? a : b;",
+    );
+    pins(
+      &value(name("async"), name("declare"), name("abstract")),
+      "async ? declare : abstract;",
+      "async ? declare : abstract;",
+    );
+    let target = crate::domain::ts_module::expr::Expr::member(name("event"), property("target"));
+    pins(
+      &value(target, name("a"), name("b")),
+      "event.target ? a : b;",
+      "event.target ? a : b;",
+    );
   }
 }

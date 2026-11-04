@@ -10,15 +10,23 @@
 //! - a nested `undefined` (`{a: undefined}`, `[undefined]`): `JSON.stringify` would omit or null it; read the
 //!   member's own path instead, which answers `Undefined` exactly;
 //! - a Date, a Map, a Set, a class instance (a non-plain object), a lone-surrogate string, a cycle.
+//! - a value nested deeper than `MAX_DEPTH` levels: the walk is bounded by that limit, never by the process stack, so a
+//!   pathological value (a self-holding one, should the cycle check be absent, or a hostile deep one) is an ANSWER, not
+//!   a stack overflow that aborts the whole test process and names no failing test.
 //!
 //! A number that is integral and within 2^53 becomes a JSON integer (`1.0` reads as `1`, `-0` as `0`),
 //! because JavaScript has one number type and `serde_json` distinguishes `1` from `1.0`.
 //!
 //! Revision History
 //! - 2026-10-23T15:01:24Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-02T03:08:17Z @AI(PRD-875-EXT P11 step A1 closure, found by the Rust runner's bootstrap run): `MAX_DEPTH`; a value nested deeper is refused as "nested deeper than 64 levels". The Rust runner judged H06 (the cycle check removed) CRASHED, not killed: the walk recursed until the stack overflowed and the process aborted, so no test could fail by name.
 
 /// The largest integer a double holds exactly.
 const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_992.0;
+
+/// The deepest nesting of arrays and plain objects the reader walks. A value nested deeper is REFUSED, so the
+/// recursion is bounded by this limit and not by the process stack.
+const MAX_DEPTH: usize = 64;
 
 /// `value` as a `ReadValue`, or why it cannot be read.
 pub fn from_js(
@@ -96,6 +104,9 @@ fn object_json(
   }
   if stack.contains(object) {
     return std::result::Result::Err(std::string::String::from("a cycle"));
+  }
+  if stack.len() >= MAX_DEPTH {
+    return std::result::Result::Err(std::format!("nested deeper than {MAX_DEPTH} levels"));
   }
   stack.push(object.clone());
   let json = if object.is_array() {

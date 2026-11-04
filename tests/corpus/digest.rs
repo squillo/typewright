@@ -19,6 +19,7 @@
 //! EXPR     := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!           | (call EXPR EXPR*) | (arrow (params BIND*) BODY) | (arrow (params BIND*) (returns TYPE) BODY)
 //!           | (assign EXPR EXPR) | (unary not|typeof EXPR) | (binary OP EXPR EXPR) | (object (entry STR EXPR)*)
+//!           | (cond EXPR EXPR EXPR)
 //! BODY     := (body STMT*)
 //! OP       := eq | ne | and | or | instanceof | add
 //! TYPE     := (ty dom NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
@@ -44,6 +45,8 @@
 //! - 2026-10-23T21:40:00Z @AI(PRD-875-EXT P2): NEW.
 //! - 2026-10-24T20:05:00Z @AI(PRD-875-EXT P1): `Stmt::HtmlSink` digests as the expression statement of its
 //!   untyped form (no new grammar node, so the oracle's walker is unchanged).
+//! - 2026-11-01T15:17:42Z @AI(PRD-875-EXT P11 step A1): `Expr::Conditional` digests as `(cond TEST CONSEQUENT ALTERNATE)`, a new grammar node the
+//!   oracle's walker restates (`oracle/src/digest.rs`); no existing node changed.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -298,6 +301,19 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
         expr(entry.value(), typed, out);
         out.push(')');
       }
+      out.push(')');
+    }
+    typewright::domain::ts_module::expr::Expr::Conditional {
+      test,
+      consequent,
+      alternate,
+    } => {
+      out.push_str("(cond ");
+      expr(test, typed, out);
+      out.push(' ');
+      expr(consequent, typed, out);
+      out.push(' ');
+      expr(alternate, typed, out);
       out.push(')');
     }
   }

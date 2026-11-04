@@ -20,6 +20,9 @@
 //! - 2026-10-23T23:15:00Z @AI(PRD-875-EXT P2): NEW.
 //! - 2026-10-24T22:35:00Z @AI(PRD-875-EXT P1): the dependency marker for html5ever and its tree builder (the
 //!   library now uses them); no test changed.
+//! - 2026-11-01T15:18:05Z @AI(PRD-875-EXT P11 step A1): four rows for the conditional expression (plain, a conditional as the test, a chain
+//!   in the alternate, an annotated arrow in the consequent), each with its hand-derived digest and a one-token tamper;
+//!   no existing row changed.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -611,6 +614,34 @@ fn rows() -> std::vec::Vec<Row> {
       "(iife (return))",
       "return;",
       "return a;"
+    ),
+    js(
+      "conditional",
+      "x(a ? b : c);",
+      "(expr (call (name x) (cond (name a) (name b) (name c))))",
+      "a ? b : c",
+      "a ? c : b"
+    ),
+    js(
+      "a conditional whose test is a conditional keeps its group",
+      "x((a ? b : c) ? d : e);",
+      "(expr (call (name x) (cond (cond (name a) (name b) (name c)) (name d) (name e))))",
+      "(a ? b : c) ? d : e",
+      "a ? b : c ? d : e"
+    ),
+    js(
+      "a conditional in the alternate chains to the right",
+      "x(a ? b : c ? d : e);",
+      "(expr (call (name x) (cond (name a) (name b) (cond (name c) (name d) (name e)))))",
+      "a ? b : c ? d : e",
+      "(a ? b : c) ? d : e"
+    ),
+    ts(
+      "a conditional with an annotated arrow in the consequent",
+      "x(a ? (): void => { return; } : b);",
+      "(expr (call (name x) (cond (name a) (arrow (params) (returns (ty void)) (body (return))) (name b))))",
+      "(): void",
+      "(): null"
     ),
   ]
 }

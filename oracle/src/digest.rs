@@ -19,6 +19,7 @@
 //! EXPR    := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!          | (call EXPR EXPR*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
 //!          | (unary not|typeof EXPR) | (binary eq|ne|and|or|instanceof|add EXPR EXPR) | (object (entry STR EXPR)*)
+//!          | (cond EXPR EXPR EXPR)
 //! TYPE    := (ty dom NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
 //! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
 //! ```
@@ -40,6 +41,8 @@
 //! - 2026-10-24T01:30:00Z @AI(PRD-875-EXT P2): a program whose only statement is `export {};` digests as
 //!   `(program)` (found by the generated corpus: the printer's empty-module idiom against the model's empty
 //!   item list).
+//! - 2026-11-01T15:17:42Z @AI(PRD-875-EXT P11 step A1): a conditional expression digests as `(cond TEST CONSEQUENT ALTERNATE)`, the same node the
+//!   generator's digest writes for `Expr::Conditional`; no existing node changed.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -334,6 +337,15 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut std::string::String) {
       target(&assignment.left, out);
       out.push(' ');
       expr(&assignment.right, out);
+      out.push(')');
+    }
+    oxc::ast::ast::Expression::ConditionalExpression(conditional) => {
+      out.push_str("(cond ");
+      expr(&conditional.test, out);
+      out.push(' ');
+      expr(&conditional.consequent, out);
+      out.push(' ');
+      expr(&conditional.alternate, out);
       out.push(')');
     }
     oxc::ast::ast::Expression::UnaryExpression(unary) => unary_digest(unary, out),

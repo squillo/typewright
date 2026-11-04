@@ -32,6 +32,8 @@
 //!   appended LAST with `object` (the fallible builder: a `__proto__` key is refused with its
 //!   position through `property_key::check_property_key`), and `type_of` (`UnaryOp::TypeOf`).
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-11-01T15:14:29Z @AI(PRD-875-EXT P11 step A1): `Conditional { test, consequent, alternate }` appended LAST with `conditional`
+//!   (the ternary this preamble listed as to come); no existing node or builder changed.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -85,6 +87,17 @@ pub enum Expr {
   /// `{ key: value, … }`, the entries in order (`{}` when empty). A primary; as a statement head
   /// the printer parenthesizes it so it is never read as a block.
   Object(std::vec::Vec<crate::domain::ts_module::object_entry::ObjectEntry>),
+  /// `test ? consequent : alternate`. The test is grouped when it binds as loosely as a conditional (a
+  /// conditional, an assignment or an arrow); the branches are assignment-level in the grammar, so the
+  /// printer never groups them.
+  Conditional {
+    /// The condition.
+    test: std::boxed::Box<Expr>,
+    /// The value when the condition holds.
+    consequent: std::boxed::Box<Expr>,
+    /// The value otherwise.
+    alternate: std::boxed::Box<Expr>,
+  },
 }
 
 impl Expr {
@@ -243,6 +256,27 @@ impl Expr {
       operand: std::boxed::Box::new(operand),
     }
   }
+
+  /// `test ? consequent : alternate`.
+  ///
+  /// ```
+  /// let pick = typewright::domain::ts_module::expr::Expr::conditional(
+  ///   typewright::domain::ts_module::expr::Expr::boolean(true),
+  ///   typewright::domain::ts_module::expr::Expr::string("yes"),
+  ///   typewright::domain::ts_module::expr::Expr::string("no"),
+  /// );
+  /// std::assert!(std::matches!(
+  ///   pick,
+  ///   typewright::domain::ts_module::expr::Expr::Conditional { .. }
+  /// ));
+  /// ```
+  pub fn conditional(test: Expr, consequent: Expr, alternate: Expr) -> Expr {
+    Expr::Conditional {
+      test: std::boxed::Box::new(test),
+      consequent: std::boxed::Box::new(consequent),
+      alternate: std::boxed::Box::new(alternate),
+    }
+  }
 }
 
 #[cfg(test)]
@@ -363,6 +397,35 @@ mod tests {
       ),
       super::Expr::DomClass(
         crate::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement
+      )
+    );
+  }
+
+  #[test]
+  fn a_conditional_keeps_its_test_and_both_branches_in_their_fields() {
+    // Test: `conditional` builds exactly the node with the test, the consequent and the alternate in those
+    // fields, and swapping the branches builds a different value.
+    // Justification: the printer reads the fields by name; a builder that crossed the branches would print the
+    // opposite program.
+    let built = super::Expr::conditional(
+      super::Expr::ident(ident("ready")),
+      super::Expr::string("yes"),
+      super::Expr::string("no"),
+    );
+    std::assert_eq!(
+      built,
+      super::Expr::Conditional {
+        test: std::boxed::Box::new(super::Expr::ident(ident("ready"))),
+        consequent: std::boxed::Box::new(super::Expr::string("yes")),
+        alternate: std::boxed::Box::new(super::Expr::string("no")),
+      }
+    );
+    std::assert_ne!(
+      built,
+      super::Expr::conditional(
+        super::Expr::ident(ident("ready")),
+        super::Expr::string("no"),
+        super::Expr::string("yes"),
       )
     );
   }

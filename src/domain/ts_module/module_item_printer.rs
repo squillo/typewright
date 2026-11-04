@@ -11,6 +11,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW leaf: `print_items` and its private helpers.
+//! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 2 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
 
 /// Writes `items`, one per line (`export {};` when there are none).
 pub(crate) fn print_items(
@@ -83,9 +84,7 @@ fn print_import(
     crate::domain::ts_module::import_clause::ImportClause::SideEffect => {}
     crate::domain::ts_module::import_clause::ImportClause::Named(names) => {
       print_names(writer, names);
-      writer.space();
-      writer.token(crate::domain::ts_module::token::Token::From);
-      writer.space();
+      writer.spaced(crate::domain::ts_module::token::Token::From);
     }
   }
   writer.string_literal(specifier);
@@ -110,9 +109,7 @@ fn print_names(
     }
     writer.ident(name.imported());
     if name.imported() != name.local() {
-      writer.space();
-      writer.token(crate::domain::ts_module::token::Token::As);
-      writer.space();
+      writer.spaced(crate::domain::ts_module::token::Token::As);
       writer.ident(name.local());
     }
   }

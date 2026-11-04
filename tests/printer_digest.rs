@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T22:05:00Z @AI(PRD-875-EXT P2): NEW.
+//! - 2026-11-01T15:18:50Z @AI(PRD-875-EXT P11 step A1): one test pins the `(cond ...)` node, hand-derived from the grammar; no existing test changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -398,6 +399,46 @@ fn a_typed_html_sink_digests_as_the_expression_statement_it_prints_as() -> Resul
   std::assert_eq!(
     write(Sink::DocumentWrite { html: html()? }),
     "(program (iife (expr (call (member (name document) write) (str \"<b>\")))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_conditional_digests_as_cond_with_its_three_parts_in_order() -> Result<(), Failure> {
+  // Test: `a ? b : c` digests as `(cond (name a) (name b) (name c))`; a conditional in the alternate, in the
+  // consequent and as the test digest as three different texts, each with the inner `(cond ...)` where the model
+  // put it.
+  // Justification: the digest is the model-side half of the printer check, derived here by hand from the grammar
+  // (`(cond EXPR EXPR EXPR)`); a digest that crossed the branches, or flattened a nested conditional, would let a
+  // printer that mis-grouped one pass the comparison for the wrong reason.
+  let abc =
+    || -> Result<Expr, Failure> { Ok(Expr::conditional(name("a")?, name("b")?, name("c")?)) };
+  std::assert_eq!(
+    of_expr(abc()?),
+    "(program (iife (expr (cond (name a) (name b) (name c)))))"
+  );
+  let chain = Expr::conditional(
+    name("a")?,
+    name("b")?,
+    Expr::conditional(name("c")?, name("d")?, name("e")?),
+  );
+  std::assert_eq!(
+    of_expr(chain),
+    "(program (iife (expr (cond (name a) (name b) (cond (name c) (name d) (name e))))))"
+  );
+  let in_consequent = Expr::conditional(
+    name("a")?,
+    Expr::conditional(name("b")?, name("c")?, name("d")?),
+    name("e")?,
+  );
+  std::assert_eq!(
+    of_expr(in_consequent),
+    "(program (iife (expr (cond (name a) (cond (name b) (name c) (name d)) (name e)))))"
+  );
+  let in_test = Expr::conditional(abc()?, name("d")?, name("e")?);
+  std::assert_eq!(
+    of_expr(in_test),
+    "(program (iife (expr (cond (cond (name a) (name b) (name c)) (name d) (name e)))))"
   );
   Ok(())
 }

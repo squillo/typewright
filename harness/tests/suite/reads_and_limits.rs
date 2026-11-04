@@ -19,6 +19,7 @@
 //!   test's expected value (`Unsupported`) is unchanged and its seed moved to what is still unbound.
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
 //! - 2026-10-24T23:30:00Z @AI(PRD-875-EXT P1): `a_seeded_host_is_refused_not_silently_ignored` is REPLACED by `a_seeded_fetch_row_is_served_not_refused`, with Scott's per-edit permission (a card, 2026-10-24): the old test expected a seeded fetch row to be `Unsupported` "until the fetch host is bound", and it is bound. The ONE expected value that changed is that `Unsupported` became a successful run that serves the scripted body with no refusal. No other test in this file changed.
+//! - 2026-11-02T03:08:48Z @AI(PRD-875-EXT P11 step A1 closure, found by the Rust runner's bootstrap run): ADDED `nested_arrays` and `a_value_nested_at_the_limit_reads_and_one_level_deeper_is_refused` (the reader's depth limit, exact on both sides). No existing test or expected value changed.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -226,6 +227,72 @@ fn a_cycle_is_refused() -> std::result::Result<(), Failure> {
     ],
   )?;
   std::assert_eq!(reason, "a cycle");
+  std::result::Result::Ok(())
+}
+
+/// `levels` arrays nested in each other, BUILT AT RUN TIME: `Array.from({length: levels}).reduce((inner) => { return
+/// Array(inner); }, "leaf")`. The source stays shallow on purpose: `Array(Array(...))` written out `levels` deep makes
+/// the engine's PARSER recurse that far, and in a debug build that alone overflows a test thread's stack before the
+/// reader under test is ever reached.
+fn nested_arrays(
+  levels: u32,
+) -> std::result::Result<typewright::domain::ts_module::expr::Expr, Failure> {
+  let wrap = typewright::domain::ts_module::expr::Expr::arrow(
+    std::vec![typewright::domain::ts_module::binding::Binding::untyped(
+      crate::common::ident("inner")?
+    )],
+    std::option::Option::None,
+    std::vec![typewright::domain::ts_module::stmt::Stmt::Return(
+      std::option::Option::Some(typewright::domain::ts_module::expr::Expr::call(
+        crate::common::name("Array")?,
+        std::vec![crate::common::name("inner")?],
+      ))
+    )],
+  );
+  let counted = typewright::domain::ts_module::expr::Expr::method_call(
+    crate::common::name("Array")?,
+    typewright::domain::ts_module::member_name::MemberName::new("from")?,
+    std::vec![typewright::domain::ts_module::expr::Expr::object(
+      std::vec![(
+        "length",
+        typewright::domain::ts_module::expr::Expr::number(f64::from(levels))
+      )]
+    )?],
+  );
+  std::result::Result::Ok(typewright::domain::ts_module::expr::Expr::method_call(
+    counted,
+    typewright::domain::ts_module::member_name::MemberName::new("reduce")?,
+    std::vec![
+      wrap,
+      typewright::domain::ts_module::expr::Expr::string("leaf")
+    ],
+  ))
+}
+
+#[test]
+fn a_value_nested_at_the_limit_reads_and_one_level_deeper_is_refused()
+-> std::result::Result<(), Failure> {
+  // Test: 64 arrays nested in each other read back as an array; 65 are refused as "nested deeper than 64 levels".
+  // Justification: the walk is bounded by an exact limit, not by the process stack. A limit one too tight refuses a
+  // real value; one too loose, or none, leaves the stack to decide and aborts the whole test process.
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    std::vec![crate::common::set_global("deep", nested_arrays(64)?)?],
+    std::vec![],
+    &["deep"],
+  )?)?;
+  std::assert!(
+    matches!(
+      outcome.values[0].value,
+      typewright::domain::vectors::read_value::ReadValue::Json(serde_json::Value::Array(_))
+    ),
+    "{:?}",
+    outcome.values[0].value
+  );
+  let reason = unreadable_reason(
+    "deep",
+    std::vec![crate::common::set_global("deep", nested_arrays(65)?)?],
+  )?;
+  std::assert_eq!(reason, "nested deeper than 64 levels");
   std::result::Result::Ok(())
 }
 

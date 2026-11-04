@@ -13,6 +13,11 @@
 //!   number literal always is (`(1).x`, never the `1.x` that a number parses);
 //! - so an assignment or an arrow, which bind loosest, is grouped wherever it is an operand, a member
 //!   object or a callee (`(a = b) === c`, `(a = b).c`, `!(a = b)`, `a || (() => {})`).
+//! - a conditional's test is parenthesized when it binds as loosely as a conditional itself (a conditional, an
+//!   assignment, an arrow); its two branches never are, because the grammar takes an assignment-level
+//!   expression there, so `a ? b : c ? d : e` (a chain) and `a ? b ? c : d : e` (a nested consequent) stay two
+//!   texts for two trees. A conditional as an operand, a member object, a callee or a prefix operand is
+//!   grouped by the rules above, because it binds more loosely than all of them (`(a ? b : c).d`).
 //!
 //! The only projection-dependent output is an arrow's annotations; a node binds the same in both
 //! projections, so the JavaScript is the TypeScript with the annotation slots emptied.
@@ -36,6 +41,9 @@
 //! - 2026-10-24T20:15:00Z @AI(PRD-875-EXT P1): an object key's bare-or-quoted decision uses
 //!   `MemberName::shaped` (the shape check without the HTML sink refusal), so `{ innerHTML: a }` keeps
 //!   printing a bare key; one test pins it.
+//! - 2026-11-01T15:15:46Z @AI(PRD-875-EXT P11 step A1): `Expr::Conditional` prints `test ? consequent : alternate` (`print_conditional`): the
+//!   test is grouped at a conditional's own level or looser, the branches never; four tests pin it in both projections.
+//! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 5 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -61,9 +69,7 @@ pub(crate) fn print_expr(
     } => print_arrow(writer, params, returns.as_ref(), body, projection),
     crate::domain::ts_module::expr::Expr::Assign { target, value } => {
       print_reference(writer, target, projection);
-      writer.space();
-      writer.token(crate::domain::ts_module::token::Token::Assign);
-      writer.space();
+      writer.spaced(crate::domain::ts_module::token::Token::Assign);
       print_expr(writer, value, projection);
     }
     crate::domain::ts_module::expr::Expr::Unary { op, operand } => {
@@ -78,6 +84,11 @@ pub(crate) fn print_expr(
     crate::domain::ts_module::expr::Expr::Object(entries) => {
       print_object_literal(writer, entries.as_slice(), projection)
     }
+    crate::domain::ts_module::expr::Expr::Conditional {
+      test,
+      consequent,
+      alternate,
+    } => print_conditional(writer, test, consequent, alternate, projection),
   }
 }
 
@@ -128,9 +139,7 @@ fn print_arrow(
   );
   writer.token(crate::domain::ts_module::token::Token::CloseParen);
   crate::domain::ts_module::annotation_printer::print_annotation(writer, returns, projection);
-  writer.space();
-  writer.token(crate::domain::ts_module::token::Token::Arrow);
-  writer.space();
+  writer.spaced(crate::domain::ts_module::token::Token::Arrow);
   crate::domain::ts_module::block_printer::print_block(writer, body, projection);
 }
 
@@ -245,11 +254,27 @@ fn print_binary(
   let level = crate::domain::ts_module::precedence::Precedence::of_binary(op);
   let left_loose = crate::domain::ts_module::precedence::Precedence::of(left) < level;
   print_wrapped(writer, left, left_loose, projection);
-  writer.space();
-  writer.token(binary_token(op));
-  writer.space();
+  writer.spaced(binary_token(op));
   let right_loose = crate::domain::ts_module::precedence::Precedence::of(right) <= level;
   print_wrapped(writer, right, right_loose, projection);
+}
+
+/// Writes `test ? consequent : alternate`. The grammar's test is a short-circuit expression, so a conditional, an
+/// assignment or an arrow there is grouped; the two branches are assignment-level, so neither ever is.
+fn print_conditional(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  test: &crate::domain::ts_module::expr::Expr,
+  consequent: &crate::domain::ts_module::expr::Expr,
+  alternate: &crate::domain::ts_module::expr::Expr,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  let loose = crate::domain::ts_module::precedence::Precedence::of(test)
+    <= crate::domain::ts_module::precedence::Precedence::Conditional;
+  print_wrapped(writer, test, loose, projection);
+  writer.spaced(crate::domain::ts_module::token::Token::Question);
+  print_expr(writer, consequent, projection);
+  writer.spaced(crate::domain::ts_module::token::Token::Colon);
+  print_expr(writer, alternate, projection);
 }
 
 /// Writes `expr`, inside parentheses when `wrap` holds.
@@ -822,5 +847,141 @@ mod tests {
         );
       }
     }
+  }
+
+  /// `test ? consequent : alternate`.
+  fn cond(
+    test: crate::domain::ts_module::expr::Expr,
+    consequent: crate::domain::ts_module::expr::Expr,
+    alternate: crate::domain::ts_module::expr::Expr,
+  ) -> crate::domain::ts_module::expr::Expr {
+    crate::domain::ts_module::expr::Expr::conditional(test, consequent, alternate)
+  }
+
+  #[test]
+  fn a_conditional_prints_its_test_and_two_branches_with_one_space_around_each_mark() {
+    // Test: `a ? b : c`, `true ? 'yes' : null`, and a conditional whose two branches carry the D5 hazard string,
+    // in both projections.
+    // Justification: a conditional has no erasable slot, so the projections agree byte for byte; a branch string
+    // goes through the one encoder like every other string path.
+    pins(
+      &cond(name("a"), name("b"), name("c")),
+      "a ? b : c",
+      "a ? b : c",
+    );
+    pins(
+      &cond(
+        crate::domain::ts_module::expr::Expr::boolean(true),
+        crate::domain::ts_module::expr::Expr::string("yes"),
+        crate::domain::ts_module::expr::Expr::null(),
+      ),
+      "true ? 'yes' : null",
+      "true ? 'yes' : null",
+    );
+    let hazard = || crate::domain::ts_module::expr::Expr::string(HAZARD);
+    let text = std::format!("a ? {ENCODED} : {ENCODED}");
+    pins(&cond(name("a"), hazard(), hazard()), &text, &text);
+  }
+
+  #[test]
+  fn nested_conditionals_keep_the_nesting_they_were_built_with() {
+    // Test: a chain in the alternate prints `a ? b : c ? d : e`, a conditional in the consequent prints
+    // `a ? b ? c : d : e`, and a conditional as the test prints `(a ? b : c) ? d : e`; the three texts differ.
+    // Justification: SQUILLO_BOOK ch15 §151 (one value, one printed form, injective): a printer that dropped the
+    // group on the test, or added one to a branch, would print two different trees as the same text.
+    let chain = cond(name("a"), name("b"), cond(name("c"), name("d"), name("e")));
+    let in_consequent = cond(name("a"), cond(name("b"), name("c"), name("d")), name("e"));
+    let in_test = cond(cond(name("a"), name("b"), name("c")), name("d"), name("e"));
+    pins(&chain, "a ? b : c ? d : e", "a ? b : c ? d : e");
+    pins(&in_consequent, "a ? b ? c : d : e", "a ? b ? c : d : e");
+    pins(&in_test, "(a ? b : c) ? d : e", "(a ? b : c) ? d : e");
+  }
+
+  #[test]
+  fn a_conditional_is_grouped_wherever_it_binds_too_loosely() {
+    // Test: `(a ? b : c).d`, `(a ? b : c)()`, `!(a ? b : c)`, and a conditional as the left and as the right
+    // operand of each of the six binary operators (`(a ? b : c) === x`, `x === (a ? b : c)`, and so on);
+    // `(a || b) ? c : d` is NOT grouped (`a || b ? c : d`).
+    // Justification: a conditional binds looser than every operator, a call and a member access; without its
+    // group `a ? b : c.d` reads the member of `c` only, and `a ? b : c || d` makes `c || d` the alternate. The
+    // `||` test needs no group, because `||` binds tighter than the mark.
+    let value = || cond(name("a"), name("b"), name("c"));
+    pins(&dot(value(), "d"), "(a ? b : c).d", "(a ? b : c).d");
+    pins(
+      &crate::domain::ts_module::expr::Expr::call(value(), std::vec![]),
+      "(a ? b : c)()",
+      "(a ? b : c)()",
+    );
+    pins(
+      &crate::domain::ts_module::expr::Expr::logical_not(value()),
+      "!(a ? b : c)",
+      "!(a ? b : c)",
+    );
+    type Op = crate::domain::ts_module::binary_op::BinaryOp;
+    for (op, text) in [
+      (Op::StrictEquals, "==="),
+      (Op::StrictNotEquals, "!=="),
+      (Op::And, "&&"),
+      (Op::Or, "||"),
+      (Op::InstanceOf, "instanceof"),
+      (Op::Add, "+"),
+    ] {
+      let left = std::format!("(a ? b : c) {text} x");
+      let right = std::format!("x {text} (a ? b : c)");
+      pins(&bin(op, value(), name("x")), &left, &left);
+      pins(&bin(op, name("x"), value()), &right, &right);
+    }
+    let or = Op::Or;
+    pins(
+      &cond(bin(or, name("a"), name("b")), name("c"), name("d")),
+      "a || b ? c : d",
+      "a || b ? c : d",
+    );
+  }
+
+  #[test]
+  fn an_assignment_or_an_arrow_is_grouped_as_a_test_but_never_in_a_branch() {
+    // Test: an assignment as the test prints `(a = b) ? c : d`; an assignment in the consequent prints
+    // `x ? a = b : c` and an arrow in the alternate prints `x ? a : () => {}`; a conditional as an assignment's
+    // value prints `a = b ? c : d`; an arrow with a return annotation in the consequent prints
+    // `x ? (): void => {} : y` in TypeScript and `x ? () => {} : y` in JavaScript.
+    // Justification: the test is a short-circuit expression in the grammar and the branches are
+    // assignment-level, so grouping the branches would add parentheses the grammar does not need, and not
+    // grouping the test would assign `b ? c : d` to `a`. The annotated arrow is the one place an erased slot
+    // sits beside the conditional's own `:`; the oracle's parse of the TypeScript (which the property feeds) is
+    // what shows the text reads back as the tree.
+    let assign = || crate::domain::ts_module::expr::Expr::assign(place("a"), name("b"));
+    pins(
+      &cond(assign(), name("c"), name("d")),
+      "(a = b) ? c : d",
+      "(a = b) ? c : d",
+    );
+    pins(
+      &cond(name("x"), assign(), name("c")),
+      "x ? a = b : c",
+      "x ? a = b : c",
+    );
+    let arrow = |returns: std::option::Option<crate::domain::ts_module::types::TsType>| {
+      crate::domain::ts_module::expr::Expr::arrow(std::vec![], returns, std::vec![])
+    };
+    pins(
+      &cond(name("x"), name("a"), arrow(std::option::Option::None)),
+      "x ? a : () => {}",
+      "x ? a : () => {}",
+    );
+    pins(
+      &crate::domain::ts_module::expr::Expr::assign(
+        place("a"),
+        cond(name("b"), name("c"), name("d")),
+      ),
+      "a = b ? c : d",
+      "a = b ? c : d",
+    );
+    let void = std::option::Option::Some(crate::domain::ts_module::types::TsType::Void);
+    pins(
+      &cond(name("x"), arrow(void), name("y")),
+      "x ? (): void => {} : y",
+      "x ? () => {} : y",
+    );
   }
 }

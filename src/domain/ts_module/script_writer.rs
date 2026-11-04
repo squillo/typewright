@@ -31,6 +31,8 @@
 //!   statement printer can ask whether what it just wrote begins with a given character and, if that is a
 //!   hazard, wrap it. Found by the generated-program check (`tests/printer_roundtrip.rs`): a statement
 //!   LED by an object literal but not equal to one (`{}.b;`) printed as a block.
+//! - 2026-11-01T18:28:22Z @AI(PRD-875-EXT P11 step A1, step 10): `spaced(token)`, a token with one space on each side, for the ten
+//!   printer sites that open-coded `space, token, space`; `space` already never doubles or leads a line, so no byte moves.
 
 /// The printer's output buffer and position.
 #[derive(Debug)]
@@ -128,6 +130,15 @@ impl ScriptWriter {
       return;
     }
     self.out.push(' ');
+  }
+
+  /// Writes `token` with one space on each side: the shape of an infix operator, an assignment, an arrow, the
+  /// marks of a conditional, `else`, `|`, `from` and `as`. Each space is the ordinary `space`, so none is
+  /// doubled and none starts a line.
+  pub(crate) fn spaced(&mut self, token: crate::domain::ts_module::token::Token) {
+    self.space();
+    self.token(token);
+    self.space();
   }
 
   /// Ends the line; the next piece starts the next line at the current indent level.
@@ -258,6 +269,28 @@ mod tests {
     writer.fixed("-");
     writer.fixed("b");
     std::assert_eq!(writer.finish(), "a - -b");
+  }
+
+  #[test]
+  fn a_spaced_token_has_one_space_each_side_and_composes_with_explicit_spaces() {
+    // Test: `a`, spaced `?`, `b`, an explicit space, spaced `:`, an explicit space, `c`, a newline and a spaced
+    // `=>` then `d` prints `a ? b : c` and, on the next line, `=> d`: one space each side, no second space beside
+    // an explicit one, and none before a token that starts a line.
+    // Justification: ten infix sites (operators, `=`, `=>`, `?`, `:`, `else`, `|`, `from`, `as`) take their
+    // spacing from this one method, so the rule that none is doubled and none leads a line is pinned once.
+    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let mut writer = super::ScriptWriter::new(style);
+    writer.fixed("a");
+    writer.spaced(crate::domain::ts_module::token::Token::Question);
+    writer.fixed("b");
+    writer.space();
+    writer.spaced(crate::domain::ts_module::token::Token::Colon);
+    writer.space();
+    writer.fixed("c");
+    writer.newline();
+    writer.spaced(crate::domain::ts_module::token::Token::Arrow);
+    writer.fixed("d");
+    std::assert_eq!(writer.finish(), "a ? b : c\n=> d");
   }
 
   #[test]

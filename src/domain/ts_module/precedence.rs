@@ -23,12 +23,18 @@
 //!   `Relational` and `Unary` (the grammar's place for `+`; this enum is crate-private and ordered
 //!   by declaration, so the insertion is the correctness, not a break), `of_binary(Add)`, and
 //!   `Expr::Object` as a primary.
+//! - 2026-11-01T15:14:57Z @AI(PRD-875-EXT P11 step A1): `Conditional` inserted between `Assignment` and `LogicalOr` (the grammar's place for
+//!   `a ? b : c`: tighter than an assignment or an arrow, looser than every binary operator; the enum is
+//!   crate-private and ordered by declaration, so the insertion is the correctness, as `Additive`'s was), and
+//!   `Precedence::of` for `Expr::Conditional`. No existing assertion changed.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) enum Precedence {
   /// An assignment and an arrow function.
   Assignment,
+  /// `test ? consequent : alternate`.
+  Conditional,
   /// `||`.
   LogicalOr,
   /// `&&`.
@@ -63,6 +69,7 @@ impl Precedence {
       | crate::domain::ts_module::expr::Expr::Call { .. } => Precedence::Call,
       crate::domain::ts_module::expr::Expr::Arrow { .. }
       | crate::domain::ts_module::expr::Expr::Assign { .. } => Precedence::Assignment,
+      crate::domain::ts_module::expr::Expr::Conditional { .. } => Precedence::Conditional,
       crate::domain::ts_module::expr::Expr::Unary { .. } => Precedence::Unary,
       crate::domain::ts_module::expr::Expr::Binary { op, .. } => Precedence::of_binary(*op),
     }
@@ -171,5 +178,28 @@ mod tests {
     );
     std::assert_eq!(super::Precedence::of(&arrow), super::Precedence::Assignment);
     std::assert_eq!(super::Precedence::of(&class), super::Precedence::Primary);
+  }
+
+  #[test]
+  fn a_conditional_binds_tighter_than_an_assignment_and_looser_than_every_operator() {
+    // Test: a conditional is `Conditional`, which sits above `Assignment` and below `LogicalOr`, the loosest
+    // binary operator.
+    // Justification: `a = b ? c : d` assigns the conditional and `a || b ? c : d` tests the `||`; the printer
+    // groups from this order alone, so a level in the wrong place prints a different tree.
+    let conditional = crate::domain::ts_module::expr::Expr::conditional(
+      crate::domain::ts_module::expr::Expr::boolean(true),
+      crate::domain::ts_module::expr::Expr::boolean(false),
+      crate::domain::ts_module::expr::Expr::null(),
+    );
+    std::assert_eq!(
+      super::Precedence::of(&conditional),
+      super::Precedence::Conditional
+    );
+    std::assert!(super::Precedence::Assignment < super::Precedence::Conditional);
+    std::assert!(super::Precedence::Conditional < super::Precedence::LogicalOr);
+    std::assert!(
+      super::Precedence::Conditional
+        < super::Precedence::of_binary(crate::domain::ts_module::binary_op::BinaryOp::Or)
+    );
   }
 }

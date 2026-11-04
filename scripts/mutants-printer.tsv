@@ -28,3 +28,15 @@ X24-the-wrap-opens-at-the-start-of-the-buffer	src/domain/ts_module/script_writer
 X25-the-wrap-never-closes	src/domain/ts_module/script_writer.rs	self.out.push(')');	self.out.push(' ');	1	-
 X26-begins-with-reads-the-end	src/domain/ts_module/script_writer.rs	self.out[mark..].starts_with(first)	self.out[mark..].ends_with(first)	1	-
 X27-the-mark-ignores-what-is-written	src/domain/ts_module/script_writer.rs	self.out.len()	0	1	-
+X28-the-conditional-prints-its-alternate-where-its-consequent-goes	src/domain/ts_module/expr_printer.rs	print_expr(writer, consequent, projection);	print_expr(writer, alternate, projection);	1	-
+X29-a-conditional-test-is-never-grouped	src/domain/ts_module/expr_printer.rs	<= crate::domain::ts_module::precedence::Precedence::Conditional;	< crate::domain::ts_module::precedence::Precedence::Conditional;	1	-
+X30-the-question-mark-is-written-as-a-colon	src/domain/ts_module/expr_printer.rs	writer.spaced(crate::domain::ts_module::token::Token::Question);	writer.spaced(crate::domain::ts_module::token::Token::Colon);	1	-
+X31-the-colon-is-written-as-a-question-mark	src/domain/ts_module/expr_printer.rs	writer.spaced(crate::domain::ts_module::token::Token::Colon);	writer.spaced(crate::domain::ts_module::token::Token::Question);	1	-
+X32-the-question-mark-loses-both-its-spaces	src/domain/ts_module/expr_printer.rs	writer.spaced(crate::domain::ts_module::token::Token::Question);	writer.token(crate::domain::ts_module::token::Token::Question);	1	-
+X33-the-colon-loses-both-its-spaces	src/domain/ts_module/expr_printer.rs	writer.spaced(crate::domain::ts_module::token::Token::Colon);	writer.token(crate::domain::ts_module::token::Token::Colon);	1	-
+X34-spaced-writes-no-space-before-its-token	src/domain/ts_module/script_writer.rs	self.space();	();	1	-
+X35-spaced-writes-no-space-after-its-token	src/domain/ts_module/script_writer.rs	self.space();	();	2	-
+X36-the-conditional-arm-crosses-the-branches	src/domain/ts_module/expr_printer.rs	} => print_conditional(writer, test, consequent, alternate, projection),	} => print_conditional(writer, test, alternate, consequent, projection),	1	-
+X37-a-conditional-binds-as-an-assignment	src/domain/ts_module/precedence.rs	Expr::Conditional { .. } => Precedence::Conditional,	Expr::Conditional { .. } => Precedence::Assignment,	1	-
+X38-a-conditional-binds-as-a-logical-or	src/domain/ts_module/precedence.rs	Expr::Conditional { .. } => Precedence::Conditional,	Expr::Conditional { .. } => Precedence::LogicalOr,	1	-
+X39-the-question-token-is-doubled	src/domain/ts_module/token.rs	Token::Question => "?",	Token::Question => "??",	1	-

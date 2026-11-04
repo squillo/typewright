@@ -62,3 +62,7 @@ L17-stubs-not-parsed	harness/src/run_session.rs	crate::register_stubs::register_
 L18-module-run-as-classic	harness/src/run_session.rs	crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?	crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?	1	-
 L19-classic-run-as-module	harness/src/run_session.rs	crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?	crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?	1	-
 L20-default-loader-reads-the-file-system	harness/src/new_context.rs	.module_loader(loader)	.module_loader(std::rc::Rc::new(boa_engine::module::SimpleModuleLoader::new(".").unwrap()))	1	-
+H18-the-depth-limit-is-never-enforced	harness/src/from_js.rs	if stack.len() >= MAX_DEPTH {	if false {	1	-
+H19-the-depth-limit-is-one-too-loose	harness/src/from_js.rs	stack.len() >= MAX_DEPTH	stack.len() > MAX_DEPTH	1	-
+H20-the-depth-limit-is-one-too-tight	harness/src/from_js.rs	stack.len() >= MAX_DEPTH	stack.len() + 1 >= MAX_DEPTH	1	-
+H21-the-depth-limit-is-far-too-loose	harness/src/from_js.rs	const MAX_DEPTH: usize = 64;	const MAX_DEPTH: usize = 1024;	1	-

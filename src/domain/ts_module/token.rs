@@ -30,6 +30,8 @@
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): four LAST-POSITION tokens the ES module form needs:
 //!   `Import` and `Export` (reserved words) and `From` and `As` (contextual, so a test pins that
 //!   they are NOT reserved).
+//! - 2026-11-01T15:13:58Z @AI(PRD-875-EXT P11 step A1): one LAST-POSITION token, `Question` (`?`, the conditional expression); the
+//!   table test lists it (39 tokens); every existing assertion is unchanged.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -112,6 +114,8 @@ pub(crate) enum Token {
   From,
   /// `as` (`imported as local`), a contextual keyword, not reserved.
   As,
+  /// `?` (`Expr::Conditional`).
+  Question,
 }
 
 impl Token {
@@ -156,6 +160,7 @@ impl Token {
       Token::Export => "export",
       Token::From => "from",
       Token::As => "as",
+      Token::Question => "?",
     }
   }
 }
@@ -163,7 +168,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 38] = [
+  const ALL: [super::Token; 39] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -202,6 +207,7 @@ mod tests {
     super::Token::Export,
     super::Token::From,
     super::Token::As,
+    super::Token::Question,
   ];
 
   #[test]

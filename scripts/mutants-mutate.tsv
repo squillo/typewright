@@ -564,3 +564,6 @@ MGT08-an-explicit-variable-is-ignored	mutate/src/measure_gate.rs	.filter(|(name,
 MGT09-a-data-variable-is-also-keyed-by-value	mutate/src/measure_gate.rs	.filter(|(name, _)| !gate.reads.contains(&name.as_str()))	.filter(|_| true)	1	-
 AM14-build-jobs-are-kept	mutate/src/ambient_environment.rs	"CARGO_BUILD_JOBS",	"CARGO_BUILD_JOBX",	1	-
 AM15-the-recursion-count-is-kept	mutate/src/ambient_environment.rs	"RUST_RECURSION_COUNT",	"RUST_RECURSION_COUNX",	1	-
+RSS05-a-relative-output-is-not-made-absolute	mutate/src/resolve_settings.rs	output: options.output.as_ref().map(absolute).transpose()?,	output: options.output.clone(),	1	-
+RSS06-a-relative-ledger-is-not-made-absolute	mutate/src/resolve_settings.rs	ledger: options.ledger.as_ref().map(absolute).transpose()?,	ledger: options.ledger.clone(),	1	-
+RSS07-the-absolutizing-does-nothing	mutate/src/resolve_settings.rs	std::path::absolute(path)	std::io::Result::Ok(path.clone())	1	-

@@ -79,7 +79,8 @@ is why effects are confined to one edge rather than claimed away.
 ### What exists today
 
 The model is small and general, and it is not functional yet. It has no loops, classes, `this`, `new`,
-`throw` or `try`, but it does have `let`, assignment, expression statements and a statement-level `if`
-(and no conditional expression), because the host tests that drive a DOM are written with them today. Nothing
-above is enforced today. Those constructs are removed last: first the functional replacements are added, then
-everything that builds with the old ones moves over, and only then do the old ones go.
+`throw` or `try`, but it does have `let`, assignment, expression statements and a statement-level `if`,
+because the host tests that drive a DOM are written with them today. The first functional replacement is in:
+choice can be built as a conditional expression, `test ? consequent : alternate`. Nothing above is enforced
+today. Those constructs are removed last: first the functional replacements are added, then everything that
+builds with the old ones moves over, and only then do the old ones go.

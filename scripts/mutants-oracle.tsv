@@ -60,3 +60,6 @@ O54-accepted-constants-are-parsed-only-as-a-div	oracle/src/check_html_corpus.rs	
 O55-the-math-context-parses-as-html	oracle/src/foreign_script.rs	html5ever::ns!(mathml),	html5ever::ns!(html),	1	-
 O56-the-failure-does-not-name-the-context	oracle/src/check_html_corpus.rs	context: std::format!("{context:?}"),	context: std::string::String::new(),	1	-
 O57-all-lacks-the-math-context	oracle/src/foreign_script.rs	ParseContext::Html, ParseContext::Svg, ParseContext::MathMl]	ParseContext::Html, ParseContext::Svg, ParseContext::Svg]	1	-
+O58-the-conditional-node-is-misspelled	oracle/src/digest.rs	out.push_str("(cond ");	out.push_str("(cond2 ");	1	-
+O59-the-conditional-digests-its-consequent-as-its-test	oracle/src/digest.rs	expr(&conditional.test, out);	expr(&conditional.consequent, out);	1	-
+O60-the-conditional-digests-its-alternate-as-its-consequent	oracle/src/digest.rs	expr(&conditional.consequent, out);	expr(&conditional.alternate, out);	1	-

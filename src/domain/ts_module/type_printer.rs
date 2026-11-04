@@ -19,6 +19,7 @@
 //!   gone: `TsType::Dom` prints `DomInterface::text`, the one spelling table.
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `TsType::String`, `TsType::Number` and
 //!   `TsType::Boolean` print their keyword tokens; the named-type pin covers them.
+//! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 1 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type(
@@ -53,9 +54,7 @@ pub(crate) fn print_type(
       if grouped {
         writer.token(crate::domain::ts_module::token::Token::CloseParen);
       }
-      writer.space();
-      writer.token(crate::domain::ts_module::token::Token::Pipe);
-      writer.space();
+      writer.spaced(crate::domain::ts_module::token::Token::Pipe);
       print_type(writer, right);
     }
   }
