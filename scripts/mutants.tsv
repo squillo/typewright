@@ -60,3 +60,36 @@ E16-consumer-publishes-the-wrong-name	src/examples/es_module_pair.rs	publish("an
 E17-effects-imported-from-the-values-specifier	src/examples/es_module_pair.rs	specifier: std::string::String::from(EFFECTS_SPECIFIER),	specifier: std::string::String::from(VALUES_SPECIFIER),	1	-
 E18-the-answer-is-off-by-one	src/examples/es_module_pair.rs	export("answer", crate::domain::ts_module::expr::Expr::number(42.0))?,	export("answer", crate::domain::ts_module::expr::Expr::number(41.0))?,	1	-
 E19-the-effect-never-fires	src/examples/es_module_pair.rs	crate::domain::ts_module::expr::Expr::string("ran")	crate::domain::ts_module::expr::Expr::string("skipped")	1	-
+E20-unmute-turns-the-sound-off	src/examples/unmute.rs	h.boolean(false)	h.boolean(true)	1	-
+E21-unmute-looks-for-an-audio-element	src/examples/unmute.rs	h.string("video")	h.string("audio")	1	-
+E22-greeting-says-hi-not-hello	src/examples/safe_greeting.rs	Expr::string("Hello, ")	Expr::string("Hi, ")	1	-
+E23-greeting-written-to-inner-text	src/examples/safe_greeting.rs	"textContent"	"innerText"	1	-
+E24-visitor-name-is-lowercased	src/examples/safe_greeting.rs	Expr::string(visitor)	Expr::string(&visitor.to_lowercase())	1	-
+E25-greeting-joined-with-or-not-plus	src/examples/safe_greeting.rs	crate::examples::l0::plus(	crate::examples::l0::or(	1	-
+E26-keys-joined-with-a-semicolon	src/examples/settings.rs	Expr::string(",")	Expr::string(";")	1	-
+E27-values-logged-not-keys	src/examples/settings.rs	"keys"	"values"	1	-
+E28-prototype-compared-with-the-constructor	src/examples/settings.rs	"prototype"	"constructor"	1	-
+E29-entries-are-reversed	src/examples/settings.rs	.iter()	.iter().rev()	1	-
+E30-boot-branches-crossed	src/examples/consent_banner.rs	Expr::conditional(seen, hide.clone(), show)	Expr::conditional(seen, show, hide.clone())	1	-
+E31-consent-cookie-expires-at-once	src/examples/consent_banner.rs	Max-Age=31536000	Max-Age=0	1	-
+E32-needle-loses-its-separator	src/examples/consent_banner.rs	"; consent=yes"	"consent=yes"	1	-
+E33-accept-listens-for-play	src/examples/consent_banner.rs	Expr::string("click")	Expr::string("play")	1	-
+E34-pressed-announces-the-opposite	src/examples/theme_toggle.rs	tone("true", "false")	tone("false", "true")	1	-
+E35-choice-saved-under-another-key	src/examples/theme_toggle.rs	Expr::string("theme"), crate::examples::l0::id("next")	Expr::string("colour"), crate::examples::l0::id("next")	1	-
+E36-restore-picks-the-opposite-theme	src/examples/theme_toggle.rs	Expr::conditional(is_dark, Expr::string("dark"), Expr::string("light"))	Expr::conditional(is_dark, Expr::string("light"), Expr::string("dark"))	1	-
+E37-a-click-keeps-the-current-theme	src/examples/theme_toggle.rs	Expr::conditional(current, Expr::string("light"), Expr::string("dark"))	Expr::conditional(current, Expr::string("dark"), Expr::string("light"))	1	-
+E38-button-never-reports-open	src/examples/disclosure.rs	Expr::string("true"),	Expr::string("false"),	1	-
+E39-panel-shown-and-hidden-crossed	src/examples/disclosure.rs	Expr::conditional(crate::examples::l0::id("open")?, hide, show)	Expr::conditional(crate::examples::l0::id("open")?, show, hide)	1	-
+E40-open-state-read-from-aria-controls	src/examples/disclosure.rs	attribute("aria-expanded")	attribute("aria-controls")	1	-
+E41-listeners-attach-to-no-button	src/examples/disclosure.rs	Expr::string("button[aria-controls]")	Expr::string("button[aria-label]")	1	-
+E42-autosave-delay-is-250	src/examples/autosave.rs	Expr::number(300.0)	Expr::number(250.0)	1	-
+E43-the-pending-save-is-never-cancelled	src/examples/autosave.rs	std::vec![crate::examples::l0::id("timer")?]	std::vec![Expr::number(0.0)]	1	-
+E44-draft-saved-under-another-key	src/examples/autosave.rs	Expr::string("draft_saved_at"), stamp	Expr::string("saved_at"), stamp	1	-
+E45-an-earlier-draft-is-reported-as-new	src/examples/autosave.rs	Expr::string("restored"),	Expr::string("new"),	1	-
+E46-ok-test-reads-redirected	src/examples/load_more.rs	response()?, "ok")	response()?, "redirected")	1	-
+E47-wrong-page-parameter	src/examples/load_more.rs	"/v1/items?page="	"/v1/items?p="	1	-
+E48-next-page-skips-one	src/examples/load_more.rs	Expr::number(1.0)	Expr::number(2.0)	1	-
+E49-failure-handler-attached-with-then	src/examples/load_more.rs	"catch"	"then"	1	-
+P09-conditional-consequent-prints-the-alternate	src/domain/ts_module/expr_printer.rs	print_expr(writer, consequent, projection);	print_expr(writer, alternate, projection);	1	-
+P10-conditional-branches-cross-at-the-call	src/domain/ts_module/expr_printer.rs	} => print_conditional(writer, test, consequent, alternate, projection),	} => print_conditional(writer, test, alternate, consequent, projection),	1	-
+P11-conditional-test-is-never-grouped	src/domain/ts_module/expr_printer.rs	<= crate::domain::ts_module::precedence::Precedence::Conditional;	< crate::domain::ts_module::precedence::Precedence::Conditional;	1	-

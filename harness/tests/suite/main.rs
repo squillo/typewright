@@ -5,7 +5,9 @@
 //! about 15 s of wall time and ~6 s of kernel time: twelve of them made a rebuild after one touched file take
 //! 52 to 70 s, and the mutation gate pays that rebuild once PER MUTANT (about 420 of them). Cargo treats
 //! `tests/<directory>/main.rs` as one test target, so the twelve files are modules here and the link is paid
-//! once. The tests are unchanged: the same 177 functions, one per `#[test]`, now at `module::name`.
+//! once. The tests are unchanged: the same functions, one per `#[test]`, now at `module::name`. How many
+//! there are is not written here, because a written count goes stale: `cargo test --test suite -- --list`
+//! prints one line per test of this binary, and that listing is the count.
 //!
 //! `cargo test --test suite` runs all of them; `cargo test --test suite -- dom_attributes` runs one module.
 //! The helpers shared by every module are in `common`. The `extern crate` markers keep
@@ -16,6 +18,7 @@
 //! - 2026-10-24T20:50:00Z @AI(PRD-875-EXT P1): `dom_selectors` added (13 modules).
 //! - 2026-10-24T22:30:00Z @AI(PRD-875-EXT P1): `dom_nodes` added (14 modules).
 //! - 2026-10-24T23:40:00Z @AI(PRD-875-EXT P1): `host_fetch` added (15 modules).
+//! - 2026-11-05T14:54:08Z @AI(PRD-875-EXT D0): `end_to_end` and `examples_tour` added; the doc no longer writes a count of the test functions (it names how to list them).
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -31,6 +34,8 @@ mod dom_nodes;
 mod dom_selectors;
 mod dom_sinks;
 mod dom_tree;
+mod end_to_end;
+mod examples_tour;
 mod host_fetch;
 mod host_state;
 mod host_timers;

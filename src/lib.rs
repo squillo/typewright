@@ -2,7 +2,7 @@
 //!
 //! PRD-875 W0-A charter. Every script a Squillo surface ships is meant to be built here as a typed
 //! value, printed by one deterministic printer through one encoder, and accepted only when
-//! Rust-declared vectors run through the one Boa harness (`squillo_tsgen_boa`) return what Rust
+//! Rust-declared vectors run through the one Boa harness (`typewright-boa`) return what Rust
 //! expected. SQUILLO_BOOK ch15 §527 is this crate's canon home; ch15 §526 is the law it serves.
 //!
 //! ## What lives here (filled at the charter)
@@ -26,14 +26,24 @@
 //!   over a crate-private typed writer that owns plan D5's token-boundary rule.
 //! - [`domain::compile_native::compile_native`]: the one builder of a `ScriptArtifact`, the one
 //!   printer run in both projections over the same typed value (Scott's R-Q: no Node in any build).
+//! - [`domain::ts_module::html_sink`]: `TrustedHtml` and `HtmlSinkWrite`, the typed HTML sink: the
+//!   four DOM APIs that parse a string as HTML can be written only through it (plan D10).
+//! - [`domain::typed`]: the typed layer, a construction facade over the body model so that an
+//!   ill-typed script has no constructor. It covers a small subset (the `click`, `ended` and `play`
+//!   listeners and what they read and write), not the whole DOM.
+//! - `domain::syntax`, behind the `syntax` feature: the parse-only check, does a script parse, with
+//!   no engine.
+//! - [`examples`]: worked programs shared by the byte pins and the Boa harness: typed ones, an ES
+//!   module pair, and eight small practical applications (the module's own `//!` says which layer
+//!   each is, and so which claims cover it).
 //!
 //! ## What is pre-declared and empty (each module's `//!` names its owning section)
 //!
-//! The remaining `domain::ts_module` leaves (`decl`, `fragment`, `html_sink`, `ident`, `layout`,
-//! `param_slot`, `regex_literal`, `trailing_comment`: M1A, M1B), `domain::py_module` (W5-HERMES),
-//! `domain::syntax` behind the `syntax` feature (W0-C), [`ports`] (QA-BROWSER) and [`hex_arch`]
-//! (W0-E). A later section edits only its own leaf files, never a `mod.rs` another lane needs.
-//! [`dev_dependency_links`] holds two test-only links and nothing else.
+//! The remaining `domain::ts_module` leaves (`decl`, `fragment`, `ident`, `layout`, `param_slot`,
+//! `regex_literal`, `trailing_comment`: M1A, M1B), `domain::py_module` (W5-HERMES), [`ports`]
+//! (QA-BROWSER) and [`hex_arch`] (W0-E). A later section edits only its own leaf files, never a
+//! `mod.rs` another lane needs. [`dev_dependency_links`] holds only test-only links and nothing
+//! else.
 //!
 //! ## Snapp Boundary — none yet
 //!
@@ -94,6 +104,8 @@
 //!   the body model, and `ident` is listed as a still-empty leaf again (`Binding` has its own leaf).
 //!   The F3 statement below now matches the code: the model has no type-assertion node.
 //! - 2026-10-23T15:44:22Z @AI(PRD-875-EXT P1): `examples` declared: worked typed-layer specimens shared by the byte pins and the Boa harness.
+//! - 2026-11-05T14:49:19Z @AI(PRD-875-EXT D0): docs only: the charter paragraph names the harness `typewright-boa`.
+//! - 2026-11-05T15:36:59Z @AI(PRD-875-EXT D0): docs only. The "pre-declared and empty" list is now measured: `html_sink` (399 lines, 20 items) and `domain::syntax` (the parse-only check) are filled and move to the "partly filled" list with `domain::typed` and `examples`, which it never named; `dev_dependency_links` holds three test-only links, so no count is written.
 
 #![forbid(unsafe_code)]
 

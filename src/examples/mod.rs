@@ -1,19 +1,55 @@
-//! Worked examples of the typed layer, shared by the test suites.
+//! Worked examples, shared by the test suites.
 //!
 //! Each is a complete program: a specimen to read, a fixture whose printed bytes are pinned, and a
-//! program the Boa harness (`harness/`) executes. The first three are built ONLY through
-//! `domain::typed`; `es_module_pair` is built from the model's `ModuleItem` forms, because the typed
-//! layer does not cover ES module structure yet. They live in the library, not in a test file, so the
-//! byte pins and the behaviour vectors build the SAME program.
+//! program the Boa harness (`harness/`) executes. They live in the library, not in a test file, so
+//! the byte pins and the behaviour vectors build the SAME program. There are three kinds.
+//!
+//! - Typed layer: `click_handler`, `media_listeners` and `primary_click_gate` are built ONLY
+//!   through `domain::typed`.
+//! - Model form: `es_module_pair` is built from the model's `ModuleItem` forms, because the typed
+//!   layer does not cover ES module structure yet.
+//! - Practical applications: eight small programs, each named for the problem it solves. They are
+//!   built from the shared kit `l0` (the body model's builders, with the constructs slated for
+//!   removal kept in one place), and `unmute` is the only typed one. The other seven are L0
+//!   programs: covered by the printer's well-formedness and by their Boa vectors, not by the
+//!   typed-layer claims (see `l0`).
+//!   - `unmute`: a click turns the sound on for an autoplay-muted video, and a page with no video
+//!     does not throw (the README quick start).
+//!   - `safe_greeting`: a visitor's name holding a quote or a script-closing tag stays text.
+//!   - `settings`: a `__proto__` key read from the URL is refused when the program is built.
+//!   - `consent_banner`: ask for cookie consent once and remember the answer.
+//!   - `theme_toggle`: dark mode is persisted and announced with `aria-pressed`.
+//!   - `disclosure`: an FAQ button says whether its panel is open (`aria-expanded`) and hides it.
+//!   - `autosave`: one save, 300 ms after the last change, on virtual time.
+//!   - `load_more`: the next page loads on demand, a failure is visible, and a retry asks for the
+//!     same page.
 //!
 //! Revision History
 //! - 2026-10-23T15:44:08Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-23T15:55:51Z @AI(PRD-875-EXT P1): `primary_click_gate` added: the specimen that reaches `Ex::and` and `Ex::strict_eq`.
 //! - 2026-10-23T19:05:00Z @AI(PRD-875-EXT P1): `es_module_pair` added (LAST-POSITION): a consumer and
 //!   its two stub modules, built from `ModuleItem`s; the intro names the one exception to "typed only".
+//! - 2026-11-05T14:30:44Z @AI(PRD-875-EXT D0): `l0` and the eight practical applications declared
+//!   LAST-POSITION; the intro now names three kinds of example instead of four.
 
 pub mod click_handler;
 pub mod media_listeners;
 pub mod primary_click_gate;
 
 pub mod es_module_pair;
+
+// The modules below keep their design order: each blank line ends a group, so rustfmt's
+// alphabetical `mod` ordering cannot move one past another.
+pub mod l0;
+pub mod unmute;
+
+pub mod safe_greeting;
+pub mod settings;
+
+pub mod consent_banner;
+pub mod theme_toggle;
+
+pub mod disclosure;
+
+pub mod autosave;
+pub mod load_more;

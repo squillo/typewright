@@ -12,10 +12,14 @@
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): now a module of the one `suite` test binary (`tests/suite/main.rs`); the helpers are unchanged.
 //! - 2026-10-24T22:20:00Z @AI(PRD-875-EXT P1): `element`, `nest`, `on_page`, `ask`, `keep`, `is`, `read`, `all_true` (from `dom_selectors`), `put` and `refusal` (from `dom_attributes` and `dom_selectors`, which each had a copy) live here, bodies unchanged.
 //! - 2026-10-24T20:45:00Z @AI(PRD-875-EXT P1): `caught` moved here from `dom_attributes.rs` (the selector tests share it), body unchanged.
+//! - 2026-11-05T14:33:00Z @AI(PRD-875-EXT D0): the submodules `example_pages` (the eight examples' test pages) and `round_trip` (the shared `vector`, `accept`, `printed`) are declared; no existing helper changed.
+//! - 2026-11-05T15:06:07Z @AI(PRD-875-EXT D0): R-e. `name`, `dot`, `call`, `bind`, `run`, `same` and `put` delegate to the one kit `typewright::examples::l0` (`id`, `dot`, `call`, `bind` with no annotation, `run`, `eq`, `set`), so no second copy of those builders exists. Signatures and behaviour unchanged; no test body or expected value changed.
 
 // This module is compiled separately into every test target, and each target uses only some of the helpers:
 // an unused one is expected here, so this is the one place `dead_code` is allowed.
 #![allow(dead_code)]
+pub mod example_pages;
+pub mod round_trip;
 
 /// Any test failure: a model refusal, a harness refusal, or an assertion helper's message.
 pub type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -31,9 +35,7 @@ pub fn ident(
 
 /// The expression for the name `name`.
 pub fn name(name: &str) -> std::result::Result<typewright::domain::ts_module::expr::Expr, Failure> {
-  std::result::Result::Ok(typewright::domain::ts_module::expr::Expr::ident(ident(
-    name,
-  )?))
+  typewright::examples::l0::id(name)
 }
 
 /// `globalThis.property = value;` as a statement.
@@ -137,10 +139,7 @@ pub fn text(value: &str) -> Expr {
 
 /// `object.property`.
 pub fn dot(object: Expr, property: &str) -> std::result::Result<Expr, Failure> {
-  std::result::Result::Ok(Expr::member(
-    object,
-    typewright::domain::ts_module::member_name::MemberName::new(property)?,
-  ))
+  typewright::examples::l0::dot(object, property)
 }
 
 /// `object.method(args...)`.
@@ -149,33 +148,22 @@ pub fn call(
   method: &str,
   args: std::vec::Vec<Expr>,
 ) -> std::result::Result<Expr, Failure> {
-  std::result::Result::Ok(Expr::method_call(
-    object,
-    typewright::domain::ts_module::member_name::MemberName::new(method)?,
-    args,
-  ))
+  typewright::examples::l0::call(object, method, args)
 }
 
 /// `const binding = init;`
 pub fn bind(binding: &str, init: Expr) -> std::result::Result<Stmt, Failure> {
-  std::result::Result::Ok(Stmt::Const {
-    binding: typewright::domain::ts_module::binding::Binding::untyped(ident(binding)?),
-    init,
-  })
+  typewright::examples::l0::bind(binding, std::option::Option::None, init)
 }
 
 /// An expression statement.
 pub fn run(expression: Expr) -> Stmt {
-  Stmt::Expression(expression)
+  typewright::examples::l0::run(expression)
 }
 
 /// `left === right`.
 pub fn same(left: Expr, right: Expr) -> Expr {
-  Expr::binary(
-    typewright::domain::ts_module::binary_op::BinaryOp::StrictEquals,
-    left,
-    right,
-  )
+  typewright::examples::l0::eq(left, right)
 }
 
 /// `value instanceof class` (the class named by a global).
@@ -362,13 +350,7 @@ pub fn all_true(n: usize) -> std::vec::Vec<serde_json::Value> {
 
 /// `object.property = value;`
 pub fn put(object: Expr, property: &str, value: Expr) -> std::result::Result<Stmt, Failure> {
-  std::result::Result::Ok(run(Expr::assign(
-    typewright::domain::ts_module::reference::Reference::member(
-      object,
-      typewright::domain::ts_module::member_name::MemberName::new(property)?,
-    ),
-    value,
-  )))
+  typewright::examples::l0::set(object, property, value)
 }
 
 /// The error name and message `body` throws, after `prelude` has run. A refusal is observed through a promise

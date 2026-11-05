@@ -1,0 +1,104 @@
+//! `unmute`: switch a muted, autoplaying hero video's sound on at the visitor's first click, built only
+//! through the typed layer (`domain::typed`).
+//!
+//! The problem it solves. Browsers refuse to play sound before a user gesture, so a page autoplays its hero
+//! video muted. The first click anywhere on the page must turn the sound on, and a page whose `video` is
+//! missing, or whose match is not a video, must not throw. The handler looks the video up on every click,
+//! narrows it with an `instanceof` guard, and only then assigns `muted`.
+//!
+//! This is the README quick start and the only example of the typed layer (L1): its nine builder calls name
+//! no `Expr` and no `Stmt`. Which claim covers it (PRD-875 section 3.7, honest layers): it is covered by
+//! "well-typed by construction" (a program that mixes types has no constructor, shown by the second doctest
+//! on `unmute` and pinned by `tests/typed_compile_fail.rs`) and by the Boa half of "erases to JavaScript
+//! whose behaviour equals the declared vectors". It is NOT stated here as checked by `tsc` (that rung, R6,
+//! is not run) and NOT as run in real browsers (R7 is not run).
+//!
+//! Where it is pinned. Its printed bytes: `tests/examples_tour.rs` (the TypeScript byte for byte, the
+//! JavaScript as that text minus the annotation spellings, and a corpus pair for the independent oxc
+//! oracle). Its behaviour vectors, run in Boa against a DOM: `harness/tests/suite/examples_tour.rs`, which
+//! calls this function and never rebuilds the program. The doctests below state structure, not a byte table.
+//! GENERIC ONLY (SQUILLO_BOOK ch15 §478).
+//!
+//! Revision History
+//! - 2026-11-05T14:25:33Z @AI(PRD-875-EXT D0): NEW. The README quick start: the one typed example, with a
+//!   doctest that builds and erases it and a `compile_fail,E0308` doctest that makes typing level 1 visible.
+
+/// A page autoplays a muted hero video, and the visitor's first click must switch the sound on without
+/// throwing when the page has no `video` or the match is not a video.
+///
+/// It listens for `click` on the document (capture phase), looks up `video`, leaves the handler early
+/// unless the match is an `HTMLVideoElement`, and then sets `muted` to `false`. It is built ONLY through
+/// the typed layer, as a script of the given kind.
+///
+/// The program builds, prints two projections that differ, and the JavaScript is the TypeScript with the
+/// two annotations (`: MouseEvent` on the listener parameter, `: void` on its return) removed:
+///
+/// ```
+/// let module = typewright::examples::unmute::unmute(
+///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+/// )?;
+/// let artifact = typewright::domain::compile_native::compile_native(&module);
+/// // The TypeScript carries two annotations the JavaScript does not.
+/// std::assert_ne!(artifact.ts(), artifact.js());
+/// std::assert!(artifact.ts().contains("(event: MouseEvent): void =>"));
+/// // The JavaScript is the TypeScript with exactly those two annotations removed.
+/// let erased = artifact.ts().replace(": MouseEvent", "").replace(": void", "");
+/// std::assert_eq!(artifact.js(), erased);
+/// std::assert!(!artifact.js().contains("MouseEvent"));
+/// std::assert!(!artifact.js().contains(": void"));
+/// // The handler is the one the problem describes.
+/// std::assert!(artifact.js().contains("document.querySelector('video')"));
+/// std::assert!(artifact.js().contains("film.muted = false;"));
+/// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
+/// ```
+///
+/// Typing level 1 is visible to a reader here: the typed layer gives a string and a number different
+/// types, so comparing them with `strict_eq` does not compile (TypeScript reports the same mistake as
+/// TS2367, but here the mistake has no constructor). This program is the one in
+/// `tests/ui/typed/eq_different_types.rs`, and that trybuild case, run by `tests/typed_compile_fail.rs`
+/// with its expected rustc output pinned in `eq_different_types.stderr`, is the contract. The doctest
+/// below only shows it: it passes on any E0308, while the trybuild case pins the exact message.
+///
+/// ```compile_fail,E0308
+/// let _ = typewright::domain::typed::script::Script::iife(
+///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+///   |b| {
+///     let text = b.string("a");
+///     let number = b.number(1.0);
+///     let _ = text.strict_eq(&number);
+///     std::result::Result::Ok(())
+///   },
+/// );
+/// ```
+pub fn unmute(
+  kind: crate::domain::artifact::script_kind::ScriptKind,
+) -> std::result::Result<
+  crate::domain::ts_module::module::TsModule,
+  crate::error::build_error::BuildError,
+> {
+  crate::domain::typed::script::Script::iife(
+    kind,
+    crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        crate::domain::typed::click::Click,
+        "event",
+        true,
+        |h, _event| {
+          let selector = h.string("video");
+          let found = document.query_selector(&selector)?;
+          let film = h.constant("film", &found)?;
+          let film = h
+            .guard_instance_of::<_, crate::domain::typed::html_video_element::HtmlVideoElement>(
+              &film,
+            )?;
+          let off = h.boolean(false);
+          film.set_muted(h, &off)
+        },
+      )
+    },
+  )
+}
