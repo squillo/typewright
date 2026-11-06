@@ -31,6 +31,7 @@
 //! - 2026-11-05T14:25:39Z @AI(PRD-875-EXT D0): NEW.
 //! - 2026-11-05T14:35:49Z @AI(PRD-875-EXT D0): de-duplication. The element lookup is the kit's `by_id`
 //!   and the result alias is the kit's `Made<T>`; the printed program is unchanged.
+//! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
 
 /// A node of the body model that reads as an expression.
 type Expr = crate::domain::ts_module::expr::Expr;
@@ -83,9 +84,14 @@ fn save() -> crate::examples::l0::Made<Expr> {
 /// The click listener: show `unsaved`, cancel the pending save, and schedule a new one 300 milliseconds
 /// ahead. The timer id lives in the `timer` cell.
 fn changed() -> crate::examples::l0::Made<Expr> {
-  let schedule = crate::examples::l0::apply("setTimeout", std::vec![save()?, Expr::number(300.0)])?;
-  let cancel =
-    crate::examples::l0::apply("clearTimeout", std::vec![crate::examples::l0::id("timer")?])?;
+  let schedule = crate::examples::l0::apply(
+    crate::domain::ts_module::host_member::SET_TIMEOUT,
+    std::vec![save()?, Expr::number(300.0)],
+  )?;
+  let cancel = crate::examples::l0::apply(
+    crate::domain::ts_module::host_member::CLEAR_TIMEOUT,
+    std::vec![crate::examples::l0::id("timer")?],
+  )?;
   crate::examples::l0::on_click(std::vec![
     crate::examples::l0::set(
       crate::examples::l0::id("state")?,
@@ -130,11 +136,11 @@ fn changed() -> crate::examples::l0::Made<Expr> {
 /// # std::result::Result::Ok::<(), std::boxed::Box<dyn std::error::Error>>(())
 /// ```
 pub fn autosave() -> crate::examples::l0::Built {
-  let listener = crate::examples::l0::run(crate::examples::l0::call(
+  let listener = crate::examples::l0::listen::<crate::examples::l0::Click>(
     crate::examples::l0::id("change")?,
-    "addEventListener",
-    std::vec![Expr::string("click"), changed()?, Expr::boolean(false)],
-  )?);
+    changed()?,
+    false,
+  )?;
   std::result::Result::Ok(crate::examples::l0::page(std::vec![
     crate::examples::l0::by_id("change", "change")?,
     crate::examples::l0::by_id("state", "state")?,

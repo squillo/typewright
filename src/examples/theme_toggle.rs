@@ -25,6 +25,7 @@
 //! - 2026-11-05T14:35:49Z @AI(PRD-875-EXT D0): de-duplication. The element lookup is the kit's `by_id`
 //!   and the result alias is the kit's `Made<T>`; the printed program is unchanged.
 //! - 2026-11-05T14:39:34Z @AI(PRD-875-EXT D0): gate G1 compile fix: the arrow body is statements, so each setAttribute call is wrapped with l0::run.
+//! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
 
 /// The model's expression type, under a short name for the helpers below.
 type Expr = crate::domain::ts_module::expr::Expr;
@@ -66,11 +67,11 @@ pub fn theme_toggle() -> crate::examples::l0::Built {
   let first = crate::examples::l0::apply("apply", std::vec![saved])?;
   let boot = crate::examples::l0::run(first);
   let handler = flip_handler()?;
-  let listen = crate::examples::l0::run(crate::examples::l0::call(
+  let listen = crate::examples::l0::listen::<crate::examples::l0::Click>(
     crate::examples::l0::id("toggle")?,
-    "addEventListener",
-    std::vec![Expr::string("click"), handler, Expr::boolean(false)],
-  )?);
+    handler,
+    false,
+  )?;
   let body = std::vec![toggle, root, define, boot, listen];
   std::result::Result::Ok(crate::examples::l0::page(body))
 }

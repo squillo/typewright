@@ -73,7 +73,7 @@ E29-entries-are-reversed	src/examples/settings.rs	.iter()	.iter().rev()	1	-
 E30-boot-branches-crossed	src/examples/consent_banner.rs	Expr::conditional(seen, hide.clone(), show)	Expr::conditional(seen, show, hide.clone())	1	-
 E31-consent-cookie-expires-at-once	src/examples/consent_banner.rs	Max-Age=31536000	Max-Age=0	1	-
 E32-needle-loses-its-separator	src/examples/consent_banner.rs	"; consent=yes"	"consent=yes"	1	-
-E33-accept-listens-for-play	src/examples/consent_banner.rs	Expr::string("click")	Expr::string("play")	1	-
+E33-accept-listens-for-play	src/examples/consent_banner.rs	listen::<crate::examples::l0::Click>(	listen::<crate::domain::typed::play::Play>(	1	-
 E34-pressed-announces-the-opposite	src/examples/theme_toggle.rs	tone("true", "false")	tone("false", "true")	1	-
 E35-choice-saved-under-another-key	src/examples/theme_toggle.rs	Expr::string("theme"), crate::examples::l0::id("next")	Expr::string("colour"), crate::examples::l0::id("next")	1	-
 E36-restore-picks-the-opposite-theme	src/examples/theme_toggle.rs	Expr::conditional(is_dark, Expr::string("dark"), Expr::string("light"))	Expr::conditional(is_dark, Expr::string("light"), Expr::string("dark"))	1	-

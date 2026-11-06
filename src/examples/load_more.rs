@@ -30,6 +30,7 @@
 //! - 2026-11-05T14:25:39Z @AI(PRD-875-EXT D0): NEW.
 //! - 2026-11-05T14:35:49Z @AI(PRD-875-EXT D0): de-duplication. The element lookup is the kit's `by_id`
 //!   and the result alias is the kit's `Made<T>`; the printed program is unchanged.
+//! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
 
 /// A node of the body model that reads as an expression.
 type Expr = crate::domain::ts_module::expr::Expr;
@@ -139,7 +140,8 @@ fn chain() -> crate::examples::l0::Made<Expr> {
     Expr::string("/v1/items?page="),
     crate::examples::l0::id("page")?,
   );
-  let sent = crate::examples::l0::apply("fetch", std::vec![url])?;
+  let sent =
+    crate::examples::l0::apply(crate::domain::ts_module::host_member::FETCH, std::vec![url])?;
   let parsed = crate::examples::l0::call(sent, "then", std::vec![checked()?])?;
   let shown = crate::examples::l0::call(parsed, "then", std::vec![render()?])?;
   crate::examples::l0::call(shown, "catch", std::vec![failed()?])
@@ -202,11 +204,11 @@ fn clicked() -> crate::examples::l0::Made<Expr> {
 /// # std::result::Result::Ok::<(), std::boxed::Box<dyn std::error::Error>>(())
 /// ```
 pub fn load_more() -> crate::examples::l0::Built {
-  let listener = crate::examples::l0::run(crate::examples::l0::call(
+  let listener = crate::examples::l0::listen::<crate::examples::l0::Click>(
     crate::examples::l0::id("more")?,
-    "addEventListener",
-    std::vec![Expr::string("click"), clicked()?, Expr::boolean(false)],
-  )?);
+    clicked()?,
+    false,
+  )?;
   std::result::Result::Ok(crate::examples::l0::page(std::vec![
     crate::examples::l0::by_id("more", "more")?,
     crate::examples::l0::by_id("list", "results")?,

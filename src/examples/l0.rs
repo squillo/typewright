@@ -39,6 +39,7 @@
 //!   `by_id_expr` (the one home of `const <name> = document.getElementById(..);`) and one test.
 //! - 2026-11-05T15:06:14Z @AI(PRD-875-EXT D0): R-e. The harness `common` builders now delegate to this kit, so the preamble no longer calls them twins.
 //! - 2026-11-05T15:06:34Z @AI(PRD-875-EXT D0): `or` (`||`) joins `eq` and `plus`; the end-to-end S1 matrix needed it and had built it privately.
+//! - 2026-11-06T01:05:36Z @AI(PRD-875-EXT D0): data contracts. `listen::<E>` registers a listener by event TYPE (name from `EventKey::NAME`, member from `host_member`), `Click` aliases the click key, and `getElementById` reads its const; no event or host-member name is a string literal in this kit outside its tests.
 
 /// Any build-time refusal: a name the model refuses, or a value the model will not build.
 pub type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -54,6 +55,9 @@ pub type Ty = crate::domain::ts_module::types::TsType;
 
 /// What an L0 example returns: a program, or the model's refusal to build it.
 pub type Built = std::result::Result<crate::domain::ts_module::module::TsModule, Failure>;
+
+/// The `click` event key: the type a click listener is registered by (see `listen`).
+pub type Click = crate::domain::typed::click::Click;
 
 /// A declared name with its optional annotation; the one place a `Binding` is made.
 fn binding_of(
@@ -145,6 +149,24 @@ pub fn on_click(body: std::vec::Vec<Stmt>) -> std::result::Result<Expr, Failure>
   arrow(params, std::option::Option::Some(Ty::Void), body)
 }
 
+/// `target.addEventListener(<the event E names>, listener, capture);` as a statement. The event is
+/// chosen by TYPE (`Click`), never by a string: its name is `EventKey::NAME` and the member is
+/// `host_member::ADD_EVENT_LISTENER`, each defined once.
+pub fn listen<E: crate::domain::typed::event_key::EventKey>(
+  target: Expr,
+  listener: Expr,
+  capture: bool,
+) -> std::result::Result<Stmt, Failure> {
+  let member = crate::domain::ts_module::host_member::ADD_EVENT_LISTENER;
+  let event = Expr::string(<E as crate::domain::typed::event_key::EventKey>::NAME);
+  let register = call(
+    target,
+    member,
+    std::vec![event, listener, Expr::boolean(capture)],
+  )?;
+  std::result::Result::Ok(run(register))
+}
+
 /// A classic script of `body`, printed in the house style inside the house IIFE. Infallible.
 pub fn page(body: std::vec::Vec<Stmt>) -> crate::domain::ts_module::module::TsModule {
   let kind = crate::domain::artifact::script_kind::ScriptKind::Classic;
@@ -195,7 +217,11 @@ pub fn by_id(binding: &str, element_id: &str) -> std::result::Result<Stmt, Failu
 /// such as `button.getAttribute('aria-controls')`. `by_id` is this with a string literal.
 pub fn by_id_expr(binding: &str, element_id: Expr) -> std::result::Result<Stmt, Failure> {
   let document = id("document")?;
-  let found = call(document, "getElementById", std::vec![element_id])?;
+  let found = call(
+    document,
+    crate::domain::ts_module::host_member::GET_ELEMENT_BY_ID,
+    std::vec![element_id],
+  )?;
   bind(binding, std::option::Option::None, found)
 }
 
@@ -280,15 +306,11 @@ mod tests {
   fn on_click_prints_the_typed_listener_and_erases_the_types_in_javascript() -> Outcome {
     // Test: a click listener registered with capture prints `(event: MouseEvent): void => {` in
     // TypeScript and `(event) => {` in JavaScript, its body one level deeper.
-    // Justification: every click example registers through this builder; the lines are the shape
+    // Justification: every click example registers through `listen` and `on_click`; the lines are the shape
     // the existing click-handler pin has.
     let start = super::apply("start", std::vec![])?;
     let listener = super::on_click(std::vec![super::run(start)])?;
-    let register = super::call(
-      super::id("document")?,
-      "addEventListener",
-      std::vec![text("click"), listener, super::Expr::boolean(true)],
-    )?;
+    let register = super::listen::<super::Click>(super::id("document")?, listener, true)?;
     let ts = [
       "(function () {\n",
       "  document.addEventListener('click', (event: MouseEvent): void => {\n",
@@ -305,7 +327,7 @@ mod tests {
       "})();\n",
     ]
     .concat();
-    pins(std::vec![super::run(register)], &ts, &js);
+    pins(std::vec![register], &ts, &js);
     std::result::Result::Ok(())
   }
 

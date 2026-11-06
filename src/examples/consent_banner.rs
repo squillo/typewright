@@ -23,6 +23,7 @@
 //! - 2026-11-05T14:25:26Z @AI(PRD-875-EXT D0): NEW.
 //! - 2026-11-05T14:35:49Z @AI(PRD-875-EXT D0): de-duplication. The element lookups are the kit's `by_id`
 //!   and the result alias is the kit's `Made<T>`; the printed program is unchanged.
+//! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
 
 /// The model's expression type, under a short name for the helpers below.
 type Expr = crate::domain::ts_module::expr::Expr;
@@ -65,11 +66,11 @@ pub fn consent_banner() -> crate::examples::l0::Built {
   )?;
   let click = std::vec![answer, crate::examples::l0::run(hide)];
   let handler = crate::examples::l0::on_click(click)?;
-  let listen = crate::examples::l0::run(crate::examples::l0::call(
+  let listen = crate::examples::l0::listen::<crate::examples::l0::Click>(
     crate::examples::l0::id("accept")?,
-    "addEventListener",
-    std::vec![Expr::string("click"), handler, Expr::boolean(false)],
-  )?);
+    handler,
+    false,
+  )?;
   let body = std::vec![banner, accept, boot, listen];
   std::result::Result::Ok(crate::examples::l0::page(body))
 }

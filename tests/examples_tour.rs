@@ -27,6 +27,7 @@
 //! Revision History
 //! - 2026-11-05T14:53:46Z @AI(PRD-875-EXT D0): NEW. Eight pins (TypeScript, erased JavaScript, build-twice equality, corpus
 //!   pair), the `unmute` module-kind pair, the `settings` refusal and its twins, and the README guard.
+//! - 2026-11-06T01:07:29Z @AI(PRD-875-EXT D0): the data-contract guard. No file under `src/examples` may write an event or host-member name as a string literal (`no_example_spells_an_event_or_host_member_name_inline`), with a negative control for the scanner.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -675,4 +676,66 @@ fn the_readme_quick_start_is_the_unmute_program() -> Checked {
     holds_all_of(&readme, &[std::format!("| `{name}` |").as_str()]);
   }
   std::result::Result::Ok(())
+}
+
+/// Quoted spellings of a platform event or a host member. Each has ONE home in the crate: an event's name is
+/// its `EventKey::NAME` (`Click`, `Play`, `Ended`) and a host member's name is a `host_member` const.
+const OWNED_SPELLINGS: [&str; 9] = [
+  "\"addEventListener\"",
+  "\"removeEventListener\"",
+  "\"getElementById\"",
+  "\"fetch\"",
+  "\"setTimeout\"",
+  "\"clearTimeout\"",
+  "\"click\"",
+  "\"play\"",
+  "\"ended\"",
+];
+
+/// The owned spellings that `source` writes out as a string literal.
+fn inline_spellings(source: &str) -> std::vec::Vec<&'static str> {
+  OWNED_SPELLINGS
+    .iter()
+    .copied()
+    .filter(|spelling| source.contains(*spelling))
+    .collect()
+}
+
+#[test]
+fn no_example_spells_an_event_or_host_member_name_inline() -> Checked {
+  // Test: no file under `src/examples` writes `"addEventListener"`, `"click"` or any other owned name
+  // as a string literal; each program names an event by its type and a host member by its const.
+  // Justification: a spelling written at a call site is a second home for a name the crate already
+  // owns, so a typo or a rename there prints a page that no test of the owner would catch.
+  let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/examples");
+  let mut scanned = 0;
+  for entry in std::fs::read_dir(dir)? {
+    let path = entry?.path();
+    if path.extension().and_then(|ext| ext.to_str()) != std::option::Option::Some("rs") {
+      continue;
+    }
+    scanned += 1;
+    let found = inline_spellings(&std::fs::read_to_string(&path)?);
+    std::assert!(
+      found.is_empty(),
+      "{} spells {found:?} inline",
+      path.display()
+    );
+  }
+  std::assert!(
+    scanned >= EXAMPLE_NAMES.len(),
+    "the scan reached only {scanned} files"
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_inline_spelling_scan_sees_a_literal_and_ignores_a_typed_event() {
+  // Test: `inline_spellings` reports `"click"` for source that writes it as a literal, and nothing
+  // for source that names the event by its type.
+  // Justification: without this a scan that matched nothing would let the guard above pass on any tree.
+  let inline = "Expr::string(\"click\"), listener";
+  std::assert_eq!(inline_spellings(inline), std::vec!["\"click\""]);
+  let typed = "listen::<crate::examples::l0::Click>(target, handler, false)";
+  std::assert!(inline_spellings(typed).is_empty());
 }

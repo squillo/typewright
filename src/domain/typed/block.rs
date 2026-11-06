@@ -19,6 +19,7 @@
 //!   `unknown` to `Function`), `null_or` (`x === null || <rhs using x narrowed>`) and
 //!   `guard_instance_of_or` (an early-return guard with an extra bail condition on the narrowed
 //!   value); plus `global_this` and `reflect_get` for `Reflect.get(globalThis, key)`.
+//! - 2026-11-06T01:05:04Z @AI(PRD-875-EXT D0): the `addEventListener` member name is the `host_member::ADD_EVENT_LISTENER` const, not a string literal.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::domain::typed::ty::Ty> {
@@ -362,7 +363,9 @@ impl<'s, 'b, R: crate::domain::typed::ty::Ty> Block<'s, 'b, R> {
     );
     let call = crate::domain::ts_module::expr::Expr::method_call(
       target.expr().clone(),
-      crate::domain::ts_module::member_name::MemberName::new("addEventListener")?,
+      crate::domain::ts_module::member_name::MemberName::new(
+        crate::domain::ts_module::host_member::ADD_EVENT_LISTENER,
+      )?,
       std::vec![
         crate::domain::ts_module::expr::Expr::string(
           <E as crate::domain::typed::event_key::EventKey>::NAME

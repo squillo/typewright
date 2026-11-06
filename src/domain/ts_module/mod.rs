@@ -33,6 +33,7 @@
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): five leaves appended LAST-POSITION as a fourth group
 //!   after a blank line: the ES module form (`import_clause`, `import_name`, `module_item`) and its
 //!   printer parts (`iife_printer`, `module_item_printer`). No earlier line moved.
+//! - 2026-11-06T01:05:04Z @AI(PRD-875-EXT D0): `host_member` declared, appended LAST: the host member names as consts.
 
 pub mod decl;
 pub mod expr;
@@ -79,3 +80,6 @@ pub mod import_clause;
 pub mod import_name;
 pub mod module_item;
 pub(crate) mod module_item_printer;
+
+// PRD-875-EXT D0 (2026-11-06): the host member names, one home, appended LAST.
+pub mod host_member;

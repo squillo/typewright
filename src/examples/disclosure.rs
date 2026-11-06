@@ -32,6 +32,7 @@
 //! - 2026-11-05T14:35:49Z @AI(PRD-875-EXT D0): de-duplication. The panel lookup is the kit's `by_id_expr`
 //!   (its id is the computed `aria-controls` value) and the result alias is the kit's `Made<T>`; the
 //!   printed program is unchanged.
+//! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
 
 /// The model's expression type, under a short name for the helpers below.
 type Expr = crate::domain::ts_module::expr::Expr;
@@ -72,16 +73,15 @@ type Steps = std::result::Result<std::vec::Vec<Stmt>, crate::examples::l0::Failu
 /// ```
 pub fn disclosure() -> crate::examples::l0::Built {
   let click = crate::examples::l0::on_click(click_body()?)?;
-  let listen_args = std::vec![Expr::string("click"), click, Expr::boolean(false)];
   let button = crate::examples::l0::id("button")?;
-  let listen = crate::examples::l0::call(button, "addEventListener", listen_args)?;
+  let listen = crate::examples::l0::listen::<crate::examples::l0::Click>(button, click, false)?;
   let element = crate::domain::ts_module::types::TsType::Dom(
     crate::domain::ts_module::dom_interface::DomInterface::Element,
   );
   let element_type = std::option::Option::Some(element);
   let void_type = std::option::Option::Some(crate::domain::ts_module::types::TsType::Void);
   let params = std::vec![("button", element_type)];
-  let body = std::vec![crate::examples::l0::run(listen)];
+  let body = std::vec![listen];
   let each = crate::examples::l0::arrow(params, void_type, body)?;
   let all = crate::examples::l0::call(
     crate::examples::l0::id("document")?,
