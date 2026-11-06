@@ -7,11 +7,12 @@
 //!
 //! Revision History
 //! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
 
 /// Installs the four timer globals.
 pub fn install_timers(context: &mut boa_engine::Context) -> boa_engine::JsResult<()> {
   context.register_global_builtin_callable(
-    boa_engine::JsString::from("setTimeout"),
+    boa_engine::JsString::from(typewright::domain::ts_module::host_member::SET_TIMEOUT),
     2,
     boa_engine::NativeFunction::from_fn_ptr(crate::host::set_timeout::set_timeout),
   )?;
@@ -21,7 +22,7 @@ pub fn install_timers(context: &mut boa_engine::Context) -> boa_engine::JsResult
     boa_engine::NativeFunction::from_fn_ptr(crate::host::set_interval::set_interval),
   )?;
   context.register_global_builtin_callable(
-    boa_engine::JsString::from("clearTimeout"),
+    boa_engine::JsString::from(typewright::domain::ts_module::host_member::CLEAR_TIMEOUT),
     1,
     boa_engine::NativeFunction::from_fn_ptr(crate::host::clear_timer::clear_timer),
   )?;

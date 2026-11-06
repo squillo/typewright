@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
 
 /// The native `getElementById`.
 pub fn get_element_by_id(
@@ -14,7 +15,10 @@ pub fn get_element_by_id(
   arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
-  let receiver = crate::dom::this_object::this_object(this, "getElementById")?;
+  let receiver = crate::dom::this_object::this_object(
+    this,
+    typewright::domain::ts_module::host_member::GET_ELEMENT_BY_ID,
+  )?;
   let document = crate::dom::protos::entry("document", context)?;
   if receiver != document {
     return std::result::Result::Err(crate::host::type_error::type_error("Illegal invocation"));
@@ -24,15 +28,19 @@ pub fn get_element_by_id(
     0,
     1,
     "Document",
-    "getElementById",
+    typewright::domain::ts_module::host_member::GET_ELEMENT_BY_ID,
     context,
   )?;
   if id.is_empty() {
     return std::result::Result::Ok(boa_engine::JsValue::null());
   }
   for candidate in crate::dom::descendants::descendants(&document, context)? {
-    let found =
-      crate::dom::read_attribute::read_attribute(&candidate, "id", "getElementById", context)?;
+    let found = crate::dom::read_attribute::read_attribute(
+      &candidate,
+      "id",
+      typewright::domain::ts_module::host_member::GET_ELEMENT_BY_ID,
+      context,
+    )?;
     if found.as_deref() == std::option::Option::Some(id.as_str()) {
       return std::result::Result::Ok(boa_engine::JsValue::from(candidate));
     }

@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
 
 /// Installs fetch from `fixture`'s rows and location.
 pub fn install_fetch(
@@ -92,7 +93,7 @@ pub fn install_fetch(
     )?;
   }
   context.register_global_builtin_callable(
-    boa_engine::JsString::from("fetch"),
+    boa_engine::JsString::from(typewright::domain::ts_module::host_member::FETCH),
     1,
     boa_engine::NativeFunction::from_fn_ptr(crate::host::fetch::fetch),
   )?;

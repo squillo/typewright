@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:41:48Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
 
 /// The native `addEventListener`.
 pub fn add_event_listener(
@@ -15,7 +16,10 @@ pub fn add_event_listener(
   arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
-  let target = crate::dom::this_object::this_object(this, "addEventListener")?;
+  let target = crate::dom::this_object::this_object(
+    this,
+    typewright::domain::ts_module::host_member::ADD_EVENT_LISTENER,
+  )?;
   let event_type = crate::dom::arg_string::arg_string(arguments, 0, context)?;
   let listener = arguments
     .get(1)

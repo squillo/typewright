@@ -16,6 +16,7 @@
 //! - 2026-10-24T20:30:00Z @AI(PRD-875-EXT P1): `matches` on `Element` (1 row).
 //! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): `querySelectorAll` on `Element` and `Document`, and `NodeList.item` (3 rows).
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): `insertBefore`, `removeChild`, `cloneNode` on `Node`; `createTextNode`, `createDocumentFragment` on `Document` (5 rows).
+//! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
 
 /// One row: the prototype, the method name, its length, its native body.
 type Row = (
@@ -29,7 +30,7 @@ type Row = (
 const METHODS: [Row; 33] = [
   (
     "EventTarget",
-    "addEventListener",
+    typewright::domain::ts_module::host_member::ADD_EVENT_LISTENER,
     2,
     crate::dom::add_event_listener::add_event_listener,
   ),
@@ -155,7 +156,7 @@ const METHODS: [Row; 33] = [
   ),
   (
     "Document",
-    "getElementById",
+    typewright::domain::ts_module::host_member::GET_ELEMENT_BY_ID,
     1,
     crate::dom::get_element_by_id::get_element_by_id,
   ),
