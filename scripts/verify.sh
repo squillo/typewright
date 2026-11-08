@@ -18,10 +18,13 @@
 #   7  deny         advisories, bans, licenses, sources         (every root; policy in each deny.toml)
 #   8  oracle       the independent oxc check of the generated TypeScript/JavaScript corpus
 #   9  harness      round-trip vectors executed through the one Boa harness
-#  10  mutate       the orchestrator's own tests, including its parity with the bash gate tools over every list
+#  10  mutate       the orchestrator's own tests, including its parity with the bash gate tools over every list and the
+#                   mutation receipt's own tests (it must print `mutate receipt: N gate(s), M row(s), 0 skipped`)
 #
 # NOT part of this run, because it is slow (one cargo test per mutant) and edits source files while it runs:
-# the mutation gates, which prove the tests above can FAIL. Run them all before any push that changes code:
+# the mutation gates, which prove the tests above can FAIL. Run them all before any push that changes code, and WRITE
+# the receipt (`typewright-mutate receipt write`): a push now needs `mutation-receipt.txt`, and typewright-push.sh
+# refuses to commit unless `typewright-mutate receipt verify` says it still describes this exact tree:
 #
 #   bash scripts/mutate-all.sh          every gate, in two lanes (the oracle's own tree in parallel, the rest one
 #                                       at a time); it exits non-zero unless every gate held. `--list` prints the
@@ -33,6 +36,7 @@
 #   requires the printed `mutate parity: N row(s)` line, so a run that compared no list cannot pass.
 # - 2026-10-28T01:40:00Z @AI(PRD-875-EXT P14 phase 3): step 10 also requires the four lines phase 3's live-file tests print (`mutate digest:`, `keys:`, `reads:`, `instrument:`), each with a count above zero.
 # - 2026-10-28T17:20:00Z @AI(PRD-875-EXT P14 phase 4): a PRECONDITION before step 1: `typewright-mutate pending` must say no journal entry is pending (a possibly-mutated tree is never verified, and so never pushed); a check that cannot run fails closed.
+# - 2026-11-06T19:40:27Z @AI(PRD-875-EXT P14 phase 5): step 10 also requires the line the mutation receipt's live test prints (`mutate receipt: N gate(s), M row(s), 0 skipped`, counts above zero), and the header says a push now needs a mutation receipt.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -122,6 +126,8 @@ grep -oE 'mutate digest: [1-9][0-9]* message length\(s\)' "$log" || { rm -f "$lo
 grep -oE 'mutate keys: [1-9][0-9]* file\(s\)' "$log" || { rm -f "$log"; die "no 'mutate keys: N file(s)' line"; }
 grep -oE 'mutate reads: [1-9][0-9]* source file\(s\)' "$log" || { rm -f "$log"; die "no 'mutate reads: N source file(s)' line"; }
 grep -oE 'mutate instrument: [1-9][0-9]* included source file\(s\)' "$log" || { rm -f "$log"; die "no 'mutate instrument: N included source file(s)' line"; }
+# Phase 5's receipt: the live test prints it after encoding and verifying the live tree's gates, so a run that measured none, or skipped one, cannot pass.
+grep -oE 'mutate receipt: [1-9][0-9]* gate\(s\), [1-9][0-9]* row\(s\), 0 skipped' "$log" || { rm -f "$log"; die "no 'mutate receipt: N gate(s), M row(s), 0 skipped' line"; }
 rm -f "$log"
 
 echo; echo "VERIFY OK: every step passed."

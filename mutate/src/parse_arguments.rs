@@ -8,9 +8,11 @@
 //!
 //! Revision History
 //! - 2026-10-28T09:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-11-06T19:44:36Z @AI(PRD-875-EXT P14 phase 5, lane L5): ADDED the `receipt write` and `receipt verify` commands, every addition LAST in its place so no existing mutation row retargets: the usage text, two `allowed_flags` arms after `prune`, the `--receipt` and `--bash-output` handlers after `--older-than`, one `receipt` arm before the `(other, [])` arm, and `receipt_verb` and `receipt_command` after `parse_arguments`. The flag table is now picked by the verb pair (`receipt verify`), so a bare `receipt`, `receipt bogus` and `receipt --repository /r verify` are unknown commands and can never reach the `prune` default. Extended four tests by added lines and added `PAR1` to `PAR5`.
+//! - 2026-11-06T21:08:48Z @AI(PRD-875-EXT P14 phase 5, orchestrator): `apply` and `every_flag_lands_in_its_own_option` had been pushed past 50 code lines by this landing (53 and 54): the two receipt flag arms' bodies are `set_receipt` and `set_bash_output` (new, LAST before the tests, same lines), and the receipt cases of the flag test are their own test, `every_receipt_flag_lands_in_its_own_option`, with every case and expected value unchanged.
 
 /// The usage line.
-pub const USAGE: &str = "usage: typewright-mutate <list | preflight | run | pending | recover | prune | compare FIRST SECOND> [flags]\n  preflight: --repository DIR --only A,B\n  run:       --repository DIR --only A,B --ledger DIR --output DIR --reverify N --timeout SECONDS\n  pending, recover: --repository DIR\n  prune:     --repository DIR --ledger DIR --older-than DAYS --yes";
+pub const USAGE: &str = "usage: typewright-mutate <list | preflight | run | pending | recover | prune | compare FIRST SECOND | receipt write | receipt verify> [flags]\n  preflight: --repository DIR --only A,B\n  run:       --repository DIR --only A,B --ledger DIR --output DIR --reverify N --timeout SECONDS\n  pending, recover: --repository DIR\n  prune:     --repository DIR --ledger DIR --older-than DAYS --yes\n  receipt write:  --repository DIR --ledger DIR --receipt FILE --bash-output FILE\n  receipt verify: --repository DIR --receipt FILE\n  (the verb comes straight after `receipt`, before any flag)";
 
 /// The flags each command accepts.
 fn allowed_flags(command: &str) -> std::option::Option<&'static [&'static str]> {
@@ -27,6 +29,10 @@ fn allowed_flags(command: &str) -> std::option::Option<&'static [&'static str]> 
     ]),
     "pending" | "recover" => std::option::Option::Some(&["--repository"]),
     "prune" => std::option::Option::Some(&["--repository", "--ledger", "--older-than", "--yes"]),
+    "receipt write" => {
+      std::option::Option::Some(&["--repository", "--ledger", "--receipt", "--bash-output"])
+    }
+    "receipt verify" => std::option::Option::Some(&["--repository", "--receipt"]),
     _ => std::option::Option::None,
   }
 }
@@ -83,6 +89,8 @@ fn apply(
       older_than_days: count(flag, value, 1)?,
       ..options
     }),
+    "--receipt" => std::result::Result::Ok(set_receipt(options, value)),
+    "--bash-output" => std::result::Result::Ok(set_bash_output(options, value)),
     other => std::result::Result::Err(std::format!("`{other}` has no handler")),
   }
 }
@@ -94,8 +102,9 @@ pub fn parse_arguments(
   let Some((name, rest)) = arguments.split_first() else {
     return std::result::Result::Err(std::string::String::from(USAGE));
   };
-  let Some(allowed) = allowed_flags(name) else {
-    return std::result::Result::Err(std::format!("unknown command `{name}`\n{USAGE}"));
+  let verb = receipt_verb(name, rest);
+  let Some(allowed) = allowed_flags(&verb) else {
+    return std::result::Result::Err(std::format!("unknown command `{verb}`\n{USAGE}"));
   };
   let mut options = crate::options::Options::default();
   let mut positionals: std::vec::Vec<std::string::String> = std::vec::Vec::new();
@@ -110,7 +119,7 @@ pub fn parse_arguments(
     }
     if !allowed.contains(&argument) {
       return std::result::Result::Err(std::format!(
-        "`{argument}` is not a flag of `{name}`\n{USAGE}"
+        "`{argument}` is not a flag of `{verb}`\n{USAGE}"
       ));
     }
     if seen.contains(&argument) {
@@ -138,6 +147,7 @@ pub fn parse_arguments(
         "`compare` wants exactly two files: FIRST SECOND",
       ));
     }
+    ("receipt", words) => receipt_command(words)?,
     (other, []) => match other {
       "list" => crate::command::Command::List,
       "preflight" => crate::command::Command::Preflight,
@@ -154,6 +164,47 @@ pub fn parse_arguments(
     }
   };
   std::result::Result::Ok((command, options))
+}
+
+/// The word that picks a command's flag table: `receipt write` or `receipt verify` when the first word after
+/// `receipt` is not a flag, else `name` itself. The verb must come first, so a bare `receipt`, `receipt bogus` and
+/// `receipt --repository /r verify` are unknown commands (a refusal) and never the `prune` default.
+fn receipt_verb(name: &str, rest: &[std::string::String]) -> std::string::String {
+  match (name, rest.first()) {
+    ("receipt", std::option::Option::Some(word)) if !word.starts_with("--") => {
+      std::format!("receipt {word}")
+    }
+    _ => name.to_string(),
+  }
+}
+
+/// The command a `receipt` line names, from its positional words: exactly one verb, `write` or `verify`.
+fn receipt_command(
+  words: &[std::string::String],
+) -> std::result::Result<crate::command::Command, std::string::String> {
+  match words {
+    [verb] if verb == "write" => std::result::Result::Ok(crate::command::Command::ReceiptWrite),
+    [verb] if verb == "verify" => std::result::Result::Ok(crate::command::Command::ReceiptVerify),
+    _ => std::result::Result::Err(std::string::String::from(
+      "`receipt` wants exactly one verb: write or verify",
+    )),
+  }
+}
+
+/// `options` with the receipt file set to `value` (`--receipt`).
+fn set_receipt(options: crate::options::Options, value: &str) -> crate::options::Options {
+  crate::options::Options {
+    receipt: std::option::Option::Some(std::path::PathBuf::from(value)),
+    ..options
+  }
+}
+
+/// `options` with the bash gate's output file set to `value` (`--bash-output`).
+fn set_bash_output(options: crate::options::Options, value: &str) -> crate::options::Options {
+  crate::options::Options {
+    bash_output: std::option::Option::Some(std::path::PathBuf::from(value)),
+    ..options
+  }
 }
 
 #[cfg(test)]
@@ -181,6 +232,7 @@ mod tests {
     // Test: `list`, `preflight`, `run`, `pending`, `recover` and `prune` with no flags give their command and the
     // default options (current directory, no ledger or output override, no gate named, no reverify, 1800 s, 30
     // days, no deletion); `compare a b` gives the two paths.
+    // Phase 5 added `receipt write` and `receipt verify`, which also leave every option at its default.
     // Justification: the defaults are what a bare `typewright-mutate run` does.
     let defaults = crate::options::Options::default();
     for (line, command) in [
@@ -190,6 +242,8 @@ mod tests {
       ("pending", crate::command::Command::Pending),
       ("recover", crate::command::Command::Recover),
       ("prune", crate::command::Command::Prune),
+      ("receipt write", crate::command::Command::ReceiptWrite),
+      ("receipt verify", crate::command::Command::ReceiptVerify),
     ] {
       std::assert_eq!(
         parse(line),
@@ -267,6 +321,7 @@ mod tests {
   fn a_flag_the_command_does_not_take_is_refused_by_name() {
     // Test: `--yes` on `run`, `--reverify` on `prune`, `--only` on `pending`, and any flag on `list` and on
     // `compare` are each refused as "not a flag of".
+    // Phase 5 added the flags of the OTHER receipt verb: `receipt verify --bash-output x`, `receipt write --reverify 1`.
     // Justification: a flag that is silently ignored is a flag someone believes in. `run --yes` must not look
     // accepted.
     for line in [
@@ -275,6 +330,8 @@ mod tests {
       "pending --only a",
       "list --repository /r",
       "compare a b --yes",
+      "receipt verify --bash-output x",
+      "receipt write --reverify 1",
     ] {
       std::assert!(refused(line).contains("is not a flag of"), "{line}");
     }
@@ -322,10 +379,167 @@ mod tests {
   fn positionals_are_for_compare_only_and_compare_wants_exactly_two() {
     // Test: `run extra` and `list extra` are refused; `compare` with none, one and three files is refused.
     // Justification: a stray word after `run` is more likely a gate name that forgot `--only` than nothing.
+    // Phase 5 added: `receipt`, `receipt bogus`, a verb after a flag, and `receipt verify extra` are refused too.
     std::assert!(refused("run window").contains("takes no positional argument"));
     std::assert!(refused("list now").contains("takes no positional argument"));
     for line in ["compare", "compare a", "compare a b c"] {
       std::assert!(refused(line).contains("exactly two files"), "{line}");
     }
+    for line in ["receipt", "receipt bogus", "receipt --repository /r verify"] {
+      std::assert!(refused(line).contains("unknown command `receipt"), "{line}");
+    }
+    std::assert!(refused("receipt verify extra").contains("exactly one verb"));
+  }
+
+  #[test]
+  fn receipt_write_and_receipt_verify_parse_with_their_flags_landing_in_their_own_options() {
+    // Test: `receipt write` with its four flags (in an order other than the usage line's) and `receipt verify` with
+    // its two give `ReceiptWrite` and `ReceiptVerify`, and the WHOLE `Options` equals the defaults with exactly
+    // those fields set, each to its own distinct value.
+    // Justification: a receipt flag wired to the wrong field (the receipt path read as the bash output, or the
+    // ledger as the repository) would write or check a file nobody named, and only a whole-struct comparison with
+    // distinct values catches a swap.
+    let (command, options) =
+      parse("receipt write --bash-output /b/m.out --receipt /x/r.txt --ledger /l --repository /r")
+        .unwrap_or_else(|reason| std::panic!("{reason}"));
+    std::assert_eq!(command, crate::command::Command::ReceiptWrite);
+    std::assert_eq!(
+      options,
+      crate::options::Options {
+        repository: std::path::PathBuf::from("/r"),
+        ledger: std::option::Option::Some(std::path::PathBuf::from("/l")),
+        receipt: std::option::Option::Some(std::path::PathBuf::from("/x/r.txt")),
+        bash_output: std::option::Option::Some(std::path::PathBuf::from("/b/m.out")),
+        ..crate::options::Options::default()
+      }
+    );
+    let (command, options) = parse("receipt verify --receipt /x/r.txt --repository /r2")
+      .unwrap_or_else(|reason| std::panic!("{reason}"));
+    std::assert_eq!(command, crate::command::Command::ReceiptVerify);
+    std::assert_eq!(
+      options,
+      crate::options::Options {
+        repository: std::path::PathBuf::from("/r2"),
+        receipt: std::option::Option::Some(std::path::PathBuf::from("/x/r.txt")),
+        ..crate::options::Options::default()
+      }
+    );
+  }
+
+  #[test]
+  fn a_bare_receipt_and_an_unknown_receipt_verb_are_unknown_commands_and_never_prune() {
+    // Test: `receipt` alone and `receipt bogus` are errors that say `unknown command`, and neither parses to
+    // `Prune` (the `_ => Command::Prune` arm of the final match, which a bare word with no positionals reaches).
+    // Justification: an incomplete `receipt` must fail closed; reading it as `prune` would run the ledger's
+    // dry-run listing, and with `--yes` a deletion, for a user who meant to check a receipt (SQUILLO_BOOK ch15 §126).
+    for line in ["receipt", "receipt bogus"] {
+      let parsed = parse(line);
+      std::assert!(parsed.is_err(), "{line} parsed as {parsed:?}");
+      std::assert!(
+        !std::matches!(
+          parsed,
+          std::result::Result::Ok((crate::command::Command::Prune, _))
+        ),
+        "{line}"
+      );
+      std::assert!(refused(line).contains("unknown command `receipt"), "{line}");
+    }
+    std::assert!(refused("receipt").contains("usage:"));
+  }
+
+  #[test]
+  fn a_flag_of_the_other_receipt_verb_is_refused_by_name() {
+    // Test: `--bash-output` on `receipt verify` and `--reverify` on `receipt write` are refused as "not a flag of"
+    // the VERB PAIR (`receipt verify`, `receipt write`), as is `--ledger` on `receipt verify`; the receipt flags
+    // are refused on `run` and on `prune`.
+    // Justification: flags are keyed by the verb pair, not by the word `receipt`: a flag that is silently ignored is
+    // a flag someone believes in (`receipt verify --bash-output x` must not look as if it read that output).
+    let reason = refused("receipt verify --bash-output x");
+    std::assert!(
+      reason.contains("`--bash-output` is not a flag of `receipt verify`"),
+      "{reason}"
+    );
+    let reason = refused("receipt write --reverify 1");
+    std::assert!(
+      reason.contains("`--reverify` is not a flag of `receipt write`"),
+      "{reason}"
+    );
+    std::assert!(
+      refused("receipt verify --ledger /l")
+        .contains("`--ledger` is not a flag of `receipt verify`")
+    );
+    std::assert!(refused("receipt write --only a").contains("is not a flag of `receipt write`"));
+    std::assert!(refused("run --receipt /x").contains("`--receipt` is not a flag of `run`"));
+    std::assert!(refused("prune --bash-output /x").contains("is not a flag of `prune`"));
+  }
+
+  #[test]
+  fn receipt_verify_with_an_extra_positional_or_the_verb_after_a_flag_is_refused() {
+    // Test: `receipt verify extra`, `receipt write extra`, `receipt verify write` and `receipt write write` say
+    // "exactly one verb"; the verb after a flag (`receipt --repository /r verify`, `receipt --receipt /x write`)
+    // is an unknown command `receipt`.
+    // Justification: a second word must not be swallowed (`receipt verify extra` is not `receipt verify`), and the
+    // verb comes first so a flag cannot hide a missing verb from the flag-table lookup.
+    for line in [
+      "receipt verify extra",
+      "receipt write extra",
+      "receipt verify write",
+      "receipt write write",
+    ] {
+      std::assert!(refused(line).contains("exactly one verb"), "{line}");
+    }
+    for line in [
+      "receipt --repository /r verify",
+      "receipt --receipt /x write",
+    ] {
+      std::assert!(
+        refused(line).contains("unknown command `receipt`"),
+        "{line}"
+      );
+    }
+  }
+
+  #[test]
+  fn the_usage_names_both_receipt_verbs() {
+    // Test: `USAGE` holds `receipt write` and `receipt verify`, their flags `--receipt` and `--bash-output`, and the
+    // unknown-command message carries it.
+    // Justification: the usage line is the only help the tool prints; a verb it does not list is a verb nobody finds.
+    std::assert!(super::USAGE.contains("receipt write"));
+    std::assert!(super::USAGE.contains("receipt verify"));
+    std::assert!(super::USAGE.contains("--receipt") && super::USAGE.contains("--bash-output"));
+    std::assert!(refused("frobnicate").contains("receipt verify"));
+  }
+
+  #[test]
+  fn every_receipt_flag_lands_in_its_own_option() {
+    // Test: `receipt write` with its four flags and `receipt verify` with its two each set exactly the matching
+    // options, compared as a whole `Options`, and leave the others at their defaults.
+    // Justification: a flag wired to the wrong field is a silent misconfiguration (a receipt written where the
+    // bash output belongs); comparing the whole `Options` also shows that no other field moved.
+    let (command, options) =
+      parse("receipt write --repository /r --ledger /l --receipt /rc --bash-output /b")
+        .unwrap_or_else(|reason| std::panic!("{reason}"));
+    std::assert_eq!(command, crate::command::Command::ReceiptWrite);
+    std::assert_eq!(
+      options,
+      crate::options::Options {
+        repository: std::path::PathBuf::from("/r"),
+        ledger: std::option::Option::Some(std::path::PathBuf::from("/l")),
+        receipt: std::option::Option::Some(std::path::PathBuf::from("/rc")),
+        bash_output: std::option::Option::Some(std::path::PathBuf::from("/b")),
+        ..crate::options::Options::default()
+      }
+    );
+    let (command, options) = parse("receipt verify --repository /r --receipt /rc")
+      .unwrap_or_else(|reason| std::panic!("{reason}"));
+    std::assert_eq!(command, crate::command::Command::ReceiptVerify);
+    std::assert_eq!(
+      options,
+      crate::options::Options {
+        repository: std::path::PathBuf::from("/r"),
+        receipt: std::option::Option::Some(std::path::PathBuf::from("/rc")),
+        ..crate::options::Options::default()
+      }
+    );
   }
 }

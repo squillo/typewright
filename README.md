@@ -112,6 +112,53 @@ including its parity with the bash gate tools. The mutation gates are not part o
 prove the tests can fail, and `scripts/mutate-all.sh` is the command that runs all of them. `scripts/mutate.sh`
 runs a single list. The toolchain is pinned by `rust-toolchain.toml`.
 
+## The mutation receipt
+
+A mutation gate run proves the tests can fail, but afterwards nothing tracked says which tree it judged. The
+receipt is the tracked file that does: `mutation-receipt.txt` at the repository root records, for every gate, that
+every mutant was killed (or is listed as expected to survive) against one exact tree. This repository holds no
+receipt yet; the first is committed with the push that introduces the mechanism.
+
+```sh
+cargo run --manifest-path mutate/Cargo.toml --locked -- receipt write --repository . --bash-output FILE
+cargo run --manifest-path mutate/Cargo.toml --locked -- receipt verify --repository .
+```
+
+- `receipt write` runs after the mutation runs have filled the ledger. For every gate and mutant it recomputes the key
+  from the live tree and requires a recorded kill, or a list note saying the mutant is expected to survive. A miss, an
+  unreadable record or a survivor refuses and writes nothing. It never runs a mutant. `FILE` is the output of the bash
+  tool (`scripts/mutate-all.sh`) for the `mutate` gate; with no default, a stale file is never picked up by accident.
+- `receipt verify` needs no ledger. It recomputes the orchestrator's identity, the toolchain and, per gate, the base
+  key, the list digest, the row counts and a digest of every row's key and verdict, and compares them with the file.
+  It holds the run lock and refuses while a journal entry says a mutation may be live.
+- The file is sealed plain lines, not JSON: the header `typewright-mutate receipt v1`, an `instrument` line, a
+  `toolchain` line, one tab-separated `gate` line per gate in the gate table's order (name, list, list digest, base,
+  rows, killed, expected, `judged_by` as `runner` or `bash:` plus the hash of `mutate/`, row digest) and a final
+  `check` line, a checksum of every byte before it. The field set is closed and each receipt has one spelling: an
+  unknown version, a missing or extra field, a duplicate, missing or reordered gate, a NUL byte, an oversize file or
+  a bad `check` is refused. A new field means a new version.
+- `typewright-push.sh go`, the push script (kept outside this repository), refuses unless `receipt verify` passes for
+  the tree being pushed, then re-kills one served kill per gate (`run --reverify 1`), and only then commits. It runs
+  `receipt verify` again in a fresh clone of the pushed tree.
+
+Exit codes are the names in `mutate/src/gate_exit.rs`: `Ok` 0 (the receipt describes this tree, or was written);
+`Failed` 1 (it parses but differs from the tree, or a gate did not hold); `Refused` 2 (no receipt, unreadable or
+malformed, a mutant with no recorded kill, no `--bash-output`); `TreeChanged` 5 (the tree changed during the check);
+`JournalPending` 6 (a mutation may be live, or another run holds the lock); `ReverifyFailed` 7 (a served kill, run
+again, did not die). Several problems at once exit with the largest code.
+
+**What it does not prove.** The receipt is self-consistency plus a sample re-kill, not a signature: `check` is a
+checksum anyone can recompute.
+
+- It detects accident, staleness and edits: change one byte of the file, of a judged source or of a mutant list and
+  `verify` fails. It does not detect someone who holds the tree and the ledger and runs `receipt write` themselves;
+  the re-kill makes that person survive one real run per gate, and only a signature would close it. None is built.
+- An `expected` row (a list line with a note) carries no evidence that it ran: the note says so, nothing measured it.
+- The `mutate` gate is judged by the bash tool on purpose, so the instrument is not the only judge of its own code.
+  Its entry binds only to the hash of `mutate/` when it was written, and its rows are in no ledger, so `verify`
+  cannot re-derive them and `--reverify` cannot sample them. A later edit under `mutate/` makes the entry stale.
+- The shell glue (the push script, the calls in `scripts/verify.sh`) is not mutation-tested: no mutant list covers it.
+
 ## Direction: the TypeScript it prints is functional
 
 This is the vision for the project. **It is not built yet**, and the section after it says exactly what is

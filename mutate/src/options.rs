@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T09:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-11-06T19:44:36Z @AI(PRD-875-EXT P14 phase 5, lane L5): ADDED `receipt` and `bash_output` (LAST fields, after `older_than_days`), for `receipt write|verify`; both default to none.
 
 /// How long one mutant (and one baseline) may take before it is stopped, unless `--timeout` says otherwise.
 pub const DEFAULT_TIMEOUT_SECONDS: u64 = 1800;
@@ -29,6 +30,11 @@ pub struct Options {
   pub yes: bool,
   /// The age in days at which `prune` removes a record (`--older-than`).
   pub older_than_days: u64,
+  /// The mutation receipt file (`--receipt`); `receipt::FILE` at the repository root when absent.
+  pub receipt: std::option::Option<std::path::PathBuf>,
+  /// The bash tool's output file for the gate it judges (`--bash-output`); NO default (a defaulted file could be a
+  /// stale one left by an earlier run), so `receipt write` without it refuses.
+  pub bash_output: std::option::Option<std::path::PathBuf>,
 }
 
 impl std::default::Default for Options {
@@ -42,6 +48,8 @@ impl std::default::Default for Options {
       timeout_seconds: DEFAULT_TIMEOUT_SECONDS,
       yes: false,
       older_than_days: DEFAULT_OLDER_THAN_DAYS,
+      receipt: std::option::Option::None,
+      bash_output: std::option::Option::None,
     }
   }
 }

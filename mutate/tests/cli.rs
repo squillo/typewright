@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T16:10:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-11-06T19:44:36Z @AI(PRD-875-EXT P14 phase 5, lane L5): ADDED `receipt_scratch` and the tests `CLI1` to `CLI6` (a bare `receipt` is exit 2 and never a `prune`; `receipt verify` with no file names the default file at the repository root; exit 6 while a journal entry is pending; both verbs refuse a repository without the orchestrator and create nothing; `--receipt` overrides the default path; the golden two-gate receipt is checked against all eighteen gates). Nothing above them changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -254,5 +255,183 @@ fn run_needs_the_orchestrator_in_the_repository_and_prune_uses_its_age_setting()
     out.contains("would remove") && out.contains("1 of 1"),
     "{out}"
   );
+  Ok(())
+}
+
+/// A scratch repository holding the smallest orchestrator `receipt write` and `receipt verify` accept: a
+/// `mutate/Cargo.toml` and a `mutate/src/lib.rs` (the identity is read from them; no cargo is run).
+fn receipt_scratch(name: &str) -> Result<std::path::PathBuf, Failure> {
+  let dir = scratch(name)?;
+  std::fs::create_dir_all(dir.join("mutate/src"))?;
+  std::fs::write(
+    dir.join("mutate/Cargo.toml"),
+    "[package]\nname = \"scratch\"\nversion = \"0.0.0\"\n",
+  )?;
+  std::fs::write(dir.join("mutate/src/lib.rs"), "pub fn scratch() {}\n")?;
+  Ok(dir)
+}
+
+#[test]
+fn receipt_alone_exits_2_and_is_not_read_as_prune() -> Result<(), Failure> {
+  // Test: `receipt` alone, `receipt bogus`, and `receipt` followed only by flags (one of them `--yes`) exit 2 with
+  // the problem on standard error and NOTHING on standard output (no `would remove`, no `dry run`), and a damaged
+  // ledger record that `prune --yes` would delete is still there.
+  // Justification: the final `_ => Command::Prune` arm of the parser is what an unknown word used to reach; an
+  // incomplete `receipt` must fail closed (SQUILLO_BOOK ch15 §126), never list or delete ledger records.
+  let dir = receipt_scratch("receipt-alone")?;
+  let ledger = dir.join(".gate/ledger");
+  let key = typewright_mutate::key::Key::of(b"damaged");
+  let path = typewright_mutate::ledger_path::ledger_path(&ledger, &key);
+  std::fs::create_dir_all(path.parent().ok_or_else(|| Failure::from("no parent"))?)?;
+  std::fs::write(&path, "garbage")?;
+  let repo = dir.display().to_string();
+  for arguments in [
+    &["receipt"][..],
+    &["receipt", "bogus"][..],
+    &["receipt", "--repository", &repo][..],
+    &["receipt", "--yes", "--repository", &repo][..],
+  ] {
+    let (code, out, err) = run(arguments)?;
+    std::assert_eq!(code, 2, "{arguments:?}: {out}{err}");
+    std::assert!(
+      !out.contains("would remove") && !out.contains("dry run") && out.is_empty(),
+      "{arguments:?}: {out}"
+    );
+    std::assert!(
+      err.contains("unknown command `receipt"),
+      "{arguments:?}: {err}"
+    );
+    std::assert!(path.exists(), "{arguments:?} touched the ledger");
+  }
+  Ok(())
+}
+
+#[test]
+fn receipt_verify_with_no_receipt_exits_2_and_names_the_default_file_at_the_repository_root()
+-> Result<(), Failure> {
+  // Test: `receipt verify` on a scratch repository (a minimal `mutate/` crate, no receipt) exits 2 and names the
+  // file `mutation-receipt.txt` at that repository's root; the file is not created.
+  // Justification: the default path is the contract the push script and `verify.sh` rely on; a verify that names
+  // nothing, or another place, sends the reader to a file that is not the one it looked for.
+  let dir = receipt_scratch("receipt-absent")?;
+  let default_file = std::fs::canonicalize(&dir)?.join("mutation-receipt.txt");
+  let (code, out, err) = run(&[
+    "receipt",
+    "verify",
+    "--repository",
+    &dir.display().to_string(),
+  ])?;
+  let text = format!("{out}{err}");
+  std::assert_eq!(code, 2, "{text}");
+  std::assert!(text.contains(&default_file.display().to_string()), "{text}");
+  std::assert!(!default_file.exists());
+  Ok(())
+}
+
+#[test]
+fn receipt_verify_exits_6_while_a_journal_entry_is_pending() -> Result<(), Failure> {
+  // Test: with a file left mutated and its entry in `.gate/journal`, `receipt verify` and `receipt write` exit 6
+  // naming the file (not 2 for the absent receipt) and create no receipt; after `recover`, `receipt verify` no
+  // longer exits 6 (it reaches the absent receipt and exits 2).
+  // Justification: a tree that may still hold a mutation cannot be measured, so the receipt must never be checked
+  // or written over it (the same refusal `pending` makes, through the receipt verbs).
+  let dir = receipt_scratch("receipt-pending")?;
+  let repo = dir.display().to_string();
+  let canonical = std::fs::canonicalize(&dir)?;
+  let file = canonical.join("victim.rs");
+  std::fs::write(&file, "the original")?;
+  typewright_mutate::journal_write::journal_write(
+    &canonical.join(".gate/journal"),
+    &file,
+    b"the original",
+  )?;
+  std::fs::write(&file, "MUTATED")?;
+  for verb in ["verify", "write"] {
+    let (code, out, err) = run(&["receipt", verb, "--repository", &repo])?;
+    std::assert_eq!(code, 6, "{verb}: {out}{err}");
+    std::assert!(
+      format!("{out}{err}").contains("victim.rs"),
+      "{verb}: {out}{err}"
+    );
+  }
+  std::assert!(!canonical.join("mutation-receipt.txt").exists());
+  let (code, out, _) = run(&["recover", "--repository", &repo])?;
+  std::assert_eq!(code, 0, "{out}");
+  let (code, out, err) = run(&["receipt", "verify", "--repository", &repo])?;
+  std::assert_eq!(code, 2, "{out}{err}");
+  Ok(())
+}
+
+#[test]
+fn receipt_write_and_verify_refuse_a_repository_without_the_orchestrator_and_create_no_file()
+-> Result<(), Failure> {
+  // Test: on a scratch repository with no `mutate/`, `receipt write` and `receipt verify` each exit 2, say on
+  // standard error what is missing (`Cargo.toml`), print nothing on standard output, and leave the directory empty.
+  // Justification: a receipt is keyed by the orchestrator's identity (it is in every gate's base), so a repository
+  // without one cannot be written or checked; the refusal must come before any file is made.
+  let dir = scratch("receipt-no-orchestrator")?;
+  let repo = dir.display().to_string();
+  for verb in ["write", "verify"] {
+    let (code, out, err) = run(&["receipt", verb, "--repository", &repo])?;
+    std::assert_eq!(code, 2, "{verb}: {out}{err}");
+    std::assert!(err.contains("Cargo.toml"), "{verb}: {err}");
+    std::assert!(out.is_empty(), "{verb}: {out}");
+  }
+  std::assert_eq!(std::fs::read_dir(&dir)?.count(), 0, "a file was created");
+  Ok(())
+}
+
+#[test]
+fn the_receipt_flag_overrides_the_default_path_in_the_message() -> Result<(), Failure> {
+  // Test: `receipt verify --receipt X` on a scratch repository with no file at X exits 2 and names X, and does
+  // not name the default file at the repository root.
+  // Justification: `--receipt` is how a receipt is checked where it was fetched to; if the flag were parsed and
+  // dropped, verify would report on (and read) the default file while the user believed it read X.
+  let dir = receipt_scratch("receipt-flag")?;
+  let custom = dir.join("custom-receipt.txt");
+  let custom_arg = custom.display().to_string();
+  let default_file = std::fs::canonicalize(&dir)?.join("mutation-receipt.txt");
+  let (code, out, err) = run(&[
+    "receipt",
+    "verify",
+    "--repository",
+    &dir.display().to_string(),
+    "--receipt",
+    &custom_arg,
+  ])?;
+  let text = format!("{out}{err}");
+  std::assert_eq!(code, 2, "{text}");
+  std::assert!(text.contains(&custom_arg), "{text}");
+  std::assert!(
+    !text.contains(&default_file.display().to_string()),
+    "{text}"
+  );
+  Ok(())
+}
+
+#[test]
+fn receipt_verify_checks_a_receipt_against_all_eighteen_gates_including_mutate()
+-> Result<(), Failure> {
+  // Test: the golden two-gate receipt (`digest` and `mutate`), placed at the root of a scratch repository, exits 1
+  // and names `host-core` (the first gate of the table that the receipt lacks); it does not call `mutate` an
+  // extra gate.
+  // Justification: the receipt covers the whole table `GATES`, `mutate` included. The `--only` selection
+  // (`select_gates`) drops `mutate`, so a verify built on it would call the receipt's `mutate` line an extra gate
+  // (and could never accept a real receipt): this test fails exactly then.
+  let dir = receipt_scratch("receipt-eighteen")?;
+  std::fs::write(
+    dir.join("mutation-receipt.txt"),
+    include_str!("logs/receipt_golden.txt"),
+  )?;
+  let (code, out, err) = run(&[
+    "receipt",
+    "verify",
+    "--repository",
+    &dir.display().to_string(),
+  ])?;
+  let text = format!("{out}{err}");
+  std::assert_eq!(code, 1, "{text}");
+  std::assert!(text.contains("host-core"), "{text}");
+  std::assert!(!text.contains("is not in this tool's gate table"), "{text}");
   Ok(())
 }

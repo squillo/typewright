@@ -26,9 +26,10 @@
 //! Revision History
 //! - 2026-10-27T23:55:00Z @AI(PRD-875-EXT P14 phase 3): NEW (one module, `hit_rate`).
 //! - 2026-10-28T15:40:00Z @AI(PRD-875-EXT P14 phase 4): the shell, 47 modules, computed as everything unreachable from the three entry points; the guard now computes reachability instead of searching for references.
+//! - 2026-11-06T20:01:08Z @AI(PRD-875-EXT P14 phase 5): +26 modules (the mutation receipt, see lib.rs PHASE 5): none is reachable from `run_gate`, `instrument_for` or `ambient_from_process`, which the guard proves; the identity moves once by this edit.
 
 /// Module names (file stems under `src/`) that are not part of the instrument's identity.
-pub const INSTRUMENT_EXCLUDED: [&str; 47] = [
+pub const INSTRUMENT_EXCLUDED: [&str; 73] = [
   "command",
   "compare_command",
   "compare_outputs",
@@ -76,4 +77,30 @@ pub const INSTRUMENT_EXCLUDED: [&str; 47] = [
   "settings_for",
   "snapshot_tree",
   "unix_now",
+  "bash_evidence",
+  "bash_summary",
+  "gate_entry",
+  "gate_facts",
+  "gate_facts_of",
+  "judged_by",
+  "measure_receipt_facts",
+  "receipt",
+  "receipt_build",
+  "receipt_check",
+  "receipt_decode",
+  "receipt_encode",
+  "receipt_exit",
+  "receipt_facts",
+  "receipt_gate_clear",
+  "receipt_problem",
+  "receipt_put",
+  "receipt_read",
+  "receipt_shape",
+  "receipt_tree_moved",
+  "receipt_verify",
+  "receipt_verify_command",
+  "receipt_write_command",
+  "render_receipt_summary",
+  "row_digest",
+  "row_verdict",
 ];

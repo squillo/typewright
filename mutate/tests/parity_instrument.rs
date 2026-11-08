@@ -16,6 +16,7 @@
 //! Revision History
 //! - 2026-10-28T00:40:00Z @AI(PRD-875-EXT P14 phase 3): NEW (a flat "no included module refers to an excluded one" search).
 //! - 2026-10-28T15:50:00Z @AI(PRD-875-EXT P14 phase 4): computes REACHABILITY from the three entry points, over non-test code and exact `crate::name::` paths (the flat search could not hold once the core, which prints nothing, was separated from a shell of 47 modules that it must not refer to).
+//! - 2026-11-06T19:46:16Z @AI(PRD-875-EXT P14 phase 5): ADDED `editing_any_excluded_module_leaves_the_identity_unchanged_and_editing_an_included_one_changes_it` and `the_excluded_list_has_no_name_twice` at the end of the file (no existing line changed): the 26 receipt modules must be excluded, and editing ANY excluded module (so every receipt module) must leave the orchestrator identity as it was. This replaces the plan's "identity pinned before and after the phase" test, which cannot hold because the exclusion list and `lib.rs` are themselves hashed (the identity moves once, by design).
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -140,4 +141,127 @@ fn the_reference_scan_reads_exact_paths_in_non_test_code_only() {
     found.iter().map(String::as_str).collect::<Vec<_>>(),
     ["a", "b_2", "run_command"]
   );
+}
+
+/// The modules phase 5 (the mutation receipt) added, by the independent list the contract fixes (P3 section 1):
+/// all of them are verdict-neutral and must be excluded from the identity.
+const RECEIPT_MODULES: [&str; 26] = [
+  "bash_evidence",
+  "bash_summary",
+  "gate_entry",
+  "gate_facts",
+  "gate_facts_of",
+  "judged_by",
+  "measure_receipt_facts",
+  "receipt",
+  "receipt_build",
+  "receipt_check",
+  "receipt_decode",
+  "receipt_encode",
+  "receipt_exit",
+  "receipt_facts",
+  "receipt_gate_clear",
+  "receipt_problem",
+  "receipt_put",
+  "receipt_read",
+  "receipt_shape",
+  "receipt_tree_moved",
+  "receipt_verify",
+  "receipt_verify_command",
+  "receipt_write_command",
+  "render_receipt_summary",
+  "row_digest",
+  "row_verdict",
+];
+
+/// Included modules the verdict path runs through: editing one must move the identity.
+const INCLUDED_MODULES: [&str; 3] = ["key", "run_gate", "measure_gate"];
+
+/// `files` with the bytes of `path` changed (a line appended); the file must be there.
+fn with_edit(files: &[(String, Vec<u8>)], path: &str) -> Result<Vec<(String, Vec<u8>)>, Failure> {
+  if !files.iter().any(|(name, _)| name == path) {
+    return Err(Failure::from(format!("there is no {path} to edit")));
+  }
+  Ok(
+    files
+      .iter()
+      .map(|(name, bytes)| {
+        let mut edited = bytes.clone();
+        if name == path {
+          edited.extend_from_slice(b"\n// edited by the identity test\n");
+        }
+        (name.clone(), edited)
+      })
+      .collect(),
+  )
+}
+
+#[test]
+fn editing_any_excluded_module_leaves_the_identity_unchanged_and_editing_an_included_one_changes_it()
+-> Result<(), Failure> {
+  // Test: the 26 receipt modules are all on `INSTRUMENT_EXCLUDED`; for every excluded module (the receipt ones
+  // included) appending a line to its `src/<name>.rs` leaves `instrument_identity` equal to what it was; for
+  // `key`, `run_gate` and `measure_gate`, which are not excluded, the same edit changes it.
+  // Justification: the receipt modules exist only to describe and check a measurement, so editing one must never
+  // re-key the 17 runner gates and discard their cached kills (P1 F2/CD-1: the identity moves ONCE when the
+  // exclusion list and `lib.rs` change, and never again for an edit to a receipt module). This replaces the plan's
+  // "identity pinned before and after the phase", which cannot hold. The second half stops the first from passing
+  // because the edit never reaches the hash: an included module's edit must be seen.
+  let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+  let files = typewright_mutate::tree_files::tree_files(&root)?;
+  let excluded = typewright_mutate::instrument_excluded::INSTRUMENT_EXCLUDED;
+  let before = typewright_mutate::instrument_identity::instrument_identity(&files, &excluded);
+  let missing: Vec<&str> = RECEIPT_MODULES
+    .iter()
+    .copied()
+    .filter(|name| !excluded.contains(name))
+    .collect();
+  std::assert!(
+    missing.is_empty(),
+    "receipt module(s) not on INSTRUMENT_EXCLUDED: {missing:?}"
+  );
+  let mut moved: Vec<&str> = Vec::new();
+  for name in excluded {
+    let edited = with_edit(&files, &format!("src/{name}.rs"))?;
+    if typewright_mutate::instrument_identity::instrument_identity(&edited, &excluded) != before {
+      moved.push(name);
+    }
+  }
+  std::assert!(
+    moved.is_empty(),
+    "editing an excluded module moved the identity: {moved:?}"
+  );
+  for name in INCLUDED_MODULES {
+    std::assert!(
+      !excluded.contains(&name),
+      "`{name}` decides a verdict and must stay included"
+    );
+    let edited = with_edit(&files, &format!("src/{name}.rs"))?;
+    std::assert_ne!(
+      typewright_mutate::instrument_identity::instrument_identity(&edited, &excluded),
+      before,
+      "editing `{name}` must change the identity"
+    );
+  }
+  Ok(())
+}
+
+#[test]
+fn the_excluded_list_has_no_name_twice() {
+  // Test: no name appears twice in `INSTRUMENT_EXCLUDED`, and none is empty.
+  // Justification: the list was 47 names and gains 26 in one edit by hand; a name written twice excludes nothing
+  // more and hides that another was meant (a forgotten module would then show as one more included file, which is
+  // the safe direction, but the list's length would no longer say how many modules it covers).
+  let excluded = typewright_mutate::instrument_excluded::INSTRUMENT_EXCLUDED;
+  let mut seen = std::collections::BTreeSet::new();
+  let twice: Vec<&str> = excluded
+    .iter()
+    .copied()
+    .filter(|name| !seen.insert(*name))
+    .collect();
+  std::assert!(
+    twice.is_empty(),
+    "named twice in INSTRUMENT_EXCLUDED: {twice:?}"
+  );
+  std::assert!(excluded.iter().all(|name| !name.is_empty()));
 }

@@ -43,6 +43,17 @@
 //! a kill needs a failing test NAMED in the log; the rest is `Crashed`, a result that is neither a kill nor a
 //! survivor: the gate could not measure that mutant.
 //!
+//! PHASE 5 is the mutation receipt: the tracked file `mutation-receipt.txt` that says every gate held on exactly one
+//! tree, written by `receipt write` from the ledger and checked by `receipt verify` (in a fresh clone too):
+//! - the format: `Receipt`, `GateEntry`, `JudgedBy`, `RowVerdict`, `receipt_shape`, `receipt_encode`,
+//!   `receipt_decode`, `receipt_read`, `receipt_check`, `row_digest`;
+//! - the two verbs: `receipt_write_command` and `receipt_verify_command`, over `receipt_build`, `receipt_put`,
+//!   `receipt_verify`, `measure_receipt_facts`, `gate_facts_of`, `receipt_tree_moved`, `bash_summary`;
+//! - a typed cause for every refusal: `ReceiptProblem` and `receipt_exit`.
+//!
+//! None of it is reachable from `run_gate`, `instrument_for` or `ambient_from_process`, so all 26 modules are on
+//! `INSTRUMENT_EXCLUDED` (the identity moves once, by that edit).
+//!
 //! Plan: `PRDs/plans/PRD-875-EXT-TYPEWRIGHT-LANDING/P14-MUTATION-LEDGER-PLAN.md` and, for phase 3,
 //! `P14-PHASE3-KEY-AND-LEDGER-PLAN.md`. Canon: SQUILLO_BOOK ch15 §10, §107, §119, §235, §312, §320, §329, §401,
 //! and `docs/rules/gate-failure-domains.md` under §78; N_BOOK `1. Getting Started/2. Workspaces.md` (content-addressed
@@ -53,12 +64,15 @@
 //! - 2026-10-26T08:50:00Z @AI(PRD-875-EXT P14 phase 2): `applied_edit`, the journal, `run_command`, `run_mutant`, `verdict` and `decide_verdict`.
 //! - 2026-10-26T12:10:00Z @AI(PRD-875-EXT P14 phase 2): `journal_entries_for`, the id-ordered reader split out of `journal_pending`.
 //! - 2026-10-28T01:30:00Z @AI(PRD-875-EXT P14 phase 3): the cache key and the ledger (31 modules, see PHASE 3 above); one dependency added, `sha2`.
+//! - 2026-11-06T20:00:51Z @AI(PRD-875-EXT P14 phase 5): the mutation receipt (26 modules, see PHASE 5 above); no dependency added.
 
 pub mod ambient_environment;
 pub mod ambient_from_process;
 pub mod applied_edit;
 pub mod ascii_number;
 pub mod baseline;
+pub mod bash_evidence;
+pub mod bash_summary;
 pub mod changed_roots;
 pub mod classify_judge;
 pub mod classify_occurrence;
@@ -84,8 +98,11 @@ pub mod fragment_check;
 pub mod gate;
 pub mod gate_base;
 pub mod gate_counts;
+pub mod gate_entry;
 pub mod gate_event;
 pub mod gate_exit;
+pub mod gate_facts;
+pub mod gate_facts_of;
 pub mod gate_inputs;
 pub mod gate_result;
 pub mod gate_rows;
@@ -106,6 +123,7 @@ pub mod journal_remove;
 pub mod journal_write;
 pub mod judge_arguments;
 pub mod judged;
+pub mod judged_by;
 pub mod key;
 pub mod kill_group;
 pub mod kill_record;
@@ -122,6 +140,7 @@ pub mod list_file_path;
 pub mod locate_nth;
 pub mod lookup;
 pub mod measure_gate;
+pub mod measure_receipt_facts;
 pub mod measure_roots;
 pub mod measured_gate;
 pub mod mutant_context;
@@ -146,6 +165,22 @@ pub mod prune_plan;
 pub mod prune_reason;
 pub mod read_list;
 pub mod read_toolchain;
+pub mod receipt;
+pub mod receipt_build;
+pub mod receipt_check;
+pub mod receipt_decode;
+pub mod receipt_encode;
+pub mod receipt_exit;
+pub mod receipt_facts;
+pub mod receipt_gate_clear;
+pub mod receipt_problem;
+pub mod receipt_put;
+pub mod receipt_read;
+pub mod receipt_shape;
+pub mod receipt_tree_moved;
+pub mod receipt_verify;
+pub mod receipt_verify_command;
+pub mod receipt_write_command;
 pub mod record_decode;
 pub mod record_encode;
 pub mod recover_command;
@@ -153,14 +188,17 @@ pub mod render_comparison;
 pub mod render_event;
 pub mod render_gate_list;
 pub mod render_prune;
+pub mod render_receipt_summary;
 pub mod render_row;
 pub mod render_run_summary;
 pub mod render_summary;
 pub mod replace_nth;
 pub mod resolve_settings;
 pub mod reverify_pick;
+pub mod row_digest;
 pub mod row_outcome;
 pub mod row_step;
+pub mod row_verdict;
 pub mod run_command;
 pub mod run_exit;
 pub mod run_gate;

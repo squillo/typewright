@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T14:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-11-06T19:44:36Z @AI(PRD-875-EXT P14 phase 5, lane L5): ADDED the `ReceiptWrite` and `ReceiptVerify` arms (LAST, after `Run`) and `receipt_path`, `receipt_write`, `receipt_verify` (at the end of the file), so no existing mutation row retargets. Both verbs need the orchestrator's identity (`settings(true)`) and use `crate::gates::GATES` whole: the `gates()` closure goes through `select_gates`, which drops the `mutate` gate, and a receipt must cover all eighteen.
 
 fn emit(
   result: (
@@ -89,5 +90,51 @@ pub fn dispatch(arguments: &[std::string::String]) -> crate::gate_exit::GateExit
         refuse(&message)
       }
     },
+    crate::command::Command::ReceiptWrite => receipt_write(&options, settings(true)),
+    crate::command::Command::ReceiptVerify => receipt_verify(&options, settings(true)),
+  }
+}
+
+/// The receipt file: `--receipt`, else `receipt::FILE` at the repository root.
+fn receipt_path(
+  options: &crate::options::Options,
+  settings: &crate::run_settings::RunSettings,
+) -> std::path::PathBuf {
+  options
+    .receipt
+    .clone()
+    .unwrap_or_else(|| settings.repository.join(crate::receipt::FILE))
+}
+
+/// `receipt write` on every gate of the table (never the `--only` selection: the receipt covers all of them).
+fn receipt_write(
+  options: &crate::options::Options,
+  settings: std::result::Result<crate::run_settings::RunSettings, std::string::String>,
+) -> crate::gate_exit::GateExit {
+  match settings {
+    std::result::Result::Ok(settings) => emit(crate::receipt_write_command::receipt_write_command(
+      &settings,
+      &crate::gates::GATES,
+      &receipt_path(options, &settings),
+      options.bash_output.as_deref(),
+    )),
+    std::result::Result::Err(message) => refuse(&message),
+  }
+}
+
+/// `receipt verify` against every gate of the table, `mutate` included (it runs no judge).
+fn receipt_verify(
+  options: &crate::options::Options,
+  settings: std::result::Result<crate::run_settings::RunSettings, std::string::String>,
+) -> crate::gate_exit::GateExit {
+  match settings {
+    std::result::Result::Ok(settings) => {
+      emit(crate::receipt_verify_command::receipt_verify_command(
+        &settings,
+        &crate::gates::GATES,
+        &receipt_path(options, &settings),
+      ))
+    }
+    std::result::Result::Err(message) => refuse(&message),
   }
 }

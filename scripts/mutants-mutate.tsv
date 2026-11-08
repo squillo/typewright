@@ -567,3 +567,224 @@ AM15-the-recursion-count-is-kept	mutate/src/ambient_environment.rs	"RUST_RECURSI
 RSS05-a-relative-output-is-not-made-absolute	mutate/src/resolve_settings.rs	output: options.output.as_ref().map(absolute).transpose()?,	output: options.output.clone(),	1	-
 RSS06-a-relative-ledger-is-not-made-absolute	mutate/src/resolve_settings.rs	ledger: options.ledger.as_ref().map(absolute).transpose()?,	ledger: options.ledger.clone(),	1	-
 RSS07-the-absolutizing-does-nothing	mutate/src/resolve_settings.rs	std::path::absolute(path)	std::io::Result::Ok(path.clone())	1	-
+# --- PHASE 5 (the receipt): the 26 receipt modules, the two commands' arms in parse_arguments and dispatch, and the tests added for what these rows found unseen. Same judge as PHASE 4. ---
+REC01-the-receipt-file-is-json	mutate/src/receipt.rs	pub const FILE: &str = "mutation-receipt.txt";	pub const FILE: &str = "mutation-receipt.json";	1	-
+RVD01-a-note-makes-a-row-killed	mutate/src/row_verdict.rs	row.note.is_some()	row.note.is_none()	1	-
+RVD02-the-killed-word-is-kill	mutate/src/row_verdict.rs	=> "killed",	=> "kill",	1	-
+RVD03-the-expected-word-is-expect	mutate/src/row_verdict.rs	=> "expected",	=> "expect",	1	-
+RWD01-the-first-separator-is-a-space	mutate/src/row_digest.rs	bytes.push(b'\t');	bytes.push(b' ');	1	-
+RWD02-the-second-separator-is-a-space	mutate/src/row_digest.rs	bytes.push(b'\t');	bytes.push(b' ');	2	-
+RWD03-the-terminating-line-feed-is-dropped	mutate/src/row_digest.rs	bytes.push(b'\n');	bytes.extend_from_slice(b"");	1	-
+RWD04-the-label-is-left-out-of-the-bytes	mutate/src/row_digest.rs	bytes.extend_from_slice(label.as_bytes());	bytes.extend_from_slice(b"");	1	-
+RWD05-the-verdict-is-left-out-of-the-bytes	mutate/src/row_digest.rs	bytes.extend_from_slice(verdict.word().as_bytes());	bytes.extend_from_slice(b"");	1	-
+RWD06-the-key-is-left-out-of-the-bytes	mutate/src/row_digest.rs	bytes.extend_from_slice(key.as_str().as_bytes());	bytes.extend_from_slice(b"");	1	-
+RWD07-the-rows-are-folded-in-reverse	mutate/src/row_digest.rs	rows.iter().fold(	rows.iter().rev().fold(	1	-
+RCK01-the-check-is-fifteen-digits	mutate/src/receipt_check.rs	.take(16)	.take(15)	1	-
+RCK02-the-check-is-seventeen-digits	mutate/src/receipt_check.rs	.take(16)	.take(17)	1	-
+RCK03-the-body-is-trimmed-before-hashing	mutate/src/receipt_check.rs	sha256_hex(body.as_bytes())	sha256_hex(body.trim().as_bytes())	1	-
+RPB01-the-exit-one-group-gives-refused	mutate/src/receipt_problem.rs	=> crate::gate_exit::GateExit::Failed,	=> crate::gate_exit::GateExit::Refused,	1	-
+RPB02-the-exit-two-group-gives-failed	mutate/src/receipt_problem.rs	=> crate::gate_exit::GateExit::Refused,	=> crate::gate_exit::GateExit::Failed,	1	-
+RPB03-a-moved-tree-gives-journal-pending	mutate/src/receipt_problem.rs	Self::TreeMoved { .. } => crate::gate_exit::GateExit::TreeChanged,	Self::TreeMoved { .. } => crate::gate_exit::GateExit::JournalPending,	1	-
+RPB04-a-pending-journal-gives-tree-changed	mutate/src/receipt_problem.rs	Self::Pending { .. } => crate::gate_exit::GateExit::JournalPending,	Self::Pending { .. } => crate::gate_exit::GateExit::TreeChanged,	1	-
+RPB05-a-measure-problem-no-longer-takes-the-inner-exit	mutate/src/receipt_problem.rs	Self::Measure { error, .. } => crate::error_exit::error_exit(error),	Self::Measure { .. } => crate::gate_exit::GateExit::Refused,	1	-
+RPB06-the-empty-gate-message-drops-the-gate-name	mutate/src/receipt_problem.rs	gate `{gate}` has no mutants	gate has no mutants	1	-
+RPB07-a-hostile-gate-name-is-printed-raw	mutate/src/receipt_problem.rs	gate {name:?} is not in this tool's gate table	gate {name} is not in this tool's gate table	1	-
+REX01-the-smallest-code-wins	mutate/src/receipt_exit.rs	.max_by_key(	.min_by_key(	1	-
+REX02-no-problem-is-failed	mutate/src/receipt_exit.rs	.unwrap_or(crate::gate_exit::GateExit::Ok)	.unwrap_or(crate::gate_exit::GateExit::Failed)	1	-
+REX03-the-first-problem-decides-the-exit	mutate/src/receipt_exit.rs	.max_by_key(|exit| exit.code())	.min_by_key(|_exit| 0_i32)	1	-
+RRS01-the-gate-count-is-the-row-total	mutate/src/render_receipt_summary.rs	receipt.gates.len())	rows)	1	-
+RRS02-the-rows-are-summed-over-the-first-gate-only	mutate/src/render_receipt_summary.rs	.fold(0_usize,	.take(1).fold(0_usize,	1	-
+RRS03-the-summary-says-gates-for-gate-s	mutate/src/render_receipt_summary.rs	{} gate(s)	{} gates	1	-
+RSH01-a-duplicate-gate-is-never-seen	mutate/src/receipt_shape.rs	.any(|earlier| earlier == name)	.any(|_earlier| false)	1	-
+RSH02-an-extra-gate-is-never-seen	mutate/src/receipt_shape.rs	!gates.iter().any(|gate| gate.name == **name)	false	1	-
+RSH03-the-name-cut-is-forty-nine	mutate/src/receipt_problem.rs	pub const NAME_CUT: usize = 48;	pub const NAME_CUT: usize = 49;	1	-
+RSH04-a-missing-gate-is-never-seen	mutate/src/receipt_shape.rs	!names.contains(&gate.name)	false	1	-
+RSH05-the-order-position-counts-from-zero	mutate/src/receipt_shape.rs	position: index + 1,	position: index,	1	-
+RSH06-the-order-check-compares-only-name-lengths	mutate/src/receipt_shape.rs	**name != gate.name)	name.len() != gate.name.len())	1	-
+RSH07-the-list-comparison-is-inverted	mutate/src/receipt_shape.rs	if entry.list != gate.list {	if entry.list == gate.list {	1	-
+RSH08-the-bash-gate-test-is-inverted	mutate/src/receipt_shape.rs	gate.name == crate::select_gates::BASH_ONLY_GATE	gate.name != crate::select_gates::BASH_ONLY_GATE	1	-
+RSH09-the-wrong-judge-expects-runner-for-the-bash-gate	mutate/src/receipt_shape.rs	crate::receipt_encode::BASH	crate::receipt_encode::RUNNER	1	-
+RSH10-one-row-is-an-empty-gate	mutate/src/receipt_shape.rs	if entry.rows == 0 {	if entry.rows == 1 {	1	-
+RSH11-a-short-sum-is-all-killed	mutate/src/receipt_shape.rs	if sum == entry.rows	if sum <= entry.rows	1	-
+RSH12-an-over-sum-is-all-killed	mutate/src/receipt_shape.rs	if sum == entry.rows	if sum >= entry.rows	1	-
+RSH13-a-wrapped-sum-is-all-killed	mutate/src/receipt_shape.rs	entry.killed.checked_add(entry.expected)	std::option::Option::Some(entry.killed.wrapping_add(entry.expected))	1	-
+RSH14-the-empty-check-outranks-the-judge-check	mutate/src/receipt_shape.rs	if bash != std::matches!(	if entry.rows != 0 && bash != std::matches!(	1	-
+REN01-the-header-version-is-zero	mutate/src/receipt_encode.rs	"typewright-mutate receipt v1"	"typewright-mutate receipt v0"	1	-
+REN02-the-list-digest-column-is-misspelled	mutate/src/receipt_encode.rs	"list_digest",	"list_dige",	1	-
+REN03-the-gate-line-joins-on-a-space	mutate/src/receipt_encode.rs	.join("\t")	.join(" ")	1	-
+REN04-the-check-line-has-no-final-line-feed	mutate/src/receipt_encode.rs	{CHECK} {}\n	{CHECK} {}	1	-
+REN05-the-instrument-line-has-a-colon-for-its-space	mutate/src/receipt_encode.rs	"{INSTRUMENT} {}"	"{INSTRUMENT}:{}"	1	-
+REN06-the-toolchain-line-has-a-colon-for-its-space	mutate/src/receipt_encode.rs	"{TOOLCHAIN} {}"	"{TOOLCHAIN}:{}"	1	-
+REN07-the-check-word-is-followed-by-a-colon	mutate/src/receipt_encode.rs	{CHECK} {}	{CHECK}:{}	1	-
+REN08-the-killed-column-carries-the-expected-count	mutate/src/receipt_encode.rs	entry.killed.to_string(),	entry.expected.to_string(),	1	-
+REN09-the-bash-judge-word-has-a-dash-for-its-colon	mutate/src/receipt_encode.rs	"{BASH}:{}"	"{BASH}-{}"	1	-
+REN10-a-text-of-exactly-the-limit-is-oversize	mutate/src/receipt_encode.rs	text.len() > crate::receipt_decode::MAX_BYTES	text.len() >= crate::receipt_decode::MAX_BYTES	1	-
+REN11-the-oversize-check-is-removed	mutate/src/receipt_encode.rs	text.len() > crate::receipt_decode::MAX_BYTES	false	1	-
+REN12-the-check-covers-its-own-prefix	mutate/src/receipt_encode.rs	crate::receipt_check::receipt_check(&body)	crate::receipt_check::receipt_check(&std::format!("{body}{CHECK} "))	1	-
+REN13-the-shape-check-is-skipped	mutate/src/receipt_encode.rs	crate::receipt_shape::receipt_shape(receipt, gates)?;	let _ = crate::receipt_shape::receipt_shape(receipt, gates);	1	-
+RDC01-a-text-of-exactly-the-limit-is-oversize	mutate/src/receipt_decode.rs	bytes.len() > MAX_BYTES	bytes.len() >= MAX_BYTES	1	-
+RDC02-the-limit-is-one-byte-short	mutate/src/receipt_decode.rs	= 65_536;	= 65_535;	1	-
+RDC03-a-utf8-failure-is-swallowed-as-an-empty-text	mutate/src/receipt_decode.rs	std::str::from_utf8(bytes)	std::str::from_utf8(bytes).or_else(|_| std::str::from_utf8(b""))	1	-
+RDC04-the-utf8-offset-is-reported-as-zero	mutate/src/receipt_decode.rs	error.valid_up_to()	0	1	-
+RDC05-the-nul-check-is-removed	mutate/src/receipt_decode.rs	text.find('\0')	std::option::Option::<usize>::None	1	-
+RDC06-the-nul-offset-is-one-too-far	mutate/src/receipt_decode.rs	Nul { offset }	Nul { offset: offset + 1 }	1	-
+RDC07-a-missing-final-line-feed-is-tolerated	mutate/src/receipt_decode.rs	text.strip_suffix('\n')	text.strip_suffix('\n').or(std::option::Option::Some(text))	1	-
+RDC08-the-header-is-not-compared	mutate/src/receipt_decode.rs	first == crate::receipt_encode::HEADER	first == crate::receipt_encode::HEADER || !first.is_empty()	1	-
+RDC09-a-twenty-first-version-digit-is-still-a-version	mutate/src/receipt_decode.rs	(1..=20)	(1..=21)	1	-
+RDC10-a-zero-padded-version-reads-as-the-version	mutate/src/receipt_decode.rs	first == crate::receipt_encode::HEADER	first.replacen("v0", "v", 1) == crate::receipt_encode::HEADER	1	-
+RDC11-the-instrument-word-is-skipped-not-compared	mutate/src/receipt_decode.rs	.and_then(|line| line.strip_prefix(word))	.and_then(|line| line.get(word.len()..))	1	-
+RDC12-the-toolchain-line-is-read-from-the-wrong-line	mutate/src/receipt_decode.rs	keyed(&lines, 2, 	keyed(&lines, 3, 	1	-
+RDC13-the-check-is-fifteen-digits-long	mutate/src/receipt_decode.rs	value.len() == 16	value.len() == 15	1	-
+RDC14-the-check-accepts-upper-case-hex	mutate/src/receipt_decode.rs	| b'a'..=b'f'))	| b'a'..=b'f' | b'A'..=b'F'))	1	-
+RDC15-the-check-line-need-not-be-the-last	mutate/src/receipt_decode.rs	.last()	.iter().rev().find(|line| line.starts_with(word))	1	-
+RDC16-a-gate-line-need-not-start-with-the-gate-word	mutate/src/receipt_decode.rs	.is_some();	.is_some() || true;	1	-
+RDC17-an-eleventh-column-is-not-split-off	mutate/src/receipt_decode.rs	text.splitn(wanted + 1, '\t')	text.splitn(wanted, '\t')	1	-
+RDC18-a-nine-column-line-is-not-short	mutate/src/receipt_decode.rs	pieces.len() < wanted	pieces.len() + 1 < wanted	1	-
+RDC19-a-padded-number-is-a-number	mutate/src/receipt_decode.rs	parsed.to_string() == text	true	1	-
+RDC20-a-count-that-does-not-fit-saturates	mutate/src/receipt_decode.rs	number(text(column))	number(text(column)).or(std::option::Option::Some(usize::MAX))	1	-
+RDC21-a-stale-check-outranks-a-shape-error	mutate/src/receipt_decode.rs	crate::receipt_shape::receipt_shape(&receipt, gates)?;	if let std::result::Result::Err(problem) = crate::receipt_shape::receipt_shape(&receipt, gates) { let early = rest.rfind('\n').and_then(|index| text.get(..=index)).unwrap_or_default(); if crate::receipt_check::receipt_check(early) != check { return std::result::Result::Err(crate::receipt_problem::ReceiptProblem::BadCheck); } return std::result::Result::Err(problem); }	1	-
+RDC22-the-shape-check-is-removed	mutate/src/receipt_decode.rs	crate::receipt_shape::receipt_shape(&receipt, gates)?;	let _ = crate::receipt_shape::receipt_shape(&receipt, gates);	1	-
+RDC23-the-check-is-compared-on-length-only	mutate/src/receipt_decode.rs	crate::receipt_check::receipt_check(body) != check	crate::receipt_check::receipt_check(body).len() != check.len()	1	-
+RDC24-the-check-body-loses-its-last-line-feed	mutate/src/receipt_decode.rs	text.get(..=index)	text.get(..index)	1	-
+RDC25-the-check-is-compared-on-fifteen-digits	mutate/src/receipt_decode.rs	crate::receipt_check::receipt_check(body) != check	crate::receipt_check::receipt_check(body)[..15] != check[..15]	1	-
+RDC26-an-unknown-field-name-is-not-cut	mutate/src/receipt_decode.rs	crate::receipt_problem::ReceiptProblem::cut(text.split(['\t', ' ']).next().unwrap_or_default())	text.split(['\t', ' ']).next().unwrap_or_default().to_string()	1	-
+RDC27-the-keyed-missing-field-line-number-loses-its-plus-one	mutate/src/receipt_decode.rs	line: index + 1,	line: index,	1	-
+RDC27-the-keyed-bad-value-line-number-loses-its-plus-one	mutate/src/receipt_decode.rs	line: index + 1,	line: index,	2	-
+RDC27-the-gate-line-number-loses-its-plus-one	mutate/src/receipt_decode.rs	split_columns(index + 1, line)	split_columns(index, line)	1	-
+RDC28-the-bad-value-names-the-next-column	mutate/src/receipt_decode.rs	      .get(column)	      .get(column + 1)	1	-
+RDC29-the-bash-word-is-not-compared	mutate/src/receipt_decode.rs	*word == crate::receipt_encode::BASH	true	1	-
+RDC30-a-carriage-return-ends-a-line-like-a-line-feed	mutate/src/receipt_decode.rs	rest.split('\n').collect()	rest.split('\n').map(|line| line.trim_end_matches('\r')).collect()	1	-
+RRD01-a-link-or-a-directory-is-read-like-a-file	mutate/src/receipt_read.rs	!metadata.file_type().is_file()	false	1	-
+RRD02-a-missing-file-is-unreadable-not-absent	mutate/src/receipt_read.rs	error.kind() == std::io::ErrorKind::NotFound	error.kind() != std::io::ErrorKind::NotFound	1	-
+RRD03-a-file-of-exactly-the-limit-is-oversize	mutate/src/receipt_read.rs	metadata.len() > crate	metadata.len() >= crate	1	-
+RRD04-the-stat-size-gate-is-removed	mutate/src/receipt_read.rs	metadata.len() > crate::receipt_decode::MAX_BYTES as u64	false	1	-
+RRD05-the-bounded-read-stops-at-the-limit	mutate/src/receipt_read.rs	as u64 + 1	as u64	1	-
+RRD06-the-bounded-read-is-unbounded	mutate/src/receipt_read.rs	crate::receipt_decode::MAX_BYTES as u64 + 1	u64::MAX	1	-
+GFO01-the-list-digest-is-over-trimmed-text	mutate/src/gate_facts_of.rs	crate::key::Key::of(list)	crate::key::Key::of(text.trim().as_bytes())	1	-
+GFO02-the-list-digest-is-over-re-rendered-lines	mutate/src/gate_facts_of.rs	crate::key::Key::of(list)	crate::key::Key::of(text.lines().collect::<std::vec::Vec<&str>>().join("\n").as_bytes())	1	-
+GFO03-a-row-is-keyed-under-another-base	mutate/src/gate_facts_of.rs	crate::mutant_key::mutant_key(&measured.base, row)	crate::mutant_key::mutant_key(&crate::key::Key::of(b"another base"), row)	1	-
+GFO04-the-rows-are-in-reverse-list-order	mutate/src/gate_facts_of.rs	.iter()	.iter().rev()	1	-
+GFO05-the-verdict-is-inverted-from-the-note	mutate/src/gate_facts_of.rs	crate::row_verdict::RowVerdict::of(row),	if row.note.is_none() { crate::row_verdict::RowVerdict::Expected } else { crate::row_verdict::RowVerdict::Killed },	1	-
+GFO06-bytes-that-are-not-utf8-are-dropped-instead-of-refused	mutate/src/gate_facts_of.rs	std::str::from_utf8(list)	std::str::from_utf8(&list[..std::str::from_utf8(list).err().map_or(list.len(), |error| error.valid_up_to())])	1	-
+GFO07-a-runner-gate-takes-the-measured-root-as-its-tree	mutate/src/gate_facts_of.rs	if gate.name != crate::select_gates::BASH_ONLY_GATE {	if gate.name.is_empty() {	1	-
+GFO08-the-last-root-is-the-tree-when-several-were-measured	mutate/src/gate_facts_of.rs	[(_, tree)] =>	[.., (_, tree)] =>	1	-
+GFO09-an-empty-root-list-is-indexed-directly	mutate/src/gate_facts_of.rs	match measured.roots.as_slice() {	match std::slice::from_ref(&measured.roots[0]) {	1	-
+MRF01-the-list-is-read-from-script-not-scripts	mutate/src/measure_receipt_facts.rs	&str = "scripts";	&str = "script";	1	-
+MRF02-a-list-of-exactly-one-mebibyte-is-refused	mutate/src/measure_receipt_facts.rs	if bytes.len() > MAX_LIST_BYTES {	if bytes.len() >= MAX_LIST_BYTES {	1	-
+MRF03-the-corpus-environment-reaches-a-gate-with-no-data	mutate/src/measure_receipt_facts.rs	if gate.reads.is_empty() {	if false {	1	-
+MRF04-the-corpus-variable-points-at-a-directory-named-for-the-variable	mutate/src/measure_receipt_facts.rs	repository.join(source).display().to_string(),	repository.join(variable).display().to_string(),	1	-
+MRF05-a-measure-error-names-the-list-not-the-gate	mutate/src/measure_receipt_facts.rs	gate: gate.name.to_string(),	gate: gate.list.to_string(),	1	-
+MRF06-the-instrument-is-a-constant	mutate/src/measure_receipt_facts.rs	instrument: settings.instrument.clone(),	instrument: crate::key::Key::of(b"constant"),	1	-
+RVF01-a-changed-instrument-is-not-compared	mutate/src/receipt_verify.rs	if receipt.instrument != facts.instrument {	if false {	1	-
+RVF02-a-changed-toolchain-is-not-compared	mutate/src/receipt_verify.rs	if receipt.toolchain != facts.toolchain {	if false {	1	-
+RVF03-a-changed-base-is-not-compared	mutate/src/receipt_verify.rs	if entry.base != measured.base {	if false {	1	-
+RVF04-a-changed-list-digest-is-not-compared	mutate/src/receipt_verify.rs	if entry.list_digest != measured.list_digest {	if false {	1	-
+RVF05-the-rows-count-is-compared-with-itself	mutate/src/receipt_verify.rs	("rows", entry.rows, measured.rows.len()),	("rows", entry.rows, entry.rows),	1	-
+RVF06-the-killed-count-is-compared-with-itself	mutate/src/receipt_verify.rs	count(crate::row_verdict::RowVerdict::Killed),	entry.killed,	1	-
+RVF07-the-expected-count-is-compared-with-itself	mutate/src/receipt_verify.rs	count(crate::row_verdict::RowVerdict::Expected),	entry.expected,	1	-
+RVF08-a-changed-row-digest-is-not-compared	mutate/src/receipt_verify.rs	if entry.row_digest != digest {	if false {	1	-
+RVF09-a-runner-gate-judged-by-runner-is-flagged-as-wrong-judge	mutate/src/receipt_verify.rs	(crate::judged_by::JudgedBy::Runner, std::option::Option::None) => std::option::Option::None,	(crate::judged_by::JudgedBy::Runner, std::option::Option::None) => std::option::Option::Some(judge("runner")),	1	-
+RVF10-a-moved-bash-tree-is-not-stale	mutate/src/receipt_verify.rs	(tree != here)	(tree != tree)	1	-
+RVF11-the-receipt-side-of-an-instrument-problem-carries-the-measured-value	mutate/src/receipt_verify.rs	receipt: text(&receipt.instrument),	receipt: text(&facts.instrument),	1	-
+RVF12-verify-returns-after-the-instrument-problem	mutate/src/receipt_verify.rs	if receipt.toolchain != facts.toolchain {	if !problems.is_empty() { return problems; } if receipt.toolchain != facts.toolchain {	1	-
+RVF13-gates-are-matched-by-position-not-by-name	mutate/src/receipt_verify.rs	.find(|entry| entry.name == measured.name)	.nth(facts.gates.iter().position(|each| each.name == measured.name).unwrap_or(0))	1	-
+RVF14-the-killed-count-is-reported-under-the-expected-label	mutate/src/receipt_verify.rs	"killed",	"expected",	1	-
+RTM01-a-moved-tree-is-never-reported	mutate/src/receipt_tree_moved.rs	!roots.is_empty()	!roots.is_empty() && false	1	-
+RTM02-a-root-present-on-one-side-only-is-ignored	mutate/src/receipt_tree_moved.rs	crate::changed_roots::changed_roots(before, after)	before.iter().filter(|(name, hash)| after.iter().any(|(other, other_hash)| other == name && other_hash != hash)).map(|(name, _)| name.clone()).collect::<std::vec::Vec<std::string::String>>()	1	-
+RTM03-a-still-tree-is-always-reported-as-moved	mutate/src/receipt_tree_moved.rs	!roots.is_empty()	!roots.is_empty() || true	1	-
+BSM01-the-summary-prefix-is-an-arrow	mutate/src/bash_summary.rs	&str = "== ";	&str = "=> ";	1	-
+BSM02-the-survived-count-is-read-from-the-invalid-column	mutate/src/bash_summary.rs	survived,	survived: invalid,	2	-
+BSM03-the-invalid-count-of-a-refusal-is-the-not-applied-count	mutate/src/bash_summary.rs	invalid: evidence.invalid,	invalid: evidence.not_applied,	1	-
+BSM04-a-single-survivor-is-clean	mutate/src/bash_summary.rs	evidence.survived > 0	evidence.survived > 1	1	-
+BSM05-a-stale-note-makes-the-summary-unclean	mutate/src/bash_summary.rs	evidence.not_applied > 0 {	evidence.not_applied > 0 || evidence.stale_notes > 0 {	1	-
+BSM06-the-final-ok-line-is-not-required	mutate/src/bash_summary.rs	if !ends_clean(output) {	if !ends_clean(output) && false {	1	-
+BSM07-the-ok-line-is-accepted-anywhere-in-the-output	mutate/src/bash_summary.rs	output.split('\n').rev().find(|line| !line.is_empty()) == std::option::Option::Some(OK_LINE)	output.split('\n').any(|line| line == OK_LINE)	1	-
+BSM08-a-kill-with-no-failing-test-named-is-accepted	mutate/src/bash_summary.rs	if output.contains(CRASH_MARK) {	if output.contains(CRASH_MARK) && false {	1	-
+BSM09-a-total-that-is-not-the-row-count-is-accepted	mutate/src/bash_summary.rs	if evidence.total != rows {	if false {	1	-
+BSM10-counts-that-do-not-add-up-to-the-total-are-accepted	mutate/src/bash_summary.rs	if outcomes(&evidence) != std::option::Option::Some(evidence.total) {	if outcomes(&evidence).is_none() {	1	-
+BSM11-a-count-with-a-leading-zero-is-accepted	mutate/src/bash_summary.rs	|number| number.to_string() == text	|_| true	1	-
+BSM12-the-first-of-two-summary-lines-is-used	mutate/src/bash_summary.rs	(std::option::Option::Some(line), std::option::Option::None) => std::result::Result::Ok(line),	(std::option::Option::Some(line), _) => std::result::Result::Ok(line),	1	-
+BSM13-text-after-the-last-marker-is-tolerated	mutate/src/bash_summary.rs	if !rest.is_empty() {	if false {	1	-
+RVF15-a-runner-claim-for-a-tree-carrying-gate-is-not-refused	mutate/src/receipt_verify.rs	std::option::Option::Some(judge("bash"))	std::option::Option::None	1	-
+RVF16-a-bash-claim-for-a-gate-with-no-tree-is-not-refused	mutate/src/receipt_verify.rs	std::option::Option::Some(judge("runner"))	std::option::Option::None	1	-
+RBD01-a-noted-row-asks-the-ledger	mutate/src/receipt_build.rs	.filter(|row| row.2 == crate::row_verdict::RowVerdict::Killed)	.filter(|row| row.2 == crate::row_verdict::RowVerdict::Killed || row.2 == crate::row_verdict::RowVerdict::Expected)	1	-
+RBD02-a-miss-without-a-note-is-let-through	mutate/src/receipt_build.rs	row_problem(gate, label, key, lookup(key))	row_problem(gate, label, key, lookup(key)).filter(|problem| !std::matches!(problem, crate::receipt_problem::ReceiptProblem::RecordMissing { .. }))	1	-
+RBD03-an-unreadable-record-reads-as-a-miss	mutate/src/receipt_build.rs	row_problem(gate, label, key, lookup(key))	row_problem(gate, label, key, match lookup(key) { crate::lookup::Lookup::Unreadable(_) => crate::lookup::Lookup::Miss, other => other })	1	-
+RBD04-the-record-base-is-never-compared	mutate/src/receipt_build.rs	if record.base == gate.base	if true	1	-
+RBD05-the-record-base-comparison-is-inverted	mutate/src/receipt_build.rs	if record.base == gate.base	if record.base != gate.base	1	-
+RBD06-reporting-stops-after-the-first-failing-gate	mutate/src/receipt_build.rs	problems.extend(if gate.name	if !problems.is_empty() { break; } problems.extend(if gate.name	1	-
+RBD07-a-receipt-comes-back-beside-its-problems	mutate/src/receipt_build.rs	if !problems.is_empty() {	if false {	1	-
+RBD08-the-bash-gate-asks-the-ledger	mutate/src/receipt_build.rs	bash_problems(gate, evidence)	bash_problems(gate, evidence).into_iter().chain(runner_problems(gate, lookup)).collect::<std::vec::Vec<_>>()	1	-
+RBD09-the-bash-gate-is-judged-by-the-runner	mutate/src/receipt_build.rs	crate::judged_by::JudgedBy::Bash { tree: tree.clone() }	crate::judged_by::JudgedBy::Runner	1	-
+RBD10-the-bash-tree-is-a-constant	mutate/src/receipt_build.rs	tree: tree.clone()	tree: crate::key::Key::of(b"a constant tree")	1	-
+RBD11-missing-evidence-is-tolerated	mutate/src/receipt_build.rs	bash_problems(gate, evidence)	if evidence.is_none() { std::vec::Vec::new() } else { bash_problems(gate, evidence) }	1	-
+RBD12-the-evidence-total-is-not-checked	mutate/src/receipt_build.rs	evidence.total != gate.rows.len()	false	1	-
+RBD13-a-survivor-is-ignored	mutate/src/receipt_build.rs	evidence.survived > 0	false	1	-
+RBD14-expected-counts-the-killed-rows	mutate/src/receipt_build.rs	expected: count(crate::row_verdict::RowVerdict::Expected),	expected: count(crate::row_verdict::RowVerdict::Killed),	1	-
+RBD15-killed-and-expected-counts-are-swapped	mutate/src/receipt_build.rs	row.2 == verdict	row.2 != verdict	1	-
+RBD16-evidence-is-applied-to-runner-gates	mutate/src/receipt_build.rs	runner_problems(gate, lookup)	runner_problems(gate, lookup).into_iter().chain(bash_problems(gate, evidence)).collect::<std::vec::Vec<_>>()	1	-
+RPT01-the-final-path-is-written-directly	mutate/src/receipt_put.rs	.and_then(|()| std::fs::rename(&temporary, target));	.and_then(|()| std::fs::write(target, text.as_bytes()));	1	-
+RPT02-a-failed-write-leaves-its-temporary-file	mutate/src/receipt_put.rs	let _ = std::fs::remove_file(&temporary);	let _ = &temporary;	1	-
+RPT03-the-mode-is-0600	mutate/src/receipt_put.rs	from_mode(0o644)	from_mode(0o600)	1	-
+RPT04-a-failed-write-maps-to-ok	mutate/src/receipt_put.rs	return std::result::Result::Err(failed(error.to_string()));	return std::result::Result::Ok(());	1	-
+RPT05-the-failure-names-another-path	mutate/src/receipt_put.rs	path: shown.clone(),	path: std::string::String::from("elsewhere"),	1	-
+RGC01-the-pending-check-is-gone	mutate/src/receipt_gate_clear.rs	exit != crate::gate_exit::GateExit::Ok	false	1	-
+RGC02-the-lock-is-taken-at-another-file	mutate/src/receipt_gate_clear.rs	crate::run_lock::RunLock::acquire(&settings.lock)	crate::run_lock::RunLock::acquire(&settings.lock.with_extension("other"))	1	-
+RGC03-an-unreadable-journal-reads-as-clean	mutate/src/receipt_gate_clear.rs	exit != crate::gate_exit::GateExit::Ok	exit != crate::gate_exit::GateExit::Ok && !lines.iter().any(|line| line.contains("cannot be read"))	1	-
+RGC04-the-pending-lines-are-dropped	mutate/src/receipt_gate_clear.rs	return std::result::Result::Err(crate::receipt_problem::ReceiptProblem::Pending { lines });	return std::result::Result::Err(crate::receipt_problem::ReceiptProblem::Pending { lines: std::vec::Vec::new() });	1	-
+RVC01-the-pending-check-is-skipped	mutate/src/receipt_verify_command.rs	crate::receipt_gate_clear::receipt_gate_clear(settings)	crate::receipt_gate_clear::receipt_gate_clear(&crate::run_settings::RunSettings { journal: settings.journal.join("none"), ..settings.clone() })	1	-
+RVC02-the-receipt-is-read-before-the-pending-check	mutate/src/receipt_verify_command.rs	let _clear = match crate::receipt_gate_clear::receipt_gate_clear(settings) {	if let std::result::Result::Err(problem) = crate::receipt_read::receipt_read(receipt, gates) { return refuse(&[problem]); } let _clear = match crate::receipt_gate_clear::receipt_gate_clear(settings) {	1	-
+RVC03-the-verify-result-is-ignored	mutate/src/receipt_verify_command.rs	if problems.is_empty() {	if true {	1	-
+RVC04-an-unreadable-receipt-exits-as-a-failure	mutate/src/receipt_verify_command.rs	std::result::Result::Err(problem) => return refuse(&[problem]),	std::result::Result::Err(problem) => return (crate::gate_exit::GateExit::Failed, lines_of(&[problem])),	2	-
+RVC05-the-summary-is-printed-on-failure	mutate/src/receipt_verify_command.rs	refuse(&problems)	{ let (exit, mut lines) = refuse(&problems); lines.push(crate::render_receipt_summary::render_receipt_summary(&decoded)); (exit, lines) }	1	-
+RVC06-the-summary-is-not-printed-on-success	mutate/src/receipt_verify_command.rs	if problems.is_empty() {	if problems.is_empty() { return (crate::gate_exit::GateExit::Ok, std::vec::Vec::new()); } if problems.is_empty() {	1	-
+RVC07-the-problem-lines-are-dropped	mutate/src/receipt_verify_command.rs	.map(|problem| problem.to_string())	.filter(|_| false).map(|problem| problem.to_string())	1	-
+RVC08-the-tree-moved-check-compares-a-tree-with-itself	mutate/src/receipt_verify_command.rs	crate::receipt_tree_moved::receipt_tree_moved(&before, &after)	crate::receipt_tree_moved::receipt_tree_moved(&before, &before)	1	-
+RWC01-the-pending-check-is-skipped	mutate/src/receipt_write_command.rs	crate::receipt_gate_clear::receipt_gate_clear(settings)	crate::receipt_gate_clear::receipt_gate_clear(&crate::run_settings::RunSettings { journal: settings.journal.join("none"), ..settings.clone() })	1	-
+RWC02-a-receipt-is-written-though-the-build-refused	mutate/src/receipt_write_command.rs	std::result::Result::Err(problems) => return refuse(&problems),	std::result::Result::Err(problems) => { let _ = crate::receipt_put::receipt_put(receipt, "partial\n"); return refuse(&problems); }	1	-
+RWC03-the-existing-receipt-is-removed-before-building	mutate/src/receipt_write_command.rs	let lookup = |key: &crate::key::Key|	let _ = std::fs::remove_file(receipt); let lookup = |key: &crate::key::Key|	1	-
+RWC04-a-bash-output-of-exactly-the-cap-is-oversize	mutate/src/receipt_write_command.rs	metadata.len() > OUTPUT_LIMIT	metadata.len() >= OUTPUT_LIMIT	1	-
+RWC05-the-bash-output-is-read-from-another-path	mutate/src/receipt_write_command.rs	read_output(path)	read_output(&path.with_extension("other"))	1	-
+RWC06-a-survivor-in-the-bash-output-exits-as-refused	mutate/src/receipt_write_command.rs	crate::receipt_exit::receipt_exit(problems),	if problems.iter().any(|problem| std::matches!(problem, crate::receipt_problem::ReceiptProblem::BashNotClean { .. })) { crate::gate_exit::GateExit::Refused } else { crate::receipt_exit::receipt_exit(problems) },	1	-
+RWC07-the-path-line-is-not-printed	mutate/src/receipt_write_command.rs	    ],	    ].into_iter().take(1).collect(),	1	-
+RWC08-the-summary-is-built-from-another-receipt	mutate/src/receipt_write_command.rs	render_receipt_summary(&built)	render_receipt_summary(&crate::receipt::Receipt { instrument: built.instrument.clone(), toolchain: built.toolchain.clone(), gates: std::vec::Vec::new() })	1	-
+RPW01-receipt-write-loses-the-bash-output-flag	mutate/src/parse_arguments.rs	"--ledger", "--receipt", "--bash-output"]	"--ledger", "--receipt"]	1	-
+RPW02-receipt-verify-gains-the-bash-output-flag	mutate/src/parse_arguments.rs	"receipt verify" => std::option::Option::Some(&["--repository", "--receipt"]),	"receipt verify" => std::option::Option::Some(&["--repository", "--receipt", "--bash-output"]),	1	-
+RPW03-the-flag-table-is-picked-by-the-first-word-only	mutate/src/parse_arguments.rs	std::format!("receipt {word}")	name.to_string()	1	-
+RPW04-the-receipt-arm-never-matches	mutate/src/parse_arguments.rs	("receipt", words) => receipt_command(words)?,	("receipts", words) => receipt_command(words)?,	1	-
+RPW05-receipt-verify-takes-extra-words	mutate/src/parse_arguments.rs	[verb] if verb == "verify"	[verb, ..] if verb == "verify"	1	-
+RPW06-the-receipt-flag-sets-the-bash-output	mutate/src/parse_arguments.rs	receipt: std::option::Option::Some(std::path::PathBuf::from(value)),	bash_output: std::option::Option::Some(std::path::PathBuf::from(value)),	1	-
+RPW07-the-bash-output-flag-sets-the-receipt	mutate/src/parse_arguments.rs	bash_output: std::option::Option::Some(std::path::PathBuf::from(value)),	receipt: std::option::Option::Some(std::path::PathBuf::from(value)),	1	-
+RPW08-the-write-verb-gives-the-verify-command	mutate/src/parse_arguments.rs	if verb == "write" => std::result::Result::Ok(crate::command::Command::ReceiptWrite)	if verb == "write" => std::result::Result::Ok(crate::command::Command::ReceiptVerify)	1	-
+RPW09-the-usage-drops-the-receipt-verbs	mutate/src/parse_arguments.rs	 | receipt write | receipt verify> [flags]\n  preflight: --repository DIR --only A,B\n  run:       --repository DIR --only A,B --ledger DIR --output DIR --reverify N --timeout SECONDS\n  pending, recover: --repository DIR\n  prune:     --repository DIR --ledger DIR --older-than DAYS --yes\n  receipt write:  --repository DIR --ledger DIR --receipt FILE --bash-output FILE\n  receipt verify: --repository DIR --receipt FILE	> [flags]\n  preflight: --repository DIR --only A,B\n  run:       --repository DIR --only A,B --ledger DIR --output DIR --reverify N --timeout SECONDS\n  pending, recover: --repository DIR\n  prune:     --repository DIR --ledger DIR --older-than DAYS --yes	1	-
+RDS01-receipt-write-does-not-need-the-orchestrator	mutate/src/dispatch.rs	receipt_write(&options, settings(true))	receipt_write(&options, settings(false))	1	-
+RDS02-receipt-verify-does-not-need-the-orchestrator	mutate/src/dispatch.rs	receipt_verify(&options, settings(true))	receipt_verify(&options, settings(false))	1	-
+RDS03-receipt-verify-uses-the-selection-that-drops-mutate	mutate/src/dispatch.rs	&crate::gates::GATES,	&crate::select_gates::select_gates(&[], &crate::gates::GATES).unwrap_or_default(),	2	-
+RDS04-the-default-receipt-file-is-not-the-constant	mutate/src/dispatch.rs	join(crate::receipt::FILE)	join("mutation-receipt.json")	1	-
+RDS05-the-receipt-flag-is-ignored	mutate/src/dispatch.rs	.clone()	.clone().filter(|_| false)	1	-
+RSH15-the-duplicate-gate-name-is-not-cut	mutate/src/receipt_shape.rs	name: crate::receipt_problem::ReceiptProblem::cut(name),	name: name.to_string(),	1	-
+RSH16-the-extra-gate-name-is-not-cut	mutate/src/receipt_shape.rs	name: crate::receipt_problem::ReceiptProblem::cut(name),	name: name.to_string(),	2	-
+RSH17-the-wrong-order-found-name-is-not-cut	mutate/src/receipt_shape.rs	found: crate::receipt_problem::ReceiptProblem::cut(name),	found: name.to_string(),	1	-
+RSH18-the-wrong-list-found-name-is-not-cut	mutate/src/receipt_shape.rs	found: crate::receipt_problem::ReceiptProblem::cut(&entry.list),	found: entry.list.clone(),	1	-
+RPW10-receipt-write-takes-extra-words	mutate/src/parse_arguments.rs	[verb] if verb == "write"	[verb, ..] if verb == "write"	1	-
+RWC14-only-a-link-is-refused-as-not-a-regular-file	mutate/src/receipt_write_command.rs	if !metadata.file_type().is_file() {	if metadata.file_type().is_symlink() {	1	-
+RWC09-a-linked-bash-output-is-followed	mutate/src/receipt_write_command.rs	std::fs::symlink_metadata(path)	std::fs::metadata(path)	1	-
+RWC10-only-a-directory-is-refused-as-not-a-regular-file	mutate/src/receipt_write_command.rs	!metadata.file_type().is_file()	metadata.file_type().is_dir()	1	-
+RWC11-a-failed-receipt-put-is-ignored	mutate/src/receipt_write_command.rs	crate::receipt_put::receipt_put(receipt, &text)	crate::receipt_put::receipt_put(receipt, &text).or(std::result::Result::<(), crate::receipt_problem::ReceiptProblem>::Ok(()))	1	-
+RWC12-a-failed-receipt-put-prints-nothing	mutate/src/receipt_write_command.rs	return refuse(&[problem]);	return (crate::gate_exit::GateExit::Refused, std::vec::Vec::new());	1	-
+RWC13-a-failed-receipt-put-exits-as-a-failure	mutate/src/receipt_write_command.rs	return refuse(&[problem]);	return (crate::gate_exit::GateExit::Failed, std::vec![problem.to_string()]);	1	-
+RVC09-a-failed-second-measurement-reads-as-the-first-roots	mutate/src/receipt_verify_command.rs	std::result::Result::Err(problem) => return refuse(&[problem]),	std::result::Result::Err(_) => before.clone(),	4	-
+RVC10-a-failed-second-measurement-exits-as-refused-whatever-failed	mutate/src/receipt_verify_command.rs	std::result::Result::Err(problem) => return refuse(&[problem]),	std::result::Result::Err(problem) => return (crate::gate_exit::GateExit::Refused, lines_of(&[problem])),	4	-
+RVC11-a-failed-second-measurement-prints-nothing	mutate/src/receipt_verify_command.rs	std::result::Result::Err(problem) => return refuse(&[problem]),	std::result::Result::Err(problem) => return (crate::receipt_exit::receipt_exit(&[problem]), std::vec::Vec::new()),	4	-
+RBD17-a-treeless-bash-gate-is-given-a-made-up-tree	mutate/src/receipt_build.rs	match &gate.tree {	match &std::option::Option::Some(crate::key::Key::of(b"a made-up tree")) {	1	-
+RBD18-a-treeless-bash-gate-is-judged-by-the-runner	mutate/src/receipt_build.rs	if gate.name != crate::select_gates::BASH_ONLY_GATE {	if gate.name != crate::select_gates::BASH_ONLY_GATE || gate.tree.is_none() {	1	-
+RBD19-a-treeless-bash-gate-is-silently-left-out	mutate/src/receipt_build.rs	std::result::Result::Err(problem) => problems.push(problem),	std::result::Result::Err(_) => {}	1	-
+RBD20-the-treeless-problem-names-another-gate	mutate/src/receipt_build.rs	          gate.name	          "unnamed"	1	-
+BSM14-the-quoted-summary-line-is-cut-at-six-hundred	mutate/src/bash_summary.rs	take(60)	take(600)	1	-
+BSM15-the-quoted-summary-line-is-cut-at-sixty-one	mutate/src/bash_summary.rs	take(60)	take(61)	1	-
+BSM16-the-quoted-summary-line-is-cut-at-fifty-nine	mutate/src/bash_summary.rs	take(60)	take(59)	1	-
+BSM17-the-quoted-summary-line-is-cut-in-bytes-not-characters	mutate/src/bash_summary.rs	text.chars().take(60).collect();	text.bytes().take(60).map(char::from).collect();	1	-
+BSM18-the-quoted-summary-line-is-neither-quoted-nor-escaped	mutate/src/bash_summary.rs	std::format!("{cut:?}")	std::format!("{cut}")	1	-
+MRF07-the-toolchain-failure-names-no-gate	mutate/src/measure_receipt_facts.rs	gate: TOOLCHAIN_SUBJECT.to_string(),	gate: std::string::String::new(),	1	-
+MRF08-the-toolchain-subject-is-spelled-in-the-plural	mutate/src/measure_receipt_facts.rs	&str = "toolchain";	&str = "toolchains";	1	-
+MRF09-the-toolchain-is-read-from-the-working-directory	mutate/src/measure_receipt_facts.rs	read_toolchain(&settings.repository)	read_toolchain(std::path::Path::new("."))	1	-
