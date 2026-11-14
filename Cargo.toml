@@ -1,7 +1,7 @@
 # typewright: the manifest of the standalone repository (PRD-875-EXT). Since 2026-10-23 THIS repository is
-# where the crate is authored. Its predecessor, `crates/squillo_tsgen` in the squillo_os tree, stays as it
-# is until the lift flips its consumers to depend on this crate under the old name (a Cargo
-# `package = "typewright"` alias, so no consumer path changes).
+# where the crate is authored. Its predecessor, `crates/squillo_tsgen` in the squillo_os tree, is retired in
+# the same landing that moves its consumers to depend on this crate by its own name, `typewright`
+# (PRD-875-EXT TW-1 rung 6, Scott 2026-11-12: "Yes, one full landing"); no alias row remains.
 #
 # The crate has no squillo_os path dependency (PRD-875 F2, extraction-ready), so it builds from a plain
 # clone with its own manifest and its own target/.
@@ -61,3 +61,14 @@ squillo-neutrality-guard = { git = "https://github.com/squillo/squillo-neutralit
 
 [lints.rust]
 unused_crate_dependencies = "warn"
+
+# The OS tree's tier gate (`scripts/check-tier-discipline.sh`, and the schema test that reads the same
+# population) walks `crates/*/Cargo.toml` with NO membership filter, so this EXCLUDED root needs the block
+# too (the predecessor `crates/squillo_tsgen` carried it). Cargo ignores `[package.metadata]`. Added
+# 2026-11-09 by the L5 static proof of the alias flip; a clean-checkout cut for the open-source repository
+# may drop it, since the block only serves the OS tree's gate.
+[package.metadata.tier]
+classification = "backend"
+gpui_allowed = false
+bevy_allowed = false
+reference = "[PRD-875-EXT TW-1]"

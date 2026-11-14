@@ -27,6 +27,12 @@
 //!   `a ? b : c`: tighter than an assignment or an arrow, looser than every binary operator; the enum is
 //!   crate-private and ordered by declaration, so the insertion is the correctness, as `Additive`'s was), and
 //!   `Precedence::of` for `Expr::Conditional`. No existing assertion changed.
+//! - 2026-11-08T20:51:44Z @AI(PRD-875-EXT W6 landing lane E): `of_binary(GreaterThan)` is `Relational` (with `instanceof`); `Precedence::of` ranks `Expr::Construct` at `Call`
+//!   (`new Foo()` is a member expression in the grammar, as a call and a member access are) and `Expr::Array` at `Primary`. No level added or moved; no existing assertion changed.
+//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): `Multiplicative`
+//!   inserted between `Additive` and `Unary` (the grammar's place for `*`, `/` and `%`; the enum is crate-private and ordered by
+//!   declaration, so the insertion is the correctness, as `Additive`'s and `Conditional`'s were); `of_binary(Subtract)` is
+//!   `Additive` and `of_binary(Multiply | Divide | Remainder)` is `Multiplicative`; one new test. No existing assertion changed.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -41,15 +47,17 @@ pub(crate) enum Precedence {
   LogicalAnd,
   /// `===`, `!==`.
   Equality,
-  /// `instanceof`.
+  /// `instanceof` and `>`.
   Relational,
-  /// `+`.
+  /// `+`, `-`.
   Additive,
+  /// `*`, `/`, `%`.
+  Multiplicative,
   /// A prefix operator, and a negative number literal (its `-` is a prefix).
   Unary,
-  /// A call or a member access.
+  /// A call, a member access or a `new` with arguments.
   Call,
-  /// A name, a literal, a non-finite number's global read, a DOM class read.
+  /// A name, a literal, a non-finite number's global read, a DOM class read, an object literal, an array literal.
   Primary,
 }
 
@@ -72,6 +80,8 @@ impl Precedence {
       crate::domain::ts_module::expr::Expr::Conditional { .. } => Precedence::Conditional,
       crate::domain::ts_module::expr::Expr::Unary { .. } => Precedence::Unary,
       crate::domain::ts_module::expr::Expr::Binary { op, .. } => Precedence::of_binary(*op),
+      crate::domain::ts_module::expr::Expr::Construct { .. } => Precedence::Call,
+      crate::domain::ts_module::expr::Expr::Array(_) => Precedence::Primary,
     }
   }
 
@@ -84,6 +94,11 @@ impl Precedence {
       crate::domain::ts_module::binary_op::BinaryOp::Or => Precedence::LogicalOr,
       crate::domain::ts_module::binary_op::BinaryOp::InstanceOf => Precedence::Relational,
       crate::domain::ts_module::binary_op::BinaryOp::Add => Precedence::Additive,
+      crate::domain::ts_module::binary_op::BinaryOp::GreaterThan => Precedence::Relational,
+      crate::domain::ts_module::binary_op::BinaryOp::Subtract => Precedence::Additive,
+      crate::domain::ts_module::binary_op::BinaryOp::Multiply
+      | crate::domain::ts_module::binary_op::BinaryOp::Divide
+      | crate::domain::ts_module::binary_op::BinaryOp::Remainder => Precedence::Multiplicative,
     }
   }
 
@@ -201,5 +216,65 @@ mod tests {
       super::Precedence::Conditional
         < super::Precedence::of_binary(crate::domain::ts_module::binary_op::BinaryOp::Or)
     );
+  }
+
+  #[test]
+  fn greater_than_is_relational_with_instanceof() {
+    // Test: `>` is at the same level as `instanceof`, above equality and below addition.
+    // Justification: `a === b > c` groups the `>` (equality is looser), `a + b > c` groups the sum (addition is
+    // tighter), and `a instanceof B > c` is left-associative at one level; the printer groups from this order alone.
+    let level = super::Precedence::of_binary;
+    let greater = level(crate::domain::ts_module::binary_op::BinaryOp::GreaterThan);
+    let instance_of = level(crate::domain::ts_module::binary_op::BinaryOp::InstanceOf);
+    let equals = level(crate::domain::ts_module::binary_op::BinaryOp::StrictEquals);
+    let add = level(crate::domain::ts_module::binary_op::BinaryOp::Add);
+    std::assert_eq!(greater, super::Precedence::Relational);
+    std::assert_eq!(greater, instance_of);
+    std::assert!(equals < greater && greater < add);
+  }
+
+  #[test]
+  fn a_construct_binds_as_a_call_and_an_array_as_a_primary() {
+    // Test: `new Foo()` is `Call` (the level of a call and a member access) and `[a]` is `Primary`; a `Binary` over
+    // a `>` reads the relational level through `of`.
+    // Justification: the printer never parenthesizes a construct used as a member object or a callee
+    // (`new Foo().bar`, `new Foo()()`), and never parenthesizes an array; a construct ranked lower would print
+    // `(new Foo()).bar` and one ranked higher than a call could not be a callee.
+    let ident = |text: &str| match crate::domain::js_literal::js_ident::JsIdent::new(text) {
+      std::result::Result::Ok(ident) => crate::domain::ts_module::expr::Expr::ident(ident),
+      std::result::Result::Err(refusal) => std::panic!("fixture name {text:?}: {refusal}"),
+    };
+    let construct = crate::domain::ts_module::expr::Expr::construct(ident("Foo"), std::vec![]);
+    let array = crate::domain::ts_module::expr::Expr::array(std::vec![ident("a")]);
+    let greater = crate::domain::ts_module::expr::Expr::binary(
+      crate::domain::ts_module::binary_op::BinaryOp::GreaterThan,
+      ident("a"),
+      ident("b"),
+    );
+    std::assert_eq!(super::Precedence::of(&construct), super::Precedence::Call);
+    std::assert_eq!(super::Precedence::of(&array), super::Precedence::Primary);
+    std::assert_eq!(
+      super::Precedence::of(&greater),
+      super::Precedence::Relational
+    );
+  }
+
+  #[test]
+  fn arithmetic_binds_in_grammar_order() {
+    // Test: `-` is at `+`'s level; `*`, `/` and `%` share one level, above addition and below a prefix operator.
+    // Justification: `a - b * c` must group the product, `a * -1` must not group the negative literal, and
+    // `a - (b - c)` keeps its group because the operators are left-associative at one level; the printer decides
+    // every one of those from this order alone.
+    let level = super::Precedence::of_binary;
+    let add = level(crate::domain::ts_module::binary_op::BinaryOp::Add);
+    let subtract = level(crate::domain::ts_module::binary_op::BinaryOp::Subtract);
+    let multiply = level(crate::domain::ts_module::binary_op::BinaryOp::Multiply);
+    let divide = level(crate::domain::ts_module::binary_op::BinaryOp::Divide);
+    let remainder = level(crate::domain::ts_module::binary_op::BinaryOp::Remainder);
+    std::assert_eq!(subtract, add);
+    std::assert_eq!(multiply, super::Precedence::Multiplicative);
+    std::assert_eq!(divide, multiply);
+    std::assert_eq!(remainder, multiply);
+    std::assert!(add < multiply && multiply < super::Precedence::Unary);
   }
 }

@@ -2,7 +2,7 @@
 //!
 //! PRD-875 plan W0-A (CORRECTED 2026-10-15, hexagonal: dependencies point inward). `HostEnv`,
 //! `FetchScript`, `CookieJar`, `StorageSeed`, `EffectLog` and `HostEffect` are defined HERE, in the
-//! core, so the Boa harness (`squillo_tsgen_boa::host`, HOST-A and HOST-B) only BINDS them into
+//! core, so the Boa harness (`typewright_boa::host`, HOST-A and HOST-B) only BINDS them into
 //! Boa, and the real-browser executors (QA-BROWSER: Chrome over CDP, WebKit) realize the same types
 //! without depending on the Boa crate (SQUILLO_BOOK ch15 §527 "The shape"). The rules every
 //! executor shares are pure functions here, so no executor carries its own: which fetch row answers
@@ -39,6 +39,10 @@
 //!   script asks the page to navigate), for `HostEffect::Navigation`.
 //! - 2026-10-24T19:10:00Z @AI(PRD-875-EXT P1): `adjacent_position` declared LAST (the four places
 //!   `insertAdjacentHTML` can insert), for the typed sink node, the host and `HostEffect::HtmlSinkWrite`.
+//! - 2026-11-08T22:37:34Z @AI(PRD-875-EXT A2, lane C): `publish_global` declared LAST (the one spelling
+//!   of the global a script calls to publish a value to the host), for the harness installer, the test
+//!   helper and the oracle scan.
+//! - 2026-11-12T17:27:30Z @AI(PRD-875-EXT TW-1 rung 6, Scott: "Yes, one full landing", 2026-11-12): the prose names the Boa harness's module by its own name, `typewright_boa::host` (it said `squillo_tsgen_boa::host`, which is being removed); no code line changed.
 
 pub mod cookie;
 pub mod cookie_jar;
@@ -60,3 +64,6 @@ pub mod storage_seed;
 // PRD-875-EXT P1 (2026-10-24): the navigation effect's API set, appended LAST.
 pub mod adjacent_position;
 pub mod navigation_api;
+
+// PRD-875-EXT A2 (2026-11-08): the spelling of the `publish` host capability, appended LAST.
+pub mod publish_global;

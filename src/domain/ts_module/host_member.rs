@@ -5,8 +5,17 @@
 //! kit's `listen` read the same value and cannot drift apart. Event names are not here: each event
 //! type owns its name (`typed::event_key::EventKey::NAME`, e.g. `Click`).
 //!
+//! The members are grouped: the page and its elements, the window, CSS and observers, geometry and
+//! animation, the `chrome` extension API, the language built-ins and the array methods. A spelling
+//! that several owners share (`get`, `set`, `hidden`, `documentId`) is ONE const named by the
+//! operation; the owner is named by the receiver (for the DOM, `DomInterface`), never by a second
+//! const. `eval` is withheld on purpose: a code-execution member is not production API.
+//!
 //! Revision History
 //! - 2026-11-06T01:05:04Z @AI(PRD-875-EXT D0): NEW. The string literals `"addEventListener"`, `"getElementById"`, `"fetch"`, `"setTimeout"` and `"clearTimeout"` were spelled at call sites in the examples and the typed layer; they are consts now.
+//! - 2026-11-08T20:48:07Z @AI(PRD-875-EXT W6 landing lane A): 85 new member consts (90 in all) in six groups: page and elements, window/CSS/observers, geometry and animation, chrome extension, language built-ins, array methods. Shared spellings are one const each; `eval` is withheld; tests pin every spelling, the model's acceptance, the identifier subset, uniqueness, group coverage and the HTML sink list.
+//! - 2026-11-08T22:55:00Z @AI(PRD-875-EXT W6 addendum to 207189): 4 member consts appended LAST (`getOwnPropertyDescriptor`, `value`, `WeakMap`, `getPrototypeOf`), 94 in all, into the language built-ins group; `WeakMap` joins the identifier subset (15). One const per spelling: none of the four existed.
+//! - 2026-11-09T01:26:41Z @AI(PRD-875-EXT W6 verify L3): comment only. A section comment before the four consts appended LAST says they are language built-ins (the test group that lists them), not array methods.
 
 /// `target.addEventListener(event, listener, capture)`: registers a listener on an event target.
 pub const ADD_EVENT_LISTENER: &str = "addEventListener";
@@ -22,6 +31,294 @@ pub const SET_TIMEOUT: &str = "setTimeout";
 
 /// The global `clearTimeout(timer)`: cancels a scheduled callback.
 pub const CLEAR_TIMEOUT: &str = "clearTimeout";
+
+// The page and its elements.
+
+/// `document.activeElement`: the element that has focus, or `null`.
+pub const ACTIVE_ELEMENT: &str = "activeElement";
+
+/// `parent.appendChild(node)`: adds a node as the last child of a parent and returns it.
+pub const APPEND_CHILD: &str = "appendChild";
+
+/// `element.attachShadow(init)`: attaches a shadow root to an element and returns it.
+pub const ATTACH_SHADOW: &str = "attachShadow";
+
+/// `document.body`: the document's `<body>` element.
+pub const BODY: &str = "body";
+
+/// `element.click()`: the METHOD that simulates a click on an element.
+/// It is not the event: event names live on the event types (`EventKey::NAME`, e.g. `Click`).
+pub const CLICK: &str = "click";
+
+/// `document.createElement(tag)`: makes a new element with that tag name.
+pub const CREATE_ELEMENT: &str = "createElement";
+
+/// The global `document`: the page's `Document`.
+pub const DOCUMENT: &str = "document";
+
+/// `document.documentElement`: the root `<html>` element.
+pub const DOCUMENT_ELEMENT: &str = "documentElement";
+
+/// `element.focus()`: moves keyboard focus to an element.
+pub const FOCUS: &str = "focus";
+
+/// `element.getAttribute(name)`: the attribute's value, or `null`.
+pub const GET_ATTRIBUTE: &str = "getAttribute";
+
+/// `hidden`: the `Document.hidden` property (is the page hidden) and the `HTMLElement.hidden`
+/// property (is the element hidden). One spelling, one const: the owner is carried by
+/// `DomInterface`, not by the const.
+pub const HIDDEN: &str = "hidden";
+
+/// `element.hidePopover()`: closes an element that is shown as a popover.
+pub const HIDE_POPOVER: &str = "hidePopover";
+
+/// `element.innerText`: the element's rendered text, plain text and so not an HTML sink.
+pub const INNER_TEXT: &str = "innerText";
+
+/// `node.isConnected`: whether the node is in a document.
+pub const IS_CONNECTED: &str = "isConnected";
+
+/// `element.lang`: the element's language code, e.g. `en`.
+pub const LANG: &str = "lang";
+
+/// `element.remove()`: takes an element out of its parent.
+pub const REMOVE: &str = "remove";
+
+/// `parent.replaceChildren(...nodes)`: replaces all of a parent's children with the given nodes.
+pub const REPLACE_CHILDREN: &str = "replaceChildren";
+
+/// `element.setAttribute(name, value)`: sets an attribute on an element.
+pub const SET_ATTRIBUTE: &str = "setAttribute";
+
+/// `element.showPopover()`: shows an element as a popover.
+pub const SHOW_POPOVER: &str = "showPopover";
+
+/// `element.style`: the element's inline style declaration.
+pub const STYLE: &str = "style";
+
+/// `node.textContent`: the node's text, read or set as plain text.
+pub const TEXT_CONTENT: &str = "textContent";
+
+/// `mode`: the `ShadowRootInit` key (`open` or `closed`) that `attachShadow` takes.
+pub const SHADOW_INIT_MODE: &str = "mode";
+
+// The window, CSS and observers.
+
+/// `style.getPropertyValue(name)`: the value of a CSS property on a style declaration.
+pub const GET_PROPERTY_VALUE: &str = "getPropertyValue";
+
+/// `style.setProperty(name, value)`: sets a CSS property on a style declaration.
+pub const SET_PROPERTY: &str = "setProperty";
+
+/// The global `globalThis`: the global object.
+pub const GLOBAL_THIS: &str = "globalThis";
+
+/// The global `location`: the page's `Location` object.
+pub const LOCATION: &str = "location";
+
+/// `location.origin`: the page's origin (scheme, host and port).
+pub const LOCATION_ORIGIN: &str = "origin";
+
+/// The global `matchMedia(query)`: evaluates a media query and returns a `MediaQueryList`.
+pub const MATCH_MEDIA: &str = "matchMedia";
+
+/// `mediaQueryList.matches`: whether the media query currently matches.
+pub const MEDIA_MATCHES: &str = "matches";
+
+/// The global `MutationObserver`: the class that reports changes to a DOM tree.
+pub const MUTATION_OBSERVER: &str = "MutationObserver";
+
+/// `observer.observe(target, options)`: starts a `MutationObserver` on a target.
+pub const OBSERVE: &str = "observe";
+
+/// `childList`: the `MutationObserver` option that reports children added or removed.
+pub const OBSERVER_CHILD_LIST: &str = "childList";
+
+/// `subtree`: the `MutationObserver` option that extends the watch to every descendant.
+pub const OBSERVER_SUBTREE: &str = "subtree";
+
+/// The global `requestAnimationFrame(callback)`: runs a callback before the next repaint.
+pub const REQUEST_ANIMATION_FRAME: &str = "requestAnimationFrame";
+
+/// `target.postMessage(message)`: sends a message to a window, a worker or an extension port.
+pub const POST_MESSAGE: &str = "postMessage";
+
+// Geometry, scrolling and animation.
+
+/// `element.animate(keyframes, options)`: starts a Web Animation and returns its `Animation`.
+pub const ANIMATE: &str = "animate";
+
+/// `animation.finished`: the promise that settles when an animation ends.
+pub const ANIMATION_FINISHED: &str = "finished";
+
+/// `offset`: the keyframe key (0 to 1) that places a keyframe along the animation.
+pub const KEYFRAME_OFFSET: &str = "offset";
+
+/// `element.getBoundingClientRect()`: the element's box in viewport coordinates.
+pub const GET_BOUNDING_CLIENT_RECT: &str = "getBoundingClientRect";
+
+/// `rect.bottom`: the bottom edge of a `DOMRect`.
+pub const RECT_BOTTOM: &str = "bottom";
+
+/// `rect.height`: the height of a `DOMRect`.
+pub const RECT_HEIGHT: &str = "height";
+
+/// `rect.top`: the top edge of a `DOMRect`.
+pub const RECT_TOP: &str = "top";
+
+/// `rect.width`: the width of a `DOMRect`.
+pub const RECT_WIDTH: &str = "width";
+
+/// `rect.x`: the left coordinate of a `DOMRect`.
+pub const RECT_X: &str = "x";
+
+/// `rect.y`: the top coordinate of a `DOMRect`.
+pub const RECT_Y: &str = "y";
+
+/// `behavior`: the `scrollIntoView` option that picks smooth or instant scrolling.
+pub const SCROLL_BEHAVIOR: &str = "behavior";
+
+/// `block`: the `scrollIntoView` option that picks the vertical alignment.
+pub const SCROLL_BLOCK: &str = "block";
+
+/// `element.scrollIntoView(options)`: scrolls an element into the visible area.
+pub const SCROLL_INTO_VIEW: &str = "scrollIntoView";
+
+// The `chrome` extension API (`chrome.scripting` and `chrome.runtime`).
+
+/// The global `chrome`: the extension API namespace inside a browser extension.
+pub const CHROME: &str = "chrome";
+
+/// `chrome.scripting.executeScript(injection)`: runs a function in a tab and resolves to results.
+pub const EXECUTE_SCRIPT: &str = "executeScript";
+
+/// `chrome.scripting`: the extension API namespace that injects scripts into pages.
+pub const SCRIPTING: &str = "scripting";
+
+/// `args`: the `ScriptInjection` key that holds the arguments passed to the injected function.
+pub const INJECTION_ARGS: &str = "args";
+
+/// `documentId`: the id of a document. ONE spelling, two owners, ONE const named by the operation:
+/// `chrome.scripting` `InjectionResult.documentId` and `chrome.runtime` `MessageSender.documentId`.
+pub const DOCUMENT_ID: &str = "documentId";
+
+/// `documentIds`: the `InjectionTarget` key that lists the documents to inject into.
+pub const INJECTION_DOCUMENT_IDS: &str = "documentIds";
+
+/// `func`: the `ScriptInjection` key that holds the function to inject.
+pub const INJECTION_FUNC: &str = "func";
+
+/// `result`: the `InjectionResult` key that holds the value the injected function returned.
+pub const INJECTION_RESULT: &str = "result";
+
+/// `tabId`: the `InjectionTarget` key that names the tab to inject into.
+pub const INJECTION_TAB_ID: &str = "tabId";
+
+/// `target`: the `ScriptInjection` key that says where to inject.
+pub const INJECTION_TARGET: &str = "target";
+
+/// `port.sender`: the `MessageSender` of the other end of a `chrome.runtime.Port`.
+pub const PORT_SENDER: &str = "sender";
+
+// Language built-ins: JSON, collections, reflection, promises and strings.
+
+/// The global `JSON`: the JSON namespace object.
+pub const JSON: &str = "JSON";
+
+/// `JSON.parse(text)`: turns JSON text into a value.
+pub const JSON_PARSE: &str = "parse";
+
+/// `JSON.stringify(value)`: turns a value into JSON text.
+pub const JSON_STRINGIFY: &str = "stringify";
+
+/// The global `Map`: the key-value collection class.
+pub const MAP: &str = "Map";
+
+/// `map.delete(key)`: removes a key from a `Map`. `delete` is a reserved word, so this is a member
+/// name only and never an identifier.
+pub const MAP_DELETE: &str = "delete";
+
+/// `get`: ONE spelling, three owners, ONE const named by the operation: `Map.prototype.get(key)`,
+/// `Reflect.get(target, key)` and the `get` trap of a `Proxy` handler.
+pub const GET: &str = "get";
+
+/// `set`: ONE spelling, two owners, ONE const named by the operation:
+/// `Map.prototype.set(key, value)` and `Reflect.set(target, key, value)`.
+pub const SET: &str = "set";
+
+/// The global `Object`: the base object class and its static helpers.
+pub const OBJECT: &str = "Object";
+
+/// `Object.create(prototype)`: makes an object with that prototype.
+pub const OBJECT_CREATE: &str = "create";
+
+/// `Object.keys(object)`: the object's own enumerable property names.
+pub const OBJECT_KEYS: &str = "keys";
+
+/// The global `Promise`: the class of asynchronous results.
+pub const PROMISE: &str = "Promise";
+
+/// `Promise.reject(reason)`: a promise already rejected with that reason.
+pub const PROMISE_REJECT: &str = "reject";
+
+/// `Promise.resolve(value)`: a promise already resolved with that value.
+pub const PROMISE_RESOLVE: &str = "resolve";
+
+/// `promise.then(onFulfilled, onRejected)`: registers handlers on a promise.
+pub const PROMISE_THEN: &str = "then";
+
+/// The global `Proxy`: the class that wraps an object with handler traps.
+pub const PROXY: &str = "Proxy";
+
+/// `construct`: the `Proxy` handler trap that intercepts `new` on the wrapped target.
+pub const PROXY_CONSTRUCT: &str = "construct";
+
+/// The global `Reflect`: the namespace of the object-operation functions.
+pub const REFLECT: &str = "Reflect";
+
+/// `Reflect.apply(function, this, args)`: calls a function with a given receiver and arguments.
+pub const REFLECT_APPLY: &str = "apply";
+
+/// `Reflect.deleteProperty(target, key)`: deletes a property and reports whether it was deleted.
+pub const REFLECT_DELETE_PROPERTY: &str = "deleteProperty";
+
+/// `Reflect.has(target, key)`: the `in` operator as a function.
+pub const REFLECT_HAS: &str = "has";
+
+/// The global `String`: the string class and its static helpers.
+pub const STRING: &str = "String";
+
+// Array methods.
+
+/// `array.indexOf(item)`: the index of the first match, or `-1`.
+pub const ARRAY_INDEX_OF: &str = "indexOf";
+
+/// `array.map(callback)`: a new array of the callback's results.
+pub const ARRAY_MAP: &str = "map";
+
+/// `array.push(item)`: appends an item and returns the new length.
+pub const ARRAY_PUSH: &str = "push";
+
+/// `array.splice(start, deleteCount)`: removes elements in place and returns them.
+pub const ARRAY_SPLICE: &str = "splice";
+
+/// `collection.forEach(callback)`: calls a callback once per element.
+pub const FOR_EACH: &str = "forEach";
+
+// Language built-ins appended LAST (the `language_built_ins` group of the test tables): the next four consts are not array methods; they follow the array methods only because they were appended after them, so no earlier const moved.
+
+/// `Reflect.getOwnPropertyDescriptor(target, key)`: reads a property's descriptor object.
+pub const REFLECT_GET_OWN_PROPERTY_DESCRIPTOR: &str = "getOwnPropertyDescriptor";
+
+/// `descriptor.value`: the value field of a property descriptor.
+pub const DESCRIPTOR_VALUE: &str = "value";
+
+/// The global `WeakMap`: a map whose keys are held weakly.
+pub const WEAK_MAP: &str = "WeakMap";
+
+/// `Reflect.getPrototypeOf(target)`: reads an object's prototype.
+pub const REFLECT_GET_PROTOTYPE_OF: &str = "getPrototypeOf";
 
 #[cfg(test)]
 mod tests {
@@ -56,5 +353,271 @@ mod tests {
       crate::domain::js_literal::js_ident::JsIdent::new(name)?;
     }
     std::result::Result::Ok(())
+  }
+
+  /// One group of members: each const's value beside the spelling the platform uses for it.
+  type Pairs = &'static [(&'static str, &'static str)];
+
+  /// The page, its elements and their properties and methods.
+  fn page_and_elements() -> Pairs {
+    &[
+      (super::ACTIVE_ELEMENT, "activeElement"),
+      (super::APPEND_CHILD, "appendChild"),
+      (super::ATTACH_SHADOW, "attachShadow"),
+      (super::BODY, "body"),
+      (super::CLICK, "click"),
+      (super::CREATE_ELEMENT, "createElement"),
+      (super::DOCUMENT, "document"),
+      (super::DOCUMENT_ELEMENT, "documentElement"),
+      (super::FOCUS, "focus"),
+      (super::GET_ATTRIBUTE, "getAttribute"),
+      (super::HIDDEN, "hidden"),
+      (super::HIDE_POPOVER, "hidePopover"),
+      (super::INNER_TEXT, "innerText"),
+      (super::IS_CONNECTED, "isConnected"),
+      (super::LANG, "lang"),
+      (super::REMOVE, "remove"),
+      (super::REPLACE_CHILDREN, "replaceChildren"),
+      (super::SET_ATTRIBUTE, "setAttribute"),
+      (super::SHOW_POPOVER, "showPopover"),
+      (super::STYLE, "style"),
+      (super::TEXT_CONTENT, "textContent"),
+      (super::SHADOW_INIT_MODE, "mode"),
+    ]
+  }
+
+  /// The window, CSS and observer members.
+  fn window_css_and_observers() -> Pairs {
+    &[
+      (super::GET_PROPERTY_VALUE, "getPropertyValue"),
+      (super::SET_PROPERTY, "setProperty"),
+      (super::GLOBAL_THIS, "globalThis"),
+      (super::LOCATION, "location"),
+      (super::LOCATION_ORIGIN, "origin"),
+      (super::MATCH_MEDIA, "matchMedia"),
+      (super::MEDIA_MATCHES, "matches"),
+      (super::MUTATION_OBSERVER, "MutationObserver"),
+      (super::OBSERVE, "observe"),
+      (super::OBSERVER_CHILD_LIST, "childList"),
+      (super::OBSERVER_SUBTREE, "subtree"),
+      (super::REQUEST_ANIMATION_FRAME, "requestAnimationFrame"),
+      (super::POST_MESSAGE, "postMessage"),
+    ]
+  }
+
+  /// The geometry, scrolling and animation members.
+  fn geometry_and_animation() -> Pairs {
+    &[
+      (super::ANIMATE, "animate"),
+      (super::ANIMATION_FINISHED, "finished"),
+      (super::KEYFRAME_OFFSET, "offset"),
+      (super::GET_BOUNDING_CLIENT_RECT, "getBoundingClientRect"),
+      (super::RECT_BOTTOM, "bottom"),
+      (super::RECT_HEIGHT, "height"),
+      (super::RECT_TOP, "top"),
+      (super::RECT_WIDTH, "width"),
+      (super::RECT_X, "x"),
+      (super::RECT_Y, "y"),
+      (super::SCROLL_BEHAVIOR, "behavior"),
+      (super::SCROLL_BLOCK, "block"),
+      (super::SCROLL_INTO_VIEW, "scrollIntoView"),
+    ]
+  }
+
+  /// The `chrome.scripting` and `chrome.runtime` members.
+  fn chrome_extension() -> Pairs {
+    &[
+      (super::CHROME, "chrome"),
+      (super::EXECUTE_SCRIPT, "executeScript"),
+      (super::SCRIPTING, "scripting"),
+      (super::INJECTION_ARGS, "args"),
+      (super::DOCUMENT_ID, "documentId"),
+      (super::INJECTION_DOCUMENT_IDS, "documentIds"),
+      (super::INJECTION_FUNC, "func"),
+      (super::INJECTION_RESULT, "result"),
+      (super::INJECTION_TAB_ID, "tabId"),
+      (super::INJECTION_TARGET, "target"),
+      (super::PORT_SENDER, "sender"),
+    ]
+  }
+
+  /// The language built-ins: JSON, collections, reflection, promises and strings.
+  fn language_built_ins() -> Pairs {
+    &[
+      (super::JSON, "JSON"),
+      (super::JSON_PARSE, "parse"),
+      (super::JSON_STRINGIFY, "stringify"),
+      (super::MAP, "Map"),
+      (super::MAP_DELETE, "delete"),
+      (super::GET, "get"),
+      (super::SET, "set"),
+      (super::OBJECT, "Object"),
+      (super::OBJECT_CREATE, "create"),
+      (super::OBJECT_KEYS, "keys"),
+      (super::PROMISE, "Promise"),
+      (super::PROMISE_REJECT, "reject"),
+      (super::PROMISE_RESOLVE, "resolve"),
+      (super::PROMISE_THEN, "then"),
+      (super::PROXY, "Proxy"),
+      (super::PROXY_CONSTRUCT, "construct"),
+      (super::REFLECT, "Reflect"),
+      (super::REFLECT_APPLY, "apply"),
+      (super::REFLECT_DELETE_PROPERTY, "deleteProperty"),
+      (super::REFLECT_HAS, "has"),
+      (super::STRING, "String"),
+      (
+        super::REFLECT_GET_OWN_PROPERTY_DESCRIPTOR,
+        "getOwnPropertyDescriptor",
+      ),
+      (super::DESCRIPTOR_VALUE, "value"),
+      (super::WEAK_MAP, "WeakMap"),
+      (super::REFLECT_GET_PROTOTYPE_OF, "getPrototypeOf"),
+    ]
+  }
+
+  /// The array methods.
+  fn array_methods() -> Pairs {
+    &[
+      (super::ARRAY_INDEX_OF, "indexOf"),
+      (super::ARRAY_MAP, "map"),
+      (super::ARRAY_PUSH, "push"),
+      (super::ARRAY_SPLICE, "splice"),
+      (super::FOR_EACH, "forEach"),
+    ]
+  }
+
+  /// The six groups of the members added after the first five.
+  fn groups() -> [Pairs; 6] {
+    [
+      page_and_elements(),
+      window_css_and_observers(),
+      geometry_and_animation(),
+      chrome_extension(),
+      language_built_ins(),
+      array_methods(),
+    ]
+  }
+
+  /// Every member const's value: the first five, then each group's.
+  fn every_spelling() -> std::vec::Vec<&'static str> {
+    let mut all = std::vec![
+      super::ADD_EVENT_LISTENER,
+      super::GET_ELEMENT_BY_ID,
+      super::FETCH,
+      super::SET_TIMEOUT,
+      super::CLEAR_TIMEOUT,
+    ];
+    for group in groups() {
+      all.extend(group.iter().map(|pair| pair.0));
+    }
+    all
+  }
+
+  #[test]
+  fn each_new_member_is_spelled_as_the_platform_spells_it() {
+    // Test: each of the 89 added consts equals the spelling written beside it, character for
+    // character, in the DOM, `chrome`, geometry and language groups.
+    // Justification: a wrong letter prints a page that calls a member that does not exist, and the
+    // pair in the group names which const is wrong; no other test says so.
+    for group in groups() {
+      for (name, platform) in group {
+        std::assert_eq!(name, platform);
+      }
+    }
+  }
+
+  #[test]
+  fn every_spelling_is_a_name_the_model_accepts() -> Outcome {
+    // Test: the model takes all 94 spellings as member names, the reserved word `delete` included.
+    // Justification: the consts are the only place the spellings live, so each must build; a
+    // spelling that is an HTML sink name would be refused here too.
+    for name in every_spelling() {
+      crate::domain::ts_module::member_name::MemberName::new(name)?;
+    }
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn every_global_member_is_also_an_identifier_and_delete_is_only_a_member() -> Outcome {
+    // Test: the 15 members that are also JavaScript identifiers pass the identifier check, and the
+    // reserved word `delete` does not.
+    // Justification: these 15 are read as plain globals, so each must be a valid binding name; the
+    // `delete` row pins why `MAP_DELETE` is left out of the loop (a member name only).
+    for name in [
+      super::CHROME,
+      super::DOCUMENT,
+      super::GLOBAL_THIS,
+      super::JSON,
+      super::LOCATION,
+      super::MAP,
+      super::MATCH_MEDIA,
+      super::MUTATION_OBSERVER,
+      super::OBJECT,
+      super::PROMISE,
+      super::REFLECT,
+      super::REQUEST_ANIMATION_FRAME,
+      super::PROXY,
+      super::STRING,
+      super::WEAK_MAP,
+    ] {
+      crate::domain::js_literal::js_ident::JsIdent::new(name)?;
+    }
+    std::assert!(crate::domain::js_literal::js_ident::JsIdent::new(super::MAP_DELETE).is_err());
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn no_two_members_share_a_spelling() {
+    // Test: across all the consts no spelling appears twice, compared pairwise.
+    // Justification: this is the one-const-per-spelling rule enforced in the file that owns it; a
+    // second const for `get`, `set`, `hidden` or `documentId` would let two call sites drift.
+    let all = every_spelling();
+    for (index, left) in all.iter().enumerate() {
+      for right in &all[index + 1..] {
+        std::assert_ne!(left, right, "two consts spell {left:?}");
+      }
+    }
+  }
+
+  #[test]
+  fn the_groups_cover_every_const_in_this_file() {
+    // Test: the number of `pub const` lines in this file equals the number of spellings the groups
+    // hold.
+    // Justification: the pin, the acceptance and the uniqueness tests read the groups, so a const
+    // left out of every group would escape all three; counting this file's declarations closes it.
+    let declared = include_str!("host_member.rs")
+      .lines()
+      .filter(|line| line.starts_with("pub const "))
+      .count();
+    std::assert_eq!(declared, every_spelling().len());
+  }
+
+  #[test]
+  fn no_member_is_an_html_sink_name() {
+    // Test: no spelling is a member name or a script spelling of an HTML-parsing DOM API
+    // (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `write`, `writeln`, `document.write`).
+    // Justification: a sink is written only through the typed `HtmlSinkWrite` node, so a member
+    // const that spelled one would hand the untyped door back; the list is `HtmlSinkApi`, read, not
+    // copied.
+    for name in every_spelling() {
+      for api in crate::domain::vectors::host::html_sink_api::HtmlSinkApi::ALL {
+        std::assert!(
+          !api.member_names().contains(&name),
+          "{name:?} is a name of {api:?}"
+        );
+      }
+      std::assert!(
+        crate::domain::vectors::host::html_sink_api::HtmlSinkApi::from_js_name(name).is_none(),
+        "{name:?} is the spelling of an HTML sink"
+      );
+    }
+  }
+
+  #[test]
+  fn the_code_execution_member_eval_is_withheld() {
+    // Test: none of the spellings is `eval`.
+    // Justification: a code-execution member is not production API and is withheld on purpose; this
+    // keeps a later edit from adding it as one more member const.
+    std::assert!(!every_spelling().contains(&"eval"));
   }
 }

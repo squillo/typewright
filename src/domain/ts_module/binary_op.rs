@@ -16,6 +16,12 @@
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `Add` appended LAST — the
 //!   one arithmetic/concatenation operator the second generated seam needs (a poll counter and a
 //!   selector built from an attribute name). Its level is `Precedence::Additive`.
+//! - 2026-11-08T20:50:46Z @AI(PRD-875-EXT W6 landing lane E): `GreaterThan` appended LAST (`left > right`), at `Precedence::Relational`
+//!   with `instanceof`; the printer's token is `Token::GreaterThan` and the digest word is `gt`. No existing variant moved.
+//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): four
+//!   LAST-POSITION variants, `Subtract` (`-`, `Precedence::Additive`, with `+`), and `Multiply`, `Divide`, `Remainder` (`*`,
+//!   `/`, `%`, at the new `Precedence::Multiplicative`); tokens `Minus`, `Star`, `Slash`, `Percent`; digest words `sub`,
+//!   `mul`, `div`, `rem`. No existing variant moved.
 
 /// An infix operator.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -32,4 +38,15 @@ pub enum BinaryOp {
   InstanceOf,
   /// Addition, or string concatenation when an operand is a string: `left + right`.
   Add,
+  /// Strictly greater than: `left > right`. Relational, like `instanceof`, so it is left-associative and
+  /// `a + b > c` groups as `(a + b) > c`.
+  GreaterThan,
+  /// Subtraction: `left - right`. Additive, like `+`, so it is left-associative and `a - (b - c)` keeps its group.
+  Subtract,
+  /// Multiplication: `left * right`. Multiplicative: tighter than `+` and `-`, looser than a prefix operator.
+  Multiply,
+  /// Division: `left / right`, at `*`'s level.
+  Divide,
+  /// Remainder: `left % right`, at `*`'s level.
+  Remainder,
 }

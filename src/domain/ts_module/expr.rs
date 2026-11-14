@@ -11,9 +11,9 @@
 //!
 //! Builders are functions, values in and a new value out, so a seam reads as the program it builds.
 //! A method call is a call whose callee is a member reference (`method_call`), not a second node.
-//! M1A's remaining expressions (function expressions, `new`, `typeof`, `+=`, ternary, object and
-//! array literals with `property_key::check_property_key`, `RegexLiteral`, computed access) are
-//! LAST-POSITION variants (SQUILLO_BOOK ch15 §172).
+//! M1A's remaining expressions (function expressions, `+=`, `RegexLiteral`, computed access) are
+//! LAST-POSITION variants (SQUILLO_BOOK ch15 §172). `new`, `typeof`, the ternary and the object and
+//! array literals have landed (`Construct`, `UnaryOp::TypeOf`, `Conditional`, `Object`, `Array`).
 //!
 //! Revision History
 //! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1A.
@@ -34,6 +34,10 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-01T15:14:29Z @AI(PRD-875-EXT P11 step A1): `Conditional { test, consequent, alternate }` appended LAST with `conditional`
 //!   (the ternary this preamble listed as to come); no existing node or builder changed.
+//! - 2026-11-08T20:52:44Z @AI(PRD-875-EXT W6 landing lane E): `Construct { callee, args }` (`new callee(args)`, the SAME field names and types as `Call` so one
+//!   or-pattern reads both) and `Array(Vec<Expr>)` (`[a, b]`) appended LAST (Array last), with `construct` and `array`; no existing node or builder changed.
+//! - 2026-11-08T21:58:36Z @AI(PRD-875-EXT W6 landing): docs only. The "remaining expressions" sentence no longer lists `new`,
+//!   `typeof`, the ternary, the object literal or the array literal: all five have landed.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -98,6 +102,18 @@ pub enum Expr {
     /// The value otherwise.
     alternate: std::boxed::Box<Expr>,
   },
+  /// `new callee(arg, arg)`. The fields are `Call`'s, name for name and type for type. The printer groups a callee
+  /// that is a call, or reaches one through member accesses, because `new` binds tighter than a call:
+  /// `new (f())()` is the construct of a call's result, while `new f()()` would be a call of a construct.
+  Construct {
+    /// What is constructed; a name or a member path prints `new Foo()` and `new a.b.C()`.
+    callee: std::boxed::Box<Expr>,
+    /// The arguments, in order.
+    args: std::vec::Vec<Expr>,
+  },
+  /// `[item, item]`, the items in order (`[]` when empty). A primary; an item is an assignment-level expression,
+  /// so the printer never groups one.
+  Array(std::vec::Vec<Expr>),
 }
 
 impl Expr {
@@ -277,6 +293,44 @@ impl Expr {
       alternate: std::boxed::Box::new(alternate),
     }
   }
+
+  /// `new callee(args…)`.
+  ///
+  /// ```
+  /// let fresh = typewright::domain::ts_module::expr::Expr::construct(
+  ///   typewright::domain::ts_module::expr::Expr::ident(
+  ///     typewright::domain::js_literal::js_ident::JsIdent::new("Foo")?,
+  ///   ),
+  ///   std::vec![typewright::domain::ts_module::expr::Expr::number(1.0)],
+  /// );
+  /// std::assert!(std::matches!(
+  ///   fresh,
+  ///   typewright::domain::ts_module::expr::Expr::Construct { .. }
+  /// ));
+  /// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
+  /// ```
+  pub fn construct(callee: Expr, args: std::vec::Vec<Expr>) -> Expr {
+    Expr::Construct {
+      callee: std::boxed::Box::new(callee),
+      args,
+    }
+  }
+
+  /// `[items…]`.
+  ///
+  /// ```
+  /// let items = typewright::domain::ts_module::expr::Expr::array(std::vec![
+  ///   typewright::domain::ts_module::expr::Expr::number(1.0),
+  ///   typewright::domain::ts_module::expr::Expr::string("two"),
+  /// ]);
+  /// std::assert!(std::matches!(
+  ///   items,
+  ///   typewright::domain::ts_module::expr::Expr::Array(_)
+  /// ));
+  /// ```
+  pub fn array(items: std::vec::Vec<Expr>) -> Expr {
+    Expr::Array(items)
+  }
 }
 
 #[cfg(test)]
@@ -427,6 +481,71 @@ mod tests {
         super::Expr::string("no"),
         super::Expr::string("yes"),
       )
+    );
+  }
+
+  /// The callee and arguments of a call or a construct: one or-pattern, which compiles only while the two nodes
+  /// carry the same field names and the same field types.
+  fn callee_and_args(value: &super::Expr) -> std::option::Option<(&super::Expr, &[super::Expr])> {
+    match value {
+      super::Expr::Call { callee, args } | super::Expr::Construct { callee, args } => {
+        std::option::Option::Some((&**callee, args.as_slice()))
+      }
+      _ => std::option::Option::None,
+    }
+  }
+
+  #[test]
+  fn a_construct_keeps_its_callee_and_arguments_in_the_fields_a_call_names() {
+    // Test: `construct` builds exactly the node with the callee boxed and the arguments in order, a call and a
+    // construct of the same parts are different values, and one or-pattern reads both.
+    // Justification: a consumer matches `Expr::Call { callee, args } | Expr::Construct { callee, args }`; that
+    // compiles only when the field names and types are the same, and the printer reads the fields by name.
+    let built = super::Expr::construct(
+      super::Expr::ident(ident("Foo")),
+      std::vec![super::Expr::boolean(true), super::Expr::null()],
+    );
+    let spelled = super::Expr::Construct {
+      callee: std::boxed::Box::new(super::Expr::ident(ident("Foo"))),
+      args: std::vec![super::Expr::boolean(true), super::Expr::null()],
+    };
+    std::assert_eq!(built, spelled);
+    let called = super::Expr::call(
+      super::Expr::ident(ident("Foo")),
+      std::vec![super::Expr::boolean(true), super::Expr::null()],
+    );
+    std::assert_ne!(built, called);
+    std::assert_eq!(callee_and_args(&built), callee_and_args(&called));
+    std::assert!(callee_and_args(&super::Expr::null()).is_none());
+  }
+
+  #[test]
+  fn an_array_keeps_its_items_in_order_and_an_empty_one_is_empty() {
+    // Test: `array` builds exactly the node with the items in the given order; swapping two items builds a
+    // different value; no items is the empty array.
+    // Justification: the printer prints items in slice order (plan D11), so the builder must neither reorder
+    // nor drop an item, and `[]` must be representable as the one value with no items.
+    let built = super::Expr::array(std::vec![
+      super::Expr::string("a"),
+      super::Expr::number(2.0),
+    ]);
+    std::assert_eq!(
+      built,
+      super::Expr::Array(std::vec![
+        super::Expr::string("a"),
+        super::Expr::number(2.0)
+      ])
+    );
+    std::assert_ne!(
+      built,
+      super::Expr::array(std::vec![
+        super::Expr::number(2.0),
+        super::Expr::string("a")
+      ])
+    );
+    std::assert_eq!(
+      super::Expr::array(std::vec![]),
+      super::Expr::Array(std::vec::Vec::new())
     );
   }
 }

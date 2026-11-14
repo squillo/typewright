@@ -18,6 +18,7 @@
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. The spike: the click-listener subset.
 //! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): the rest of the shipped hero's listeners: `ended` and
 //!   `play` events, `HtmlElement`, `Unknown`, `AnyFunction` + `UntypedArg`, `GlobalThis`.
+//! - 2026-11-08T20:43:29Z @AI(PRD-875-EXT W6 landing): `transition_end` and `transition_cancel` declared, appended LAST: the two transition events.
 
 pub mod any_function;
 pub mod block;
@@ -54,3 +55,7 @@ pub mod ty;
 pub mod unknown;
 pub mod untyped_arg;
 pub mod var;
+
+// PRD-875-EXT W6 landing (2026-11-08): the two transition events, appended LAST.
+pub mod transition_cancel;
+pub mod transition_end;

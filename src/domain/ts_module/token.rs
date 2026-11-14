@@ -32,6 +32,13 @@
 //!   they are NOT reserved).
 //! - 2026-11-01T15:13:58Z @AI(PRD-875-EXT P11 step A1): one LAST-POSITION token, `Question` (`?`, the conditional expression); the
 //!   table test lists it (39 tokens); every existing assertion is unchanged.
+//! - 2026-11-08T20:52:05Z @AI(PRD-875-EXT W6 landing lane E): four LAST-POSITION tokens: `GreaterThan` (`>`, `BinaryOp::GreaterThan`), `New` (`new`, a reserved word, `Expr::Construct`),
+//!   `OpenBracket` and `CloseBracket` (`[` `]`, `Expr::Array`); the table test lists them (43 tokens) and one new test pins `new` as reserved.
+//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): three LAST-POSITION
+//!   tokens, `Star` (`*`, `BinaryOp::Multiply`), `Slash` (`/`, `BinaryOp::Divide`) and `Percent` (`%`, `BinaryOp::Remainder`);
+//!   `BinaryOp::Subtract` reuses `Minus`. The table test lists them (46 tokens) and one new test pins the four as one non-word
+//!   character each. The printer always spaces a binary operator, so a `/` never meets a `/` or a `*` to open a comment, and a
+//!   `-` never meets a `-` to form `--`. Every existing assertion is unchanged.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -116,6 +123,20 @@ pub(crate) enum Token {
   As,
   /// `?` (`Expr::Conditional`).
   Question,
+  /// `>` (`BinaryOp::GreaterThan`).
+  GreaterThan,
+  /// `new` (`Expr::Construct`), a reserved word.
+  New,
+  /// `[` (`Expr::Array`).
+  OpenBracket,
+  /// `]` (`Expr::Array`).
+  CloseBracket,
+  /// `*` (`BinaryOp::Multiply`).
+  Star,
+  /// `/` (`BinaryOp::Divide`).
+  Slash,
+  /// `%` (`BinaryOp::Remainder`).
+  Percent,
 }
 
 impl Token {
@@ -161,6 +182,13 @@ impl Token {
       Token::From => "from",
       Token::As => "as",
       Token::Question => "?",
+      Token::GreaterThan => ">",
+      Token::New => "new",
+      Token::OpenBracket => "[",
+      Token::CloseBracket => "]",
+      Token::Star => "*",
+      Token::Slash => "/",
+      Token::Percent => "%",
     }
   }
 }
@@ -168,7 +196,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 39] = [
+  const ALL: [super::Token; 46] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -208,6 +236,13 @@ mod tests {
     super::Token::From,
     super::Token::As,
     super::Token::Question,
+    super::Token::GreaterThan,
+    super::Token::New,
+    super::Token::OpenBracket,
+    super::Token::CloseBracket,
+    super::Token::Star,
+    super::Token::Slash,
+    super::Token::Percent,
   ];
 
   #[test]
@@ -277,6 +312,43 @@ mod tests {
         crate::domain::js_literal::restricted_globals::RESTRICTED_GLOBALS
           .contains(&super::Token::text(token))
       );
+    }
+  }
+
+  #[test]
+  fn the_construct_keyword_is_a_reserved_word_and_the_new_punctuators_are_not_names() {
+    // Test: `new` is in the one reserved-word list; `>`, `[` and `]` are one non-alphanumeric character each.
+    // Justification: a `new` that `JsIdent` accepted could be bound and read as a name and as a keyword; the three
+    // punctuators carry no word character, so the writer's boundary rule never has to space them from a name.
+    std::assert!(
+      crate::domain::js_literal::reserved_words::RESERVED_WORDS
+        .contains(&super::Token::text(super::Token::New))
+    );
+    for punctuator in [
+      super::Token::GreaterThan,
+      super::Token::OpenBracket,
+      super::Token::CloseBracket,
+    ] {
+      let text = super::Token::text(punctuator);
+      std::assert_eq!(text.chars().count(), 1, "{punctuator:?}");
+      std::assert!(!text.chars().any(char::is_alphanumeric), "{punctuator:?}");
+    }
+  }
+
+  #[test]
+  fn the_arithmetic_operators_are_one_non_word_character_each() {
+    // Test: `-`, `*`, `/` and `%` are one character each, none of them a letter or a digit.
+    // Justification: an operator token with a word character would need the writer's boundary rule to space it from a
+    // name; one punctuation character each, and the printer's spaced binary form, keep every pair of them apart.
+    for (token, spelled) in [
+      (super::Token::Minus, "-"),
+      (super::Token::Star, "*"),
+      (super::Token::Slash, "/"),
+      (super::Token::Percent, "%"),
+    ] {
+      let text = super::Token::text(token);
+      std::assert_eq!(text, spelled, "{token:?}");
+      std::assert!(!text.chars().any(char::is_alphanumeric), "{token:?}");
     }
   }
 }

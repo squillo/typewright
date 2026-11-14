@@ -14,6 +14,8 @@
 //! - 2026-10-24T20:45:00Z @AI(PRD-875-EXT P1): `caught` moved here from `dom_attributes.rs` (the selector tests share it), body unchanged.
 //! - 2026-11-05T14:33:00Z @AI(PRD-875-EXT D0): the submodules `example_pages` (the eight examples' test pages) and `round_trip` (the shared `vector`, `accept`, `printed`) are declared; no existing helper changed.
 //! - 2026-11-05T15:06:07Z @AI(PRD-875-EXT D0): R-e. `name`, `dot`, `call`, `bind`, `run`, `same` and `put` delegate to the one kit `typewright::examples::l0` (`id`, `dot`, `call`, `bind` with no annotation, `run`, `eq`, `set`), so no second copy of those builders exists. Signatures and behaviour unchanged; no test body or expected value changed.
+//! - 2026-11-08T22:38:41Z @AI(PRD-875-EXT A2, lane C): `set_global` now publishes through the host's `publish` capability (`publish('x', value);`, name checked at build time) instead of assigning `globalThis.x`; signature unchanged. NEW `publish_call`. The docs of `set_global`, `log_label`, `node`, `element`, `keep` and `is` say so.
+//! - 2026-11-09T01:52:51Z @AI(PRD-875-EXT A2 verify M2, applied by the orchestrator): the `publish_call` doc no longer says the oracle's emitted-tree scan already shares the spelling (step E, an owned deferral, is not built).
 
 // This module is compiled separately into every test target, and each target uses only some of the helpers:
 // an unused one is expected here, so this is the one place `dead_code` is allowed.
@@ -38,19 +40,19 @@ pub fn name(name: &str) -> std::result::Result<typewright::domain::ts_module::ex
   typewright::examples::l0::id(name)
 }
 
-/// `globalThis.property = value;` as a statement.
+/// `publish('property', value);` as a statement: the host's `publish` capability sets the global `property`
+/// to `value`. The name is checked here, at build time, by the rule the host applies when it runs, so a
+/// name the host would refuse fails the test that builds it and not the run.
 pub fn set_global(
   property: &str,
   value: typewright::domain::ts_module::expr::Expr,
 ) -> std::result::Result<typewright::domain::ts_module::stmt::Stmt, Failure> {
+  let _ = ident(property)?;
   std::result::Result::Ok(typewright::domain::ts_module::stmt::Stmt::Expression(
-    typewright::domain::ts_module::expr::Expr::assign(
-      typewright::domain::ts_module::reference::Reference::member(
-        name("globalThis")?,
-        typewright::domain::ts_module::member_name::MemberName::new(property)?,
-      ),
+    publish_call(std::vec![
+      typewright::domain::ts_module::expr::Expr::string(property),
       value,
-    ),
+    ])?,
   ))
 }
 
@@ -180,7 +182,7 @@ pub fn thunk(body: std::vec::Vec<Stmt>) -> Expr {
   Expr::arrow(std::vec![], std::option::Option::None, body)
 }
 
-/// `globalThis.log = globalThis.log + label;`: the statement a listener runs.
+/// `publish('log', globalThis.log + label);`: the statement a listener runs.
 pub fn log_label(label: &str) -> std::result::Result<Stmt, Failure> {
   set_global(
     "log",
@@ -210,7 +212,7 @@ pub fn listen(
   )?))
 }
 
-/// `globalThis.<name> = document.createElement(<tag>);`: a node a kickoff can name.
+/// `publish('<name>', document.createElement(<tag>));`: a node a kickoff can name.
 pub fn node(global: &str, tag: &str) -> std::result::Result<Stmt, Failure> {
   set_global(
     global,
@@ -293,7 +295,7 @@ pub fn caught(
   std::result::Result::Ok(run(call(ran, "catch", std::vec![listener_of(handler)?])?))
 }
 
-/// `globalThis.<global> = document.createElement(tag)`, with each `(name, value)` set as an attribute.
+/// `publish('<global>', document.createElement(tag))`, with each `(name, value)` set as an attribute.
 pub fn element(
   global: &str,
   tag: &str,
@@ -325,12 +327,12 @@ pub fn ask(global: &str, method: &str, selector: &str) -> std::result::Result<Ex
   call(name(global)?, method, std::vec![text(selector)])
 }
 
-/// `globalThis.<result> = <expr>`.
+/// `publish('<result>', <expr>)`: the value published as the global `<result>`.
 pub fn keep(result: &str, value: Expr) -> std::result::Result<Stmt, Failure> {
   set_global(result, value)
 }
 
-/// `globalThis.<result> = (<found> === <expected>)`.
+/// `publish('<result>', <found> === <expected>)`: the comparison published as the global `<result>`.
 pub fn is(result: &str, found: Expr, expected: &str) -> std::result::Result<Stmt, Failure> {
   keep(result, same(found, name(expected)?))
 }
@@ -375,4 +377,19 @@ pub fn refusal(
     }
     other => std::result::Result::Err(Failure::from(std::format!("the refusal read as {other:?}"))),
   }
+}
+
+/// `publish(args...)` as an expression: a call to the host's publish global (`PUBLISH_GLOBAL`, the one
+/// spelling the harness installer, this helper and (once step E, an owned deferral, builds it) the oracle's emitted-tree scan share) with exactly
+/// the arguments given. `set_global` calls it with a name and a value; a test of a bad name, a bad
+/// kind or a missing argument calls it directly, so it can pass what `set_global` forbids.
+pub fn publish_call(
+  args: std::vec::Vec<typewright::domain::ts_module::expr::Expr>,
+) -> std::result::Result<typewright::domain::ts_module::expr::Expr, Failure> {
+  std::result::Result::Ok(typewright::domain::ts_module::expr::Expr::call(
+    typewright::domain::ts_module::expr::Expr::ident(ident(
+      typewright::domain::vectors::host::publish_global::PUBLISH_GLOBAL,
+    )?),
+    args,
+  ))
 }

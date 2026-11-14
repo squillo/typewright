@@ -40,3 +40,29 @@ X36-the-conditional-arm-crosses-the-branches	src/domain/ts_module/expr_printer.r
 X37-a-conditional-binds-as-an-assignment	src/domain/ts_module/precedence.rs	Expr::Conditional { .. } => Precedence::Conditional,	Expr::Conditional { .. } => Precedence::Assignment,	1	-
 X38-a-conditional-binds-as-a-logical-or	src/domain/ts_module/precedence.rs	Expr::Conditional { .. } => Precedence::Conditional,	Expr::Conditional { .. } => Precedence::LogicalOr,	1	-
 X39-the-question-token-is-doubled	src/domain/ts_module/token.rs	Token::Question => "?",	Token::Question => "??",	1	-
+X40-greater-than-prints-less-than	src/domain/ts_module/token.rs	Token::GreaterThan => ">"	Token::GreaterThan => "<"	1	-
+X41-greater-than-binds-as-additive	src/domain/ts_module/precedence.rs	BinaryOp::GreaterThan => Precedence::Relational,	BinaryOp::GreaterThan => Precedence::Additive,	1	-
+X42-a-construct-binds-as-a-primary	src/domain/ts_module/precedence.rs	Expr::Construct { .. } => Precedence::Call,	Expr::Construct { .. } => Precedence::Primary,	1	-
+X43-an-array-binds-as-a-call	src/domain/ts_module/precedence.rs	Expr::Array(_) => Precedence::Primary,	Expr::Array(_) => Precedence::Call,	1	-
+X44-the-new-keyword-is-misspelled	src/domain/ts_module/token.rs	Token::New => "new"	Token::New => "neww"	1	-
+X45-the-open-bracket-prints-a-paren	src/domain/ts_module/token.rs	Token::OpenBracket => "["	Token::OpenBracket => "("	1	-
+X46-the-close-bracket-prints-a-paren	src/domain/ts_module/token.rs	Token::CloseBracket => "]"	Token::CloseBracket => ")"	1	-
+X47-a-construct-callee-never-groups-a-call	src/domain/ts_module/expr_printer.rs	|| reaches_a_call(callee)	|| false	1	-
+X48-a-construct-callee-is-never-grouped	src/domain/ts_module/expr_printer.rs	construct_callee_is_grouped(callee),	false,	1	-
+X49-an-array-drops-its-items	src/domain/ts_module/expr_printer.rs	print_list(writer, items, projection, print_expr);	();	1	-
+X50-an-array-opens-with-the-close-bracket	src/domain/ts_module/expr_printer.rs	Token::OpenBracket);	Token::CloseBracket);	1	-
+X51-a-construct-prints-an-open-paren-for-new	src/domain/ts_module/expr_printer.rs	Token::New);	Token::OpenParen);	1	-
+X52-house-double-quotes-single	src/domain/ts_module/print_style.rs	PrintStyle::HouseDouble => crate::domain::js_literal::quote_style::QuoteStyle::Double,	PrintStyle::HouseDouble => crate::domain::js_literal::quote_style::QuoteStyle::Single,	1	-
+X53-house-double-indents-four	src/domain/ts_module/print_style.rs	PrintStyle::HouseDouble => "  ",	PrintStyle::HouseDouble => "    ",	1	-
+X54-greater-than-prints-the-plus-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::GreaterThan	crate::domain::ts_module::token::Token::Plus	1	-
+X55-the-digest-word-for-greater-than	tests/corpus/digest.rs	BinaryOp::GreaterThan => "gt"	BinaryOp::GreaterThan => "ge"	1	-
+X56-subtract-prints-the-plus-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::Minus	crate::domain::ts_module::token::Token::Plus	1	-
+X57-multiply-prints-the-slash-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::Star	crate::domain::ts_module::token::Token::Slash	1	-
+X58-divide-prints-the-star-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::Slash	crate::domain::ts_module::token::Token::Star	1	-
+X59-remainder-prints-the-slash-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::Percent	crate::domain::ts_module::token::Token::Slash	1	-
+X60-subtract-binds-as-a-product	src/domain/ts_module/precedence.rs	BinaryOp::Subtract => Precedence::Additive,	BinaryOp::Subtract => Precedence::Multiplicative,	1	-
+X61-remainder-binds-as-a-sum	src/domain/ts_module/precedence.rs	BinaryOp::Remainder => Precedence::Multiplicative,	BinaryOp::Remainder => Precedence::Additive,	1	-
+X62-the-digest-word-for-subtract	tests/corpus/digest.rs	BinaryOp::Subtract => "sub"	BinaryOp::Subtract => "subtract"	1	-
+X63-the-digest-word-for-multiply	tests/corpus/digest.rs	BinaryOp::Multiply => "mul"	BinaryOp::Multiply => "times"	1	-
+X64-the-digest-word-for-divide	tests/corpus/digest.rs	BinaryOp::Divide => "div"	BinaryOp::Divide => "over"	1	-
+X65-the-digest-word-for-remainder	tests/corpus/digest.rs	BinaryOp::Remainder => "rem"	BinaryOp::Remainder => "mod"	1	-

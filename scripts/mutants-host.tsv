@@ -41,3 +41,15 @@ W38-a-bad-location-is-not-refused	harness/src/run_session.rs	if let std::result:
 W39-the-outcome-host-is-the-seed	harness/src/run_session.rs	let host = crate::host::read_env::read_env(&session.host.env, &mut context)?;	let host = session.host.env.settled();	1	-
 W40-the-outcome-has-no-effects	harness/src/run_session.rs	outcome.effects = effects;	();	1	-
 W37-fetch-is-never-installed	harness/src/host/install_host.rs	crate::host::install_fetch::install_fetch(fixture, context)?;	();	1	-
+W41-publish-is-never-installed	harness/src/host/install_host.rs	crate::host::install_publish::install_publish(context)?;	();	1	-
+W42-publish-is-installed-before-fetch	harness/src/host/install_host.rs	crate::host::install_fetch::install_fetch(fixture, context)?;	crate::host::install_publish::install_publish(context)?; crate::host::install_fetch::install_fetch(fixture, context)?;	1	-
+W43-one-argument-is-accepted	harness/src/host/published_name.rs	if arguments.len() < 2 {	if arguments.len() < 1 {	1	-
+W44-a-name-that-is-not-a-string-is-coerced	harness/src/host/published_name.rs	if !arguments[0].is_string() {	if false {	1	-
+W45-the-identifier-check-is-skipped	harness/src/host/published_name.rs	if let std::result::Result::Err(refusal) = checked {	if false {	1	-
+W46-proto-is-not-refused	harness/src/host/published_name.rs	if text == PROTO {	if false {	1	-
+W47-the-proto-spelling-is-wrong	harness/src/host/published_name.rs	const PROTO: &str = "__proto__";	const PROTO: &str = "__proto_";	1	-
+W48-the-value-published-is-not-the-value-passed	harness/src/host/publish.rs	arguments.get(1).cloned().unwrap_or_default()	boa_engine::JsValue::null()	1	-
+W49-the-name-published-is-not-the-name-passed	harness/src/host/publish.rs	boa_engine::JsString::from(name.as_str()),	boa_engine::JsString::from("published"),	1	-
+W50-publish-returns-a-value	harness/src/host/publish.rs	std::result::Result::Ok(boa_engine::JsValue::undefined())	std::result::Result::Ok(boa_engine::JsValue::from(true))	1	-
+W51-a-refused-write-changes-its-answer	harness/src/host/publish.rs	true,	false,	1	-
+W52-the-declared-length-is-wrong	harness/src/host/install_publish.rs	    2,	    1,	1	-

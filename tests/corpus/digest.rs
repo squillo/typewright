@@ -20,8 +20,9 @@
 //!           | (call EXPR EXPR*) | (arrow (params BIND*) BODY) | (arrow (params BIND*) (returns TYPE) BODY)
 //!           | (assign EXPR EXPR) | (unary not|typeof EXPR) | (binary OP EXPR EXPR) | (object (entry STR EXPR)*)
 //!           | (cond EXPR EXPR EXPR)
+//!           | (new EXPR EXPR*) | (array EXPR*)
 //! BODY     := (body STMT*)
-//! OP       := eq | ne | and | or | instanceof | add
+//! OP       := eq | ne | and | or | instanceof | add | gt
 //! TYPE     := (ty dom NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
 //!           | (ty union TYPE TYPE+)                               nested unions are FLATTENED
 //! NUM      := NaN | 0x followed by the 16 hex digits of the f64's IEEE-754 bits (so 0 and -0 differ)
@@ -47,6 +48,11 @@
 //!   untyped form (no new grammar node, so the oracle's walker is unchanged).
 //! - 2026-11-01T15:17:42Z @AI(PRD-875-EXT P11 step A1): `Expr::Conditional` digests as `(cond TEST CONSEQUENT ALTERNATE)`, a new grammar node the
 //!   oracle's walker restates (`oracle/src/digest.rs`); no existing node changed.
+//! - 2026-11-08T20:55:55Z @AI(PRD-875-EXT W6 landing lane E): `Expr::Construct` digests as `(new CALLEE ARG*)`, `Expr::Array` as `(array ITEM*)` and `BinaryOp::GreaterThan` as the OP word
+//!   `gt`: three new grammar words the oracle's walker restates (`oracle/src/digest.rs`); no existing node changed.
+//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): `BinaryOp::Subtract`,
+//!   `Multiply`, `Divide` and `Remainder` digest as the OP words `sub`, `mul`, `div` and `rem`: four new grammar words the oracle's walker
+//!   restates (`oracle/src/digest.rs`); no existing node changed.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -282,6 +288,11 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
         typewright::domain::ts_module::binary_op::BinaryOp::Or => "or",
         typewright::domain::ts_module::binary_op::BinaryOp::InstanceOf => "instanceof",
         typewright::domain::ts_module::binary_op::BinaryOp::Add => "add",
+        typewright::domain::ts_module::binary_op::BinaryOp::GreaterThan => "gt",
+        typewright::domain::ts_module::binary_op::BinaryOp::Subtract => "sub",
+        typewright::domain::ts_module::binary_op::BinaryOp::Multiply => "mul",
+        typewright::domain::ts_module::binary_op::BinaryOp::Divide => "div",
+        typewright::domain::ts_module::binary_op::BinaryOp::Remainder => "rem",
       };
       out.push_str(&std::format!("(binary {word} "));
       expr(left, typed, out);
@@ -316,7 +327,41 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       expr(alternate, typed, out);
       out.push(')');
     }
+    typewright::domain::ts_module::expr::Expr::Construct { callee, args } => {
+      construct_digest(callee, args, typed, out)
+    }
+    typewright::domain::ts_module::expr::Expr::Array(items) => array_digest(items, typed, out),
   }
+}
+
+/// `(new CALLEE ARG*)`.
+fn construct_digest(
+  callee: &typewright::domain::ts_module::expr::Expr,
+  args: &[typewright::domain::ts_module::expr::Expr],
+  typed: bool,
+  out: &mut String,
+) {
+  out.push_str("(new ");
+  expr(callee, typed, out);
+  for arg in args {
+    out.push(' ');
+    expr(arg, typed, out);
+  }
+  out.push(')');
+}
+
+/// `(array ITEM*)`.
+fn array_digest(
+  items: &[typewright::domain::ts_module::expr::Expr],
+  typed: bool,
+  out: &mut String,
+) {
+  out.push_str("(array");
+  for item in items {
+    out.push(' ');
+    expr(item, typed, out);
+  }
+  out.push(')');
 }
 
 /// A name or member read, as the expression it is.

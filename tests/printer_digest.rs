@@ -9,6 +9,9 @@
 //! Revision History
 //! - 2026-10-23T22:05:00Z @AI(PRD-875-EXT P2): NEW.
 //! - 2026-11-01T15:18:50Z @AI(PRD-875-EXT P11 step A1): one test pins the `(cond ...)` node, hand-derived from the grammar; no existing test changed.
+//! - 2026-11-08T20:58:53Z @AI(PRD-875-EXT W6 landing lane E): three tests pin `(new ...)`, `(array ...)` and the operator word `gt`, hand-derived from the grammar; no existing test changed.
+//! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
+//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): one test pins the operator words `sub`, `mul`, `div` and `rem` over their operands in source order, and the two nestings of `-` apart; no existing test changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -439,6 +442,141 @@ fn a_conditional_digests_as_cond_with_its_three_parts_in_order() -> Result<(), F
   std::assert_eq!(
     of_expr(in_test),
     "(program (iife (expr (cond (cond (name a) (name b) (name c)) (name d) (name e)))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn greater_than_digests_with_the_word_gt_over_its_operands_in_source_order() -> Result<(), Failure>
+{
+  // Test: `l > r` and the nested `(a > b) > c` and `a > (b > c)` digest as `(binary gt ...)` with the operands in
+  // the order the model holds them.
+  // Justification: the digest word is the operator's identity, so `gt` must be its own word (the existing six are
+  // eq, ne, and, or, instanceof, add); the expected text is derived by hand from the grammar (`(binary OP EXPR
+  // EXPR)`), and the two nestings must differ or a printer that dropped the group could pass unnoticed.
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  std::assert_eq!(
+    of_expr(Expr::binary(Op::GreaterThan, name("l")?, name("r")?)),
+    "(program (iife (expr (binary gt (name l) (name r)))))"
+  );
+  let left = Expr::binary(
+    Op::GreaterThan,
+    Expr::binary(Op::GreaterThan, name("a")?, name("b")?),
+    name("c")?,
+  );
+  let right = Expr::binary(
+    Op::GreaterThan,
+    name("a")?,
+    Expr::binary(Op::GreaterThan, name("b")?, name("c")?),
+  );
+  std::assert_eq!(
+    of_expr(left),
+    "(program (iife (expr (binary gt (binary gt (name a) (name b)) (name c)))))"
+  );
+  std::assert_eq!(
+    of_expr(right),
+    "(program (iife (expr (binary gt (name a) (binary gt (name b) (name c))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_construct_digests_as_new_with_its_callee_then_its_arguments_in_order() -> Result<(), Failure> {
+  // Test: `new Foo(a, 'x')`, `new Foo()`, `new (f())()` and `new a.b.C()`, and that a construct and a call of
+  // the same callee and arguments digest differently.
+  // Justification: the digest is `(new CALLEE ARG*)` by the grammar; the callee is one expression (a call, a
+  // member path), the arguments follow in order, and `new` must be its own word or a printer that printed a
+  // construct as a call would pass the comparison for the wrong reason.
+  std::assert_eq!(
+    of_expr(Expr::construct(
+      name("Foo")?,
+      vec![name("a")?, Expr::string("x")]
+    )),
+    "(program (iife (expr (new (name Foo) (name a) (str \"x\")))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::construct(name("Foo")?, vec![])),
+    "(program (iife (expr (new (name Foo)))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::construct(Expr::call(name("f")?, vec![]), vec![])),
+    "(program (iife (expr (new (call (name f))))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::construct(
+      member(member(name("a")?, "b")?, "C")?,
+      vec![]
+    )),
+    "(program (iife (expr (new (member (member (name a) b) C)))))"
+  );
+  std::assert_ne!(
+    of_expr(Expr::construct(name("Foo")?, vec![name("a")?])),
+    of_expr(Expr::call(name("Foo")?, vec![name("a")?]))
+  );
+  Ok(())
+}
+
+#[test]
+fn an_array_digests_as_array_with_its_items_in_order() -> Result<(), Failure> {
+  // Test: `[]`, `[a, [b]]` and `[1.5, null]`, and that swapping two items changes the digest.
+  // Justification: the digest is `(array ITEM*)` by the grammar: an empty array is `(array)`, a nested array
+  // nests, a number is its bit pattern, and the items keep their order, which the digest must show.
+  std::assert_eq!(
+    of_expr(Expr::array(vec![])),
+    "(program (iife (expr (array))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::array(vec![name("a")?, Expr::array(vec![name("b")?])])),
+    "(program (iife (expr (array (name a) (array (name b))))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::array(vec![Expr::number(1.5), Expr::null()])),
+    "(program (iife (expr (array (num 0x3ff8000000000000) (null)))))"
+  );
+  std::assert_ne!(
+    of_expr(Expr::array(vec![name("a")?, name("b")?])),
+    of_expr(Expr::array(vec![name("b")?, name("a")?]))
+  );
+  Ok(())
+}
+
+#[test]
+fn arithmetic_digests_with_the_words_sub_mul_div_rem_over_its_operands_in_source_order()
+-> Result<(), Failure> {
+  // Test: `l - r`, `l * r`, `l / r` and `l % r` digest as `(binary sub|mul|div|rem ...)` with the operands in the order the
+  // model holds them, and `(a - b) - c` and `a - (b - c)` digest differently.
+  // Justification: the digest word is the operator's identity, so each needs its own word (the existing seven are eq, ne,
+  // and, or, instanceof, add, gt); the expected text is derived by hand from the grammar (`(binary OP EXPR EXPR)`), and the
+  // two nestings must differ or a printer that dropped the group could pass unnoticed.
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  for (op, word) in [
+    (Op::Subtract, "sub"),
+    (Op::Multiply, "mul"),
+    (Op::Divide, "div"),
+    (Op::Remainder, "rem"),
+  ] {
+    std::assert_eq!(
+      of_expr(Expr::binary(op, name("l")?, name("r")?)),
+      std::format!("(program (iife (expr (binary {word} (name l) (name r)))))")
+    );
+  }
+  let left = Expr::binary(
+    Op::Subtract,
+    Expr::binary(Op::Subtract, name("a")?, name("b")?),
+    name("c")?,
+  );
+  let right = Expr::binary(
+    Op::Subtract,
+    name("a")?,
+    Expr::binary(Op::Subtract, name("b")?, name("c")?),
+  );
+  std::assert_eq!(
+    of_expr(left),
+    "(program (iife (expr (binary sub (binary sub (name a) (name b)) (name c)))))"
+  );
+  std::assert_eq!(
+    of_expr(right),
+    "(program (iife (expr (binary sub (name a) (binary sub (name b) (name c))))))"
   );
   Ok(())
 }

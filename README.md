@@ -2,9 +2,11 @@
 
 Typed Rust builders that print TypeScript, and the JavaScript that TypeScript erases to.
 
-If the Rust compiles, the script it prints is well formed: an identifier is a validated type, a string is
-encoded by one encoder, and a program is a value you build, never a string you concatenate. No script in
-this repository is hand-written JavaScript.
+If the Rust compiles, every identifier in the script it prints is a validated name, every string is encoded by
+one encoder, and the program is a value you build, never a string you concatenate. The model layer does not
+check that a name is declared once or before it is used, so a program built there can still print an early
+syntax error; the book's Body Model chapter says which gaps the typed layer closes. No script in this
+repository is hand-written JavaScript.
 
 > **Status:** private and unpublished. The manifest says `license = "LicenseRef-Proprietary"` and
 > `publish = false`, and the licence is decided at the publish step. This is an interim README: it describes
@@ -21,13 +23,17 @@ something that can fail, by a tool that is not the one making the claim.
 |---|---|
 | Is the printed program well formed? | An independent parser (`oxc`) compares a structural digest of what the printer meant with what the parser sees, over a generated corpus. |
 | Is the JavaScript the real erasure of the TypeScript? | The same oracle erases the TypeScript and compares. |
-| Does the program do what it should? | The program runs in an embedded JavaScript engine (Boa) against a small host (DOM, events, Web Storage, cookies, `location`, `window`, `fetch` answered from scripted responses, timers on virtual time), and the test reads back what happened. |
+| Does the program do what it should? | The program runs in an embedded JavaScript engine (Boa) against a small host (DOM, events, Web Storage, cookies, `location`, `window`, `fetch` answered from scripted responses, timers on virtual time, `publish`), and the test reads back what happened. |
 | Can the tests fail at all? | Mutation gates: the code is broken on purpose, one edit at a time, and the run fails if the tests stay green. |
 
 Anything the host does not implement is absent, not faked: a script that uses it fails with a visible error,
 and a `fetch` nobody scripted is refused and recorded, never sent anywhere. (The few `fetch` options that
 cannot change a scripted answer are accepted and ignored; the module documentation of
 `harness/src/host/mod.rs` lists them.) A green run never claims an API the host does not have.
+
+`publish(name, value)` is a capability of the TEST host only and is never shipped: it sets one named global (a
+string that is a valid identifier, never `__proto__`) and throws a `TypeError` when the engine refuses the write.
+Every executor that runs these programs must realize it before a program that uses it can run there.
 
 ## Quick start
 
@@ -116,8 +122,9 @@ runs a single list. The toolchain is pinned by `rust-toolchain.toml`.
 
 A mutation gate run proves the tests can fail, but afterwards nothing tracked says which tree it judged. The
 receipt is the tracked file that does: `mutation-receipt.txt` at the repository root records, for every gate, that
-every mutant was killed (or is listed as expected to survive) against one exact tree. This repository holds no
-receipt yet; the first is committed with the push that introduces the mechanism.
+every mutant was killed (or is listed as expected to survive) against one exact tree. The file exists at the
+repository root; whether it describes a given tree is what `receipt verify` answers, and a tree whose mutant lists
+or judged sources have changed since the receipt was written fails it until the receipt is written again.
 
 ```sh
 cargo run --manifest-path mutate/Cargo.toml --locked -- receipt write --repository . --bash-output FILE
@@ -159,6 +166,23 @@ checksum anyone can recompute.
   cannot re-derive them and `--reverify` cannot sample them. A later edit under `mutate/` makes the entry stale.
 - The shell glue (the push script, the calls in `scripts/verify.sh`) is not mutation-tested: no mutant list covers it.
 
+## The book
+
+`TYPEWRIGHT_BOOK/` is the book for this repository: a chaptered narrative, the fundamentals, and a
+reference. It sits at the root of the crate, beside this file, and nothing in the crate reads it, so
+moving it changes no code. Start with `TYPEWRIGHT_BOOK/README.md`, which lists every chapter.
+
+| Part | What it holds |
+|---|---|
+| `1. Getting Started/` | What typewright is, the smallest program end to end, the anatomy of a program, and how to verify one. |
+| `2. Fundamentals/` | One concept per chapter: the encoder, validated names, the body model, the printer and its two projections, the typed layer, the typed HTML sink, the vectors and the Boa harness, the independent oracle, and the mutation gates with the receipt. |
+| `3. Reference/` | The module map, the error enums, the model and typed-layer reference, each example with the test that pins it, the cargo roots, the commands, the verification ladder and a glossary. |
+
+The book describes what is in the tree and says where a claim has no test behind it. Where this README
+and the book disagree, the source wins, and whichever of the two is wrong is a defect to fix. No test reads
+the book. The one block a test checks is the quick start above, so a copy of a pinned program in the book is
+a copy, and the pin in `tests/examples_tour.rs` is the authority.
+
 ## Direction: the TypeScript it prints is functional
 
 This is the vision for the project. **It is not built yet**, and the section after it says exactly what is
@@ -190,8 +214,8 @@ is why effects are confined to one edge rather than claimed away.
 
 ### What exists today
 
-The model is small and general, and it is not functional yet. It has no loops, classes, `this`, `new`,
-`throw` or `try`, but it does have `let`, assignment, expression statements and a statement-level `if`,
+The model is small and general, and it is not functional yet. It has no loops, classes, `this`,
+`throw` or `try`, but it does have `new`, `let`, assignment, expression statements and a statement-level `if`,
 because the host tests that drive a DOM are written with them today. The first functional replacement is in:
 choice can be built as a conditional expression, `test ? consequent : alternate`. Nothing above is enforced
 today. Those constructs are removed last: first the functional replacements are added, then everything that

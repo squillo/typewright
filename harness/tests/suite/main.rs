@@ -19,6 +19,7 @@
 //! - 2026-10-24T22:30:00Z @AI(PRD-875-EXT P1): `dom_nodes` added (14 modules).
 //! - 2026-10-24T23:40:00Z @AI(PRD-875-EXT P1): `host_fetch` added (15 modules).
 //! - 2026-11-05T14:54:08Z @AI(PRD-875-EXT D0): `end_to_end` and `examples_tour` added; the doc no longer writes a count of the test functions (it names how to list them).
+//! - 2026-11-08T22:37:52Z @AI(PRD-875-EXT A2, lane C): `host_publish` added (the `publish` host capability tests).
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -37,6 +38,7 @@ mod dom_tree;
 mod end_to_end;
 mod examples_tour;
 mod host_fetch;
+mod host_publish;
 mod host_state;
 mod host_timers;
 mod host_window;

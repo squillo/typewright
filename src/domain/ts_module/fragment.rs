@@ -1,7 +1,53 @@
-//! `Fragment { context_params, stmts, base_indent }` — PRE-DECLARED and empty; owned by M1B.
+//! `Fragment`: a statement sequence printed at a placeholder inside a function a hand template already owns.
 //!
-//! Statements printed at a placeholder inside an existing hand function, at a base indent and with
-//! no wrapper (plan M1B; the transliterate-first step, plan D6).
+//! A fragment is the typed form of a few statements that sit INSIDE someone else's function body (a
+//! worker's `return "chrome";` in `attributedBrowser()`), at a base indent and with no wrapper: no IIFE,
+//! no braces, no line break after the last statement (the template owns the line it lands on). It is the
+//! transliterate-first step (plan D6, SQUILLO_BOOK ch15 §527): a Rust `format!` arm that spells
+//! JavaScript moves onto the typed statements the one printer already prints, with the bytes unchanged.
+//!
+//! The base indent is NOT part of the value. Where a fragment lands is the placement's fact, so the same
+//! fragment prints at any depth and in either house style (`fragment_printer::print_fragment`). The plan's
+//! M1B sketch also named `context_params` (parameters the surrounding function supplies); the request that
+//! minted this type needs none, so none is minted (SQUILLO_BOOK ch15 §128, no speculative surface). The
+//! field is private, so a later one is a LAST-POSITION addition that moves no caller.
 //!
 //! Revision History
 //! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1B.
+//! - 2026-11-09T21:08:36Z @AI(PRD-875-EXT /loop, the STC lane's request for EB-4 Firefox): FILLED. `Fragment` (an ordered
+//!   `Vec<Stmt>`), `new`, `stmts`. `base_indent` is a print argument, not a field (the placeholder text
+//!   listed it as a field; a value reused at two depths would otherwise need two copies). UNCOMPILED.
+
+/// A statement sequence, printed at a placeholder inside a hand function (the module documentation).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Fragment {
+  /// The statements, in source order.
+  stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+}
+
+impl Fragment {
+  /// A fragment of `stmts`, in order.
+  pub fn new(stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>) -> Fragment {
+    Fragment { stmts }
+  }
+
+  /// The statements, in source order.
+  pub fn stmts(&self) -> &[crate::domain::ts_module::stmt::Stmt] {
+    &self.stmts
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn a_fragment_keeps_its_statements_in_order() {
+    // Test: the statements a fragment is built from come back in the order given, and an empty
+    // fragment has none.
+    // Justification: print order is source order; a reordering here would reorder a template's body.
+    let first = crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::None);
+    let second = crate::domain::ts_module::stmt::Stmt::Block(std::vec![]);
+    let fragment = super::Fragment::new(std::vec![first.clone(), second.clone()]);
+    std::assert_eq!(fragment.stmts(), &[first, second]);
+    std::assert!(super::Fragment::new(std::vec![]).stmts().is_empty());
+  }
+}

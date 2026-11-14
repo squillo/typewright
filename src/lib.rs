@@ -30,7 +30,8 @@
 //!   four DOM APIs that parse a string as HTML can be written only through it (plan D10).
 //! - [`domain::typed`]: the typed layer, a construction facade over the body model so that an
 //!   ill-typed script has no constructor. It covers a small subset (the `click`, `ended` and `play`
-//!   listeners and what they read and write), not the whole DOM.
+//!   listeners and what they read and write, and the `transitionend` and `transitioncancel` event
+//!   keys), not the whole DOM.
 //! - `domain::syntax`, behind the `syntax` feature: the parse-only check, does a script parse, with
 //!   no engine.
 //! - [`examples`]: worked programs shared by the byte pins and the Boa harness: typed ones, an ES
@@ -106,6 +107,8 @@
 //! - 2026-10-23T15:44:22Z @AI(PRD-875-EXT P1): `examples` declared: worked typed-layer specimens shared by the byte pins and the Boa harness.
 //! - 2026-11-05T14:49:19Z @AI(PRD-875-EXT D0): docs only: the charter paragraph names the harness `typewright-boa`.
 //! - 2026-11-05T15:36:59Z @AI(PRD-875-EXT D0): docs only. The "pre-declared and empty" list is now measured: `html_sink` (399 lines, 20 items) and `domain::syntax` (the parse-only check) are filled and move to the "partly filled" list with `domain::typed` and `examples`, which it never named; `dev_dependency_links` holds three test-only links, so no count is written.
+//! - 2026-11-08T21:58:36Z @AI(PRD-875-EXT W6 landing): docs only. The typed-layer sentence names the `transitionend` and
+//!   `transitioncancel` event keys the W6 landing added.
 
 #![forbid(unsafe_code)]
 

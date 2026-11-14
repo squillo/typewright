@@ -63,3 +63,12 @@ O57-all-lacks-the-math-context	oracle/src/foreign_script.rs	ParseContext::Html, 
 O58-the-conditional-node-is-misspelled	oracle/src/digest.rs	out.push_str("(cond ");	out.push_str("(cond2 ");	1	-
 O59-the-conditional-digests-its-consequent-as-its-test	oracle/src/digest.rs	expr(&conditional.test, out);	expr(&conditional.consequent, out);	1	-
 O60-the-conditional-digests-its-alternate-as-its-consequent	oracle/src/digest.rs	expr(&conditional.consequent, out);	expr(&conditional.alternate, out);	1	-
+O61-the-oxc-digest-word-for-greater-than	oracle/src/digest.rs	BinaryOperator::GreaterThan => "gt",	BinaryOperator::GreaterThan => "ge",	1	-
+O62-a-new-expression-digests-as-newx	oracle/src/digest.rs	out.push_str("(new ");	out.push_str("(newx ");	1	-
+O63-an-array-digests-as-arrayx	oracle/src/digest.rs	out.push_str("(array");	out.push_str("(arrayx");	1	-
+O64-a-spread-element-is-marked-as-an-argument	oracle/src/digest.rs	out.push_str("(unsupported spread-element)");	out.push_str("(unsupported spread-argument)");	1	-
+O65-an-array-hole-is-marked-as-a-spread	oracle/src/digest.rs	out.push_str("(unsupported array-hole)");	out.push_str("(unsupported spread-element)");	1	-
+O66-the-oxc-digest-word-for-subtraction	oracle/src/digest.rs	BinaryOperator::Subtraction => "sub",	BinaryOperator::Subtraction => "subtract",	1	-
+O67-the-oxc-digest-word-for-multiplication	oracle/src/digest.rs	BinaryOperator::Multiplication => "mul",	BinaryOperator::Multiplication => "times",	1	-
+O68-the-oxc-digest-word-for-division	oracle/src/digest.rs	BinaryOperator::Division => "div",	BinaryOperator::Division => "over",	1	-
+O69-the-oxc-digest-word-for-remainder	oracle/src/digest.rs	BinaryOperator::Remainder => "rem",	BinaryOperator::Remainder => "mod",	1	-

@@ -18,6 +18,15 @@
 //!   expression there, so `a ? b : c ? d : e` (a chain) and `a ? b ? c : d : e` (a nested consequent) stay two
 //!   texts for two trees. A conditional as an operand, a member object, a callee or a prefix operand is
 //!   grouped by the rules above, because it binds more loosely than all of them (`(a ? b : c).d`).
+//! - `new callee(args)` binds as a member expression, tighter than a call, so a construct is never grouped as a
+//!   member object or a callee (`new Foo().bar`, `new Foo()()`), and its OWN callee is grouped by the callee
+//!   rule above plus one more: a callee that is a call, or reaches one through member accesses, is grouped
+//!   (`new (f())()`, `new (f().x)()`), because `new f()()` is a call of a construct and `new f().x` a member of
+//!   one; a name or a plain member path is not (`new Foo(a, b)`, `new a.b.C()`), and neither is a construct in
+//!   the chain (`new new Foo().bar()` is `new (new Foo().bar)()`);
+//! - `[a, b]` (an array) is a primary, never grouped; each item is an assignment-level expression, so none is
+//!   (the model has no sequence node, so no item can need the comma guard);
+//! - `>` is left-associative at `instanceof`'s level, so the right operand is grouped when it binds equally.
 //!
 //! The only projection-dependent output is an arrow's annotations; a node binds the same in both
 //! projections, so the JavaScript is the TypeScript with the annotation slots emptied.
@@ -44,6 +53,11 @@
 //! - 2026-11-01T15:15:46Z @AI(PRD-875-EXT P11 step A1): `Expr::Conditional` prints `test ? consequent : alternate` (`print_conditional`): the
 //!   test is grouped at a conditional's own level or looser, the branches never; four tests pin it in both projections.
 //! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 5 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
+//! - 2026-11-08T20:53:55Z @AI(PRD-875-EXT W6 landing lane E): `Expr::Construct` prints `new callee(args)` (`print_construct`; the callee is grouped when it reaches a call, see the
+//!   preamble), `Expr::Array` prints `[a, b]` (`print_array`), `BinaryOp::GreaterThan` prints `>` (`binary_token`); byte-exact tests pin each, and the HouseDouble quote.
+//! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
+//! - 2026-11-12T01:06:23Z @AI(PRD-875-EXT /loop L4 attempt 1): the test closure `foo` is renamed `new_foo` (clippy `disallowed_names`, `-D warnings`, verify.sh step 2 refused the placeholder name at tests/printer_roundtrip.rs:989 and this unit test is the same defect behind it); a rename only, no string literal, expected value or assertion changed, rustfmt reflowed the one line it lengthened.
+//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): `binary_token` spells `BinaryOp::Subtract` `-` (`Token::Minus`), `Multiply` `*`, `Divide` `/` and `Remainder` `%`; `print_binary` is unchanged (they group by `Precedence::of_binary` like every operator). One new byte-exact test pins their grouping in both projections.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -89,6 +103,12 @@ pub(crate) fn print_expr(
       consequent,
       alternate,
     } => print_conditional(writer, test, consequent, alternate, projection),
+    crate::domain::ts_module::expr::Expr::Construct { callee, args } => {
+      print_construct(writer, callee, args.as_slice(), projection)
+    }
+    crate::domain::ts_module::expr::Expr::Array(items) => {
+      print_array(writer, items.as_slice(), projection)
+    }
   }
 }
 
@@ -240,6 +260,21 @@ fn binary_token(
     crate::domain::ts_module::binary_op::BinaryOp::Add => {
       crate::domain::ts_module::token::Token::Plus
     }
+    crate::domain::ts_module::binary_op::BinaryOp::GreaterThan => {
+      crate::domain::ts_module::token::Token::GreaterThan
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::Subtract => {
+      crate::domain::ts_module::token::Token::Minus
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::Multiply => {
+      crate::domain::ts_module::token::Token::Star
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::Divide => {
+      crate::domain::ts_module::token::Token::Slash
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::Remainder => {
+      crate::domain::ts_module::token::Token::Percent
+    }
   }
 }
 
@@ -275,6 +310,67 @@ fn print_conditional(
   print_expr(writer, consequent, projection);
   writer.spaced(crate::domain::ts_module::token::Token::Colon);
   print_expr(writer, alternate, projection);
+}
+
+/// Writes `new callee(args)`: the keyword and one space, the callee (grouped when
+/// `construct_callee_is_grouped` says so), then the arguments as a call writes them.
+fn print_construct(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  callee: &crate::domain::ts_module::expr::Expr,
+  args: &[crate::domain::ts_module::expr::Expr],
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  writer.token(crate::domain::ts_module::token::Token::New);
+  writer.space();
+  print_wrapped(
+    writer,
+    callee,
+    construct_callee_is_grouped(callee),
+    projection,
+  );
+  writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  print_list(writer, args, projection, print_expr);
+  writer.token(crate::domain::ts_module::token::Token::CloseParen);
+}
+
+/// Whether the callee of a `new` is written inside parentheses: when it binds more loosely than a call or is a
+/// number literal (the rule every callee follows, `print_object`), or when it reaches a CALL through member
+/// accesses. `new` takes a member expression, never a call: `new f()()` is `(new f())()` and `new f().x` is
+/// `(new f()).x`, so the callee `f()` or `f().x` must be grouped to stay the callee.
+fn construct_callee_is_grouped(callee: &crate::domain::ts_module::expr::Expr) -> bool {
+  let loose = crate::domain::ts_module::precedence::Precedence::of(callee)
+    < crate::domain::ts_module::precedence::Precedence::Call;
+  let number = std::matches!(
+    callee,
+    crate::domain::ts_module::expr::Expr::Literal(
+      crate::domain::ts_module::literal::Literal::Number(_)
+    )
+  );
+  loose || number || reaches_a_call(callee)
+}
+
+/// Whether `expr` is a call, or a member access whose object (recursively) is one: the shapes a printed callee
+/// can start with a call and so let a following `new` stop short.
+fn reaches_a_call(expr: &crate::domain::ts_module::expr::Expr) -> bool {
+  match expr {
+    crate::domain::ts_module::expr::Expr::Call { .. } => true,
+    crate::domain::ts_module::expr::Expr::Reference(
+      crate::domain::ts_module::reference::Reference::Member { object, .. },
+    ) => reaches_a_call(object),
+    _ => false,
+  }
+}
+
+/// Writes `[item, item]` (`[]` when empty): the items in order, the one list separator between them, each at
+/// assignment level so none is grouped.
+fn print_array(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  items: &[crate::domain::ts_module::expr::Expr],
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  writer.token(crate::domain::ts_module::token::Token::OpenBracket);
+  print_list(writer, items, projection, print_expr);
+  writer.token(crate::domain::ts_module::token::Token::CloseBracket);
 }
 
 /// Writes `expr`, inside parentheses when `wrap` holds.
@@ -983,5 +1079,342 @@ mod tests {
       "x ? (): void => {} : y",
       "x ? () => {} : y",
     );
+  }
+
+  /// `expr` printed in `projection` under `style`.
+  fn printed_in(
+    expr: &crate::domain::ts_module::expr::Expr,
+    projection: crate::domain::ts_module::projection::Projection,
+    style: crate::domain::ts_module::print_style::PrintStyle,
+  ) -> std::string::String {
+    let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(style);
+    super::print_expr(&mut writer, expr, projection);
+    writer.finish()
+  }
+
+  /// `new callee(args…)`.
+  fn fresh(
+    callee: crate::domain::ts_module::expr::Expr,
+    args: std::vec::Vec<crate::domain::ts_module::expr::Expr>,
+  ) -> crate::domain::ts_module::expr::Expr {
+    crate::domain::ts_module::expr::Expr::construct(callee, args)
+  }
+
+  /// `callee(args…)`.
+  fn invoke(
+    callee: crate::domain::ts_module::expr::Expr,
+    args: std::vec::Vec<crate::domain::ts_module::expr::Expr>,
+  ) -> crate::domain::ts_module::expr::Expr {
+    crate::domain::ts_module::expr::Expr::call(callee, args)
+  }
+
+  /// `[items…]`.
+  fn items(
+    items: std::vec::Vec<crate::domain::ts_module::expr::Expr>,
+  ) -> crate::domain::ts_module::expr::Expr {
+    crate::domain::ts_module::expr::Expr::array(items)
+  }
+
+  #[test]
+  fn a_construct_prints_new_callee_and_its_arguments_in_both_projections() {
+    // Test: `new Foo(a, b)`, `new Foo()` with no arguments, `new a.b.C()` over a member path and
+    // `new Foo('x', 1)` over literals.
+    // Justification: `new` is a keyword the writer spaces from the callee, the arguments are a call's (one
+    // separator, assignment level), a name or a member path needs no group, and an empty argument list still
+    // prints its `()`.
+    pins(
+      &fresh(name("Foo"), std::vec![name("a"), name("b")]),
+      "new Foo(a, b)",
+      "new Foo(a, b)",
+    );
+    pins(&fresh(name("Foo"), std::vec![]), "new Foo()", "new Foo()");
+    pins(
+      &fresh(dot(dot(name("a"), "b"), "C"), std::vec![]),
+      "new a.b.C()",
+      "new a.b.C()",
+    );
+    let literals = std::vec![
+      crate::domain::ts_module::expr::Expr::string("x"),
+      crate::domain::ts_module::expr::Expr::number(1.0),
+    ];
+    pins(
+      &fresh(name("Foo"), literals),
+      "new Foo('x', 1)",
+      "new Foo('x', 1)",
+    );
+  }
+
+  #[test]
+  fn a_construct_callee_that_reaches_a_call_is_grouped_and_a_name_or_member_path_is_not() {
+    // Test: `new (f())()`, `new (f().x)()` and `new (f().x.y)(a)` group the callee; `new Foo(f())` (a call in the
+    // ARGUMENTS), `new new Foo().bar()` and `new new Foo()()` (a construct in the callee chain) do not.
+    // Justification: `new` takes a member expression, so without the group `new f()()` is `(new f())()` and
+    // `new f().x` is `(new f()).x`, a different tree; the group goes exactly where a call heads the callee, and a
+    // construct heading it parses as the callee without one (`new new Foo().bar()` is `new (new Foo().bar)()`).
+    pins(
+      &fresh(invoke(name("f"), std::vec![]), std::vec![]),
+      "new (f())()",
+      "new (f())()",
+    );
+    let first = dot(invoke(name("f"), std::vec![]), "x");
+    pins(&fresh(first, std::vec![]), "new (f().x)()", "new (f().x)()");
+    let deep = dot(dot(invoke(name("f"), std::vec![]), "x"), "y");
+    pins(
+      &fresh(deep, std::vec![name("a")]),
+      "new (f().x.y)(a)",
+      "new (f().x.y)(a)",
+    );
+    let in_args = fresh(name("Foo"), std::vec![invoke(name("f"), std::vec![])]);
+    pins(&in_args, "new Foo(f())", "new Foo(f())");
+    let chain = fresh(dot(fresh(name("Foo"), std::vec![]), "bar"), std::vec![]);
+    pins(&chain, "new new Foo().bar()", "new new Foo().bar()");
+    let nested = fresh(fresh(name("Foo"), std::vec![]), std::vec![]);
+    pins(&nested, "new new Foo()()", "new new Foo()()");
+  }
+
+  #[test]
+  fn a_construct_callee_that_binds_loosely_is_grouped_like_any_callee() {
+    // Test: `new (a || b)()` and `new (a ? b : c)()` group a callee looser than a call.
+    // Justification: the construct's callee follows the callee rule every call follows (parenthesized when it
+    // binds more loosely than a call), on top of the call-reaching rule; without the group `new a || b()` is an `||`
+    // of a construct and a call.
+    let or = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Or,
+      name("a"),
+      name("b"),
+    );
+    pins(&fresh(or, std::vec![]), "new (a || b)()", "new (a || b)()");
+    let pick = crate::domain::ts_module::expr::Expr::conditional(name("a"), name("b"), name("c"));
+    pins(
+      &fresh(pick, std::vec![]),
+      "new (a ? b : c)()",
+      "new (a ? b : c)()",
+    );
+  }
+
+  #[test]
+  fn a_construct_is_never_grouped_as_a_member_object_a_callee_or_an_operand() {
+    // Test: `new Foo().bar`, `new Foo().go()`, `new Foo()(a)`, `!new Foo()` and `new Foo() + 1`.
+    // Justification: a `new` with arguments is a member expression, as tight as a call, so the printer adds no
+    // group around it as an object, a callee or an operand; a group there would print `(new Foo()).bar`, which is
+    // the same tree but not the one model value's one text (injective, ch15 §151).
+    let new_foo = || fresh(name("Foo"), std::vec![]);
+    pins(&dot(new_foo(), "bar"), "new Foo().bar", "new Foo().bar");
+    let go =
+      crate::domain::ts_module::expr::Expr::method_call(new_foo(), member("go"), std::vec![]);
+    pins(&go, "new Foo().go()", "new Foo().go()");
+    pins(
+      &invoke(new_foo(), std::vec![name("a")]),
+      "new Foo()(a)",
+      "new Foo()(a)",
+    );
+    let not = crate::domain::ts_module::expr::Expr::logical_not(new_foo());
+    pins(&not, "!new Foo()", "!new Foo()");
+    let sum = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Add,
+      new_foo(),
+      crate::domain::ts_module::expr::Expr::number(1.0),
+    );
+    pins(&sum, "new Foo() + 1", "new Foo() + 1");
+  }
+
+  #[test]
+  fn an_array_prints_its_items_in_order_with_the_one_separator() {
+    // Test: `[]`, `[a]`, `[a, b]`, `[a, [b]]` and `[[]]`.
+    // Justification: the items are an ordered list joined by `LIST_SEPARATOR` (a comma and one space, no trailing
+    // comma), an empty array prints `[]`, and a nested array prints its own brackets without a group.
+    pins(&items(std::vec![]), "[]", "[]");
+    pins(&items(std::vec![name("a")]), "[a]", "[a]");
+    pins(&items(std::vec![name("a"), name("b")]), "[a, b]", "[a, b]");
+    let nested = items(std::vec![name("a"), items(std::vec![name("b")])]);
+    pins(&nested, "[a, [b]]", "[a, [b]]");
+    pins(&items(std::vec![items(std::vec![])]), "[[]]", "[[]]");
+  }
+
+  #[test]
+  fn array_items_are_assignment_level_and_an_array_is_a_primary() {
+    // Test: an assignment, an arrow and a conditional are array items with no group; an array is a member object
+    // (`[a].b`) and a callee (`[a]()`) with none; an array holds a string in the house single quote.
+    // Justification: the grammar takes an assignment-level expression for an element, so the printer never groups
+    // one (a comma expression would, but the model has no such node), and an array binds as a primary.
+    let assign = crate::domain::ts_module::expr::Expr::assign(place("a"), name("b"));
+    let arrow = crate::domain::ts_module::expr::Expr::arrow(
+      std::vec![],
+      std::option::Option::None,
+      std::vec![],
+    );
+    let pick = crate::domain::ts_module::expr::Expr::conditional(name("c"), name("d"), name("e"));
+    pins(
+      &items(std::vec![assign, arrow, pick]),
+      "[a = b, () => {}, c ? d : e]",
+      "[a = b, () => {}, c ? d : e]",
+    );
+    pins(&dot(items(std::vec![name("a")]), "b"), "[a].b", "[a].b");
+    pins(
+      &invoke(items(std::vec![name("a")]), std::vec![]),
+      "[a]()",
+      "[a]()",
+    );
+    let quoted = items(std::vec![crate::domain::ts_module::expr::Expr::string("y")]);
+    pins(&quoted, "['y']", "['y']");
+  }
+
+  #[test]
+  fn greater_than_prints_at_the_relational_level_and_is_left_associative() {
+    // Test: `a > b`; `a + b > c` and `a > b + c` (the sum needs no group); `(a === b) > c` and `a === b > c`
+    // (equality is looser, so it groups on the left and not on the right); `a > b > c` for a left-nested `>` and
+    // `a > (b > c)` for a right-nested one; `x > -1`.
+    // Justification: `>` is at `instanceof`'s level and every operator here is left-associative, so the right
+    // operand groups when it binds equally and the left only when it binds more loosely.
+    type Op = crate::domain::ts_module::binary_op::BinaryOp;
+    let sum = |left, right| bin(Op::Add, left, right);
+    pins(
+      &bin(Op::GreaterThan, name("a"), name("b")),
+      "a > b",
+      "a > b",
+    );
+    let left_sum = bin(Op::GreaterThan, sum(name("a"), name("b")), name("c"));
+    pins(&left_sum, "a + b > c", "a + b > c");
+    let right_sum = bin(Op::GreaterThan, name("a"), sum(name("b"), name("c")));
+    pins(&right_sum, "a > b + c", "a > b + c");
+    let eq_left = bin(
+      Op::GreaterThan,
+      bin(Op::StrictEquals, name("a"), name("b")),
+      name("c"),
+    );
+    pins(&eq_left, "(a === b) > c", "(a === b) > c");
+    let eq_right = bin(
+      Op::StrictEquals,
+      name("a"),
+      bin(Op::GreaterThan, name("b"), name("c")),
+    );
+    pins(&eq_right, "a === b > c", "a === b > c");
+    let nested_left = bin(
+      Op::GreaterThan,
+      bin(Op::GreaterThan, name("a"), name("b")),
+      name("c"),
+    );
+    pins(&nested_left, "a > b > c", "a > b > c");
+    let nested_right = bin(
+      Op::GreaterThan,
+      name("a"),
+      bin(Op::GreaterThan, name("b"), name("c")),
+    );
+    pins(&nested_right, "a > (b > c)", "a > (b > c)");
+    let minus_one = crate::domain::ts_module::expr::Expr::number(-1.0);
+    let negative = bin(Op::GreaterThan, name("x"), minus_one);
+    pins(&negative, "x > -1", "x > -1");
+  }
+
+  #[test]
+  fn arithmetic_prints_at_its_levels_and_is_left_associative() {
+    // Test: `a - b`, `a * b`, `a / b`, `a % b`; `a - b - c` for a left-nested `-` and `a - (b - c)` and `a - (b + c)` for
+    // right-nested ones; `a + b * c` and `a * b + c` (the product needs no group), `(a + b) * c` and `a * (b + c)` (the
+    // sum does); `a / (b * c)` and `a * b / c`; `a % b === 0`; `x * -1`, `-1 - x` and `a - -1` (a negative literal is a
+    // prefix, tighter than both levels, and the spaced operator keeps `-` from meeting `-`).
+    // Justification: `-` is at `+`'s level and `*`, `/`, `%` at one level above it, every one left-associative, so the
+    // right operand groups when it binds equally and the left only when it binds more loosely; a wrong level or a
+    // wrong side prints a program that parses into a different tree (and a different number).
+    type Op = crate::domain::ts_module::binary_op::BinaryOp;
+    pins(&bin(Op::Subtract, name("a"), name("b")), "a - b", "a - b");
+    pins(&bin(Op::Multiply, name("a"), name("b")), "a * b", "a * b");
+    pins(&bin(Op::Divide, name("a"), name("b")), "a / b", "a / b");
+    pins(&bin(Op::Remainder, name("a"), name("b")), "a % b", "a % b");
+    let left_minus = bin(
+      Op::Subtract,
+      bin(Op::Subtract, name("a"), name("b")),
+      name("c"),
+    );
+    pins(&left_minus, "a - b - c", "a - b - c");
+    let right_minus = bin(
+      Op::Subtract,
+      name("a"),
+      bin(Op::Subtract, name("b"), name("c")),
+    );
+    pins(&right_minus, "a - (b - c)", "a - (b - c)");
+    let right_sum = bin(Op::Subtract, name("a"), bin(Op::Add, name("b"), name("c")));
+    pins(&right_sum, "a - (b + c)", "a - (b + c)");
+    let sum_of_product = bin(Op::Add, name("a"), bin(Op::Multiply, name("b"), name("c")));
+    pins(&sum_of_product, "a + b * c", "a + b * c");
+    let product_then_sum = bin(Op::Add, bin(Op::Multiply, name("a"), name("b")), name("c"));
+    pins(&product_then_sum, "a * b + c", "a * b + c");
+    let product_of_left_sum = bin(Op::Multiply, bin(Op::Add, name("a"), name("b")), name("c"));
+    pins(&product_of_left_sum, "(a + b) * c", "(a + b) * c");
+    let product_of_right_sum = bin(Op::Multiply, name("a"), bin(Op::Add, name("b"), name("c")));
+    pins(&product_of_right_sum, "a * (b + c)", "a * (b + c)");
+    let product_of_difference = bin(
+      Op::Multiply,
+      bin(Op::Subtract, name("a"), name("b")),
+      name("c"),
+    );
+    pins(&product_of_difference, "(a - b) * c", "(a - b) * c");
+    let over_product = bin(
+      Op::Divide,
+      name("a"),
+      bin(Op::Multiply, name("b"), name("c")),
+    );
+    pins(&over_product, "a / (b * c)", "a / (b * c)");
+    let product_over = bin(
+      Op::Divide,
+      bin(Op::Multiply, name("a"), name("b")),
+      name("c"),
+    );
+    pins(&product_over, "a * b / c", "a * b / c");
+    let zero = crate::domain::ts_module::expr::Expr::number(0.0);
+    let even = bin(
+      Op::StrictEquals,
+      bin(Op::Remainder, name("a"), name("b")),
+      zero,
+    );
+    pins(&even, "a % b === 0", "a % b === 0");
+    let minus_one = || crate::domain::ts_module::expr::Expr::number(-1.0);
+    pins(
+      &bin(Op::Multiply, name("x"), minus_one()),
+      "x * -1",
+      "x * -1",
+    );
+    pins(
+      &bin(Op::Subtract, minus_one(), name("x")),
+      "-1 - x",
+      "-1 - x",
+    );
+    pins(
+      &bin(Op::Subtract, name("a"), minus_one()),
+      "a - -1",
+      "a - -1",
+    );
+  }
+
+  #[test]
+  fn house_double_quotes_a_string_double_and_escapes_its_own_quote() {
+    // Test: under `HouseDouble` a string is `"x"`, a string holding a double quote escapes it and one holding a
+    // single quote leaves it raw, strings inside a construct and an array are double-quoted, and an object key
+    // that needs quoting is double-quoted; under `HouseClassic` the same strings are single-quoted.
+    // Justification: the style reaches every string literal through the writer's one quote, so each place a
+    // string can sit (a literal, an argument, an item, a key) must print in it, and the old style must not move.
+    let double = crate::domain::ts_module::print_style::PrintStyle::HouseDouble;
+    let classic = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let js = crate::domain::ts_module::projection::Projection::JavaScript;
+    let text = |value: &str| crate::domain::ts_module::expr::Expr::string(value);
+    std::assert_eq!(printed_in(&text("x"), js, double), "\"x\"");
+    std::assert_eq!(printed_in(&text("x"), js, classic), "'x'");
+    std::assert_eq!(
+      printed_in(&text("say \"hi\""), js, double),
+      "\"say \\\"hi\\\"\""
+    );
+    std::assert_eq!(printed_in(&text("it's"), js, double), "\"it's\"");
+    let inner = fresh(
+      name("Foo"),
+      std::vec![text("x"), items(std::vec![text("y")])],
+    );
+    std::assert_eq!(printed_in(&inner, js, double), "new Foo(\"x\", [\"y\"])");
+    std::assert_eq!(printed_in(&inner, js, classic), "new Foo('x', ['y'])");
+    let object = crate::domain::ts_module::expr::Expr::object(std::vec![("a-b", text("v"))]);
+    match object {
+      std::result::Result::Ok(object) => {
+        std::assert_eq!(printed_in(&object, js, double), "{ \"a-b\": \"v\" }")
+      }
+      std::result::Result::Err(refusal) => std::panic!("fixture object: {refusal}"),
+    }
   }
 }

@@ -1,0 +1,150 @@
+//! A fragment printed: its statements, one per line, at a base indent, with no wrapper.
+//!
+//! Part of THE ONE PRINTER (`printer`'s `//!` lists the parts). Unlike its siblings this leaf is the
+//! PUBLIC entry of its part: a consumer prints a `Fragment` to splice it into a hand template's
+//! function body, so the function is `pub`. Every statement is `stmt_printer::print_stmt`'s, so a
+//! statement prints here exactly as it does inside a module's IIFE; this function owns only the
+//! depth the first line starts at and the line breaks BETWEEN statements.
+//!
+//! SHAPE. The first line carries its indent (the template's placeholder sits at column zero of its
+//! own line, so the fragment brings the indent with it). Statements are separated by one `\n`, and
+//! NOTHING follows the last one: the template owns the line break after the placeholder. An empty
+//! fragment prints the empty string, whatever the base indent.
+//!
+//! BASE INDENT is in LEVELS, not spaces: the style decides what one level is
+//! (`PrintStyle::indent_unit`), so a fragment moves between styles without a caller recounting
+//! spaces. Under `HouseDouble` (a two-space level) a four-space placement is `base_indent` 2.
+//!
+//! PROJECTION is the caller's, as for every print entry (`compile_native`): a fragment spliced into
+//! a JavaScript template is printed in `Projection::JavaScript`.
+//!
+//! Revision History
+//! - 2026-11-09T21:09:07Z @AI(PRD-875-EXT /loop, the STC lane's request for EB-4 Firefox): NEW leaf, one public
+//!   function (`print_fragment`). UNCOMPILED.
+
+/// Prints `fragment` at `base_indent` levels in `style` and `projection`: its statements one per
+/// line, no wrapper, no trailing line break (the module documentation).
+pub fn print_fragment(
+  fragment: &crate::domain::ts_module::fragment::Fragment,
+  base_indent: usize,
+  style: crate::domain::ts_module::print_style::PrintStyle,
+  projection: crate::domain::ts_module::projection::Projection,
+) -> std::string::String {
+  let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(style);
+  for _ in 0..base_indent {
+    writer.indent();
+  }
+  for (index, stmt) in fragment.stmts().iter().enumerate() {
+    if index > 0 {
+      writer.newline();
+    }
+    crate::domain::ts_module::stmt_printer::print_stmt(&mut writer, stmt, projection);
+  }
+  writer.finish()
+}
+
+#[cfg(test)]
+mod tests {
+  /// `return <value>;`.
+  fn ret(value: crate::domain::ts_module::expr::Expr) -> crate::domain::ts_module::stmt::Stmt {
+    crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::Some(value))
+  }
+
+  /// `callee();` as a statement.
+  fn call_stmt(callee: &str) -> crate::domain::ts_module::stmt::Stmt {
+    let name = match crate::domain::js_literal::js_ident::JsIdent::new(callee) {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name {callee:?}: {refusal}"),
+    };
+    crate::domain::ts_module::stmt::Stmt::Expression(crate::domain::ts_module::expr::Expr::call(
+      crate::domain::ts_module::expr::Expr::ident(name),
+      std::vec![],
+    ))
+  }
+
+  /// `stmts` as a fragment printed in JavaScript.
+  fn printed(
+    stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+    base_indent: usize,
+    style: crate::domain::ts_module::print_style::PrintStyle,
+  ) -> std::string::String {
+    super::print_fragment(
+      &crate::domain::ts_module::fragment::Fragment::new(stmts),
+      base_indent,
+      style,
+      crate::domain::ts_module::projection::Projection::JavaScript,
+    )
+  }
+
+  #[test]
+  fn an_attribution_return_prints_as_the_hand_text_bytes() {
+    // Test: `return "<wire>";` and `return null;` at base indent 2 in `HouseDouble` are four spaces,
+    // the statement, and no line break: 20 bytes for `chrome`, 16 for the decode-only `null`.
+    // Justification: these are the bytes of the STC lane's write-once hello-browser goldens
+    // (`hello_browser_attribution.fixed.*`), which the consumer asserts on its side; this pins the
+    // printer's half so a drift is found here first.
+    let style = crate::domain::ts_module::print_style::PrintStyle::HouseDouble;
+    let chrome = printed(
+      std::vec![ret(crate::domain::ts_module::expr::Expr::string("chrome"))],
+      2,
+      style,
+    );
+    std::assert_eq!(chrome, "    return \"chrome\";");
+    std::assert_eq!(chrome.len(), 20);
+    let unknown = printed(
+      std::vec![ret(crate::domain::ts_module::expr::Expr::null())],
+      2,
+      style,
+    );
+    std::assert_eq!(unknown, "    return null;");
+    std::assert_eq!(unknown.len(), 16);
+  }
+
+  #[test]
+  fn statements_are_one_per_line_and_nothing_follows_the_last() {
+    // Test: two statements print on two lines at the same depth, joined by one `\n`, with no
+    // trailing break; an empty fragment prints "" at any base indent.
+    // Justification: the template owns the line break after its placeholder; a trailing `\n` would
+    // double it, and a stray indent on an empty fragment would leave whitespace in the template.
+    let style = crate::domain::ts_module::print_style::PrintStyle::HouseDouble;
+    let two = printed(
+      std::vec![
+        call_stmt("start"),
+        ret(crate::domain::ts_module::expr::Expr::string("x")),
+      ],
+      2,
+      style,
+    );
+    std::assert_eq!(two, "    start();\n    return \"x\";");
+    std::assert_eq!(printed(std::vec![], 3, style), "");
+  }
+
+  #[test]
+  fn the_style_decides_the_quote_and_the_level_and_the_caller_decides_the_depth() {
+    // Test: the same fragment is single-quoted under `HouseClassic` and double-quoted under
+    // `HouseDouble`; base indent 0 starts at column zero and 1 starts one level in.
+    // Justification: base indent is levels and the style owns what a level is; both styles are
+    // two-space today, so the depth cases are what keep "levels, not spaces" from being a comment.
+    let body = || std::vec![ret(crate::domain::ts_module::expr::Expr::string("edge"))];
+    let classic = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let double = crate::domain::ts_module::print_style::PrintStyle::HouseDouble;
+    std::assert_eq!(printed(body(), 1, classic), "  return 'edge';");
+    std::assert_eq!(printed(body(), 0, double), "return \"edge\";");
+  }
+
+  #[test]
+  fn a_nested_block_indents_from_the_base() {
+    // Test: a block statement inside a fragment at base indent 1 opens at that depth, its body one
+    // level deeper, and its closing brace back at the base.
+    // Justification: nesting is relative to the base, not to column zero; the block printer's
+    // depth bookkeeping must compose with the fragment's starting depth.
+    let block = crate::domain::ts_module::stmt::Stmt::Block(std::vec![ret(
+      crate::domain::ts_module::expr::Expr::null(),
+    )]);
+    let style = crate::domain::ts_module::print_style::PrintStyle::HouseDouble;
+    std::assert_eq!(
+      printed(std::vec![block], 1, style),
+      "  {\n    return null;\n  }"
+    );
+  }
+}

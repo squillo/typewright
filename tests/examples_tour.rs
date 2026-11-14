@@ -28,6 +28,8 @@
 //! - 2026-11-05T14:53:46Z @AI(PRD-875-EXT D0): NEW. Eight pins (TypeScript, erased JavaScript, build-twice equality, corpus
 //!   pair), the `unmute` module-kind pair, the `settings` refusal and its twins, and the README guard.
 //! - 2026-11-06T01:07:29Z @AI(PRD-875-EXT D0): the data-contract guard. No file under `src/examples` may write an event or host-member name as a string literal (`no_example_spells_an_event_or_host_member_name_inline`), with a negative control for the scanner.
+//! - 2026-11-08T21:58:50Z @AI(PRD-875-EXT W6 landing): `OWNED_SPELLINGS` takes the two event names the landing gave a home
+//!   (`TransitionEnd`, `TransitionCancel`), LAST: the guard only widens, no existing entry or assertion changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -679,8 +681,9 @@ fn the_readme_quick_start_is_the_unmute_program() -> Checked {
 }
 
 /// Quoted spellings of a platform event or a host member. Each has ONE home in the crate: an event's name is
-/// its `EventKey::NAME` (`Click`, `Play`, `Ended`) and a host member's name is a `host_member` const.
-const OWNED_SPELLINGS: [&str; 9] = [
+/// its `EventKey::NAME` (`Click`, `Play`, `Ended`, `TransitionEnd`, `TransitionCancel`) and a host member's name is
+/// a `host_member` const.
+const OWNED_SPELLINGS: [&str; 11] = [
   "\"addEventListener\"",
   "\"removeEventListener\"",
   "\"getElementById\"",
@@ -690,6 +693,8 @@ const OWNED_SPELLINGS: [&str; 9] = [
   "\"click\"",
   "\"play\"",
   "\"ended\"",
+  "\"transitionend\"",
+  "\"transitioncancel\"",
 ];
 
 /// The owned spellings that `source` writes out as a string literal.

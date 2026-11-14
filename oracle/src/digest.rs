@@ -18,8 +18,9 @@
 //! BIND    := (bind NAME [TYPE])     TYPE only where the TypeScript parse carries one
 //! EXPR    := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!          | (call EXPR EXPR*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
-//!          | (unary not|typeof EXPR) | (binary eq|ne|and|or|instanceof|add EXPR EXPR) | (object (entry STR EXPR)*)
+//!          | (unary not|typeof EXPR) | (binary eq|ne|and|or|instanceof|add|gt EXPR EXPR) | (object (entry STR EXPR)*)
 //!          | (cond EXPR EXPR EXPR)
+//!          | (new EXPR EXPR*) | (array EXPR*)
 //! TYPE    := (ty dom NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
 //! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
 //! ```
@@ -43,6 +44,12 @@
 //!   item list).
 //! - 2026-11-01T15:17:42Z @AI(PRD-875-EXT P11 step A1): a conditional expression digests as `(cond TEST CONSEQUENT ALTERNATE)`, the same node the
 //!   generator's digest writes for `Expr::Conditional`; no existing node changed.
+//! - 2026-11-08T20:56:50Z @AI(PRD-875-EXT W6 landing lane E): a `new` expression digests as `(new CALLEE ARG*)`, an array literal as `(array ITEM*)` and the `>` operator as the
+//!   binary word `gt`, the same words the generator's digest writes for `Expr::Construct`, `Expr::Array` and `BinaryOp::GreaterThan`; a `new` with type arguments, a spread argument or
+//!   element and an array hole are marked unsupported; no existing node changed.
+//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): the `-`, `*`, `/` and `%`
+//!   operators digest as the binary words `sub`, `mul`, `div` and `rem` (oxc's `Subtraction`, `Multiplication`, `Division`, `Remainder`),
+//!   the same words the generator's digest writes for `BinaryOp::Subtract`, `Multiply`, `Divide`, `Remainder`; no existing node changed.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -355,6 +362,11 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut std::string::String) {
         oxc::ast::ast::BinaryOperator::StrictInequality => "ne",
         oxc::ast::ast::BinaryOperator::Instanceof => "instanceof",
         oxc::ast::ast::BinaryOperator::Addition => "add",
+        oxc::ast::ast::BinaryOperator::GreaterThan => "gt",
+        oxc::ast::ast::BinaryOperator::Subtraction => "sub",
+        oxc::ast::ast::BinaryOperator::Multiplication => "mul",
+        oxc::ast::ast::BinaryOperator::Division => "div",
+        oxc::ast::ast::BinaryOperator::Remainder => "rem",
         _ => {
           out.push_str("(unsupported binary-operator)");
           return;
@@ -394,8 +406,49 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut std::string::String) {
       out.push(')');
     }
     oxc::ast::ast::Expression::ParenthesizedExpression(inner) => expr(&inner.expression, out),
+    oxc::ast::ast::Expression::NewExpression(construct) => construct_digest(construct, out),
+    oxc::ast::ast::Expression::ArrayExpression(array) => array_digest(array, out),
     _ => out.push_str("(unsupported expression)"),
   }
+}
+
+/// A `new` expression: `(new CALLEE ARG*)`. Type arguments and a spread argument are marked, never skipped.
+fn construct_digest(construct: &oxc::ast::ast::NewExpression, out: &mut std::string::String) {
+  if construct.type_arguments.is_some() {
+    out.push_str("(unsupported type-arguments)");
+    return;
+  }
+  out.push_str("(new ");
+  expr(&construct.callee, out);
+  for argument in &construct.arguments {
+    out.push(' ');
+    match argument.as_expression() {
+      std::option::Option::Some(value) => expr(value, out),
+      std::option::Option::None => out.push_str("(unsupported spread-argument)"),
+    }
+  }
+  out.push(')');
+}
+
+/// An array literal: `(array ITEM*)`. A spread element and a hole are marked, never skipped.
+fn array_digest(array: &oxc::ast::ast::ArrayExpression, out: &mut std::string::String) {
+  out.push_str("(array");
+  for element in &array.elements {
+    out.push(' ');
+    match element {
+      oxc::ast::ast::ArrayExpressionElement::SpreadElement(_) => {
+        out.push_str("(unsupported spread-element)");
+      }
+      oxc::ast::ast::ArrayExpressionElement::Elision(_) => {
+        out.push_str("(unsupported array-hole)");
+      }
+      other => match other.as_expression() {
+        std::option::Option::Some(value) => expr(value, out),
+        std::option::Option::None => out.push_str("(unsupported array-element)"),
+      },
+    }
+  }
+  out.push(')');
 }
 
 /// A unary expression: `!`, `typeof`, or the minus of a numeric literal (a negative number).

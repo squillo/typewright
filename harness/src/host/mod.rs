@@ -33,6 +33,14 @@
 //! `redirect` (likewise ignored); redirects; and `Response.clone()` / `blob()` / `arrayBuffer()` / `formData()` /
 //! `body`, `new Response` / `new Headers` / `new Request`, which are absent, so a script that uses one fails.
 //!
+//! PUBLISH: `publish(name, value)` sets the global `name` to `value` (`install_publish`, `publish`,
+//! `published_name`): the host capability a test script calls to hand a value back to the harness, installed
+//! LAST. It is a TEST-HOST capability and is NEVER shipped: no page has such a global, so every executor that
+//! runs a printed test script (the real-browser executors included) must realize a global of the core's
+//! `PUBLISH_GLOBAL` name. A call with fewer than two arguments, a name that is not a string or not a `JsIdent`,
+//! the name `__proto__`, and a write the engine refuses (`window`) are each a `TypeError` thrown to the script;
+//! `publish` records no effect and no refusal.
+//!
 //! Revision History
 //! - 2026-10-24T03:00:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): FETCH declared: `install_fetch`, `fetch`, `fetch_response`, `fetch_answer`, `resolve_fetch_url`, `read_fetch_init`, `record_fetch_request`, `record_refusal`, `read_refusals`, `to_promise`, and the `Response` / `Headers` pieces (`make_response`, `make_headers`, `response_getter`, `response_members`, `response_json`, `response_text`, `take_body`, `headers_get`, `headers_has`).
@@ -41,6 +49,8 @@
 //!   a brand-checked `Response` / `Headers` native must refuse.
 //! - 2026-10-24T21:15:00Z @AI(PRD-875-EXT P1): `record_html_sink` declared: HTML sink writes are recorded in
 //!   the effects log beside navigations (the bound sinks are `innerHTML` and `insertAdjacentHTML`).
+//! - 2026-11-08T22:41:52Z @AI(PRD-875-EXT A2, lane H): PUBLISH declared (`install_publish`, `publish`, `published_name`): the test-host-only capability that sets a global, installed last, never shipped.
+//! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
 
 pub mod advance_time;
 pub mod clear_timer;
@@ -57,6 +67,7 @@ pub mod install_cookies;
 pub mod install_fetch;
 pub mod install_host;
 pub mod install_location;
+pub mod install_publish;
 pub mod install_storage;
 pub mod install_timers;
 pub mod location_assign;
@@ -72,6 +83,8 @@ pub mod next_counter;
 pub mod next_due;
 pub mod part_getter;
 pub mod part_setter;
+pub mod publish;
+pub mod published_name;
 pub mod read_cookies;
 pub mod read_effects;
 pub mod read_entries;

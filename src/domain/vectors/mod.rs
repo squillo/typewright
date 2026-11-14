@@ -2,7 +2,7 @@
 //!
 //! A vector says, in Rust, what a session loads (`ScriptSession`), what the host starts as
 //! (`host::HostFixture`), what to call and what to read back, and what Rust expects to come out
-//! (`SessionOutcome`). The one Boa harness (`squillo_tsgen_boa`) executes it today; the real-browser
+//! (`SessionOutcome`). The one Boa harness (`typewright-boa`) executes it today; the real-browser
 //! executors (QA-BROWSER: Chrome over CDP, WebKit) execute the SAME types without depending on the
 //! Boa crate, which is why these types live in the core (dependencies point inward; PRD-875 plan
 //! W0-A CORRECTED 2026-10-15). Data only: no I/O, no clock, and no map iteration whose order
@@ -11,6 +11,7 @@
 //! Revision History
 //! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. Session, outcome, vector and host data declared and filled.
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `json_member_order` declared.
+//! - 2026-11-12T17:27:30Z @AI(PRD-875-EXT TW-1 rung 6, Scott: "Yes, one full landing", 2026-11-12): the prose names the one Boa harness by its own name, `typewright-boa` (it said `squillo_tsgen_boa`, which is being removed); no code line changed.
 
 pub mod console_level;
 pub mod console_line;

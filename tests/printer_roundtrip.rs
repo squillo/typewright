@@ -22,6 +22,16 @@
 //! - 2026-11-01T15:18:19Z @AI(PRD-875-EXT P11 step A1): the generator draws conditional expressions (`Ex::Cond`) too, and the vacuity guard requires
 //!   `(cond ` in the digests; the 256 programs are a new population (one more kind of node to draw), still deterministic.
 //!   One more test hands the oracle the conditional shapes whose grouping matters, by hand (`cond`).
+//! - 2026-11-08T20:58:21Z @AI(PRD-875-EXT W6 landing lane E): one more test hands the oracle the W6 model nodes by hand, printed under `PrintStyle::HouseDouble` (`w6model`): a construct
+//!   (every callee grouping), an array (empty, nested, assignment-level items) and `>` (against `+`, `===`, `&&` and itself). The generator's 256 programs are unchanged.
+//! - 2026-11-09T01:47:34Z @AI(PRD-875-EXT W6 verify L7): a SECOND, wide generator family (`Wx`, `Ws`, `wide_ex`, `wide_program`, `build_wide`) draws the W6 forms on purpose: `new` (its callee a name, a
+//!   member, a call, a `new` or an array), an array, and `>` against every operator, a shape and a negative literal. Three tests are appended LAST: `wide_programs_are_emitted_to_the_corpus_for_the_oracle` (pairs `w6g000`
+//!   ... `w6g255`, `HouseClassic`), `the_wide_generator_reaches_construct_array_and_greater_than_where_grouping_is_decided` and, behind `syntax`, `every_wide_javascript_parses_under_the_engines_own_parser`. Nothing above changed: the
+//!   first family's `Ex`, `ex`, `build_ex`, `OPS` and its 256 programs (`p000` ... `p255`) are the same bytes, so its corpus pairs and digests are the same.
+//! - 2026-11-12T01:06:23Z @AI(PRD-875-EXT /loop L4 attempt 1): the test closure `foo` is renamed `new_foo` (clippy `disallowed_names`, `-D warnings`, verify.sh step 2 refused the placeholder name at tests/printer_roundtrip.rs:989 and this unit test is the same defect behind it); a rename only, no string literal, expected value or assertion changed, rustfmt reflowed the one line it lengthened.
+//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): ONE test appended LAST hands the oracle `-`, `*`, `/` and `%` by hand
+//!   (`arith`, `HouseClassic`): each left-associative at its level, against `+`, `===`, `>` and a negative literal, and the calculator's own `(a - a % b) / b`. `WIDE_OPS`, `OPS`, both
+//!   generator families and their 512 pinned programs are untouched, so no existing corpus pair or digest moves.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -973,5 +983,852 @@ fn conditional_shapes_are_emitted_to_the_corpus_for_the_oracle() -> Result<(), F
     typewright::domain::compile_native::compile_native(&module)
   );
   corpus::emit("cond", &module)?;
+  Ok(())
+}
+
+/// The construct shapes whose callee grouping matters (a call, or a member of a call, heading the callee), and
+/// the ones that need none (a name, a member path, a construct in the chain, a loose callee that groups as any does).
+fn construct_shapes() -> Result<Vec<Expr>, Failure> {
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  let new_foo = || -> Result<Expr, Failure> { Ok(Expr::construct(name("Foo")?, vec![])) };
+  let f = || -> Result<Expr, Failure> { Ok(Expr::call(name("f")?, vec![])) };
+  Ok(vec![
+    Expr::construct(name("Foo")?, vec![name("a")?, Expr::string("x")]),
+    Expr::construct(dot(dot(name("a")?, "b")?, "C")?, vec![]),
+    Expr::construct(f()?, vec![]),
+    Expr::construct(dot(f()?, "x")?, vec![name("a")?]),
+    Expr::construct(dot(new_foo()?, "bar")?, vec![]),
+    Expr::construct(new_foo()?, vec![]),
+    dot(new_foo()?, "bar")?,
+    Expr::call(new_foo()?, vec![name("a")?]),
+    Expr::construct(Expr::binary(Op::Or, name("a")?, name("b")?), vec![]),
+    Expr::construct(
+      abc()?,
+      vec![Expr::construct(name("Foo")?, vec![name("x")?])],
+    ),
+  ])
+}
+
+/// The array shapes: empty, nested, strings and numbers, and assignment-level items, none of them grouped.
+fn array_shapes() -> Result<Vec<Expr>, Failure> {
+  Ok(vec![
+    Expr::array(vec![]),
+    Expr::array(vec![name("a")?, Expr::array(vec![name("b")?])]),
+    Expr::array(vec![Expr::string("x"), Expr::number(1.5), Expr::null()]),
+    Expr::array(vec![
+      Expr::assign(place("a")?, name("b")?),
+      Expr::arrow(vec![], None, vec![]),
+      abc()?,
+    ]),
+    dot(Expr::array(vec![name("a")?]), "length")?,
+    Expr::call(Expr::array(vec![]), vec![Expr::array(vec![name("a")?])]),
+  ])
+}
+
+/// `>` against the operators around it: the sum binds tighter, equality and `&&` looser, and `>` itself groups left.
+fn greater_than_shapes() -> Result<Vec<Expr>, Failure> {
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  let gt = |left: Expr, right: Expr| Expr::binary(Op::GreaterThan, left, right);
+  let ab = || -> Result<Expr, Failure> { Ok(gt(name("a")?, name("b")?)) };
+  Ok(vec![
+    ab()?,
+    gt(Expr::binary(Op::Add, name("a")?, name("b")?), name("c")?),
+    gt(name("a")?, Expr::binary(Op::Add, name("b")?, name("c")?)),
+    gt(
+      Expr::binary(Op::StrictEquals, name("a")?, name("b")?),
+      name("c")?,
+    ),
+    Expr::binary(Op::StrictEquals, name("a")?, gt(name("b")?, name("c")?)),
+    gt(ab()?, name("c")?),
+    gt(name("a")?, gt(name("b")?, name("c")?)),
+    gt(name("x")?, Expr::number(-1.0)),
+    Expr::binary(Op::And, ab()?, name("c")?),
+    Expr::binary(Op::And, name("c")?, ab()?),
+  ])
+}
+
+#[test]
+fn construct_array_and_greater_than_are_emitted_under_house_double_for_the_oracle()
+-> Result<(), Failure> {
+  // Test: a classic script under `PrintStyle::HouseDouble` holding the construct shapes (every callee grouping),
+  // the array shapes and the `>` shapes, plus a `const` that holds all three, is built, printed twice (the prints
+  // are equal), contains the double-quoted string and none single-quoted, and is written to the corpus as `w6model`.
+  // Justification: the three W6 model nodes and the new style reach the oracle by hand, so oxc's parse of the
+  // TypeScript and of the JavaScript must read back, as `(new ...)`, `(array ...)` and `(binary gt ...)`, the tree
+  // the model holds: a wrong callee group, a grouped array item or a `>` that bound the wrong way fails the digest.
+  let values: Vec<Expr> = [construct_shapes()?, array_shapes()?, greater_than_shapes()?]
+    .into_iter()
+    .flatten()
+    .collect();
+  let held = Expr::array(vec![
+    Expr::construct(name("Foo")?, vec![Expr::string("x")]),
+    Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::GreaterThan,
+      name("a")?,
+      name("b")?,
+    ),
+  ]);
+  let binding = typewright::domain::ts_module::binding::Binding::untyped(
+    typewright::domain::js_literal::js_ident::JsIdent::new("held")?,
+  );
+  let mut body: Vec<Stmt> = values.into_iter().map(Stmt::Expression).collect();
+  body.push(Stmt::Const {
+    binding,
+    init: held,
+  });
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseDouble,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert!(
+    artifact.js().contains("new Foo(a, \"x\");"),
+    "{}",
+    artifact.js()
+  );
+  std::assert!(!artifact.js().contains('\''), "{}", artifact.js());
+  corpus::emit("w6model", &module)?;
+  Ok(())
+}
+
+// ---- the wide family: the W6 forms, drawn on purpose ---------------------------------------------------
+//
+// The 256 programs above are a PINNED population (`p000` ... `p255`: the corpus and the oracle are keyed on
+// them), so nothing above is widened. A new entry in `ex`, a seventh operator in `build_ex`'s table or a new
+// `Ex` variant would change the modulus of every draw and so re-draw all of them. The wide family is a
+// SECOND family (LAST-POSITION additive, SQUILLO_BOOK ch15 section 172): its own spec types (`Wx`, `Ws`), its
+// own strategies and builders, and its own corpus names (`w6g000` ...). It calls everything above that fits
+// and edits none of it: `leaf` and `build_ex` for the leaves, `ty`, `list`, `maybe`, `mapped`, `one_of`,
+// `index`, `binding`, `property`, `read`, `Namer`, `runner`, `fail`. `build_st` and `build_item` cannot be
+// called: they take `St` and `It`, which hold an `Ex`, and `Ex` has no `new` or array to hold.
+//
+// What it adds over the first family is REACH: a construct (`new`), an array and `>` are drawn in every
+// position where the printer decides a grouping, not left to land there by chance. A `shape` (`wide_head`) is
+// a name, a leaf, a member, a call, a construct or an array built on a shape one level down, so a callee can
+// be `f()`, `f().x`, `new Foo()`, `new Foo().bar`, `[a]` or `[a].b`, and the same shapes stand as a member
+// object, a callee, a prefix operand and an operand of every operator. `>` is drawn against every operator,
+// on both sides, and against a negative literal. A sub-strategy is built once and cloned, so the strategy tree
+// is linear in the depth, not exponential as the first family's is.
+
+/// The binary operators the wide family draws from: the six the first family draws, then `>`.
+const WIDE_OPS: [typewright::domain::ts_module::binary_op::BinaryOp; 7] = [
+  typewright::domain::ts_module::binary_op::BinaryOp::StrictEquals,
+  typewright::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,
+  typewright::domain::ts_module::binary_op::BinaryOp::And,
+  typewright::domain::ts_module::binary_op::BinaryOp::Or,
+  typewright::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+  typewright::domain::ts_module::binary_op::BinaryOp::Add,
+  typewright::domain::ts_module::binary_op::BinaryOp::GreaterThan,
+];
+
+/// The index of `>` in `WIDE_OPS` (checked against the table by the vacuity test).
+const GREATER_THAN: usize = 6;
+
+/// An expression of the wide family, as a spec: every form the first family draws, and `new`, an array and `>`.
+#[derive(Debug, Clone)]
+enum Wx {
+  /// A leaf the first family draws (`leaf`), built by `build_ex`.
+  Leaf(Ex),
+  Member(Box<Wx>, usize),
+  Call(Box<Wx>, Vec<Wx>),
+  /// `new callee(args)`.
+  Construct(Box<Wx>, Vec<Wx>),
+  /// `[item, item]`.
+  Array(Vec<Wx>),
+  Arrow(Vec<Option<Ty>>, Option<Ty>, Vec<Ws>),
+  AssignName(usize, Box<Wx>),
+  AssignMember(Box<Wx>, usize, Box<Wx>),
+  Not(Box<Wx>),
+  TypeOf(Box<Wx>),
+  /// An index into `WIDE_OPS`, then the two operands.
+  Binary(usize, Box<Wx>, Box<Wx>),
+  Object(Vec<(usize, Wx)>),
+  Cond(Box<Wx>, Box<Wx>, Box<Wx>),
+}
+
+/// A statement of the wide family, as a spec.
+#[derive(Debug, Clone)]
+enum Ws {
+  Const(Option<Ty>, Wx),
+  Let(Option<Ty>, Option<Wx>),
+  Expr(Wx),
+  If(Wx, Vec<Ws>, Option<Vec<Ws>>),
+  Return(Option<Wx>),
+  Block(Vec<Ws>),
+}
+
+/// A leaf of the wide family: whatever the first family's `leaf` draws.
+fn wide_leaf() -> Boxed<Wx> {
+  mapped(leaf(), Wx::Leaf)
+}
+
+/// A read of a pool name.
+fn wide_name() -> Boxed<Wx> {
+  mapped(index(NAMES.len()), |at| Wx::Leaf(Ex::Name(at)))
+}
+
+/// `object.property`, the property from the pool.
+fn wide_member(object: Boxed<Wx>) -> Boxed<Wx> {
+  mapped((object, index(PROPS.len())), |(object, at)| {
+    Wx::Member(Box::new(object), at)
+  })
+}
+
+/// `callee(args)`.
+fn wide_call(callee: Boxed<Wx>, args: Boxed<Vec<Wx>>) -> Boxed<Wx> {
+  mapped((callee, args), |(callee, args)| {
+    Wx::Call(Box::new(callee), args)
+  })
+}
+
+/// `new callee(args)`.
+fn wide_construct(callee: Boxed<Wx>, args: Boxed<Vec<Wx>>) -> Boxed<Wx> {
+  mapped((callee, args), |(callee, args)| {
+    Wx::Construct(Box::new(callee), args)
+  })
+}
+
+/// `left op right`, the operator any of `WIDE_OPS`.
+fn wide_binary(left: Boxed<Wx>, right: Boxed<Wx>) -> Boxed<Wx> {
+  mapped((index(WIDE_OPS.len()), left, right), |(op, left, right)| {
+    Wx::Binary(op, Box::new(left), Box::new(right))
+  })
+}
+
+/// `left > right`.
+fn wide_greater_than(left: Boxed<Wx>, right: Boxed<Wx>) -> Boxed<Wx> {
+  mapped((left, right), |(left, right)| {
+    Wx::Binary(GREATER_THAN, Box::new(left), Box::new(right))
+  })
+}
+
+/// `a > -1`: `>` against a negative literal, which prints as a prefix minus (the left is the first pool name).
+fn wide_greater_than_negative() -> Boxed<Wx> {
+  wide_greater_than(
+    boxed(proptest::strategy::Just(Wx::Leaf(Ex::Name(0)))),
+    boxed(proptest::strategy::Just(Wx::Leaf(Ex::Num(-1.0)))),
+  )
+}
+
+/// A binary operator directly inside another, one of the two being `>` and the other any operator: `outer` is
+/// `>` when `greater_outside` holds (`a > (b + c)`), otherwise the inner one is (`(a > b) + c`); the inner
+/// operator is the left operand when `inside_on_left` holds and the right one otherwise.
+fn wide_mixed_with_greater_than(
+  child: &Boxed<Wx>,
+  greater_outside: bool,
+  inside_on_left: bool,
+) -> Boxed<Wx> {
+  mapped(
+    (
+      index(WIDE_OPS.len()),
+      child.clone(),
+      child.clone(),
+      child.clone(),
+    ),
+    move |(other, a, b, c)| {
+      let (outer, inner) = if greater_outside {
+        (GREATER_THAN, other)
+      } else {
+        (other, GREATER_THAN)
+      };
+      if inside_on_left {
+        Wx::Binary(
+          outer,
+          Box::new(Wx::Binary(inner, Box::new(a), Box::new(b))),
+          Box::new(c),
+        )
+      } else {
+        Wx::Binary(
+          outer,
+          Box::new(a),
+          Box::new(Wx::Binary(inner, Box::new(b), Box::new(c))),
+        )
+      }
+    },
+  )
+}
+
+/// A shape that stands where the printer decides a grouping (a callee, a member object, an operand): a leaf, a
+/// name, and a member, a call, a construct or an array built on a shape one level down.
+fn wide_head(depth: u32) -> Boxed<Wx> {
+  if depth == 0 {
+    return wide_name();
+  }
+  let inner = wide_head(depth - 1);
+  let items = list(wide_ex(depth - 1), 0..3);
+  one_of(vec![
+    wide_leaf(),
+    wide_name(),
+    wide_member(inner.clone()),
+    wide_call(inner.clone(), items.clone()),
+    wide_construct(inner, items.clone()),
+    mapped(items, Wx::Array),
+  ])
+}
+
+/// The forms the first family draws that read or call: a member, a call, an arrow and the two assignments.
+fn wide_access_forms(child: &Boxed<Wx>, depth: u32) -> Vec<Boxed<Wx>> {
+  let sub = || child.clone();
+  vec![
+    wide_member(sub()),
+    wide_call(sub(), list(sub(), 0..3)),
+    mapped(
+      (
+        list(maybe(ty(1)), 0..3),
+        maybe(ty(1)),
+        list(wide_st(depth - 1), 0..3),
+      ),
+      |(params, returns, body)| Wx::Arrow(params, returns, body),
+    ),
+    mapped((index(NAMES.len()), sub()), |(at, value)| {
+      Wx::AssignName(at, Box::new(value))
+    }),
+    mapped((sub(), index(PROPS.len()), sub()), |(object, at, value)| {
+      Wx::AssignMember(Box::new(object), at, Box::new(value))
+    }),
+  ]
+}
+
+/// The forms the first family draws that apply an operator: `!`, `typeof`, a binary, an object and a conditional.
+fn wide_operator_forms(child: &Boxed<Wx>) -> Vec<Boxed<Wx>> {
+  let sub = || child.clone();
+  vec![
+    mapped(sub(), |operand| Wx::Not(Box::new(operand))),
+    mapped(sub(), |operand| Wx::TypeOf(Box::new(operand))),
+    wide_binary(sub(), sub()),
+    mapped(list(boxed((index(KEYS.len()), sub())), 0..3), Wx::Object),
+    mapped((sub(), sub(), sub()), |(test, consequent, alternate)| {
+      Wx::Cond(Box::new(test), Box::new(consequent), Box::new(alternate))
+    }),
+  ]
+}
+
+/// The new forms: `new` of any callee and, twice as often, of a shape (so every callee grouping is reached); an
+/// array of anything and an array of shapes (arrays inside arrays, `new` and calls inside one); and `>`.
+fn wide_new_forms(child: &Boxed<Wx>, shape: &Boxed<Wx>) -> Vec<Boxed<Wx>> {
+  let args = || list(child.clone(), 0..3);
+  vec![
+    wide_construct(child.clone(), args()),
+    wide_construct(shape.clone(), args()),
+    wide_construct(shape.clone(), args()),
+    mapped(list(child.clone(), 0..4), Wx::Array),
+    mapped(list(shape.clone(), 0..4), Wx::Array),
+    wide_greater_than(child.clone(), child.clone()),
+  ]
+}
+
+/// The forms that put a shape, or `>`, where a grouping is decided: a shape as a member object, a callee, a
+/// prefix operand and an operand of any operator; `>` beside a shape, against a negative literal, and mixed with
+/// every operator on either side.
+fn wide_grouping_forms(child: &Boxed<Wx>, shape: &Boxed<Wx>) -> Vec<Boxed<Wx>> {
+  vec![
+    wide_member(shape.clone()),
+    wide_call(shape.clone(), list(child.clone(), 0..3)),
+    wide_binary(shape.clone(), shape.clone()),
+    wide_greater_than(shape.clone(), child.clone()),
+    wide_greater_than(child.clone(), shape.clone()),
+    wide_greater_than_negative(),
+    wide_mixed_with_greater_than(child, true, true),
+    wide_mixed_with_greater_than(child, true, false),
+    wide_mixed_with_greater_than(child, false, true),
+    wide_mixed_with_greater_than(child, false, false),
+    mapped(shape.clone(), |operand| Wx::Not(Box::new(operand))),
+    mapped(shape.clone(), |operand| Wx::TypeOf(Box::new(operand))),
+  ]
+}
+
+/// An expression of the wide family, of nesting depth at most `depth`.
+fn wide_ex(depth: u32) -> Boxed<Wx> {
+  if depth == 0 {
+    return wide_leaf();
+  }
+  let child = wide_ex(depth - 1);
+  let shape = wide_head(depth - 1);
+  let mut all = vec![wide_leaf(), wide_leaf(), wide_leaf()];
+  all.extend(wide_access_forms(&child, depth));
+  all.extend(wide_operator_forms(&child));
+  all.extend(wide_new_forms(&child, &shape));
+  all.extend(wide_grouping_forms(&child, &shape));
+  one_of(all)
+}
+
+/// A statement of the wide family, of nesting depth at most `depth`.
+fn wide_st(depth: u32) -> Boxed<Ws> {
+  let value = wide_ex(depth);
+  let simple = vec![
+    mapped((maybe(ty(1)), value.clone()), |(annotation, init)| {
+      Ws::Const(annotation, init)
+    }),
+    mapped(
+      (maybe(ty(1)), maybe(value.clone())),
+      |(annotation, init)| Ws::Let(annotation, init),
+    ),
+    mapped(value.clone(), Ws::Expr),
+    mapped(maybe(value.clone()), Ws::Return),
+  ];
+  if depth == 0 {
+    return one_of(simple);
+  }
+  let block = list(wide_st(depth - 1), 0..3);
+  let mut all = simple;
+  all.push(mapped(
+    (value, block.clone(), maybe(block.clone())),
+    |(test, then, otherwise)| Ws::If(test, then, otherwise),
+  ));
+  all.push(mapped(block, Ws::Block));
+  one_of(all)
+}
+
+/// A whole wide program: the two to five statements of a house IIFE (the wide family has no ES modules; a
+/// module differs from an IIFE in its wrapper and its items, which the first family already draws).
+fn wide_program() -> Boxed<Vec<Ws>> {
+  list(wide_st(3), 2..6)
+}
+
+// ---- building the wide family's model from a spec ----------------------------------------------------
+
+/// The expressions a list of specs names, in order.
+fn build_wide_list(specs: &[Wx], namer: &mut Namer) -> Result<Vec<Expr>, Failure> {
+  specs
+    .iter()
+    .map(|spec| build_wide_ex(spec, namer))
+    .collect()
+}
+
+/// A call or a construct (`apply` is `Expr::call` or `Expr::construct`): the arguments, then the callee.
+fn build_wide_applied(
+  callee: &Wx,
+  args: &[Wx],
+  apply: fn(Expr, Vec<Expr>) -> Expr,
+  namer: &mut Namer,
+) -> Result<Expr, Failure> {
+  let args = build_wide_list(args, namer)?;
+  Ok(apply(build_wide_ex(callee, namer)?, args))
+}
+
+/// An arrow function: its parameters (each a fresh name), its return annotation and its body.
+fn build_wide_arrow(
+  params: &[Option<Ty>],
+  returns: Option<&Ty>,
+  body: &[Ws],
+  namer: &mut Namer,
+) -> Result<Expr, Failure> {
+  let params = params
+    .iter()
+    .map(|annotation| binding(annotation, namer))
+    .collect::<Result<Vec<_>, _>>()?;
+  Ok(Expr::arrow(
+    params,
+    returns.map(build_ty),
+    build_wide_body(body, namer)?,
+  ))
+}
+
+/// An assignment of `value` to `target`.
+fn build_wide_assign(
+  target: typewright::domain::ts_module::reference::Reference,
+  value: &Wx,
+  namer: &mut Namer,
+) -> Result<Expr, Failure> {
+  Ok(Expr::assign(target, build_wide_ex(value, namer)?))
+}
+
+/// An object literal. A key may appear once: a repeated `__proto__` is an early error, and a repeat adds nothing.
+fn build_wide_object(entries: &[(usize, Wx)], namer: &mut Namer) -> Result<Expr, Failure> {
+  let mut seen = std::collections::BTreeSet::new();
+  let mut built = Vec::new();
+  for (at, value) in entries {
+    let key = KEYS[*at % KEYS.len()];
+    let value = build_wide_ex(value, namer)?;
+    if seen.insert(key) {
+      built.push((key, value));
+    }
+  }
+  Ok(Expr::object(built)?)
+}
+
+/// The expression a wide spec names.
+fn build_wide_ex(spec: &Wx, namer: &mut Namer) -> Result<Expr, Failure> {
+  Ok(match spec {
+    Wx::Leaf(leaf) => build_ex(leaf, namer)?,
+    Wx::Member(object, at) => Expr::member(build_wide_ex(object, namer)?, property(*at)?),
+    Wx::Call(callee, args) => build_wide_applied(callee, args, Expr::call, namer)?,
+    Wx::Construct(callee, args) => build_wide_applied(callee, args, Expr::construct, namer)?,
+    Wx::Array(items) => Expr::array(build_wide_list(items, namer)?),
+    Wx::Arrow(params, returns, body) => build_wide_arrow(params, returns.as_ref(), body, namer)?,
+    Wx::AssignName(at, value) => {
+      let target = typewright::domain::ts_module::reference::Reference::Name(read(*at)?);
+      build_wide_assign(target, value, namer)?
+    }
+    Wx::AssignMember(object, at, value) => {
+      let object = build_wide_ex(object, namer)?;
+      let target =
+        typewright::domain::ts_module::reference::Reference::member(object, property(*at)?);
+      build_wide_assign(target, value, namer)?
+    }
+    Wx::Not(operand) => Expr::logical_not(build_wide_ex(operand, namer)?),
+    Wx::TypeOf(operand) => Expr::type_of(build_wide_ex(operand, namer)?),
+    Wx::Binary(op, left, right) => Expr::binary(
+      WIDE_OPS[*op % WIDE_OPS.len()],
+      build_wide_ex(left, namer)?,
+      build_wide_ex(right, namer)?,
+    ),
+    Wx::Object(entries) => build_wide_object(entries, namer)?,
+    Wx::Cond(test, consequent, alternate) => Expr::conditional(
+      build_wide_ex(test, namer)?,
+      build_wide_ex(consequent, namer)?,
+      build_wide_ex(alternate, namer)?,
+    ),
+  })
+}
+
+/// The statements a list of wide specs names.
+fn build_wide_body(specs: &[Ws], namer: &mut Namer) -> Result<Vec<Stmt>, Failure> {
+  specs
+    .iter()
+    .map(|spec| build_wide_st(spec, namer))
+    .collect()
+}
+
+/// The statement a wide spec names.
+fn build_wide_st(spec: &Ws, namer: &mut Namer) -> Result<Stmt, Failure> {
+  Ok(match spec {
+    Ws::Const(annotation, init) => {
+      let init = build_wide_ex(init, namer)?;
+      Stmt::Const {
+        binding: binding(annotation, namer)?,
+        init,
+      }
+    }
+    Ws::Let(annotation, init) => {
+      let init = init
+        .as_ref()
+        .map(|init| build_wide_ex(init, namer))
+        .transpose()?;
+      Stmt::Let {
+        binding: binding(annotation, namer)?,
+        init,
+      }
+    }
+    Ws::Expr(value) => Stmt::Expression(build_wide_ex(value, namer)?),
+    Ws::If(test, then, otherwise) => Stmt::If {
+      test: build_wide_ex(test, namer)?,
+      consequent: build_wide_body(then, namer)?,
+      alternate: otherwise
+        .as_ref()
+        .map(|branch| build_wide_body(branch, namer))
+        .transpose()?,
+    },
+    Ws::Return(value) => Stmt::Return(
+      value
+        .as_ref()
+        .map(|value| build_wide_ex(value, namer))
+        .transpose()?,
+    ),
+    Ws::Block(body) => Stmt::Block(build_wide_body(body, namer)?),
+  })
+}
+
+/// The program a wide spec names: a house IIFE under `HouseClassic`, like the first family's (a failure then
+/// names a new form, never a new quote; `w6model` pins `HouseDouble` by hand and the encoder's own properties
+/// pin its quote against hazard strings).
+fn build_wide(body: &[Ws]) -> Result<typewright::domain::ts_module::module::TsModule, Failure> {
+  let mut namer = Namer { next: 0 };
+  Ok(typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    build_wide_body(body, &mut namer)?,
+  ))
+}
+
+#[test]
+fn wide_programs_are_emitted_to_the_corpus_for_the_oracle() -> Result<(), Failure> {
+  // Test: 256 deterministic programs of the wide family (the first family's forms and `new`, an array and `>`,
+  // drawn in every position where the printer groups) are built, printed twice (the two prints are equal), and
+  // written to the corpus as `w6g000` ... `w6g255` with their model digests. The count is `CASES`, the first
+  // family's own constant, and the runner is `runner()`: one deterministic runner for every test here.
+  // Justification: the hand-built `w6model` pair covers the W6 nodes in the shapes its author thought of, and the
+  // first family's 256 programs are pinned and so cannot draw them. This is the same property over the new nodes:
+  // the oracle compares oxc's digest of every printed text with the digest of the model it came from, so a wrong
+  // callee group (`new (f())()`, `new (a.b())()`), an array operand or object that lost its place (`[a].b`,
+  // `[a]()`), a `>` that bound the wrong way against `instanceof`, `+`, `===` or a negative literal, or a `new`
+  // inside a call, member, operator, conditional or arrow body fails on a program nobody wrote by hand. The
+  // style is `HouseClassic`, the first family's, so a failure names a new form and not a new quote. The names
+  // start `w6g`, which no other pair here does (`p` and three digits, `cond`, `w6model`, the examples and the
+  // typed targets' own stems).
+  let emitted = std::cell::Cell::new(0_u32);
+  let mut runner = runner();
+  let result = runner.run(&wide_program(), |spec| {
+    let module =
+      build_wide(&spec).map_err(|error| fail(std::format!("the model refused a spec: {error}")))?;
+    let first = typewright::domain::compile_native::compile_native(&module);
+    let second = typewright::domain::compile_native::compile_native(&module);
+    if first != second {
+      return Err(fail(std::format!(
+        "printing is not deterministic for {spec:?}"
+      )));
+    }
+    let name = std::format!("w6g{:03}", emitted.get());
+    corpus::emit(&name, &module)
+      .map_err(|error| fail(std::format!("could not emit {name}: {error}")))?;
+    emitted.set(emitted.get() + 1);
+    Ok(())
+  });
+  if let Err(failure) = result {
+    return Err(Failure::from(std::format!("{failure}")));
+  }
+  std::assert_eq!(emitted.get(), CASES);
+  Ok(())
+}
+
+/// The digest spellings the wide family must produce, as written in the digest grammar (`corpus/digest.rs`): the
+/// three W6 forms; a `new` whose callee is a call, a member, a `new` or an array (the callee shapes the printer
+/// groups or leaves bare); a call or a member of an array or a `new`; arrays and `new` inside an array; `>` over
+/// an array and over a `new`; and the first family's own expression and statement forms, which the wide family
+/// draws too (its literals, imports, exports and types aside).
+const WIDE_NEEDLES: &[&str] = &[
+  "(new ",
+  "(array",
+  "(binary gt ",
+  "(new (call ",
+  "(new (member ",
+  "(new (new ",
+  "(new (array",
+  "(call (array",
+  "(call (new ",
+  "(member (array",
+  "(member (new ",
+  "(array (array",
+  "(array (new ",
+  "(binary gt (array",
+  "(binary gt (new ",
+  "(str ",
+  "(bool true)",
+  "(bool false)",
+  "(null)",
+  "(name ",
+  "(member ",
+  "(call ",
+  "(arrow ",
+  "(returns ",
+  "(assign (name ",
+  "(assign (member ",
+  "(unary not ",
+  "(unary typeof ",
+  "(object ",
+  "(entry ",
+  "(cond ",
+  "(const ",
+  "(let (bind v",
+  "(expr ",
+  "(if ",
+  "(else",
+  "(return)",
+  "(return (",
+  "(block",
+  "(iife",
+];
+
+/// `WIDE_NEEDLES`, then for each operator word: the operator, the operator with `>` as its left operand, and `>`
+/// with the operator as its left operand; then `>` against the first pool name and minus one (`0xbff0000000000000`
+/// holds the bits of -1).
+fn wide_needles() -> Vec<String> {
+  let mut needles: Vec<String> = WIDE_NEEDLES
+    .iter()
+    .map(|needle| String::from(*needle))
+    .collect();
+  for word in ["eq", "ne", "and", "or", "instanceof", "add", "gt"] {
+    needles.push(std::format!("(binary {word} "));
+    needles.push(std::format!("(binary {word} (binary gt "));
+    needles.push(std::format!("(binary gt (binary {word} "));
+  }
+  needles.push(std::format!(
+    "(binary gt (name {}) (num 0xbff0000000000000))",
+    NAMES[0]
+  ));
+  needles
+}
+
+#[test]
+fn the_wide_generator_reaches_construct_array_and_greater_than_where_grouping_is_decided()
+-> Result<(), Failure> {
+  // Test: across the 256 wide programs, the digests of the models contain `(new `, `(array` and `(binary gt `;
+  // a `new` whose callee is a call, a member, a `new` or an array; a call or a member of an array or a `new`;
+  // an array inside an array and a `new` inside one; `>` over an array and over a `new`; each binary operator
+  // with `>` as its left operand and as the left operand of `>`; `>` against the first pool name and minus one;
+  // and the forms the first family's vacuity guard names (its literals, imports, exports and types aside). Also
+  // that `GREATER_THAN` indexes `>` in `WIDE_OPS`. The first family's own vacuity guard is untouched.
+  // Justification: a wide generator that quietly stopped drawing, say, a `new` of a call (the shape that needs
+  // `new (f())()`) would leave the wide corpus green while testing nothing about the callee group; this is the
+  // vacuity guard for the property, and it names the shapes the family exists to reach. A needle here is a
+  // spelling of the digest grammar (`corpus/digest.rs`), declared from it and not copied from a run.
+  std::assert_eq!(
+    WIDE_OPS[GREATER_THAN],
+    typewright::domain::ts_module::binary_op::BinaryOp::GreaterThan
+  );
+  let seen = std::cell::RefCell::new(std::collections::BTreeSet::new());
+  let mut runner = runner();
+  let result = runner.run(&wide_program(), |spec| {
+    let module =
+      build_wide(&spec).map_err(|error| fail(std::format!("the model refused a spec: {error}")))?;
+    for typed in [true, false] {
+      seen
+        .borrow_mut()
+        .insert(corpus::digest::digest(&module, typed));
+    }
+    Ok(())
+  });
+  if let Err(failure) = result {
+    return Err(Failure::from(std::format!("{failure}")));
+  }
+  let all = seen.into_inner().into_iter().collect::<Vec<_>>().join("\n");
+  let missing = wide_needles()
+    .into_iter()
+    .filter(|needle| !all.contains(needle.as_str()))
+    .collect::<Vec<_>>();
+  std::assert!(
+    missing.is_empty(),
+    "the wide generator never produced: {missing:?}"
+  );
+  Ok(())
+}
+
+#[cfg(feature = "syntax")]
+#[test]
+fn every_wide_javascript_parses_under_the_engines_own_parser() -> Result<(), Failure> {
+  // Test: for each of the 256 wide programs, its JavaScript is `Valid` for `syntax::check` under the grammar of
+  // its own kind (the engine family's parser, which is neither the generator nor oxc).
+  // Justification: the ladder's R3 asks that printed JavaScript parse with `boa_parser`. A construct whose callee
+  // lost its group where the grammar needs one (`new -1()`, a bare arrow after `new`), or an array or a `>`
+  // printed into a token the parser rejects, is a parse error here, and proptest can SHRINK the failure to a
+  // minimal program, which the oracle's corpus run cannot. (A group that is missing but not required, such as
+  // `new f()()` for `new (f())()`, parses and is the oracle's to find, through the digest.)
+  let mut runner = runner();
+  let result = runner.run(&wide_program(), |spec| {
+    let module =
+      build_wide(&spec).map_err(|error| fail(std::format!("the model refused a spec: {error}")))?;
+    let artifact = typewright::domain::compile_native::compile_native(&module);
+    match typewright::domain::syntax::check::check(artifact.js(), artifact.kind()) {
+      typewright::domain::syntax::syntax_verdict::SyntaxVerdict::Valid => Ok(()),
+      typewright::domain::syntax::syntax_verdict::SyntaxVerdict::Invalid(fault) => Err(fail(
+        std::format!("{fault:?}\n--- the JavaScript ---\n{}", artifact.js()),
+      )),
+    }
+  });
+  if let Err(failure) = result {
+    return Err(Failure::from(std::format!("{failure}")));
+  }
+  Ok(())
+}
+
+/// `-`, `*`, `/` and `%` against the operators around them: `+` and `-` share a level, `*`, `/` and `%` bind tighter,
+/// every one groups left, and a negative literal is a prefix tighter than both.
+fn arithmetic_shapes() -> Result<Vec<Expr>, Failure> {
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  let bin = Expr::binary;
+  Ok(vec![
+    bin(Op::Subtract, name("a")?, name("b")?),
+    bin(
+      Op::Subtract,
+      bin(Op::Subtract, name("a")?, name("b")?),
+      name("c")?,
+    ),
+    bin(
+      Op::Subtract,
+      name("a")?,
+      bin(Op::Subtract, name("b")?, name("c")?),
+    ),
+    bin(
+      Op::Subtract,
+      name("a")?,
+      bin(Op::Add, name("b")?, name("c")?),
+    ),
+    bin(
+      Op::Add,
+      name("a")?,
+      bin(Op::Multiply, name("b")?, name("c")?),
+    ),
+    bin(
+      Op::Multiply,
+      bin(Op::Add, name("a")?, name("b")?),
+      name("c")?,
+    ),
+    bin(
+      Op::Multiply,
+      name("a")?,
+      bin(Op::Subtract, name("b")?, name("c")?),
+    ),
+    bin(
+      Op::Divide,
+      name("a")?,
+      bin(Op::Multiply, name("b")?, name("c")?),
+    ),
+    bin(
+      Op::Divide,
+      bin(Op::Multiply, name("a")?, name("b")?),
+      name("c")?,
+    ),
+    bin(
+      Op::Remainder,
+      name("a")?,
+      bin(Op::Remainder, name("b")?, name("c")?),
+    ),
+    bin(
+      Op::StrictEquals,
+      bin(Op::Remainder, name("a")?, name("b")?),
+      Expr::number(0.0),
+    ),
+    bin(
+      Op::GreaterThan,
+      bin(Op::Subtract, name("a")?, name("b")?),
+      name("c")?,
+    ),
+    bin(Op::Multiply, name("x")?, Expr::number(-1.0)),
+    bin(Op::Subtract, Expr::number(-1.0), name("x")?),
+    bin(Op::Subtract, name("a")?, Expr::number(-1.0)),
+    bin(
+      Op::Divide,
+      bin(
+        Op::Subtract,
+        name("a")?,
+        bin(Op::Remainder, name("a")?, name("b")?),
+      ),
+      name("b")?,
+    ),
+  ])
+}
+
+#[test]
+fn arithmetic_is_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding the arithmetic shapes is built, printed twice (the prints are equal), carries the
+  // calculator's whole-number division as `(a - a % b) / b`, and is written to the corpus as `arith`.
+  // Justification: the four operators reach the oracle by hand, so oxc's parse of the TypeScript and of the JavaScript
+  // must read back, as `(binary sub|mul|div|rem ...)`, the tree the model holds: an operator at the wrong level or a
+  // group dropped on the right fails the digest, and in a calculator that is a wrong number.
+  let body: Vec<Stmt> = arithmetic_shapes()?
+    .into_iter()
+    .map(Stmt::Expression)
+    .collect();
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert!(
+    artifact.js().contains("(a - a % b) / b"),
+    "{}",
+    artifact.js()
+  );
+  corpus::emit("arith", &module)?;
   Ok(())
 }

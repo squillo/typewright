@@ -24,3 +24,4 @@ C21-304-carries-a-body	src/domain/vectors/host/fetch_row.rs	[204, 205, 304]	[204
 C22-205-carries-a-body	src/domain/vectors/host/fetch_row.rs	[204, 205, 304]	[204, 206, 304]	1	-
 C23-a-null-body-status-needs-an-empty-body-or-not	src/domain/vectors/host/fetch_row.rs	&& !body.is_empty() {	&& body.is_empty() {	1	-
 C24-every-status-with-a-body-is-refused	src/domain/vectors/host/fetch_row.rs	if NULL_BODY_STATUSES.contains(&status) && !body.is_empty() {	if NULL_BODY_STATUSES.contains(&status) || !body.is_empty() {	1	-
+C25-the-publish-global-is-misspelled	src/domain/vectors/host/publish_global.rs	: &str = "publish";	: &str = "publis";	1	-

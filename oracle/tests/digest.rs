@@ -23,6 +23,9 @@
 //! - 2026-11-01T15:18:05Z @AI(PRD-875-EXT P11 step A1): four rows for the conditional expression (plain, a conditional as the test, a chain
 //!   in the alternate, an annotated arrow in the consequent), each with its hand-derived digest and a one-token tamper;
 //!   no existing row changed.
+//! - 2026-11-08T20:59:44Z @AI(PRD-875-EXT W6 landing lane E): eighteen rows for the construct (arguments, none, a call or a member of a call as the callee, a member path, a construct in the chain, a loose
+//!   callee, one under TypeScript), the array (empty, nested, assignment-level items) and `>` (plain, right-nested, against `+` and `===`), each with its hand-derived digest and a one-token
+//!   tamper; one test marks what the new nodes' grammar does not cover; no existing row or test changed.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -643,6 +646,132 @@ fn rows() -> std::vec::Vec<Row> {
       "(): void",
       "(): null"
     ),
+    js(
+      "a construct with arguments",
+      "x(new Foo(a, b));",
+      "(expr (call (name x) (new (name Foo) (name a) (name b))))",
+      "(a, b)",
+      "(b, a)"
+    ),
+    js(
+      "a construct with no arguments",
+      "x(new Foo());",
+      "(expr (call (name x) (new (name Foo))))",
+      "new Foo()",
+      "new Bar()"
+    ),
+    js(
+      "a call as the callee keeps its group",
+      "x(new (f())());",
+      "(expr (call (name x) (new (call (name f)))))",
+      "new (f())()",
+      "new f()()"
+    ),
+    js(
+      "a member of a call as the callee keeps its group",
+      "x(new (f().x)());",
+      "(expr (call (name x) (new (member (call (name f)) x))))",
+      "new (f().x)()",
+      "new f().x()"
+    ),
+    js(
+      "a member path as the callee",
+      "x(new a.b.C());",
+      "(expr (call (name x) (new (member (member (name a) b) C))))",
+      "a.b.C",
+      "a.b.D"
+    ),
+    js(
+      "a construct in the callee chain needs no group",
+      "x(new new Foo().bar());",
+      "(expr (call (name x) (new (member (new (name Foo)) bar))))",
+      ".bar()",
+      ".baz()"
+    ),
+    js(
+      "a construct as the callee of a construct",
+      "x(new new Foo()());",
+      "(expr (call (name x) (new (new (name Foo)))))",
+      "new new Foo()()",
+      "new Foo()()"
+    ),
+    js(
+      "a member of a construct",
+      "x(new Foo().bar);",
+      "(expr (call (name x) (member (new (name Foo)) bar)))",
+      ".bar",
+      ".baz"
+    ),
+    js(
+      "a call of a construct",
+      "x(new Foo()(a));",
+      "(expr (call (name x) (call (new (name Foo)) (name a))))",
+      "()(a)",
+      "(a)()"
+    ),
+    js(
+      "a loose callee keeps its group",
+      "x(new (a || b)());",
+      "(expr (call (name x) (new (binary or (name a) (name b)))))",
+      "(a || b)",
+      "(a && b)"
+    ),
+    ts(
+      "a construct under TypeScript",
+      "x(new Foo(a));",
+      "(expr (call (name x) (new (name Foo) (name a))))",
+      "Foo(a)",
+      "Foo(b)"
+    ),
+    js(
+      "an empty array",
+      "x([]);",
+      "(expr (call (name x) (array)))",
+      "[]",
+      "[a]"
+    ),
+    js(
+      "a nested array",
+      "x([a, [b]]);",
+      "(expr (call (name x) (array (name a) (array (name b)))))",
+      "[a, [b]]",
+      "[[a], b]"
+    ),
+    js(
+      "array items are assignment-level and never grouped",
+      "x([a = b, () => {}, c ? d : e]);",
+      "(expr (call (name x) (array (assign (name a) (name b)) (arrow (params) (body)) (cond (name c) (name d) (name e)))))",
+      "c ? d : e",
+      "c ? e : d"
+    ),
+    js(
+      "greater than",
+      "x(a > b);",
+      "(expr (call (name x) (binary gt (name a) (name b))))",
+      "a > b",
+      "b > a"
+    ),
+    js(
+      "a right-nested greater than keeps its group",
+      "x(a > (b > c));",
+      "(expr (call (name x) (binary gt (name a) (binary gt (name b) (name c)))))",
+      "(b > c)",
+      "b > c"
+    ),
+    js(
+      "a sum binds tighter than greater than",
+      "x(a + b > c);",
+      "(expr (call (name x) (binary gt (binary add (name a) (name b)) (name c))))",
+      "a + b > c",
+      "a + (b > c)"
+    ),
+    js(
+      "equality binds looser than greater than",
+      "x((a === b) > c);",
+      "(expr (call (name x) (binary gt (binary eq (name a) (name b)) (name c))))",
+      "(a === b) > c",
+      "a === b > c"
+    ),
   ]
 }
 
@@ -833,4 +962,50 @@ fn a_corpus_pair_whose_model_digest_is_wrong_names_the_pair()
     other => std::panic!("expected InPair, got {other:?}"),
   }
   std::result::Result::Ok(())
+}
+
+#[test]
+fn the_new_nodes_mark_what_their_grammar_does_not_cover_never_skipping_it() {
+  // Test: a spread argument to `new`, a spread array element, an array hole and a `new` with type arguments
+  // (read as TypeScript) each digest with their own `(unsupported ...)` marker.
+  // Justification: the grammar covers a `new` with plain arguments and an array of plain items; anything else in
+  // those two nodes must make the digests DIFFER, not vanish from the comparison, and the marker is asserted
+  // exactly so a walker that filed one construct under another's marker is seen too.
+  let classic = typewright_oracle::source_kind::SourceKind::Classic;
+  let javascript = typewright_oracle::language::Language::JavaScript;
+  let typescript = typewright_oracle::language::Language::TypeScript;
+  let wrapped = |statement: &str| std::format!("(function () {{\n  {statement}\n}})();\n");
+  for (label, language, text, marker) in [
+    (
+      "a spread argument to new",
+      javascript,
+      wrapped("x(new Foo(...a));"),
+      "(unsupported spread-argument)",
+    ),
+    (
+      "a spread array element",
+      javascript,
+      wrapped("x([...a]);"),
+      "(unsupported spread-element)",
+    ),
+    (
+      "an array hole",
+      javascript,
+      wrapped("x([,]);"),
+      "(unsupported array-hole)",
+    ),
+    (
+      "a new with type arguments",
+      typescript,
+      wrapped("x(new Foo<T>());"),
+      "(unsupported type-arguments)",
+    ),
+  ] {
+    let digest = typewright_oracle::digest::digest(&text, language, classic);
+    let digest = digest.unwrap_or_else(|error| std::panic!("[{label}] {error}"));
+    std::assert!(
+      digest.contains(marker),
+      "[{label}] expected the marker {marker}, got: {digest}"
+    );
+  }
 }
