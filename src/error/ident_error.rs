@@ -12,6 +12,7 @@
 //! - 2026-10-24T19:45:00Z @AI(PRD-875-EXT P1): LAST-POSITION `HtmlSinkName` (a member named `innerHTML`,
 //!   `outerHTML`, `insertAdjacentHTML`, `write` or `writeln`), refused by `MemberName`; `JsIdent` itself
 //!   does not produce it.
+//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): `UnicodeStart`, `UnicodeCharacter`, `HiddenCharacter` and `NotNormalized`, appended last, for `UnicodeIdent`.
 
 /// Why a candidate name was refused as a [`crate::domain::js_literal::js_ident::JsIdent`].
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -69,6 +70,55 @@ pub enum IdentError {
      sink unchecked"
   )]
   HtmlSinkName {
+    /// The candidate as given.
+    ident: std::string::String,
+  },
+  /// The first character cannot start a Unicode identifier. Returned only by `UnicodeIdent::new`. Appended
+  /// last (TW-11 L14), as the three below.
+  #[error(
+    "identifier {ident:?} starts with {found:?}: a Unicode identifier starts with a letter (XID_Start), \
+     `_` or `$`"
+  )]
+  UnicodeStart {
+    /// The candidate as given.
+    ident: std::string::String,
+    /// The offending first character.
+    found: char,
+  },
+  /// A later character cannot continue a Unicode identifier.
+  #[error(
+    "identifier {ident:?} carries {found:?} at byte {index}: a Unicode identifier continues with \
+     letters, marks, digits and connectors (XID_Continue), `_` or `$` only"
+  )]
+  UnicodeCharacter {
+    /// The candidate as given.
+    ident: std::string::String,
+    /// The offending character.
+    found: char,
+    /// The byte offset of `found` in `ident`.
+    index: usize,
+  },
+  /// The candidate carries a character a reader cannot see or that reorders the text: a bidirectional
+  /// control, a zero-width joiner or non-joiner, a variation selector or another default-ignorable code
+  /// point. Two names that differ only by one would look the same.
+  #[error(
+    "identifier {ident:?} carries the invisible or reordering character U+{code:04X} at byte {index}: \
+     remove it"
+  )]
+  HiddenCharacter {
+    /// The candidate as given.
+    ident: std::string::String,
+    /// The code point of the offending character.
+    code: u32,
+    /// The byte offset of the character in `ident`.
+    index: usize,
+  },
+  /// The candidate is not in Unicode Normalization Form C. It is refused, never rewritten: the same
+  /// visible name spelled two ways must not be two names, and a printed name is always the caller's bytes.
+  #[error(
+    "identifier {ident:?} is not in Unicode Normalization Form C: pass the composed (NFC) spelling"
+  )]
+  NotNormalized {
     /// The candidate as given.
     ident: std::string::String,
   },

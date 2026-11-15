@@ -13,6 +13,7 @@
 //! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): `property_key` declared (the one
 //!   home of the `__proto__` key refusal).
 //! - 2026-11-15T00:30:00Z @AI(PRD-875-EXT TW-11 S1): `encode_comment` declared (the one comment encoder).
+//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): `unicode_ident` declared.
 
 pub mod encode;
 pub mod encode_comment;
@@ -27,3 +28,5 @@ pub mod reserved_words;
 pub mod restricted_globals;
 pub mod script_data_hazard;
 pub mod string_list;
+// PRD-875-EXT TW-11 S1 (L14): the Unicode identifier type, a sibling of `js_ident`.
+pub mod unicode_ident;

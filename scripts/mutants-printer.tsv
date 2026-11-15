@@ -129,3 +129,12 @@ X125-a-json-object-does-not-count-its-depth	src/domain/ts_module/json_expr.rs	co
 X126-a-json-boolean-is-inverted	src/domain/ts_module/json_expr.rs	Expr::boolean(*flag)	Expr::boolean(!*flag)	1	-
 X127-the-refused-json-number-loses-its-digits	src/domain/ts_module/json_expr.rs	digits: number.to_string(),	digits: std::string::String::new(),	1	-
 X128-json-null-becomes-false	src/domain/ts_module/json_expr.rs	std::result::Result::Ok(crate::domain::ts_module::expr::Expr::null())	std::result::Result::Ok(crate::domain::ts_module::expr::Expr::boolean(false))	1	-
+X129-a-hidden-character-is-admitted	src/domain/js_literal/unicode_ident.rs	.find(|(_, ch)| is_hidden(*ch))	.find(|(_, ch)| is_hidden(*ch) && false)	1	-
+X130-any-character-may-start-a-unicode-name	src/domain/js_literal/unicode_ident.rs	unicode_ident::is_xid_start(first)	true	1	-
+X131-any-character-may-continue-a-unicode-name	src/domain/js_literal/unicode_ident.rs	unicode_ident::is_xid_continue(*ch)	true	1	-
+X132-a-decomposed-name-is-admitted	src/domain/js_literal/unicode_ident.rs	if !unicode_normalization::is_nfc(candidate) {	if false {	1	-
+X133-a-reserved-word-is-a-unicode-name	src/domain/js_literal/unicode_ident.rs	crate::domain::js_literal::reserved_words::RESERVED_WORDS.contains(&candidate)	false	1	-
+X134-a-restricted-global-is-a-unicode-name	src/domain/js_literal/unicode_ident.rs	crate::domain::js_literal::restricted_globals::RESTRICTED_GLOBALS.contains(&candidate)	false	1	-
+X135-the-zero-width-joiner-is-not-hidden	src/domain/js_literal/unicode_ident.rs	(0x200B, 0x200F),	(0x200B, 0x200C),	1	-
+X136-the-right-to-left-override-is-not-hidden	src/domain/js_literal/unicode_ident.rs	(0x202A, 0x202E),	(0x202A, 0x202D),	1	-
+X137-the-last-variation-selector-is-not-hidden	src/domain/js_literal/unicode_ident.rs	(0xFE00, 0xFE0F),	(0xFE00, 0xFE0E),	1	-

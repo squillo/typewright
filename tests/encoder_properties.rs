@@ -27,6 +27,7 @@
 //! - 2026-10-23T14:19:01Z @AI(PRD-875-EXT production readiness): a blank doc line ends the property list before the paragraph (clippy::doc_lazy_continuation); no test or pin changed.
 //! - 2026-11-15T00:30:00Z @AI(PRD-875-EXT TW-11 S1): the comment encoder's two properties (nothing raw; the
 //!   body decodes back to its input) and a 1 MiB input, with a decoder and a raw-text check written here.
+//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -34,6 +35,8 @@ extern crate hexser as _;
 extern crate squillo_neutrality_guard as _;
 extern crate thiserror as _;
 extern crate trybuild as _;
+extern crate unicode_ident as _;
+extern crate unicode_normalization as _;
 // Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
 #[cfg(feature = "syntax")]
 extern crate boa_ast as _;

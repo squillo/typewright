@@ -19,6 +19,7 @@
 //!   `.stderr` files are pinned the target is RED and VISIBLE (trybuild reports a missing pin as a
 //!   failure); each diagnostic is then read and checked to be the intended one BEFORE it is pinned.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -28,6 +29,8 @@ extern crate serde_json as _;
 extern crate squillo_neutrality_guard as _;
 extern crate thiserror as _;
 extern crate typewright as _;
+extern crate unicode_ident as _;
+extern crate unicode_normalization as _;
 // Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
 #[cfg(feature = "syntax")]
 extern crate boa_ast as _;

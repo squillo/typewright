@@ -21,6 +21,7 @@
 //! - 2026-10-24T19:45:00Z @AI(PRD-875-EXT P1): `new` refuses the three HTML sink names (`HtmlSinkName`), so a
 //!   sink is written only through `HtmlSinkWrite`; `sink` is the crate-private bypass that node prints through,
 //!   and `shaped` is the shape check without the refusal (an object literal's key defines, it does not access).
+//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): `shaped`'s match names the four new `IdentError` variants (carried through; `JsIdent::new` never returns them).
 
 /// A name that may follow `.` in a member access: `JsIdent`'s shape, reserved words allowed.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -73,7 +74,13 @@ impl MemberName {
         refusal @ (crate::error::ident_error::IdentError::Empty
         | crate::error::ident_error::IdentError::InvalidStart { .. }
         | crate::error::ident_error::IdentError::InvalidCharacter { .. }
-        | crate::error::ident_error::IdentError::HtmlSinkName { .. }),
+        | crate::error::ident_error::IdentError::HtmlSinkName { .. }
+        // `JsIdent::new` never returns the four `UnicodeIdent` refusals; they are carried through, like
+        // every other refusal, so this match stays exhaustive and nothing is swallowed.
+        | crate::error::ident_error::IdentError::UnicodeStart { .. }
+        | crate::error::ident_error::IdentError::UnicodeCharacter { .. }
+        | crate::error::ident_error::IdentError::HiddenCharacter { .. }
+        | crate::error::ident_error::IdentError::NotNormalized { .. }),
       ) => std::result::Result::Err(refusal),
     }
   }

@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:56:26Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -16,6 +17,8 @@ extern crate serde_json as _;
 extern crate squillo_neutrality_guard as _;
 extern crate thiserror as _;
 extern crate trybuild as _;
+extern crate unicode_ident as _;
+extern crate unicode_normalization as _;
 // Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
 #[cfg(feature = "syntax")]
 extern crate boa_ast as _;
