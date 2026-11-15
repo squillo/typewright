@@ -16,6 +16,7 @@
 //! - 2026-10-23T15:00:30Z @AI(PRD-875-EXT P1): NEW. Classic scripts, kickoffs, strict reads, console, limits.
 //! - 2026-10-23T19:30:00Z @AI(PRD-875-EXT P1): ES modules: `eval_module`, `parse_module` and
 //!   `stub_loader` (the loader every context now carries).
+//! - 2026-11-15T07:50:00Z @AI(PRD-875-EXT TW-12): `kit`, the public test kit, declared.
 
 #![forbid(unsafe_code)]
 
@@ -30,6 +31,7 @@ pub mod harness_error;
 pub mod host;
 pub mod install_console;
 pub mod kick_off;
+pub mod kit;
 pub mod limits;
 pub mod new_context;
 pub mod node_view;

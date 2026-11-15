@@ -1,11 +1,12 @@
 //! `element.classList`: the element's one token list.
 //!
-//! `classList` is [SameObject]: the first read makes the list and keeps it in a hidden `__classList` slot, and
+//! `classList` is \[SameObject\]: the first read makes the list and keeps it in a hidden `__classList` slot, and
 //! every later read returns that object, so a seam may cache it. A receiver that is not an element is a
 //! `TypeError`.
 //!
 //! Revision History
 //! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-15T08:10:00Z @AI(PRD-875-EXT TW-12): the brackets around SameObject are escaped; rustdoc read them as a link to an item that does not exist. Found by building the harness's docs with warnings denied, which `verify.sh` did only for the core.
 
 /// The native getter of `Element.prototype.classList`.
 pub fn get_class_list(

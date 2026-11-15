@@ -95,6 +95,7 @@ because the work is planned and not built: everything tracked as planned work.
 - [7. Vectors and the Boa Harness](./2.%20Fundamentals/7.%20Vectors%20and%20the%20Boa%20Harness.md)
 - [8. The Independent Oracle](./2.%20Fundamentals/8.%20The%20Independent%20Oracle.md)
 - [9. Mutation Gates and the Receipt](./2.%20Fundamentals/9.%20Mutation%20Gates%20and%20the%20Receipt.md)
+- [10. Writing a Test](./2.%20Fundamentals/10.%20Writing%20a%20Test.md)
 
 ### 3. Reference
 

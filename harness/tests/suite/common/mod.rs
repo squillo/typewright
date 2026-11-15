@@ -16,6 +16,7 @@
 //! - 2026-11-05T15:06:07Z @AI(PRD-875-EXT D0): R-e. `name`, `dot`, `call`, `bind`, `run`, `same` and `put` delegate to the one kit `typewright::examples::l0` (`id`, `dot`, `call`, `bind` with no annotation, `run`, `eq`, `set`), so no second copy of those builders exists. Signatures and behaviour unchanged; no test body or expected value changed.
 //! - 2026-11-08T22:38:41Z @AI(PRD-875-EXT A2, lane C): `set_global` now publishes through the host's `publish` capability (`publish('x', value);`, name checked at build time) instead of assigning `globalThis.x`; signature unchanged. NEW `publish_call`. The docs of `set_global`, `log_label`, `node`, `element`, `keep` and `is` say so.
 //! - 2026-11-09T01:52:51Z @AI(PRD-875-EXT A2 verify M2, applied by the orchestrator): the `publish_call` doc no longer says the oracle's emitted-tree scan already shares the spelling (step E, an owned deferral, is not built).
+//! - 2026-11-15T07:55:00Z @AI(PRD-875-EXT TW-12): `session`, `values`, `failure_of`, `set_global`, `publish_call`, `caught` and `refusal` forward to the public kit (`typewright_boa::kit`), which is now the one home of that logic; their signatures and every call site are unchanged.
 
 // This module is compiled separately into every test target, and each target uses only some of the helpers:
 // an unused one is expected here, so this is the one place `dead_code` is allowed.
@@ -47,13 +48,7 @@ pub fn set_global(
   property: &str,
   value: typewright::domain::ts_module::expr::Expr,
 ) -> std::result::Result<typewright::domain::ts_module::stmt::Stmt, Failure> {
-  let _ = ident(property)?;
-  std::result::Result::Ok(typewright::domain::ts_module::stmt::Stmt::Expression(
-    publish_call(std::vec![
-      typewright::domain::ts_module::expr::Expr::string(property),
-      value,
-    ])?,
-  ))
+  typewright_boa::kit::set_global::set_global(property, value)
 }
 
 /// `callee.method(args...)` as a statement.
@@ -92,19 +87,14 @@ pub fn session(
   kickoffs: std::vec::Vec<typewright::domain::vectors::kickoff::Kickoff>,
   reads: &[&str],
 ) -> std::result::Result<typewright::domain::vectors::script_session::ScriptSession, Failure> {
-  let location =
-    typewright::domain::vectors::host::host_location::HostLocation::new("https://example.test/")?;
-  std::result::Result::Ok(typewright::domain::vectors::script_session::ScriptSession {
-    preludes: std::vec::Vec::new(),
-    artifact: script(body),
-    stub_modules: std::vec::Vec::new(),
-    kickoffs,
-    reads: reads
-      .iter()
-      .map(|read| path(read))
-      .collect::<std::result::Result<std::vec::Vec<_>, Failure>>()?,
-    host: typewright::domain::vectors::host::host_fixture::HostFixture::empty(location),
-  })
+  kickoffs
+    .into_iter()
+    .fold(
+      typewright_boa::kit::session_builder::SessionBuilder::classic(body),
+      |builder, kickoff| builder.kickoff(kickoff),
+    )
+    .reads(reads)
+    .build()
 }
 
 /// A one-segment global path.
@@ -253,31 +243,14 @@ pub fn values(
   body: std::vec::Vec<Stmt>,
   reads: &[&str],
 ) -> std::result::Result<std::vec::Vec<serde_json::Value>, Failure> {
-  let outcome = typewright_boa::run_session::run_session(&session(body, std::vec![], reads)?)?;
-  outcome
-    .values
-    .into_iter()
-    .map(|row| match row.value {
-      typewright::domain::vectors::read_value::ReadValue::Json(value) => {
-        std::result::Result::Ok(value)
-      }
-      typewright::domain::vectors::read_value::ReadValue::Undefined => std::result::Result::Err(
-        Failure::from(std::format!("`{}` read as undefined", row.path)),
-      ),
-    })
-    .collect()
+  typewright_boa::kit::read_values::read_values(&session(body, std::vec![], reads)?)
 }
 
 /// The refusal a script's run ends in.
 pub fn failure_of(
   body: std::vec::Vec<Stmt>,
 ) -> std::result::Result<typewright_boa::harness_error::HarnessError, Failure> {
-  match typewright_boa::run_session::run_session(&session(body, std::vec![], &[])?) {
-    std::result::Result::Err(error) => std::result::Result::Ok(error),
-    std::result::Result::Ok(outcome) => std::result::Result::Err(Failure::from(std::format!(
-      "expected a failure, got {outcome:?}"
-    ))),
-  }
+  typewright_boa::kit::refusal_of::refusal_of(&session(body, std::vec![], &[])?)
 }
 
 /// `Promise.resolve().then(() => { body }).catch((e) => { handler })`: runs `body`, and `handler` (which sees the
@@ -287,12 +260,7 @@ pub fn caught(
   body: std::vec::Vec<Stmt>,
   handler: std::vec::Vec<Stmt>,
 ) -> std::result::Result<Stmt, Failure> {
-  let ran = call(
-    call(name("Promise")?, "resolve", std::vec![])?,
-    "then",
-    std::vec![thunk(body)],
-  )?;
-  std::result::Result::Ok(run(call(ran, "catch", std::vec![listener_of(handler)?])?))
+  typewright_boa::kit::caught::caught(body, handler)
 }
 
 /// `publish('<global>', document.createElement(tag))`, with each `(name, value)` set as an attribute.
@@ -362,21 +330,7 @@ pub fn refusal(
   prelude: std::vec::Vec<Stmt>,
   body: std::vec::Vec<Stmt>,
 ) -> std::result::Result<(std::string::String, std::string::String), Failure> {
-  let mut all = prelude;
-  all.push(caught(
-    body,
-    std::vec![
-      keep("refused_name", dot(name("e")?, "name")?)?,
-      keep("refused_message", dot(name("e")?, "message")?)?,
-    ],
-  )?);
-  let found = read(all, &["refused_name", "refused_message"])?;
-  match (&found[0], &found[1]) {
-    (serde_json::Value::String(kind), serde_json::Value::String(message)) => {
-      std::result::Result::Ok((kind.clone(), message.clone()))
-    }
-    other => std::result::Result::Err(Failure::from(std::format!("the refusal read as {other:?}"))),
-  }
+  typewright_boa::kit::thrown::thrown(prelude, body)
 }
 
 /// `publish(args...)` as an expression: a call to the host's publish global (`PUBLISH_GLOBAL`, the one
@@ -386,10 +340,5 @@ pub fn refusal(
 pub fn publish_call(
   args: std::vec::Vec<typewright::domain::ts_module::expr::Expr>,
 ) -> std::result::Result<typewright::domain::ts_module::expr::Expr, Failure> {
-  std::result::Result::Ok(typewright::domain::ts_module::expr::Expr::call(
-    typewright::domain::ts_module::expr::Expr::ident(ident(
-      typewright::domain::vectors::host::publish_global::PUBLISH_GLOBAL,
-    )?),
-    args,
-  ))
+  typewright_boa::kit::publish_call::publish_call(args)
 }

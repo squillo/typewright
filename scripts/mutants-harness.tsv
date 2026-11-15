@@ -66,3 +66,9 @@ H18-the-depth-limit-is-never-enforced	harness/src/from_js.rs	if stack.len() >= M
 H19-the-depth-limit-is-one-too-loose	harness/src/from_js.rs	stack.len() >= MAX_DEPTH	stack.len() > MAX_DEPTH	1	-
 H20-the-depth-limit-is-one-too-tight	harness/src/from_js.rs	stack.len() >= MAX_DEPTH	stack.len() + 1 >= MAX_DEPTH	1	-
 H21-the-depth-limit-is-far-too-loose	harness/src/from_js.rs	const MAX_DEPTH: usize = 64;	const MAX_DEPTH: usize = 1024;	1	-
+H66-a-missing-read-is-not-named	harness/src/kit/read_values.rs	"`{}` read as undefined", row.path	"`{}` read as undefined", ""	1	-
+H67-assert-reads-accepts-a-wrong-value	harness/src/kit/assert_reads.rs	if wanted != got {	if false {	1	-
+H68-assert-fails-ignores-the-stage	harness/src/kit/assert_fails.rs	if found == stage && message.contains(fragment)	if message.contains(fragment)	1	-
+H69-assert-fails-ignores-the-message	harness/src/kit/assert_fails.rs	if found == stage && message.contains(fragment)	if found == stage	1	-
+H70-assert-pins-accepts-other-bytes	harness/src/kit/assert_pins.rs	if printed != pinned {	if false {	1	-
+H71-set-global-skips-the-name-check	harness/src/kit/set_global.rs	let _ = typewright::domain::js_literal::js_ident::JsIdent::new(name)?;	let _ = name;	1	-
