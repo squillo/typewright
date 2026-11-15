@@ -19,6 +19,7 @@
 //!   `ScriptInTrustedHtml { script }` (Scott's ruling D1: every `<script` start is refused, so there is no
 //!   foreign offset). Never pushed, so no consumer exists. Its message test changed with it (Scott's per-edit
 //!   permission).
+//! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `JsonNumberNotExact` and `JsonTooDeep`, appended last, both produced by `json_expr`.
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -73,6 +74,24 @@ pub enum PrintError {
   ScriptInTrustedHtml {
     /// The byte offset of the first `<script` start.
     script: usize,
+  },
+  /// A JSON integer cannot be held by a JavaScript number without changing value (it is beyond what an
+  /// `f64` represents exactly). Returned only by `domain::ts_module::json_expr::json_expr`. Appended last
+  /// (TW-11 L13).
+  #[error(
+    "the JSON number {digits} cannot be a JavaScript number without changing value: pass it as a string, \
+     or keep it within what an f64 holds exactly"
+  )]
+  JsonNumberNotExact {
+    /// The integer, as JSON spelled it.
+    digits: std::string::String,
+  },
+  /// A JSON value nests deeper than the converter walks. Returned only by
+  /// `domain::ts_module::json_expr::json_expr`. Appended last (TW-11 L13).
+  #[error("the JSON value nests deeper than {limit} levels, the bound the converter walks")]
+  JsonTooDeep {
+    /// The bound, `json_expr::JSON_DEPTH_LIMIT`.
+    limit: usize,
   },
 }
 

@@ -121,3 +121,11 @@ X117-the-async-keyword-is-misspelled	src/domain/ts_module/token.rs	Token::Async 
 X118-the-digest-word-for-an-async-arrow	tests/corpus/digest.rs	out.push_str("(asyncarrow");	out.push_str("(arrow");	1	-
 X119-the-digest-word-for-await	tests/corpus/digest.rs	out.push_str("(await ");	out.push_str("(wait ");	1	-
 X120-an-async-declaration-digests-as-a-plain-one	tests/corpus/digest.rs	if declared.is_async {	if false {	1	-
+X121-the-json-depth-bound-is-one-short	src/domain/ts_module/json_expr.rs	if depth > JSON_DEPTH_LIMIT {	if depth >= JSON_DEPTH_LIMIT {	1	-
+X122-the-json-depth-bound-is-gone	src/domain/ts_module/json_expr.rs	if depth > JSON_DEPTH_LIMIT {	if false {	1	-
+X123-an-inexact-json-integer-is-rounded	src/domain/ts_module/json_expr.rs	if float as i128 == whole =>	if true =>	1	-
+X124-a-json-array-does-not-count-its-depth	src/domain/ts_module/json_expr.rs	convert(item, depth + 1)	convert(item, depth)	1	-
+X125-a-json-object-does-not-count-its-depth	src/domain/ts_module/json_expr.rs	convert(member, depth + 1)	convert(member, depth)	1	-
+X126-a-json-boolean-is-inverted	src/domain/ts_module/json_expr.rs	Expr::boolean(*flag)	Expr::boolean(!*flag)	1	-
+X127-the-refused-json-number-loses-its-digits	src/domain/ts_module/json_expr.rs	digits: number.to_string(),	digits: std::string::String::new(),	1	-
+X128-json-null-becomes-false	src/domain/ts_module/json_expr.rs	std::result::Result::Ok(crate::domain::ts_module::expr::Expr::null())	std::result::Result::Ok(crate::domain::ts_module::expr::Expr::boolean(false))	1	-

@@ -38,6 +38,7 @@
 //! - 2026-11-09T21:09:25Z @AI(PRD-875-EXT /loop, the STC lane request for EB-4 Firefox): `fragment` is filled (no longer a placeholder) and `fragment_printer` declared beside it (the public print entry for a `Fragment`); inserted in the first block in rustfmt order, so no existing line moved.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comment` and `comment_printer` declared, appended last.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `function_decl` and `function_decl_printer` declared, appended last.
+//! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `json_expr` declared, appended last.
 
 pub mod decl;
 pub mod expr;
@@ -98,3 +99,5 @@ pub(crate) mod comment_printer;
 // PRD-875-EXT TW-11 S1 (L1): the function declaration and its printer, appended last.
 pub mod function_decl;
 pub(crate) mod function_decl_printer;
+// PRD-875-EXT TW-11 S1 (L13): a JSON value as a model expression, appended last.
+pub mod json_expr;

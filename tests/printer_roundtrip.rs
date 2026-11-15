@@ -36,6 +36,7 @@
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `comparisons_are_emitted_for_the_oracle`: byte pins and the corpus pair `compare`, with the two shapes TypeScript would misread.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `function_declarations_are_emitted_for_the_oracle`: byte pins and the corpus pairs `function` and `function_module`.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `async_and_await_are_emitted_for_the_oracle`: byte pins and the corpus pairs `async` and `async_module`.
+//! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `a_json_value_is_emitted_for_the_oracle`: the byte pin and the corpus pair `json`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2119,5 +2120,35 @@ fn async_and_await_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "export async function sum(left, right) {\n  return left + right;\n}\n"
   );
   corpus::emit("async_module", &module)?;
+  Ok(())
+}
+
+#[test]
+fn a_json_value_is_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a JSON value holding every kind, nested, with keys that are and are not identifiers and a string
+  // carrying a script close tag, converts, prints the same bytes twice, and is written to the corpus as `json`.
+  // Justification: the conversion builds only existing nodes, so the oracle needs no new word: oxc must read
+  // the printed literal back as the object, arrays and scalars the conversion built, in key order.
+  let value = serde_json::json!({
+    "zeta": [1, -2.5, 9007199254740992_i64, true, null],
+    "alpha": {"with space": "</script>", "10": [[]], "nested": {"deep": [{"k": "v"}]}},
+    "": false
+  });
+  let built = typewright::domain::ts_module::json_expr::json_expr(&value)?;
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![Stmt::Expression(Expr::call(name("use")?, vec![built]))],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  use({ '': false, alpha: { '10': [[]], nested: { deep: [{ k: 'v' }] }, 'with space': '\\u003c/script>' }, zeta: [1, -2.5, 9007199254740992, true, null] });\n})();\n"
+  );
+  corpus::emit("json", &module)?;
   Ok(())
 }

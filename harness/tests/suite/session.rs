@@ -11,6 +11,7 @@
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `the_comparisons_evaluate_as_the_model_holds_them`.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `a_function_declaration_is_callable_before_its_line`: hoisting, shown in the engine.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `an_async_program_settles_and_an_awaited_rejection_fails_the_session`.
+//! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `a_converted_json_value_evaluates_back_to_the_same_json`.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -608,5 +609,43 @@ fn an_async_program_settles_and_an_awaited_rejection_fails_the_session()
     }
     other => std::panic!("expected ScriptFailed at jobs, got {other:?}"),
   }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_converted_json_value_evaluates_back_to_the_same_json() -> std::result::Result<(), Failure> {
+  // Test: each JSON value in the table, converted by `json_expr`, printed, run in the engine and read
+  // back, is the value it started as: scalars, a string holding a quote, a script close tag, a line
+  // separator and an astral character, the largest exact integers, a fraction, empty and nested arrays
+  // and objects, and keys that are not identifiers.
+  // Justification: the conversion's whole claim is "evaluates to this value". A wrong key order would not
+  // show here (objects compare unordered), which is why the byte pins hold it; a lost member, a rounded
+  // number or a mis-encoded string would.
+  let table = std::vec![
+    serde_json::json!(null),
+    serde_json::json!(true),
+    serde_json::json!(0),
+    serde_json::json!(-1.5),
+    serde_json::json!(9007199254740992_i64),
+    serde_json::json!(-9007199254740992_i64),
+    serde_json::json!("it's \"quoted\" </script> \u{2028} \u{1f600}"),
+    serde_json::json!([]),
+    serde_json::json!({}),
+    serde_json::json!([[1, [2, [3]]], {"a": [true, null]}]),
+    serde_json::json!({"with space": 1, "10": "ten", "": false, "nested": {"k": ["v"]}}),
+  ];
+  let mut body = std::vec::Vec::new();
+  let mut names = std::vec::Vec::new();
+  for (index, value) in table.iter().enumerate() {
+    let global = std::format!("json_{index}");
+    body.push(crate::common::set_global(
+      &global,
+      typewright::domain::ts_module::json_expr::json_expr(value)?,
+    )?);
+    names.push(global);
+  }
+  let reads: std::vec::Vec<&str> = names.iter().map(std::string::String::as_str).collect();
+  // `null` reads back as JSON null, so every row goes through the same strict read.
+  std::assert_eq!(crate::common::values(body, &reads)?, table);
   std::result::Result::Ok(())
 }
