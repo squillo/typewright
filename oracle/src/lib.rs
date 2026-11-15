@@ -32,12 +32,14 @@
 //! - 2026-11-15T00:04:00Z @AI(PRD-875-EXT audit): the doc lists the third check, `check_digest` (the R3 lowering
 //!   check, in the crate since P2), and no longer says R3 is another rung; `#![forbid(unsafe_code)]`, as the
 //!   generator and the harness already carry.
+//! - 2026-11-15T01:40:00Z @AI(PRD-875-EXT TW-11 S1): `comment_text`, the read-back of a printed comment for the digest.
 
 #![forbid(unsafe_code)]
 
 pub mod check_digest;
 pub mod check_html_corpus;
 pub mod check_pair;
+pub mod comment_text;
 pub mod corpus;
 pub mod describe;
 pub mod digest;

@@ -26,6 +26,7 @@
 //! - 2026-11-08T20:59:44Z @AI(PRD-875-EXT W6 landing lane E): eighteen rows for the construct (arguments, none, a call or a member of a call as the callee, a member path, a construct in the chain, a loose
 //!   callee, one under TypeScript), the array (empty, nested, assignment-level items) and `>` (plain, right-nested, against `+` and `===`), each with its hand-derived digest and a one-token
 //!   tamper; one test marks what the new nodes' grammar does not cover; no existing row or test changed.
+//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): nine comment rows: each printed shape, the decoded escapes, a comment where it sits (between statements, after the last, inside a nested block), and the two unsupported forms.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -771,6 +772,69 @@ fn rows() -> std::vec::Vec<Row> {
       "(expr (call (name x) (binary gt (binary eq (name a) (name b)) (name c))))",
       "(a === b) > c",
       "a === b > c"
+    ),
+    js(
+      "a one-line block comment",
+      "/* note */\n  x();",
+      "(comment block \"note\") (expr (call (name x)))",
+      "note",
+      "nope"
+    ),
+    js(
+      "a one-line doc comment is not a block comment",
+      "/** note */\n  x();",
+      "(comment doc \"note\") (expr (call (name x)))",
+      "/** ",
+      "/* "
+    ),
+    ts(
+      "a doc comment of several lines, one of them empty",
+      "/**\n   * one\n   *\n   * two\n   */\n  x();",
+      "(comment doc \"one\" \"\" \"two\") (expr (call (name x)))",
+      "two",
+      "too"
+    ),
+    js(
+      "a comment's escapes are decoded",
+      "/* a *\\/ b \\u{3c}/script \\\\ \\n */\n  x();",
+      "(comment block \"a */ b </script \\\\ \\u{a}\") (expr (call (name x)))",
+      "\\u{3c}",
+      "\\u{3e}"
+    ),
+    js(
+      "a comment is written where it sits",
+      "x();\n  /* mid */\n  y();",
+      "(expr (call (name x))) (comment block \"mid\") (expr (call (name y)))",
+      "x();\n  /* mid */",
+      "/* mid */\n  x();"
+    ),
+    js(
+      "a comment after the last statement of a body",
+      "x();\n  /* tail */",
+      "(expr (call (name x))) (comment block \"tail\")",
+      "/* tail */",
+      "/* tail */\n  y();"
+    ),
+    js(
+      "a comment inside a nested block stays inside it",
+      "if (a) {\n    /* in */\n  }",
+      "(if (name a) (then (comment block \"in\")))",
+      "{\n    /* in */\n  }",
+      "{\n  }\n  /* in */"
+    ),
+    js(
+      "a line comment is outside the grammar",
+      "// note\n  x();",
+      "(unsupported comment) (expr (call (name x)))",
+      "// note",
+      "/* note */"
+    ),
+    js(
+      "a comment in a shape the printer does not write is outside the grammar",
+      "/*note*/\n  x();",
+      "(unsupported comment) (expr (call (name x)))",
+      "/*note*/",
+      "/* note */"
     ),
   ]
 }

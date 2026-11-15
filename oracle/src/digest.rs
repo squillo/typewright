@@ -14,7 +14,8 @@
 //! program := (program ITEM*)        ITEM := (iife STMT*) | (import STR) | (import STR (names (NAME NAME)*))
 //!                                         | (export const BIND EXPR) | (export let BIND [EXPR])
 //! STMT    := (const BIND EXPR) | (let BIND [EXPR]) | (expr EXPR) | (return [EXPR]) | (block STMT*)
-//!          | (if EXPR (then STMT*) [(else STMT*)])
+//!          | (if EXPR (then STMT*) [(else STMT*)]) | COMMENT
+//! COMMENT := (comment block|doc STR+)   one STR per line, DECODED; also an ITEM. Written where it sits.
 //! BIND    := (bind NAME [TYPE])     TYPE only where the TypeScript parse carries one
 //! EXPR    := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!          | (call EXPR EXPR*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
@@ -50,6 +51,7 @@
 //! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): the `-`, `*`, `/` and `%`
 //!   operators digest as the binary words `sub`, `mul`, `div` and `rem` (oxc's `Subtraction`, `Multiplication`, `Division`, `Remainder`),
 //!   the same words the generator's digest writes for `BinaryOp::Subtract`, `Multiply`, `Divide`, `Remainder`; no existing node changed.
+//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): comments are read: a `Sink` carries the parse's comments and writes `(comment block|doc STR+)` where each one sits, decoded by `comment_text`; a line comment or a shape the printer does not write is `(unsupported comment)`. Every function takes the sink in place of the string; no existing word changed.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -71,7 +73,21 @@ pub fn digest(
       diagnostics: crate::describe::describe(&parsed.diagnostics),
     });
   }
-  let mut out = std::string::String::from("(program");
+  let mut out = Sink {
+    text: std::string::String::from("(program"),
+    source,
+    comments: parsed
+      .program
+      .comments
+      .iter()
+      .map(|comment| PrintedComment {
+        start: comment.span.start,
+        block: comment.is_block(),
+        content: comment.content_span(),
+      })
+      .collect(),
+    next: 0,
+  };
   for directive in &parsed.program.directives {
     out.push_str(" (directive ");
     out.push_str(&string(directive.directive.as_str()));
@@ -79,12 +95,72 @@ pub fn digest(
   }
   if !is_the_empty_module(&parsed.program.body) {
     for statement in &parsed.program.body {
+      out.comments_before(oxc::span::GetSpan::span(statement).start);
       out.push(' ');
       item(statement, &mut out);
     }
   }
+  out.comments_before(u32::MAX);
   out.push(')');
-  std::result::Result::Ok(out)
+  std::result::Result::Ok(out.text)
+}
+
+/// One comment of the parse: where it starts, whether it is a block comment, and the span of its text.
+struct PrintedComment {
+  start: u32,
+  block: bool,
+  content: oxc::span::Span,
+}
+
+/// The digest being written, with the comments of the parse that have not been written yet. A comment has
+/// no node in oxc's tree, so it is written where it SITS: before the first statement that starts after it,
+/// or at the end of the statement list that holds it.
+struct Sink<'s> {
+  text: std::string::String,
+  source: &'s str,
+  comments: std::vec::Vec<PrintedComment>,
+  next: usize,
+}
+
+impl Sink<'_> {
+  fn push(&mut self, ch: char) {
+    self.text.push(ch);
+  }
+
+  fn push_str(&mut self, text: &str) {
+    self.text.push_str(text);
+  }
+
+  /// ` (comment block|doc STR*)` for every comment not yet written that starts before `position`.
+  fn comments_before(&mut self, position: u32) {
+    while let std::option::Option::Some(comment) = self.comments.get(self.next) {
+      if comment.start >= position {
+        return;
+      }
+      let read = match comment.block {
+        true => self
+          .source
+          .get(comment.content.start as usize..comment.content.end as usize)
+          .and_then(crate::comment_text::comment_text),
+        false => std::option::Option::None,
+      };
+      self.next += 1;
+      match read {
+        std::option::Option::Some((doc, lines)) => {
+          self.text.push_str(match doc {
+            true => " (comment doc",
+            false => " (comment block",
+          });
+          for line in &lines {
+            self.text.push(' ');
+            self.text.push_str(&string(line));
+          }
+          self.text.push(')');
+        }
+        std::option::Option::None => self.text.push_str(" (unsupported comment)"),
+      }
+    }
+  }
 }
 
 /// Whether `body` is exactly the one statement `export {};`, which is how the printer keeps an EMPTY module
@@ -98,7 +174,7 @@ fn is_the_empty_module(body: &[oxc::ast::ast::Statement]) -> bool {
 }
 
 /// One top-level statement: an import, an export, the house IIFE, or (anything else) a statement.
-fn item(statement: &oxc::ast::ast::Statement, out: &mut std::string::String) {
+fn item(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
   match statement {
     oxc::ast::ast::Statement::ImportDeclaration(import) => {
       out.push_str("(import ");
@@ -136,7 +212,7 @@ fn item(statement: &oxc::ast::ast::Statement, out: &mut std::string::String) {
       match house_iife(&expression.expression) {
         std::option::Option::Some(body) => {
           out.push_str("(iife");
-          statements(&body.statements, out);
+          statements(&body.statements, body.span.end, out);
           out.push(')');
         }
         std::option::Option::None => statement_digest(statement, out),
@@ -172,16 +248,19 @@ fn house_iife<'a, 'b>(
   }
 }
 
-/// ` STMT` for each statement, each preceded by one space.
-fn statements(list: &[oxc::ast::ast::Statement], out: &mut std::string::String) {
+/// ` STMT` for each statement, each preceded by one space, with the comments that sit between them and
+/// before `end`, the end of the list's own braces.
+fn statements(list: &[oxc::ast::ast::Statement], end: u32, out: &mut Sink<'_>) {
   for statement in list {
+    out.comments_before(oxc::span::GetSpan::span(statement).start);
     out.push(' ');
     statement_digest(statement, out);
   }
+  out.comments_before(end);
 }
 
 /// One statement.
-fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut std::string::String) {
+fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
   match statement {
     oxc::ast::ast::Statement::VariableDeclaration(declaration) => variable(declaration, "(", out),
     oxc::ast::ast::Statement::ExpressionStatement(expression) => {
@@ -199,7 +278,7 @@ fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut std::string:
     },
     oxc::ast::ast::Statement::BlockStatement(block) => {
       out.push_str("(block");
-      statements(&block.body, out);
+      statements(&block.body, block.span.end, out);
       out.push(')');
     }
     oxc::ast::ast::Statement::IfStatement(branch) => {
@@ -220,20 +299,16 @@ fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut std::string:
 }
 
 /// The statements of `statement` when it is a block, else a marker (the printer only prints blocks).
-fn block_body(statement: &oxc::ast::ast::Statement, out: &mut std::string::String) {
+fn block_body(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
   match statement {
-    oxc::ast::ast::Statement::BlockStatement(block) => statements(&block.body, out),
+    oxc::ast::ast::Statement::BlockStatement(block) => statements(&block.body, block.span.end, out),
     _ => out.push_str(" (unsupported non-block-branch)"),
   }
 }
 
 /// `OPEN const BIND EXPR)` / `OPEN let BIND [EXPR])` for a declaration of exactly one `const` or `let`
 /// binding, where `OPEN` is `(` for a statement and `(export ` for an export.
-fn variable(
-  declaration: &oxc::ast::ast::VariableDeclaration,
-  open: &str,
-  out: &mut std::string::String,
-) {
+fn variable(declaration: &oxc::ast::ast::VariableDeclaration, open: &str, out: &mut Sink<'_>) {
   let word = match declaration.kind {
     oxc::ast::ast::VariableDeclarationKind::Const => "const",
     oxc::ast::ast::VariableDeclarationKind::Let => "let",
@@ -261,7 +336,7 @@ fn variable(
 fn binding(
   pattern: &oxc::ast::ast::BindingPattern,
   annotation: std::option::Option<&oxc::ast::ast::TSTypeAnnotation>,
-  out: &mut std::string::String,
+  out: &mut Sink<'_>,
 ) {
   match pattern {
     oxc::ast::ast::BindingPattern::BindingIdentifier(identifier) => {
@@ -278,7 +353,7 @@ fn binding(
 }
 
 /// One expression.
-fn expr(expression: &oxc::ast::ast::Expression, out: &mut std::string::String) {
+fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
   match expression {
     oxc::ast::ast::Expression::StringLiteral(literal) => {
       out.push_str("(str ");
@@ -413,7 +488,7 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut std::string::String) {
 }
 
 /// A `new` expression: `(new CALLEE ARG*)`. Type arguments and a spread argument are marked, never skipped.
-fn construct_digest(construct: &oxc::ast::ast::NewExpression, out: &mut std::string::String) {
+fn construct_digest(construct: &oxc::ast::ast::NewExpression, out: &mut Sink<'_>) {
   if construct.type_arguments.is_some() {
     out.push_str("(unsupported type-arguments)");
     return;
@@ -431,7 +506,7 @@ fn construct_digest(construct: &oxc::ast::ast::NewExpression, out: &mut std::str
 }
 
 /// An array literal: `(array ITEM*)`. A spread element and a hole are marked, never skipped.
-fn array_digest(array: &oxc::ast::ast::ArrayExpression, out: &mut std::string::String) {
+fn array_digest(array: &oxc::ast::ast::ArrayExpression, out: &mut Sink<'_>) {
   out.push_str("(array");
   for element in &array.elements {
     out.push(' ');
@@ -452,7 +527,7 @@ fn array_digest(array: &oxc::ast::ast::ArrayExpression, out: &mut std::string::S
 }
 
 /// A unary expression: `!`, `typeof`, or the minus of a numeric literal (a negative number).
-fn unary_digest(unary: &oxc::ast::ast::UnaryExpression, out: &mut std::string::String) {
+fn unary_digest(unary: &oxc::ast::ast::UnaryExpression, out: &mut Sink<'_>) {
   match unary.operator {
     oxc::ast::ast::UnaryOperator::LogicalNot => {
       out.push_str("(unary not ");
@@ -488,7 +563,7 @@ fn negated_number(expression: &oxc::ast::ast::Expression) -> std::option::Option
 }
 
 /// An assignment target as the expression it is.
-fn target(target: &oxc::ast::ast::AssignmentTarget, out: &mut std::string::String) {
+fn target(target: &oxc::ast::ast::AssignmentTarget, out: &mut Sink<'_>) {
   match target {
     oxc::ast::ast::AssignmentTarget::AssignmentTargetIdentifier(identifier) => {
       out.push_str("(name ");
@@ -507,7 +582,7 @@ fn target(target: &oxc::ast::ast::AssignmentTarget, out: &mut std::string::Strin
 }
 
 /// An arrow function with a block body.
-fn arrow_digest(arrow: &oxc::ast::ast::ArrowFunctionExpression, out: &mut std::string::String) {
+fn arrow_digest(arrow: &oxc::ast::ast::ArrowFunctionExpression, out: &mut Sink<'_>) {
   let oxc::ast::ast::ArrowFunctionBody::FunctionBody(body) = &arrow.body else {
     out.push_str("(unsupported expression-bodied-arrow)");
     return;
@@ -536,12 +611,12 @@ fn arrow_digest(arrow: &oxc::ast::ast::ArrowFunctionExpression, out: &mut std::s
     out.push(')');
   }
   out.push_str(" (body");
-  statements(&body.statements, out);
+  statements(&body.statements, body.span.end, out);
   out.push_str("))");
 }
 
 /// One object-literal entry.
-fn entry(property: &oxc::ast::ast::ObjectPropertyKind, out: &mut std::string::String) {
+fn entry(property: &oxc::ast::ast::ObjectPropertyKind, out: &mut Sink<'_>) {
   let oxc::ast::ast::ObjectPropertyKind::ObjectProperty(property) = property else {
     out.push_str("(unsupported spread-property)");
     return;
@@ -572,7 +647,7 @@ fn entry(property: &oxc::ast::ast::ObjectPropertyKind, out: &mut std::string::St
 }
 
 /// One type; a union is flattened through nested unions and parentheses.
-fn ty(annotation: &oxc::ast::ast::TSType, out: &mut std::string::String) {
+fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
   match annotation {
     oxc::ast::ast::TSType::TSVoidKeyword(_) => out.push_str("(ty void)"),
     oxc::ast::ast::TSType::TSNullKeyword(_) => out.push_str("(ty null)"),

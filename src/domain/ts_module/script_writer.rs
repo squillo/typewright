@@ -33,6 +33,7 @@
 //!   LED by an object literal but not equal to one (`{}.b;`) printed as a block.
 //! - 2026-11-01T18:28:22Z @AI(PRD-875-EXT P11 step A1, step 10): `spaced(token)`, a token with one space on each side, for the ten
 //!   printer sites that open-coded `space, token, space`; `space` already never doubles or leads a line, so no byte moves.
+//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comment_line`, the only way caller text reaches a comment: through the one comment encoder.
 
 /// The printer's output buffer and position.
 #[derive(Debug)]
@@ -155,6 +156,14 @@ impl ScriptWriter {
   /// Closes one indent level (never below zero).
   pub(crate) fn dedent(&mut self) {
     self.depth = self.depth.saturating_sub(1);
+  }
+
+  /// Writes one line of a comment: the fixed `open`, then `text` through the one comment encoder, then the
+  /// fixed `close`. This is the only way caller text reaches a comment.
+  pub(crate) fn comment_line(&mut self, open: &'static str, text: &str, close: &'static str) {
+    self.push(open);
+    crate::domain::js_literal::encode_comment::encode_comment_into(&mut self.out, text);
+    self.out.push_str(close);
   }
 
   /// The text written.

@@ -12,6 +12,7 @@
 //! Revision History
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW leaf: `print_items` and its private helpers.
 //! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 2 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
+//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `ModuleItem::Comment` arm, printed by `comment_printer`.
 
 /// Writes `items`, one per line (`export {};` when there are none).
 pub(crate) fn print_items(
@@ -68,6 +69,9 @@ fn print_item(
     }
     crate::domain::ts_module::module_item::ModuleItem::Run(body) => {
       crate::domain::ts_module::iife_printer::print_iife(writer, body, projection)
+    }
+    crate::domain::ts_module::module_item::ModuleItem::Comment(comment) => {
+      crate::domain::ts_module::comment_printer::print_comment(writer, comment)
     }
   }
 }

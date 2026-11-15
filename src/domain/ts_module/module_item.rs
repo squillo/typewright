@@ -10,6 +10,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW. `Import`, `ExportConst`, `ExportLet`, `Run`.
+//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `ModuleItem::Comment`, appended last: a comment between items.
 
 /// One top-level item of an ES module.
 #[derive(Debug, Clone, PartialEq)]
@@ -37,4 +38,6 @@ pub enum ModuleItem {
   },
   /// The house IIFE of these statements, `(function () { … })();`.
   Run(std::vec::Vec<crate::domain::ts_module::stmt::Stmt>),
+  /// A block comment or a JSDoc comment between items (`comment::Comment`). Appended last (TW-11 L11).
+  Comment(crate::domain::ts_module::comment::Comment),
 }

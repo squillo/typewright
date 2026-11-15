@@ -84,3 +84,12 @@ X80-the-first-isolate-is-raw	src/domain/js_literal/encode_comment.rs	'\u{2066}'.
 X81-a-comment-escape-keeps-its-leading-zeros	src/domain/js_literal/encode_comment.rs	.skip_while(|digit| *digit == 0)	.skip_while(|_| false)	1	-
 X82-the-zero-code-point-prints-no-digit	src/domain/js_literal/encode_comment.rs	if !wrote {	if wrote {	1	-
 X83-a-closer-is-broken-anywhere-after-a-star	src/domain/js_literal/encode_comment.rs	head.ends_with(before)	head.contains(before)	1	-
+X84-a-one-line-doc-comment-opens-as-a-block	src/domain/ts_module/comment_printer.rs	true => "/** ",	true => "/* ",	1	-
+X85-a-one-line-block-comment-opens-as-a-doc	src/domain/ts_module/comment_printer.rs	false => "/* ",	false => "/** ",	1	-
+X86-a-doc-comment-of-several-lines-opens-as-a-block	src/domain/ts_module/comment_printer.rs	true => "/**",	true => "/*",	1	-
+X87-a-block-comment-of-several-lines-opens-as-a-doc	src/domain/ts_module/comment_printer.rs	false => "/*",	false => "/**",	1	-
+X88-an-empty-comment-line-keeps-a-trailing-space	src/domain/ts_module/comment_printer.rs	true => writer.fixed(" *"),	true => writer.comment_line(" * ", line, ""),	1	-
+X89-the-lines-after-the-first-are-dropped	src/domain/ts_module/comment_printer.rs	if comment.rest.is_empty() {	if true {	1	-
+X90-the-closer-of-several-lines-loses-its-indent	src/domain/ts_module/comment_printer.rs	writer.fixed(" */");	writer.fixed("*/");	1	-
+X91-the-first-line-of-several-is-dropped	src/domain/ts_module/comment_printer.rs	for line in comment.lines() {	for line in comment.lines().skip(1) {	1	-
+X92-comment-text-bypasses-the-encoder	src/domain/ts_module/script_writer.rs	crate::domain::js_literal::encode_comment::encode_comment_into(&mut self.out, text);	self.out.push_str(text);	1	-

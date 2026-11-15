@@ -72,3 +72,16 @@ O66-the-oxc-digest-word-for-subtraction	oracle/src/digest.rs	BinaryOperator::Sub
 O67-the-oxc-digest-word-for-multiplication	oracle/src/digest.rs	BinaryOperator::Multiplication => "mul",	BinaryOperator::Multiplication => "times",	1	-
 O68-the-oxc-digest-word-for-division	oracle/src/digest.rs	BinaryOperator::Division => "div",	BinaryOperator::Division => "over",	1	-
 O69-the-oxc-digest-word-for-remainder	oracle/src/digest.rs	BinaryOperator::Remainder => "rem",	BinaryOperator::Remainder => "mod",	1	-
+O70-a-doc-comment-reads-as-a-block	oracle/src/comment_text.rs	std::option::Option::Some(rest) => (true, rest),	std::option::Option::Some(rest) => (false, rest),	1	-
+O71-the-closer-escape-decodes-to-a-backslash	oracle/src/comment_text.rs	'/' => out.push('/'),	'/' => out.push('\\'),	1	-
+O72-the-line-feed-escape-decodes-to-a-letter	oracle/src/comment_text.rs	'n' => out.push('\n'),	'n' => out.push('n'),	1	-
+O73-the-carriage-return-escape-decodes-to-a-letter	oracle/src/comment_text.rs	'r' => out.push('\r'),	'r' => out.push('r'),	1	-
+O74-an-unknown-escape-is-kept	oracle/src/comment_text.rs	_ => return std::option::Option::None,	other => out.push(other),	1	-
+O75-an-empty-code-point-is-accepted	oracle/src/comment_text.rs	'}' if digits > 0 =>	'}' =>	1	-
+O76-a-one-line-comment-needs-no-padding	oracle/src/comment_text.rs	decode(body.strip_prefix(' ')?.strip_suffix(' ')?)?	decode(body.trim())?	1	-
+O77-text-on-the-last-row-is-accepted	oracle/src/comment_text.rs	|| !last.chars().all(|ch| ch == ' ')	|| false	1	-
+O78-text-on-the-first-row-is-accepted	oracle/src/comment_text.rs	!rows.first()?.is_empty() ||	false ||	1	-
+O79-a-row-may-open-with-several-stars	oracle/src/comment_text.rs	row.trim_start_matches(' ').strip_prefix('*')?;	row.trim_start_matches(' ').trim_start_matches('*');	1	-
+O80-a-doc-comment-digests-as-a-block	oracle/src/digest.rs	true => " (comment doc",	true => " (comment block",	1	-
+O81-every-comment-is-written-at-the-first-boundary	oracle/src/digest.rs	if comment.start >= position {	if false {	1	-
+O82-a-comment-at-the-end-of-a-list-leaves-it	oracle/src/digest.rs	  out.comments_before(end);	  let _ = end;	1	-

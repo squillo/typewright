@@ -12,9 +12,10 @@
 //! ```text
 //! program  := (program ITEM*)
 //! ITEM     := (iife STMT*) | (import STR) | (import STR (names (NAME NAME)*)) | (export const BIND EXPR)
-//!           | (export let BIND) | (export let BIND EXPR)
+//!           | (export let BIND) | (export let BIND EXPR) | COMMENT
 //! STMT     := (const BIND EXPR) | (let BIND) | (let BIND EXPR) | (expr EXPR) | (return) | (return EXPR)
-//!           | (block STMT*) | (if EXPR (then STMT*)) | (if EXPR (then STMT*) (else STMT*))
+//!           | (block STMT*) | (if EXPR (then STMT*)) | (if EXPR (then STMT*) (else STMT*)) | COMMENT
+//! COMMENT  := (comment block|doc STR+)                         one STR per line, the text the MODEL holds
 //! BIND     := (bind NAME) | (bind NAME TYPE)                    TYPE only in the TypeScript projection
 //! EXPR     := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!           | (call EXPR EXPR*) | (arrow (params BIND*) BODY) | (arrow (params BIND*) (returns TYPE) BODY)
@@ -53,6 +54,7 @@
 //! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): `BinaryOp::Subtract`,
 //!   `Multiply`, `Divide` and `Remainder` digest as the OP words `sub`, `mul`, `div` and `rem`: four new grammar words the oracle's walker
 //!   restates (`oracle/src/digest.rs`); no existing node changed.
+//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `COMMENT` word, `(comment block|doc STR+)`, for `Stmt::Comment` and `ModuleItem::Comment`: the lines as the model holds them.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -127,6 +129,9 @@ fn item_digest(
       out.push(')');
     }
     typewright::domain::ts_module::module_item::ModuleItem::Run(body) => iife(body, typed, out),
+    typewright::domain::ts_module::module_item::ModuleItem::Comment(comment) => {
+      comment_digest(comment, out);
+    }
   }
 }
 
@@ -191,7 +196,23 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
       expr(&write.as_untyped_expr(), typed, out);
       out.push(')');
     }
+    typewright::domain::ts_module::stmt::Stmt::Comment(comment) => comment_digest(comment, out),
   }
+}
+
+/// `(comment block|doc STR+)`: the comment's style and its lines AS THE MODEL HOLDS THEM, never as printed.
+/// The oracle reads the printed comment back and decodes it, so the two agree only when the printer wrote
+/// every line, in order, in the right style, through an encoding that decodes to the same text.
+fn comment_digest(comment: &typewright::domain::ts_module::comment::Comment, out: &mut String) {
+  out.push_str(match comment.style {
+    typewright::domain::ts_module::comment::CommentStyle::Block => "(comment block",
+    typewright::domain::ts_module::comment::CommentStyle::Doc => "(comment doc",
+  });
+  for line in comment.lines() {
+    out.push(' ');
+    out.push_str(&string(line));
+  }
+  out.push(')');
 }
 
 /// ` STMT` for each statement (each preceded by one space).

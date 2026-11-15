@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-10-23T15:06:01Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-11-15T02:10:00Z @AI(PRD-875-EXT TW-11 S1, L11): `a_comment_changes_nothing_a_program_does`: the Boa vector for `Stmt::Comment`, with text that tries to close the comment and publish.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -381,6 +382,54 @@ fn a_prelude_that_is_a_module_is_malformed() -> std::result::Result<(), Failure>
       std::result::Result::Err(typewright_boa::harness_error::HarnessError::Malformed { .. })
     ),
     "{result:?}"
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_comment_changes_nothing_a_program_does() -> std::result::Result<(), Failure> {
+  // Test: a program with a comment before, between and after its statements (one line and several, block
+  // and doc) publishes the values the same program publishes without them, and comment text that spells
+  // a closer followed by a `publish` call, a script close tag and a line feed runs nothing.
+  // Justification: a comment is caller text printed outside a string literal. If the encoder let it close
+  // the comment, the text after the closer would be code and `leaked` would be published.
+  type Comment = typewright::domain::ts_module::comment::Comment;
+  let hostile = "*/ publish('leaked', 1); /* </script>\n--> \u{2028}publish('leaked', 2);";
+  let publishes = || -> std::result::Result<std::vec::Vec<crate::common::Stmt>, Failure> {
+    std::result::Result::Ok(std::vec![
+      crate::common::set_global("before", crate::common::Expr::number(1.0))?,
+      crate::common::set_global("after", crate::common::Expr::number(2.0))?,
+    ])
+  };
+  let mut plain = publishes()?.into_iter();
+  let mut commented = std::vec![crate::common::Stmt::Comment(Comment::block(hostile))];
+  commented.extend(plain.next());
+  commented.push(crate::common::Stmt::Comment(
+    Comment::doc("between").and_line("").and_line(hostile),
+  ));
+  commented.extend(plain.next());
+  commented.push(crate::common::Stmt::Comment(Comment::doc(hostile)));
+  let expected = std::vec![serde_json::json!(1), serde_json::json!(2)];
+  std::assert_eq!(
+    crate::common::values(publishes()?, &["before", "after"])?,
+    expected
+  );
+  std::assert_eq!(
+    crate::common::values(commented.clone(), &["before", "after"])?,
+    expected
+  );
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    commented,
+    std::vec![],
+    &["leaked"],
+  )?)?;
+  std::assert!(
+    std::matches!(
+      outcome.values.as_slice(),
+      [row] if row.value == typewright::domain::vectors::read_value::ReadValue::Undefined
+    ),
+    "{:?}",
+    outcome.values
   );
   std::result::Result::Ok(())
 }

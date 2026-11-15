@@ -32,6 +32,7 @@
 //! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): ONE test appended LAST hands the oracle `-`, `*`, `/` and `%` by hand
 //!   (`arith`, `HouseClassic`): each left-associative at its level, against `+`, `===`, `>` and a negative literal, and the calculator's own `(a - a % b) / b`. `WIDE_OPS`, `OPS`, both
 //!   generator families and their 512 pinned programs are untouched, so no existing corpus pair or digest moves.
+//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comments_are_emitted_for_the_oracle`: byte pins of every comment shape and the corpus pairs `comment` and `comment_module`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1830,5 +1831,72 @@ fn arithmetic_is_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js()
   );
   corpus::emit("arith", &module)?;
+  Ok(())
+}
+
+/// The comments of the comment corpus pair: every printed shape, and text that tries to leave the comment.
+fn comment_shapes() -> Vec<typewright::domain::ts_module::comment::Comment> {
+  type Comment = typewright::domain::ts_module::comment::Comment;
+  vec![
+    Comment::block("the total, in cents"),
+    Comment::doc("Adds two numbers.")
+      .and_line("")
+      .and_line("@returns the sum"),
+    Comment::block("closes */ early, </script> and <!-- then --> end"),
+    Comment::doc("line one\nline two\u{2028}three").and_line("right-to-left \u{202e}override"),
+    Comment::block(""),
+    Comment::block("a\\b").and_line("").and_line(" padded "),
+  ]
+}
+
+#[test]
+fn comments_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script and an ES module that hold a comment of every printed shape (before a statement,
+  // between two, inside a nested block and after the last one, and between module items) print the pinned
+  // bytes, the same in both projections, and are written to the corpus as `comment` and `comment_module`.
+  // Justification: a comment is caller text that is not a string literal. The pins show each hostile
+  // sequence neutralised; the corpus pair lets oxc read every comment back, decode it, and compare it with
+  // the text the model holds, so a dropped, misplaced or wrongly encoded comment fails the digest.
+  let mut shapes = comment_shapes().into_iter();
+  let mut next = || shapes.next().ok_or("the comment shapes ran out");
+  let call = |callee: &str| -> Result<Stmt, Failure> {
+    Ok(Stmt::Expression(Expr::call(name(callee)?, vec![])))
+  };
+  let body = vec![
+    Stmt::Comment(next()?),
+    call("first")?,
+    Stmt::Comment(next()?),
+    Stmt::If {
+      test: name("ready")?,
+      consequent: vec![Stmt::Comment(next()?), call("second")?],
+      alternate: Some(vec![Stmt::Comment(next()?)]),
+    },
+    Stmt::Comment(next()?),
+  ];
+  let last = next()?;
+  let classic = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body.clone(),
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&classic);
+  let pinned = "(function () {\n  /* the total, in cents */\n  first();\n  /**\n   * Adds two numbers.\n   *\n   * @returns the sum\n   */\n  if (ready) {\n    /* closes *\\/ early, \\u{3c}/script> and \\u{3c}!-- then --\\u{3e} end */\n    second();\n  } else {\n    /**\n     * line one\\nline two\\u{2028}three\n     * right-to-left \\u{202e}override\n     */\n  }\n  /*  */\n})();\n";
+  std::assert_eq!(artifact.ts(), pinned);
+  std::assert_eq!(artifact.js(), pinned);
+  corpus::emit("comment", &classic)?;
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![Item::Comment(last), Item::Run(body)],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert!(
+    artifact
+      .js()
+      .starts_with("/*\n * a\\\\b\n *\n *  padded \n */\n(function () {\n"),
+    "{}",
+    artifact.js()
+  );
+  std::assert_eq!(artifact.ts(), artifact.js());
+  corpus::emit("comment_module", &module)?;
   Ok(())
 }
