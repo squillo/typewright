@@ -96,3 +96,6 @@ O90-a-rest-parameter-on-a-declaration-is-dropped	oracle/src/digest.rs	&& functio
 O91-an-exported-declaration-reads-as-a-statement	oracle/src/digest.rs	function_digest(function, "(export ", out);	function_digest(function, "(", out);	1	-
 O92-an-async-arrow-reads-as-a-plain-arrow	oracle/src/digest.rs	true => "(asyncarrow",	true => "(arrow",	1	-
 O93-await-reads-under-another-word	oracle/src/digest.rs	out.push_str("(await ");	out.push_str("(wait ");	1	-
+O94-a-default-import-reads-as-a-namespace	oracle/src/digest.rs	out.push_str(" (default ");	out.push_str(" (namespace ");	1	-
+O95-a-namespace-import-reads-as-a-default	oracle/src/digest.rs	out.push_str(" (namespace ");	out.push_str(" (default ");	1	-
+O96-a-default-export-reads-under-another-word	oracle/src/digest.rs	out.push_str("(export default ");	out.push_str("(export ");	1	-

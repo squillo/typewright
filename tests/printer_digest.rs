@@ -16,6 +16,7 @@
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `a_function_declaration_digests_with_its_name_its_parameters_and_its_body`.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `async_and_await_digest_with_their_own_words`.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `a_default_export_and_the_import_forms_digest_with_their_own_words`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -677,6 +678,42 @@ fn async_and_await_digest_with_their_own_words() -> Result<(), Failure> {
   std::assert_eq!(
     of_body(vec![Stmt::Function(declared)], false),
     "(program (iife (function f (params) (body (return (await (name a)))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_default_export_and_the_import_forms_digest_with_their_own_words() -> Result<(), Failure> {
+  // Test: `import a from`, `import * as a from` and `export default EXPR` digest as `(import STR (default a))`,
+  // `(import STR (namespace a))` and `(export default EXPR)`, and none is the digest of the named form.
+  // Justification: written by hand from the grammar. A default import binds the module's default export and a
+  // named import binds an export called by that name, so the two must never digest alike.
+  type Item = typewright::domain::ts_module::module_item::ModuleItem;
+  type Clause = typewright::domain::ts_module::import_clause::ImportClause;
+  let of_items = |items: Vec<Item>| {
+    digest::digest(
+      &typewright::domain::ts_module::module::TsModule::module(
+        typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+        items,
+      ),
+      false,
+    )
+  };
+  let import = |clause: Clause| Item::Import {
+    specifier: "x".to_string(),
+    clause,
+  };
+  std::assert_eq!(
+    of_items(vec![import(Clause::Default(id("a")?))]),
+    "(program (import \"x\" (default a)))"
+  );
+  std::assert_eq!(
+    of_items(vec![import(Clause::Namespace(id("a")?))]),
+    "(program (import \"x\" (namespace a)))"
+  );
+  std::assert_eq!(
+    of_items(vec![Item::ExportDefault(name("a")?)]),
+    "(program (export default (name a)))"
   );
   Ok(())
 }

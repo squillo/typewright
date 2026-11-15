@@ -15,6 +15,7 @@
 //!           | (export let BIND) | (export let BIND EXPR) | COMMENT
 //! STMT     := (const BIND EXPR) | (let BIND) | (let BIND EXPR) | (expr EXPR) | (return) | (return EXPR)
 //!           | (block STMT*) | (if EXPR (then STMT*)) | (if EXPR (then STMT*) (else STMT*)) | COMMENT
+//! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
 //! FUNCTION := ([async] function NAME (params BIND*) BODY) | ([async] function NAME (params BIND*) (returns TYPE) BODY)
 //!             a STMT; as an ITEM it is (export function NAME ...)
 //! COMMENT  := (comment block|doc STR+)                         one STR per line, the text the MODEL holds
@@ -60,6 +61,7 @@
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): the OP words `lt`, `le` and `ge` for `BinaryOp::LessThan`, `LessThanOrEqual` and `GreaterThanOrEqual`.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `FUNCTION` word for `Stmt::Function` and, as `(export function ...)`, for `ModuleItem::ExportFunction`; `signature` is shared with the arrow, whose digest is unchanged.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): the words `(asyncarrow ...)`, `(await EXPR)` and `(async function NAME ...)`; `function_digest` takes `(` or `(export ` and writes the keyword itself.
+//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `(import STR (default NAME))`, `(import STR (namespace NAME))` and `(export default EXPR)`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -114,6 +116,12 @@ fn item_digest(
           }
           out.push(')');
         }
+        typewright::domain::ts_module::import_clause::ImportClause::Default(local) => {
+          out.push_str(&std::format!(" (default {})", local.as_str()));
+        }
+        typewright::domain::ts_module::import_clause::ImportClause::Namespace(local) => {
+          out.push_str(&std::format!(" (namespace {})", local.as_str()));
+        }
       }
       out.push(')');
     }
@@ -136,6 +144,11 @@ fn item_digest(
     typewright::domain::ts_module::module_item::ModuleItem::Run(body) => iife(body, typed, out),
     typewright::domain::ts_module::module_item::ModuleItem::Comment(comment) => {
       comment_digest(comment, out);
+    }
+    typewright::domain::ts_module::module_item::ModuleItem::ExportDefault(value) => {
+      out.push_str("(export default ");
+      expr(value, typed, out);
+      out.push(')');
     }
     typewright::domain::ts_module::module_item::ModuleItem::ExportFunction(declared) => {
       function_digest("(export ", declared, typed, out);

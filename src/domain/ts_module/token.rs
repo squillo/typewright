@@ -41,6 +41,7 @@
 //!   `-` never meets a `-` to form `--`. Every existing assertion is unchanged.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): three LAST-POSITION tokens, `<`, `<=` and `>=`. The table test is narrowed, with Scott's permission (2026-11-15): `<` is allowed in the two comparison tokens only, and a printer test pins the space after each.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): two LAST-POSITION tokens, `async` and `await`.
+//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): one LAST-POSITION token, `default`.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -149,6 +150,8 @@ pub(crate) enum Token {
   Async,
   /// `await` (`Expr::Await`), a reserved word.
   Await,
+  /// `default` (`ModuleItem::ExportDefault`), a reserved word.
+  Default,
 }
 
 impl Token {
@@ -206,6 +209,7 @@ impl Token {
       Token::GreaterThanOrEqual => ">=",
       Token::Async => "async",
       Token::Await => "await",
+      Token::Default => "default",
     }
   }
 }
@@ -213,7 +217,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 51] = [
+  const ALL: [super::Token; 52] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -265,6 +269,7 @@ mod tests {
     super::Token::GreaterThanOrEqual,
     super::Token::Async,
     super::Token::Await,
+    super::Token::Default,
   ];
 
   #[test]

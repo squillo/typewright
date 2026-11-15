@@ -13,6 +13,7 @@
 //! ```text
 //! program := (program ITEM*)        ITEM := (iife STMT*) | (import STR) | (import STR (names (NAME NAME)*))
 //!                                         | (export const BIND EXPR) | (export let BIND [EXPR])
+//! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
 //! FUNCTION := ([async] function NAME (params BIND*) [(returns TYPE)] (body STMT*))   a STMT; as an ITEM, (export function NAME ...)
 //! STMT    := (const BIND EXPR) | (let BIND [EXPR]) | (expr EXPR) | (return [EXPR]) | (block STMT*)
 //!          | (if EXPR (then STMT*) [(else STMT*)]) | COMMENT
@@ -56,6 +57,7 @@
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): the binary words `lt`, `le` and `ge` (oxc's `LessThan`, `LessEqualThan`, `GreaterEqualThan`); a call that carries type arguments is `(unsupported call-type-arguments)`, never read as a plain call.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): a plain function declaration is `(function NAME ...)`, an exported one `(export function NAME ...)`; async, generator, `declare`, type parameters, a `this` parameter or a rest parameter make it `(unsupported function-form)`. `signature` is shared with the arrow, whose digest is unchanged.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): an async arrow is `(asyncarrow ...)`, `await` is `(await EXPR)`, an async function declaration is `(async function NAME ...)`. An async generator stays `(unsupported function-form)`.
+//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): a default import or a namespace import that stands alone is `(import STR (default NAME))` or `(import STR (namespace NAME))`; `export default EXPR` is `(export default EXPR)`. A default export of a function or class declaration, and a default or namespace import mixed with other specifiers, stay unsupported.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -184,6 +186,23 @@ fn item(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
       out.push_str("(import ");
       out.push_str(&string_literal(&import.source));
       if let std::option::Option::Some(specifiers) = &import.specifiers {
+        // A default or a namespace import that stands ALONE is its own form; mixed with other specifiers it
+        // falls through to the list below and is marked unsupported there.
+        match specifiers.as_slice() {
+          [oxc::ast::ast::ImportDeclarationSpecifier::ImportDefaultSpecifier(only)] => {
+            out.push_str(" (default ");
+            out.push_str(only.local.name.as_str());
+            out.push_str("))");
+            return;
+          }
+          [oxc::ast::ast::ImportDeclarationSpecifier::ImportNamespaceSpecifier(only)] => {
+            out.push_str(" (namespace ");
+            out.push_str(only.local.name.as_str());
+            out.push_str("))");
+            return;
+          }
+          _ => {}
+        }
         out.push_str(" (names");
         for specifier in specifiers {
           match specifier {
@@ -205,6 +224,16 @@ fn item(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
         out.push(')');
       }
       out.push(')');
+    }
+    oxc::ast::ast::Statement::ExportDefaultDeclaration(export) => {
+      match export.declaration.as_expression() {
+        std::option::Option::Some(value) => {
+          out.push_str("(export default ");
+          expr(value, out);
+          out.push(')');
+        }
+        std::option::Option::None => out.push_str("(unsupported export-default-declaration)"),
+      }
     }
     oxc::ast::ast::Statement::ExportDeclaration(export) => match &export.declaration {
       oxc::ast::ast::Declaration::VariableDeclaration(declaration) => {

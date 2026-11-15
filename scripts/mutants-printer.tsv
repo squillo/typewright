@@ -138,3 +138,9 @@ X134-a-restricted-global-is-a-unicode-name	src/domain/js_literal/unicode_ident.r
 X135-the-zero-width-joiner-is-not-hidden	src/domain/js_literal/unicode_ident.rs	(0x200B, 0x200F),	(0x200B, 0x200C),	1	-
 X136-the-right-to-left-override-is-not-hidden	src/domain/js_literal/unicode_ident.rs	(0x202A, 0x202E),	(0x202A, 0x202D),	1	-
 X137-the-last-variation-selector-is-not-hidden	src/domain/js_literal/unicode_ident.rs	(0xFE00, 0xFE0F),	(0xFE00, 0xFE0E),	1	-
+X138-a-default-export-loses-default	src/domain/ts_module/module_item_printer.rs	writer.token(crate::domain::ts_module::token::Token::Default);	writer.token(crate::domain::ts_module::token::Token::Const);	1	-
+X139-a-namespace-import-loses-its-star	src/domain/ts_module/module_item_printer.rs	writer.token(crate::domain::ts_module::token::Token::Star);	let _ = local;	1	-
+X140-the-default-keyword-is-misspelled	src/domain/ts_module/token.rs	Token::Default => "default",	Token::Default => "defaults",	1	-
+X141-the-digest-word-for-a-default-import	tests/corpus/digest.rs	" (default {})"	" (names ({0} {0}))"	1	-
+X142-the-digest-word-for-a-namespace-import	tests/corpus/digest.rs	" (namespace {})"	" (default {})"	1	-
+X143-the-digest-word-for-a-default-export	tests/corpus/digest.rs	out.push_str("(export default ");	out.push_str("(export const ");	1	-

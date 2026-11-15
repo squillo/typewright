@@ -38,6 +38,7 @@
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `async_and_await_are_emitted_for_the_oracle`: byte pins and the corpus pairs `async` and `async_module`.
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `a_json_value_is_emitted_for_the_oracle`: the byte pin and the corpus pair `json`.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `default_exports_and_the_import_forms_are_emitted_for_the_oracle`: byte pins and the corpus pairs `default_module` and `default_name_module`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2153,5 +2154,67 @@ fn a_json_value_is_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  use({ '': false, alpha: { '10': [[]], nested: { deep: [{ k: 'v' }] }, 'with space': '\\u003c/script>' }, zeta: [1, -2.5, 9007199254740992, true, null] });\n})();\n"
   );
   corpus::emit("json", &module)?;
+  Ok(())
+}
+
+#[test]
+fn default_exports_and_the_import_forms_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: an ES module holding a default import, a namespace import and a default export of an object whose
+  // member is an async arrow (the shape of a Worker's entry) prints the pinned bytes, the annotation in the
+  // TypeScript only; a second module default-exports a plain name. They are written to the corpus as
+  // `default_module` and `default_name_module`.
+  // Justification: oxc must read each form back as the node the model holds. A default import printed as a
+  // named one, or an `export default` printed as `export const`, parses but is a different program.
+  type Clause = typewright::domain::ts_module::import_clause::ImportClause;
+  let id = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let import = |specifier: &str, clause: Clause| Item::Import {
+    specifier: specifier.to_string(),
+    clause,
+  };
+  let handler = Expr::async_arrow(
+    vec![typewright::domain::ts_module::binding::Binding::typed(
+      id("request")?,
+      typewright::domain::ts_module::types::TsType::String,
+    )],
+    None,
+    vec![Stmt::Return(Some(Expr::await_of(Expr::call(
+      name("respond")?,
+      vec![name("request")?, name("tools")?],
+    ))))],
+  );
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![
+      import("./respond", Clause::Default(id("respond")?)),
+      import("./tools", Clause::Namespace(id("tools")?)),
+      Item::ExportDefault(Expr::object(vec![("fetch", handler)])?),
+    ],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "import respond from './respond';\nimport * as tools from './tools';\nexport default { fetch: async (request: string) => {\n  return await respond(request, tools);\n} };\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "import respond from './respond';\nimport * as tools from './tools';\nexport default { fetch: async (request) => {\n  return await respond(request, tools);\n} };\n"
+  );
+  corpus::emit("default_module", &module)?;
+  let named = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![
+      Item::ExportConst {
+        binding: typewright::domain::ts_module::binding::Binding::untyped(id("worker")?),
+        init: Expr::number(1.0),
+      },
+      Item::ExportDefault(name("worker")?),
+    ],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&named);
+  std::assert_eq!(
+    artifact.js(),
+    "export const worker = 1;\nexport default worker;\n"
+  );
+  corpus::emit("default_name_module", &named)?;
   Ok(())
 }

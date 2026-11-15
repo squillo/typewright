@@ -30,6 +30,7 @@
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): seven comparison rows, three of them the measured evidence: `a < b > (c)` is a call with type arguments in TypeScript and two comparisons in JavaScript.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): six function-declaration rows, three of them forms outside the grammar.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): on Scott's permission (2026-11-15), the async-arrow and async-declaration rows expect the new words in place of `(unsupported ...)`; three new rows (an async arrow against the plain one, `await` over a member, an async generator outside the grammar).
+//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): five rows: a default import, a namespace import, a default import mixed with named ones (unsupported), a default export of an expression, and a default export of a function declaration (unsupported).
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -954,6 +955,41 @@ fn rows() -> std::vec::Vec<Row> {
       "(unsupported function-form)",
       "async function*",
       "async function"
+    ),
+    module(
+      "a default import",
+      "import a from 'x';",
+      "(import \"x\" (default a))",
+      "import a from",
+      "import { a } from"
+    ),
+    module(
+      "a namespace import",
+      "import * as a from 'x';",
+      "(import \"x\" (namespace a))",
+      "* as a",
+      "a"
+    ),
+    module(
+      "a default import beside named ones is outside the grammar",
+      "import a, { b } from 'x';",
+      "(import \"x\" (names (unsupported default-import) (b b)))",
+      "a, { b }",
+      "{ b }"
+    ),
+    module(
+      "a default export of an expression",
+      "export default { a: 1 };",
+      "(export default (object (entry \"a\" (num 0x3ff0000000000000))))",
+      "export default { a: 1 };",
+      "export const d = { a: 1 };"
+    ),
+    module(
+      "a default export of a function declaration is outside the grammar",
+      "export default function f() {}",
+      "(unsupported export-default-declaration)",
+      "export default function f() {}",
+      "export function f() {}"
     ),
   ]
 }

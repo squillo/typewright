@@ -12,6 +12,7 @@
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW. `Import`, `ExportConst`, `ExportLet`, `Run`.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `ModuleItem::Comment`, appended last: a comment between items.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `ModuleItem::ExportFunction`, appended last: `export function`.
+//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `ModuleItem::ExportDefault`, appended last.
 
 /// One top-level item of an ES module.
 #[derive(Debug, Clone, PartialEq)]
@@ -43,4 +44,8 @@ pub enum ModuleItem {
   Comment(crate::domain::ts_module::comment::Comment),
   /// `export function name(params) { body }`. Appended last (TW-11 L1).
   ExportFunction(crate::domain::ts_module::function_decl::FunctionDecl),
+  /// `export default value;`: the module's default export, any expression. Appended last (TW-11 L9). A module
+  /// may hold one; the model does not check that, and a second is an early syntax error the oracle's parse
+  /// reports.
+  ExportDefault(crate::domain::ts_module::expr::Expr),
 }

@@ -14,6 +14,7 @@
 //! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 2 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `ModuleItem::Comment` arm, printed by `comment_printer`.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `ModuleItem::ExportFunction` arm: `export ` then the declaration.
+//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `export default value;`, `import local from`, `import * as local from`.
 
 /// Writes `items`, one per line (`export {};` when there are none).
 pub(crate) fn print_items(
@@ -74,6 +75,14 @@ fn print_item(
     crate::domain::ts_module::module_item::ModuleItem::Comment(comment) => {
       crate::domain::ts_module::comment_printer::print_comment(writer, comment)
     }
+    crate::domain::ts_module::module_item::ModuleItem::ExportDefault(value) => {
+      writer.token(crate::domain::ts_module::token::Token::Export);
+      writer.space();
+      writer.token(crate::domain::ts_module::token::Token::Default);
+      writer.space();
+      crate::domain::ts_module::expr_printer::print_expr(writer, value, projection);
+      writer.token(crate::domain::ts_module::token::Token::Semicolon);
+    }
     crate::domain::ts_module::module_item::ModuleItem::ExportFunction(declared) => {
       writer.token(crate::domain::ts_module::token::Token::Export);
       writer.space();
@@ -96,6 +105,16 @@ fn print_import(
     crate::domain::ts_module::import_clause::ImportClause::SideEffect => {}
     crate::domain::ts_module::import_clause::ImportClause::Named(names) => {
       print_names(writer, names);
+      writer.spaced(crate::domain::ts_module::token::Token::From);
+    }
+    crate::domain::ts_module::import_clause::ImportClause::Default(local) => {
+      writer.ident(local);
+      writer.spaced(crate::domain::ts_module::token::Token::From);
+    }
+    crate::domain::ts_module::import_clause::ImportClause::Namespace(local) => {
+      writer.token(crate::domain::ts_module::token::Token::Star);
+      writer.spaced(crate::domain::ts_module::token::Token::As);
+      writer.ident(local);
       writer.spaced(crate::domain::ts_module::token::Token::From);
     }
   }

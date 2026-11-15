@@ -9,6 +9,7 @@
 //! Revision History
 //! - 2026-10-23T19:50:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `a_default_export_is_read_by_a_default_import_and_through_the_namespace`.
 
 // The crate's dependencies this target does not exercise; the house marker keeps
 // `unused_crate_dependencies` quiet.
@@ -469,5 +470,73 @@ fn a_module_session_run_twice_gives_equal_outcomes() -> std::result::Result<(), 
   let first = typewright_boa::run_session::run_session(&consumer_with_both_stubs(&reads)?)?;
   let second = typewright_boa::run_session::run_session(&consumer_with_both_stubs(&reads)?)?;
   std::assert_eq!(first, second);
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_default_export_is_read_by_a_default_import_and_through_the_namespace()
+-> std::result::Result<(), Failure> {
+  // Test: a stub that says `export default { answer: 42 };` and `export const extra = 7;` is imported twice,
+  // once as its default and once as its namespace; the consumer publishes `config.answer`, `all.extra` and
+  // `all.default.answer`, and reads 42, 7 and 42.
+  // Justification: the three new forms are printed keywords and punctuation. A default import that printed as
+  // a named one would bind `undefined`; a namespace that printed as a default would have no `extra`.
+  type Item = typewright::domain::ts_module::module_item::ModuleItem;
+  type Clause = typewright::domain::ts_module::import_clause::ImportClause;
+  let style = typewright::domain::ts_module::print_style::PrintStyle::HouseClassic;
+  let provider = typewright::domain::ts_module::module::TsModule::module(
+    style,
+    std::vec![
+      Item::ExportDefault(crate::common::Expr::object(std::vec![(
+        "answer",
+        crate::common::Expr::number(42.0)
+      )])?),
+      Item::ExportConst {
+        binding: typewright::domain::ts_module::binding::Binding::untyped(crate::common::ident(
+          "extra"
+        )?),
+        init: crate::common::Expr::number(7.0),
+      },
+    ],
+  );
+  let import = |clause: Clause| Item::Import {
+    specifier: std::string::String::from("./config"),
+    clause,
+  };
+  let all_default = crate::common::dot(crate::common::name("all")?, "default")?;
+  let consumer = typewright::domain::ts_module::module::TsModule::module(
+    style,
+    std::vec![
+      import(Clause::Default(crate::common::ident("config")?)),
+      import(Clause::Namespace(crate::common::ident("all")?)),
+      Item::Run(std::vec![
+        crate::common::set_global(
+          "from_default",
+          crate::common::dot(crate::common::name("config")?, "answer")?
+        )?,
+        crate::common::set_global(
+          "from_namespace",
+          crate::common::dot(crate::common::name("all")?, "extra")?
+        )?,
+        crate::common::set_global(
+          "default_in_namespace",
+          crate::common::dot(all_default, "answer")?
+        )?,
+      ]),
+    ],
+  );
+  let session = session_of(
+    &consumer,
+    std::vec![stub("./config", &provider)],
+    &["from_default", "from_namespace", "default_in_namespace"],
+  )?;
+  let outcome = typewright_boa::run_session::run_session(&session)?;
+  for (index, expected) in [42, 7, 42].into_iter().enumerate() {
+    std::assert_eq!(
+      json_at(&outcome, index)?,
+      serde_json::json!(expected),
+      "read {index}"
+    );
+  }
   std::result::Result::Ok(())
 }

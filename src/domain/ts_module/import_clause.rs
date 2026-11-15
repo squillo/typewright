@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW. `SideEffect`, `Named`.
+//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `Default` and `Namespace`, appended last.
 
 /// What one `import` declaration binds.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -15,4 +16,8 @@ pub enum ImportClause {
   SideEffect,
   /// `import { a, b as c } from 'specifier';`.
   Named(std::vec::Vec<crate::domain::ts_module::import_name::ImportName>),
+  /// `import local from 'specifier';`: the module's default export. Appended last (TW-11 L9).
+  Default(crate::domain::js_literal::js_ident::JsIdent),
+  /// `import * as local from 'specifier';`: the module's namespace object. Appended last (TW-11 L9).
+  Namespace(crate::domain::js_literal::js_ident::JsIdent),
 }
