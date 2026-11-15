@@ -45,7 +45,7 @@ W41-publish-is-never-installed	harness/src/host/install_host.rs	crate::host::ins
 W42-publish-is-installed-before-fetch	harness/src/host/install_host.rs	crate::host::install_fetch::install_fetch(fixture, context)?;	crate::host::install_publish::install_publish(context)?; crate::host::install_fetch::install_fetch(fixture, context)?;	1	-
 W43-one-argument-is-accepted	harness/src/host/published_name.rs	if arguments.len() < 2 {	if arguments.len() < 1 {	1	-
 W44-a-name-that-is-not-a-string-is-coerced	harness/src/host/published_name.rs	if !arguments[0].is_string() {	if false {	1	-
-W45-the-identifier-check-is-skipped	harness/src/host/published_name.rs	if let std::result::Result::Err(refusal) = checked {	if false {	1	-
+W45-the-identifier-check-is-skipped	harness/src/host/published_name.rs	if let std::result::Result::Err(refusal) = checked {	if let (true, std::result::Result::Err(refusal)) = (false, checked) {	1	-
 W46-proto-is-not-refused	harness/src/host/published_name.rs	if text == PROTO {	if false {	1	-
 W47-the-proto-spelling-is-wrong	harness/src/host/published_name.rs	const PROTO: &str = "__proto__";	const PROTO: &str = "__proto_";	1	-
 W48-the-value-published-is-not-the-value-passed	harness/src/host/publish.rs	arguments.get(1).cloned().unwrap_or_default()	boa_engine::JsValue::null()	1	-
