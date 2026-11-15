@@ -1,10 +1,7 @@
 //! Why the printer refused a value: the printer area's closed refusal set.
 //!
-//! Chartered with the refusals PRD-875 plan D5 names for the trailing-comment node (M1A's
-//! `domain::ts_module::trailing_comment`): a comment may not end its own line, close a block comment
-//! or carry an HTML script-data hazard, because any of those changes what the surrounding script
-//! means. The object-key rule adds one: a `__proto__` key, which an object literal turns into a
-//! prototype assignment instead of a property. Its one producer is
+//! The object-key rule: a `__proto__` key, which an object literal turns into a prototype assignment
+//! instead of a property. Its one producer is
 //! `domain::js_literal::property_key::check_property_key`, the one place `object_body` and M1A's
 //! object-literal node call. M1A and M1B append their own printer refusals LAST-POSITION
 //! (SQUILLO_BOOK ch15 §172).
@@ -20,31 +17,11 @@
 //!   foreign offset). Never pushed, so no consumer exists. Its message test changed with it (Scott's per-edit
 //!   permission).
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `JsonNumberNotExact` and `JsonTooDeep`, appended last, both produced by `json_expr`.
+//! - 2026-11-15T07:10:00Z @AI(PRD-875-EXT plan phase 9, Scott's card 2026-11-15 "Delete after a census"): `CommentLineTerminator`, `CommentCloser` and `CommentScriptDataHazard` are DELETED with their one message test. Nothing ever produced them: they were chartered for a comment that refuses, and the comment encoder (`js_literal::encode_comment`) neutralises the same three things and never refuses. Census before the delete: no hit outside this file in this repository, the OS tree's crates, vendor and snapps, or the Nimble and Strataform checkouts. The crate is unpublished.
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
 pub enum PrintError {
-  /// A comment carried a line terminator (LF, CR, U+2028, U+2029), which would end the comment and
-  /// turn the rest of its text into code.
-  #[error("comment text carries a line terminator at byte {index}: a trailing comment is one line")]
-  CommentLineTerminator {
-    /// The byte offset of the terminator in the comment text.
-    index: usize,
-  },
-  /// A comment carried `*/`, which would close a block comment early.
-  #[error("comment text carries `*/` at byte {index}, which would close the comment early")]
-  CommentCloser {
-    /// The byte offset of the `*` in the comment text.
-    index: usize,
-  },
-  /// A comment carried an HTML script-data hazard, which an inline script's tokenizer would act on.
-  #[error("comment text carries the script-data hazard `{hazard}` at byte {index}")]
-  CommentScriptDataHazard {
-    /// Which hazard.
-    hazard: crate::domain::js_literal::script_data_hazard::ScriptDataHazard,
-    /// The byte offset of its `<` in the comment text.
-    index: usize,
-  },
   /// An object-literal entry's key was exactly `__proto__`. Written as a non-computed key (a string
   /// literal or an identifier alike) it sets the new object's prototype instead of creating an own
   /// property, so the entry is silently lost, and a second such key is an early SyntaxError
@@ -97,23 +74,6 @@ pub enum PrintError {
 
 #[cfg(test)]
 mod tests {
-  #[test]
-  fn the_hazard_refusal_prints_the_hazard_text() {
-    // Test: the hazard variant's message spells the hazard as it appears in markup.
-    // Justification: a reviewer reading the refusal must see `</script`, not an enum name.
-    let refusal = super::PrintError::CommentScriptDataHazard {
-      hazard: crate::domain::js_literal::script_data_hazard::ScriptDataHazard::ScriptClose,
-      index: 3,
-    };
-    let message = refusal.to_string();
-    std::assert!(message.contains("`</script`"));
-    std::assert!(message.contains("byte 3"));
-    let closer = super::PrintError::CommentCloser { index: 7 };
-    std::assert!(closer.to_string().contains("byte 7"));
-    let terminator = super::PrintError::CommentLineTerminator { index: 0 };
-    std::assert!(terminator.to_string().contains("byte 0"));
-  }
-
   #[test]
   fn the_proto_key_refusal_names_the_entry_and_the_key() {
     // Test: the message carries the entry index and the refused key.

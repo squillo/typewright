@@ -4,12 +4,13 @@
 //! the script ends: `</script` closes it, and `<!--` followed by `<script` enters the double-escaped
 //! state where a later `</script>` no longer does (WHATWG HTML, script data states). The tokenizer
 //! matches `script` ASCII case-insensitively, so this scanner does too, and only ASCII: a non-ASCII
-//! look-alike is not a hazard to HTML and is not one here. The encoder, the comment validator and the
+//! look-alike is not a hazard to HTML and is not one here. The string encoder, the comment encoder and the
 //! regular-expression printer all ask THIS scanner, so the three never disagree about what a hazard is.
 //!
 //! Revision History
 //! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. `literal`, `all`, `starting_at`, `first_in`, `Display`.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-11-15T07:10:00Z @AI(PRD-875-EXT plan phase 9): the doc names the comment ENCODER (there is no comment validator); no code changed.
 
 /// One HTML script-data hazard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -140,7 +141,7 @@ mod tests {
   #[test]
   fn first_in_reports_the_offset_of_the_first_hazard() {
     // Test: the first hazard wins and its offset is the byte index of its `<`.
-    // Justification: the comment validator reports a position; a wrong offset misdirects the fix.
+    // Justification: a caller that reports a position needs the right one; a wrong offset misdirects the fix.
     std::assert_eq!(
       super::ScriptDataHazard::first_in("<a <b </script> <!--"),
       std::option::Option::Some((6, super::ScriptDataHazard::ScriptClose))
