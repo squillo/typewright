@@ -39,6 +39,7 @@
 //!   `BinaryOp::Subtract` reuses `Minus`. The table test lists them (46 tokens) and one new test pins the four as one non-word
 //!   character each. The printer always spaces a binary operator, so a `/` never meets a `/` or a `*` to open a comment, and a
 //!   `-` never meets a `-` to form `--`. Every existing assertion is unchanged.
+//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): three LAST-POSITION tokens, `<`, `<=` and `>=`. The table test is narrowed, with Scott's permission (2026-11-15): `<` is allowed in the two comparison tokens only, and a printer test pins the space after each.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -137,6 +138,12 @@ pub(crate) enum Token {
   Slash,
   /// `%` (`BinaryOp::Remainder`).
   Percent,
+  /// `<` (`BinaryOp::LessThan`). One of the two tokens that hold a `<`; always written with a space after it.
+  LessThan,
+  /// `<=` (`BinaryOp::LessThanOrEqual`). The other token that holds a `<`; always written with a space after it.
+  LessThanOrEqual,
+  /// `>=` (`BinaryOp::GreaterThanOrEqual`).
+  GreaterThanOrEqual,
 }
 
 impl Token {
@@ -189,6 +196,9 @@ impl Token {
       Token::Star => "*",
       Token::Slash => "/",
       Token::Percent => "%",
+      Token::LessThan => "<",
+      Token::LessThanOrEqual => "<=",
+      Token::GreaterThanOrEqual => ">=",
     }
   }
 }
@@ -196,7 +206,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 46] = [
+  const ALL: [super::Token; 49] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -243,17 +253,28 @@ mod tests {
     super::Token::Star,
     super::Token::Slash,
     super::Token::Percent,
+    super::Token::LessThan,
+    super::Token::LessThanOrEqual,
+    super::Token::GreaterThanOrEqual,
   ];
 
   #[test]
   fn every_token_is_distinct_non_empty_and_hazard_free() {
-    // Test: no two tokens share a spelling, none is empty, none carries `<` or a line terminator.
+    // Test: no two tokens share a spelling, none is empty, none carries a line terminator, and none carries
+    // `<` except the two comparison tokens `<` and `<=` (Scott's permission for this narrowing, 2026-11-15).
     // Justification: the printer is injective only if its fixed spellings are; a `<` inside a
-    // token would let a script-data hazard form where the writer's boundary rule cannot see it.
+    // token would let a script-data hazard form where the writer's boundary rule cannot see it. The two
+    // comparison tokens end in `<` or `=`, and `the_two_tokens_that_hold_a_less_than_are_always_spaced`
+    // (expr_printer) pins that the printer writes a space after each, so nothing can follow the `<`.
     for (index, token) in ALL.iter().enumerate() {
       let text = super::Token::text(*token);
       std::assert!(!text.is_empty(), "{token:?} is empty");
-      std::assert!(!text.contains('<') && !text.contains('\n'), "{token:?}");
+      let compares = std::matches!(
+        token,
+        super::Token::LessThan | super::Token::LessThanOrEqual
+      );
+      std::assert!(compares || !text.contains('<'), "{token:?}");
+      std::assert!(!text.contains('\n'), "{token:?}");
       for later in &ALL[index + 1..] {
         std::assert_ne!(text, super::Token::text(*later), "{token:?} and {later:?}");
       }

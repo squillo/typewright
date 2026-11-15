@@ -22,6 +22,7 @@
 //!   LAST-POSITION variants, `Subtract` (`-`, `Precedence::Additive`, with `+`), and `Multiply`, `Divide`, `Remainder` (`*`,
 //!   `/`, `%`, at the new `Precedence::Multiplicative`); tokens `Minus`, `Star`, `Slash`, `Percent`; digest words `sub`,
 //!   `mul`, `div`, `rem`. No existing variant moved.
+//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `LessThan`, `LessThanOrEqual` and `GreaterThanOrEqual`, appended last. A `<` always prints inside its own parentheses: TypeScript reads `a < b > (c)` as a call with type arguments (measured with oxc).
 
 /// An infix operator.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -49,4 +50,13 @@ pub enum BinaryOp {
   Divide,
   /// Remainder: `left % right`, at `*`'s level.
   Remainder,
+  /// Strictly less than: `left < right`. Relational for its operands, and ALWAYS printed inside its own
+  /// parentheses: TypeScript reads `a < b > (c)` and `f(a < b, c > (d))` as a call with type arguments,
+  /// JavaScript as two comparisons, so an unwrapped `<` could make the two projections different programs
+  /// (measured with the oracle's parser, 2026-11-15).
+  LessThan,
+  /// Less than or equal: `left <= right`. Relational, like `>`.
+  LessThanOrEqual,
+  /// Greater than or equal: `left >= right`. Relational, like `>`.
+  GreaterThanOrEqual,
 }

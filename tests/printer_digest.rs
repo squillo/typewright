@@ -12,6 +12,7 @@
 //! - 2026-11-08T20:58:53Z @AI(PRD-875-EXT W6 landing lane E): three tests pin `(new ...)`, `(array ...)` and the operator word `gt`, hand-derived from the grammar; no existing test changed.
 //! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
 //! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): one test pins the operator words `sub`, `mul`, `div` and `rem` over their operands in source order, and the two nestings of `-` apart; no existing test changed.
+//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `the_comparisons_digest_with_the_words_lt_le_ge`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -577,6 +578,35 @@ fn arithmetic_digests_with_the_words_sub_mul_div_rem_over_its_operands_in_source
   std::assert_eq!(
     of_expr(right),
     "(program (iife (expr (binary sub (name a) (binary sub (name b) (name c))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn the_comparisons_digest_with_the_words_lt_le_ge() -> Result<(), Failure> {
+  // Test: `l < r`, `l <= r` and `l >= r` digest as `(binary lt|le|ge ...)` with the operands in the order the model
+  // holds them, and a `<` nested on the left of a `>` digests as the comparison it is.
+  // Justification: each operator needs its own word, written by hand from the grammar; and the nested case is the
+  // one TypeScript would read as a call with type arguments if the printer did not group the `<`.
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  for (op, word) in [
+    (Op::LessThan, "lt"),
+    (Op::LessThanOrEqual, "le"),
+    (Op::GreaterThanOrEqual, "ge"),
+  ] {
+    std::assert_eq!(
+      of_expr(Expr::binary(op, name("l")?, name("r")?)),
+      std::format!("(program (iife (expr (binary {word} (name l) (name r)))))")
+    );
+  }
+  let nested = Expr::binary(
+    Op::GreaterThan,
+    Expr::binary(Op::LessThan, name("a")?, name("b")?),
+    name("c")?,
+  );
+  std::assert_eq!(
+    of_expr(nested),
+    "(program (iife (expr (binary gt (binary lt (name a) (name b)) (name c)))))"
   );
   Ok(())
 }

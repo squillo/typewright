@@ -33,6 +33,7 @@
 //!   (`arith`, `HouseClassic`): each left-associative at its level, against `+`, `===`, `>` and a negative literal, and the calculator's own `(a - a % b) / b`. `WIDE_OPS`, `OPS`, both
 //!   generator families and their 512 pinned programs are untouched, so no existing corpus pair or digest moves.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comments_are_emitted_for_the_oracle`: byte pins of every comment shape and the corpus pairs `comment` and `comment_module`.
+//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `comparisons_are_emitted_for_the_oracle`: byte pins and the corpus pair `compare`, with the two shapes TypeScript would misread.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1898,5 +1899,73 @@ fn comments_are_emitted_for_the_oracle() -> Result<(), Failure> {
   );
   std::assert_eq!(artifact.ts(), artifact.js());
   corpus::emit("comment_module", &module)?;
+  Ok(())
+}
+
+#[test]
+fn comparisons_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding `<`, `<=` and `>=` in the shapes where grouping is decided is printed twice
+  // (the prints are equal), carries the two shapes TypeScript would read as a call with type arguments in their
+  // grouped form, and is written to the corpus as `compare`.
+  // Justification: the oracle parses the TypeScript and the JavaScript separately. If the printer left a `<`
+  // ungrouped, oxc would read `f(a < b, c > (d = e))` as a generic call in the TypeScript and as two comparisons
+  // in the JavaScript, and the digests would differ; this pair is where that shows.
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  let bin = Expr::binary;
+  let place = |text: &str| -> Result<typewright::domain::ts_module::reference::Reference, Failure> {
+    Ok(typewright::domain::ts_module::reference::Reference::Name(
+      typewright::domain::js_literal::js_ident::JsIdent::new(text)?,
+    ))
+  };
+  let grouped = Expr::assign(place("d")?, name("e")?);
+  let shapes = vec![
+    bin(Op::LessThan, name("a")?, name("b")?),
+    bin(
+      Op::GreaterThan,
+      bin(Op::LessThan, name("a")?, name("b")?),
+      grouped.clone(),
+    ),
+    Expr::call(
+      name("f")?,
+      vec![
+        bin(Op::LessThan, name("a")?, name("b")?),
+        bin(Op::GreaterThan, name("c")?, grouped),
+      ],
+    ),
+    bin(
+      Op::LessThan,
+      bin(Op::LessThan, name("a")?, name("b")?),
+      name("c")?,
+    ),
+    bin(
+      Op::LessThanOrEqual,
+      bin(Op::Add, name("a")?, name("b")?),
+      bin(Op::GreaterThanOrEqual, name("c")?, name("d")?),
+    ),
+    bin(
+      Op::GreaterThanOrEqual,
+      bin(Op::LessThanOrEqual, name("a")?, name("b")?),
+      name("c")?,
+    ),
+    Expr::conditional(
+      bin(Op::LessThan, name("a")?, Expr::number(-1.0)),
+      name("c")?,
+      name("d")?,
+    ),
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    shapes.into_iter().map(Stmt::Expression).collect(),
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  let pinned = "(function () {\n  (a < b);\n  (a < b) > (d = e);\n  f((a < b), c > (d = e));\n  ((a < b) < c);\n  a + b <= (c >= d);\n  a <= b >= c;\n  (a < -1) ? c : d;\n})();\n";
+  std::assert_eq!(artifact.js(), pinned);
+  std::assert_eq!(artifact.ts(), pinned);
+  corpus::emit("compare", &module)?;
   Ok(())
 }

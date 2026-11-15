@@ -58,6 +58,7 @@
 //! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
 //! - 2026-11-12T01:06:23Z @AI(PRD-875-EXT /loop L4 attempt 1): the test closure `foo` is renamed `new_foo` (clippy `disallowed_names`, `-D warnings`, verify.sh step 2 refused the placeholder name at tests/printer_roundtrip.rs:989 and this unit test is the same defect behind it); a rename only, no string literal, expected value or assertion changed, rustfmt reflowed the one line it lengthened.
 //! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): `binary_token` spells `BinaryOp::Subtract` `-` (`Token::Minus`), `Multiply` `*`, `Divide` `/` and `Remainder` `%`; `print_binary` is unchanged (they group by `Precedence::of_binary` like every operator). One new byte-exact test pins their grouping in both projections.
+//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): a `<` prints inside its own parentheses; `binary_token` gains the three comparison tokens; three byte-pin tests.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -88,6 +89,16 @@ pub(crate) fn print_expr(
     }
     crate::domain::ts_module::expr::Expr::Unary { op, operand } => {
       print_unary(writer, *op, operand, projection)
+    }
+    crate::domain::ts_module::expr::Expr::Binary {
+      op: op @ crate::domain::ts_module::binary_op::BinaryOp::LessThan,
+      left,
+      right,
+    } => {
+      // Always its own group: see `BinaryOp::LessThan`.
+      writer.token(crate::domain::ts_module::token::Token::OpenParen);
+      print_binary(writer, *op, left, right, projection);
+      writer.token(crate::domain::ts_module::token::Token::CloseParen);
     }
     crate::domain::ts_module::expr::Expr::Binary { op, left, right } => {
       print_binary(writer, *op, left, right, projection)
@@ -274,6 +285,15 @@ fn binary_token(
     }
     crate::domain::ts_module::binary_op::BinaryOp::Remainder => {
       crate::domain::ts_module::token::Token::Percent
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::LessThan => {
+      crate::domain::ts_module::token::Token::LessThan
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::LessThanOrEqual => {
+      crate::domain::ts_module::token::Token::LessThanOrEqual
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::GreaterThanOrEqual => {
+      crate::domain::ts_module::token::Token::GreaterThanOrEqual
     }
   }
 }
@@ -1304,6 +1324,132 @@ mod tests {
     let minus_one = crate::domain::ts_module::expr::Expr::number(-1.0);
     let negative = bin(Op::GreaterThan, name("x"), minus_one);
     pins(&negative, "x > -1", "x > -1");
+  }
+
+  #[test]
+  fn less_than_always_prints_inside_its_own_parentheses() {
+    // Test: `(a < b)` alone, as an operand of `>`, as two call arguments beside a `>` whose right operand is
+    // grouped, as a conditional's test, nested in itself on either side, and with a sum on each side.
+    // Justification: TypeScript reads `a < b > (c)` and `f(a < b, c > (d))` as a call with type arguments and
+    // JavaScript reads comparisons (measured with oxc). Inside its own parentheses a `<` can never be read as
+    // the start of a type-argument list, so both projections stay one program; and because it is its own
+    // group, no holder ever adds a second pair.
+    type Op = crate::domain::ts_module::binary_op::BinaryOp;
+    let less = |left, right| bin(Op::LessThan, left, right);
+    let more = |left, right| bin(Op::GreaterThan, left, right);
+    let assign =
+      |target: &str, value| crate::domain::ts_module::expr::Expr::assign(place(target), value);
+    pins(&less(name("a"), name("b")), "(a < b)", "(a < b)");
+    let chained = more(less(name("a"), name("b")), assign("c", name("d")));
+    pins(&chained, "(a < b) > (c = d)", "(a < b) > (c = d)");
+    let two_arguments = crate::domain::ts_module::expr::Expr::call(
+      name("f"),
+      std::vec![
+        less(name("a"), name("b")),
+        more(name("c"), assign("d", name("e")))
+      ],
+    );
+    pins(
+      &two_arguments,
+      "f((a < b), c > (d = e))",
+      "f((a < b), c > (d = e))",
+    );
+    let test = crate::domain::ts_module::expr::Expr::conditional(
+      less(name("a"), name("b")),
+      name("c"),
+      name("d"),
+    );
+    pins(&test, "(a < b) ? c : d", "(a < b) ? c : d");
+    pins(
+      &less(less(name("a"), name("b")), name("c")),
+      "((a < b) < c)",
+      "((a < b) < c)",
+    );
+    pins(
+      &less(name("a"), less(name("b"), name("c"))),
+      "(a < (b < c))",
+      "(a < (b < c))",
+    );
+    let sums = less(
+      bin(Op::Add, name("a"), name("b")),
+      bin(Op::Add, name("c"), name("d")),
+    );
+    pins(&sums, "(a + b < c + d)", "(a + b < c + d)");
+    let loose = less(assign("a", name("b")), name("c"));
+    pins(&loose, "((a = b) < c)", "((a = b) < c)");
+  }
+
+  #[test]
+  fn the_other_comparisons_print_at_the_relational_level() {
+    // Test: `a <= b` and `a >= b`; a sum on either side needs no group; equality groups on the left only; the
+    // right operand groups when it binds equally.
+    // Justification: `<=` and `>=` are relational like `>`, left-associative, and hold no `<` hazard: neither
+    // can open a type-argument list.
+    type Op = crate::domain::ts_module::binary_op::BinaryOp;
+    for (op, text) in [(Op::LessThanOrEqual, "<="), (Op::GreaterThanOrEqual, ">=")] {
+      let plain = std::format!("a {text} b");
+      pins(&bin(op, name("a"), name("b")), &plain, &plain);
+      let sums = std::format!("a + b {text} c + d");
+      let both = bin(
+        op,
+        bin(Op::Add, name("a"), name("b")),
+        bin(Op::Add, name("c"), name("d")),
+      );
+      pins(&both, &sums, &sums);
+      let eq_left = std::format!("(a === b) {text} c");
+      pins(
+        &bin(op, bin(Op::StrictEquals, name("a"), name("b")), name("c")),
+        &eq_left,
+        &eq_left,
+      );
+      let nested_right = std::format!("a {text} (b {text} c)");
+      pins(
+        &bin(op, name("a"), bin(op, name("b"), name("c"))),
+        &nested_right,
+        &nested_right,
+      );
+      let nested_left = std::format!("a {text} b {text} c");
+      pins(
+        &bin(op, bin(op, name("a"), name("b")), name("c")),
+        &nested_left,
+        &nested_left,
+      );
+    }
+  }
+
+  #[test]
+  fn the_two_tokens_that_hold_a_less_than_are_always_spaced() {
+    // Test: whatever the right operand starts with (`!`, a name, a string holding `/script`, a negative number,
+    // a group), `<` and `<=` are followed by exactly one space.
+    // Justification: the token table lets these two tokens hold a `<` only because nothing can follow it
+    // directly: `<!--`, `<script` and `</script` would otherwise form across the boundary.
+    type Op = crate::domain::ts_module::binary_op::BinaryOp;
+    let not = crate::domain::ts_module::expr::Expr::logical_not(name("b"));
+    let rights = [
+      not,
+      name("script"),
+      crate::domain::ts_module::expr::Expr::string("/script"),
+      crate::domain::ts_module::expr::Expr::number(-1.0),
+      bin(Op::LessThan, name("b"), name("c")),
+    ];
+    for op in [Op::LessThan, Op::LessThanOrEqual] {
+      for right in &rights {
+        let text = printed(
+          &bin(op, name("a"), right.clone()),
+          crate::domain::ts_module::projection::Projection::JavaScript,
+        );
+        let after: std::vec::Vec<&str> = text.split("a <").skip(1).collect();
+        std::assert_eq!(after.len(), 1, "{text}");
+        std::assert!(
+          after[0].starts_with(' ') || after[0].starts_with("= "),
+          "{text}"
+        );
+        std::assert!(
+          !text.to_ascii_lowercase().contains("<!") && !text.contains("</"),
+          "{text}"
+        );
+      }
+    }
   }
 
   #[test]

@@ -8,6 +8,7 @@
 //! - 2026-10-23T15:06:01Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
 //! - 2026-11-15T02:10:00Z @AI(PRD-875-EXT TW-11 S1, L11): `a_comment_changes_nothing_a_program_does`: the Boa vector for `Stmt::Comment`, with text that tries to close the comment and publish.
+//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `the_comparisons_evaluate_as_the_model_holds_them`.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -430,6 +431,42 @@ fn a_comment_changes_nothing_a_program_does() -> std::result::Result<(), Failure
     ),
     "{:?}",
     outcome.values
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_comparisons_evaluate_as_the_model_holds_them() -> std::result::Result<(), Failure> {
+  // Test: `<`, `<=` and `>=` at, below and above equality give the engine's answers, and a `<` on the left of
+  // a `>` whose right operand is a group evaluates as two comparisons.
+  // Justification: the operators are printed tokens; a swapped token or a dropped group would still parse.
+  // The last case is the text TypeScript would read as a call with type arguments if the `<` were not grouped.
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  let number = crate::common::Expr::number;
+  let compare =
+    |op, left: f64, right: f64| crate::common::Expr::binary(op, number(left), number(right));
+  let nested = crate::common::Expr::binary(
+    Op::GreaterThan,
+    compare(Op::LessThan, 1.0, 2.0),
+    crate::common::Expr::binary(Op::Subtract, number(1.0), number(1.0)),
+  );
+  let body = std::vec![
+    crate::common::set_global("lt_below", compare(Op::LessThan, 1.0, 2.0))?,
+    crate::common::set_global("lt_equal", compare(Op::LessThan, 2.0, 2.0))?,
+    crate::common::set_global("le_equal", compare(Op::LessThanOrEqual, 2.0, 2.0))?,
+    crate::common::set_global("le_above", compare(Op::LessThanOrEqual, 3.0, 2.0))?,
+    crate::common::set_global("ge_equal", compare(Op::GreaterThanOrEqual, 2.0, 2.0))?,
+    crate::common::set_global("ge_below", compare(Op::GreaterThanOrEqual, 1.0, 2.0))?,
+    crate::common::set_global("nested", nested)?,
+  ];
+  let reads = [
+    "lt_below", "lt_equal", "le_equal", "le_above", "ge_equal", "ge_below", "nested",
+  ];
+  std::assert_eq!(
+    crate::common::values(body, &reads)?,
+    [true, false, true, false, true, false, true]
+      .map(serde_json::Value::Bool)
+      .to_vec()
   );
   std::result::Result::Ok(())
 }

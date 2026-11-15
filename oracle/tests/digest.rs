@@ -27,6 +27,7 @@
 //!   callee, one under TypeScript), the array (empty, nested, assignment-level items) and `>` (plain, right-nested, against `+` and `===`), each with its hand-derived digest and a one-token
 //!   tamper; one test marks what the new nodes' grammar does not cover; no existing row or test changed.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): nine comment rows: each printed shape, the decoded escapes, a comment where it sits (between statements, after the last, inside a nested block), and the two unsupported forms.
+//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): seven comparison rows, three of them the measured evidence: `a < b > (c)` is a call with type arguments in TypeScript and two comparisons in JavaScript.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -835,6 +836,55 @@ fn rows() -> std::vec::Vec<Row> {
       "(unsupported comment) (expr (call (name x)))",
       "/*note*/",
       "/* note */"
+    ),
+    js(
+      "less than",
+      "x((a < b));",
+      "(expr (call (name x) (binary lt (name a) (name b))))",
+      "a < b",
+      "b < a"
+    ),
+    ts(
+      "less than or equal",
+      "x(a <= b);",
+      "(expr (call (name x) (binary le (name a) (name b))))",
+      "<=",
+      ">="
+    ),
+    js(
+      "greater than or equal",
+      "x(a >= b);",
+      "(expr (call (name x) (binary ge (name a) (name b))))",
+      ">=",
+      ">"
+    ),
+    ts(
+      "a grouped less than on the left of a greater than is a comparison in TypeScript",
+      "x((a < b) > (c));",
+      "(expr (call (name x) (binary gt (binary lt (name a) (name b)) (name c))))",
+      "(a < b) > (c)",
+      "a < b > (c)"
+    ),
+    ts(
+      "an ungrouped less than before a grouped operand is a call with type arguments in TypeScript",
+      "x(a < b > (c));",
+      "(expr (call (name x) (unsupported call-type-arguments)))",
+      "a < b > (c)",
+      "(a < b) > (c)"
+    ),
+    js(
+      "the same text is two comparisons in JavaScript",
+      "x(a < b > (c));",
+      "(expr (call (name x) (binary gt (binary lt (name a) (name b)) (name c))))",
+      "a < b > (c)",
+      "a < (b > (c))"
+    ),
+    ts(
+      "two arguments, the first an ungrouped less than, are one call with type arguments in TypeScript",
+      "x(a < b, c > (d));",
+      "(expr (call (name x) (unsupported call-type-arguments)))",
+      "a < b, c",
+      "(a < b), c"
     ),
   ]
 }

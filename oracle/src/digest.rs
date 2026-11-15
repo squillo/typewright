@@ -19,7 +19,7 @@
 //! BIND    := (bind NAME [TYPE])     TYPE only where the TypeScript parse carries one
 //! EXPR    := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!          | (call EXPR EXPR*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
-//!          | (unary not|typeof EXPR) | (binary eq|ne|and|or|instanceof|add|gt EXPR EXPR) | (object (entry STR EXPR)*)
+//!          | (unary not|typeof EXPR) | (binary eq|ne|and|or|instanceof|add|gt|sub|mul|div|rem|lt|le|ge EXPR EXPR) | (object (entry STR EXPR)*)
 //!          | (cond EXPR EXPR EXPR)
 //!          | (new EXPR EXPR*) | (array EXPR*)
 //! TYPE    := (ty dom NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
@@ -52,6 +52,7 @@
 //!   operators digest as the binary words `sub`, `mul`, `div` and `rem` (oxc's `Subtraction`, `Multiplication`, `Division`, `Remainder`),
 //!   the same words the generator's digest writes for `BinaryOp::Subtract`, `Multiply`, `Divide`, `Remainder`; no existing node changed.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): comments are read: a `Sink` carries the parse's comments and writes `(comment block|doc STR+)` where each one sits, decoded by `comment_text`; a line comment or a shape the printer does not write is `(unsupported comment)`. Every function takes the sink in place of the string; no existing word changed.
+//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): the binary words `lt`, `le` and `ge` (oxc's `LessThan`, `LessEqualThan`, `GreaterEqualThan`); a call that carries type arguments is `(unsupported call-type-arguments)`, never read as a plain call.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -398,6 +399,10 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
         out.push_str("(unsupported optional-call)");
         return;
       }
+      if call.type_arguments.is_some() {
+        out.push_str("(unsupported call-type-arguments)");
+        return;
+      }
       out.push_str("(call ");
       expr(&call.callee, out);
       for argument in &call.arguments {
@@ -442,6 +447,9 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
         oxc::ast::ast::BinaryOperator::Multiplication => "mul",
         oxc::ast::ast::BinaryOperator::Division => "div",
         oxc::ast::ast::BinaryOperator::Remainder => "rem",
+        oxc::ast::ast::BinaryOperator::LessThan => "lt",
+        oxc::ast::ast::BinaryOperator::LessEqualThan => "le",
+        oxc::ast::ast::BinaryOperator::GreaterEqualThan => "ge",
         _ => {
           out.push_str("(unsupported binary-operator)");
           return;

@@ -33,6 +33,7 @@
 //!   inserted between `Additive` and `Unary` (the grammar's place for `*`, `/` and `%`; the enum is crate-private and ordered by
 //!   declaration, so the insertion is the correctness, as `Additive`'s and `Conditional`'s were); `of_binary(Subtract)` is
 //!   `Additive` and `of_binary(Multiply | Divide | Remainder)` is `Multiplicative`; one new test. No existing assertion changed.
+//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `of_binary` ranks the three comparisons `Relational`; `Precedence::of` ranks a `<` expression `Primary`, because it prints its own parentheses.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -79,6 +80,12 @@ impl Precedence {
       | crate::domain::ts_module::expr::Expr::Assign { .. } => Precedence::Assignment,
       crate::domain::ts_module::expr::Expr::Conditional { .. } => Precedence::Conditional,
       crate::domain::ts_module::expr::Expr::Unary { .. } => Precedence::Unary,
+      // A `<` comparison prints inside its own parentheses (see `BinaryOp::LessThan`), so it is a primary
+      // to whatever holds it and no second pair is ever added.
+      crate::domain::ts_module::expr::Expr::Binary {
+        op: crate::domain::ts_module::binary_op::BinaryOp::LessThan,
+        ..
+      } => Precedence::Primary,
       crate::domain::ts_module::expr::Expr::Binary { op, .. } => Precedence::of_binary(*op),
       crate::domain::ts_module::expr::Expr::Construct { .. } => Precedence::Call,
       crate::domain::ts_module::expr::Expr::Array(_) => Precedence::Primary,
@@ -95,6 +102,9 @@ impl Precedence {
       crate::domain::ts_module::binary_op::BinaryOp::InstanceOf => Precedence::Relational,
       crate::domain::ts_module::binary_op::BinaryOp::Add => Precedence::Additive,
       crate::domain::ts_module::binary_op::BinaryOp::GreaterThan => Precedence::Relational,
+      crate::domain::ts_module::binary_op::BinaryOp::LessThan
+      | crate::domain::ts_module::binary_op::BinaryOp::LessThanOrEqual
+      | crate::domain::ts_module::binary_op::BinaryOp::GreaterThanOrEqual => Precedence::Relational,
       crate::domain::ts_module::binary_op::BinaryOp::Subtract => Precedence::Additive,
       crate::domain::ts_module::binary_op::BinaryOp::Multiply
       | crate::domain::ts_module::binary_op::BinaryOp::Divide
@@ -132,6 +142,30 @@ mod tests {
     std::assert!(super::Precedence::Additive < super::Precedence::Unary);
     std::assert!(super::Precedence::Unary < super::Precedence::Call);
     std::assert!(super::Precedence::Call < super::Precedence::Primary);
+  }
+
+  #[test]
+  fn the_comparisons_are_relational_and_a_less_than_is_its_own_group() {
+    // Test: `<`, `<=` and `>=` rank their operands at the relational level; a `<` expression itself ranks as a
+    // primary, and a `<=` expression at the relational level.
+    // Justification: the operand level decides the groups inside; the `<` prints its own parentheses, so a
+    // holder must never add a second pair, and the other comparisons group like `>`.
+    type Op = crate::domain::ts_module::binary_op::BinaryOp;
+    for op in [Op::LessThan, Op::LessThanOrEqual, Op::GreaterThanOrEqual] {
+      std::assert_eq!(
+        super::Precedence::of_binary(op),
+        super::Precedence::Relational
+      );
+    }
+    let operand = || crate::domain::ts_module::expr::Expr::number(1.0);
+    let less = crate::domain::ts_module::expr::Expr::binary(Op::LessThan, operand(), operand());
+    std::assert_eq!(super::Precedence::of(&less), super::Precedence::Primary);
+    let at_most =
+      crate::domain::ts_module::expr::Expr::binary(Op::LessThanOrEqual, operand(), operand());
+    std::assert_eq!(
+      super::Precedence::of(&at_most),
+      super::Precedence::Relational
+    );
   }
 
   #[test]

@@ -93,3 +93,14 @@ X89-the-lines-after-the-first-are-dropped	src/domain/ts_module/comment_printer.r
 X90-the-closer-of-several-lines-loses-its-indent	src/domain/ts_module/comment_printer.rs	writer.fixed(" */");	writer.fixed("*/");	1	-
 X91-the-first-line-of-several-is-dropped	src/domain/ts_module/comment_printer.rs	for line in comment.lines() {	for line in comment.lines().skip(1) {	1	-
 X92-comment-text-bypasses-the-encoder	src/domain/ts_module/script_writer.rs	crate::domain::js_literal::encode_comment::encode_comment_into(&mut self.out, text);	self.out.push_str(text);	1	-
+X93-less-than-prints-greater-than	src/domain/ts_module/token.rs	Token::LessThan => "<",	Token::LessThan => ">",	1	-
+X94-less-than-or-equal-prints-less-than	src/domain/ts_module/token.rs	Token::LessThanOrEqual => "<=",	Token::LessThanOrEqual => "<",	1	-
+X95-greater-than-or-equal-prints-greater-than	src/domain/ts_module/token.rs	Token::GreaterThanOrEqual => ">=",	Token::GreaterThanOrEqual => ">",	1	-
+X96-a-less-than-is-not-its-own-group	src/domain/ts_module/expr_printer.rs	op: op @ crate::domain::ts_module::binary_op::BinaryOp::LessThan,	op: op @ crate::domain::ts_module::binary_op::BinaryOp::Remainder,	1	-
+X97-a-less-than-ranks-as-relational-to-its-holder	src/domain/ts_module/precedence.rs	op: crate::domain::ts_module::binary_op::BinaryOp::LessThan,	op: crate::domain::ts_module::binary_op::BinaryOp::Remainder,	1	-
+X98-less-than-or-equal-prints-the-greater-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::LessThanOrEqual	crate::domain::ts_module::token::Token::GreaterThanOrEqual	1	-
+X99-greater-than-or-equal-prints-the-less-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::GreaterThanOrEqual	crate::domain::ts_module::token::Token::LessThanOrEqual	1	-
+X100-the-digest-word-for-less-than	tests/corpus/digest.rs	BinaryOp::LessThan => "lt"	BinaryOp::LessThan => "under"	1	-
+X101-the-digest-word-for-less-than-or-equal	tests/corpus/digest.rs	BinaryOp::LessThanOrEqual => "le"	BinaryOp::LessThanOrEqual => "atmost"	1	-
+X102-the-digest-word-for-greater-than-or-equal	tests/corpus/digest.rs	BinaryOp::GreaterThanOrEqual => "ge"	BinaryOp::GreaterThanOrEqual => "atleast"	1	-
+X103-the-comparisons-bind-as-additive	src/domain/ts_module/precedence.rs	BinaryOp::GreaterThanOrEqual => Precedence::Relational,	BinaryOp::GreaterThanOrEqual => Precedence::Additive,	1	-

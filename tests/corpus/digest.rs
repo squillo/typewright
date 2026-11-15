@@ -23,7 +23,7 @@
 //!           | (cond EXPR EXPR EXPR)
 //!           | (new EXPR EXPR*) | (array EXPR*)
 //! BODY     := (body STMT*)
-//! OP       := eq | ne | and | or | instanceof | add | gt
+//! OP       := eq | ne | and | or | instanceof | add | gt | sub | mul | div | rem | lt | le | ge
 //! TYPE     := (ty dom NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
 //!           | (ty union TYPE TYPE+)                               nested unions are FLATTENED
 //! NUM      := NaN | 0x followed by the 16 hex digits of the f64's IEEE-754 bits (so 0 and -0 differ)
@@ -55,6 +55,7 @@
 //!   `Multiply`, `Divide` and `Remainder` digest as the OP words `sub`, `mul`, `div` and `rem`: four new grammar words the oracle's walker
 //!   restates (`oracle/src/digest.rs`); no existing node changed.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `COMMENT` word, `(comment block|doc STR+)`, for `Stmt::Comment` and `ModuleItem::Comment`: the lines as the model holds them.
+//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): the OP words `lt`, `le` and `ge` for `BinaryOp::LessThan`, `LessThanOrEqual` and `GreaterThanOrEqual`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -314,6 +315,9 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
         typewright::domain::ts_module::binary_op::BinaryOp::Multiply => "mul",
         typewright::domain::ts_module::binary_op::BinaryOp::Divide => "div",
         typewright::domain::ts_module::binary_op::BinaryOp::Remainder => "rem",
+        typewright::domain::ts_module::binary_op::BinaryOp::LessThan => "lt",
+        typewright::domain::ts_module::binary_op::BinaryOp::LessThanOrEqual => "le",
+        typewright::domain::ts_module::binary_op::BinaryOp::GreaterThanOrEqual => "ge",
       };
       out.push_str(&std::format!("(binary {word} "));
       expr(left, typed, out);

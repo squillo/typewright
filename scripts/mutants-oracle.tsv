@@ -85,3 +85,7 @@ O79-a-row-may-open-with-several-stars	oracle/src/comment_text.rs	row.trim_start_
 O80-a-doc-comment-digests-as-a-block	oracle/src/digest.rs	true => " (comment doc",	true => " (comment block",	1	-
 O81-every-comment-is-written-at-the-first-boundary	oracle/src/digest.rs	if comment.start >= position {	if false {	1	-
 O82-a-comment-at-the-end-of-a-list-leaves-it	oracle/src/digest.rs	  out.comments_before(end);	  let _ = end;	1	-
+O83-less-than-reads-as-less-than-or-equal	oracle/src/digest.rs	BinaryOperator::LessThan => "lt",	BinaryOperator::LessThan => "le",	1	-
+O84-less-than-or-equal-reads-as-less-than	oracle/src/digest.rs	BinaryOperator::LessEqualThan => "le",	BinaryOperator::LessEqualThan => "lt",	1	-
+O85-greater-than-or-equal-reads-as-greater-than	oracle/src/digest.rs	BinaryOperator::GreaterEqualThan => "ge",	BinaryOperator::GreaterEqualThan => "gt",	1	-
+O86-a-call-with-type-arguments-reads-as-a-plain-call	oracle/src/digest.rs	if call.type_arguments.is_some() {	if false {	1	-
