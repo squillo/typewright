@@ -17,6 +17,7 @@
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `async_and_await_digest_with_their_own_words`.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `a_default_export_and_the_import_forms_digest_with_their_own_words`.
+//! - 2026-11-15T10:20:00Z @AI(PRD-875-EXT phase 0): `an_exported_function_declaration_digests_as_an_export`, found missing by the mutation gate (row X110 survived).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -714,6 +715,39 @@ fn a_default_export_and_the_import_forms_digest_with_their_own_words() -> Result
   std::assert_eq!(
     of_items(vec![Item::ExportDefault(name("a")?)]),
     "(program (export default (name a)))"
+  );
+  Ok(())
+}
+
+#[test]
+fn an_exported_function_declaration_digests_as_an_export() -> Result<(), Failure> {
+  // Test: `export function f() {}` digests as `(export function f ...)`, an async one as
+  // `(export async function f ...)`, and neither is the digest of the same declaration as a statement.
+  // Justification: an export changes what a module offers; a digest that dropped the word would let a printer
+  // that forgot `export` pass. Found missing by the mutation gate (row X110 survived).
+  type Item = typewright::domain::ts_module::module_item::ModuleItem;
+  let of_item = |item: Item| {
+    digest::digest(
+      &typewright::domain::ts_module::module::TsModule::module(
+        typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+        vec![item],
+      ),
+      false,
+    )
+  };
+  let declared =
+    typewright::domain::ts_module::function_decl::FunctionDecl::new(id("f")?, vec![], None, vec![]);
+  std::assert_eq!(
+    of_item(Item::ExportFunction(declared.clone())),
+    "(program (export function f (params) (body)))"
+  );
+  std::assert_eq!(
+    of_item(Item::ExportFunction(declared.clone().asynchronous())),
+    "(program (export async function f (params) (body)))"
+  );
+  std::assert_eq!(
+    of_body(vec![Stmt::Function(declared)], false),
+    "(program (iife (function f (params) (body))))"
   );
   Ok(())
 }

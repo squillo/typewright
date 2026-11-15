@@ -61,6 +61,7 @@
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): a `<` prints inside its own parentheses; `binary_token` gains the three comparison tokens; three byte-pin tests.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `print_signature`, the parameters and return annotation an arrow and a function declaration share, split out of `print_arrow`; no printed byte changed.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): the `AsyncArrow` arm (`async ` then the arrow) and the `Await` arm (`await ` then its operand, grouped when it binds more loosely than a prefix operator); one byte-pin test.
+//! - 2026-11-15T10:20:00Z @AI(PRD-875-EXT phase 0): two pins the mutation gate found missing (row X115 survived): an async arrow is grouped as a callee and as a conditional test.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -1401,6 +1402,22 @@ mod tests {
       name("b"),
     );
     pins(&in_sum, "await a + b", "await a + b");
+    // An async arrow binds like an arrow, so as a callee and as a conditional's test it is grouped.
+    let called = crate::domain::ts_module::expr::Expr::call(
+      arrow(std::vec![], std::option::Option::None, std::vec![]),
+      std::vec![],
+    );
+    pins(&called, "(async () => {})()", "(async () => {})()");
+    let tested = crate::domain::ts_module::expr::Expr::conditional(
+      arrow(std::vec![], std::option::Option::None, std::vec![]),
+      name("a"),
+      name("b"),
+    );
+    pins(
+      &tested,
+      "(async () => {}) ? a : b",
+      "(async () => {}) ? a : b",
+    );
   }
 
   #[test]

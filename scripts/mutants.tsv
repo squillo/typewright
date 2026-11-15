@@ -34,7 +34,7 @@ T30-getattribute-renamed	src/domain/typed/element.rs	self.call_method("getAttrib
 T31-focus-renamed	src/domain/typed/html_element.rs	self.call_method("focus",	self.call_method("blur",	1	-
 T32-catch-becomes-then	src/domain/typed/promise.rs	self.call_method("catch",	self.call_method("then",	1	the harness DOM never rejects play() and the examples only call an exit when it is active, so no promise in these programs rejects; a browser can reject play() (an autoplay policy). Covering `.catch` needs a host option that makes play() reject.
 P01-negation-prints-nothing	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::Bang);	{}	1	-
-P02-negated-operand-unparenthesised	src/domain/ts_module/expr_printer.rs	< crate::domain::ts_module::precedence::Precedence::Unary;	< crate::domain::ts_module::precedence::Precedence::Unary && false;	1	-
+P02-negated-operand-unparenthesised	src/domain/ts_module/expr_printer.rs	< crate::domain::ts_module::precedence::Precedence::Unary;	< crate::domain::ts_module::precedence::Precedence::Unary && false;	2	-
 P03-strict-eq-prints-loose	src/domain/ts_module/token.rs	Token::StrictEquals => "==="	Token::StrictEquals => "=="	1	`==` and `===` agree on every pair these programs compare (nodes, strings, null, numbers of one type)
 P04-strict-ne-prints-loose	src/domain/ts_module/token.rs	Token::StrictNotEquals => "!=="	Token::StrictNotEquals => "!="	1	`!=` and `!==` agree on every pair these programs compare (nodes, strings, null, numbers of one type)
 P05-or-prints-and	src/domain/ts_module/token.rs	Token::Or => "||"	Token::Or => "&&"	1	-
