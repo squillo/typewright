@@ -25,6 +25,8 @@
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): the `trybuild` marker for the new dev-dependency.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-10-23T14:19:01Z @AI(PRD-875-EXT production readiness): a blank doc line ends the property list before the paragraph (clippy::doc_lazy_continuation); no test or pin changed.
+//! - 2026-11-15T00:30:00Z @AI(PRD-875-EXT TW-11 S1): the comment encoder's two properties (nothing raw; the
+//!   body decodes back to its input) and a 1 MiB input, with a decoder and a raw-text check written here.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -371,4 +373,144 @@ fn a_one_mebibyte_input_is_escaped_completely() {
     typewright::domain::js_literal::encode::encode(&plain, double),
     expected
   );
+}
+
+/// Fragments for the comment encoder: everything `FRAGMENTS` biases toward, plus the comment closer,
+/// the HTML comment closer, their near-misses and the bidirectional controls.
+const COMMENT_FRAGMENTS: &[&str] = &[
+  "*/",
+  "*",
+  "/",
+  "*\\/",
+  "-->",
+  "--",
+  ">",
+  "<!--",
+  "<script",
+  "</script",
+  "</SCRIPT",
+  "<",
+  "\\",
+  "\\n",
+  "\\u{",
+  "}",
+  "\n",
+  "\r",
+  "\t",
+  "\u{0}",
+  "\u{7f}",
+  "\u{85}",
+  "\u{2028}",
+  "\u{2029}",
+  "\u{61c}",
+  "\u{200e}",
+  "\u{200f}",
+  "\u{202a}",
+  "\u{202e}",
+  "\u{2066}",
+  "\u{2069}",
+  "\u{e9}",
+  "\u{1f600}",
+  "a",
+];
+
+/// The characters a comment body must never hold raw, listed here and not asked of the crate: the
+/// line terminators, the controls except TAB, and the bidirectional controls.
+fn is_raw_forbidden_in_a_comment(ch: char) -> bool {
+  let code = u32::from(ch);
+  (code < 0x20 && ch != '\t')
+    || (0x7f..=0x9f).contains(&code)
+    || code == 0x2028
+    || code == 0x2029
+    || code == 0x061c
+    || code == 0x200e
+    || code == 0x200f
+    || (0x202a..=0x202e).contains(&code)
+    || (0x2066..=0x2069).contains(&code)
+}
+
+/// The independent inverse of the comment encoder: `\\`, `\n`, `\r`, `\/` and `\u{X}` back to their
+/// characters. `None` when the body holds a backslash that begins none of those.
+fn decode_comment(body: &str) -> std::option::Option<std::string::String> {
+  let mut out = std::string::String::new();
+  let mut rest = body.chars();
+  while let std::option::Option::Some(ch) = rest.next() {
+    if ch != '\\' {
+      out.push(ch);
+      continue;
+    }
+    match rest.next()? {
+      '\\' => out.push('\\'),
+      'n' => out.push('\n'),
+      'r' => out.push('\r'),
+      '/' => out.push('/'),
+      'u' => {
+        if rest.next()? != '{' {
+          return std::option::Option::None;
+        }
+        let digits: std::string::String = rest.by_ref().take_while(|digit| *digit != '}').collect();
+        out.push(std::char::from_u32(u32::from_str_radix(&digits, 16).ok()?)?);
+      }
+      _ => return std::option::Option::None,
+    }
+  }
+  std::option::Option::Some(out)
+}
+
+#[test]
+fn a_comment_body_holds_nothing_raw() {
+  // Test: over text biased toward every sequence the comment encoder neutralises, the body never
+  // holds `*/`, a script-data hazard, `-->`, a line terminator, a control or a bidirectional control.
+  // Justification: each is a way out of the comment, out of the inline script, or out of the
+  // reviewer's sight. The checks are substring searches written here, never the crate's scanner.
+  let check = |text: std::string::String| {
+    let body = typewright::domain::js_literal::encode_comment::encode_comment(&text);
+    let lower = body.to_ascii_lowercase();
+    proptest::prop_assert!(!body.contains("*/"), "{:?}", body);
+    proptest::prop_assert!(!body.contains("-->"), "{:?}", body);
+    proptest::prop_assert!(
+      !HAZARDS.iter().any(|hazard| lower.contains(hazard)),
+      "{:?}",
+      body
+    );
+    proptest::prop_assert!(
+      !body.chars().any(is_raw_forbidden_in_a_comment),
+      "{:?}",
+      body
+    );
+    std::result::Result::Ok(())
+  };
+  hold(&soup_of(COMMENT_FRAGMENTS), check);
+  hold(&soup(), check);
+}
+
+#[test]
+fn a_comment_body_decodes_back_to_its_input() {
+  // Test: the decoder written in this file returns the input from the encoder's output.
+  // Justification: the encoder is injective, so no two texts print the same comment, and total, so
+  // no text is refused.
+  let check = |text: std::string::String| {
+    let body = typewright::domain::js_literal::encode_comment::encode_comment(&text);
+    proptest::prop_assert_eq!(decode_comment(&body), std::option::Option::Some(text));
+    std::result::Result::Ok(())
+  };
+  hold(&soup_of(COMMENT_FRAGMENTS), check);
+  hold(
+    &proptest::strategy::Strategy::boxed(proptest::arbitrary::any::<std::string::String>()),
+    check,
+  );
+}
+
+#[test]
+fn a_one_mebibyte_comment_is_neutralised_completely() {
+  // Test: 1 MiB of repeated `*/-->` breaks every closer (length exact) and decodes back.
+  // Justification: a size-dependent defect (a skipped tail, a quadratic scan) shows only at size.
+  let unit = "*/-->";
+  let repeats = (1 << 20) / unit.len() + 1;
+  let text = unit.repeat(repeats);
+  let body = typewright::domain::js_literal::encode_comment::encode_comment(&text);
+  std::assert_eq!(body.len(), text.len() + (1 + 5) * repeats);
+  std::assert!(!body.contains("*/"));
+  std::assert!(!body.contains("-->"));
+  std::assert_eq!(decode_comment(&body), std::option::Option::Some(text));
 }

@@ -66,3 +66,21 @@ X62-the-digest-word-for-subtract	tests/corpus/digest.rs	BinaryOp::Subtract => "s
 X63-the-digest-word-for-multiply	tests/corpus/digest.rs	BinaryOp::Multiply => "mul"	BinaryOp::Multiply => "times"	1	-
 X64-the-digest-word-for-divide	tests/corpus/digest.rs	BinaryOp::Divide => "div"	BinaryOp::Divide => "over"	1	-
 X65-the-digest-word-for-remainder	tests/corpus/digest.rs	BinaryOp::Remainder => "rem"	BinaryOp::Remainder => "mod"	1	-
+X66-a-comment-closer-is-not-broken	src/domain/js_literal/encode_comment.rs	'/' if follows(text, index, "*")	'/' if false	1	-
+X67-an-html-comment-closer-is-not-broken	src/domain/js_literal/encode_comment.rs	'>' if follows(text, index, "--")	'>' if false	1	-
+X68-a-hazard-in-a-comment-is-not-broken	src/domain/js_literal/encode_comment.rs	'<' if begins_hazard(text, index)	'<' if false	1	-
+X69-a-comment-backslash-is-not-doubled	src/domain/js_literal/encode_comment.rs	'\\' => out.push_str("\\\\"),	'\\' => out.push('\\'),	1	-
+X70-a-comment-line-feed-is-raw	src/domain/js_literal/encode_comment.rs	'\n' => out.push_str("\\n"),	'\n' => out.push('\n'),	1	-
+X71-a-comment-carriage-return-is-raw	src/domain/js_literal/encode_comment.rs	'\r' => out.push_str("\\r"),	'\r' => out.push('\r'),	1	-
+X72-a-comment-tab-is-escaped	src/domain/js_literal/encode_comment.rs	'\t' => out.push('\t'),	'\t' => push_code_point_escape(out, ch),	1	-
+X73-a-comment-control-is-raw	src/domain/js_literal/encode_comment.rs	ch.is_control()	false	1	-
+X74-a-comment-line-separator-is-raw	src/domain/js_literal/encode_comment.rs	'\u{2028}'	'\u{2027}'	1	-
+X75-a-comment-paragraph-separator-is-raw	src/domain/js_literal/encode_comment.rs	| '\u{2029}'	| '\u{2027}'	1	-
+X76-the-arabic-letter-mark-is-raw	src/domain/js_literal/encode_comment.rs	| '\u{061c}'	| '\u{061d}'	1	-
+X77-the-left-to-right-mark-is-raw	src/domain/js_literal/encode_comment.rs	| '\u{200e}'	| '\u{200d}'	1	-
+X78-the-right-to-left-mark-is-raw	src/domain/js_literal/encode_comment.rs	| '\u{200f}'	| '\u{200d}'	1	-
+X79-the-right-to-left-override-is-raw	src/domain/js_literal/encode_comment.rs	'\u{202a}'..='\u{202e}'	'\u{202a}'..='\u{202d}'	1	-
+X80-the-first-isolate-is-raw	src/domain/js_literal/encode_comment.rs	'\u{2066}'..='\u{2069}'	'\u{2067}'..='\u{2069}'	1	-
+X81-a-comment-escape-keeps-its-leading-zeros	src/domain/js_literal/encode_comment.rs	.skip_while(|digit| *digit == 0)	.skip_while(|_| false)	1	-
+X82-the-zero-code-point-prints-no-digit	src/domain/js_literal/encode_comment.rs	if !wrote {	if wrote {	1	-
+X83-a-closer-is-broken-anywhere-after-a-star	src/domain/js_literal/encode_comment.rs	head.ends_with(before)	head.contains(before)	1	-

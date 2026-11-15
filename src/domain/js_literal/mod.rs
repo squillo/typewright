@@ -12,8 +12,10 @@
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `restricted_globals` declared.
 //! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): `property_key` declared (the one
 //!   home of the `__proto__` key refusal).
+//! - 2026-11-15T00:30:00Z @AI(PRD-875-EXT TW-11 S1): `encode_comment` declared (the one comment encoder).
 
 pub mod encode;
+pub mod encode_comment;
 pub mod encode_into;
 pub mod js_ident;
 pub mod list_separator;
