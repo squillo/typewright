@@ -65,6 +65,9 @@
 //! - 2026-10-26T12:10:00Z @AI(PRD-875-EXT P14 phase 2): `journal_entries_for`, the id-ordered reader split out of `journal_pending`.
 //! - 2026-10-28T01:30:00Z @AI(PRD-875-EXT P14 phase 3): the cache key and the ledger (31 modules, see PHASE 3 above); one dependency added, `sha2`.
 //! - 2026-11-06T20:00:51Z @AI(PRD-875-EXT P14 phase 5): the mutation receipt (26 modules, see PHASE 5 above); no dependency added.
+//! - 2026-11-15T00:04:00Z @AI(PRD-875-EXT audit): `#![forbid(unsafe_code)]`, as the generator and the harness already carry.
+
+#![forbid(unsafe_code)]
 
 pub mod ambient_environment;
 pub mod ambient_from_process;

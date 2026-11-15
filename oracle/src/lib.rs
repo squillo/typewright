@@ -6,17 +6,19 @@
 //!
 //! 1. both texts parse with no error under the grammar the generator chose (`parse_clean`);
 //! 2. oxc's TypeScript strip of the TypeScript prints exactly what oxc prints for the JavaScript
-//!    (`check_pair`).
+//!    (`check_pair`);
+//! 3. oxc's structural digest of each printed text equals the digest the generator wrote for the model it
+//!    printed from (`check_digest`, read from the pair's `.digest` file), so a printer that drops, adds or
+//!    rearranges something the grammar covers is caught even when the text still parses and erases.
 //!
 //! It reads pairs from disk (`check_corpus`) and depends on nothing but oxc and html5ever (the HTML5
 //! parser, for the typed HTML sink check: `check_html_corpus`), so it trusts nothing about
 //! the generator and has no path dependency a neutral repository would have to rewrite.
 //!
-//! NOT CLAIMED. A pair that parses and erases consistently can still mean something other than what
-//! the builder meant: lowering the parse back to the generator's model and comparing it (the rest of
-//! the ladder's R3), the reference semantics (R5), the type check (R6) and real browsers (R7) are
-//! other rungs. oxc is a second implementation of the language, not the language's specification, and
-//! it is pre-1.0, so it is pinned exactly.
+//! NOT CLAIMED. The digest covers the grammar it names and nothing else, and a pair that passes all three
+//! checks can still behave differently from what the builder meant: the reference semantics (R5), the type
+//! check (R6) and real browsers (R7) are other rungs. oxc is a second implementation of the language, not
+//! the language's specification, and it is pre-1.0, so it is pinned exactly.
 //!
 //! PRD-875-EXT TW-5 (`PRDs/PRD-875-EXT-TYPEWRIGHT-...`).
 //!
@@ -27,6 +29,11 @@
 //! - 2026-10-24T22:25:00Z @AI(PRD-875-EXT P1): html5ever (with its rcdom tree builder) joins oxc as the
 //!   second dependency, for `check_html_corpus`: nothing the generator accepted as trusted HTML parses with a
 //!   foreign-content script. `foreign_script` and `hex_lines` are its two leaves.
+//! - 2026-11-15T00:04:00Z @AI(PRD-875-EXT audit): the doc lists the third check, `check_digest` (the R3 lowering
+//!   check, in the crate since P2), and no longer says R3 is another rung; `#![forbid(unsafe_code)]`, as the
+//!   generator and the harness already carry.
+
+#![forbid(unsafe_code)]
 
 pub mod check_digest;
 pub mod check_html_corpus;

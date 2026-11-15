@@ -3,6 +3,9 @@
 //!
 //! Revision History
 //! - 2026-10-28T14:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-11-15T00:04:00Z @AI(PRD-875-EXT audit): `#![forbid(unsafe_code)]`, as the library carries.
+
+#![forbid(unsafe_code)]
 
 extern crate sha2 as _;
 extern crate thiserror as _;
