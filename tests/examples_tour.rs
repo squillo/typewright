@@ -31,6 +31,7 @@
 //! - 2026-11-08T21:58:50Z @AI(PRD-875-EXT W6 landing): `OWNED_SPELLINGS` takes the two event names the landing gave a home
 //!   (`TransitionEnd`, `TransitionCancel`), LAST: the guard only widens, no existing entry or assertion changed.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-15T11:00:00Z @AI(PRD-875-EXT phase 1): the underscore guard: `no_underscore_path_is_in_this_repository`, with its must-fail arm over a scratch tree. The book reaches the public tree by an allow-list, and this is the cell that fails if an internal underscore directory ever does (security, ledger 222142).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -746,4 +747,84 @@ fn the_inline_spelling_scan_sees_a_literal_and_ignores_a_typed_event() {
   std::assert_eq!(inline_spellings(inline), std::vec!["\"click\""]);
   let typed = "listen::<crate::examples::l0::Click>(target, handler, false)";
   std::assert!(inline_spellings(typed).is_empty());
+}
+
+/// Every path under `root` (files and directories, at any depth) whose own name starts with an underscore,
+/// relative to `root`, sorted.
+fn underscore_paths(root: &std::path::Path) -> std::io::Result<Vec<String>> {
+  let mut found = Vec::new();
+  let mut pending = vec![root.to_path_buf()];
+  while let Some(directory) = pending.pop() {
+    for entry in std::fs::read_dir(&directory)? {
+      let entry = entry?;
+      let name = entry.file_name().to_string_lossy().into_owned();
+      let path = entry.path();
+      if name.starts_with('_') {
+        found.push(
+          path
+            .strip_prefix(root)
+            .unwrap_or(&path)
+            .display()
+            .to_string(),
+        );
+      }
+      if entry.file_type()?.is_dir() {
+        pending.push(path);
+      }
+    }
+  }
+  found.sort();
+  Ok(found)
+}
+
+#[test]
+fn the_guard_finds_an_underscore_directory_at_any_depth() -> Result<(), Failure> {
+  // Test: in a scratch tree holding `book/_notes/plan.md`, `book/1. Start/_draft.md` and `book/README.md`, the
+  // walk reports the directory, the file inside the numbered chapter and an underscore directory two levels
+  // down, and nothing else.
+  // Justification: this is the guard's must-fail arm. A walk that could not find an underscore path would
+  // let the next test pass on a tree that holds one.
+  let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("underscore-guard");
+  let _ = std::fs::remove_dir_all(&root);
+  for directory in ["book/_notes", "book/1. Start", "book/2. More/deep/_kept"] {
+    std::fs::create_dir_all(root.join(directory))?;
+  }
+  for file in [
+    "book/_notes/plan.md",
+    "book/1. Start/_draft.md",
+    "book/README.md",
+  ] {
+    std::fs::write(root.join(file), "x")?;
+  }
+  std::assert_eq!(
+    underscore_paths(&root)?,
+    [
+      "book/1. Start/_draft.md",
+      "book/2. More/deep/_kept",
+      "book/_notes"
+    ]
+  );
+  Ok(())
+}
+
+#[test]
+fn no_underscore_path_is_in_this_repository() -> Result<(), Failure> {
+  // Test: nothing under `TYPEWRIGHT_BOOK`, at any depth, and nothing at the top of this repository has a name
+  // that starts with an underscore. Build output is not the public tree and is not walked.
+  // Justification: the book's working directories (`_archive`, `_audit`, `_pending_integration`, `_prompts`)
+  // are internal and cite internal records. The public tree takes the book by an allow-list, and this is the
+  // cell that fails if one of them, or any later underscore directory, ever reaches it.
+  let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+  let mut found = underscore_paths(&root.join("TYPEWRIGHT_BOOK"))?;
+  for entry in std::fs::read_dir(root)? {
+    let name = entry?.file_name().to_string_lossy().into_owned();
+    if name.starts_with('_') {
+      found.push(name);
+    }
+  }
+  std::assert!(
+    found.is_empty(),
+    "underscore paths in the public tree: {found:?}"
+  );
+  Ok(())
 }
