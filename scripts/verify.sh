@@ -13,7 +13,7 @@
 #   2  clippy       warnings denied, all targets, all features  (every root)
 #   3  test         the crate, default features, serialised; also writes the corpus
 #   4  test         the crate, all features
-#   5  doc          rustdoc with warnings denied                (the crate)
+#   5  doc          rustdoc with warnings denied                (every root)
 #   6  wasm32       the library builds for wasm32-unknown-unknown and wasm32-wasip1 (the crate)
 #   7  deny         advisories, bans, licenses, sources         (every root; policy in each deny.toml)
 #   8  oracle       the independent oxc check of the generated TypeScript/JavaScript corpus
@@ -32,6 +32,8 @@
 #
 
 # Revision History
+# - 2026-11-15T08:45:00Z @AI(PRD-875-EXT TW-12): step 5 builds the docs of EVERY root with warnings denied, not the crate's alone: a broken
+#   intra-doc link sat in the harness (dom/get_class_list.rs) because only the core's docs were ever built.
 # - 2026-10-26T05:45:00Z @AI(PRD-875-EXT P14 phase 1): the fourth root `mutate/` (fmt, clippy, deny via ROOTS) and step 10, its own tests; the step
 #   requires the printed `mutate parity: N row(s)` line, so a run that compared no list cannot pass.
 # - 2026-10-28T01:40:00Z @AI(PRD-875-EXT P14 phase 3): step 10 also requires the four lines phase 3's live-file tests print (`mutate digest:`, `keys:`, `reads:`, `instrument:`), each with a count above zero.
@@ -87,8 +89,10 @@ cargo test --locked --no-fail-fast -- --test-threads 1 || die "tests (default fe
 run "test, all features"
 cargo test --all-features --locked --no-fail-fast -- --test-threads 1 || die "tests (all features)"
 
-run "doc, warnings denied"
-RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features --locked || die "rustdoc"
+run "doc, warnings denied ($ROOTS)"
+for root in $ROOTS; do
+  in_root "$root" env RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features --locked || die "rustdoc ($root)"
+done
 
 run "wasm32"
 cargo check --lib --target wasm32-unknown-unknown --locked || die "wasm32-unknown-unknown"

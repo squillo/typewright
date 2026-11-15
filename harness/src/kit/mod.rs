@@ -12,6 +12,10 @@
 //! - STATEMENTS a test needs to observe a script: `publish_call::publish_call`, `set_global::set_global`,
 //!   `caught::caught`.
 //!
+//! - A PAGE and its EVENTS: `node::node`, `element::element`, `attach::attach`, `nest::nest`,
+//!   `on_page::on_page`, `call_method::call_method`, `instance_of::instance_of`, `listener_of::listener_of`,
+//!   `listen::listen` with `log_label::log_label`, and the kickoff `dispatch::dispatch`.
+//!
 //! NOT HERE, on purpose. The expression and statement builders already have one home,
 //! `typewright::examples::l0`: `id` (a name), `dot`, `call`, `apply`, `eq`, `plus`, `or`, `bind`, `arrow`,
 //! `run`, `set`, `cell`, `replace`. A test calls those directly; this kit re-exports nothing and copies
@@ -22,6 +26,7 @@
 //!
 //! Revision History
 //! - 2026-11-15T07:30:00Z @AI(PRD-875-EXT TW-12): NEW.
+//! - 2026-11-15T08:40:00Z @AI(PRD-875-EXT TW-12): the DOM and event vocabulary, eleven items promoted from the suite.
 
 pub mod assert_fails;
 pub mod assert_pins;
@@ -35,3 +40,15 @@ pub mod refusal_of;
 pub mod session_builder;
 pub mod set_global;
 pub mod thrown;
+// The DOM and event vocabulary, promoted from the suite (2026-11-15).
+pub mod attach;
+pub mod call_method;
+pub mod dispatch;
+pub mod element;
+pub mod instance_of;
+pub mod listen;
+pub mod listener_of;
+pub mod log_label;
+pub mod nest;
+pub mod node;
+pub mod on_page;

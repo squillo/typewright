@@ -17,6 +17,7 @@
 //! - 2026-11-08T22:38:41Z @AI(PRD-875-EXT A2, lane C): `set_global` now publishes through the host's `publish` capability (`publish('x', value);`, name checked at build time) instead of assigning `globalThis.x`; signature unchanged. NEW `publish_call`. The docs of `set_global`, `log_label`, `node`, `element`, `keep` and `is` say so.
 //! - 2026-11-09T01:52:51Z @AI(PRD-875-EXT A2 verify M2, applied by the orchestrator): the `publish_call` doc no longer says the oracle's emitted-tree scan already shares the spelling (step E, an owned deferral, is not built).
 //! - 2026-11-15T07:55:00Z @AI(PRD-875-EXT TW-12): `session`, `values`, `failure_of`, `set_global`, `publish_call`, `caught` and `refusal` forward to the public kit (`typewright_boa::kit`), which is now the one home of that logic; their signatures and every call site are unchanged.
+//! - 2026-11-15T08:40:00Z @AI(PRD-875-EXT TW-12): eleven more helpers forward to the kit (`call_method`, `instance_of`, `listener_of`, `node`, `attach`, `nest`, `on_page`, `element`, `dispatch`, `log_label`, `listen`); signatures and call sites unchanged.
 
 // This module is compiled separately into every test target, and each target uses only some of the helpers:
 // an unused one is expected here, so this is the one place `dead_code` is allowed.
@@ -57,13 +58,7 @@ pub fn call_method(
   method: &str,
   args: std::vec::Vec<typewright::domain::ts_module::expr::Expr>,
 ) -> std::result::Result<typewright::domain::ts_module::stmt::Stmt, Failure> {
-  std::result::Result::Ok(typewright::domain::ts_module::stmt::Stmt::Expression(
-    typewright::domain::ts_module::expr::Expr::method_call(
-      name(callee)?,
-      typewright::domain::ts_module::member_name::MemberName::new(method)?,
-      args,
-    ),
-  ))
+  typewright_boa::kit::call_method::call_method(callee, method, args)
 }
 
 /// The generated classic script of `body`.
@@ -160,11 +155,7 @@ pub fn same(left: Expr, right: Expr) -> Expr {
 
 /// `value instanceof class` (the class named by a global).
 pub fn instance_of(value: Expr, class: &str) -> std::result::Result<Expr, Failure> {
-  std::result::Result::Ok(Expr::binary(
-    typewright::domain::ts_module::binary_op::BinaryOp::InstanceOf,
-    value,
-    name(class)?,
-  ))
+  typewright_boa::kit::instance_of::instance_of(value, class)
 }
 
 /// `() => { body }`.
@@ -174,14 +165,7 @@ pub fn thunk(body: std::vec::Vec<Stmt>) -> Expr {
 
 /// `publish('log', globalThis.log + label);`: the statement a listener runs.
 pub fn log_label(label: &str) -> std::result::Result<Stmt, Failure> {
-  set_global(
-    "log",
-    Expr::binary(
-      typewright::domain::ts_module::binary_op::BinaryOp::Add,
-      dot(name("globalThis")?, "log")?,
-      text(label),
-    ),
-  )
+  typewright_boa::kit::log_label::log_label(label)
 }
 
 /// `<target>.addEventListener(<event>, () => { log += label }, <capture>);`
@@ -191,39 +175,22 @@ pub fn listen(
   label: &str,
   capture: bool,
 ) -> std::result::Result<Stmt, Failure> {
-  std::result::Result::Ok(run(call(
-    target,
-    "addEventListener",
-    std::vec![
-      text(event),
-      thunk(std::vec![log_label(label)?]),
-      Expr::boolean(capture),
-    ],
-  )?))
+  typewright_boa::kit::listen::listen(target, event, label, capture)
 }
 
 /// `publish('<name>', document.createElement(<tag>));`: a node a kickoff can name.
 pub fn node(global: &str, tag: &str) -> std::result::Result<Stmt, Failure> {
-  set_global(
-    global,
-    call(name("document")?, "createElement", std::vec![text(tag)])?,
-  )
+  typewright_boa::kit::node::node(global, tag)
 }
 
 /// `parent.appendChild(child);`
 pub fn attach(parent: Expr, child: &str) -> std::result::Result<Stmt, Failure> {
-  std::result::Result::Ok(run(call(parent, "appendChild", std::vec![name(child)?])?))
+  typewright_boa::kit::attach::attach(parent, child)
 }
 
 /// `(e) => { <body> }`: a listener that takes the event as `e`.
 pub fn listener_of(body: std::vec::Vec<Stmt>) -> std::result::Result<Expr, Failure> {
-  std::result::Result::Ok(Expr::arrow(
-    std::vec![typewright::domain::ts_module::binding::Binding::untyped(
-      ident("e")?
-    )],
-    std::option::Option::None,
-    body,
-  ))
+  typewright_boa::kit::listener_of::listener_of(body)
 }
 
 /// A kickoff that dispatches `event` at the global `target`.
@@ -231,10 +198,7 @@ pub fn dispatch(
   target: &str,
   event: typewright::domain::vectors::dom_event::DomEvent,
 ) -> std::result::Result<typewright::domain::vectors::kickoff::Kickoff, Failure> {
-  std::result::Result::Ok(typewright::domain::vectors::kickoff::Kickoff::Dispatch {
-    target: path(target)?,
-    event,
-  })
+  typewright_boa::kit::dispatch::dispatch(target, event)
 }
 
 /// Runs `body` as a classic script and returns the JSON value of each global in `reads`, in order. A
@@ -269,25 +233,17 @@ pub fn element(
   tag: &str,
   attributes: &[(&str, &str)],
 ) -> std::result::Result<std::vec::Vec<Stmt>, Failure> {
-  let mut body = std::vec![node(global, tag)?];
-  for (name_, value) in attributes {
-    body.push(run(call(
-      name(global)?,
-      "setAttribute",
-      std::vec![text(name_), text(value)],
-    )?));
-  }
-  std::result::Result::Ok(body)
+  typewright_boa::kit::element::element(global, tag, attributes)
 }
 
 /// `parent.appendChild(child)`.
 pub fn nest(parent: &str, child: &str) -> std::result::Result<Stmt, Failure> {
-  attach(name(parent)?, child)
+  typewright_boa::kit::nest::nest(parent, child)
 }
 
 /// `document.body.appendChild(child)`.
 pub fn on_page(child: &str) -> std::result::Result<Stmt, Failure> {
-  attach(dot(name("document")?, "body")?, child)
+  typewright_boa::kit::on_page::on_page(child)
 }
 
 /// `global.method(selector)`.
