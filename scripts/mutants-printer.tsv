@@ -104,3 +104,10 @@ X100-the-digest-word-for-less-than	tests/corpus/digest.rs	BinaryOp::LessThan => 
 X101-the-digest-word-for-less-than-or-equal	tests/corpus/digest.rs	BinaryOp::LessThanOrEqual => "le"	BinaryOp::LessThanOrEqual => "atmost"	1	-
 X102-the-digest-word-for-greater-than-or-equal	tests/corpus/digest.rs	BinaryOp::GreaterThanOrEqual => "ge"	BinaryOp::GreaterThanOrEqual => "atleast"	1	-
 X103-the-comparisons-bind-as-additive	src/domain/ts_module/precedence.rs	BinaryOp::GreaterThanOrEqual => Precedence::Relational,	BinaryOp::GreaterThanOrEqual => Precedence::Additive,	1	-
+X104-a-declaration-loses-its-name	src/domain/ts_module/function_decl_printer.rs	writer.ident(&declared.name);	let _ = &declared.name;	1	-
+X105-a-declaration-opens-with-another-keyword	src/domain/ts_module/function_decl_printer.rs	writer.token(crate::domain::ts_module::token::Token::Function);	writer.token(crate::domain::ts_module::token::Token::Const);	1	-
+X106-a-declaration-loses-its-return-annotation	src/domain/ts_module/function_decl_printer.rs	declared.returns.as_ref(),	std::option::Option::None,	1	-
+X107-a-declaration-loses-its-body	src/domain/ts_module/function_decl_printer.rs	print_block(writer, &declared.body, projection);	print_block(writer, &[], projection);	1	-
+X108-an-exported-declaration-loses-export	src/domain/ts_module/module_item_printer.rs	writer.token(crate::domain::ts_module::token::Token::Export);	let _ = projection;	4	-
+X109-the-digest-word-for-a-declaration	tests/corpus/digest.rs	function_digest("(function ", declared, typed, out);	function_digest("(func ", declared, typed, out);	1	-
+X110-an-exported-declaration-digests-as-a-statement	tests/corpus/digest.rs	function_digest("(export function ", declared, typed, out);	function_digest("(function ", declared, typed, out);	1	-

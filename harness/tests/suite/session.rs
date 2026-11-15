@@ -9,6 +9,7 @@
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
 //! - 2026-11-15T02:10:00Z @AI(PRD-875-EXT TW-11 S1, L11): `a_comment_changes_nothing_a_program_does`: the Boa vector for `Stmt::Comment`, with text that tries to close the comment and publish.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `the_comparisons_evaluate_as_the_model_holds_them`.
+//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `a_function_declaration_is_callable_before_its_line`: hoisting, shown in the engine.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -467,6 +468,74 @@ fn the_comparisons_evaluate_as_the_model_holds_them() -> std::result::Result<(),
     [true, false, true, false, true, false, true]
       .map(serde_json::Value::Bool)
       .to_vec()
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_function_declaration_is_callable_before_its_line() -> std::result::Result<(), Failure> {
+  // Test: a call placed BEFORE the declaration it calls publishes the sum, and a declaration nested in
+  // another is callable from the start of that body too.
+  // Justification: hoisting is the one behaviour that separates a declaration from an arrow bound with
+  // `const`, which is not readable before its line. The model's docs claim it, so the engine must show it.
+  type Decl = typewright::domain::ts_module::function_decl::FunctionDecl;
+  type Binding = typewright::domain::ts_module::binding::Binding;
+  let add = Decl::new(
+    crate::common::ident("add")?,
+    std::vec![
+      Binding::untyped(crate::common::ident("left")?),
+      Binding::untyped(crate::common::ident("right")?),
+    ],
+    std::option::Option::None,
+    std::vec![crate::common::Stmt::Return(std::option::Option::Some(
+      crate::common::Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::Add,
+        crate::common::name("left")?,
+        crate::common::name("right")?,
+      ),
+    ))],
+  );
+  let inner = Decl::new(
+    crate::common::ident("inner")?,
+    std::vec![],
+    std::option::Option::None,
+    std::vec![crate::common::Stmt::Return(std::option::Option::Some(
+      crate::common::Expr::number(7.0),
+    ))],
+  );
+  let outer = Decl::new(
+    crate::common::ident("outer")?,
+    std::vec![],
+    std::option::Option::None,
+    std::vec![
+      crate::common::Stmt::Return(std::option::Option::Some(crate::common::Expr::call(
+        crate::common::name("inner")?,
+        std::vec![],
+      ))),
+      crate::common::Stmt::Function(inner),
+    ],
+  );
+  let body = std::vec![
+    crate::common::set_global(
+      "early",
+      crate::common::Expr::call(
+        crate::common::name("add")?,
+        std::vec![
+          crate::common::Expr::number(1.0),
+          crate::common::Expr::number(2.0)
+        ],
+      ),
+    )?,
+    crate::common::set_global(
+      "nested",
+      crate::common::Expr::call(crate::common::name("outer")?, std::vec![]),
+    )?,
+    crate::common::Stmt::Function(add),
+    crate::common::Stmt::Function(outer),
+  ];
+  std::assert_eq!(
+    crate::common::values(body, &["early", "nested"])?,
+    std::vec![serde_json::json!(3), serde_json::json!(7)]
   );
   std::result::Result::Ok(())
 }

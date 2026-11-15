@@ -19,8 +19,8 @@ O13-typeof-read-as-not	oracle/src/digest.rs	out.push_str("(unary typeof ");	out.
 O14-member-property-dropped	oracle/src/digest.rs	out.push_str(access.property.name.as_str());	out.push_str("");	1	-
 O15-assignment-target-property-dropped	oracle/src/digest.rs	out.push_str(access.property.name.as_str());	out.push_str("");	2	-
 O16-call-arguments-dropped	oracle/src/digest.rs	for argument in &call.arguments {	for argument in call.arguments.iter().take(0) {	1	-
-O17-arrow-parameters-dropped	oracle/src/digest.rs	for parameter in &arrow.params.items {	for parameter in arrow.params.items.iter().take(0) {	1	-
-O18-arrow-return-type-dropped	oracle/src/digest.rs	if let std::option::Option::Some(returns) = &arrow.return_type {	if false && let std::option::Option::Some(returns) = &arrow.return_type {	1	-
+O17-arrow-parameters-dropped	oracle/src/digest.rs	for parameter in &params.items {	for parameter in params.items.iter().take(0) {	1	-
+O18-arrow-return-type-dropped	oracle/src/digest.rs	if let std::option::Option::Some(returns) = returns {	if false && let std::option::Option::Some(returns) = returns {	1	-
 O19-binding-type-dropped	oracle/src/digest.rs	if let std::option::Option::Some(annotation) = annotation {	if false && let std::option::Option::Some(annotation) = annotation {	1	-
 O20-const-read-as-let	oracle/src/digest.rs	oxc::ast::ast::VariableDeclarationKind::Const => "const",	oxc::ast::ast::VariableDeclarationKind::Const => "let",	1	-
 O21-initializer-dropped	oracle/src/digest.rs	if let std::option::Option::Some(init) = &one.init {	if false && let std::option::Option::Some(init) = &one.init {	1	-
@@ -89,3 +89,8 @@ O83-less-than-reads-as-less-than-or-equal	oracle/src/digest.rs	BinaryOperator::L
 O84-less-than-or-equal-reads-as-less-than	oracle/src/digest.rs	BinaryOperator::LessEqualThan => "le",	BinaryOperator::LessEqualThan => "lt",	1	-
 O85-greater-than-or-equal-reads-as-greater-than	oracle/src/digest.rs	BinaryOperator::GreaterEqualThan => "ge",	BinaryOperator::GreaterEqualThan => "gt",	1	-
 O86-a-call-with-type-arguments-reads-as-a-plain-call	oracle/src/digest.rs	if call.type_arguments.is_some() {	if false {	1	-
+O87-a-declaration-reads-under-another-word	oracle/src/digest.rs	function_digest(function, "(function ", out);	function_digest(function, "(func ", out);	1	-
+O88-an-async-declaration-reads-as-a-plain-one	oracle/src/digest.rs	!function.r#async	true	2	-
+O89-a-generator-declaration-reads-as-a-plain-one	oracle/src/digest.rs	&& !function.generator	&& true	2	-
+O90-a-rest-parameter-on-a-declaration-is-dropped	oracle/src/digest.rs	&& function.params.rest.is_none();	&& true;	2	-
+O91-an-exported-declaration-reads-as-a-statement	oracle/src/digest.rs	function_digest(function, "(export function ", out);	function_digest(function, "(function ", out);	1	-

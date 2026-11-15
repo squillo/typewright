@@ -15,6 +15,8 @@
 //!           | (export let BIND) | (export let BIND EXPR) | COMMENT
 //! STMT     := (const BIND EXPR) | (let BIND) | (let BIND EXPR) | (expr EXPR) | (return) | (return EXPR)
 //!           | (block STMT*) | (if EXPR (then STMT*)) | (if EXPR (then STMT*) (else STMT*)) | COMMENT
+//! FUNCTION := (function NAME (params BIND*) BODY) | (function NAME (params BIND*) (returns TYPE) BODY)
+//!             a STMT; as an ITEM it is (export function NAME ...)
 //! COMMENT  := (comment block|doc STR+)                         one STR per line, the text the MODEL holds
 //! BIND     := (bind NAME) | (bind NAME TYPE)                    TYPE only in the TypeScript projection
 //! EXPR     := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
@@ -56,6 +58,7 @@
 //!   restates (`oracle/src/digest.rs`); no existing node changed.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `COMMENT` word, `(comment block|doc STR+)`, for `Stmt::Comment` and `ModuleItem::Comment`: the lines as the model holds them.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): the OP words `lt`, `le` and `ge` for `BinaryOp::LessThan`, `LessThanOrEqual` and `GreaterThanOrEqual`.
+//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `FUNCTION` word for `Stmt::Function` and, as `(export function ...)`, for `ModuleItem::ExportFunction`; `signature` is shared with the arrow, whose digest is unchanged.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -133,6 +136,9 @@ fn item_digest(
     typewright::domain::ts_module::module_item::ModuleItem::Comment(comment) => {
       comment_digest(comment, out);
     }
+    typewright::domain::ts_module::module_item::ModuleItem::ExportFunction(declared) => {
+      function_digest("(export function ", declared, typed, out);
+    }
   }
 }
 
@@ -198,7 +204,54 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
       out.push(')');
     }
     typewright::domain::ts_module::stmt::Stmt::Comment(comment) => comment_digest(comment, out),
+    typewright::domain::ts_module::stmt::Stmt::Function(declared) => {
+      function_digest("(function ", declared, typed, out);
+    }
   }
+}
+
+/// ` (params BIND*) [(returns TYPE)] (body STMT*)`: what an arrow and a function declaration share.
+fn signature(
+  params: &[typewright::domain::ts_module::binding::Binding],
+  returns: Option<&typewright::domain::ts_module::types::TsType>,
+  body: &[typewright::domain::ts_module::stmt::Stmt],
+  typed: bool,
+  out: &mut String,
+) {
+  out.push_str(" (params");
+  for param in params {
+    out.push(' ');
+    bind(param, typed, out);
+  }
+  out.push(')');
+  if typed && let Some(returns) = returns {
+    out.push_str(" (returns ");
+    ty(returns, out);
+    out.push(')');
+  }
+  out.push_str(" (body");
+  stmts(body, typed, out);
+  out.push(')');
+}
+
+/// `OPEN NAME (params BIND*) [(returns TYPE)] (body STMT*))`, where `OPEN` is `(function ` for a statement
+/// and `(export function ` for a module item.
+fn function_digest(
+  open: &str,
+  declared: &typewright::domain::ts_module::function_decl::FunctionDecl,
+  typed: bool,
+  out: &mut String,
+) {
+  out.push_str(open);
+  out.push_str(declared.name.as_str());
+  signature(
+    &declared.params,
+    declared.returns.as_ref(),
+    &declared.body,
+    typed,
+    out,
+  );
+  out.push(')');
 }
 
 /// `(comment block|doc STR+)`: the comment's style and its lines AS THE MODEL HOLDS THEM, never as printed.
@@ -271,20 +324,9 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       returns,
       body,
     } => {
-      out.push_str("(arrow (params");
-      for param in params {
-        out.push(' ');
-        bind(param, typed, out);
-      }
+      out.push_str("(arrow");
+      signature(params, returns.as_ref(), body, typed, out);
       out.push(')');
-      if typed && let Some(returns) = returns {
-        out.push_str(" (returns ");
-        ty(returns, out);
-        out.push(')');
-      }
-      out.push_str(" (body");
-      stmts(body, typed, out);
-      out.push_str("))");
     }
     typewright::domain::ts_module::expr::Expr::Assign { target, value } => {
       out.push_str("(assign ");

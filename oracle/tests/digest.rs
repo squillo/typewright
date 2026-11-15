@@ -28,6 +28,7 @@
 //!   tamper; one test marks what the new nodes' grammar does not cover; no existing row or test changed.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): nine comment rows: each printed shape, the decoded escapes, a comment where it sits (between statements, after the last, inside a nested block), and the two unsupported forms.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): seven comparison rows, three of them the measured evidence: `a < b > (c)` is a call with type arguments in TypeScript and two comparisons in JavaScript.
+//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): six function-declaration rows, three of them forms outside the grammar.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -885,6 +886,48 @@ fn rows() -> std::vec::Vec<Row> {
       "(expr (call (name x) (unsupported call-type-arguments)))",
       "a < b, c",
       "(a < b), c"
+    ),
+    ts(
+      "a function declaration with a typed parameter and a return annotation",
+      "function add(left: number, right): number {\n    return left;\n  }",
+      "(function add (params (bind left (ty number)) (bind right)) (returns (ty number)) (body (return (name left))))",
+      "left: number, right",
+      "right, left: number"
+    ),
+    js(
+      "a function declaration is not the arrow of the same body",
+      "function f() {}",
+      "(function f (params) (body))",
+      "function f() {}",
+      "const f = () => {};"
+    ),
+    js(
+      "a declaration's name is part of its digest",
+      "function one() {}\n  function two() {}",
+      "(function one (params) (body)) (function two (params) (body))",
+      "one",
+      "uno"
+    ),
+    js(
+      "an async function declaration is outside the grammar",
+      "async function f() {}",
+      "(unsupported function-form)",
+      "async function",
+      "function"
+    ),
+    js(
+      "a generator declaration is outside the grammar",
+      "function* f() {}",
+      "(unsupported function-form)",
+      "function*",
+      "function"
+    ),
+    js(
+      "a rest parameter on a declaration is outside the grammar",
+      "function f(...all) {}",
+      "(unsupported function-form)",
+      "...all",
+      "all"
     ),
   ]
 }

@@ -40,6 +40,7 @@
 //!   conditional), and one test pins three such statements; no existing test or expectation changed.
 //! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 2 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `Stmt::Comment` arm, printed by `comment_printer`.
+//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `Stmt::Function` arm, printed by `function_decl_printer`.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt(
@@ -81,6 +82,11 @@ pub(crate) fn print_stmt(
     }
     crate::domain::ts_module::stmt::Stmt::Comment(comment) => {
       crate::domain::ts_module::comment_printer::print_comment(writer, comment)
+    }
+    crate::domain::ts_module::stmt::Stmt::Function(declared) => {
+      crate::domain::ts_module::function_decl_printer::print_function_decl(
+        writer, declared, projection,
+      )
     }
   }
 }

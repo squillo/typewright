@@ -37,6 +37,7 @@
 //! - 2026-11-08T20:43:29Z @AI(PRD-875-EXT W6 landing): `css_property` and `html_attribute` declared, appended LAST: the CSS property and HTML attribute names, one home each.
 //! - 2026-11-09T21:09:25Z @AI(PRD-875-EXT /loop, the STC lane request for EB-4 Firefox): `fragment` is filled (no longer a placeholder) and `fragment_printer` declared beside it (the public print entry for a `Fragment`); inserted in the first block in rustfmt order, so no existing line moved.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comment` and `comment_printer` declared, appended last.
+//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `function_decl` and `function_decl_printer` declared, appended last.
 
 pub mod decl;
 pub mod expr;
@@ -94,3 +95,6 @@ pub mod html_attribute;
 // PRD-875-EXT TW-11 S1 (L11): the comment node and its printer, appended last.
 pub mod comment;
 pub(crate) mod comment_printer;
+// PRD-875-EXT TW-11 S1 (L1): the function declaration and its printer, appended last.
+pub mod function_decl;
+pub(crate) mod function_decl_printer;

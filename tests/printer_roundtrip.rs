@@ -34,6 +34,7 @@
 //!   generator families and their 512 pinned programs are untouched, so no existing corpus pair or digest moves.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comments_are_emitted_for_the_oracle`: byte pins of every comment shape and the corpus pairs `comment` and `comment_module`.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `comparisons_are_emitted_for_the_oracle`: byte pins and the corpus pair `compare`, with the two shapes TypeScript would misread.
+//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `function_declarations_are_emitted_for_the_oracle`: byte pins and the corpus pairs `function` and `function_module`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1967,5 +1968,93 @@ fn comparisons_are_emitted_for_the_oracle() -> Result<(), Failure> {
   std::assert_eq!(artifact.js(), pinned);
   std::assert_eq!(artifact.ts(), pinned);
   corpus::emit("compare", &module)?;
+  Ok(())
+}
+
+/// `function NAME(left: number, right): number { return left + right; }` and a caller, as the model holds them.
+fn adder(
+  text: &str,
+) -> Result<typewright::domain::ts_module::function_decl::FunctionDecl, Failure> {
+  type Binding = typewright::domain::ts_module::binding::Binding;
+  let id = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let number = typewright::domain::ts_module::types::TsType::Number;
+  Ok(
+    typewright::domain::ts_module::function_decl::FunctionDecl::new(
+      id(text)?,
+      vec![
+        Binding::typed(id("left")?, number.clone()),
+        Binding::untyped(id("right")?),
+      ],
+      Some(number),
+      vec![Stmt::Return(Some(Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::Add,
+        name("left")?,
+        name("right")?,
+      )))],
+    ),
+  )
+}
+
+#[test]
+fn function_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script that calls a declaration BEFORE its line, declares one inside another, and declares
+  // one with no parameter and no body; and an ES module that exports one. Both print the pinned bytes, with the
+  // annotations in the TypeScript only, and are written to the corpus as `function` and `function_module`.
+  // Justification: the oracle erases the TypeScript and compares it with the JavaScript, and reads each
+  // declaration back as `(function NAME ...)`: a dropped parameter, a kept annotation or a declaration printed
+  // as an expression would differ.
+  let id = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let inner = typewright::domain::ts_module::function_decl::FunctionDecl::new(
+    id("inner")?,
+    vec![],
+    None,
+    vec![],
+  );
+  let outer = typewright::domain::ts_module::function_decl::FunctionDecl::new(
+    id("outer")?,
+    vec![],
+    Some(typewright::domain::ts_module::types::TsType::Void),
+    vec![
+      Stmt::Expression(Expr::call(name("inner")?, vec![])),
+      Stmt::Function(inner),
+    ],
+  );
+  let body = vec![
+    Stmt::Expression(Expr::call(
+      name("add")?,
+      vec![Expr::number(1.0), Expr::number(2.0)],
+    )),
+    Stmt::Function(adder("add")?),
+    Stmt::Function(outer),
+  ];
+  let classic = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&classic);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  add(1, 2);\n  function add(left: number, right): number {\n    return left + right;\n  }\n  function outer(): void {\n    inner();\n    function inner() {}\n  }\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  add(1, 2);\n  function add(left, right) {\n    return left + right;\n  }\n  function outer() {\n    inner();\n    function inner() {}\n  }\n})();\n"
+  );
+  corpus::emit("function", &classic)?;
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![Item::ExportFunction(adder("sum")?)],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "export function sum(left: number, right): number {\n  return left + right;\n}\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "export function sum(left, right) {\n  return left + right;\n}\n"
+  );
+  corpus::emit("function_module", &module)?;
   Ok(())
 }

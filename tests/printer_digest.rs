@@ -13,6 +13,7 @@
 //! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
 //! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): one test pins the operator words `sub`, `mul`, `div` and `rem` over their operands in source order, and the two nestings of `-` apart; no existing test changed.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `the_comparisons_digest_with_the_words_lt_le_ge`.
+//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `a_function_declaration_digests_with_its_name_its_parameters_and_its_body`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -607,6 +608,38 @@ fn the_comparisons_digest_with_the_words_lt_le_ge() -> Result<(), Failure> {
   std::assert_eq!(
     of_expr(nested),
     "(program (iife (expr (binary gt (binary lt (name a) (name b)) (name c)))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_function_declaration_digests_with_its_name_its_parameters_and_its_body() -> Result<(), Failure>
+{
+  // Test: a declaration digests as `(function NAME (params ...) [(returns TYPE)] (body ...))`; the annotations
+  // appear in the TypeScript reading only; and it is not the digest of the same arrow bound with `const`.
+  // Justification: the word and the name are the declaration's identity, written by hand from the grammar. A
+  // declaration is hoisted and a `const` arrow is not, so a printer that wrote one for the other must differ.
+  let declared = typewright::domain::ts_module::function_decl::FunctionDecl::new(
+    id("add")?,
+    vec![typed("left", Ty::Number)?, plain("right")?],
+    Some(Ty::Number),
+    vec![Stmt::Return(Some(name("left")?))],
+  );
+  std::assert_eq!(
+    of_body(vec![Stmt::Function(declared.clone())], true),
+    "(program (iife (function add (params (bind left (ty number)) (bind right)) (returns (ty number)) (body (return (name left))))))"
+  );
+  std::assert_eq!(
+    of_body(vec![Stmt::Function(declared.clone())], false),
+    "(program (iife (function add (params (bind left) (bind right)) (body (return (name left))))))"
+  );
+  let bound = Stmt::Const {
+    binding: plain("add")?,
+    init: Expr::arrow(declared.params, declared.returns, declared.body),
+  };
+  std::assert_eq!(
+    of_body(vec![bound], false),
+    "(program (iife (const (bind add) (arrow (params (bind left) (bind right)) (body (return (name left)))))))"
   );
   Ok(())
 }

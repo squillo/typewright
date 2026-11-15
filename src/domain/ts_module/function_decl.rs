@@ -1,0 +1,57 @@
+//! `FunctionDecl`: a function declaration, `function name(params): returns { body }`.
+//!
+//! A declaration differs from an arrow bound with `const` in one way a program can observe: it is
+//! HOISTED, so its name is callable from the start of the body that holds it, before its own line. Its
+//! name is a `JsIdent`, its parameters are `Binding`s, and its return annotation erases in the
+//! JavaScript projection, exactly as an arrow's does.
+//!
+//! WHAT THE MODEL DOES NOT CHECK. A declaration is meant for the top level of a function body (the house
+//! IIFE, an arrow's block, another declaration's body) and for a module item. Placed inside an `if` or
+//! a bare block it still prints, but a classic script and an ES module then give it different scoping
+//! (ECMA-262 Annex B.3.3 applies to the classic script only), and no test here pins either behaviour.
+//! Like declaring a name twice, that is a program the model layer can build and does not vouch for.
+//!
+//! Revision History
+//! - 2026-11-15T03:20:00Z @AI(PRD-875-EXT TW-11 S1, L1): NEW.
+
+/// One function declaration.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FunctionDecl {
+  /// The declared name.
+  pub name: crate::domain::js_literal::js_ident::JsIdent,
+  /// The parameters, in order.
+  pub params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+  /// The return annotation, if any; printed in the TypeScript projection only.
+  pub returns: std::option::Option<crate::domain::ts_module::types::TsType>,
+  /// The body, in order; empty prints `{}`.
+  pub body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+}
+
+impl FunctionDecl {
+  /// A declaration of `name` with these parameters, return annotation and body.
+  ///
+  /// ```
+  /// let name = typewright::domain::js_literal::js_ident::JsIdent::new("refresh")?;
+  /// let declared = typewright::domain::ts_module::function_decl::FunctionDecl::new(
+  ///   name,
+  ///   std::vec![],
+  ///   std::option::Option::None,
+  ///   std::vec![],
+  /// );
+  /// std::assert_eq!(declared.name.as_str(), "refresh");
+  /// # std::result::Result::<(), typewright::error::ident_error::IdentError>::Ok(())
+  /// ```
+  pub fn new(
+    name: crate::domain::js_literal::js_ident::JsIdent,
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    returns: std::option::Option<crate::domain::ts_module::types::TsType>,
+    body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  ) -> FunctionDecl {
+    FunctionDecl {
+      name,
+      params,
+      returns,
+      body,
+    }
+  }
+}

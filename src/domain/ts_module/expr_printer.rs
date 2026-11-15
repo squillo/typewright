@@ -59,6 +59,7 @@
 //! - 2026-11-12T01:06:23Z @AI(PRD-875-EXT /loop L4 attempt 1): the test closure `foo` is renamed `new_foo` (clippy `disallowed_names`, `-D warnings`, verify.sh step 2 refused the placeholder name at tests/printer_roundtrip.rs:989 and this unit test is the same defect behind it); a rename only, no string literal, expected value or assertion changed, rustfmt reflowed the one line it lengthened.
 //! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): `binary_token` spells `BinaryOp::Subtract` `-` (`Token::Minus`), `Multiply` `*`, `Divide` `/` and `Remainder` `%`; `print_binary` is unchanged (they group by `Precedence::of_binary` like every operator). One new byte-exact test pins their grouping in both projections.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): a `<` prints inside its own parentheses; `binary_token` gains the three comparison tokens; three byte-pin tests.
+//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `print_signature`, the parameters and return annotation an arrow and a function declaration share, split out of `print_arrow`; no printed byte changed.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -161,6 +162,19 @@ fn print_arrow(
   body: &[crate::domain::ts_module::stmt::Stmt],
   projection: crate::domain::ts_module::projection::Projection,
 ) {
+  print_signature(writer, params, returns, projection);
+  writer.spaced(crate::domain::ts_module::token::Token::Arrow);
+  crate::domain::ts_module::block_printer::print_block(writer, body, projection);
+}
+
+/// Writes `(params)` and, in the TypeScript projection, the return annotation: the part an arrow and a
+/// function declaration share.
+pub(crate) fn print_signature(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  params: &[crate::domain::ts_module::binding::Binding],
+  returns: std::option::Option<&crate::domain::ts_module::types::TsType>,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
   writer.token(crate::domain::ts_module::token::Token::OpenParen);
   print_list(
     writer,
@@ -170,8 +184,6 @@ fn print_arrow(
   );
   writer.token(crate::domain::ts_module::token::Token::CloseParen);
   crate::domain::ts_module::annotation_printer::print_annotation(writer, returns, projection);
-  writer.spaced(crate::domain::ts_module::token::Token::Arrow);
-  crate::domain::ts_module::block_printer::print_block(writer, body, projection);
 }
 
 /// Writes a literal: a string through the one encoder, a number through the writer's number rule,

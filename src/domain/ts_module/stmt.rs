@@ -20,6 +20,7 @@
 //! - 2026-10-24T19:55:00Z @AI(PRD-875-EXT P1): `HtmlSink` added LAST-POSITION (§172): the typed way to write
 //!   an HTML sink (plan D10).
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `Stmt::Comment`, appended last: a block or JSDoc comment (`comment::Comment`).
+//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `Stmt::Function`, appended last: a function declaration (`function_decl::FunctionDecl`).
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -61,4 +62,7 @@ pub enum Stmt {
   /// A block comment or a JSDoc comment on its own line or lines (`comment::Comment`); every line is
   /// printed through the one comment encoder. Appended last (TW-11 L11).
   Comment(crate::domain::ts_module::comment::Comment),
+  /// A function declaration, `function name(params) { body }` (`function_decl::FunctionDecl`); hoisted,
+  /// unlike an arrow bound with `const`. Appended last (TW-11 L1).
+  Function(crate::domain::ts_module::function_decl::FunctionDecl),
 }
