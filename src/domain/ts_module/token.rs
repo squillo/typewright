@@ -40,6 +40,7 @@
 //!   character each. The printer always spaces a binary operator, so a `/` never meets a `/` or a `*` to open a comment, and a
 //!   `-` never meets a `-` to form `--`. Every existing assertion is unchanged.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): three LAST-POSITION tokens, `<`, `<=` and `>=`. The table test is narrowed, with Scott's permission (2026-11-15): `<` is allowed in the two comparison tokens only, and a printer test pins the space after each.
+//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): two LAST-POSITION tokens, `async` and `await`.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -144,6 +145,10 @@ pub(crate) enum Token {
   LessThanOrEqual,
   /// `>=` (`BinaryOp::GreaterThanOrEqual`).
   GreaterThanOrEqual,
+  /// `async` (`Expr::AsyncArrow`, an async `FunctionDecl`), a contextual keyword, not reserved.
+  Async,
+  /// `await` (`Expr::Await`), a reserved word.
+  Await,
 }
 
 impl Token {
@@ -199,6 +204,8 @@ impl Token {
       Token::LessThan => "<",
       Token::LessThanOrEqual => "<=",
       Token::GreaterThanOrEqual => ">=",
+      Token::Async => "async",
+      Token::Await => "await",
     }
   }
 }
@@ -206,7 +213,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 49] = [
+  const ALL: [super::Token; 51] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -256,6 +263,8 @@ mod tests {
     super::Token::LessThan,
     super::Token::LessThanOrEqual,
     super::Token::GreaterThanOrEqual,
+    super::Token::Async,
+    super::Token::Await,
   ];
 
   #[test]

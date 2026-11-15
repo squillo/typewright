@@ -60,6 +60,7 @@
 //! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): `binary_token` spells `BinaryOp::Subtract` `-` (`Token::Minus`), `Multiply` `*`, `Divide` `/` and `Remainder` `%`; `print_binary` is unchanged (they group by `Precedence::of_binary` like every operator). One new byte-exact test pins their grouping in both projections.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): a `<` prints inside its own parentheses; `binary_token` gains the three comparison tokens; three byte-pin tests.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `print_signature`, the parameters and return annotation an arrow and a function declaration share, split out of `print_arrow`; no printed byte changed.
+//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): the `AsyncArrow` arm (`async ` then the arrow) and the `Await` arm (`await ` then its operand, grouped when it binds more loosely than a prefix operator); one byte-pin test.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -120,6 +121,22 @@ pub(crate) fn print_expr(
     }
     crate::domain::ts_module::expr::Expr::Array(items) => {
       print_array(writer, items.as_slice(), projection)
+    }
+    crate::domain::ts_module::expr::Expr::AsyncArrow {
+      params,
+      returns,
+      body,
+    } => {
+      writer.token(crate::domain::ts_module::token::Token::Async);
+      writer.space();
+      print_arrow(writer, params, returns.as_ref(), body, projection)
+    }
+    crate::domain::ts_module::expr::Expr::Await(operand) => {
+      writer.token(crate::domain::ts_module::token::Token::Await);
+      writer.space();
+      let loose = crate::domain::ts_module::precedence::Precedence::of(operand)
+        < crate::domain::ts_module::precedence::Precedence::Unary;
+      print_wrapped(writer, operand, loose, projection);
     }
   }
 }
@@ -1336,6 +1353,54 @@ mod tests {
     let minus_one = crate::domain::ts_module::expr::Expr::number(-1.0);
     let negative = bin(Op::GreaterThan, name("x"), minus_one);
     pins(&negative, "x > -1", "x > -1");
+  }
+
+  #[test]
+  fn an_async_arrow_and_an_await_print_their_keywords() {
+    // Test: `async () => {}`, an async arrow with a typed parameter and a return annotation (TypeScript only),
+    // `await a`, `await a.b()`, `await (a + b)` and `await (a = b)` (a looser operand is grouped), `!await a`
+    // and `await !a` (prefix operators nest without a group), and `(await a).b` (a member of an awaited value).
+    // Justification: `async` and `await` are keywords the printer writes; `await` binds like `typeof`, so an
+    // operand that binds more loosely is grouped and a member access on the awaited value is too.
+    let arrow = crate::domain::ts_module::expr::Expr::async_arrow;
+    let wait = crate::domain::ts_module::expr::Expr::await_of;
+    let empty = arrow(std::vec![], std::option::Option::None, std::vec![]);
+    pins(&empty, "async () => {}", "async () => {}");
+    let number = crate::domain::ts_module::types::TsType::Number;
+    let param = crate::domain::ts_module::binding::Binding::typed(
+      match crate::domain::js_literal::js_ident::JsIdent::new("n") {
+        std::result::Result::Ok(ident) => ident,
+        std::result::Result::Err(refusal) => std::panic!("{refusal}"),
+      },
+      number.clone(),
+    );
+    let typed = arrow(
+      std::vec![param],
+      std::option::Option::Some(number),
+      std::vec![],
+    );
+    pins(&typed, "async (n: number): number => {}", "async (n) => {}");
+    pins(&wait(name("a")), "await a", "await a");
+    let called = crate::domain::ts_module::expr::Expr::call(dot(name("a"), "b"), std::vec![]);
+    pins(&wait(called), "await a.b()", "await a.b()");
+    let sum = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Add,
+      name("a"),
+      name("b"),
+    );
+    pins(&wait(sum), "await (a + b)", "await (a + b)");
+    let assigned = crate::domain::ts_module::expr::Expr::assign(place("a"), name("b"));
+    pins(&wait(assigned), "await (a = b)", "await (a = b)");
+    let not = crate::domain::ts_module::expr::Expr::logical_not;
+    pins(&not(wait(name("a"))), "!await a", "!await a");
+    pins(&wait(not(name("a"))), "await !a", "await !a");
+    pins(&dot(wait(name("a")), "b"), "(await a).b", "(await a).b");
+    let in_sum = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Add,
+      wait(name("a")),
+      name("b"),
+    );
+    pins(&in_sum, "await a + b", "await a + b");
   }
 
   #[test]

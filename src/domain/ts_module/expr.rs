@@ -38,6 +38,7 @@
 //!   or-pattern reads both) and `Array(Vec<Expr>)` (`[a, b]`) appended LAST (Array last), with `construct` and `array`; no existing node or builder changed.
 //! - 2026-11-08T21:58:36Z @AI(PRD-875-EXT W6 landing): docs only. The "remaining expressions" sentence no longer lists `new`,
 //!   `typeof`, the ternary, the object literal or the array literal: all five have landed.
+//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `Expr::AsyncArrow` and `Expr::Await`, appended last, with `async_arrow` and `await_of`. `Arrow` is unchanged.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -114,6 +115,21 @@ pub enum Expr {
   /// `[item, item]`, the items in order (`[]` when empty). A primary; an item is an assignment-level expression,
   /// so the printer never groups one.
   Array(std::vec::Vec<Expr>),
+  /// `async (param, param): returns => { body }`: an arrow whose body may `await` and whose call returns a
+  /// promise. A sibling of `Arrow`, appended last (TW-11 L2), so an existing arrow's shape and bytes are
+  /// untouched.
+  AsyncArrow {
+    /// The parameters, in order.
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    /// The return annotation, if any.
+    returns: std::option::Option<crate::domain::ts_module::types::TsType>,
+    /// The block body, in order; empty prints `{}`.
+    body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  },
+  /// `await operand`: a prefix operator that binds like `typeof`. Appended last (TW-11 L2). The model does
+  /// not check that it stands inside an async body or at the top level of a module; anywhere else the
+  /// printed text is a syntax error, which the oracle's parse and the engine both report.
+  Await(std::boxed::Box<Expr>),
 }
 
 impl Expr {
@@ -330,6 +346,31 @@ impl Expr {
   /// ```
   pub fn array(items: std::vec::Vec<Expr>) -> Expr {
     Expr::Array(items)
+  }
+
+  /// `async (params): returns => { body }`.
+  pub fn async_arrow(
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    returns: std::option::Option<crate::domain::ts_module::types::TsType>,
+    body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  ) -> Expr {
+    Expr::AsyncArrow {
+      params,
+      returns,
+      body,
+    }
+  }
+
+  /// `await operand`.
+  ///
+  /// ```
+  /// let awaited = typewright::domain::ts_module::expr::Expr::await_of(
+  ///   typewright::domain::ts_module::expr::Expr::null(),
+  /// );
+  /// std::assert!(std::matches!(awaited, typewright::domain::ts_module::expr::Expr::Await(_)));
+  /// ```
+  pub fn await_of(operand: Expr) -> Expr {
+    Expr::Await(std::boxed::Box::new(operand))
   }
 }
 

@@ -15,7 +15,7 @@
 //!           | (export let BIND) | (export let BIND EXPR) | COMMENT
 //! STMT     := (const BIND EXPR) | (let BIND) | (let BIND EXPR) | (expr EXPR) | (return) | (return EXPR)
 //!           | (block STMT*) | (if EXPR (then STMT*)) | (if EXPR (then STMT*) (else STMT*)) | COMMENT
-//! FUNCTION := (function NAME (params BIND*) BODY) | (function NAME (params BIND*) (returns TYPE) BODY)
+//! FUNCTION := ([async] function NAME (params BIND*) BODY) | ([async] function NAME (params BIND*) (returns TYPE) BODY)
 //!             a STMT; as an ITEM it is (export function NAME ...)
 //! COMMENT  := (comment block|doc STR+)                         one STR per line, the text the MODEL holds
 //! BIND     := (bind NAME) | (bind NAME TYPE)                    TYPE only in the TypeScript projection
@@ -23,7 +23,7 @@
 //!           | (call EXPR EXPR*) | (arrow (params BIND*) BODY) | (arrow (params BIND*) (returns TYPE) BODY)
 //!           | (assign EXPR EXPR) | (unary not|typeof EXPR) | (binary OP EXPR EXPR) | (object (entry STR EXPR)*)
 //!           | (cond EXPR EXPR EXPR)
-//!           | (new EXPR EXPR*) | (array EXPR*)
+//!           | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] BODY) | (await EXPR)
 //! BODY     := (body STMT*)
 //! OP       := eq | ne | and | or | instanceof | add | gt | sub | mul | div | rem | lt | le | ge
 //! TYPE     := (ty dom NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
@@ -59,6 +59,7 @@
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `COMMENT` word, `(comment block|doc STR+)`, for `Stmt::Comment` and `ModuleItem::Comment`: the lines as the model holds them.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): the OP words `lt`, `le` and `ge` for `BinaryOp::LessThan`, `LessThanOrEqual` and `GreaterThanOrEqual`.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `FUNCTION` word for `Stmt::Function` and, as `(export function ...)`, for `ModuleItem::ExportFunction`; `signature` is shared with the arrow, whose digest is unchanged.
+//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): the words `(asyncarrow ...)`, `(await EXPR)` and `(async function NAME ...)`; `function_digest` takes `(` or `(export ` and writes the keyword itself.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -137,7 +138,7 @@ fn item_digest(
       comment_digest(comment, out);
     }
     typewright::domain::ts_module::module_item::ModuleItem::ExportFunction(declared) => {
-      function_digest("(export function ", declared, typed, out);
+      function_digest("(export ", declared, typed, out);
     }
   }
 }
@@ -205,7 +206,7 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
     }
     typewright::domain::ts_module::stmt::Stmt::Comment(comment) => comment_digest(comment, out),
     typewright::domain::ts_module::stmt::Stmt::Function(declared) => {
-      function_digest("(function ", declared, typed, out);
+      function_digest("(", declared, typed, out);
     }
   }
 }
@@ -234,8 +235,8 @@ fn signature(
   out.push(')');
 }
 
-/// `OPEN NAME (params BIND*) [(returns TYPE)] (body STMT*))`, where `OPEN` is `(function ` for a statement
-/// and `(export function ` for a module item.
+/// `OPEN [async ]function NAME (params BIND*) [(returns TYPE)] (body STMT*))`, where `OPEN` is `(` for a
+/// statement and `(export ` for a module item.
 fn function_digest(
   open: &str,
   declared: &typewright::domain::ts_module::function_decl::FunctionDecl,
@@ -243,6 +244,10 @@ fn function_digest(
   out: &mut String,
 ) {
   out.push_str(open);
+  if declared.is_async {
+    out.push_str("async ");
+  }
+  out.push_str("function ");
   out.push_str(declared.name.as_str());
   signature(
     &declared.params,
@@ -398,6 +403,20 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       construct_digest(callee, args, typed, out)
     }
     typewright::domain::ts_module::expr::Expr::Array(items) => array_digest(items, typed, out),
+    typewright::domain::ts_module::expr::Expr::AsyncArrow {
+      params,
+      returns,
+      body,
+    } => {
+      out.push_str("(asyncarrow");
+      signature(params, returns.as_ref(), body, typed, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::expr::Expr::Await(operand) => {
+      out.push_str("(await ");
+      expr(operand, typed, out);
+      out.push(')');
+    }
   }
 }
 

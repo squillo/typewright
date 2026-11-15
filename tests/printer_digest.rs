@@ -14,6 +14,7 @@
 //! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): one test pins the operator words `sub`, `mul`, `div` and `rem` over their operands in source order, and the two nestings of `-` apart; no existing test changed.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `the_comparisons_digest_with_the_words_lt_le_ge`.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `a_function_declaration_digests_with_its_name_its_parameters_and_its_body`.
+//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `async_and_await_digest_with_their_own_words`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -640,6 +641,39 @@ fn a_function_declaration_digests_with_its_name_its_parameters_and_its_body() ->
   std::assert_eq!(
     of_body(vec![bound], false),
     "(program (iife (const (bind add) (arrow (params (bind left) (bind right)) (body (return (name left)))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn async_and_await_digest_with_their_own_words() -> Result<(), Failure> {
+  // Test: an async arrow is `(asyncarrow ...)` and never `(arrow ...)`; `await a` is `(await (name a))`; an
+  // async declaration is `(async function NAME ...)`.
+  // Justification: each word is the node's identity, written by hand from the grammar. An async function
+  // returns a promise and a plain one does not, so the two must never digest alike.
+  let body =
+    || -> Result<Vec<Stmt>, Failure> { Ok(vec![Stmt::Return(Some(Expr::await_of(name("a")?)))]) };
+  std::assert_eq!(
+    of_expr(Expr::async_arrow(vec![plain("p")?], None, body()?)),
+    "(program (iife (expr (asyncarrow (params (bind p)) (body (return (await (name a))))))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::arrow(vec![plain("p")?], None, vec![])),
+    "(program (iife (expr (arrow (params (bind p)) (body)))))"
+  );
+  let declared = typewright::domain::ts_module::function_decl::FunctionDecl::new(
+    id("f")?,
+    vec![],
+    None,
+    body()?,
+  );
+  std::assert_eq!(
+    of_body(vec![Stmt::Function(declared.clone().asynchronous())], false),
+    "(program (iife (async function f (params) (body (return (await (name a)))))))"
+  );
+  std::assert_eq!(
+    of_body(vec![Stmt::Function(declared)], false),
+    "(program (iife (function f (params) (body (return (await (name a)))))))"
   );
   Ok(())
 }

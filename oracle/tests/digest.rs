@@ -29,6 +29,7 @@
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): nine comment rows: each printed shape, the decoded escapes, a comment where it sits (between statements, after the last, inside a nested block), and the two unsupported forms.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): seven comparison rows, three of them the measured evidence: `a < b > (c)` is a call with type arguments in TypeScript and two comparisons in JavaScript.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): six function-declaration rows, three of them forms outside the grammar.
+//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): on Scott's permission (2026-11-15), the async-arrow and async-declaration rows expect the new words in place of `(unsupported ...)`; three new rows (an async arrow against the plain one, `await` over a member, an async generator outside the grammar).
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -909,9 +910,9 @@ fn rows() -> std::vec::Vec<Row> {
       "uno"
     ),
     js(
-      "an async function declaration is outside the grammar",
+      "an async function declaration (in the grammar since TW-11 L2; Scott's permission for this row, 2026-11-15)",
       "async function f() {}",
-      "(unsupported function-form)",
+      "(async function f (params) (body))",
       "async function",
       "function"
     ),
@@ -928,6 +929,31 @@ fn rows() -> std::vec::Vec<Row> {
       "(unsupported function-form)",
       "...all",
       "all"
+    ),
+    js(
+      "an async arrow is not the plain arrow",
+      "x(async (a) => {
+    return a;
+  });",
+      "(expr (call (name x) (asyncarrow (params (bind a)) (body (return (name a))))))",
+      "async (a)",
+      "(a)"
+    ),
+    js(
+      "await is a prefix operator over its operand",
+      "x(async () => {
+    return await a.b;
+  });",
+      "(expr (call (name x) (asyncarrow (params) (body (return (await (member (name a) b)))))))",
+      "await a.b",
+      "(await a).b"
+    ),
+    js(
+      "an async generator declaration is outside the grammar",
+      "async function* f() {}",
+      "(unsupported function-form)",
+      "async function*",
+      "async function"
     ),
   ]
 }
@@ -1041,9 +1067,9 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "(unsupported expression-bodied-arrow)",
     ),
     (
-      "an async arrow",
+      "an async arrow is in the grammar since TW-11 L2 (Scott's permission for this row, 2026-11-15)",
       wrapped("x(async () => {});"),
-      "(unsupported arrow-form)",
+      "(asyncarrow (params) (body))",
     ),
     (
       "a default parameter",

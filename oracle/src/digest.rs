@@ -13,7 +13,7 @@
 //! ```text
 //! program := (program ITEM*)        ITEM := (iife STMT*) | (import STR) | (import STR (names (NAME NAME)*))
 //!                                         | (export const BIND EXPR) | (export let BIND [EXPR])
-//! FUNCTION := (function NAME (params BIND*) [(returns TYPE)] (body STMT*))   a STMT; as an ITEM, (export function NAME ...)
+//! FUNCTION := ([async] function NAME (params BIND*) [(returns TYPE)] (body STMT*))   a STMT; as an ITEM, (export function NAME ...)
 //! STMT    := (const BIND EXPR) | (let BIND [EXPR]) | (expr EXPR) | (return [EXPR]) | (block STMT*)
 //!          | (if EXPR (then STMT*) [(else STMT*)]) | COMMENT
 //! COMMENT := (comment block|doc STR+)   one STR per line, DECODED; also an ITEM. Written where it sits.
@@ -22,7 +22,7 @@
 //!          | (call EXPR EXPR*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
 //!          | (unary not|typeof EXPR) | (binary eq|ne|and|or|instanceof|add|gt|sub|mul|div|rem|lt|le|ge EXPR EXPR) | (object (entry STR EXPR)*)
 //!          | (cond EXPR EXPR EXPR)
-//!          | (new EXPR EXPR*) | (array EXPR*)
+//!          | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] (body STMT*)) | (await EXPR)
 //! TYPE    := (ty dom NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
 //! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
 //! ```
@@ -55,6 +55,7 @@
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): comments are read: a `Sink` carries the parse's comments and writes `(comment block|doc STR+)` where each one sits, decoded by `comment_text`; a line comment or a shape the printer does not write is `(unsupported comment)`. Every function takes the sink in place of the string; no existing word changed.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): the binary words `lt`, `le` and `ge` (oxc's `LessThan`, `LessEqualThan`, `GreaterEqualThan`); a call that carries type arguments is `(unsupported call-type-arguments)`, never read as a plain call.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): a plain function declaration is `(function NAME ...)`, an exported one `(export function NAME ...)`; async, generator, `declare`, type parameters, a `this` parameter or a rest parameter make it `(unsupported function-form)`. `signature` is shared with the arrow, whose digest is unchanged.
+//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): an async arrow is `(asyncarrow ...)`, `await` is `(await EXPR)`, an async function declaration is `(async function NAME ...)`. An async generator stays `(unsupported function-form)`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -210,7 +211,7 @@ fn item(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
         variable(declaration, "(export ", out);
       }
       oxc::ast::ast::Declaration::FunctionDeclaration(function) => {
-        function_digest(function, "(export function ", out);
+        function_digest(function, "(export ", out);
       }
       _ => out.push_str("(unsupported export-declaration)"),
     },
@@ -270,7 +271,7 @@ fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
   match statement {
     oxc::ast::ast::Statement::VariableDeclaration(declaration) => variable(declaration, "(", out),
     oxc::ast::ast::Statement::FunctionDeclaration(function) => {
-      function_digest(function, "(function ", out);
+      function_digest(function, "(", out);
     }
     oxc::ast::ast::Statement::ExpressionStatement(expression) => {
       out.push_str("(expr ");
@@ -444,6 +445,11 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
       out.push(')');
     }
     oxc::ast::ast::Expression::UnaryExpression(unary) => unary_digest(unary, out),
+    oxc::ast::ast::Expression::AwaitExpression(awaited) => {
+      out.push_str("(await ");
+      expr(&awaited.argument, out);
+      out.push(')');
+    }
     oxc::ast::ast::Expression::BinaryExpression(binary) => {
       let word = match binary.operator {
         oxc::ast::ast::BinaryOperator::StrictEquality => "eq",
@@ -603,11 +609,14 @@ fn arrow_digest(arrow: &oxc::ast::ast::ArrowFunctionExpression, out: &mut Sink<'
     out.push_str("(unsupported expression-bodied-arrow)");
     return;
   };
-  if arrow.r#async || arrow.type_parameters.is_some() || arrow.params.rest.is_some() {
+  if arrow.type_parameters.is_some() || arrow.params.rest.is_some() {
     out.push_str("(unsupported arrow-form)");
     return;
   }
-  out.push_str("(arrow");
+  out.push_str(match arrow.r#async {
+    true => "(asyncarrow",
+    false => "(arrow",
+  });
   signature(&arrow.params, arrow.return_type.as_deref(), body, out);
   out.push(')');
 }
@@ -643,11 +652,10 @@ fn signature(
   out.push(')');
 }
 
-/// `OPEN NAME (params BIND*) [(returns TYPE)] (body STMT*))` for a plain function declaration, where `OPEN`
-/// is `(function ` for a statement and `(export function ` for an export.
+/// `OPEN [async ]function NAME (params BIND*) [(returns TYPE)] (body STMT*))` for a function declaration, where
+/// `OPEN` is `(` for a statement and `(export ` for an export.
 fn function_digest(function: &oxc::ast::ast::Function, open: &str, out: &mut Sink<'_>) {
-  let plain = !function.r#async
-    && !function.generator
+  let plain = !function.generator
     && !function.declare
     && function.type_parameters.is_none()
     && function.this_param.is_none()
@@ -657,6 +665,10 @@ fn function_digest(function: &oxc::ast::ast::Function, open: &str, out: &mut Sin
       if body.directives.is_empty() =>
     {
       out.push_str(open);
+      if function.r#async {
+        out.push_str("async ");
+      }
+      out.push_str("function ");
       out.push_str(name.name.as_str());
       signature(&function.params, function.return_type.as_deref(), body, out);
       out.push(')');

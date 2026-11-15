@@ -89,8 +89,10 @@ O83-less-than-reads-as-less-than-or-equal	oracle/src/digest.rs	BinaryOperator::L
 O84-less-than-or-equal-reads-as-less-than	oracle/src/digest.rs	BinaryOperator::LessEqualThan => "le",	BinaryOperator::LessEqualThan => "lt",	1	-
 O85-greater-than-or-equal-reads-as-greater-than	oracle/src/digest.rs	BinaryOperator::GreaterEqualThan => "ge",	BinaryOperator::GreaterEqualThan => "gt",	1	-
 O86-a-call-with-type-arguments-reads-as-a-plain-call	oracle/src/digest.rs	if call.type_arguments.is_some() {	if false {	1	-
-O87-a-declaration-reads-under-another-word	oracle/src/digest.rs	function_digest(function, "(function ", out);	function_digest(function, "(func ", out);	1	-
-O88-an-async-declaration-reads-as-a-plain-one	oracle/src/digest.rs	!function.r#async	true	2	-
-O89-a-generator-declaration-reads-as-a-plain-one	oracle/src/digest.rs	&& !function.generator	&& true	2	-
+O87-a-declaration-reads-under-another-word	oracle/src/digest.rs	out.push_str("function ");	out.push_str("func ");	1	-
+O88-an-async-declaration-reads-as-a-plain-one	oracle/src/digest.rs	if function.r#async {	if false {	1	-
+O89-a-generator-declaration-reads-as-a-plain-one	oracle/src/digest.rs	let plain = !function.generator	let plain = true	1	-
 O90-a-rest-parameter-on-a-declaration-is-dropped	oracle/src/digest.rs	&& function.params.rest.is_none();	&& true;	2	-
-O91-an-exported-declaration-reads-as-a-statement	oracle/src/digest.rs	function_digest(function, "(export function ", out);	function_digest(function, "(function ", out);	1	-
+O91-an-exported-declaration-reads-as-a-statement	oracle/src/digest.rs	function_digest(function, "(export ", out);	function_digest(function, "(", out);	1	-
+O92-an-async-arrow-reads-as-a-plain-arrow	oracle/src/digest.rs	true => "(asyncarrow",	true => "(arrow",	1	-
+O93-await-reads-under-another-word	oracle/src/digest.rs	out.push_str("(await ");	out.push_str("(wait ");	1	-

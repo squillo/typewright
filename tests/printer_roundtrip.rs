@@ -35,6 +35,7 @@
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comments_are_emitted_for_the_oracle`: byte pins of every comment shape and the corpus pairs `comment` and `comment_module`.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `comparisons_are_emitted_for_the_oracle`: byte pins and the corpus pair `compare`, with the two shapes TypeScript would misread.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `function_declarations_are_emitted_for_the_oracle`: byte pins and the corpus pairs `function` and `function_module`.
+//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `async_and_await_are_emitted_for_the_oracle`: byte pins and the corpus pairs `async` and `async_module`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2056,5 +2057,67 @@ fn function_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "export function sum(left, right) {\n  return left + right;\n}\n"
   );
   corpus::emit("function_module", &module)?;
+  Ok(())
+}
+
+#[test]
+fn async_and_await_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding an async declaration, an async arrow that awaits a call, a member of an
+  // awaited value and an awaited sum prints the pinned bytes (the return annotation in the TypeScript only);
+  // an ES module holding an exported async declaration does too. They are written to the corpus as `async`
+  // and `async_module`.
+  // Justification: oxc must read `async` and `await` back as the nodes the model holds. A dropped `async`
+  // would not parse (`await` is then an error), and a wrongly grouped `await` would digest differently.
+  let id = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let load = adder("load")?.asynchronous();
+  let member = Expr::member(
+    Expr::await_of(Expr::call(name("load")?, vec![])),
+    typewright::domain::ts_module::member_name::MemberName::new("size")?,
+  );
+  let sum = Expr::await_of(Expr::binary(
+    typewright::domain::ts_module::binary_op::BinaryOp::Add,
+    name("a")?,
+    name("b")?,
+  ));
+  let runner = Expr::async_arrow(
+    vec![typewright::domain::ts_module::binding::Binding::typed(
+      id("n")?,
+      typewright::domain::ts_module::types::TsType::Number,
+    )],
+    None,
+    vec![
+      Stmt::Expression(Expr::await_of(Expr::call(name("load")?, vec![]))),
+      Stmt::Expression(member),
+      Stmt::Return(Some(sum)),
+    ],
+  );
+  let classic = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![
+      Stmt::Function(load),
+      Stmt::Expression(Expr::call(name("run")?, vec![runner])),
+    ],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&classic);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  async function load(left: number, right): number {\n    return left + right;\n  }\n  run(async (n: number) => {\n    await load();\n    (await load()).size;\n    return await (a + b);\n  });\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  async function load(left, right) {\n    return left + right;\n  }\n  run(async (n) => {\n    await load();\n    (await load()).size;\n    return await (a + b);\n  });\n})();\n"
+  );
+  corpus::emit("async", &classic)?;
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![Item::ExportFunction(adder("sum")?.asynchronous())],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.js(),
+    "export async function sum(left, right) {\n  return left + right;\n}\n"
+  );
+  corpus::emit("async_module", &module)?;
   Ok(())
 }

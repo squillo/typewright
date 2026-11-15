@@ -13,6 +13,7 @@
 //!
 //! Revision History
 //! - 2026-11-15T03:20:00Z @AI(PRD-875-EXT TW-11 S1, L1): NEW.
+//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `is_async` and `asynchronous()`: `async function`.
 
 /// One function declaration.
 #[derive(Debug, Clone, PartialEq)]
@@ -25,6 +26,8 @@ pub struct FunctionDecl {
   pub returns: std::option::Option<crate::domain::ts_module::types::TsType>,
   /// The body, in order; empty prints `{}`.
   pub body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  /// Whether it is `async function`: its body may `await` and a call returns a promise.
+  pub is_async: bool,
 }
 
 impl FunctionDecl {
@@ -52,6 +55,13 @@ impl FunctionDecl {
       params,
       returns,
       body,
+      is_async: false,
     }
+  }
+
+  /// This declaration as `async function`.
+  pub fn asynchronous(mut self) -> FunctionDecl {
+    self.is_async = true;
+    self
   }
 }

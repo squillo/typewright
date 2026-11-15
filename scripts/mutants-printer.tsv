@@ -109,5 +109,15 @@ X105-a-declaration-opens-with-another-keyword	src/domain/ts_module/function_decl
 X106-a-declaration-loses-its-return-annotation	src/domain/ts_module/function_decl_printer.rs	declared.returns.as_ref(),	std::option::Option::None,	1	-
 X107-a-declaration-loses-its-body	src/domain/ts_module/function_decl_printer.rs	print_block(writer, &declared.body, projection);	print_block(writer, &[], projection);	1	-
 X108-an-exported-declaration-loses-export	src/domain/ts_module/module_item_printer.rs	writer.token(crate::domain::ts_module::token::Token::Export);	let _ = projection;	4	-
-X109-the-digest-word-for-a-declaration	tests/corpus/digest.rs	function_digest("(function ", declared, typed, out);	function_digest("(func ", declared, typed, out);	1	-
-X110-an-exported-declaration-digests-as-a-statement	tests/corpus/digest.rs	function_digest("(export function ", declared, typed, out);	function_digest("(function ", declared, typed, out);	1	-
+X109-the-digest-word-for-a-declaration	tests/corpus/digest.rs	out.push_str("function ");	out.push_str("func ");	1	-
+X110-an-exported-declaration-digests-as-a-statement	tests/corpus/digest.rs	function_digest("(export ", declared, typed, out);	function_digest("(", declared, typed, out);	1	-
+X111-an-async-arrow-loses-async	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::Async);	let _ = projection;	1	-
+X112-await-prints-typeof	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::Await);	writer.token(crate::domain::ts_module::token::Token::TypeOf);	1	-
+X113-an-awaited-loose-operand-is-not-grouped	src/domain/ts_module/expr_printer.rs	        < crate::domain::ts_module::precedence::Precedence::Unary;	        < crate::domain::ts_module::precedence::Precedence::Assignment;	1	-
+X114-an-await-ranks-as-a-primary	src/domain/ts_module/precedence.rs	Expr::Await(_) => Precedence::Unary,	Expr::Await(_) => Precedence::Primary,	1	-
+X115-an-async-arrow-ranks-as-a-primary	src/domain/ts_module/precedence.rs	Expr::AsyncArrow { .. } => Precedence::Assignment,	Expr::AsyncArrow { .. } => Precedence::Primary,	1	-
+X116-an-async-declaration-loses-async	src/domain/ts_module/function_decl_printer.rs	if declared.is_async {	if false {	1	-
+X117-the-async-keyword-is-misspelled	src/domain/ts_module/token.rs	Token::Async => "async",	Token::Async => "asynch",	1	-
+X118-the-digest-word-for-an-async-arrow	tests/corpus/digest.rs	out.push_str("(asyncarrow");	out.push_str("(arrow");	1	-
+X119-the-digest-word-for-await	tests/corpus/digest.rs	out.push_str("(await ");	out.push_str("(wait ");	1	-
+X120-an-async-declaration-digests-as-a-plain-one	tests/corpus/digest.rs	if declared.is_async {	if false {	1	-

@@ -10,6 +10,7 @@
 //! - 2026-11-15T02:10:00Z @AI(PRD-875-EXT TW-11 S1, L11): `a_comment_changes_nothing_a_program_does`: the Boa vector for `Stmt::Comment`, with text that tries to close the comment and publish.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `the_comparisons_evaluate_as_the_model_holds_them`.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `a_function_declaration_is_callable_before_its_line`: hoisting, shown in the engine.
+//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `an_async_program_settles_and_an_awaited_rejection_fails_the_session`.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -537,5 +538,75 @@ fn a_function_declaration_is_callable_before_its_line() -> std::result::Result<(
     crate::common::values(body, &["early", "nested"])?,
     std::vec![serde_json::json!(3), serde_json::json!(7)]
   );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn an_async_program_settles_and_an_awaited_rejection_fails_the_session()
+-> std::result::Result<(), Failure> {
+  // Test: an async arrow that awaits the call of an async declaration (declared after its use) publishes the
+  // awaited value once the jobs drain, and the value published before the `await` is there first. A second
+  // program that awaits a rejected promise with nothing to catch it ends the session in an unhandled rejection.
+  // Justification: `async` and `await` are printed keywords; a dropped `async` makes `await` a syntax error
+  // and a dropped `await` publishes a promise, not its value. The rejection case is the harness's existing
+  // rule (a rejection nobody handles fails the run) reached through the new nodes.
+  type Decl = typewright::domain::ts_module::function_decl::FunctionDecl;
+  let seven = Decl::new(
+    crate::common::ident("seven")?,
+    std::vec![],
+    std::option::Option::None,
+    std::vec![crate::common::Stmt::Return(std::option::Option::Some(
+      crate::common::Expr::number(7.0),
+    ))],
+  )
+  .asynchronous();
+  let awaited = crate::common::Expr::await_of(crate::common::Expr::call(
+    crate::common::name("seven")?,
+    std::vec![],
+  ));
+  let runner = crate::common::Expr::async_arrow(
+    std::vec![],
+    std::option::Option::None,
+    std::vec![
+      crate::common::set_global("before", crate::common::Expr::number(1.0))?,
+      crate::common::set_global("settled", awaited)?,
+    ],
+  );
+  let body = std::vec![
+    crate::common::bind("go", runner)?,
+    crate::common::run(crate::common::Expr::call(
+      crate::common::name("go")?,
+      std::vec![]
+    )),
+    crate::common::Stmt::Function(seven),
+  ];
+  std::assert_eq!(
+    crate::common::values(body, &["before", "settled"])?,
+    std::vec![serde_json::json!(1), serde_json::json!(7)]
+  );
+  let rejected = crate::common::call(
+    crate::common::name("Promise")?,
+    "reject",
+    std::vec![crate::common::text("no")],
+  )?;
+  let failing = crate::common::Expr::async_arrow(
+    std::vec![],
+    std::option::Option::None,
+    std::vec![crate::common::run(crate::common::Expr::await_of(rejected))],
+  );
+  let failure = crate::common::failure_of(std::vec![
+    crate::common::bind("fail", failing)?,
+    crate::common::run(crate::common::Expr::call(
+      crate::common::name("fail")?,
+      std::vec![]
+    )),
+  ])?;
+  match failure {
+    typewright_boa::harness_error::HarnessError::ScriptFailed { stage, message } => {
+      std::assert_eq!(stage, "jobs");
+      std::assert!(message.contains("no"), "{message}");
+    }
+    other => std::panic!("expected ScriptFailed at jobs, got {other:?}"),
+  }
   std::result::Result::Ok(())
 }
