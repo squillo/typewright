@@ -23,8 +23,8 @@
 #
 # NOT part of this run, because it is slow (one cargo test per mutant) and edits source files while it runs:
 # the mutation gates, which prove the tests above can FAIL. Run them all before any push that changes code, and WRITE
-# the receipt (`typewright-mutate receipt write`): a push now needs `mutation-receipt.txt`, and typewright-push.sh
-# refuses to commit unless `typewright-mutate receipt verify` says it still describes this exact tree:
+# the receipt (`typewright-mutate receipt write`): a push now needs `mutation-receipt.txt`, and scripts/release-gate.sh
+# (the one command to run before a push) fails unless `typewright-mutate receipt verify` says it describes this exact tree:
 #
 #   bash scripts/mutate-all.sh          every gate, in two lanes (the oracle's own tree in parallel, the rest one
 #                                       at a time); it exits non-zero unless every gate held. `--list` prints the
@@ -32,6 +32,8 @@
 #
 
 # Revision History
+# - 2026-11-16T02:20:00Z @AI(PRD-875-EXT phase 1): the two comments that named typewright-push.sh (a script that no longer exists) name
+#   scripts/release-gate.sh, which is in this directory.
 # - 2026-11-15T08:45:00Z @AI(PRD-875-EXT TW-12): step 5 builds the docs of EVERY root with warnings denied, not the crate's alone: a broken
 #   intra-doc link sat in the harness (dom/get_class_list.rs) because only the core's docs were ever built.
 # - 2026-10-26T05:45:00Z @AI(PRD-875-EXT P14 phase 1): the fourth root `mutate/` (fmt, clippy, deny via ROOTS) and step 10, its own tests; the step
@@ -66,7 +68,7 @@ done
 
 # PRECONDITION, before step 1: no mutation may still be live. A mutation run writes a journal entry BEFORE it edits a
 # file and removes it only after the original bytes are verified back, so an entry that is still there means a run
-# was killed in between and a source file may hold a mutant. Verifying (or pushing: typewright-push.sh runs this
+# was killed in between and a source file may hold a mutant. Verifying (or pushing: scripts/release-gate.sh runs this
 # script, and again in a fresh clone) a tree in that state would certify the mutant (Scott's "journal" ruling,
 # 2026-10-27; plan P14 phase 4, ruling D2). The definition of "pending" lives in ONE place, the orchestrator's
 # `pending` command, and a tool that cannot run fails this closed.

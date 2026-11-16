@@ -11,6 +11,7 @@
 //! - 2026-10-23T22:45:00Z @AI(PRD-875-EXT P2): a `.digest` file is part of a pair and is REQUIRED beside every
 //!   one (a pair with no model digest verifies nothing about the tree, so it is refused, never skipped);
 //!   `check_digest` runs after `check_pair`.
+//! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): a pair may carry a `.shipped` marker listing reserved names; such a pair is refused when either projection names one (`reserved_names`). A marker with no pair, or listing nothing, is refused.
 
 /// A refusal about one path.
 fn refuse(path: &std::path::Path, reason: &str) -> crate::oracle_error::OracleError {
@@ -28,9 +29,11 @@ struct Listing {
   javascript: std::vec::Vec<std::path::PathBuf>,
   /// The `.digest` files.
   digests: std::vec::Vec<std::path::PathBuf>,
+  /// The `.shipped` markers: a pair that has one is a program meant to ship.
+  shipped: std::vec::Vec<std::path::PathBuf>,
 }
 
-/// The `.ts`, `.js` and `.digest` files of the directory, each sorted. Any other entry is refused.
+/// The `.ts`, `.js`, `.digest` and `.shipped` files of the directory, each sorted. Any other entry is refused.
 fn list(
   directory: &std::path::Path,
 ) -> std::result::Result<Listing, crate::oracle_error::OracleError> {
@@ -39,6 +42,7 @@ fn list(
     typescript: std::vec::Vec::new(),
     javascript: std::vec::Vec::new(),
     digests: std::vec::Vec::new(),
+    shipped: std::vec::Vec::new(),
   };
   for entry in entries {
     let path = entry.map_err(|e| refuse(directory, &e.to_string()))?.path();
@@ -46,8 +50,12 @@ fn list(
       std::option::Option::Some("ts") => listing.typescript.push(path),
       std::option::Option::Some("js") => listing.javascript.push(path),
       std::option::Option::Some("digest") => listing.digests.push(path),
+      std::option::Option::Some("shipped") => listing.shipped.push(path),
       _ => {
-        return std::result::Result::Err(refuse(&path, "not a .ts, .js or .digest corpus file"));
+        return std::result::Result::Err(refuse(
+          &path,
+          "not a .ts, .js, .digest or .shipped corpus file",
+        ));
       }
     }
   }
@@ -90,7 +98,36 @@ fn check_one(
     source: std::boxed::Box::new(source),
   };
   crate::check_pair::check_pair(&ts_text, &js_text, kind).map_err(in_pair)?;
-  crate::check_digest::check_digest(&ts_text, &js_text, kind, &digest_text).map_err(in_pair)
+  crate::check_digest::check_digest(&ts_text, &js_text, kind, &digest_text).map_err(in_pair)?;
+  let marker = typescript.with_extension("shipped");
+  if !marker.is_file() {
+    return std::result::Result::Ok(());
+  }
+  // A shipped pair: neither projection may name a capability only the test host provides. The names are the
+  // marker's lines, written by the generator; a marker that reserves nothing would check nothing.
+  let listed = std::fs::read_to_string(&marker).map_err(|e| refuse(&marker, &e.to_string()))?;
+  let reserved: std::vec::Vec<&str> = listed.lines().filter(|line| !line.is_empty()).collect();
+  if reserved.is_empty() {
+    return std::result::Result::Err(refuse(
+      &marker,
+      "a .shipped marker that lists no reserved name checks nothing",
+    ));
+  }
+  for (text, language) in [
+    (&ts_text, crate::language::Language::TypeScript),
+    (&js_text, crate::language::Language::JavaScript),
+  ] {
+    let found =
+      crate::reserved_names::find_reserved(text, language, kind, &reserved).map_err(in_pair)?;
+    if let std::option::Option::Some((name, offset)) = found {
+      return std::result::Result::Err(in_pair(crate::oracle_error::OracleError::ReservedName {
+        name,
+        language,
+        offset,
+      }));
+    }
+  }
+  std::result::Result::Ok(())
 }
 
 /// Check every pair under `directory` and return how many were checked. Fails on the first refusal.
@@ -101,6 +138,7 @@ pub fn check_corpus(
     typescript,
     javascript,
     digests,
+    shipped,
   } = list(directory)?;
   if typescript.is_empty() && javascript.is_empty() && digests.is_empty() {
     return std::result::Result::Err(crate::oracle_error::OracleError::EmptyCorpus {
@@ -115,6 +153,11 @@ pub fn check_corpus(
   for path in &digests {
     if !typescript.contains(&path.with_extension("ts")) {
       return std::result::Result::Err(refuse(path, "a .digest with no .ts beside it"));
+    }
+  }
+  for path in &shipped {
+    if !typescript.contains(&path.with_extension("ts")) {
+      return std::result::Result::Err(refuse(path, "a .shipped with no .ts beside it"));
     }
   }
   for path in &typescript {

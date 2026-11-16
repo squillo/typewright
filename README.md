@@ -33,7 +33,10 @@ cannot change a scripted answer are accepted and ignored; the module documentati
 
 `publish(name, value)` is a capability of the TEST host only and is never shipped: it sets one named global (a
 string that is a valid identifier, never `__proto__`) and throws a `TypeError` when the engine refuses the write.
-Every executor that runs these programs must realize it before a program that uses it can run there.
+Every executor that runs these programs must realize it before a program that uses it can run there. "Never
+shipped" is checked for the programs in this repository: every corpus pair is marked as shipped, and the oracle
+refuses a shipped pair in which either projection names `publish`. A consumer's own scripts are checked only if the
+consumer runs the same scan over them.
 
 ## Quick start
 
@@ -101,7 +104,7 @@ Four cargo roots, each with its own lock. The three dev roots are never dependen
 | `oracle/` | The independent `oxc` check. Dev-only. It does not depend on the generator. |
 | `harness/` | The Boa harness that runs vectors. Dev-only. |
 | `mutate/` | The mutation orchestrator, `typewright-mutate`. Dev-only. |
-| `scripts/` | `verify.sh`, `mutate.sh` and `mutate-all.sh`, and the mutant lists (`mutants*.tsv`) they read. Not a cargo root. |
+| `scripts/` | `verify.sh`, `release-gate.sh`, `mutate.sh` and `mutate-all.sh`, and the mutant lists (`mutants*.tsv`) they read. Not a cargo root. |
 | `src/examples/` | The worked programs above and the shared kit `l0.rs`. Part of the crate. |
 
 ## Verify
@@ -144,9 +147,10 @@ cargo run --manifest-path mutate/Cargo.toml --locked -- receipt verify --reposit
   `check` line, a checksum of every byte before it. The field set is closed and each receipt has one spelling: an
   unknown version, a missing or extra field, a duplicate, missing or reordered gate, a NUL byte, an oversize file or
   a bad `check` is refused. A new field means a new version.
-- `typewright-push.sh go`, the push script (kept outside this repository), refuses unless `receipt verify` passes for
-  the tree being pushed, then re-kills one served kill per gate (`run --reverify 1`), and only then commits. It runs
-  `receipt verify` again in a fresh clone of the pushed tree.
+- `scripts/release-gate.sh` is everything a tree must pass before it is pushed, in one command: `verify.sh`, every
+  runner gate with one served kill per gate killed again (`run --reverify 1`), the corpus regenerated from the tree,
+  `receipt write` and `receipt verify`, and `receipt verify` again in a fresh clone of the commit. It never pushes: it
+  prints the commit that is ready, and a person pushes that exact sha.
 
 Exit codes are the names in `mutate/src/gate_exit.rs`: `Ok` 0 (the receipt describes this tree, or was written);
 `Failed` 1 (it parses but differs from the tree, or a gate did not hold); `Refused` 2 (no receipt, unreadable or
@@ -164,7 +168,7 @@ checksum anyone can recompute.
 - The `mutate` gate is judged by the bash tool on purpose, so the instrument is not the only judge of its own code.
   Its entry binds only to the hash of `mutate/` when it was written, and its rows are in no ledger, so `verify`
   cannot re-derive them and `--reverify` cannot sample them. A later edit under `mutate/` makes the entry stale.
-- The shell glue (the push script, the calls in `scripts/verify.sh`) is not mutation-tested: no mutant list covers it.
+- The shell glue (`scripts/release-gate.sh`, the calls in `scripts/verify.sh`) is not mutation-tested: no mutant list covers it.
 
 ## The book
 

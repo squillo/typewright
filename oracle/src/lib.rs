@@ -33,6 +33,7 @@
 //!   check, in the crate since P2), and no longer says R3 is another rung; `#![forbid(unsafe_code)]`, as the
 //!   generator and the harness already carry.
 //! - 2026-11-15T01:40:00Z @AI(PRD-875-EXT TW-11 S1): `comment_text`, the read-back of a printed comment for the digest.
+//! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `reserved_names`, the scan that refuses a shipped pair naming a test-host capability.
 
 #![forbid(unsafe_code)]
 
@@ -52,4 +53,5 @@ pub mod language;
 pub mod normalise;
 pub mod oracle_error;
 pub mod parse_clean;
+pub mod reserved_names;
 pub mod source_kind;

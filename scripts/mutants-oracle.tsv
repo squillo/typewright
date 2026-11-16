@@ -99,3 +99,12 @@ O93-await-reads-under-another-word	oracle/src/digest.rs	out.push_str("(await ");
 O94-a-default-import-reads-as-a-namespace	oracle/src/digest.rs	out.push_str(" (default ");	out.push_str(" (namespace ");	1	-
 O95-a-namespace-import-reads-as-a-default	oracle/src/digest.rs	out.push_str(" (namespace ");	out.push_str(" (default ");	1	-
 O96-a-default-export-reads-under-another-word	oracle/src/digest.rs	out.push_str("(export default ");	out.push_str("(export ");	1	-
+O97-an-identifier-naming-a-reserved-name-is-not-seen	oracle/src/reserved_names.rs	std::option::Option::Some((reference.name.as_str(), reference.span.start))	std::option::Option::None	1	-
+O98-a-static-member-naming-a-reserved-name-is-not-seen	oracle/src/reserved_names.rs	std::option::Option::Some((member.property.name.as_str(), member.property.span.start))	std::option::Option::None	1	-
+O99-a-string-key-naming-a-reserved-name-is-not-seen	oracle/src/reserved_names.rs	key.value.as_str().map(|name| (name, key.span.start))	std::option::Option::None	1	-
+O100-no-name-is-reserved	oracle/src/reserved_names.rs	.filter(|(name, _)| reserved.contains(name))	.filter(|_| false)	1	-
+O101-the-scan-builds-no-nodes	oracle/src/reserved_names.rs	.with_build_nodes(true)	.with_build_nodes(false)	1	-
+O102-the-last-naming-is-reported	oracle/src/reserved_names.rs	.min_by_key(	.max_by_key(	1	-
+O103-a-shipped-marker-is-ignored	oracle/src/corpus.rs	if !marker.is_file() {	if true {	1	-
+O104-a-marker-that-lists-nothing-is-accepted	oracle/src/corpus.rs	if reserved.is_empty() {	if false {	1	-
+O105-a-marker-with-no-pair-is-accepted	oracle/src/corpus.rs	if !typescript.contains(&path.with_extension("ts")) {	if false {	3	-

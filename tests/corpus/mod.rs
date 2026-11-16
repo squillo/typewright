@@ -20,6 +20,7 @@
 //! - 2026-10-23T21:50:00Z @AI(PRD-875-EXT P2): `emit` takes the MODEL (it compiles the artifact itself) and
 //!   also writes the `.digest` file; `digest` is the model-side structural digest. The five call sites
 //!   pass the module they already built; the bytes written to `.ts` and `.js` are unchanged.
+//! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `emit` writes a `.shipped` marker beside every pair, holding `PUBLISH_GLOBAL`: the one spelling, passed to the oracle as data.
 
 pub mod digest;
 
@@ -66,6 +67,16 @@ pub fn emit(
       digest::digest(module, true),
       digest::digest(module, false)
     ),
+  )?;
+  // Every program this corpus holds is one that could ship, so each is marked as shipped with the names only
+  // the test host provides. The oracle refuses the pair if either projection names one.
+  std::fs::write(
+    directory.join([stem.as_str(), ".shipped"].concat()),
+    [
+      typewright::domain::vectors::host::publish_global::PUBLISH_GLOBAL,
+      "\n",
+    ]
+    .concat(),
   )?;
   std::result::Result::Ok((typescript, javascript))
 }

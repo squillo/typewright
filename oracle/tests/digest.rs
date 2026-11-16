@@ -31,6 +31,7 @@
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): six function-declaration rows, three of them forms outside the grammar.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): on Scott's permission (2026-11-15), the async-arrow and async-declaration rows expect the new words in place of `(unsupported ...)`; three new rows (an async arrow against the plain one, `await` over a member, an async generator outside the grammar).
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): five rows: a default import, a namespace import, a default import mixed with named ones (unsupported), a default export of an expression, and a default export of a function declaration (unsupported).
+//! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): two tests for the `.shipped` marker: a shipped pair naming a reserved name is refused (with three controls), and a marker that lists nothing or marks no pair is refused.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1227,4 +1228,124 @@ fn the_new_nodes_mark_what_their_grammar_does_not_cover_never_skipping_it() {
       "[{label}] expected the marker {marker}, got: {digest}"
     );
   }
+}
+
+const PUBLISHING: &str = "(function () {\n  publish('a', 1);\n})();\n";
+const PUBLISHING_DIGEST: &str = "ts (program (iife (expr (call (name publish) (str \"a\") (num 0x3ff0000000000000)))))\njs (program (iife (expr (call (name publish) (str \"a\") (num 0x3ff0000000000000)))))\n";
+
+/// A scratch corpus holding the one pair `a.classic` with `program` and `digest`, and a `.shipped` marker
+/// holding `marker` when one is given.
+fn shipped_corpus(
+  name: &str,
+  program: &str,
+  digest: &str,
+  marker: std::option::Option<&str>,
+) -> std::result::Result<std::path::PathBuf, std::string::String> {
+  let directory = scratch(name).map_err(|e| e.to_string())?;
+  for (file, text) in [
+    ("a.classic.ts", program),
+    ("a.classic.js", program),
+    ("a.classic.digest", digest),
+  ] {
+    std::fs::write(directory.join(file), text).map_err(|e| e.to_string())?;
+  }
+  if let std::option::Option::Some(marker) = marker {
+    std::fs::write(directory.join("a.classic.shipped"), marker).map_err(|e| e.to_string())?;
+  }
+  std::result::Result::Ok(directory)
+}
+
+#[test]
+fn a_shipped_pair_that_names_a_test_host_capability_is_refused()
+-> std::result::Result<(), std::string::String> {
+  // Test: a pair that calls `publish` and is marked shipped with that name is refused, naming the pair, the
+  // name, the first projection checked and the byte; the SAME pair with no marker passes, and a shipped pair
+  // that does not name it passes.
+  // Justification: `publish` exists only in the test host. This is the check that a program meant to ship
+  // does not use it; the two controls show the refusal comes from the marker and the name, not from the pair.
+  let refused = refusal(&shipped_corpus(
+    "shipped-publishing",
+    PUBLISHING,
+    PUBLISHING_DIGEST,
+    std::option::Option::Some("publish\n"),
+  )?)?;
+  match refused {
+    typewright_oracle::oracle_error::OracleError::InPair { pair, source } => {
+      std::assert_eq!(pair, "a.classic");
+      match *source {
+        typewright_oracle::oracle_error::OracleError::ReservedName {
+          name,
+          language,
+          offset,
+        } => {
+          std::assert_eq!(name, "publish");
+          std::assert_eq!(language, typewright_oracle::language::Language::TypeScript);
+          std::assert_eq!(offset, 17);
+        }
+        other => std::panic!("expected ReservedName, got {other:?}"),
+      }
+    }
+    other => std::panic!("expected InPair, got {other:?}"),
+  }
+  for (name, program, digest, marker) in [
+    (
+      "unmarked-publishing",
+      PUBLISHING,
+      PUBLISHING_DIGEST,
+      std::option::Option::None,
+    ),
+    (
+      "shipped-clean",
+      PROGRAM,
+      DIGEST,
+      std::option::Option::Some("publish\n"),
+    ),
+    (
+      "shipped-other-name",
+      PUBLISHING,
+      PUBLISHING_DIGEST,
+      std::option::Option::Some("announce\n"),
+    ),
+  ] {
+    let verdict =
+      typewright_oracle::corpus::check_corpus(&shipped_corpus(name, program, digest, marker)?);
+    std::assert!(
+      std::matches!(verdict, std::result::Result::Ok(1)),
+      "{name}: {verdict:?}"
+    );
+  }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_marker_that_checks_nothing_or_marks_no_pair_is_refused()
+-> std::result::Result<(), std::string::String> {
+  // Test: an empty `.shipped` marker, one holding only blank lines, and a marker with no `.ts` beside it are
+  // each a `Corpus` refusal naming the marker.
+  // Justification: a marker that reserves nothing would make every program pass the scan; a marker for a pair
+  // that is not there means the generator and the corpus disagree about what exists.
+  for (name, marker) in [("shipped-empty", ""), ("shipped-blank", "\n\n")] {
+    match refusal(&shipped_corpus(
+      name,
+      PROGRAM,
+      DIGEST,
+      std::option::Option::Some(marker),
+    )?)? {
+      typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
+        std::assert!(file.ends_with("a.classic.shipped"), "{file}");
+        std::assert!(reason.contains("lists no reserved name"), "{reason}");
+      }
+      other => std::panic!("{name}: expected Corpus, got {other:?}"),
+    }
+  }
+  let directory = shipped_corpus("shipped-orphan", PROGRAM, DIGEST, std::option::Option::None)?;
+  std::fs::write(directory.join("gone.classic.shipped"), "publish\n").map_err(|e| e.to_string())?;
+  match refusal(&directory)? {
+    typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
+      std::assert!(file.ends_with("gone.classic.shipped"), "{file}");
+      std::assert!(reason.contains("no .ts"), "{reason}");
+    }
+    other => std::panic!("expected Corpus, got {other:?}"),
+  }
+  std::result::Result::Ok(())
 }

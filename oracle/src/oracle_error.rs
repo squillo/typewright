@@ -10,6 +10,7 @@
 //!   sink check.
 //! - 2026-10-25T01:30:00Z @AI(PRD-875-EXT P1): `HtmlSinkForeignScript` gains a LAST field `context` (the receiver the
 //!   script was found in); it was added in this slice and never pushed. Its message text only gains words.
+//! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `ReservedName` and `ScanSawNothing`, appended last.
 
 /// A refusal from the oracle.
 #[derive(Debug, thiserror::Error)]
@@ -96,5 +97,25 @@ pub enum OracleError {
     namespace: std::string::String,
     /// The parse context the script was found in (`Html`, `Svg` or `MathMl`).
     context: std::string::String,
+  },
+  /// A pair marked as shipped names something only a test host provides (`reserved_names`). Appended last.
+  #[error(
+    "the {language:?} names `{name}` at byte {offset}: that is a capability of the test host only, and a \
+     program that ships must not use it"
+  )]
+  ReservedName {
+    /// The reserved name found.
+    name: std::string::String,
+    /// The projection it was found in.
+    language: crate::language::Language,
+    /// The byte offset of the name in that text.
+    offset: u32,
+  },
+  /// The reserved-name scan was handed a program and saw no syntax node at all, so it could not have found
+  /// anything: a scan that cannot see is refused, never read as clean. Appended last.
+  #[error("the reserved-name scan saw no node in the {language:?}: it checked nothing")]
+  ScanSawNothing {
+    /// The projection scanned.
+    language: crate::language::Language,
   },
 }
