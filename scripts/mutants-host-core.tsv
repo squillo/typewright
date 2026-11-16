@@ -25,3 +25,13 @@ C22-205-carries-a-body	src/domain/vectors/host/fetch_row.rs	[204, 205, 304]	[204
 C23-a-null-body-status-needs-an-empty-body-or-not	src/domain/vectors/host/fetch_row.rs	&& !body.is_empty() {	&& body.is_empty() {	1	-
 C24-every-status-with-a-body-is-refused	src/domain/vectors/host/fetch_row.rs	if NULL_BODY_STATUSES.contains(&status) && !body.is_empty() {	if NULL_BODY_STATUSES.contains(&status) || !body.is_empty() {	1	-
 C25-the-publish-global-is-misspelled	src/domain/vectors/host/publish_global.rs	: &str = "publish";	: &str = "publis";	1	-
+C26-a-header-name-keeps-its-case	src/domain/vectors/host/header_name.rs	text: name.to_ascii_lowercase(),	text: std::string::String::from(name),	1	-
+C27-an-empty-header-name-is-accepted	src/domain/vectors/host/header_name.rs	!name.is_empty() && name.chars().all(is_token_char)	name.chars().all(is_token_char)	1	-
+C28-any-character-is-a-token-character	src/domain/vectors/host/header_name.rs	ch.is_ascii_alphanumeric() || "!#$%&'*+-.^_`|~".contains(ch)	true	1	-
+C29-a-forbidden-response-header-is-accepted	src/domain/vectors/host/response_headers.rs	if FORBIDDEN.contains(&name.as_str()) {	if false {	1	-
+C30-set-cookie2-is-not-forbidden	src/domain/vectors/host/response_headers.rs	["set-cookie", "set-cookie2"]	["set-cookie", "set-cookie3"]	1	-
+C31-a-repeated-header-is-accepted	src/domain/vectors/host/response_headers.rs	if built.has(&name) {	if false {	1	-
+C32-a-header-value-is-not-trimmed	src/domain/vectors/host/response_headers.rs	let value = value.trim_matches(HTTP_WHITESPACE);	let value = *value;	1	-
+C33-a-line-break-inside-a-value-is-accepted	src/domain/vectors/host/response_headers.rs	if value.contains(['\u{0}', '\n', '\r']) {	if false {	1	-
+C34-with-headers-drops-the-headers	src/domain/vectors/host/fetch_row.rs	self.headers = headers;	let _ = headers;	1	-
+C35-a-header-is-found-under-any-name	src/domain/vectors/host/response_headers.rs	.find(|(held, _)| held == name.as_str())	.find(|_| true)	1	-

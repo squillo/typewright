@@ -14,13 +14,13 @@ FR10-head-may-carry-a-body	harness/src/host/fetch_response.rs	| typewright::doma
 FR11-the-request-is-never-recorded	harness/src/host/fetch_response.rs	crate::host::record_fetch_request::record_fetch_request(method, &url, body.as_deref(), context)?;	let _ = (&method, &url, &body);	1	-
 FR12-the-request-records-the-shown-url	harness/src/host/fetch_response.rs	record_fetch_request(method, &url, body.as_deref(), context)?;	record_fetch_request(method, shown.as_str(), body.as_deref(), context)?;	1	-
 FR13-the-row-is-matched-on-the-shown-url	harness/src/host/fetch_response.rs	fetch_answer(method, &url, context)?	fetch_answer(method, shown.as_str(), context)?	1	-
-FR14-the-response-carries-the-full-url	harness/src/host/fetch_response.rs	make_response(status, &text, shown.as_str(), context)	make_response(status, &text, &url, context)	1	-
+FR14-the-response-carries-the-full-url	harness/src/host/fetch_response.rs	      shown.as_str(),	      &url,	1	-
 FR15-an-unscripted-post-is-recorded-as-get	harness/src/host/fetch_response.rs	&["unscripted_fetch", method.as_str(), &url],	&["unscripted_fetch", "GET", &url],	1	-
 FR16-the-network-error-has-another-message	harness/src/host/fetch_response.rs	type_error("Failed to fetch")	type_error("Failed to fetch!")	1	-
 FA01-the-status-is-read-from-the-body-cell	harness/src/host/fetch_answer.rs	let status = row.get(2, context)?.to_u32(context)?;	let status = row.get(3, context)?.to_u32(context)?;	1	-
 FA02-the-body-is-dropped	harness/src/host/fetch_answer.rs	let body = text(3, context)?;	let body = std::string::String::new();	1	-
 FA03-the-lookup-asks-for-another-url	harness/src/host/fetch_answer.rs	.answer(method, url)	.answer(method, "")	1	-
-FA04-the-answer-loses-its-body	harness/src/host/fetch_answer.rs	.map(|row| (row.status(), std::string::String::from(row.body()))),	.map(|row| (row.status(), std::string::String::new())),	1	-
+FA04-the-answer-loses-its-body	harness/src/host/fetch_response.rs	row.body(),	"",	1	-
 FA05-the-row-method-is-read-from-the-url	harness/src/host/fetch_answer.rs	FetchMethod::from_request(&method_text)	FetchMethod::from_request(&row_url)	1	-
 TB01-a-body-can-be-read-twice	harness/src/host/take_body.rs	if crate::dom::hidden::get(&response, "__used", context)?.to_boolean() {	if false {	1	-
 TB02-reading-does-not-mark-the-body-used	harness/src/host/take_body.rs	boa_engine::JsValue::from(true),	boa_engine::JsValue::from(false),	1	-
@@ -37,10 +37,10 @@ RG07-body-used-reads-the-url	harness/src/host/response_getter.rs	"bodyUsed" => c
 RG08-headers-reads-the-body	harness/src/host/response_getter.rs	_ => crate::dom::hidden::get(&response, "__headers", context)?,	_ => crate::dom::hidden::get(&response, "__body", context)?,	1	-
 RG09-the-status-is-off-by-one	harness/src/host/response_getter.rs	"status" => boa_engine::JsValue::from(status),	"status" => boa_engine::JsValue::from(status + 1),	1	-
 RG10-any-object-passes-the-brand	harness/src/host/response_getter.rs	.is_ok_and(|value| value.is_number())	.is_ok_and(|_| true)	1	-
-HG01-an-absent-header-is-undefined	harness/src/host/headers_get.rs	std::result::Result::Ok(boa_engine::JsValue::null())	std::result::Result::Ok(boa_engine::JsValue::undefined())	1	-
+HG01-an-absent-header-is-undefined	harness/src/host/headers_get.rs	std::option::Option::None => boa_engine::JsValue::null(),	std::option::Option::None => boa_engine::JsValue::undefined(),	1	-
 HG02-the-name-is-optional	harness/src/host/headers_get.rs	required_string(arguments, 0, 1, "Headers", "get", context)?;	required_string(arguments, 0, 0, "Headers", "get", context)?;	1	-
 HG03-the-brand-is-the-response-slot	harness/src/host/headers_get.rs	"__is_headers"	"__headers"	1	-
-HH01-an-absent-header-is-present	harness/src/host/headers_has.rs	std::result::Result::Ok(boa_engine::JsValue::from(false))	std::result::Result::Ok(boa_engine::JsValue::from(true))	1	-
+HH01-an-absent-header-is-present	harness/src/host/headers_has.rs	boa_engine::JsValue::from(headers.has(&name))	boa_engine::JsValue::from(true)	1	-
 HH02-the-name-is-optional	harness/src/host/headers_has.rs	required_string(arguments, 0, 1, "Headers", "has", context)?;	required_string(arguments, 0, 0, "Headers", "has", context)?;	1	-
 HH03-the-brand-is-the-response-slot	harness/src/host/headers_has.rs	"__is_headers"	"__headers"	1	-
 MR01-a-new-response-has-a-used-body	harness/src/host/make_response.rs	boa_engine::JsValue::from(false),	boa_engine::JsValue::from(true),	1	-
@@ -70,3 +70,10 @@ RE03-a-fetch-row-is-four-cells	harness/src/host/read_effects.rs	std::option::Opt
 RE04-the-method-is-read-from-the-url	harness/src/host/read_effects.rs	FetchMethod::from_request(&cells[1])	FetchMethod::from_request(&cells[2])	1	-
 IF01-a-rows-body-is-its-url	harness/src/host/install_fetch.rs	boa_engine::JsValue::from(boa_engine::JsString::from(row.body())),	boa_engine::JsValue::from(boa_engine::JsString::from(row.url())),	1	-
 IF02-the-base-is-empty	harness/src/host/install_fetch.rs	boa_engine::JsString::from(fixture.env.location.href())	boa_engine::JsString::from("")	1	-
+F70-the-response-is-built-without-its-headers	harness/src/host/fetch_response.rs	row.headers(),	&typewright::domain::vectors::host::response_headers::ResponseHeaders::empty(),	1	-
+F71-a-headers-object-holds-no-pairs	harness/src/host/make_headers.rs	let pairs = crate::host::header_pairs::to_value(held, context);	let pairs = boa_engine::JsValue::undefined();	1	-
+F72-headers-get-accepts-any-name	harness/src/host/headers_get.rs	crate::host::type_error::type_error("Failed to execute 'get' on 'Headers': Invalid name")	crate::host::type_error::type_error("no")	1	-
+F73-headers-has-always-answers-false	harness/src/host/headers_has.rs	boa_engine::JsValue::from(headers.has(&name))	boa_engine::JsValue::from(false)	1	-
+F74-headers-get-always-answers-null	harness/src/host/headers_get.rs	boa_engine::JsValue::from(boa_engine::JsString::from(value))	{ let _ = value; boa_engine::JsValue::null() }	1	-
+F75-a-row-is-answered-with-another-rows-headers	harness/src/host/fetch_answer.rs	&held.get(index, context)?	&held.get(0, context)?	1	-
+F76-undefined-headers-are-refused	harness/src/host/header_pairs.rs	if value.is_undefined() {	if false {	1	-

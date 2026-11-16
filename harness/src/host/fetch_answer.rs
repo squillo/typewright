@@ -8,18 +8,25 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): returns the matched `FetchRow` (the `(status, body)` tuple is gone) and reads the row's headers from the registry's `fetch_row_headers` list, by the row's index. The tests' helper maps the row back to `(status, body)`, so no expected value changed.
 
-/// The `(status, body)` that answers `method` on `url`, if any row does.
+/// The row that answers `method` on `url`, if any does: one type crosses, with its status, body and headers.
 pub fn fetch_answer(
   method: typewright::domain::vectors::host::fetch_method::FetchMethod,
   url: &str,
   context: &mut boa_engine::Context,
-) -> boa_engine::JsResult<std::option::Option<(u16, std::string::String)>> {
+) -> boa_engine::JsResult<std::option::Option<typewright::domain::vectors::host::fetch_row::FetchRow>>
+{
   let list = boa_engine::object::builtins::JsArray::from_object(crate::host::registry::entry(
     "fetch_rows",
     context,
   )?)?;
   let length = list.length(context)?;
+  // The rows' headers, by the same index; a row with no entry there (a list written without one) has none.
+  let held = boa_engine::object::builtins::JsArray::from_object(crate::host::registry::entry(
+    "fetch_row_headers",
+    context,
+  )?)?;
   let mut rows = std::vec::Vec::new();
   for index in 0..length {
     let row = boa_engine::object::builtins::JsArray::from_object(
@@ -41,6 +48,7 @@ pub fn fetch_answer(
     let row_url = text(1, context)?;
     let status = row.get(2, context)?.to_u32(context)?;
     let body = text(3, context)?;
+    let headers = crate::host::header_pairs::from_value(&held.get(index, context)?, context)?;
     let row_method =
       typewright::domain::vectors::host::fetch_method::FetchMethod::from_request(&method_text)
         .ok_or_else(|| crate::host::type_error::type_error("a fetch row has an unknown method"))?;
@@ -53,15 +61,12 @@ pub fn fetch_answer(
         })?,
         &body,
       )
-      .map_err(|error| crate::host::type_error::type_error(&error.to_string()))?,
+      .map_err(|error| crate::host::type_error::type_error(&error.to_string()))?
+      .with_headers(headers),
     );
   }
   let script = typewright::domain::vectors::host::fetch_script::FetchScript { rows };
-  std::result::Result::Ok(
-    script
-      .answer(method, url)
-      .map(|row| (row.status(), std::string::String::from(row.body()))),
-  )
+  std::result::Result::Ok(script.answer(method, url).cloned())
 }
 
 #[cfg(test)]
@@ -73,7 +78,11 @@ mod tests {
     method: Method,
     url: &str,
   ) -> boa_engine::JsResult<std::option::Option<(u16, std::string::String)>> {
-    super::fetch_answer(method, url, &mut world.context)
+    // The assertions below compare the status and the body, as they did before the row carried headers.
+    std::result::Result::Ok(
+      super::fetch_answer(method, url, &mut world.context)?
+        .map(|row| (row.status(), std::string::String::from(row.body()))),
+    )
   }
 
   fn served(status: u16, body: &str) -> std::option::Option<(u16, std::string::String)> {

@@ -26,8 +26,9 @@
 //! `TypeError: Failed to fetch`; a missing argument, an unparseable URL, a GET/HEAD with a body and a second body
 //! read are the script's own `TypeError`s, rejected and not refused. `fetch` never throws synchronously.
 //!
-//! FETCH, NOT MODELLED: a response header (a scripted row has none, so `headers.get` is `null` and `has` is
-//! `false` for every name; a row that carries headers is a LAST-POSITION extension of `FetchRow`); the init keys
+//! FETCH, RESPONSE HEADERS (D3): a row may carry headers (`FetchRow::with_headers`); `headers.get` and `has`
+//! answer from them without case, and a name that is not an HTTP token is a `TypeError`. NOT MODELLED: the
+//! other `Headers` members (`forEach`, `entries`, `keys`, `values`, `append`, `set`, `delete`); the init keys
 //! `headers`, `credentials` and `keepalive` (the shipped seams pass them, and none can change a scripted answer,
 //! so they are accepted and IGNORED, and a request's headers are not recorded); `signal`, `mode`, `cache` and
 //! `redirect` (likewise ignored); redirects; and `Response.clone()` / `blob()` / `arrayBuffer()` / `formData()` /
@@ -51,6 +52,7 @@
 //!   the effects log beside navigations (the bound sinks are `innerHTML` and `insertAdjacentHTML`).
 //! - 2026-11-08T22:41:52Z @AI(PRD-875-EXT A2, lane H): PUBLISH declared (`install_publish`, `publish`, `published_name`): the test-host-only capability that sets a global, installed last, never shipped.
 //! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
+//! - 2026-11-15T16:10:00Z @AI(PRD-875-EXT D3): response headers are modelled; `header_pairs` declared.
 
 pub mod advance_time;
 pub mod clear_timer;
@@ -61,6 +63,7 @@ pub mod create_timer;
 pub mod fetch;
 pub mod fetch_answer;
 pub mod fetch_response;
+pub mod header_pairs;
 pub mod headers_get;
 pub mod headers_has;
 pub mod install_cookies;

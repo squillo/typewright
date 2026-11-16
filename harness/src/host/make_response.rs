@@ -9,6 +9,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): `make_response_of` takes the response's headers; `make_response` is the same with none.
 
 /// A response with `status`, body `text` and request `url`.
 pub fn make_response(
@@ -17,10 +18,27 @@ pub fn make_response(
   url: &str,
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsObject> {
+  make_response_of(
+    status,
+    text,
+    &typewright::domain::vectors::host::response_headers::ResponseHeaders::empty(),
+    url,
+    context,
+  )
+}
+
+/// A response with `status`, body `text`, headers `held` and request `url`.
+pub fn make_response_of(
+  status: u16,
+  text: &str,
+  held: &typewright::domain::vectors::host::response_headers::ResponseHeaders,
+  url: &str,
+  context: &mut boa_engine::Context,
+) -> boa_engine::JsResult<boa_engine::JsObject> {
   let prototype = crate::host::registry::entry("Response", context)?;
   let response = boa_engine::JsObject::with_object_proto(context.intrinsics());
   response.set_prototype(std::option::Option::Some(prototype));
-  let headers = crate::host::make_headers::make_headers(context)?;
+  let headers = crate::host::make_headers::make_headers_of(held, context)?;
   let string = |value: &str| boa_engine::JsValue::from(boa_engine::JsString::from(value));
   crate::dom::hidden::set(
     &response,

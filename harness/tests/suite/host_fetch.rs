@@ -13,6 +13,7 @@
 //! - 2026-10-24T23:40:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): the fragment case (`Response.url` drops it, the request keeps it).
 //! - 2026-10-25T02:40:00Z @AI(PRD-875-EXT P1): each method named in its own unscripted refusal (the fetch gate found `FR15` survived: every unscripted test used a GET).
+//! - 2026-11-15T16:00:00Z @AI(PRD-875-EXT D3): `a_scripted_response_carries_its_headers_and_another_carries_its_own`, the acceptance vector.
 
 type Failure = crate::common::Failure;
 type Expr = crate::common::Expr;
@@ -643,9 +644,9 @@ fn a_response_has_empty_headers_of_its_own_type_and_the_same_object_each_time()
   // Test: `r.headers.get('content-type')` is null, `r.headers.has('x')` false, `r.headers === r.headers`, and the
   // response and headers are instances of `Response` and `Headers`; `statusText` is `''`, `redirected` false and
   // `type` `'basic'`.
-  // Justification: a scripted row carries no response headers, so an empty `Headers` is the TRUE answer (not a
-  // lie), and the identity and `instanceof` checks are how a seam tells what it holds. (A row that must carry
-  // headers is a LAST-POSITION extension of `FetchRow`; `welcome.rs:1712` reads a proof header and will need it.)
+  // Justification: this row is scripted with no headers, so an empty `Headers` is the TRUE answer (not a
+  // lie), and the identity and `instanceof` checks are how a seam tells what it holds. (A row that carries
+  // headers is built with `FetchRow::with_headers`; the test below this file's end reads them.)
   let headers = |member: &str| crate::common::dot(crate::common::name("e")?, member);
   let chain = then(
     fetch_call("/x", None)?,
@@ -828,6 +829,79 @@ fn the_request_keeps_its_fragment_and_the_response_url_does_not() -> Result<(), 
       "https://example.test/x#frag",
       None
     )]
+  );
+  std::assert!(outcome.refusals.is_empty());
+  Ok(())
+}
+
+#[test]
+fn a_scripted_response_carries_its_headers_and_another_carries_its_own() -> Result<(), Failure> {
+  // Test: three scripted responses. The first carries `X-Proof` and `Content-Length`: `get` finds each in
+  // another case, `has` is true, and `headers` is the same object on each read. The second carries none:
+  // `get` is `null` and `has` is false. The third carries a different `X-Proof`, and reads its own.
+  // Justification: D3's acceptance vector. A seam reads a proof header and a length with
+  // `r.headers.get(name) || ''`; that needs `null` when absent, the value when present, a match without
+  // case, and no header leaking from one response into the next.
+  let headers_of = |pairs: &[(&str, &str)]| {
+    typewright::domain::vectors::host::response_headers::ResponseHeaders::new(pairs)
+  };
+  let header = |method: &str, name: &str| -> Result<Expr, Failure> {
+    crate::common::call(
+      crate::common::dot(crate::common::name("e")?, "headers")?,
+      method,
+      vec![crate::common::text(name)],
+    )
+  };
+  let headers = || crate::common::dot(crate::common::name("e")?, "headers");
+  let reading = |path: &str, tag: &str, extra: Vec<Stmt>| -> Result<Stmt, Failure> {
+    let mut body = vec![
+      crate::common::keep(&format!("{tag}_proof"), header("get", "x-PROOF")?)?,
+      crate::common::keep(&format!("{tag}_length"), header("get", "Content-Length")?)?,
+      crate::common::keep(&format!("{tag}_has"), header("has", "X-Proof")?)?,
+    ];
+    body.extend(extra);
+    Ok(crate::common::run(then(fetch_call(path, None)?, body)?))
+  };
+  let same = crate::common::keep("same_object", crate::common::same(headers()?, headers()?))?;
+  let outcome = run(
+    vec![
+      reading("/with", "with", vec![same])?,
+      reading("/without", "without", vec![])?,
+      reading("/other", "other", vec![])?,
+    ],
+    vec![
+      row(Method::Get, "/with", 200, "a")?
+        .with_headers(headers_of(&[("X-Proof", "abc"), ("content-length", "1")])?),
+      row(Method::Get, "/without", 200, "b")?,
+      row(Method::Get, "/other", 200, "c")?.with_headers(headers_of(&[("x-proof", "zzz")])?),
+    ],
+    &[
+      "with_proof",
+      "with_length",
+      "with_has",
+      "same_object",
+      "without_proof",
+      "without_length",
+      "without_has",
+      "other_proof",
+      "other_length",
+      "other_has",
+    ],
+  )?;
+  std::assert_eq!(
+    json_of(&outcome),
+    vec![
+      serde_json::json!("abc"),
+      serde_json::json!("1"),
+      serde_json::json!(true),
+      serde_json::json!(true),
+      serde_json::Value::Null,
+      serde_json::Value::Null,
+      serde_json::json!(false),
+      serde_json::json!("zzz"),
+      serde_json::Value::Null,
+      serde_json::json!(true),
+    ]
   );
   std::assert!(outcome.refusals.is_empty());
   Ok(())

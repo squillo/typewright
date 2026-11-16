@@ -43,6 +43,7 @@
 //!   of the global a script calls to publish a value to the host), for the harness installer, the test
 //!   helper and the oracle scan.
 //! - 2026-11-12T17:27:30Z @AI(PRD-875-EXT TW-1 rung 6, Scott: "Yes, one full landing", 2026-11-12): the prose names the Boa harness's module by its own name, `typewright_boa::host` (it said `squillo_tsgen_boa::host`, which is being removed); no code line changed.
+//! - 2026-11-15T14:50:00Z @AI(PRD-875-EXT D3): `header_name` and `response_headers` declared, appended last.
 
 pub mod cookie;
 pub mod cookie_jar;
@@ -67,3 +68,7 @@ pub mod navigation_api;
 
 // PRD-875-EXT A2 (2026-11-08): the spelling of the `publish` host capability, appended LAST.
 pub mod publish_global;
+
+// PRD-875-EXT D3 (2026-11-15): a scripted response's headers, appended LAST.
+pub mod header_name;
+pub mod response_headers;

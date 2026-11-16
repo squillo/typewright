@@ -1,17 +1,28 @@
 //! `make_headers`: a new `Headers` object for a scripted response.
 //!
-//! A scripted row carries no response headers (the core's `FetchRow` has a method, URL, status and body), so this
-//! object is EMPTY: `get` answers `null` and `has` answers `false` for every name. That is true of the response
-//! the row describes, not a plausible lie; a row that must carry headers is a LAST-POSITION extension of
-//! `FetchRow` (its documentation names it), after which this holds them. The hidden `__is_headers` slot is the brand
+//! The object holds the headers its row carries (`FetchRow::with_headers`) as pairs in the hidden `__pairs`
+//! slot; a row scripted with none gives an object for which `get` answers `null` and `has` answers `false`,
+//! which is true of the response that row describes. The hidden `__is_headers` slot is the brand
 //! the methods check (not `__headers`, which a `Response` uses for the `Headers` it holds).
 //!
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): the brand slot is `__is_headers` (was `__headers`, which a `Response` also uses); unit tests.
+//! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): `make_headers_of` holds a `ResponseHeaders` in the hidden `__pairs` slot; `make_headers` is the same with none.
 
-/// A new, empty `Headers` object.
+/// A new `Headers` object holding no header.
 pub fn make_headers(
+  context: &mut boa_engine::Context,
+) -> boa_engine::JsResult<boa_engine::JsObject> {
+  make_headers_of(
+    &typewright::domain::vectors::host::response_headers::ResponseHeaders::empty(),
+    context,
+  )
+}
+
+/// A new `Headers` object holding `held`. There is no separate empty case: no headers is `ResponseHeaders::empty()`.
+pub fn make_headers_of(
+  held: &typewright::domain::vectors::host::response_headers::ResponseHeaders,
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsObject> {
   let prototype = crate::host::registry::entry("Headers", context)?;
@@ -23,6 +34,8 @@ pub fn make_headers(
     boa_engine::JsValue::from(true),
     context,
   )?;
+  let pairs = crate::host::header_pairs::to_value(held, context);
+  crate::dom::hidden::set(&headers, "__pairs", pairs, context)?;
   std::result::Result::Ok(headers)
 }
 

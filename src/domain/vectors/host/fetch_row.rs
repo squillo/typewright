@@ -17,9 +17,10 @@
 //! "method + URL → status + body"). `status` is in 200..=599, the range a `Response` can be built
 //! with, and a null-body status (204, 205, 304) carries an empty body, which every executor serves
 //! as no body. The fields are PRIVATE and read through `method`, `url`, `status` and `body`, so
-//! `new` is the only way to build a row and nothing can change one after `new` checked it; a field
-//! HOST-A adds LAST-POSITION (a request body, response headers) changes `new` and gains an
-//! accessor, never every vector.
+//! `new` is the only way to build a row and nothing can change its method, URL, status or body after `new`
+//! checked them. Response headers are a field added LAST-POSITION: `new` is unchanged and builds a row with
+//! none, and `with_headers` takes a `ResponseHeaders`, which is already validated, so a row stays valid by
+//! construction. A later field (a request body) follows the same pattern.
 //!
 //! Revision History
 //! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `method`, `url`, `status`, `body`.
@@ -31,6 +32,7 @@
 //!   crate assign `row.status = 101` after `new`); `has_scheme` moved to its own leaf, shared with
 //!   `HostLocation::new`; the tests read through the accessors.
 //! - 2026-10-25T00:25:00Z @AI(PRD-875-EXT P1): a test that pins the null-body statuses as exactly 204, 205 and 304 and their neighbours (the mutation gate found 205 and 304 untested); no existing test changed.
+//! - 2026-11-15T14:50:00Z @AI(PRD-875-EXT D3): a private last field `headers`, `with_headers` and `headers()`. `new` is unchanged and builds a row with no headers.
 
 /// The statuses whose response has no body (WHATWG Fetch "null body status") in 200..=599.
 const NULL_BODY_STATUSES: [u16; 3] = [204, 205, 304];
@@ -47,6 +49,8 @@ pub struct FetchRow {
   status: u16,
   /// The response body, as text; empty for a null-body status.
   body: std::string::String,
+  /// The response headers; none unless `with_headers` set them. Appended last (D3).
+  headers: crate::domain::vectors::host::response_headers::ResponseHeaders,
 }
 
 impl FetchRow {
@@ -77,7 +81,22 @@ impl FetchRow {
       url: std::string::String::from(url),
       status,
       body: std::string::String::from(body),
+      headers: crate::domain::vectors::host::response_headers::ResponseHeaders::empty(),
     })
+  }
+
+  /// This row answering with `headers`. `new` builds a row with none, so every existing row is unchanged.
+  pub fn with_headers(
+    mut self,
+    headers: crate::domain::vectors::host::response_headers::ResponseHeaders,
+  ) -> FetchRow {
+    self.headers = headers;
+    self
+  }
+
+  /// The response headers this row answers with.
+  pub fn headers(&self) -> &crate::domain::vectors::host::response_headers::ResponseHeaders {
+    &self.headers
   }
 
   /// The method this row answers.
@@ -149,6 +168,32 @@ mod tests {
         crate::error::vector_error::VectorError::BodyOnNullBodyStatus { status: 204 }
       )
     );
+  }
+
+  #[test]
+  fn a_new_row_has_no_headers_and_with_headers_keeps_what_it_is_given() {
+    // Test: `new` builds a row whose headers are empty; `with_headers` replaces them and changes nothing else.
+    // Justification: every existing row is built with `new` and must answer exactly as before; headers are
+    // opt-in, and the builder must not disturb the method, URL, status or body `new` validated.
+    let get = crate::domain::vectors::host::fetch_method::FetchMethod::Get;
+    let plain = super::FetchRow::new(get, "https://x.test/a", 200, "ok");
+    let headers =
+      crate::domain::vectors::host::response_headers::ResponseHeaders::new(&[("X-Proof", "p")]);
+    match (plain, headers) {
+      (std::result::Result::Ok(row), std::result::Result::Ok(headers)) => {
+        std::assert_eq!(
+          row.headers(),
+          &crate::domain::vectors::host::response_headers::ResponseHeaders::empty()
+        );
+        let with = row.clone().with_headers(headers.clone());
+        std::assert_eq!(with.headers(), &headers);
+        std::assert_eq!(
+          (with.method(), with.url(), with.status(), with.body()),
+          (row.method(), row.url(), row.status(), row.body())
+        );
+      }
+      other => std::panic!("fixture: {other:?}"),
+    }
   }
 
   #[test]

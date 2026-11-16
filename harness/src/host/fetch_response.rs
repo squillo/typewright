@@ -17,6 +17,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): `Response.url` drops the fragment.
+//! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): the response is built from the matched row, headers included.
 
 /// The response for a `fetch` called with `arguments`, or the failure to reject with.
 pub fn fetch_response(
@@ -77,9 +78,13 @@ pub fn fetch_response(
   }
   crate::host::record_fetch_request::record_fetch_request(method, &url, body.as_deref(), context)?;
   match crate::host::fetch_answer::fetch_answer(method, &url, context)? {
-    std::option::Option::Some((status, text)) => {
-      crate::host::make_response::make_response(status, &text, shown.as_str(), context)
-    }
+    std::option::Option::Some(row) => crate::host::make_response::make_response_of(
+      row.status(),
+      row.body(),
+      row.headers(),
+      shown.as_str(),
+      context,
+    ),
     std::option::Option::None => {
       crate::host::record_refusal::record_refusal(
         &["unscripted_fetch", method.as_str(), &url],

@@ -9,6 +9,7 @@
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
 //! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
+//! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): each row's headers are stored as pairs in a second registry list, `fetch_row_headers`, in the rows' order; the row list keeps its four cells, so the test that pins it is unchanged.
 
 /// Installs fetch from `fixture`'s rows and location.
 pub fn install_fetch(
@@ -21,22 +22,40 @@ pub fn install_fetch(
     boa_engine::JsValue::from(boa_engine::JsString::from(fixture.env.location.href())),
     context,
   )?;
-  let rows = fixture.fetch.rows.iter().map(|row| {
-    boa_engine::JsValue::from(boa_engine::object::builtins::JsArray::from_iter(
-      [
-        boa_engine::JsValue::from(boa_engine::JsString::from(row.method().as_str())),
-        boa_engine::JsValue::from(boa_engine::JsString::from(row.url())),
-        boa_engine::JsValue::from(u32::from(row.status())),
-        boa_engine::JsValue::from(boa_engine::JsString::from(row.body())),
-      ],
-      context,
-    ))
-  });
-  let rows: std::vec::Vec<boa_engine::JsValue> = rows.collect();
+  let rows: std::vec::Vec<boa_engine::JsValue> = fixture
+    .fetch
+    .rows
+    .iter()
+    .map(|row| {
+      boa_engine::JsValue::from(boa_engine::object::builtins::JsArray::from_iter(
+        [
+          boa_engine::JsValue::from(boa_engine::JsString::from(row.method().as_str())),
+          boa_engine::JsValue::from(boa_engine::JsString::from(row.url())),
+          boa_engine::JsValue::from(u32::from(row.status())),
+          boa_engine::JsValue::from(boa_engine::JsString::from(row.body())),
+        ],
+        context,
+      ))
+    })
+    .collect();
   registry.create_data_property_or_throw(
     boa_engine::JsString::from("fetch_rows"),
     boa_engine::JsValue::from(boa_engine::object::builtins::JsArray::from_iter(
       rows, context,
+    )),
+    context,
+  )?;
+  // Each row's headers, in the rows' order, in their own registry list: the row list keeps its four cells.
+  let held: std::vec::Vec<boa_engine::JsValue> = fixture
+    .fetch
+    .rows
+    .iter()
+    .map(|row| crate::host::header_pairs::to_value(row.headers(), context))
+    .collect();
+  registry.create_data_property_or_throw(
+    boa_engine::JsString::from("fetch_row_headers"),
+    boa_engine::JsValue::from(boa_engine::object::builtins::JsArray::from_iter(
+      held, context,
     )),
     context,
   )?;

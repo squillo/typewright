@@ -15,6 +15,7 @@
 //! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): LAST-POSITION
 //!   `UnreplayableCookie` (`Cookie::new`: a cookie a `document.cookie` assignment would split, trim
 //!   or drop).
+//! - 2026-11-15T14:50:00Z @AI(PRD-875-EXT D3): `InvalidHeaderName`, `InvalidHeaderValue`, `ForbiddenResponseHeader` and `DuplicateResponseHeader`, appended last, all construction refusals of `HeaderName` and `ResponseHeaders`.
 
 /// Why a vector value was refused.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -59,6 +60,41 @@ pub enum VectorError {
   )]
   UnreplayableCookie {
     /// The cookie's name as given.
+    name: std::string::String,
+  },
+  /// A response header name is not an HTTP token (RFC 9110 field-name): it is empty or holds a character
+  /// outside the token set. Returned by `HeaderName::new`. Appended last (D3), as the three below.
+  #[error(
+    "header name {name:?} is not an HTTP token: a name is one or more of letters, digits and !#$%&'*+-.^_`|~"
+  )]
+  InvalidHeaderName {
+    /// The name as given.
+    name: std::string::String,
+  },
+  /// A response header value holds a NUL, a line feed or a carriage return after its ends were trimmed.
+  #[error(
+    "the value of header {name:?} holds a NUL or a line break, which no header value can carry"
+  )]
+  InvalidHeaderValue {
+    /// The header whose value was refused, lowercased.
+    name: std::string::String,
+  },
+  /// A response names `Set-Cookie` or `Set-Cookie2`. A browser drops both from a response a script can read,
+  /// so a row that sets one would pass here and read `null` in a browser (Scott's ruling DH-1, 2026-11-01).
+  #[error(
+    "header {name:?} is a forbidden response-header name: a browser hides it from scripts, so a row cannot set it"
+  )]
+  ForbiddenResponseHeader {
+    /// The header as given, lowercased.
+    name: std::string::String,
+  },
+  /// A response names the same header twice, compared without case (Scott's ruling DH-2, 2026-11-01): write
+  /// the combined value yourself.
+  #[error(
+    "header {name:?} is named twice: a row names each header once; write the combined value yourself"
+  )]
+  DuplicateResponseHeader {
+    /// The repeated header, lowercased.
     name: std::string::String,
   },
 }
