@@ -17,6 +17,8 @@
 //! FUNCTION := ([async] function NAME (params BIND*) [(returns TYPE)] (body STMT*))   a STMT; as an ITEM, (export function NAME ...)
 //! STMT    := (const BIND EXPR) | (let BIND [EXPR]) | (expr EXPR) | (return [EXPR]) | (block STMT*)
 //!          | (if EXPR (then STMT*) [(else STMT*)]) | COMMENT
+//!          | (throw EXPR) | (try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])
+//!          | (forof NAME EXPR (body STMT*)) | (while EXPR (body STMT*)) | (break) | (continue)
 //! COMMENT := (comment block|doc STR+)   one STR per line, DECODED; also an ITEM. Written where it sits.
 //! BIND    := (bind NAME [TYPE])     TYPE only where the TypeScript parse carries one
 //! EXPR    := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
@@ -62,6 +64,7 @@
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): a template literal with at least one hole is `(template STR (EXPR STR)+)`, from the cooked text of its parts. One with no hole stays `(unsupported expression)`, as before.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `??` is the binary word `coalesce`.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): an optional chain is `(chain X)`, an optional link `(optmember EXPR NAME)`. The member and call arms became `member_digest` and `call_digest` so a chain reuses them; an optional CALL stays unsupported.
+//! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): `(throw EXPR)`, `(try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])`, `(forof NAME EXPR (body STMT*))`, `(while EXPR (body STMT*))`, `(break)`, `(continue)`. A `for`..`of` whose head is not `const NAME of` is `(unsupported for-of-form)`, a labelled jump `(unsupported labelled-jump)`, an annotated or destructured catch parameter `(unsupported catch-parameter)`. The classic `for` stays `(unsupported statement)`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -337,7 +340,93 @@ fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
       }
       out.push(')');
     }
+    oxc::ast::ast::Statement::ThrowStatement(thrown) => {
+      out.push_str("(throw ");
+      expr(&thrown.argument, out);
+      out.push(')');
+    }
+    oxc::ast::ast::Statement::TryStatement(guarded) => {
+      out.push_str("(try (block");
+      statements(&guarded.block.body, guarded.block.span.end, out);
+      out.push(')');
+      if let std::option::Option::Some(clause) = &guarded.handler {
+        out.push_str(" (catch");
+        if let std::option::Option::Some(param) = &clause.param {
+          out.push(' ');
+          match plain_name(&param.pattern, param.type_annotation.is_some()) {
+            std::option::Option::Some(name) => out.push_str(name),
+            std::option::Option::None => out.push_str("(unsupported catch-parameter)"),
+          }
+        }
+        statements(&clause.body.body, clause.body.span.end, out);
+        out.push(')');
+      }
+      if let std::option::Option::Some(finalizer) = &guarded.finalizer {
+        out.push_str(" (finally");
+        statements(&finalizer.body, finalizer.span.end, out);
+        out.push(')');
+      }
+      out.push(')');
+    }
+    oxc::ast::ast::Statement::ForOfStatement(each) => match for_of_item(each) {
+      std::option::Option::Some(name) => {
+        out.push_str("(forof ");
+        out.push_str(name);
+        out.push(' ');
+        expr(&each.right, out);
+        out.push_str(" (body");
+        block_body(&each.body, out);
+        out.push_str("))");
+      }
+      std::option::Option::None => out.push_str("(unsupported for-of-form)"),
+    },
+    oxc::ast::ast::Statement::WhileStatement(looped) => {
+      out.push_str("(while ");
+      expr(&looped.test, out);
+      out.push_str(" (body");
+      block_body(&looped.body, out);
+      out.push_str("))");
+    }
+    oxc::ast::ast::Statement::BreakStatement(jump) => match jump.label {
+      std::option::Option::None => out.push_str("(break)"),
+      std::option::Option::Some(_) => out.push_str("(unsupported labelled-jump)"),
+    },
+    oxc::ast::ast::Statement::ContinueStatement(jump) => match jump.label {
+      std::option::Option::None => out.push_str("(continue)"),
+      std::option::Option::Some(_) => out.push_str("(unsupported labelled-jump)"),
+    },
     _ => out.push_str("(unsupported statement)"),
+  }
+}
+
+/// The name a pattern binds when it is one plain identifier with no annotation.
+fn plain_name<'a>(
+  pattern: &'a oxc::ast::ast::BindingPattern<'a>,
+  annotated: bool,
+) -> std::option::Option<&'a str> {
+  match pattern {
+    oxc::ast::ast::BindingPattern::BindingIdentifier(identifier) if !annotated => {
+      std::option::Option::Some(identifier.name.as_str())
+    }
+    _ => std::option::Option::None,
+  }
+}
+
+/// The name a `for`..`of` binds when its head is `const NAME of`, with no `await`, one declarator, no
+/// annotation and no initialiser: the one head the printer writes.
+fn for_of_item<'a>(each: &'a oxc::ast::ast::ForOfStatement<'a>) -> std::option::Option<&'a str> {
+  let oxc::ast::ast::ForStatementLeft::VariableDeclaration(declaration) = &each.left else {
+    return std::option::Option::None;
+  };
+  let [one] = declaration.declarations.as_slice() else {
+    return std::option::Option::None;
+  };
+  let plain = !each.r#await
+    && declaration.kind == oxc::ast::ast::VariableDeclarationKind::Const
+    && one.init.is_none();
+  match plain {
+    true => plain_name(&one.id, one.type_annotation.is_some()),
+    false => std::option::Option::None,
   }
 }
 

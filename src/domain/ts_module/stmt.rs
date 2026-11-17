@@ -21,6 +21,7 @@
 //!   an HTML sink (plan D10).
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `Stmt::Comment`, appended last: a block or JSDoc comment (`comment::Comment`).
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `Stmt::Function`, appended last: a function declaration (`function_decl::FunctionDecl`).
+//! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, appended last.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -65,4 +66,35 @@ pub enum Stmt {
   /// A function declaration, `function name(params) { body }` (`function_decl::FunctionDecl`); hoisted,
   /// unlike an arrow bound with `const`. Appended last (TW-11 L1).
   Function(crate::domain::ts_module::function_decl::FunctionDecl),
+  /// `throw value;`. Appended last (TW-11 L7), as the five below.
+  Throw(crate::domain::ts_module::expr::Expr),
+  /// `try { block }` followed by a `catch`, a `finally` or both (`try_rest::TryRest`).
+  Try {
+    /// The guarded statements.
+    block: std::vec::Vec<Stmt>,
+    /// The `catch`, the `finally`, or both.
+    rest: crate::domain::ts_module::try_rest::TryRest,
+  },
+  /// `for (const item of iterable) { body }`. The binding is always `const` and carries no annotation: TypeScript
+  /// allows none there.
+  ForOf {
+    /// The name bound to each value.
+    item: crate::domain::js_literal::js_ident::JsIdent,
+    /// The iterable.
+    iterable: crate::domain::ts_module::expr::Expr,
+    /// The loop body.
+    body: std::vec::Vec<Stmt>,
+  },
+  /// `while (test) { body }`.
+  While {
+    /// The condition, tested before each pass.
+    test: crate::domain::ts_module::expr::Expr,
+    /// The loop body.
+    body: std::vec::Vec<Stmt>,
+  },
+  /// `break;` (unlabelled). The model does not check that it stands inside a loop; outside one the printed
+  /// text is a SyntaxError, which the oracle's parse reports.
+  Break,
+  /// `continue;` (unlabelled), with the same unchecked rule as `Break`.
+  Continue,
 }

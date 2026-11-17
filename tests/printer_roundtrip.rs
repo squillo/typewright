@@ -2339,3 +2339,68 @@ fn optional_chains_are_emitted_for_the_oracle() -> Result<(), Failure> {
   corpus::emit("optional", &module)?;
   Ok(())
 }
+
+#[test]
+fn throw_try_and_the_loops_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding a `try` with a `catch` and a `finally` around a `throw`, a `catch` with no
+  // parameter, a `for`..`of` that continues and a `while` that breaks prints the pinned bytes twice and is
+  // written to the corpus as `control`.
+  // Justification: the oracle reads each of these from oxc's own statement nodes, so a printer that dropped a
+  // clause, bound another name or swapped the two jumps gives a digest that differs from the model's.
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let call = |callee: &str| -> Result<Stmt, Failure> {
+    Ok(Stmt::Expression(Expr::call(name(callee)?, vec![])))
+  };
+  let clause =
+    |param: Option<&str>| -> Result<typewright::domain::ts_module::try_rest::CatchClause, Failure> {
+      Ok(typewright::domain::ts_module::try_rest::CatchClause {
+        param: match param {
+          Some(text) => Some(ident(text)?),
+          None => None,
+        },
+        body: vec![call("report")?],
+      })
+    };
+  let body = vec![
+    Stmt::Try {
+      block: vec![Stmt::Throw(name("failure")?)],
+      rest: typewright::domain::ts_module::try_rest::TryRest::CatchFinally(
+        clause(Some("error"))?,
+        vec![call("done")?],
+      ),
+    },
+    Stmt::Try {
+      block: vec![call("refresh")?],
+      rest: typewright::domain::ts_module::try_rest::TryRest::Catch(clause(None)?),
+    },
+    Stmt::Try {
+      block: vec![call("refresh")?],
+      rest: typewright::domain::ts_module::try_rest::TryRest::Finally(vec![call("done")?]),
+    },
+    Stmt::ForOf {
+      item: ident("item")?,
+      iterable: name("items")?,
+      body: vec![Stmt::Continue],
+    },
+    Stmt::While {
+      test: name("ready")?,
+      body: vec![call("refresh")?, Stmt::Break],
+    },
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  try {\n    throw failure;\n  } catch (error) {\n    report();\n  } finally {\n    done();\n  }\n  try {\n    refresh();\n  } catch {\n    report();\n  }\n  try {\n    refresh();\n  } finally {\n    done();\n  }\n  for (const item of items) {\n    continue;\n  }\n  while (ready) {\n    refresh();\n    break;\n  }\n})();\n"
+  );
+  corpus::emit("control", &module)?;
+  Ok(())
+}

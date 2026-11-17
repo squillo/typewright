@@ -1023,6 +1023,62 @@ fn rows() -> std::vec::Vec<Row> {
       "a?.()",
       "a()"
     ),
+    js(
+      "a throw",
+      "throw a;",
+      "(throw (name a))",
+      "throw a",
+      "return a"
+    ),
+    js(
+      "a try with a catch and a finally",
+      "try { a(); } catch (e) { b(); } finally { c(); }",
+      "(try (block (expr (call (name a)))) (catch e (expr (call (name b)))) (finally (expr (call (name c)))))",
+      "catch (e)",
+      "catch"
+    ),
+    js(
+      "a catch with no parameter",
+      "try { a(); } catch { b(); }",
+      "(try (block (expr (call (name a)))) (catch (expr (call (name b)))))",
+      "catch {",
+      "finally {"
+    ),
+    js(
+      "a destructured catch parameter is outside the grammar",
+      "try { a(); } catch ({ e }) { b(); }",
+      "(try (block (expr (call (name a)))) (catch (unsupported catch-parameter) (expr (call (name b)))))",
+      "({ e })",
+      "(e)"
+    ),
+    js(
+      "a for of",
+      "for (const a of b) { c(); }",
+      "(forof a (name b) (body (expr (call (name c)))))",
+      "const a of b",
+      "const b of a"
+    ),
+    js(
+      "a for of that binds with let is outside the grammar",
+      "for (let a of b) { c(); }",
+      "(unsupported for-of-form)",
+      "let a",
+      "const a"
+    ),
+    js(
+      "a while that breaks",
+      "while (a) { break; }",
+      "(while (name a) (body (break)))",
+      "break",
+      "continue"
+    ),
+    js(
+      "a while that continues",
+      "while (a) { continue; }",
+      "(while (name a) (body (continue)))",
+      "while (a)",
+      "while (b)"
+    ),
     module(
       "a default import",
       "import a from 'x';",

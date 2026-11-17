@@ -1,0 +1,67 @@
+//! `TryRest`: what follows the block of a `try`. A `try` must have a `catch`, a `finally` or both, so the
+//! three cases are the three variants and a `try` with neither cannot be built.
+//!
+//! Revision History
+//! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): NEW.
+
+/// The `catch` clause of a `try`: its optional parameter and its body.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CatchClause {
+  /// The name the thrown value is bound to; `None` prints `catch { … }`.
+  pub param: std::option::Option<crate::domain::js_literal::js_ident::JsIdent>,
+  /// The statements run when the block throws.
+  pub body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+}
+
+/// What follows the block of a `try`.
+#[derive(Debug, Clone, PartialEq)]
+pub enum TryRest {
+  /// `catch (param) { … }`.
+  Catch(CatchClause),
+  /// `finally { … }`.
+  Finally(std::vec::Vec<crate::domain::ts_module::stmt::Stmt>),
+  /// `catch (param) { … } finally { … }`.
+  CatchFinally(
+    CatchClause,
+    std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  ),
+}
+
+impl TryRest {
+  /// The catch clause, if there is one.
+  pub fn catch(&self) -> std::option::Option<&CatchClause> {
+    match self {
+      TryRest::Catch(clause) | TryRest::CatchFinally(clause, _) => {
+        std::option::Option::Some(clause)
+      }
+      TryRest::Finally(_) => std::option::Option::None,
+    }
+  }
+
+  /// The `finally` body, if there is one.
+  pub fn finally(&self) -> std::option::Option<&[crate::domain::ts_module::stmt::Stmt]> {
+    match self {
+      TryRest::Finally(body) | TryRest::CatchFinally(_, body) => std::option::Option::Some(body),
+      TryRest::Catch(_) => std::option::Option::None,
+    }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn each_case_has_exactly_the_parts_it_names() {
+    // Test: `Catch` has a clause and no finally, `Finally` the reverse, `CatchFinally` both.
+    // Justification: the printer and the digest read a `try` through these two accessors only.
+    let clause = super::CatchClause {
+      param: std::option::Option::None,
+      body: std::vec![],
+    };
+    let only_catch = super::TryRest::Catch(clause.clone());
+    std::assert!(only_catch.catch().is_some() && only_catch.finally().is_none());
+    let only_finally = super::TryRest::Finally(std::vec![]);
+    std::assert!(only_finally.catch().is_none() && only_finally.finally().is_some());
+    let both = super::TryRest::CatchFinally(clause, std::vec![]);
+    std::assert!(both.catch().is_some() && both.finally().is_some());
+  }
+}

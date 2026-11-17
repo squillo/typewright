@@ -44,6 +44,7 @@
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): one LAST-POSITION token, `default`.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): one LAST-POSITION token, `??`.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the optional link `?.` (`Expr::OptionalMember`).
+//! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): nine LAST-POSITION tokens for `throw`, `try`/`catch`/`finally`, `for`..`of`, `while`, `break` and `continue`.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -158,6 +159,24 @@ pub(crate) enum Token {
   Coalesce,
   /// `?.` (`Expr::OptionalMember`).
   OptionalDot,
+  /// `throw` (`Stmt::Throw`), a reserved word, as the eight below are except `of`.
+  Throw,
+  /// `try`.
+  Try,
+  /// `catch`.
+  Catch,
+  /// `finally`.
+  Finally,
+  /// `for`.
+  For,
+  /// `of` (`Stmt::ForOf`), a contextual keyword, not reserved.
+  Of,
+  /// `while`.
+  While,
+  /// `break`.
+  Break,
+  /// `continue`.
+  Continue,
 }
 
 impl Token {
@@ -218,6 +237,15 @@ impl Token {
       Token::Default => "default",
       Token::Coalesce => "??",
       Token::OptionalDot => "?.",
+      Token::Throw => "throw",
+      Token::Try => "try",
+      Token::Catch => "catch",
+      Token::Finally => "finally",
+      Token::For => "for",
+      Token::Of => "of",
+      Token::While => "while",
+      Token::Break => "break",
+      Token::Continue => "continue",
     }
   }
 }
@@ -225,7 +253,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 54] = [
+  const ALL: [super::Token; 63] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -280,6 +308,15 @@ mod tests {
     super::Token::Default,
     super::Token::Coalesce,
     super::Token::OptionalDot,
+    super::Token::Throw,
+    super::Token::Try,
+    super::Token::Catch,
+    super::Token::Finally,
+    super::Token::For,
+    super::Token::Of,
+    super::Token::While,
+    super::Token::Break,
+    super::Token::Continue,
   ];
 
   #[test]

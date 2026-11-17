@@ -41,6 +41,7 @@
 //! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 2 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `Stmt::Comment` arm, printed by `comment_printer`.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `Stmt::Function` arm, printed by `function_decl_printer`.
+//! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): the arms for `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, with byte pins.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt(
@@ -87,6 +88,65 @@ pub(crate) fn print_stmt(
       crate::domain::ts_module::function_decl_printer::print_function_decl(
         writer, declared, projection,
       )
+    }
+    crate::domain::ts_module::stmt::Stmt::Throw(value) => {
+      writer.token(crate::domain::ts_module::token::Token::Throw);
+      writer.space();
+      crate::domain::ts_module::expr_printer::print_expr(writer, value, projection);
+      writer.token(crate::domain::ts_module::token::Token::Semicolon);
+    }
+    crate::domain::ts_module::stmt::Stmt::Try { block, rest } => {
+      writer.token(crate::domain::ts_module::token::Token::Try);
+      writer.space();
+      crate::domain::ts_module::block_printer::print_block(writer, block, projection);
+      if let std::option::Option::Some(clause) = rest.catch() {
+        writer.spaced(crate::domain::ts_module::token::Token::Catch);
+        if let std::option::Option::Some(param) = &clause.param {
+          writer.token(crate::domain::ts_module::token::Token::OpenParen);
+          writer.ident(param);
+          writer.token(crate::domain::ts_module::token::Token::CloseParen);
+          writer.space();
+        }
+        crate::domain::ts_module::block_printer::print_block(writer, &clause.body, projection);
+      }
+      if let std::option::Option::Some(body) = rest.finally() {
+        writer.spaced(crate::domain::ts_module::token::Token::Finally);
+        crate::domain::ts_module::block_printer::print_block(writer, body, projection);
+      }
+    }
+    crate::domain::ts_module::stmt::Stmt::ForOf {
+      item,
+      iterable,
+      body,
+    } => {
+      writer.token(crate::domain::ts_module::token::Token::For);
+      writer.space();
+      writer.token(crate::domain::ts_module::token::Token::OpenParen);
+      writer.token(crate::domain::ts_module::token::Token::Const);
+      writer.space();
+      writer.ident(item);
+      writer.spaced(crate::domain::ts_module::token::Token::Of);
+      crate::domain::ts_module::expr_printer::print_expr(writer, iterable, projection);
+      writer.token(crate::domain::ts_module::token::Token::CloseParen);
+      writer.space();
+      crate::domain::ts_module::block_printer::print_block(writer, body, projection);
+    }
+    crate::domain::ts_module::stmt::Stmt::While { test, body } => {
+      writer.token(crate::domain::ts_module::token::Token::While);
+      writer.space();
+      writer.token(crate::domain::ts_module::token::Token::OpenParen);
+      crate::domain::ts_module::expr_printer::print_expr(writer, test, projection);
+      writer.token(crate::domain::ts_module::token::Token::CloseParen);
+      writer.space();
+      crate::domain::ts_module::block_printer::print_block(writer, body, projection);
+    }
+    crate::domain::ts_module::stmt::Stmt::Break => {
+      writer.token(crate::domain::ts_module::token::Token::Break);
+      writer.token(crate::domain::ts_module::token::Token::Semicolon);
+    }
+    crate::domain::ts_module::stmt::Stmt::Continue => {
+      writer.token(crate::domain::ts_module::token::Token::Continue);
+      writer.token(crate::domain::ts_module::token::Token::Semicolon);
     }
   }
 }
@@ -747,5 +807,87 @@ mod tests {
       "event.target ? a : b;",
       "event.target ? a : b;",
     );
+  }
+  #[test]
+  fn a_throw_and_the_two_jumps_end_with_a_semicolon() {
+    // Test: `throw failure;`, `break;` and `continue;`, the same in both projections.
+    // Justification: a line break after `throw` is a SyntaxError and after `break` an automatic semicolon,
+    // so each is one line that ends in its own semicolon.
+    let thrown = crate::domain::ts_module::stmt::Stmt::Throw(name("failure"));
+    pins(&thrown, "throw failure;", "throw failure;");
+    pins(
+      &crate::domain::ts_module::stmt::Stmt::Break,
+      "break;",
+      "break;",
+    );
+    pins(
+      &crate::domain::ts_module::stmt::Stmt::Continue,
+      "continue;",
+      "continue;",
+    );
+  }
+
+  #[test]
+  fn a_try_prints_each_of_its_three_forms() {
+    // Test: `catch (error)` with `finally`, a `catch` with no parameter, and a `finally` alone.
+    // Justification: `catch` and `finally` open on the closing brace's line, and a `catch` with no
+    // parameter prints no parentheses; an empty pair there is a SyntaxError.
+    let clause =
+      |param: std::option::Option<&str>| crate::domain::ts_module::try_rest::CatchClause {
+        param: param.map(ident),
+        body: std::vec![call_stmt("report")],
+      };
+    let guarded = |rest| crate::domain::ts_module::stmt::Stmt::Try {
+      block: std::vec![call_stmt("refresh")],
+      rest,
+    };
+    let both = "try {\n  refresh();\n} catch (error) {\n  report();\n} finally {\n  done();\n}";
+    pins(
+      &guarded(crate::domain::ts_module::try_rest::TryRest::CatchFinally(
+        clause(std::option::Option::Some("error")),
+        std::vec![call_stmt("done")],
+      )),
+      both,
+      both,
+    );
+    let bare = "try {\n  refresh();\n} catch {\n  report();\n}";
+    pins(
+      &guarded(crate::domain::ts_module::try_rest::TryRest::Catch(clause(
+        std::option::Option::None,
+      ))),
+      bare,
+      bare,
+    );
+    let last = "try {\n  refresh();\n} finally {\n  done();\n}";
+    pins(
+      &guarded(crate::domain::ts_module::try_rest::TryRest::Finally(
+        std::vec![call_stmt("done")],
+      )),
+      last,
+      last,
+    );
+  }
+
+  #[test]
+  fn the_two_loops_print_their_head_and_a_block() {
+    // Test: `for (const item of items) { … }` and `while (ready) { … }`, the same in both projections.
+    // Justification: the `for`..`of` binding is always `const` and never annotated, so there is nothing
+    // to erase; `of` needs a space on both sides or it joins the names around it.
+    let each = crate::domain::ts_module::stmt::Stmt::ForOf {
+      item: ident("item"),
+      iterable: name("items"),
+      body: std::vec![call_stmt("refresh")],
+    };
+    let each_text = "for (const item of items) {\n  refresh();\n}";
+    pins(&each, each_text, each_text);
+    let looped = crate::domain::ts_module::stmt::Stmt::While {
+      test: name("ready"),
+      body: std::vec![
+        call_stmt("refresh"),
+        crate::domain::ts_module::stmt::Stmt::Break
+      ],
+    };
+    let looped_text = "while (ready) {\n  refresh();\n  break;\n}";
+    pins(&looped, looped_text, looped_text);
   }
 }

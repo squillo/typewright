@@ -14,6 +14,7 @@
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `a_converted_json_value_evaluates_back_to_the_same_json`.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `a_template_evaluates_to_its_text_and_its_holes_in_order`.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the `??` test for this file.
+//! - 2026-11-17T19:30:00Z @AI(PRD-875-EXT TW-11 L7): the vector for `for`..`of`, `while`, `break`, `continue`, `throw` and `try`.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -757,6 +758,104 @@ fn an_optional_chain_skips_everything_after_a_nullish_link() -> std::result::Res
   std::assert_eq!(
     read(2),
     typewright::domain::vectors::read_value::ReadValue::Undefined
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_loops_the_jumps_and_a_try_run_as_the_language_says() -> std::result::Result<(), Failure> {
+  // Test: a `for`..`of` over 1..4 that continues past 2 sums 8; a `while (true)` that breaks at 3 stops at 3;
+  // a thrown string reaches its `catch` parameter and the `finally` runs; a `try` that does not throw skips
+  // its parameterless `catch`.
+  // Justification: the oracle shows the text parses to the model's shape; only an engine shows that the
+  // shape does what it says. A `break` printed as `continue` would never end the loop's count at 3, and a
+  // `catch` bound to another name would read an undefined value.
+  let global = |text: &str, value: crate::common::Expr| crate::common::set_global(text, value);
+  let plus = |left: crate::common::Expr, right: crate::common::Expr| {
+    crate::common::Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::Add,
+      left,
+      right,
+    )
+  };
+  let when = |test: crate::common::Expr, then: crate::common::Stmt| crate::common::Stmt::If {
+    test,
+    consequent: std::vec![then],
+    alternate: std::option::Option::None,
+  };
+  let number = crate::common::Expr::number;
+  let body = std::vec![
+    global("total", number(0.0))?,
+    crate::common::Stmt::ForOf {
+      item: crate::common::ident("n")?,
+      iterable: crate::common::Expr::array(std::vec![
+        number(1.0),
+        number(2.0),
+        number(3.0),
+        number(4.0)
+      ]),
+      body: std::vec![
+        when(
+          crate::common::same(crate::common::name("n")?, number(2.0)),
+          crate::common::Stmt::Continue
+        ),
+        global(
+          "total",
+          plus(crate::common::name("total")?, crate::common::name("n")?)
+        )?,
+      ],
+    },
+    global("count", number(0.0))?,
+    crate::common::Stmt::While {
+      test: crate::common::Expr::boolean(true),
+      body: std::vec![
+        global("count", plus(crate::common::name("count")?, number(1.0)))?,
+        when(
+          crate::common::same(crate::common::name("count")?, number(3.0)),
+          crate::common::Stmt::Break
+        ),
+      ],
+    },
+    crate::common::Stmt::Try {
+      block: std::vec![crate::common::Stmt::Throw(crate::common::text("boom"))],
+      rest: typewright::domain::ts_module::try_rest::TryRest::CatchFinally(
+        typewright::domain::ts_module::try_rest::CatchClause {
+          param: std::option::Option::Some(crate::common::ident("failure")?),
+          body: std::vec![global("caught", crate::common::name("failure")?)?],
+        },
+        std::vec![global("ran", crate::common::Expr::boolean(true))?],
+      ),
+    },
+    crate::common::Stmt::Try {
+      block: std::vec![global("quiet", crate::common::text("ok"))?],
+      rest: typewright::domain::ts_module::try_rest::TryRest::Catch(
+        typewright::domain::ts_module::try_rest::CatchClause {
+          param: std::option::Option::None,
+          body: std::vec![global("quiet", crate::common::text("caught"))?],
+        }
+      ),
+    },
+  ];
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    body,
+    std::vec![],
+    &["total", "count", "caught", "ran", "quiet"],
+  )?)?;
+  let read: std::vec::Vec<typewright::domain::vectors::read_value::ReadValue> = outcome
+    .values
+    .iter()
+    .map(|value| value.value.clone())
+    .collect();
+  let json = typewright::domain::vectors::read_value::ReadValue::Json;
+  std::assert_eq!(
+    read,
+    [
+      json(serde_json::json!(8)),
+      json(serde_json::json!(3)),
+      json(serde_json::json!("boom")),
+      json(serde_json::json!(true)),
+      json(serde_json::json!("ok")),
+    ]
   );
   std::result::Result::Ok(())
 }

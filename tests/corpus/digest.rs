@@ -15,6 +15,8 @@
 //!           | (export let BIND) | (export let BIND EXPR) | COMMENT
 //! STMT     := (const BIND EXPR) | (let BIND) | (let BIND EXPR) | (expr EXPR) | (return) | (return EXPR)
 //!           | (block STMT*) | (if EXPR (then STMT*)) | (if EXPR (then STMT*) (else STMT*)) | COMMENT
+//!           | (throw EXPR) | (try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])
+//!           | (forof NAME EXPR (body STMT*)) | (while EXPR (body STMT*)) | (break) | (continue)
 //! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
 //! FUNCTION := ([async] function NAME (params BIND*) BODY) | ([async] function NAME (params BIND*) (returns TYPE) BODY)
 //!             a STMT; as an ITEM it is (export function NAME ...)
@@ -67,6 +69,7 @@
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `(template STR (EXPR STR)+)` for `Expr::Template`.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the OP word `coalesce`.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `(optmember EXPR NAME)` and the `(chain EXPR)` wrapper at the end of an optional chain; `expr` wraps, `node` digests one node, `link` digests an object or callee.
+//! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): the words `(throw EXPR)`, `(try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])`, `(forof NAME EXPR (body STMT*))`, `(while EXPR (body STMT*))`, `(break)` and `(continue)`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -226,6 +229,53 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
     typewright::domain::ts_module::stmt::Stmt::Function(declared) => {
       function_digest("(", declared, typed, out);
     }
+    typewright::domain::ts_module::stmt::Stmt::Throw(value) => {
+      out.push_str("(throw ");
+      expr(value, typed, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::stmt::Stmt::Try { block, rest } => {
+      out.push_str("(try (block");
+      stmts(block, typed, out);
+      out.push(')');
+      if let Some(clause) = rest.catch() {
+        out.push_str(" (catch");
+        if let Some(param) = &clause.param {
+          out.push(' ');
+          out.push_str(param.as_str());
+        }
+        stmts(&clause.body, typed, out);
+        out.push(')');
+      }
+      if let Some(body) = rest.finally() {
+        out.push_str(" (finally");
+        stmts(body, typed, out);
+        out.push(')');
+      }
+      out.push(')');
+    }
+    typewright::domain::ts_module::stmt::Stmt::ForOf {
+      item,
+      iterable,
+      body,
+    } => {
+      out.push_str("(forof ");
+      out.push_str(item.as_str());
+      out.push(' ');
+      expr(iterable, typed, out);
+      out.push_str(" (body");
+      stmts(body, typed, out);
+      out.push_str("))");
+    }
+    typewright::domain::ts_module::stmt::Stmt::While { test, body } => {
+      out.push_str("(while ");
+      expr(test, typed, out);
+      out.push_str(" (body");
+      stmts(body, typed, out);
+      out.push_str("))");
+    }
+    typewright::domain::ts_module::stmt::Stmt::Break => out.push_str("(break)"),
+    typewright::domain::ts_module::stmt::Stmt::Continue => out.push_str("(continue)"),
   }
 }
 

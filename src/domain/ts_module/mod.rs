@@ -101,3 +101,5 @@ pub mod function_decl;
 pub(crate) mod function_decl_printer;
 // PRD-875-EXT TW-11 S1 (L13): a JSON value as a model expression, appended last.
 pub mod json_expr;
+// PRD-875-EXT TW-11 L7: what follows a `try` block, appended last.
+pub mod try_rest;
