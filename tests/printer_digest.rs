@@ -19,6 +19,7 @@
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `a_default_export_and_the_import_forms_digest_with_their_own_words`.
 //! - 2026-11-15T10:20:00Z @AI(PRD-875-EXT phase 0): `an_exported_function_declaration_digests_as_an_export`, found missing by the mutation gate (row X110 survived).
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the template literal test for this file (TW-11 L3).
+//! - 2026-11-17T20:30:00Z @AI(PRD-875-EXT TW-11 L5, L7, L10): hand pins for `coalesce`, the optional chain, `throw`/`try`/`forof`/`while`/`break`/`continue` and the container types. Their digest mutants (X159, X163, X164, X169-X171, X175, X176) survived on the M1 without them.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -763,6 +764,92 @@ fn a_template_digests_with_its_text_parts_and_its_holes_in_order() -> Result<(),
   std::assert_eq!(
     of_expr(template),
     "(program (iife (expr (template \"a\" (name x) \"b\" (name y) \"\"))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn coalesce_and_an_optional_chain_digest_with_their_own_words() -> Result<(), Failure> {
+  // Test: `a ?? b` is `(binary coalesce ...)`; `a?.b` is `(chain (optmember (name a) b))`; `a?.b.c` keeps the
+  // later member inside the one chain.
+  // Justification: written by hand from the grammar. `??` under the word `or`, or an optional link under the
+  // word `member`, would let a printer that wrote `||` or `.` agree with the model.
+  let property = typewright::domain::ts_module::member_name::MemberName::new;
+  let coalesce = Expr::binary(
+    typewright::domain::ts_module::binary_op::BinaryOp::Coalesce,
+    name("a")?,
+    name("b")?,
+  );
+  std::assert_eq!(
+    of_expr(coalesce),
+    "(program (iife (expr (binary coalesce (name a) (name b)))))"
+  );
+  let link = || -> Result<Expr, Failure> { Ok(Expr::optional_member(name("a")?, property("b")?)) };
+  std::assert_eq!(
+    of_expr(link()?),
+    "(program (iife (expr (chain (optmember (name a) b)))))"
+  );
+  std::assert_eq!(
+    of_expr(member(link()?, "c")?),
+    "(program (iife (expr (chain (member (optmember (name a) b) c)))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn throw_try_the_loops_and_the_jumps_digest_with_their_own_words() -> Result<(), Failure> {
+  // Test: a `try` around a `throw` with a named `catch` and a `finally`; a `for`..`of` that continues; a
+  // `while` that breaks.
+  // Justification: written by hand from the grammar: `(throw EXPR)`, `(try (block STMT*) [(catch [NAME] STMT*)]
+  // [(finally STMT*)])`, `(forof NAME EXPR (body STMT*))`, `(while EXPR (body STMT*))`, `(break)`, `(continue)`.
+  // A `finally` under the word `catch`, or the two jumps under one word, would hide a printer that swapped them.
+  let guarded = Stmt::Try {
+    block: vec![Stmt::Throw(name("a")?)],
+    rest: typewright::domain::ts_module::try_rest::TryRest::CatchFinally(
+      typewright::domain::ts_module::try_rest::CatchClause {
+        param: Some(id("e")?),
+        body: vec![Stmt::Return(None)],
+      },
+      vec![Stmt::Expression(name("b")?)],
+    ),
+  };
+  let each = Stmt::ForOf {
+    item: id("x")?,
+    iterable: name("xs")?,
+    body: vec![Stmt::Continue],
+  };
+  let looped = Stmt::While {
+    test: name("c")?,
+    body: vec![Stmt::Break],
+  };
+  std::assert_eq!(
+    of_body(vec![guarded, each, looped], false),
+    "(program (iife (try (block (throw (name a))) (catch e (return)) (finally (expr (name b)))) (forof x (name xs) (body (continue))) (while (name c) (body (break)))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn the_container_types_digest_with_their_own_words() -> Result<(), Failure> {
+  // Test: a `let` typed `undefined`, `unknown`, an array, a promise and a record, in the TypeScript reading.
+  // Justification: written by hand from the grammar: `(ty array TYPE)`, `(ty promise TYPE)`, `(ty record TYPE)`.
+  // Two of them under one word would let a printer that wrote `Promise` for `Record` agree with the model.
+  let declare = |text: &str, ty: Ty| -> Result<Stmt, Failure> {
+    Ok(Stmt::Let {
+      binding: typed(text, ty)?,
+      init: None,
+    })
+  };
+  let body = vec![
+    declare("a", Ty::Undefined)?,
+    declare("b", Ty::Unknown)?,
+    declare("c", Ty::array(Ty::String))?,
+    declare("d", Ty::promise(Ty::Void))?,
+    declare("e", Ty::record(Ty::Number))?,
+  ];
+  std::assert_eq!(
+    of_body(body, true),
+    "(program (iife (let (bind a (ty undefined))) (let (bind b (ty unknown))) (let (bind c (ty array (ty string)))) (let (bind d (ty promise (ty void)))) (let (bind e (ty record (ty number))))))"
   );
   Ok(())
 }
