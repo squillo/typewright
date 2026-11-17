@@ -578,6 +578,48 @@ fn rows() -> std::vec::Vec<Row> {
       "boolean",
       "null"
     ),
+    ts(
+      "the two keyword types",
+      "let u: undefined | unknown;",
+      "(let (bind u (ty union (ty undefined) (ty unknown))))",
+      "unknown",
+      "undefined"
+    ),
+    ts(
+      "an array of a union keeps its group",
+      "let u: (string | null)[];",
+      "(let (bind u (ty array (ty union (ty string) (ty null)))))",
+      "(string | null)[]",
+      "string | null[]"
+    ),
+    ts(
+      "a promise",
+      "let u: Promise<void>;",
+      "(let (bind u (ty promise (ty void))))",
+      "Promise<void>",
+      "Promise<null>"
+    ),
+    ts(
+      "a record read by string keys",
+      "let u: Record<string, number[]>;",
+      "(let (bind u (ty record (ty array (ty number)))))",
+      "number[]",
+      "number"
+    ),
+    ts(
+      "a record with another key type is outside the grammar",
+      "let u: Record<number, string>;",
+      "(let (bind u (unsupported type-reference)))",
+      "Record<number",
+      "Record<string"
+    ),
+    ts(
+      "another generic reference is outside the grammar",
+      "let u: Array<string>;",
+      "(let (bind u (unsupported type-reference)))",
+      "Array<string>",
+      "string[]"
+    ),
     module(
       "import for effect",
       "import 'x';",

@@ -20,6 +20,7 @@
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `TsType::String`, `TsType::Number` and
 //!   `TsType::Boolean` print their keyword tokens; the named-type pin covers them.
 //! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 1 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
+//! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): `undefined`, `unknown`, `T[]` (a union element grouped), `Promise<T>` and `Record<string, T>`, with a byte pin.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type(
@@ -57,7 +58,45 @@ pub(crate) fn print_type(
       writer.spaced(crate::domain::ts_module::token::Token::Pipe);
       print_type(writer, right);
     }
+    crate::domain::ts_module::types::TsType::Undefined => {
+      writer.token(crate::domain::ts_module::token::Token::UndefinedType)
+    }
+    crate::domain::ts_module::types::TsType::Unknown => {
+      writer.token(crate::domain::ts_module::token::Token::UnknownType)
+    }
+    crate::domain::ts_module::types::TsType::ArrayOf(element) => {
+      // `A | B[]` is a union whose second member is an array, so a union element is grouped.
+      let grouped = is_union(element);
+      if grouped {
+        writer.token(crate::domain::ts_module::token::Token::OpenParen);
+      }
+      print_type(writer, element);
+      if grouped {
+        writer.token(crate::domain::ts_module::token::Token::CloseParen);
+      }
+      writer.token(crate::domain::ts_module::token::Token::OpenBracket);
+      writer.token(crate::domain::ts_module::token::Token::CloseBracket);
+    }
+    crate::domain::ts_module::types::TsType::PromiseOf(value) => {
+      writer.token(crate::domain::ts_module::token::Token::PromiseType);
+      writer.token(crate::domain::ts_module::token::Token::LessThan);
+      print_type(writer, value);
+      writer.token(crate::domain::ts_module::token::Token::GreaterThan);
+    }
+    crate::domain::ts_module::types::TsType::RecordOf(value) => {
+      writer.token(crate::domain::ts_module::token::Token::RecordType);
+      writer.token(crate::domain::ts_module::token::Token::LessThan);
+      writer.token(crate::domain::ts_module::token::Token::StringType);
+      writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
+      print_type(writer, value);
+      writer.token(crate::domain::ts_module::token::Token::GreaterThan);
+    }
   }
+}
+
+/// Whether `ty` is a union, the one type that needs a group before `[]`.
+fn is_union(ty: &crate::domain::ts_module::types::TsType) -> bool {
+  std::matches!(ty, crate::domain::ts_module::types::TsType::Union(_, _))
 }
 
 #[cfg(test)]
@@ -132,5 +171,43 @@ mod tests {
     );
     std::assert_eq!(typed(&right), "HTMLVideoElement | HTMLElement | null");
     std::assert_eq!(typed(&left), "(HTMLVideoElement | HTMLElement) | null");
+  }
+  #[test]
+  fn the_container_types_print_their_typescript_spelling() {
+    // Test: `undefined`, `unknown`, an array, an array of a union, an array of arrays, a promise, a promise of
+    // a promise and a record of arrays.
+    // Justification: `(A | B)[]` and `A | B[]` are different types, so the union element keeps its group.
+    // The writer puts a space between `<` and a letter everywhere, so that no printed text can hold `<script`;
+    // a type-argument list is not exempt, and `Promise< void>` is the same type.
+    let ty = |value: &crate::domain::ts_module::types::TsType| typed(value);
+    let string = crate::domain::ts_module::types::TsType::String;
+    let array = crate::domain::ts_module::types::TsType::array;
+    let promise = crate::domain::ts_module::types::TsType::promise;
+    std::assert_eq!(
+      ty(&crate::domain::ts_module::types::TsType::Undefined),
+      "undefined"
+    );
+    std::assert_eq!(
+      ty(&crate::domain::ts_module::types::TsType::Unknown),
+      "unknown"
+    );
+    std::assert_eq!(ty(&array(string.clone())), "string[]");
+    std::assert_eq!(ty(&array(string.clone().or_null())), "(string | null)[]");
+    std::assert_eq!(ty(&array(string.clone()).or_null()), "string[] | null");
+    std::assert_eq!(ty(&array(array(string.clone()))), "string[][]");
+    std::assert_eq!(
+      ty(&promise(crate::domain::ts_module::types::TsType::Void)),
+      "Promise< void>"
+    );
+    std::assert_eq!(
+      ty(&promise(promise(string.clone()))),
+      "Promise< Promise< string>>"
+    );
+    std::assert_eq!(
+      ty(&crate::domain::ts_module::types::TsType::record(array(
+        string
+      ))),
+      "Record< string, string[]>"
+    );
   }
 }

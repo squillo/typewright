@@ -70,6 +70,7 @@
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the OP word `coalesce`.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `(optmember EXPR NAME)` and the `(chain EXPR)` wrapper at the end of an optional chain; `expr` wraps, `node` digests one node, `link` digests an object or callee.
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): the words `(throw EXPR)`, `(try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])`, `(forof NAME EXPR (body STMT*))`, `(while EXPR (body STMT*))`, `(break)` and `(continue)`.
+//! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): the types `(ty undefined)`, `(ty unknown)`, `(ty array TYPE)`, `(ty promise TYPE)` and `(ty record TYPE)`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -622,6 +623,11 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
     typewright::domain::ts_module::types::TsType::String => out.push_str("(ty string)"),
     typewright::domain::ts_module::types::TsType::Number => out.push_str("(ty number)"),
     typewright::domain::ts_module::types::TsType::Boolean => out.push_str("(ty boolean)"),
+    typewright::domain::ts_module::types::TsType::Undefined => out.push_str("(ty undefined)"),
+    typewright::domain::ts_module::types::TsType::Unknown => out.push_str("(ty unknown)"),
+    typewright::domain::ts_module::types::TsType::ArrayOf(of) => wrapped("(ty array ", of, out),
+    typewright::domain::ts_module::types::TsType::PromiseOf(of) => wrapped("(ty promise ", of, out),
+    typewright::domain::ts_module::types::TsType::RecordOf(of) => wrapped("(ty record ", of, out),
     typewright::domain::ts_module::types::TsType::Union(_, _) => {
       let mut members = Vec::new();
       flatten(annotation, &mut members);
@@ -633,6 +639,13 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
       out.push(')');
     }
   }
+}
+
+/// `OPEN TYPE)`: a type that holds exactly one other.
+fn wrapped(open: &str, inner: &typewright::domain::ts_module::types::TsType, out: &mut String) {
+  out.push_str(open);
+  ty(inner, out);
+  out.push(')');
 }
 
 /// The non-union members of a (possibly nested) union, left to right.

@@ -172,3 +172,8 @@ X168-a-catch-prints-as-finally	src/domain/ts_module/stmt_printer.rs	writer.space
 X169-the-digest-word-for-a-throw	tests/corpus/digest.rs	out.push_str("(throw ");	out.push_str("(return ");	1	-
 X170-the-digest-word-for-a-finally	tests/corpus/digest.rs	out.push_str(" (finally");	out.push_str(" (catch");	1	-
 X171-the-digest-word-for-a-break	tests/corpus/digest.rs	Stmt::Break => out.push_str("(break)"),	Stmt::Break => out.push_str("(continue)"),	1	-
+X172-a-union-element-of-an-array-is-not-grouped	src/domain/ts_module/type_printer.rs	let grouped = is_union(element);	let grouped = false;	1	-
+X173-a-promise-prints-as-a-record	src/domain/ts_module/token.rs	Token::PromiseType => "Promise",	Token::PromiseType => "Record",	1	-
+X174-unknown-prints-as-undefined	src/domain/ts_module/token.rs	Token::UnknownType => "unknown",	Token::UnknownType => "undefined",	1	-
+X175-the-digest-word-for-an-array	tests/corpus/digest.rs	wrapped("(ty array ", of, out),	wrapped("(ty promise ", of, out),	1	-
+X176-the-digest-word-for-a-record	tests/corpus/digest.rs	wrapped("(ty record ", of, out),	wrapped("(ty promise ", of, out),	1	-

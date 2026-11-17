@@ -2404,3 +2404,51 @@ fn throw_try_and_the_loops_are_emitted_for_the_oracle() -> Result<(), Failure> {
   corpus::emit("control", &module)?;
   Ok(())
 }
+
+#[test]
+fn the_container_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script of `let` declarations annotated with `undefined`, `unknown`, an array, an array of
+  // a union, a union with an array, a promise of a promise and a record of arrays prints the pinned TypeScript,
+  // erases to bare `let`s, and is written to the corpus as `types`.
+  // Justification: the oracle reads each type from oxc's own type nodes. A printer that dropped the group
+  // around a union element would print `string | null[]`, which is another type and another digest.
+  type Ty = typewright::domain::ts_module::types::TsType;
+  let declare = |text: &str, ty: Ty| -> Result<Stmt, Failure> {
+    Ok(Stmt::Let {
+      binding: typewright::domain::ts_module::binding::Binding::typed(
+        typewright::domain::js_literal::js_ident::JsIdent::new(text)?,
+        ty,
+      ),
+      init: None,
+    })
+  };
+  let body = vec![
+    declare("a", Ty::Undefined)?,
+    declare("b", Ty::Unknown)?,
+    declare("c", Ty::array(Ty::String))?,
+    declare("d", Ty::array(Ty::String.or_null()))?,
+    declare("e", Ty::array(Ty::String).or_null())?,
+    declare("f", Ty::promise(Ty::promise(Ty::Void)))?,
+    declare("g", Ty::record(Ty::array(Ty::Number)))?,
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  let a: undefined;\n  let b: unknown;\n  let c: string[];\n  let d: (string | null)[];\n  let e: string[] | null;\n  let f: Promise< Promise< void>>;\n  let g: Record< string, number[]>;\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  let a;\n  let b;\n  let c;\n  let d;\n  let e;\n  let f;\n  let g;\n})();\n"
+  );
+  corpus::emit("types", &module)?;
+  Ok(())
+}

@@ -65,6 +65,7 @@
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `??` is the binary word `coalesce`.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): an optional chain is `(chain X)`, an optional link `(optmember EXPR NAME)`. The member and call arms became `member_digest` and `call_digest` so a chain reuses them; an optional CALL stays unsupported.
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): `(throw EXPR)`, `(try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])`, `(forof NAME EXPR (body STMT*))`, `(while EXPR (body STMT*))`, `(break)`, `(continue)`. A `for`..`of` whose head is not `const NAME of` is `(unsupported for-of-form)`, a labelled jump `(unsupported labelled-jump)`, an annotated or destructured catch parameter `(unsupported catch-parameter)`. The classic `for` stays `(unsupported statement)`.
+//! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): the types `(ty undefined)`, `(ty unknown)`, `(ty array TYPE)`, `(ty promise TYPE)` for `Promise<T>` and `(ty record TYPE)` for `Record<string, T>`. Any other reference that carries type arguments, and a `Record` whose key is not `string`, stay `(unsupported type-reference)`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -886,6 +887,13 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
     oxc::ast::ast::TSType::TSStringKeyword(_) => out.push_str("(ty string)"),
     oxc::ast::ast::TSType::TSNumberKeyword(_) => out.push_str("(ty number)"),
     oxc::ast::ast::TSType::TSBooleanKeyword(_) => out.push_str("(ty boolean)"),
+    oxc::ast::ast::TSType::TSUndefinedKeyword(_) => out.push_str("(ty undefined)"),
+    oxc::ast::ast::TSType::TSUnknownKeyword(_) => out.push_str("(ty unknown)"),
+    oxc::ast::ast::TSType::TSArrayType(array) => {
+      out.push_str("(ty array ");
+      ty(&array.element_type, out);
+      out.push(')');
+    }
     oxc::ast::ast::TSType::TSTypeReference(reference) => match &reference.type_name {
       oxc::ast::ast::TSTypeName::IdentifierReference(name)
         if reference.type_arguments.is_none() =>
@@ -893,6 +901,25 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
         out.push_str("(ty dom ");
         out.push_str(name.name.as_str());
         out.push(')');
+      }
+      oxc::ast::ast::TSTypeName::IdentifierReference(name) => {
+        let arguments = reference
+          .type_arguments
+          .as_ref()
+          .map_or(&[][..], |list| list.params.as_slice());
+        match (name.name.as_str(), arguments) {
+          ("Promise", [value]) => {
+            out.push_str("(ty promise ");
+            ty(value, out);
+            out.push(')');
+          }
+          ("Record", [oxc::ast::ast::TSType::TSStringKeyword(_), value]) => {
+            out.push_str("(ty record ");
+            ty(value, out);
+            out.push(')');
+          }
+          _ => out.push_str("(unsupported type-reference)"),
+        }
       }
       _ => out.push_str("(unsupported type-reference)"),
     },

@@ -31,6 +31,7 @@
 //!   appended LAST — the three primitive annotations the second generated seam's parameters take
 //!   (M1B's listed members, three of them).
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): `Undefined`, `Unknown`, `ArrayOf`, `PromiseOf` and `RecordOf`, appended last, with `array`, `promise` and `record`.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -49,6 +50,16 @@ pub enum TsType {
   Number,
   /// `boolean`.
   Boolean,
+  /// `undefined`. Appended last (TW-11 L10), as the four below.
+  Undefined,
+  /// `unknown`: a value that must be narrowed before it is used.
+  Unknown,
+  /// `T[]`. An element that is a union prints in parentheses, `(A | B)[]`.
+  ArrayOf(std::boxed::Box<TsType>),
+  /// `Promise<T>`, the type an async function returns.
+  PromiseOf(std::boxed::Box<TsType>),
+  /// `Record<string, T>`: an object read by string keys, every value a `T`.
+  RecordOf(std::boxed::Box<TsType>),
 }
 
 impl TsType {
@@ -73,6 +84,21 @@ impl TsType {
   /// ```
   pub fn or_null(self) -> TsType {
     TsType::union(self, TsType::Null)
+  }
+
+  /// `element[]`.
+  pub fn array(element: TsType) -> TsType {
+    TsType::ArrayOf(std::boxed::Box::new(element))
+  }
+
+  /// `Promise<value>`.
+  pub fn promise(value: TsType) -> TsType {
+    TsType::PromiseOf(std::boxed::Box::new(value))
+  }
+
+  /// `Record<string, value>`.
+  pub fn record(value: TsType) -> TsType {
+    TsType::RecordOf(std::boxed::Box::new(value))
   }
 }
 

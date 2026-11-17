@@ -119,3 +119,7 @@ O113-a-for-of-that-binds-with-let-is-read	oracle/src/digest.rs	    && declaratio
 O114-a-break-reads-as-a-continue	oracle/src/digest.rs	std::option::Option::None => out.push_str("(break)"),	std::option::Option::None => out.push_str("(continue)"),	1	-
 O115-a-finally-reads-as-a-catch	oracle/src/digest.rs	out.push_str(" (finally");	out.push_str(" (catch");	1	-
 O116-a-destructured-catch-parameter-is-read-as-absent	oracle/src/digest.rs	std::option::Option::None => out.push_str("(unsupported catch-parameter)"),	std::option::Option::None => {}	1	-
+O117-an-array-type-reads-as-its-element	oracle/src/digest.rs	out.push_str("(ty array ");	out.push_str("(ty ");	1	-
+O118-a-record-reads-with-any-key-type	oracle/src/digest.rs	("Record", [oxc::ast::ast::TSType::TSStringKeyword(_), value]) => {	("Record", [_, value]) => {	1	-
+O119-a-promise-reads-as-a-record	oracle/src/digest.rs	out.push_str("(ty promise ");	out.push_str("(ty record ");	1	-
+O120-unknown-reads-as-undefined	oracle/src/digest.rs	TSUnknownKeyword(_) => out.push_str("(ty unknown)"),	TSUnknownKeyword(_) => out.push_str("(ty undefined)"),	1	-
