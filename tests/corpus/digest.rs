@@ -25,6 +25,7 @@
 //!           | (assign EXPR EXPR) | (unary not|typeof EXPR) | (binary OP EXPR EXPR) | (object (entry STR EXPR)*)
 //!           | (cond EXPR EXPR EXPR)
 //!           | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] BODY) | (await EXPR)
+//!           | (template STR (EXPR STR)+)       the text parts as the MODEL holds them, a hole between each two
 //! BODY     := (body STMT*)
 //! OP       := eq | ne | and | or | instanceof | add | gt | sub | mul | div | rem | lt | le | ge
 //! TYPE     := (ty dom NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
@@ -62,6 +63,7 @@
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `FUNCTION` word for `Stmt::Function` and, as `(export function ...)`, for `ModuleItem::ExportFunction`; `signature` is shared with the arrow, whose digest is unchanged.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): the words `(asyncarrow ...)`, `(await EXPR)` and `(async function NAME ...)`; `function_digest` takes `(` or `(export ` and writes the keyword itself.
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `(import STR (default NAME))`, `(import STR (namespace NAME))` and `(export default EXPR)`.
+//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `(template STR (EXPR STR)+)` for `Expr::Template`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -423,6 +425,24 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
     } => {
       out.push_str("(asyncarrow");
       signature(params, returns.as_ref(), body, typed, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::expr::Expr::Template {
+      head,
+      first,
+      after_first,
+      rest,
+    } => {
+      out.push_str("(template ");
+      out.push_str(&string(head));
+      for (value, after) in
+        std::iter::once((first.as_ref(), after_first)).chain(rest.iter().map(|(v, a)| (v, a)))
+      {
+        out.push(' ');
+        expr(value, typed, out);
+        out.push(' ');
+        out.push_str(&string(after));
+      }
       out.push(')');
     }
     typewright::domain::ts_module::expr::Expr::Await(operand) => {

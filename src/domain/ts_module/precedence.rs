@@ -35,6 +35,7 @@
 //!   `Additive` and `of_binary(Multiply | Divide | Remainder)` is `Multiplicative`; one new test. No existing assertion changed.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `of_binary` ranks the three comparisons `Relational`; `Precedence::of` ranks a `<` expression `Primary`, because it prints its own parentheses.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `Expr::AsyncArrow` ranks `Assignment`, like an arrow; `Expr::Await` ranks `Unary`, like `typeof`.
+//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `Expr::Template` ranks `Primary`.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -92,6 +93,7 @@ impl Precedence {
       crate::domain::ts_module::expr::Expr::Array(_) => Precedence::Primary,
       crate::domain::ts_module::expr::Expr::AsyncArrow { .. } => Precedence::Assignment,
       crate::domain::ts_module::expr::Expr::Await(_) => Precedence::Unary,
+      crate::domain::ts_module::expr::Expr::Template { .. } => Precedence::Primary,
     }
   }
 

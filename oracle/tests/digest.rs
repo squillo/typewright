@@ -32,6 +32,7 @@
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): on Scott's permission (2026-11-15), the async-arrow and async-declaration rows expect the new words in place of `(unsupported ...)`; three new rows (an async arrow against the plain one, `await` over a member, an async generator outside the grammar).
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): five rows: a default import, a namespace import, a default import mixed with named ones (unsupported), a default export of an expression, and a default export of a function declaration (unsupported).
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): two tests for the `.shipped` marker: a shipped pair naming a reserved name is refused (with three controls), and a marker that lists nothing or marks no pair is refused.
+//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): four template rows. The existing row for a template with no hole keeps its value.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -956,6 +957,34 @@ fn rows() -> std::vec::Vec<Row> {
       "(unsupported function-form)",
       "async function*",
       "async function"
+    ),
+    js(
+      "a template with two holes",
+      "x(`a${p}b${q}`);",
+      "(expr (call (name x) (template \"a\" (name p) \"b\" (name q) \"\")))",
+      "b${q}",
+      "${q}b"
+    ),
+    ts(
+      "a template's escapes are cooked",
+      "x(`\\`\\${\\u003c\\n${p}`);",
+      "(expr (call (name x) (template \"`${<\\u{a}\" (name p) \"\")))",
+      "\\u003c",
+      "\\u003e"
+    ),
+    js(
+      "a hole holds a whole expression",
+      "x(`${a + b}`);",
+      "(expr (call (name x) (template \"\" (binary add (name a) (name b)) \"\")))",
+      "a + b",
+      "a - b"
+    ),
+    js(
+      "a template is not the concatenation",
+      "x(`a${p}`);",
+      "(expr (call (name x) (template \"a\" (name p) \"\")))",
+      "`a${p}`",
+      "'a' + p"
     ),
     module(
       "a default import",

@@ -24,6 +24,7 @@
 //!          | (unary not|typeof EXPR) | (binary eq|ne|and|or|instanceof|add|gt|sub|mul|div|rem|lt|le|ge EXPR EXPR) | (object (entry STR EXPR)*)
 //!          | (cond EXPR EXPR EXPR)
 //!          | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] (body STMT*)) | (await EXPR)
+//!          | (template STR (EXPR STR)+)   the COOKED text of each part; a template with no hole is unsupported
 //! TYPE    := (ty dom NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
 //! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
 //! ```
@@ -58,6 +59,7 @@
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): a plain function declaration is `(function NAME ...)`, an exported one `(export function NAME ...)`; async, generator, `declare`, type parameters, a `this` parameter or a rest parameter make it `(unsupported function-form)`. `signature` is shared with the arrow, whose digest is unchanged.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): an async arrow is `(asyncarrow ...)`, `await` is `(await EXPR)`, an async function declaration is `(async function NAME ...)`. An async generator stays `(unsupported function-form)`.
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): a default import or a namespace import that stands alone is `(import STR (default NAME))` or `(import STR (namespace NAME))`; `export default EXPR` is `(export default EXPR)`. A default export of a function or class declaration, and a default or namespace import mixed with other specifiers, stay unsupported.
+//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): a template literal with at least one hole is `(template STR (EXPR STR)+)`, from the cooked text of its parts. One with no hole stays `(unsupported expression)`, as before.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -474,6 +476,7 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
       out.push(')');
     }
     oxc::ast::ast::Expression::UnaryExpression(unary) => unary_digest(unary, out),
+    oxc::ast::ast::Expression::TemplateLiteral(template) => template_digest(template, out),
     oxc::ast::ast::Expression::AwaitExpression(awaited) => {
       out.push_str("(await ");
       expr(&awaited.argument, out);
@@ -630,6 +633,36 @@ fn target(target: &oxc::ast::ast::AssignmentTarget, out: &mut Sink<'_>) {
     }
     _ => out.push_str("(unsupported assignment-target)"),
   }
+}
+
+/// `(template STR (EXPR STR)+)`: the COOKED text of each part, a hole between each two. A template with no hole
+/// is outside the grammar (the generator writes a string for one), and so is a part with no cooked value.
+fn template_digest(template: &oxc::ast::ast::TemplateLiteral, out: &mut Sink<'_>) {
+  if template.expressions.is_empty() {
+    out.push_str("(unsupported expression)");
+    return;
+  }
+  let cooked: std::option::Option<std::vec::Vec<&str>> = template
+    .quasis
+    .iter()
+    .map(|part| part.value.cooked.as_ref().and_then(|text| text.as_str()))
+    .collect();
+  let (std::option::Option::Some(texts), true) = (
+    cooked,
+    template.quasis.len() == template.expressions.len() + 1,
+  ) else {
+    out.push_str("(unsupported template-part)");
+    return;
+  };
+  out.push_str("(template ");
+  out.push_str(&string(texts[0]));
+  for (value, after) in template.expressions.iter().zip(&texts[1..]) {
+    out.push(' ');
+    expr(value, out);
+    out.push(' ');
+    out.push_str(&string(after));
+  }
+  out.push(')');
 }
 
 /// An arrow function with a block body.

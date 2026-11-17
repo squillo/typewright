@@ -108,3 +108,6 @@ O102-the-last-naming-is-reported	oracle/src/reserved_names.rs	.min_by_key(	.max_
 O103-a-shipped-marker-is-ignored	oracle/src/corpus.rs	if !marker.is_file() {	if true {	1	-
 O104-a-marker-that-lists-nothing-is-accepted	oracle/src/corpus.rs	if reserved.is_empty() {	if false {	1	-
 O105-a-marker-with-no-pair-is-accepted	oracle/src/corpus.rs	if !typescript.contains(&path.with_extension("ts")) {	if false {	3	-
+O106-a-template-with-no-hole-is-read	oracle/src/digest.rs	if template.expressions.is_empty() {	if false {	1	-
+O107-a-template-reads-under-another-word	oracle/src/digest.rs	out.push_str("(template ");	out.push_str("(str ");	1	-
+O108-a-template-reads-its-first-text-for-every-part	oracle/src/digest.rs	.zip(&texts[1..])	.zip(&texts[0..])	1	-

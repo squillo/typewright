@@ -11,6 +11,7 @@
 //! Revision History
 //! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. The one encoder (writer form).
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `encode_template_text_into`, the `Template` style's encoding with no quote, for the text parts of a template literal with holes.
 
 /// Lowercase hexadecimal digits, the spelling `serde_json` writes in a `\u00XX` escape.
 const LOWER_HEX_DIGITS: [char; 16] = [
@@ -42,6 +43,27 @@ pub fn encode_into(
     push_char(out, value, index, ch, style);
   }
   out.push(quote);
+}
+
+/// Appends `value` as the TEXT of a template literal, between its backticks or beside a `${ }` hole: the
+/// `Template` style's encoding with no quote written. The text never ends the literal, never opens a hole of
+/// its own, and is one line.
+///
+/// ```
+/// let mut out = std::string::String::new();
+/// typewright::domain::js_literal::encode_into::encode_template_text_into(&mut out, "a`b${c");
+/// std::assert_eq!(out, "a\\`b\\${c");
+/// ```
+pub fn encode_template_text_into(out: &mut std::string::String, value: &str) {
+  for (index, ch) in value.char_indices() {
+    push_char(
+      out,
+      value,
+      index,
+      ch,
+      crate::domain::js_literal::quote_style::QuoteStyle::Template,
+    );
+  }
 }
 
 /// Appends the encoded form of the one character `ch`, found at byte `index` of `value`.

@@ -12,6 +12,7 @@
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `a_function_declaration_is_callable_before_its_line`: hoisting, shown in the engine.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `an_async_program_settles_and_an_awaited_rejection_fails_the_session`.
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `a_converted_json_value_evaluates_back_to_the_same_json`.
+//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `a_template_evaluates_to_its_text_and_its_holes_in_order`.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -647,5 +648,29 @@ fn a_converted_json_value_evaluates_back_to_the_same_json() -> std::result::Resu
   let reads: std::vec::Vec<&str> = names.iter().map(std::string::String::as_str).collect();
   // `null` reads back as JSON null, so every row goes through the same strict read.
   std::assert_eq!(crate::common::values(body, &reads)?, table);
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_template_evaluates_to_its_text_and_its_holes_in_order() -> std::result::Result<(), Failure> {
+  // Test: a template with two holes (a sum and a string), with text carrying a backtick, `${`, a backslash, a
+  // line feed and a script close tag, evaluates to exactly that text with the holes' values in place; a hole
+  // holding a number is converted as the engine converts it.
+  // Justification: the encoder's escapes must decode, in the engine, to the text the model holds, and a text
+  // part that spells `${` must stay text and never open a hole.
+  let sum = crate::common::Expr::binary(
+    typewright::domain::ts_module::binary_op::BinaryOp::Add,
+    crate::common::Expr::number(1.0),
+    crate::common::Expr::number(2.0),
+  );
+  let template = crate::common::Expr::template("a`b${c\\d\n</script>[", sum, "][")
+    .and_hole(crate::common::text("x"), "]");
+  std::assert_eq!(
+    crate::common::values(
+      std::vec![crate::common::set_global("built", template)?],
+      &["built"]
+    )?,
+    std::vec![serde_json::json!("a`b${c\\d\n</script>[3][x]")]
+  );
   std::result::Result::Ok(())
 }

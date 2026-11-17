@@ -62,6 +62,7 @@
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `print_signature`, the parameters and return annotation an arrow and a function declaration share, split out of `print_arrow`; no printed byte changed.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): the `AsyncArrow` arm (`async ` then the arrow) and the `Await` arm (`await ` then its operand, grouped when it binds more loosely than a prefix operator); one byte-pin test.
 //! - 2026-11-15T10:20:00Z @AI(PRD-875-EXT phase 0): two pins the mutation gate found missing (row X115 survived): an async arrow is grouped as a callee and as a conditional test.
+//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the `Template` arm and its byte-pin test.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -131,6 +132,24 @@ pub(crate) fn print_expr(
       writer.token(crate::domain::ts_module::token::Token::Async);
       writer.space();
       print_arrow(writer, params, returns.as_ref(), body, projection)
+    }
+    crate::domain::ts_module::expr::Expr::Template {
+      head,
+      first,
+      after_first,
+      rest,
+    } => {
+      // A hole holds a full expression (the grammar allows even a comma there), so nothing in one is grouped.
+      writer.template_start(head);
+      writer.template_hole();
+      print_expr(writer, first, projection);
+      writer.template_resume(after_first);
+      for (value, after) in rest {
+        writer.template_hole();
+        print_expr(writer, value, projection);
+        writer.template_resume(after);
+      }
+      writer.template_end();
     }
     crate::domain::ts_module::expr::Expr::Await(operand) => {
       writer.token(crate::domain::ts_module::token::Token::Await);
@@ -1354,6 +1373,47 @@ mod tests {
     let minus_one = crate::domain::ts_module::expr::Expr::number(-1.0);
     let negative = bin(Op::GreaterThan, name("x"), minus_one);
     pins(&negative, "x > -1", "x > -1");
+  }
+
+  #[test]
+  fn a_template_prints_its_text_through_the_encoder_and_its_holes_ungrouped() {
+    // Test: one hole and two; an empty head and tail; a hole holding a sum, an assignment and a nested template
+    // (none grouped); text holding a backtick, `${`, a backslash, a line feed and a script close tag; a text part
+    // that ends in a letter directly before a hole; and a template after `typeof`.
+    // Justification: the text is caller text, so each of those characters must be neutralised by the one
+    // encoder; a space inside a template is text, so the writer must add none at a hole; and a hole holds a
+    // full expression, so nothing in one needs parentheses.
+    let template = crate::domain::ts_module::expr::Expr::template;
+    let one = template("Hello, ", name("who"), "!");
+    pins(&one, "`Hello, ${who}!`", "`Hello, ${who}!`");
+    let two = template("", name("a"), "").and_hole(name("b"), "");
+    pins(&two, "`${a}${b}`", "`${a}${b}`");
+    let sum = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Add,
+      name("a"),
+      name("b"),
+    );
+    let assigned = crate::domain::ts_module::expr::Expr::assign(place("c"), name("d"));
+    let nested = template("x", sum, "y")
+      .and_hole(assigned, "")
+      .and_hole(template("[", name("e"), "]"), "z");
+    pins(
+      &nested,
+      "`x${a + b}y${c = d}${`[${e}]`}z`",
+      "`x${a + b}y${c = d}${`[${e}]`}z`",
+    );
+    let hostile = template("a`b${c\\d\n</script>", name("e"), "word");
+    pins(
+      &hostile,
+      "`a\\`b\\${c\\\\d\\n\\u003c/script>${e}word`",
+      "`a\\`b\\${c\\\\d\\n\\u003c/script>${e}word`",
+    );
+    let before_hole = template("abc", name("d"), "");
+    pins(&before_hole, "`abc${d}`", "`abc${d}`");
+    let kind = crate::domain::ts_module::expr::Expr::type_of(template("", name("a"), ""));
+    pins(&kind, "typeof `${a}`", "typeof `${a}`");
+    let untouched = name("a").and_hole(name("b"), "c");
+    pins(&untouched, "a", "a");
   }
 
   #[test]

@@ -18,6 +18,7 @@
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `a_default_export_and_the_import_forms_digest_with_their_own_words`.
 //! - 2026-11-15T10:20:00Z @AI(PRD-875-EXT phase 0): `an_exported_function_declaration_digests_as_an_export`, found missing by the mutation gate (row X110 survived).
+//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the template literal test for this file (TW-11 L3).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -748,6 +749,20 @@ fn an_exported_function_declaration_digests_as_an_export() -> Result<(), Failure
   std::assert_eq!(
     of_body(vec![Stmt::Function(declared)], false),
     "(program (iife (function f (params) (body))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_template_digests_with_its_text_parts_and_its_holes_in_order() -> Result<(), Failure> {
+  // Test: `` `a${x}b${y}` `` digests as `(template "a" (name x) "b" (name y) "")`, and is not the digest of the
+  // concatenation `'a' + x + 'b' + y`.
+  // Justification: written by hand from the grammar. A template and a concatenation evaluate alike for strings
+  // and differently for other values, so a printer that wrote one for the other must be seen.
+  let template = Expr::template("a", name("x")?, "b").and_hole(name("y")?, "");
+  std::assert_eq!(
+    of_expr(template),
+    "(program (iife (expr (template \"a\" (name x) \"b\" (name y) \"\"))))"
   );
   Ok(())
 }

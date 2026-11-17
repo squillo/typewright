@@ -39,6 +39,7 @@
 //! - 2026-11-08T21:58:36Z @AI(PRD-875-EXT W6 landing): docs only. The "remaining expressions" sentence no longer lists `new`,
 //!   `typeof`, the ternary, the object literal or the array literal: all five have landed.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `Expr::AsyncArrow` and `Expr::Await`, appended last, with `async_arrow` and `await_of`. `Arrow` is unchanged.
+//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `Expr::Template`, appended last, with `template` and `and_hole`.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -130,6 +131,19 @@ pub enum Expr {
   /// not check that it stands inside an async body or at the top level of a module; anywhere else the
   /// printed text is a syntax error, which the oracle's parse and the engine both report.
   Await(std::boxed::Box<Expr>),
+  /// A template literal with at least one hole: `` `head${first}after_first${..}..` ``. Appended last (TW-11 L3).
+  /// Every text part is printed by the one string encoder in its `Template` style. A template with NO hole is
+  /// not representable: it is a string, and `Expr::string` is the one way to write one.
+  Template {
+    /// The text before the first hole.
+    head: std::string::String,
+    /// The first hole's expression.
+    first: std::boxed::Box<Expr>,
+    /// The text after the first hole.
+    after_first: std::string::String,
+    /// Each later hole and the text after it, in order.
+    rest: std::vec::Vec<(Expr, std::string::String)>,
+  },
 }
 
 impl Expr {
@@ -371,6 +385,49 @@ impl Expr {
   /// ```
   pub fn await_of(operand: Expr) -> Expr {
     Expr::Await(std::boxed::Box::new(operand))
+  }
+
+  /// `` `head${first}after_first` ``; add later holes with `and_hole`.
+  ///
+  /// ```
+  /// let greeting = typewright::domain::ts_module::expr::Expr::template(
+  ///   "Hello, ",
+  ///   typewright::domain::ts_module::expr::Expr::string("you"),
+  ///   "!",
+  /// );
+  /// std::assert!(std::matches!(
+  ///   greeting,
+  ///   typewright::domain::ts_module::expr::Expr::Template { .. }
+  /// ));
+  /// ```
+  pub fn template(head: &str, first: Expr, after_first: &str) -> Expr {
+    Expr::Template {
+      head: std::string::String::from(head),
+      first: std::boxed::Box::new(first),
+      after_first: std::string::String::from(after_first),
+      rest: std::vec::Vec::new(),
+    }
+  }
+
+  /// This template with one more hole and the text after it. Any other expression is returned unchanged.
+  pub fn and_hole(self, value: Expr, after: &str) -> Expr {
+    match self {
+      Expr::Template {
+        head,
+        first,
+        after_first,
+        mut rest,
+      } => {
+        rest.push((value, std::string::String::from(after)));
+        Expr::Template {
+          head,
+          first,
+          after_first,
+          rest,
+        }
+      }
+      other => other,
+    }
   }
 }
 

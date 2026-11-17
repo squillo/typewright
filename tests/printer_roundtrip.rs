@@ -39,6 +39,7 @@
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `a_json_value_is_emitted_for_the_oracle`: the byte pin and the corpus pair `json`.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `default_exports_and_the_import_forms_are_emitted_for_the_oracle`: byte pins and the corpus pairs `default_module` and `default_name_module`.
+//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the template literal test for this file (TW-11 L3).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2216,5 +2217,43 @@ fn default_exports_and_the_import_forms_are_emitted_for_the_oracle() -> Result<(
     "export const worker = 1;\nexport default worker;\n"
   );
   corpus::emit("default_name_module", &named)?;
+  Ok(())
+}
+
+#[test]
+fn templates_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding templates with one and several holes, an empty head and tail, a nested
+  // template, a hole holding a conditional, and text carrying a backtick, `${`, a backslash, a line feed, a
+  // line separator and a script close tag prints the pinned bytes twice, the same in both projections, and is
+  // written to the corpus as `template`.
+  // Justification: oxc reads back the COOKED text of every part, so the digest agrees only if each escape the
+  // encoder wrote decodes to the text the model holds, and each hole sits where the model put it.
+  let hostile = "a`b${c\\d\n\u{2028}</script>";
+  let shapes = vec![
+    Expr::template("Hello, ", name("who")?, "!"),
+    Expr::template("", name("a")?, "").and_hole(name("b")?, ""),
+    Expr::template(hostile, name("e")?, hostile),
+    Expr::template("[", Expr::template("(", name("x")?, ")"), "]").and_hole(
+      Expr::conditional(name("p")?, name("q")?, name("r")?),
+      " end",
+    ),
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    shapes
+      .into_iter()
+      .map(|shape| Ok(Stmt::Expression(Expr::call(name("use")?, vec![shape]))))
+      .collect::<Result<Vec<Stmt>, Failure>>()?,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  let pinned = "(function () {\n  use(`Hello, ${who}!`);\n  use(`${a}${b}`);\n  use(`a\\`b\\${c\\\\d\\n\\u2028\\u003c/script>${e}a\\`b\\${c\\\\d\\n\\u2028\\u003c/script>`);\n  use(`[${`(${x})`}]${p ? q : r} end`);\n})();\n";
+  std::assert_eq!(artifact.js(), pinned);
+  std::assert_eq!(artifact.ts(), pinned);
+  corpus::emit("template", &module)?;
   Ok(())
 }

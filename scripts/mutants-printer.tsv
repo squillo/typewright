@@ -144,3 +144,10 @@ X140-the-default-keyword-is-misspelled	src/domain/ts_module/token.rs	Token::Defa
 X141-the-digest-word-for-a-default-import	tests/corpus/digest.rs	" (default {})"	" (names ({0} {0}))"	1	-
 X142-the-digest-word-for-a-namespace-import	tests/corpus/digest.rs	" (namespace {})"	" (default {})"	1	-
 X143-the-digest-word-for-a-default-export	tests/corpus/digest.rs	out.push_str("(export default ");	out.push_str("(export const ");	1	-
+X144-a-template-head-bypasses-the-encoder	src/domain/ts_module/script_writer.rs	crate::domain::js_literal::encode_into::encode_template_text_into(&mut self.out, head);	self.out.push_str(head);	1	-
+X145-template-text-after-a-hole-bypasses-the-encoder	src/domain/ts_module/script_writer.rs	crate::domain::js_literal::encode_into::encode_template_text_into(&mut self.out, text);	self.out.push_str(text);	1	-
+X146-a-hole-opens-without-its-dollar	src/domain/ts_module/script_writer.rs	self.out.push_str("${");	self.out.push_str("{");	1	-
+X147-a-name-before-a-backtick-tags-the-template	src/domain/ts_module/script_writer.rs	(word, '`') => is_word_char(word),	(word, '`') => is_word_char(word) && false,	1	-
+X148-a-template-drops-its-later-holes	src/domain/ts_module/expr_printer.rs	for (value, after) in rest {	for (value, after) in rest.iter().take(0) {	1	-
+X149-a-template-ranks-as-an-assignment	src/domain/ts_module/precedence.rs	Expr::Template { .. } => Precedence::Primary,	Expr::Template { .. } => Precedence::Assignment,	1	-
+X150-the-digest-word-for-a-template	tests/corpus/digest.rs	out.push_str("(template ");	out.push_str("(str ");	1	-

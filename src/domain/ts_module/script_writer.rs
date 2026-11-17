@@ -34,6 +34,7 @@
 //! - 2026-11-01T18:28:22Z @AI(PRD-875-EXT P11 step A1, step 10): `spaced(token)`, a token with one space on each side, for the ten
 //!   printer sites that open-coded `space, token, space`; `space` already never doubles or leads a line, so no byte moves.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comment_line`, the only way caller text reaches a comment: through the one comment encoder.
+//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the four template writers (`template_start`, `template_hole`, `template_resume`, `template_end`) and one boundary rule: a word character before a backtick is spaced, so a template is never tagged.
 
 /// The printer's output buffer and position.
 #[derive(Debug)]
@@ -158,6 +159,30 @@ impl ScriptWriter {
     self.depth = self.depth.saturating_sub(1);
   }
 
+  /// Opens a template literal: the backtick (after the indent or boundary space any piece gets), then `head`
+  /// through the one string encoder's template text form.
+  pub(crate) fn template_start(&mut self, head: &str) {
+    self.begin('`');
+    self.out.push('`');
+    crate::domain::js_literal::encode_into::encode_template_text_into(&mut self.out, head);
+  }
+
+  /// Opens a hole, `${`. Written with NO boundary space: inside a template a space is text.
+  pub(crate) fn template_hole(&mut self) {
+    self.out.push_str("${");
+  }
+
+  /// Closes a hole, `}`, and writes the text after it.
+  pub(crate) fn template_resume(&mut self, text: &str) {
+    self.out.push('}');
+    crate::domain::js_literal::encode_into::encode_template_text_into(&mut self.out, text);
+  }
+
+  /// Closes a template literal.
+  pub(crate) fn template_end(&mut self) {
+    self.out.push('`');
+  }
+
   /// Writes one line of a comment: the fixed `open`, then `text` through the one comment encoder, then the
   /// fixed `close`. This is the only way caller text reaches a comment.
   pub(crate) fn comment_line(&mut self, open: &'static str, text: &str, close: &'static str) {
@@ -211,6 +236,8 @@ fn needs_space(out: &str, next: char) -> bool {
     ('<', '!') | ('<', '/') | ('-', '-') | ('+', '+') | ('/', '/') | ('/', '*') => true,
     ('<', letter) => letter.is_ascii_alphabetic(),
     ('-', '>') => tail.next() == std::option::Option::Some('-'),
+    // A name directly before a backtick would TAG the template (call the name with it).
+    (word, '`') => is_word_char(word),
     _ => false,
   }
 }
@@ -230,6 +257,16 @@ mod tests {
       writer.fixed(piece);
     }
     writer.finish()
+  }
+
+  #[test]
+  fn a_name_before_a_backtick_is_spaced_so_a_template_is_never_tagged() {
+    // Test: a backtick written after a word character gets one space; after punctuation it gets none.
+    // Justification: `name` directly followed by a template is a tagged template, a call of `name`.
+    std::assert!(super::needs_space("f", '`'));
+    std::assert!(super::needs_space("return", '`'));
+    std::assert!(!super::needs_space("(", '`'));
+    std::assert!(!super::needs_space("= ", '`'));
   }
 
   #[test]
