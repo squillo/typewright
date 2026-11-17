@@ -61,6 +61,7 @@
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): a default import or a namespace import that stands alone is `(import STR (default NAME))` or `(import STR (namespace NAME))`; `export default EXPR` is `(export default EXPR)`. A default export of a function or class declaration, and a default or namespace import mixed with other specifiers, stay unsupported.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): a template literal with at least one hole is `(template STR (EXPR STR)+)`, from the cooked text of its parts. One with no hole stays `(unsupported expression)`, as before.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `??` is the binary word `coalesce`.
+//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): an optional chain is `(chain X)`, an optional link `(optmember EXPR NAME)`. The member and call arms became `member_digest` and `call_digest` so a chain reuses them; an optional CALL stays unsupported.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -428,30 +429,16 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
         out.push(')');
       }
     },
-    oxc::ast::ast::Expression::StaticMemberExpression(access) => {
-      out.push_str("(member ");
-      expr(&access.object, out);
-      out.push(' ');
-      out.push_str(access.property.name.as_str());
-      out.push(')');
-    }
-    oxc::ast::ast::Expression::CallExpression(call) => {
-      if call.optional {
-        out.push_str("(unsupported optional-call)");
-        return;
-      }
-      if call.type_arguments.is_some() {
-        out.push_str("(unsupported call-type-arguments)");
-        return;
-      }
-      out.push_str("(call ");
-      expr(&call.callee, out);
-      for argument in &call.arguments {
-        out.push(' ');
-        match argument.as_expression() {
-          std::option::Option::Some(value) => expr(value, out),
-          std::option::Option::None => out.push_str("(unsupported spread-argument)"),
-        }
+    oxc::ast::ast::Expression::StaticMemberExpression(access) => member_digest(access, out),
+    oxc::ast::ast::Expression::CallExpression(call) => call_digest(call, out),
+    // An optional chain: `(chain X)` around the member or call that ends it. A link inside it that is
+    // optional is `optmember`. The wrapper is what tells `a?.b.c` (one chain) from `(a?.b).c` (a member of one).
+    oxc::ast::ast::Expression::ChainExpression(chain) => {
+      out.push_str("(chain ");
+      match &chain.expression {
+        oxc::ast::ast::ChainElement::StaticMemberExpression(access) => member_digest(access, out),
+        oxc::ast::ast::ChainElement::CallExpression(call) => call_digest(call, out),
+        _ => out.push_str("(unsupported chain-element)"),
       }
       out.push(')');
     }
@@ -659,6 +646,40 @@ fn template_digest(template: &oxc::ast::ast::TemplateLiteral, out: &mut Sink<'_>
     expr(value, out);
     out.push(' ');
     out.push_str(&string(after));
+  }
+  out.push(')');
+}
+
+/// `(member EXPR NAME)`, or `(optmember EXPR NAME)` for an optional link `EXPR?.NAME`.
+fn member_digest(access: &oxc::ast::ast::StaticMemberExpression, out: &mut Sink<'_>) {
+  out.push_str(match access.optional {
+    true => "(optmember ",
+    false => "(member ",
+  });
+  expr(&access.object, out);
+  out.push(' ');
+  out.push_str(access.property.name.as_str());
+  out.push(')');
+}
+
+/// `(call EXPR EXPR*)`.
+fn call_digest(call: &oxc::ast::ast::CallExpression, out: &mut Sink<'_>) {
+  if call.optional {
+    out.push_str("(unsupported optional-call)");
+    return;
+  }
+  if call.type_arguments.is_some() {
+    out.push_str("(unsupported call-type-arguments)");
+    return;
+  }
+  out.push_str("(call ");
+  expr(&call.callee, out);
+  for argument in &call.arguments {
+    out.push(' ');
+    match argument.as_expression() {
+      std::option::Option::Some(value) => expr(value, out),
+      std::option::Option::None => out.push_str("(unsupported spread-argument)"),
+    }
   }
   out.push(')');
 }

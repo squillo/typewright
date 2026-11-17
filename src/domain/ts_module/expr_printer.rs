@@ -64,6 +64,7 @@
 //! - 2026-11-15T10:20:00Z @AI(PRD-875-EXT phase 0): two pins the mutation gate found missing (row X115 survived): an async arrow is grouped as a callee and as a conditional test.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the `Template` arm and its byte-pin test.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `??` prints, always grouped beside `&&` and `||` (`mixes_coalesce`); one byte-pin test.
+//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the `OptionalMember` arm (`?.`), and the two groups the grammar demands: a chain as a `new` callee and as the object of an assignment target; one byte-pin test.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -88,7 +89,18 @@ pub(crate) fn print_expr(
       body,
     } => print_arrow(writer, params, returns.as_ref(), body, projection),
     crate::domain::ts_module::expr::Expr::Assign { target, value } => {
-      print_reference(writer, target, projection);
+      match target {
+        // `a?.b.c = v` is a SyntaxError: a chain is not assignable. The chain is grouped, so the target is a
+        // member OF its value, `(a?.b).c = v`, which is what a place whose object is a chain means.
+        crate::domain::ts_module::reference::Reference::Member { object, property }
+          if in_optional_chain(object) =>
+        {
+          print_wrapped(writer, object, true, projection);
+          writer.token(crate::domain::ts_module::token::Token::Dot);
+          writer.member_name(property);
+        }
+        _ => print_reference(writer, target, projection),
+      }
       writer.spaced(crate::domain::ts_module::token::Token::Assign);
       print_expr(writer, value, projection);
     }
@@ -151,6 +163,11 @@ pub(crate) fn print_expr(
         writer.template_resume(after);
       }
       writer.template_end();
+    }
+    crate::domain::ts_module::expr::Expr::OptionalMember { object, property } => {
+      print_object(writer, object, projection);
+      writer.token(crate::domain::ts_module::token::Token::OptionalDot);
+      writer.member_name(property);
     }
     crate::domain::ts_module::expr::Expr::Await(operand) => {
       writer.token(crate::domain::ts_module::token::Token::Await);
@@ -436,7 +453,20 @@ fn construct_callee_is_grouped(callee: &crate::domain::ts_module::expr::Expr) ->
       crate::domain::ts_module::literal::Literal::Number(_)
     )
   );
-  loose || number || reaches_a_call(callee)
+  // `new a?.b()` is a SyntaxError: a chain may not be a `new` callee.
+  loose || number || reaches_a_call(callee) || in_optional_chain(callee)
+}
+
+/// Whether `expr` is an optional link, or a member access or call whose object or callee (recursively) is one.
+fn in_optional_chain(expr: &crate::domain::ts_module::expr::Expr) -> bool {
+  match expr {
+    crate::domain::ts_module::expr::Expr::OptionalMember { .. } => true,
+    crate::domain::ts_module::expr::Expr::Reference(
+      crate::domain::ts_module::reference::Reference::Member { object, .. },
+    ) => in_optional_chain(object),
+    crate::domain::ts_module::expr::Expr::Call { callee, .. } => in_optional_chain(callee),
+    _ => false,
+  }
 }
 
 /// Whether `expr` is a call, or a member access whose object (recursively) is one: the shapes a printed callee
@@ -1435,6 +1465,40 @@ mod tests {
     pins(&kind, "typeof `${a}`", "typeof `${a}`");
     let untouched = name("a").and_hole(name("b"), "c");
     pins(&untouched, "a", "a");
+  }
+
+  #[test]
+  fn an_optional_link_prints_its_chain_and_is_grouped_where_a_chain_may_not_stand() {
+    // Test: `a?.b`; `a?.b.c` and `a?.b()` continue the chain with no group; `a.b?.c`; a loose object is
+    // grouped, `(a || b)?.c`; a chain as a `new` callee and as the object of an assignment target is grouped.
+    // Justification: `new a?.b()` and `a?.b.c = d` are SyntaxErrors, so those two groups are required, and
+    // a group anywhere else would end the chain early and change what is skipped.
+    let member = |text: &str| match crate::domain::ts_module::member_name::MemberName::new(text) {
+      std::result::Result::Ok(name) => name,
+      std::result::Result::Err(refusal) => std::panic!("{refusal}"),
+    };
+    let opt = |object, text: &str| {
+      crate::domain::ts_module::expr::Expr::optional_member(object, member(text))
+    };
+    pins(&opt(name("a"), "b"), "a?.b", "a?.b");
+    pins(&dot(opt(name("a"), "b"), "c"), "a?.b.c", "a?.b.c");
+    let called = crate::domain::ts_module::expr::Expr::call(opt(name("a"), "b"), std::vec![]);
+    pins(&called, "a?.b()", "a?.b()");
+    pins(&opt(dot(name("a"), "b"), "c"), "a.b?.c", "a.b?.c");
+    let either = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Or,
+      name("a"),
+      name("b"),
+    );
+    pins(&opt(either, "c"), "(a || b)?.c", "(a || b)?.c");
+    let made = crate::domain::ts_module::expr::Expr::construct(opt(name("a"), "b"), std::vec![]);
+    pins(&made, "new (a?.b)()", "new (a?.b)()");
+    let place = crate::domain::ts_module::reference::Reference::Member {
+      object: std::boxed::Box::new(opt(name("a"), "b")),
+      property: member("c"),
+    };
+    let assigned = crate::domain::ts_module::expr::Expr::assign(place, name("d"));
+    pins(&assigned, "(a?.b).c = d", "(a?.b).c = d");
   }
 
   #[test]

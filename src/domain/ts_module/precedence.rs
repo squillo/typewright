@@ -37,6 +37,7 @@
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `Expr::AsyncArrow` ranks `Assignment`, like an arrow; `Expr::Await` ranks `Unary`, like `typeof`.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `Expr::Template` ranks `Primary`.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `of_binary(Coalesce)` is `LogicalOr`; the printer adds the grouping the grammar demands beside `&&` and `||`.
+//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the optional link `?.` (`Expr::OptionalMember`).
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -95,6 +96,7 @@ impl Precedence {
       crate::domain::ts_module::expr::Expr::AsyncArrow { .. } => Precedence::Assignment,
       crate::domain::ts_module::expr::Expr::Await(_) => Precedence::Unary,
       crate::domain::ts_module::expr::Expr::Template { .. } => Precedence::Primary,
+      crate::domain::ts_module::expr::Expr::OptionalMember { .. } => Precedence::Call,
     }
   }
 

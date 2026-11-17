@@ -160,3 +160,8 @@ X156-no-member-belongs-to-a-capability	src/domain/environment/capability_members
 X157-coalesce-prints-or	src/domain/ts_module/token.rs	Token::Coalesce => "??",	Token::Coalesce => "||",	1	-
 X158-a-coalesce-beside-or-is-not-grouped	src/domain/ts_module/expr_printer.rs	(Op::Coalesce, Op::And | Op::Or) | (Op::And | Op::Or, Op::Coalesce)	(Op::Coalesce, Op::Coalesce)	1	-
 X159-the-digest-word-for-coalesce	tests/corpus/digest.rs	BinaryOp::Coalesce => "coalesce",	BinaryOp::Coalesce => "or",	1	-
+X160-an-optional-link-prints-a-plain-dot	src/domain/ts_module/token.rs	Token::OptionalDot => "?.",	Token::OptionalDot => ".",	1	-
+X161-a-chain-as-a-new-callee-is-not-grouped	src/domain/ts_module/expr_printer.rs	loose || number || reaches_a_call(callee) || in_optional_chain(callee)	loose || number || reaches_a_call(callee)	1	-
+X162-a-chain-in-an-assignment-target-is-not-grouped	src/domain/ts_module/expr_printer.rs	          if in_optional_chain(object) =>	          if in_optional_chain(object) && false =>	1	-
+X163-the-digest-word-for-an-optional-link	tests/corpus/digest.rs	out.push_str("(optmember ");	out.push_str("(member ");	1	-
+X164-a-chain-is-not-wrapped-in-the-digest	tests/corpus/digest.rs	  if in_optional_chain(value) {	  if false {	1	-

@@ -43,6 +43,7 @@
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): two LAST-POSITION tokens, `async` and `await`.
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): one LAST-POSITION token, `default`.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): one LAST-POSITION token, `??`.
+//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the optional link `?.` (`Expr::OptionalMember`).
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -155,6 +156,8 @@ pub(crate) enum Token {
   Default,
   /// `??` (`BinaryOp::Coalesce`).
   Coalesce,
+  /// `?.` (`Expr::OptionalMember`).
+  OptionalDot,
 }
 
 impl Token {
@@ -214,6 +217,7 @@ impl Token {
       Token::Await => "await",
       Token::Default => "default",
       Token::Coalesce => "??",
+      Token::OptionalDot => "?.",
     }
   }
 }
@@ -221,7 +225,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 53] = [
+  const ALL: [super::Token; 54] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -275,6 +279,7 @@ mod tests {
     super::Token::Await,
     super::Token::Default,
     super::Token::Coalesce,
+    super::Token::OptionalDot,
   ];
 
   #[test]

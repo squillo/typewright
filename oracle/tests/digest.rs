@@ -34,6 +34,7 @@
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): two tests for the `.shipped` marker: a shipped pair naming a reserved name is refused (with three controls), and a marker that lists nothing or marks no pair is refused.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): four template rows. The existing row for a template with no hole keeps its value.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the coalesce row expects the new word (Scott's permission, 2026-11-17); one new row.
+//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): four optional-chain rows; each tamper moves the end of the chain or removes the link.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -993,6 +994,34 @@ fn rows() -> std::vec::Vec<Row> {
       "(expr (call (name x) (binary or (binary coalesce (name a) (name b)) (name c))))",
       "(a ?? b) || c",
       "a ?? (b || c)"
+    ),
+    js(
+      "an optional link ends its own chain",
+      "x(a?.b);",
+      "(expr (call (name x) (chain (optmember (name a) b))))",
+      "a?.b",
+      "a.b"
+    ),
+    js(
+      "a member after an optional link is in the same chain",
+      "x(a?.b.c);",
+      "(expr (call (name x) (chain (member (optmember (name a) b) c))))",
+      "a?.b.c",
+      "(a?.b).c"
+    ),
+    js(
+      "a call on an optional link is in the same chain",
+      "x(a?.b());",
+      "(expr (call (name x) (chain (call (optmember (name a) b)))))",
+      "a?.b()",
+      "(a?.b)()"
+    ),
+    js(
+      "an optional call is outside the grammar",
+      "x(a?.());",
+      "(expr (call (name x) (chain (unsupported optional-call))))",
+      "a?.()",
+      "a()"
     ),
     module(
       "a default import",

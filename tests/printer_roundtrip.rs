@@ -41,6 +41,7 @@
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `default_exports_and_the_import_forms_are_emitted_for_the_oracle`: byte pins and the corpus pairs `default_module` and `default_name_module`.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the template literal test for this file (TW-11 L3).
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the `??` test for this file.
+//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `optional_chains_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2288,5 +2289,53 @@ fn coalesce_is_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  a ?? b ?? c;\n  (a || b) ?? c;\n  c && (a ?? b);\n  a ?? (b && c);\n})();\n"
   );
   corpus::emit("coalesce", &module)?;
+  Ok(())
+}
+
+#[test]
+fn optional_chains_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding an optional link alone, continued by a member and by a call, under a
+  // `??`, as a `new` callee and as the object of an assignment target prints the pinned bytes twice and is
+  // written to the corpus as `optional`.
+  // Justification: where a chain ends decides what is skipped. The oracle reads `(chain ...)` where oxc ends
+  // each chain, so a group the printer added or dropped moves the wrapper and the digests differ.
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let opt = |object: Expr, text: &str| -> Result<Expr, Failure> {
+    Ok(Expr::optional_member(object, member(text)?))
+  };
+  let place = typewright::domain::ts_module::reference::Reference::Member {
+    object: Box::new(opt(name("a")?, "b")?),
+    property: member("c")?,
+  };
+  let shapes = vec![
+    opt(name("a")?, "b")?,
+    Expr::member(opt(name("a")?, "b")?, member("c")?),
+    Expr::call(
+      opt(Expr::member(name("a")?, member("b")?), "c")?,
+      vec![name("d")?],
+    ),
+    Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::Coalesce,
+      opt(name("a")?, "b")?,
+      Expr::string("none"),
+    ),
+    Expr::construct(opt(name("a")?, "b")?, vec![]),
+    Expr::assign(place, name("d")?),
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    shapes.into_iter().map(Stmt::Expression).collect(),
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  a?.b;\n  a?.b.c;\n  a.b?.c(d);\n  a?.b ?? 'none';\n  new (a?.b)();\n  (a?.b).c = d;\n})();\n"
+  );
+  corpus::emit("optional", &module)?;
   Ok(())
 }

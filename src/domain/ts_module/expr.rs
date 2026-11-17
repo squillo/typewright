@@ -40,6 +40,7 @@
 //!   `typeof`, the ternary, the object literal or the array literal: all five have landed.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `Expr::AsyncArrow` and `Expr::Await`, appended last, with `async_arrow` and `await_of`. `Arrow` is unchanged.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `Expr::Template`, appended last, with `template` and `and_hole`.
+//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `Expr::OptionalMember`, appended last, with `optional_member`.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -143,6 +144,16 @@ pub enum Expr {
     after_first: std::string::String,
     /// Each later hole and the text after it, in order.
     rest: std::vec::Vec<(Expr, std::string::String)>,
+  },
+  /// `object?.property`: the property when `object` is neither `null` nor `undefined`, else `undefined`.
+  /// Appended last (TW-11 L5). It is a link of an optional CHAIN: a member access or a call built on top of
+  /// it (`a?.b.c`, `a?.b()`) belongs to the same chain and is skipped with it. It is not a `Reference`, so it
+  /// cannot be assigned to. The property is a `MemberName`, so an HTML sink name is refused here too.
+  OptionalMember {
+    /// The object, which may be nullish.
+    object: std::boxed::Box<Expr>,
+    /// The property's name.
+    property: crate::domain::ts_module::member_name::MemberName,
   },
 }
 
@@ -385,6 +396,17 @@ impl Expr {
   /// ```
   pub fn await_of(operand: Expr) -> Expr {
     Expr::Await(std::boxed::Box::new(operand))
+  }
+
+  /// `object?.property`.
+  pub fn optional_member(
+    object: Expr,
+    property: crate::domain::ts_module::member_name::MemberName,
+  ) -> Expr {
+    Expr::OptionalMember {
+      object: std::boxed::Box::new(object),
+      property,
+    }
   }
 
   /// `` `head${first}after_first` ``; add later holes with `and_hole`.

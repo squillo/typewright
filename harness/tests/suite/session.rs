@@ -708,3 +708,55 @@ fn coalesce_takes_the_right_side_only_for_null_and_undefined() -> std::result::R
   );
   std::result::Result::Ok(())
 }
+
+#[test]
+fn an_optional_chain_skips_everything_after_a_nullish_link() -> std::result::Result<(), Failure> {
+  // Test: with `missing` null, `missing?.a` and `missing?.a.b` are undefined and do not throw; with `full` an
+  // object, `full?.a.b` is its value; `missing?.a ?? 'none'` is the fallback.
+  // Justification: the member after the link belongs to the chain. A printer that grouped `(missing?.a).b`
+  // would throw a TypeError here, and one that printed `.` for `?.` would throw on the first read.
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let opt = |object: &str, text: &str| -> std::result::Result<crate::common::Expr, Failure> {
+    std::result::Result::Ok(crate::common::Expr::optional_member(
+      crate::common::name(object)?,
+      member(text)?,
+    ))
+  };
+  let inner = crate::common::Expr::object(std::vec![("b", crate::common::Expr::number(7.0))])?;
+  let body = std::vec![
+    crate::common::bind("missing", crate::common::Expr::null())?,
+    crate::common::bind(
+      "full",
+      crate::common::Expr::object(std::vec![("a", inner)])?
+    )?,
+    crate::common::set_global("deep", crate::common::dot(opt("full", "a")?, "b")?)?,
+    crate::common::set_global(
+      "fallback",
+      crate::common::Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::Coalesce,
+        crate::common::dot(opt("missing", "a")?, "b")?,
+        crate::common::text("none"),
+      )
+    )?,
+    crate::common::set_global("skipped", crate::common::dot(opt("missing", "a")?, "b")?)?,
+  ];
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    body,
+    std::vec![],
+    &["deep", "fallback", "skipped"],
+  )?)?;
+  let read = |index: usize| outcome.values[index].value.clone();
+  std::assert_eq!(
+    read(0),
+    typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(7))
+  );
+  std::assert_eq!(
+    read(1),
+    typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!("none"))
+  );
+  std::assert_eq!(
+    read(2),
+    typewright::domain::vectors::read_value::ReadValue::Undefined
+  );
+  std::result::Result::Ok(())
+}

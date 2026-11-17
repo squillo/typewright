@@ -26,6 +26,7 @@
 //!           | (cond EXPR EXPR EXPR)
 //!           | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] BODY) | (await EXPR)
 //!           | (template STR (EXPR STR)+)       the text parts as the MODEL holds them, a hole between each two
+//!           | (chain EXPR)   around a member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
 //! BODY     := (body STMT*)
 //! OP       := eq | ne | and | or | instanceof | add | gt | sub | mul | div | rem | lt | le | ge
 //! TYPE     := (ty dom NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
@@ -65,6 +66,7 @@
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `(import STR (default NAME))`, `(import STR (namespace NAME))` and `(export default EXPR)`.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `(template STR (EXPR STR)+)` for `Expr::Template`.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the OP word `coalesce`.
+//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `(optmember EXPR NAME)` and the `(chain EXPR)` wrapper at the end of an optional chain; `expr` wraps, `node` digests one node, `link` digests an object or callee.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -311,6 +313,40 @@ fn bind(binding: &typewright::domain::ts_module::binding::Binding, typed: bool, 
 
 /// One expression.
 fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mut String) {
+  // A member access or call whose object or callee leads down to an optional link is ONE optional chain, and
+  // the chain is wrapped where it ends: `a?.b.c` is `(chain (member (optmember ..) c))`.
+  if in_optional_chain(value) {
+    out.push_str("(chain ");
+    node(value, typed, out);
+    out.push(')');
+  } else {
+    node(value, typed, out);
+  }
+}
+
+/// Whether `value` is an optional link, or a member access or call whose object or callee (recursively) is one.
+fn in_optional_chain(value: &typewright::domain::ts_module::expr::Expr) -> bool {
+  match value {
+    typewright::domain::ts_module::expr::Expr::OptionalMember { .. } => true,
+    typewright::domain::ts_module::expr::Expr::Reference(
+      typewright::domain::ts_module::reference::Reference::Member { object, .. },
+    ) => in_optional_chain(object),
+    typewright::domain::ts_module::expr::Expr::Call { callee, .. } => in_optional_chain(callee),
+    _ => false,
+  }
+}
+
+/// The object of a member or the callee of a call: inside a chain it is digested bare, so the chain is wrapped
+/// once, at its end.
+fn link(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mut String) {
+  match in_optional_chain(value) {
+    true => node(value, typed, out),
+    false => expr(value, typed, out),
+  }
+}
+
+/// One expression node.
+fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mut String) {
   match value {
     typewright::domain::ts_module::expr::Expr::Literal(literal) => match literal {
       typewright::domain::ts_module::literal::Literal::String(text) => {
@@ -333,7 +369,7 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
     }
     typewright::domain::ts_module::expr::Expr::Call { callee, args } => {
       out.push_str("(call ");
-      expr(callee, typed, out);
+      link(callee, typed, out);
       for arg in args {
         out.push(' ');
         expr(arg, typed, out);
@@ -351,7 +387,20 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
     }
     typewright::domain::ts_module::expr::Expr::Assign { target, value } => {
       out.push_str("(assign ");
-      reference_digest(target, typed, out);
+      match target {
+        // The printer groups a chain that is the object of an assignment target, so there the chain ends at
+        // the object and is wrapped like any other.
+        typewright::domain::ts_module::reference::Reference::Member { object, property }
+          if in_optional_chain(object) =>
+        {
+          out.push_str("(member ");
+          expr(object, typed, out);
+          out.push(' ');
+          out.push_str(property.as_str());
+          out.push(')');
+        }
+        _ => reference_digest(target, typed, out),
+      }
       out.push(' ');
       expr(value, typed, out);
       out.push(')');
@@ -447,6 +496,13 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       }
       out.push(')');
     }
+    typewright::domain::ts_module::expr::Expr::OptionalMember { object, property } => {
+      out.push_str("(optmember ");
+      link(object, typed, out);
+      out.push(' ');
+      out.push_str(property.as_str());
+      out.push(')');
+    }
     typewright::domain::ts_module::expr::Expr::Await(operand) => {
       out.push_str("(await ");
       expr(operand, typed, out);
@@ -497,7 +553,7 @@ fn reference_digest(
     }
     typewright::domain::ts_module::reference::Reference::Member { object, property } => {
       out.push_str("(member ");
-      expr(object, typed, out);
+      link(object, typed, out);
       out.push(' ');
       out.push_str(property.as_str());
       out.push(')');
