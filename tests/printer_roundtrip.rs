@@ -40,6 +40,7 @@
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `default_exports_and_the_import_forms_are_emitted_for_the_oracle`: byte pins and the corpus pairs `default_module` and `default_name_module`.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the template literal test for this file (TW-11 L3).
+//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the `??` test for this file.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2255,5 +2256,37 @@ fn templates_are_emitted_for_the_oracle() -> Result<(), Failure> {
   std::assert_eq!(artifact.js(), pinned);
   std::assert_eq!(artifact.ts(), pinned);
   corpus::emit("template", &module)?;
+  Ok(())
+}
+
+#[test]
+fn coalesce_is_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding `??` alone, chained, and on each side of `||` and `&&` prints the pinned
+  // bytes twice and is written to the corpus as `coalesce`.
+  // Justification: `a ?? b || c` does not parse, so the oracle's clean parse of this pair is the proof that
+  // the printer groups every mix, and its digest that each group holds what the model holds.
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  let co = |l: Expr, r: Expr| Expr::binary(Op::Coalesce, l, r);
+  let shapes = vec![
+    co(co(name("a")?, name("b")?), name("c")?),
+    co(Expr::binary(Op::Or, name("a")?, name("b")?), name("c")?),
+    Expr::binary(Op::And, name("c")?, co(name("a")?, name("b")?)),
+    co(name("a")?, Expr::binary(Op::And, name("b")?, name("c")?)),
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    shapes.into_iter().map(Stmt::Expression).collect(),
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  a ?? b ?? c;\n  (a || b) ?? c;\n  c && (a ?? b);\n  a ?? (b && c);\n})();\n"
+  );
+  corpus::emit("coalesce", &module)?;
   Ok(())
 }

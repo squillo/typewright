@@ -36,6 +36,7 @@
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `of_binary` ranks the three comparisons `Relational`; `Precedence::of` ranks a `<` expression `Primary`, because it prints its own parentheses.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `Expr::AsyncArrow` ranks `Assignment`, like an arrow; `Expr::Await` ranks `Unary`, like `typeof`.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `Expr::Template` ranks `Primary`.
+//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `of_binary(Coalesce)` is `LogicalOr`; the printer adds the grouping the grammar demands beside `&&` and `||`.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -104,6 +105,7 @@ impl Precedence {
       | crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals => Precedence::Equality,
       crate::domain::ts_module::binary_op::BinaryOp::And => Precedence::LogicalAnd,
       crate::domain::ts_module::binary_op::BinaryOp::Or => Precedence::LogicalOr,
+      crate::domain::ts_module::binary_op::BinaryOp::Coalesce => Precedence::LogicalOr,
       crate::domain::ts_module::binary_op::BinaryOp::InstanceOf => Precedence::Relational,
       crate::domain::ts_module::binary_op::BinaryOp::Add => Precedence::Additive,
       crate::domain::ts_module::binary_op::BinaryOp::GreaterThan => Precedence::Relational,

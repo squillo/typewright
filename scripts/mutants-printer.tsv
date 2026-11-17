@@ -157,3 +157,6 @@ X153-any-url-scheme-is-accepted	src/domain/svelte/url_value.rs	if !ALLOWED.conta
 X154-javascript-is-an-allowed-scheme	src/domain/svelte/url_value.rs	["http", "https", "mailto", "tel"]	["http", "https", "mailto", "javascript"]	1	-
 X155-every-environment-has-every-capability	src/domain/environment/environment_profile.rs	SHARED.contains(&capability)	true	1	-
 X156-no-member-belongs-to-a-capability	src/domain/environment/capability_members.rs	capability_members(*capability).contains(&name)	false	1	-
+X157-coalesce-prints-or	src/domain/ts_module/token.rs	Token::Coalesce => "??",	Token::Coalesce => "||",	1	-
+X158-a-coalesce-beside-or-is-not-grouped	src/domain/ts_module/expr_printer.rs	(Op::Coalesce, Op::And | Op::Or) | (Op::And | Op::Or, Op::Coalesce)	(Op::Coalesce, Op::Coalesce)	1	-
+X159-the-digest-word-for-coalesce	tests/corpus/digest.rs	BinaryOp::Coalesce => "coalesce",	BinaryOp::Coalesce => "or",	1	-

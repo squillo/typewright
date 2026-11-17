@@ -23,6 +23,7 @@
 //!   `/`, `%`, at the new `Precedence::Multiplicative`); tokens `Minus`, `Star`, `Slash`, `Percent`; digest words `sub`,
 //!   `mul`, `div`, `rem`. No existing variant moved.
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `LessThan`, `LessThanOrEqual` and `GreaterThanOrEqual`, appended last. A `<` always prints inside its own parentheses: TypeScript reads `a < b > (c)` as a call with type arguments (measured with oxc).
+//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `Coalesce`, appended last.
 
 /// An infix operator.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -59,4 +60,7 @@ pub enum BinaryOp {
   LessThanOrEqual,
   /// Greater than or equal: `left >= right`. Relational, like `>`.
   GreaterThanOrEqual,
+  /// Nullish coalescing: `left ?? right`. It binds like `||`, and the grammar forbids mixing it bare with `&&`
+  /// or `||`, so the printer always groups one beside the other. Appended last (TW-11 L5).
+  Coalesce,
 }

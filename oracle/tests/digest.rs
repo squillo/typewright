@@ -33,6 +33,7 @@
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): five rows: a default import, a namespace import, a default import mixed with named ones (unsupported), a default export of an expression, and a default export of a function declaration (unsupported).
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): two tests for the `.shipped` marker: a shipped pair naming a reserved name is refused (with three controls), and a marker that lists nothing or marks no pair is refused.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): four template rows. The existing row for a template with no hole keeps its value.
+//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the coalesce row expects the new word (Scott's permission, 2026-11-17); one new row.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -986,6 +987,13 @@ fn rows() -> std::vec::Vec<Row> {
       "`a${p}`",
       "'a' + p"
     ),
+    js(
+      "a coalesce beside an or keeps its group",
+      "x((a ?? b) || c);",
+      "(expr (call (name x) (binary or (binary coalesce (name a) (name b)) (name c))))",
+      "(a ?? b) || c",
+      "a ?? (b || c)"
+    ),
     module(
       "a default import",
       "import a from 'x';",
@@ -1168,9 +1176,9 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "(unsupported property-form)",
     ),
     (
-      "a coalesce",
+      "a coalesce is in the grammar since TW-11 L5 (Scott's permission for this row, 2026-11-17)",
       wrapped("x(a ?? b);"),
-      "(unsupported coalesce)",
+      "(binary coalesce (name a) (name b))",
     ),
   ] {
     let digest = typewright_oracle::digest::digest(&text, language, classic);

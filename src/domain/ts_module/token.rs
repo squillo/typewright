@@ -42,6 +42,7 @@
 //! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): three LAST-POSITION tokens, `<`, `<=` and `>=`. The table test is narrowed, with Scott's permission (2026-11-15): `<` is allowed in the two comparison tokens only, and a printer test pins the space after each.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): two LAST-POSITION tokens, `async` and `await`.
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): one LAST-POSITION token, `default`.
+//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): one LAST-POSITION token, `??`.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -152,6 +153,8 @@ pub(crate) enum Token {
   Await,
   /// `default` (`ModuleItem::ExportDefault`), a reserved word.
   Default,
+  /// `??` (`BinaryOp::Coalesce`).
+  Coalesce,
 }
 
 impl Token {
@@ -210,6 +213,7 @@ impl Token {
       Token::Async => "async",
       Token::Await => "await",
       Token::Default => "default",
+      Token::Coalesce => "??",
     }
   }
 }
@@ -217,7 +221,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 52] = [
+  const ALL: [super::Token; 53] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -270,6 +274,7 @@ mod tests {
     super::Token::Async,
     super::Token::Await,
     super::Token::Default,
+    super::Token::Coalesce,
   ];
 
   #[test]

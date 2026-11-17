@@ -13,6 +13,7 @@
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `an_async_program_settles_and_an_awaited_rejection_fails_the_session`.
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `a_converted_json_value_evaluates_back_to_the_same_json`.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `a_template_evaluates_to_its_text_and_its_holes_in_order`.
+//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the `??` test for this file.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -671,6 +672,39 @@ fn a_template_evaluates_to_its_text_and_its_holes_in_order() -> std::result::Res
       &["built"]
     )?,
     std::vec![serde_json::json!("a`b${c\\d\n</script>[3][x]")]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn coalesce_takes_the_right_side_only_for_null_and_undefined() -> std::result::Result<(), Failure> {
+  // Test: `null ?? 1` is 1, `0 ?? 1` is 0, `'' ?? 'x'` is the empty string, and `(null || 0) ?? 5` is 0.
+  // Justification: `??` differs from `||` exactly on falsy values that are not nullish; a printer that wrote
+  // `||` for it would still parse.
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  let co = |l, r| crate::common::Expr::binary(Op::Coalesce, l, r);
+  let number = crate::common::Expr::number;
+  let grouped = co(
+    crate::common::Expr::binary(Op::Or, crate::common::Expr::null(), number(0.0)),
+    number(5.0),
+  );
+  let body = std::vec![
+    crate::common::set_global("from_null", co(crate::common::Expr::null(), number(1.0)))?,
+    crate::common::set_global("from_zero", co(number(0.0), number(1.0)))?,
+    crate::common::set_global(
+      "from_empty",
+      co(crate::common::text(""), crate::common::text("x"))
+    )?,
+    crate::common::set_global("grouped", grouped)?,
+  ];
+  std::assert_eq!(
+    crate::common::values(body, &["from_null", "from_zero", "from_empty", "grouped"])?,
+    std::vec![
+      serde_json::json!(1),
+      serde_json::json!(0),
+      serde_json::json!(""),
+      serde_json::json!(0)
+    ]
   );
   std::result::Result::Ok(())
 }

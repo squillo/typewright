@@ -64,6 +64,7 @@
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): the words `(asyncarrow ...)`, `(await EXPR)` and `(async function NAME ...)`; `function_digest` takes `(` or `(export ` and writes the keyword itself.
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `(import STR (default NAME))`, `(import STR (namespace NAME))` and `(export default EXPR)`.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `(template STR (EXPR STR)+)` for `Expr::Template`.
+//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the OP word `coalesce`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -370,6 +371,7 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
         typewright::domain::ts_module::binary_op::BinaryOp::StrictNotEquals => "ne",
         typewright::domain::ts_module::binary_op::BinaryOp::And => "and",
         typewright::domain::ts_module::binary_op::BinaryOp::Or => "or",
+        typewright::domain::ts_module::binary_op::BinaryOp::Coalesce => "coalesce",
         typewright::domain::ts_module::binary_op::BinaryOp::InstanceOf => "instanceof",
         typewright::domain::ts_module::binary_op::BinaryOp::Add => "add",
         typewright::domain::ts_module::binary_op::BinaryOp::GreaterThan => "gt",

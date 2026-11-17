@@ -60,6 +60,7 @@
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): an async arrow is `(asyncarrow ...)`, `await` is `(await EXPR)`, an async function declaration is `(async function NAME ...)`. An async generator stays `(unsupported function-form)`.
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): a default import or a namespace import that stands alone is `(import STR (default NAME))` or `(import STR (namespace NAME))`; `export default EXPR` is `(export default EXPR)`. A default export of a function or class declaration, and a default or namespace import mixed with other specifiers, stay unsupported.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): a template literal with at least one hole is `(template STR (EXPR STR)+)`, from the cooked text of its parts. One with no hole stays `(unsupported expression)`, as before.
+//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `??` is the binary word `coalesce`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -513,10 +514,7 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
       let word = match logical.operator {
         oxc::ast::ast::LogicalOperator::And => "and",
         oxc::ast::ast::LogicalOperator::Or => "or",
-        oxc::ast::ast::LogicalOperator::Coalesce => {
-          out.push_str("(unsupported coalesce)");
-          return;
-        }
+        oxc::ast::ast::LogicalOperator::Coalesce => "coalesce",
       };
       out.push_str("(binary ");
       out.push_str(word);

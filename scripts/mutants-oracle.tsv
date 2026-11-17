@@ -111,3 +111,4 @@ O105-a-marker-with-no-pair-is-accepted	oracle/src/corpus.rs	if !typescript.conta
 O106-a-template-with-no-hole-is-read	oracle/src/digest.rs	if template.expressions.is_empty() {	if false {	1	-
 O107-a-template-reads-under-another-word	oracle/src/digest.rs	out.push_str("(template ");	out.push_str("(str ");	1	-
 O108-a-template-reads-its-first-text-for-every-part	oracle/src/digest.rs	.zip(&texts[1..])	.zip(&texts[0..])	1	-
+O109-coalesce-reads-as-or	oracle/src/digest.rs	LogicalOperator::Coalesce => "coalesce",	LogicalOperator::Coalesce => "or",	1	-

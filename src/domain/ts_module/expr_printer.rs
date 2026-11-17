@@ -63,6 +63,7 @@
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): the `AsyncArrow` arm (`async ` then the arrow) and the `Await` arm (`await ` then its operand, grouped when it binds more loosely than a prefix operator); one byte-pin test.
 //! - 2026-11-15T10:20:00Z @AI(PRD-875-EXT phase 0): two pins the mutation gate found missing (row X115 survived): an async arrow is grouped as a callee and as a conditional test.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the `Template` arm and its byte-pin test.
+//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `??` prints, always grouped beside `&&` and `||` (`mixes_coalesce`); one byte-pin test.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -314,6 +315,9 @@ fn binary_token(
       crate::domain::ts_module::token::Token::And
     }
     crate::domain::ts_module::binary_op::BinaryOp::Or => crate::domain::ts_module::token::Token::Or,
+    crate::domain::ts_module::binary_op::BinaryOp::Coalesce => {
+      crate::domain::ts_module::token::Token::Coalesce
+    }
     crate::domain::ts_module::binary_op::BinaryOp::InstanceOf => {
       crate::domain::ts_module::token::Token::InstanceOf
     }
@@ -347,6 +351,21 @@ fn binary_token(
   }
 }
 
+/// Whether `operand` under `op` puts `??` directly beside `&&` or `||`, which the grammar forbids bare.
+fn mixes_coalesce(
+  op: crate::domain::ts_module::binary_op::BinaryOp,
+  operand: &crate::domain::ts_module::expr::Expr,
+) -> bool {
+  type Op = crate::domain::ts_module::binary_op::BinaryOp;
+  let crate::domain::ts_module::expr::Expr::Binary { op: inner, .. } = operand else {
+    return false;
+  };
+  std::matches!(
+    (op, inner),
+    (Op::Coalesce, Op::And | Op::Or) | (Op::And | Op::Or, Op::Coalesce)
+  )
+}
+
 /// Writes `left op right`, each operand parenthesized as the operator's precedence requires.
 fn print_binary(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
@@ -356,10 +375,12 @@ fn print_binary(
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   let level = crate::domain::ts_module::precedence::Precedence::of_binary(op);
-  let left_loose = crate::domain::ts_module::precedence::Precedence::of(left) < level;
+  let left_loose =
+    crate::domain::ts_module::precedence::Precedence::of(left) < level || mixes_coalesce(op, left);
   print_wrapped(writer, left, left_loose, projection);
   writer.spaced(binary_token(op));
-  let right_loose = crate::domain::ts_module::precedence::Precedence::of(right) <= level;
+  let right_loose = crate::domain::ts_module::precedence::Precedence::of(right) <= level
+    || mixes_coalesce(op, right);
   print_wrapped(writer, right, right_loose, projection);
 }
 
@@ -1414,6 +1435,47 @@ mod tests {
     pins(&kind, "typeof `${a}`", "typeof `${a}`");
     let untouched = name("a").and_hole(name("b"), "c");
     pins(&untouched, "a", "a");
+  }
+
+  #[test]
+  fn coalesce_is_always_grouped_beside_and_and_or() {
+    // Test: `a ?? b`; `a ?? b ?? c` (left-associative, no group); a `??` on either side of `||` or `&&`, and an
+    // `||` or `&&` on either side of `??`, is always grouped; an equality beside `??` is not.
+    // Justification: `a ?? b || c` is a SyntaxError in every engine, so precedence alone cannot decide these.
+    type Op = crate::domain::ts_module::binary_op::BinaryOp;
+    let co = |l, r| bin(Op::Coalesce, l, r);
+    pins(&co(name("a"), name("b")), "a ?? b", "a ?? b");
+    pins(
+      &co(co(name("a"), name("b")), name("c")),
+      "a ?? b ?? c",
+      "a ?? b ?? c",
+    );
+    pins(
+      &co(name("a"), co(name("b"), name("c"))),
+      "a ?? (b ?? c)",
+      "a ?? (b ?? c)",
+    );
+    for (op, text) in [(Op::Or, "||"), (Op::And, "&&")] {
+      let inner = bin(op, name("a"), name("b"));
+      let left = std::format!("(a {text} b) ?? c");
+      pins(&co(inner.clone(), name("c")), &left, &left);
+      let right = std::format!("c ?? (a {text} b)");
+      pins(&co(name("c"), inner), &right, &right);
+      let outer_left = std::format!("(a ?? b) {text} c");
+      pins(
+        &bin(op, co(name("a"), name("b")), name("c")),
+        &outer_left,
+        &outer_left,
+      );
+      let outer_right = std::format!("c {text} (a ?? b)");
+      pins(
+        &bin(op, name("c"), co(name("a"), name("b"))),
+        &outer_right,
+        &outer_right,
+      );
+    }
+    let eq = bin(Op::StrictEquals, name("a"), name("b"));
+    pins(&co(eq, name("c")), "a === b ?? c", "a === b ?? c");
   }
 
   #[test]
