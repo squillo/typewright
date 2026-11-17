@@ -15,6 +15,7 @@
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `a_template_evaluates_to_its_text_and_its_holes_in_order`.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the `??` test for this file.
 //! - 2026-11-17T19:30:00Z @AI(PRD-875-EXT TW-11 L7): the vector for `for`..`of`, `while`, `break`, `continue`, `throw` and `try`.
+//! - 2026-11-17T21:50:00Z @AI(PRD-875-EXT TW-11 L4): the vector for a computed member read, written and inside an optional chain.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -855,6 +856,80 @@ fn the_loops_the_jumps_and_a_try_run_as_the_language_says() -> std::result::Resu
       json(serde_json::json!("boom")),
       json(serde_json::json!(true)),
       json(serde_json::json!("ok")),
+    ]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_computed_member_reads_and_writes_the_property_its_literal_key_names()
+-> std::result::Result<(), Failure> {
+  // Test: `record['data-id']` reads 7, `items[1]` reads 6, a write through `record['data-id']` is read back as 9,
+  // and `missing?.a['b-c']` with `missing` null is undefined and does not throw.
+  // Justification: the oracle shows `a['data-id']` parses as a computed member; only an engine shows it reaches
+  // the property a quoted key names. A printer that wrote `record.data - id` would read NaN, and one that broke
+  // the chain at the index would throw a TypeError on the null link.
+  let key = typewright::domain::ts_module::index_key::IndexKey::string;
+  let position = typewright::domain::ts_module::index_key::IndexKey::position;
+  let number = crate::common::Expr::number;
+  let body = std::vec![
+    crate::common::bind(
+      "record",
+      crate::common::Expr::object(std::vec![("data-id", number(7.0))])?
+    )?,
+    crate::common::set_global(
+      "byKey",
+      crate::common::Expr::index(crate::common::name("record")?, key("data-id")?)
+    )?,
+    crate::common::bind(
+      "items",
+      crate::common::Expr::array(std::vec![number(5.0), number(6.0)])
+    )?,
+    crate::common::set_global(
+      "second",
+      crate::common::Expr::index(crate::common::name("items")?, position(1))
+    )?,
+    crate::common::run(crate::common::Expr::assign(
+      typewright::domain::ts_module::reference::Reference::index(
+        crate::common::name("record")?,
+        key("data-id")?
+      ),
+      number(9.0),
+    )),
+    crate::common::set_global(
+      "written",
+      crate::common::Expr::index(crate::common::name("record")?, key("data-id")?)
+    )?,
+    crate::common::bind("missing", crate::common::Expr::null())?,
+    crate::common::set_global(
+      "skipped",
+      crate::common::Expr::index(
+        crate::common::Expr::optional_member(
+          crate::common::name("missing")?,
+          typewright::domain::ts_module::member_name::MemberName::new("a")?,
+        ),
+        key("b-c")?
+      )
+    )?,
+  ];
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    body,
+    std::vec![],
+    &["byKey", "second", "written", "skipped"],
+  )?)?;
+  let read: std::vec::Vec<typewright::domain::vectors::read_value::ReadValue> = outcome
+    .values
+    .iter()
+    .map(|value| value.value.clone())
+    .collect();
+  let json = typewright::domain::vectors::read_value::ReadValue::Json;
+  std::assert_eq!(
+    read,
+    [
+      json(serde_json::json!(7)),
+      json(serde_json::json!(6)),
+      json(serde_json::json!(9)),
+      typewright::domain::vectors::read_value::ReadValue::Undefined,
     ]
   );
   std::result::Result::Ok(())

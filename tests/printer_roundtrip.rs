@@ -2452,3 +2452,50 @@ fn the_container_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
   corpus::emit("types", &module)?;
   Ok(())
 }
+
+#[test]
+fn computed_members_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script reading a string key and an integer key, calling through an index, indexing inside an
+  // optional chain, and assigning to an index and to an index whose object is a chain prints the pinned bytes
+  // twice and is written to the corpus as `index`.
+  // Justification: the oracle reads each computed member from oxc's own node, with its key's kind; a printer that
+  // wrote `a.b` for `a['b-c']`, dropped the group around a chain, or quoted an integer key gives another digest.
+  let key = typewright::domain::ts_module::index_key::IndexKey::string;
+  let position = typewright::domain::ts_module::index_key::IndexKey::position;
+  let chain = || -> Result<Expr, Failure> {
+    Ok(Expr::optional_member(
+      name("a")?,
+      typewright::domain::ts_module::member_name::MemberName::new("b")?,
+    ))
+  };
+  let shapes = vec![
+    Expr::index(name("a")?, key("data-id")?),
+    Expr::index(name("items")?, position(0)),
+    Expr::call(Expr::index(name("on")?, key("load-end")?), vec![name("d")?]),
+    Expr::index(chain()?, key("c-d")?),
+    Expr::assign(
+      typewright::domain::ts_module::reference::Reference::index(name("a")?, key("data-id")?),
+      name("d")?,
+    ),
+    Expr::assign(
+      typewright::domain::ts_module::reference::Reference::index(chain()?, position(2)),
+      name("d")?,
+    ),
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    shapes.into_iter().map(Stmt::Expression).collect(),
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  a['data-id'];\n  items[0];\n  on['load-end'](d);\n  a?.b['c-d'];\n  a['data-id'] = d;\n  (a?.b)[2] = d;\n})();\n"
+  );
+  corpus::emit("index", &module)?;
+  Ok(())
+}

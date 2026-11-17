@@ -38,6 +38,7 @@
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `Expr::Template` ranks `Primary`.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `of_binary(Coalesce)` is `LogicalOr`; the printer adds the grouping the grammar demands beside `&&` and `||`.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the optional link `?.` (`Expr::OptionalMember`).
+//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): a computed member (`Reference::Index`) binds as a member, at `Call`.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -78,6 +79,9 @@ impl Precedence {
       | crate::domain::ts_module::expr::Expr::Object(_) => Precedence::Primary,
       crate::domain::ts_module::expr::Expr::Reference(
         crate::domain::ts_module::reference::Reference::Member { .. },
+      )
+      | crate::domain::ts_module::expr::Expr::Reference(
+        crate::domain::ts_module::reference::Reference::Index { .. },
       )
       | crate::domain::ts_module::expr::Expr::Call { .. } => Precedence::Call,
       crate::domain::ts_module::expr::Expr::Arrow { .. }

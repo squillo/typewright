@@ -6,8 +6,9 @@
 //! call is an `Expr::Call` whose callee is a member reference, so `this` binds as JavaScript binds it
 //! and there is one model value per printed call (injective, SQUILLO_BOOK ch15 §151). A name is a
 //! `JsIdent` (the one identifier check); a member's property is a `MemberName`, which asks the same
-//! check and admits the reserved words JavaScript allows after a `.` (`promise.catch`). Computed
-//! access (`object[key]`) is M1A's remaining work.
+//! check and admits the reserved words JavaScript allows after a `.` (`promise.catch`). A computed
+//! access (`object[key]`) takes a LITERAL key only, an `IndexKey`; a key computed at run time is the typed
+//! layer's (Scott's ruling, 2026-11-17).
 //!
 //! Language-neutral (Scott's F3): nothing here is TypeScript-only.
 //!
@@ -17,6 +18,7 @@
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): the `member` doctest's fixture
 //!   name is neutral (`node`); code unchanged.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `Reference::Index`, appended last, with `index`.
 
 /// A readable and assignable place.
 #[derive(Debug, Clone, PartialEq)]
@@ -29,6 +31,13 @@ pub enum Reference {
     object: std::boxed::Box<crate::domain::ts_module::expr::Expr>,
     /// The property's name.
     property: crate::domain::ts_module::member_name::MemberName,
+  },
+  /// `object[key]`, the key a literal (`index_key::IndexKey`). Appended last (TW-11 L4).
+  Index {
+    /// The object whose property is referenced.
+    object: std::boxed::Box<crate::domain::ts_module::expr::Expr>,
+    /// The property's key.
+    key: crate::domain::ts_module::index_key::IndexKey,
   },
 }
 
@@ -62,6 +71,17 @@ impl Reference {
     Reference::Member {
       object: std::boxed::Box::new(object),
       property,
+    }
+  }
+
+  /// `object[key]`.
+  pub fn index(
+    object: crate::domain::ts_module::expr::Expr,
+    key: crate::domain::ts_module::index_key::IndexKey,
+  ) -> Reference {
+    Reference::Index {
+      object: std::boxed::Box::new(object),
+      key,
     }
   }
 }

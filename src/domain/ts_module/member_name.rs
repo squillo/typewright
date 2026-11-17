@@ -22,6 +22,7 @@
 //!   sink is written only through `HtmlSinkWrite`; `sink` is the crate-private bypass that node prints through,
 //!   and `shaped` is the shape check without the refusal (an object literal's key defines, it does not access).
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): `shaped`'s match names the four new `IdentError` variants (carried through; `JsIdent::new` never returns them).
+//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `shaped`'s match names `KeyIsAName` (carried through; `JsIdent::new` never returns it).
 
 /// A name that may follow `.` in a member access: `JsIdent`'s shape, reserved words allowed.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -80,7 +81,9 @@ impl MemberName {
         | crate::error::ident_error::IdentError::UnicodeStart { .. }
         | crate::error::ident_error::IdentError::UnicodeCharacter { .. }
         | crate::error::ident_error::IdentError::HiddenCharacter { .. }
-        | crate::error::ident_error::IdentError::NotNormalized { .. }),
+        | crate::error::ident_error::IdentError::NotNormalized { .. }
+        // `JsIdent::new` never returns the index-key refusal either; carried through the same way.
+        | crate::error::ident_error::IdentError::KeyIsAName { .. }),
       ) => std::result::Result::Err(refusal),
     }
   }

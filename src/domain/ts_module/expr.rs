@@ -41,6 +41,7 @@
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `Expr::AsyncArrow` and `Expr::Await`, appended last, with `async_arrow` and `await_of`. `Arrow` is unchanged.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `Expr::Template`, appended last, with `template` and `and_hole`.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `Expr::OptionalMember`, appended last, with `optional_member`.
+//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `Expr::index`, a read of `Reference::Index`.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -189,6 +190,13 @@ impl Expr {
   pub fn member(object: Expr, property: crate::domain::ts_module::member_name::MemberName) -> Expr {
     Expr::Reference(crate::domain::ts_module::reference::Reference::member(
       object, property,
+    ))
+  }
+
+  /// A read of `object[key]`.
+  pub fn index(object: Expr, key: crate::domain::ts_module::index_key::IndexKey) -> Expr {
+    Expr::Reference(crate::domain::ts_module::reference::Reference::index(
+      object, key,
     ))
   }
 

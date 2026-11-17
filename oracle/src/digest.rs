@@ -22,6 +22,7 @@
 //! COMMENT := (comment block|doc STR+)   one STR per line, DECODED; also an ITEM. Written where it sits.
 //! BIND    := (bind NAME [TYPE])     TYPE only where the TypeScript parse carries one
 //! EXPR    := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
+//!          | (index EXPR (str STR)) | (index EXPR (num NUM))
 //!          | (call EXPR EXPR*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
 //!          | (unary not|typeof EXPR) | (binary eq|ne|and|or|instanceof|add|gt|sub|mul|div|rem|lt|le|ge EXPR EXPR) | (object (entry STR EXPR)*)
 //!          | (cond EXPR EXPR EXPR)
@@ -66,6 +67,7 @@
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): an optional chain is `(chain X)`, an optional link `(optmember EXPR NAME)`. The member and call arms became `member_digest` and `call_digest` so a chain reuses them; an optional CALL stays unsupported.
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): `(throw EXPR)`, `(try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])`, `(forof NAME EXPR (body STMT*))`, `(while EXPR (body STMT*))`, `(break)`, `(continue)`. A `for`..`of` whose head is not `const NAME of` is `(unsupported for-of-form)`, a labelled jump `(unsupported labelled-jump)`, an annotated or destructured catch parameter `(unsupported catch-parameter)`. The classic `for` stays `(unsupported statement)`.
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): the types `(ty undefined)`, `(ty unknown)`, `(ty array TYPE)`, `(ty promise TYPE)` for `Promise<T>` and `(ty record TYPE)` for `Record<string, T>`. Any other reference that carries type arguments, and a `Record` whose key is not `string`, stay `(unsupported type-reference)`.
+//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `object[key]` with a string or number literal key is `(index EXPR KEY)`, read, as an assignment target and as a chain element; a run-time key stays `(unsupported expression)`, an optional index is `(unsupported optional-index)`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -520,6 +522,7 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
       }
     },
     oxc::ast::ast::Expression::StaticMemberExpression(access) => member_digest(access, out),
+    oxc::ast::ast::Expression::ComputedMemberExpression(access) => index_digest(access, out),
     oxc::ast::ast::Expression::CallExpression(call) => call_digest(call, out),
     // An optional chain: `(chain X)` around the member or call that ends it. A link inside it that is
     // optional is `optmember`. The wrapper is what tells `a?.b.c` (one chain) from `(a?.b).c` (a member of one).
@@ -527,6 +530,7 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
       out.push_str("(chain ");
       match &chain.expression {
         oxc::ast::ast::ChainElement::StaticMemberExpression(access) => member_digest(access, out),
+        oxc::ast::ast::ChainElement::ComputedMemberExpression(access) => index_digest(access, out),
         oxc::ast::ast::ChainElement::CallExpression(call) => call_digest(call, out),
         _ => out.push_str("(unsupported chain-element)"),
       }
@@ -706,6 +710,7 @@ fn target(target: &oxc::ast::ast::AssignmentTarget, out: &mut Sink<'_>) {
       out.push_str(access.property.name.as_str());
       out.push(')');
     }
+    oxc::ast::ast::AssignmentTarget::ComputedMemberExpression(access) => index_digest(access, out),
     _ => out.push_str("(unsupported assignment-target)"),
   }
 }
@@ -749,6 +754,29 @@ fn member_digest(access: &oxc::ast::ast::StaticMemberExpression, out: &mut Sink<
   expr(&access.object, out);
   out.push(' ');
   out.push_str(access.property.name.as_str());
+  out.push(')');
+}
+
+/// `(index EXPR KEY)` for `object[key]` whose key is a string or a number literal. A key computed at run time is
+/// outside the grammar, `(unsupported expression)` as it always was; an optional index (`a?.[k]`) is
+/// `(unsupported optional-index)`: the model has none.
+fn index_digest(access: &oxc::ast::ast::ComputedMemberExpression, out: &mut Sink<'_>) {
+  if access.optional {
+    out.push_str("(unsupported optional-index)");
+    return;
+  }
+  let literal = std::matches!(
+    access.expression,
+    oxc::ast::ast::Expression::StringLiteral(_) | oxc::ast::ast::Expression::NumericLiteral(_)
+  );
+  if !literal {
+    out.push_str("(unsupported expression)");
+    return;
+  }
+  out.push_str("(index ");
+  expr(&access.object, out);
+  out.push(' ');
+  expr(&access.expression, out);
   out.push(')');
 }
 

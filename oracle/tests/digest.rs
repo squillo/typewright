@@ -1121,6 +1121,41 @@ fn rows() -> std::vec::Vec<Row> {
       "while (a)",
       "while (b)"
     ),
+    js(
+      "a computed member with a string key",
+      "x(a['b-c']);",
+      "(expr (call (name x) (index (name a) (str \"b-c\"))))",
+      "['b-c']",
+      "['b-d']"
+    ),
+    js(
+      "a computed member with an integer key",
+      "x(a[0]);",
+      "(expr (call (name x) (index (name a) (num 0x0000000000000000))))",
+      "a[0]",
+      "a['0']"
+    ),
+    js(
+      "an assignment to a computed member",
+      "a['b-c'] = d;",
+      "(expr (assign (index (name a) (str \"b-c\")) (name d)))",
+      "a['b-c']",
+      "a.b"
+    ),
+    js(
+      "a computed member inside an optional chain",
+      "x(a?.b['c-d']);",
+      "(expr (call (name x) (chain (index (optmember (name a) b) (str \"c-d\")))))",
+      "a?.b['c-d']",
+      "(a?.b)['c-d']"
+    ),
+    js(
+      "an optional index is outside the grammar",
+      "x(a?.['b-c']);",
+      "(expr (call (name x) (chain (unsupported optional-index))))",
+      "a?.['b-c']",
+      "a['b-c']"
+    ),
     module(
       "a default import",
       "import a from 'x';",

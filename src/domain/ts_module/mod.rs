@@ -103,3 +103,5 @@ pub(crate) mod function_decl_printer;
 pub mod json_expr;
 // PRD-875-EXT TW-11 L7: what follows a `try` block, appended last.
 pub mod try_rest;
+// PRD-875-EXT TW-11 L4: the literal key of a computed member access, appended last.
+pub mod index_key;

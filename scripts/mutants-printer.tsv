@@ -177,3 +177,10 @@ X173-a-promise-prints-as-a-record	src/domain/ts_module/token.rs	Token::PromiseTy
 X174-unknown-prints-as-undefined	src/domain/ts_module/token.rs	Token::UnknownType => "unknown",	Token::UnknownType => "undefined",	1	-
 X175-the-digest-word-for-an-array	tests/corpus/digest.rs	wrapped("(ty array ", of, out),	wrapped("(ty promise ", of, out),	1	-
 X176-the-digest-word-for-a-record	tests/corpus/digest.rs	wrapped("(ty record ", of, out),	wrapped("(ty promise ", of, out),	1	-
+X177-a-name-is-accepted-as-an-index-key	src/domain/ts_module/index_key.rs	if crate::domain::ts_module::member_name::MemberName::shaped(key).is_ok() {	if false {	1	-
+X178-an-integer-key-prints-as-a-string	src/domain/ts_module/expr_printer.rs	writer.number(f64::from(position))	writer.string_literal(&position.to_string())	1	-
+X179-a-chain-index-target-is-not-grouped	src/domain/ts_module/expr_printer.rs	print_wrapped(writer, object, true, projection);	print_object(writer, object, projection);	2	-
+X180-an-index-ends-an-optional-chain	src/domain/ts_module/expr_printer.rs	) => in_optional_chain(object),	) => false,	2	-
+X181-the-digest-word-for-an-index	tests/corpus/digest.rs	out.push_str("(index ");	out.push_str("(member ");	2	-
+X182-an-integer-key-digests-as-a-string	tests/corpus/digest.rs	out.push_str(" (num ");	out.push_str(" (str ");	1	-
+X183-an-index-ends-an-optional-chain-in-the-digest	tests/corpus/digest.rs	) => in_optional_chain(object),	) => false,	2	-

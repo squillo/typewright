@@ -13,6 +13,7 @@
 //!   `outerHTML`, `insertAdjacentHTML`, `write` or `writeln`), refused by `MemberName`; `JsIdent` itself
 //!   does not produce it.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): `UnicodeStart`, `UnicodeCharacter`, `HiddenCharacter` and `NotNormalized`, appended last, for `UnicodeIdent`.
+//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `KeyIsAName`, appended last, for `IndexKey::string`.
 
 /// Why a candidate name was refused as a [`crate::domain::js_literal::js_ident::JsIdent`].
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -121,6 +122,16 @@ pub enum IdentError {
   NotNormalized {
     /// The candidate as given.
     ident: std::string::String,
+  },
+  /// An index key that a `.` could spell (`a['b']` is `a.b`). A property has one spelling, and an index must
+  /// not reach a name a member access refuses (an HTML sink) or one with a meaning of its own (`__proto__`).
+  /// Appended last (TW-11 L4).
+  #[error(
+    "index key {key:?} is a property name: spell it as a member access, which checks it, not as an index"
+  )]
+  KeyIsAName {
+    /// The key as given.
+    key: std::string::String,
   },
 }
 

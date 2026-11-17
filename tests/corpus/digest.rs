@@ -23,6 +23,7 @@
 //! COMMENT  := (comment block|doc STR+)                         one STR per line, the text the MODEL holds
 //! BIND     := (bind NAME) | (bind NAME TYPE)                    TYPE only in the TypeScript projection
 //! EXPR     := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
+//!           | (index EXPR (str STR)) | (index EXPR (num NUM))
 //!           | (call EXPR EXPR*) | (arrow (params BIND*) BODY) | (arrow (params BIND*) (returns TYPE) BODY)
 //!           | (assign EXPR EXPR) | (unary not|typeof EXPR) | (binary OP EXPR EXPR) | (object (entry STR EXPR)*)
 //!           | (cond EXPR EXPR EXPR)
@@ -71,6 +72,7 @@
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `(optmember EXPR NAME)` and the `(chain EXPR)` wrapper at the end of an optional chain; `expr` wraps, `node` digests one node, `link` digests an object or callee.
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): the words `(throw EXPR)`, `(try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])`, `(forof NAME EXPR (body STMT*))`, `(while EXPR (body STMT*))`, `(break)` and `(continue)`.
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): the types `(ty undefined)`, `(ty unknown)`, `(ty array TYPE)`, `(ty promise TYPE)` and `(ty record TYPE)`.
+//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): a computed member is `(index EXPR (str STR))` or `(index EXPR (num N))`; it continues an optional chain as a member does.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -382,6 +384,9 @@ fn in_optional_chain(value: &typewright::domain::ts_module::expr::Expr) -> bool 
     typewright::domain::ts_module::expr::Expr::Reference(
       typewright::domain::ts_module::reference::Reference::Member { object, .. },
     ) => in_optional_chain(object),
+    typewright::domain::ts_module::expr::Expr::Reference(
+      typewright::domain::ts_module::reference::Reference::Index { object, .. },
+    ) => in_optional_chain(object),
     typewright::domain::ts_module::expr::Expr::Call { callee, .. } => in_optional_chain(callee),
     _ => false,
   }
@@ -449,6 +454,13 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
           out.push(' ');
           out.push_str(property.as_str());
           out.push(')');
+        }
+        typewright::domain::ts_module::reference::Reference::Index { object, key }
+          if in_optional_chain(object) =>
+        {
+          out.push_str("(index ");
+          expr(object, typed, out);
+          key_digest(key, out);
         }
         _ => reference_digest(target, typed, out),
       }
@@ -609,7 +621,29 @@ fn reference_digest(
       out.push_str(property.as_str());
       out.push(')');
     }
+    typewright::domain::ts_module::reference::Reference::Index { object, key } => {
+      out.push_str("(index ");
+      link(object, typed, out);
+      key_digest(key, out);
+    }
   }
+}
+
+/// ` KEY)`: a string key as `(str STR)`, an integer key as `(num N)`, then the close of the `(index` node.
+fn key_digest(key: &typewright::domain::ts_module::index_key::IndexKey, out: &mut String) {
+  match key.value() {
+    typewright::domain::ts_module::index_key::IndexKeyValue::String(text) => {
+      out.push_str(" (str ");
+      out.push_str(&string(text));
+      out.push(')');
+    }
+    typewright::domain::ts_module::index_key::IndexKeyValue::Position(position) => {
+      out.push_str(" (num ");
+      out.push_str(&num(f64::from(position)));
+      out.push(')');
+    }
+  }
+  out.push(')');
 }
 
 /// One type; a nested union is flattened.

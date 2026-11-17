@@ -20,6 +20,7 @@
 //! - 2026-11-15T10:20:00Z @AI(PRD-875-EXT phase 0): `an_exported_function_declaration_digests_as_an_export`, found missing by the mutation gate (row X110 survived).
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the template literal test for this file (TW-11 L3).
 //! - 2026-11-17T20:30:00Z @AI(PRD-875-EXT TW-11 L5, L7, L10): hand pins for `coalesce`, the optional chain, `throw`/`try`/`forof`/`while`/`break`/`continue` and the container types. Their digest mutants (X159, X163, X164, X169-X171, X175, X176) survived on the M1 without them.
+//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): the hand pin for `(index EXPR KEY)`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -850,6 +851,35 @@ fn the_container_types_digest_with_their_own_words() -> Result<(), Failure> {
   std::assert_eq!(
     of_body(body, true),
     "(program (iife (let (bind a (ty undefined))) (let (bind b (ty unknown))) (let (bind c (ty array (ty string)))) (let (bind d (ty promise (ty void)))) (let (bind e (ty record (ty number))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_computed_member_digests_as_index_with_its_literal_key() -> Result<(), Failure> {
+  // Test: `a['b-c']` is `(index (name a) (str "b-c"))`, `a[1]` is `(index (name a) (num ..))` with 1's bits,
+  // and an index on an optional link is inside the one chain.
+  // Justification: written by hand from the grammar. An index under the word `member`, or a key digested
+  // without its kind, would let a printer that wrote `a.b` or `a['1']` agree with the model.
+  let key = typewright::domain::ts_module::index_key::IndexKey::string("b-c")?;
+  std::assert_eq!(
+    of_expr(Expr::index(name("a")?, key.clone())),
+    "(program (iife (expr (index (name a) (str \"b-c\")))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::index(
+      name("a")?,
+      typewright::domain::ts_module::index_key::IndexKey::position(1)
+    )),
+    "(program (iife (expr (index (name a) (num 0x3ff0000000000000)))))"
+  );
+  let link = Expr::optional_member(
+    name("a")?,
+    typewright::domain::ts_module::member_name::MemberName::new("b")?,
+  );
+  std::assert_eq!(
+    of_expr(Expr::index(link, key)),
+    "(program (iife (expr (chain (index (optmember (name a) b) (str \"b-c\"))))))"
   );
   Ok(())
 }

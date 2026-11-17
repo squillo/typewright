@@ -65,6 +65,7 @@
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the `Template` arm and its byte-pin test.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `??` prints, always grouped beside `&&` and `||` (`mixes_coalesce`); one byte-pin test.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the `OptionalMember` arm (`?.`), and the two groups the grammar demands: a chain as a `new` callee and as the object of an assignment target; one byte-pin test.
+//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `object[key]` (`Reference::Index`) prints through `print_key`, groups its object as a member does, continues an optional chain, and is grouped as an assignment target whose object is a chain.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -98,6 +99,12 @@ pub(crate) fn print_expr(
           print_wrapped(writer, object, true, projection);
           writer.token(crate::domain::ts_module::token::Token::Dot);
           writer.member_name(property);
+        }
+        crate::domain::ts_module::reference::Reference::Index { object, key }
+          if in_optional_chain(object) =>
+        {
+          print_wrapped(writer, object, true, projection);
+          print_key(writer, key);
         }
         _ => print_reference(writer, target, projection),
       }
@@ -275,7 +282,26 @@ fn print_reference(
       writer.token(crate::domain::ts_module::token::Token::Dot);
       writer.member_name(property);
     }
+    crate::domain::ts_module::reference::Reference::Index { object, key } => {
+      print_object(writer, object, projection);
+      print_key(writer, key);
+    }
   }
+}
+
+/// Writes `[key]`: a string key through the one encoder, an integer key in decimal.
+fn print_key(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  key: &crate::domain::ts_module::index_key::IndexKey,
+) {
+  writer.token(crate::domain::ts_module::token::Token::OpenBracket);
+  match key.value() {
+    crate::domain::ts_module::index_key::IndexKeyValue::String(text) => writer.string_literal(text),
+    crate::domain::ts_module::index_key::IndexKeyValue::Position(position) => {
+      writer.number(f64::from(position))
+    }
+  }
+  writer.token(crate::domain::ts_module::token::Token::CloseBracket);
 }
 
 /// Writes a member object or a callee, parenthesized when it binds more loosely than a call or is
@@ -464,6 +490,9 @@ fn in_optional_chain(expr: &crate::domain::ts_module::expr::Expr) -> bool {
     crate::domain::ts_module::expr::Expr::Reference(
       crate::domain::ts_module::reference::Reference::Member { object, .. },
     ) => in_optional_chain(object),
+    crate::domain::ts_module::expr::Expr::Reference(
+      crate::domain::ts_module::reference::Reference::Index { object, .. },
+    ) => in_optional_chain(object),
     crate::domain::ts_module::expr::Expr::Call { callee, .. } => in_optional_chain(callee),
     _ => false,
   }
@@ -476,6 +505,9 @@ fn reaches_a_call(expr: &crate::domain::ts_module::expr::Expr) -> bool {
     crate::domain::ts_module::expr::Expr::Call { .. } => true,
     crate::domain::ts_module::expr::Expr::Reference(
       crate::domain::ts_module::reference::Reference::Member { object, .. },
+    ) => reaches_a_call(object),
+    crate::domain::ts_module::expr::Expr::Reference(
+      crate::domain::ts_module::reference::Reference::Index { object, .. },
     ) => reaches_a_call(object),
     _ => false,
   }
@@ -1842,5 +1874,61 @@ mod tests {
       }
       std::result::Result::Err(refusal) => std::panic!("fixture object: {refusal}"),
     }
+  }
+  #[test]
+  fn a_computed_member_prints_its_literal_key_in_brackets() {
+    // Test: a string key through the encoder, an integer key, a call on an index, an index of a call, an
+    // index inside an optional chain, an assignment to an index and to an index whose object is a chain.
+    // Justification: the object groups as a member's does, `a?.b['c']` stays one chain, and a chain as the
+    // object of an assignment target is grouped, because `a?.b['c'] = d` is a SyntaxError.
+    let key = |text: &str| match crate::domain::ts_module::index_key::IndexKey::string(text) {
+      std::result::Result::Ok(key) => key,
+      std::result::Result::Err(refusal) => std::panic!("fixture key {text:?}: {refusal}"),
+    };
+    let index = crate::domain::ts_module::expr::Expr::index;
+    let position = crate::domain::ts_module::index_key::IndexKey::position;
+    pins(
+      &index(name("a"), key("data-id")),
+      "a['data-id']",
+      "a['data-id']",
+    );
+    pins(&index(name("items"), position(0)), "items[0]", "items[0]");
+    pins(
+      &index(name("a"), key("</script>")),
+      "a['\\u003c/script>']",
+      "a['\\u003c/script>']",
+    );
+    let called =
+      crate::domain::ts_module::expr::Expr::call(index(name("on"), key("load-end")), std::vec![]);
+    pins(&called, "on['load-end']()", "on['load-end']()");
+    let of_call = index(
+      crate::domain::ts_module::expr::Expr::call(name("list"), std::vec![]),
+      position(2),
+    );
+    pins(&of_call, "list()[2]", "list()[2]");
+    let chain = || crate::domain::ts_module::expr::Expr::optional_member(name("a"), member("b"));
+    pins(&index(chain(), key("c-d")), "a?.b['c-d']", "a?.b['c-d']");
+    let write = crate::domain::ts_module::expr::Expr::assign(
+      crate::domain::ts_module::reference::Reference::index(name("a"), key("c-d")),
+      name("e"),
+    );
+    pins(&write, "a['c-d'] = e", "a['c-d'] = e");
+    let chained_write = crate::domain::ts_module::expr::Expr::assign(
+      crate::domain::ts_module::reference::Reference::index(chain(), key("c-d")),
+      name("e"),
+    );
+    pins(&chained_write, "(a?.b)['c-d'] = e", "(a?.b)['c-d'] = e");
+    // An index continues the chain, so a member written through it is grouped, and so is a `new` callee.
+    let through = crate::domain::ts_module::expr::Expr::assign(
+      crate::domain::ts_module::reference::Reference::member(
+        index(chain(), key("c-d")),
+        member("e"),
+      ),
+      name("f"),
+    );
+    pins(&through, "(a?.b['c-d']).e = f", "(a?.b['c-d']).e = f");
+    let built =
+      crate::domain::ts_module::expr::Expr::construct(index(chain(), key("c-d")), std::vec![]);
+    pins(&built, "new (a?.b['c-d'])()", "new (a?.b['c-d'])()");
   }
 }
