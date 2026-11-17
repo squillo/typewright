@@ -42,6 +42,7 @@
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the template literal test for this file (TW-11 L3).
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the `??` test for this file.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `optional_chains_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional`.
+//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `negation_power_and_in_are_emitted_for_the_oracle`: byte pins and the corpus pair `power`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2497,5 +2498,52 @@ fn computed_members_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  a['data-id'];\n  items[0];\n  on['load-end'](d);\n  a?.b['c-d'];\n  a['data-id'] = d;\n  (a?.b)[2] = d;\n})();\n"
   );
   corpus::emit("index", &module)?;
+  Ok(())
+}
+
+#[test]
+fn negation_power_and_in_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script of negations (of a name, a number, a negative number and a negation), powers nested
+  // both ways, a negation and a negative number on each side of `**`, a product under `**`, and `in` alone and
+  // under `!` prints the pinned bytes twice and is written to the corpus as `power`.
+  // Justification: the oracle reads each from oxc's tree, where `- -1` is a negation and `-1` a number, and where a
+  // dropped group around `(a ** b) ** c` or `(-a) ** b` is another tree or a SyntaxError.
+  type BinaryOp = typewright::domain::ts_module::binary_op::BinaryOp;
+  let pow = |left: Expr, right: Expr| Expr::binary(BinaryOp::Exponent, left, right);
+  let shapes = vec![
+    Expr::negate(name("a")?),
+    Expr::negate(Expr::number(1.0)),
+    Expr::negate(Expr::number(-1.0)),
+    Expr::negate(Expr::negate(name("a")?)),
+    Expr::negate(Expr::number(f64::NAN)),
+    Expr::negate(Expr::number(f64::INFINITY)),
+    Expr::binary(BinaryOp::Subtract, name("a")?, Expr::negate(name("b")?)),
+    pow(name("a")?, pow(name("b")?, name("c")?)),
+    pow(pow(name("a")?, name("b")?), name("c")?),
+    pow(Expr::negate(name("a")?), name("b")?),
+    pow(Expr::number(-2.0), name("b")?),
+    pow(name("a")?, Expr::negate(name("b")?)),
+    pow(
+      Expr::binary(BinaryOp::Multiply, name("a")?, name("b")?),
+      name("c")?,
+    ),
+    Expr::binary(BinaryOp::In, Expr::string("k"), name("o")?),
+    Expr::logical_not(Expr::binary(BinaryOp::In, Expr::string("k"), name("o")?)),
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    shapes.into_iter().map(Stmt::Expression).collect(),
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  -a;\n  -1;\n  - -1;\n  - -a;\n  -NaN;\n  -Infinity;\n  a - -b;\n  a ** b ** c;\n  (a ** b) ** c;\n  (-a) ** b;\n  (-2) ** b;\n  a ** -b;\n  (a * b) ** c;\n  'k' in o;\n  !('k' in o);\n})();\n"
+  );
+  corpus::emit("power", &module)?;
   Ok(())
 }

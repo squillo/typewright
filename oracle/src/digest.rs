@@ -68,6 +68,7 @@
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): `(throw EXPR)`, `(try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])`, `(forof NAME EXPR (body STMT*))`, `(while EXPR (body STMT*))`, `(break)`, `(continue)`. A `for`..`of` whose head is not `const NAME of` is `(unsupported for-of-form)`, a labelled jump `(unsupported labelled-jump)`, an annotated or destructured catch parameter `(unsupported catch-parameter)`. The classic `for` stays `(unsupported statement)`.
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): the types `(ty undefined)`, `(ty unknown)`, `(ty array TYPE)`, `(ty promise TYPE)` for `Promise<T>` and `(ty record TYPE)` for `Record<string, T>`. Any other reference that carries type arguments, and a `Record` whose key is not `string`, stay `(unsupported type-reference)`.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `object[key]` with a string or number literal key is `(index EXPR KEY)`, read, as an assignment target and as a chain element; a run-time key stays `(unsupported expression)`, an optional index is `(unsupported optional-index)`.
+//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the binary words `pow` (`**`) and `in`; a minus that is not of a bare numeric literal is `(unary neg EXPR)` (it was `(unsupported negation)`; no pinned row named that marker).
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -578,6 +579,8 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
         oxc::ast::ast::BinaryOperator::LessThan => "lt",
         oxc::ast::ast::BinaryOperator::LessEqualThan => "le",
         oxc::ast::ast::BinaryOperator::GreaterEqualThan => "ge",
+        oxc::ast::ast::BinaryOperator::Exponential => "pow",
+        oxc::ast::ast::BinaryOperator::In => "in",
         _ => {
           out.push_str("(unsupported binary-operator)");
           return;
@@ -659,7 +662,8 @@ fn array_digest(array: &oxc::ast::ast::ArrayExpression, out: &mut Sink<'_>) {
   out.push(')');
 }
 
-/// A unary expression: `!`, `typeof`, or the minus of a numeric literal (a negative number).
+/// A unary expression: `!`, `typeof`, the minus of a bare numeric literal (a negative number), or any other minus,
+/// `(unary neg EXPR)`. Parentheses have no node, so `-(1)` is `-1`, the negative number; `- -1` is a negation.
 fn unary_digest(unary: &oxc::ast::ast::UnaryExpression, out: &mut Sink<'_>) {
   match unary.operator {
     oxc::ast::ast::UnaryOperator::LogicalNot => {
@@ -678,7 +682,11 @@ fn unary_digest(unary: &oxc::ast::ast::UnaryExpression, out: &mut Sink<'_>) {
         out.push_str(&num(-value));
         out.push(')');
       }
-      std::option::Option::None => out.push_str("(unsupported negation)"),
+      std::option::Option::None => {
+        out.push_str("(unary neg ");
+        expr(&unary.argument, out);
+        out.push(')');
+      }
     },
     _ => out.push_str("(unsupported unary-operator)"),
   }

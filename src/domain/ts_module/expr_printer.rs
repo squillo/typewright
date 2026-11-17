@@ -66,6 +66,7 @@
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `??` prints, always grouped beside `&&` and `||` (`mixes_coalesce`); one byte-pin test.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the `OptionalMember` arm (`?.`), and the two groups the grammar demands: a chain as a `new` callee and as the object of an assignment target; one byte-pin test.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `object[key]` (`Reference::Index`) prints through `print_key`, groups its object as a member does, continues an optional chain, and is grouped as an assignment target whose object is a chain.
+//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `-x`, `a ** b` (right-associative; a prefix-operator left operand grouped) and `k in o`.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -337,6 +338,9 @@ fn print_unary(
       writer.token(crate::domain::ts_module::token::Token::TypeOf);
       writer.space();
     }
+    crate::domain::ts_module::unary_op::UnaryOp::Negate => {
+      writer.token(crate::domain::ts_module::token::Token::Minus);
+    }
   }
   let loose = crate::domain::ts_module::precedence::Precedence::of(operand)
     < crate::domain::ts_module::precedence::Precedence::Unary;
@@ -361,6 +365,10 @@ fn binary_token(
     crate::domain::ts_module::binary_op::BinaryOp::Coalesce => {
       crate::domain::ts_module::token::Token::Coalesce
     }
+    crate::domain::ts_module::binary_op::BinaryOp::Exponent => {
+      crate::domain::ts_module::token::Token::StarStar
+    }
+    crate::domain::ts_module::binary_op::BinaryOp::In => crate::domain::ts_module::token::Token::In,
     crate::domain::ts_module::binary_op::BinaryOp::InstanceOf => {
       crate::domain::ts_module::token::Token::InstanceOf
     }
@@ -418,12 +426,21 @@ fn print_binary(
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   let level = crate::domain::ts_module::precedence::Precedence::of_binary(op);
-  let left_loose =
-    crate::domain::ts_module::precedence::Precedence::of(left) < level || mixes_coalesce(op, left);
+  // `**` is right-associative, and a prefix operator on its left is a SyntaxError bare (`-a ** b`), so its left
+  // operand groups at its own level and at `Unary`; its right operand groups only below its level.
+  let power = op == crate::domain::ts_module::binary_op::BinaryOp::Exponent;
+  let left_level = crate::domain::ts_module::precedence::Precedence::of(left);
+  let left_loose = match power {
+    true => left_level <= crate::domain::ts_module::precedence::Precedence::Unary,
+    false => left_level < level || mixes_coalesce(op, left),
+  };
   print_wrapped(writer, left, left_loose, projection);
   writer.spaced(binary_token(op));
-  let right_loose = crate::domain::ts_module::precedence::Precedence::of(right) <= level
-    || mixes_coalesce(op, right);
+  let right_level = crate::domain::ts_module::precedence::Precedence::of(right);
+  let right_loose = match power {
+    true => right_level < level,
+    false => right_level <= level || mixes_coalesce(op, right),
+  };
   print_wrapped(writer, right, right_loose, projection);
 }
 
@@ -1930,5 +1947,73 @@ mod tests {
     let built =
       crate::domain::ts_module::expr::Expr::construct(index(chain(), key("c-d")), std::vec![]);
     pins(&built, "new (a?.b['c-d'])()", "new (a?.b['c-d'])()");
+  }
+  #[test]
+  fn negation_power_and_in_group_as_the_grammar_requires() {
+    // Test: `-a`, the negation of a number, of a negative number and of a negation; `**` nesting both ways;
+    // a prefix operator and a negative number on the left of `**` (grouped) and on its right (bare); `in`.
+    // Justification: `-a ** b` is a SyntaxError and `a ** b ** c` is `a ** (b ** c)`; `- -1` and `- -a` must not glue
+    // into `--`, the decrement.
+    let neg = crate::domain::ts_module::expr::Expr::negate;
+    let num = crate::domain::ts_module::expr::Expr::number;
+    let pow = |left, right| {
+      bin(
+        crate::domain::ts_module::binary_op::BinaryOp::Exponent,
+        left,
+        right,
+      )
+    };
+    pins(&neg(name("a")), "-a", "-a");
+    pins(&neg(num(1.0)), "-1", "-1");
+    pins(&neg(num(-1.0)), "- -1", "- -1");
+    pins(&neg(neg(name("a"))), "- -a", "- -a");
+    pins(&neg(num(f64::NAN)), "-NaN", "-NaN");
+    pins(&neg(num(f64::INFINITY)), "-Infinity", "-Infinity");
+    pins(
+      &pow(name("a"), pow(name("b"), name("c"))),
+      "a ** b ** c",
+      "a ** b ** c",
+    );
+    pins(
+      &pow(pow(name("a"), name("b")), name("c")),
+      "(a ** b) ** c",
+      "(a ** b) ** c",
+    );
+    pins(&pow(neg(name("a")), name("b")), "(-a) ** b", "(-a) ** b");
+    pins(&pow(num(-2.0), name("b")), "(-2) ** b", "(-2) ** b");
+    pins(&pow(name("a"), neg(name("b"))), "a ** -b", "a ** -b");
+    let product = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Multiply,
+      name("a"),
+      name("b"),
+    );
+    pins(&pow(product, name("c")), "(a * b) ** c", "(a * b) ** c");
+    let times_power = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Multiply,
+      name("a"),
+      pow(name("b"), name("c")),
+    );
+    pins(&times_power, "a * b ** c", "a * b ** c");
+    let has = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::In,
+      crate::domain::ts_module::expr::Expr::string("k"),
+      name("o"),
+    );
+    pins(&has, "'k' in o", "'k' in o");
+    let in_sum = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::In,
+      crate::domain::ts_module::expr::Expr::string("k"),
+      bin(
+        crate::domain::ts_module::binary_op::BinaryOp::Add,
+        name("a"),
+        name("b"),
+      ),
+    );
+    pins(&in_sum, "'k' in a + b", "'k' in a + b");
+    pins(
+      &crate::domain::ts_module::expr::Expr::logical_not(has),
+      "!('k' in o)",
+      "!('k' in o)",
+    );
   }
 }

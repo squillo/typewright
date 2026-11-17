@@ -128,3 +128,6 @@ O122-a-run-time-key-is-read	oracle/src/digest.rs	if !literal {	if false {	1	-
 O123-an-optional-index-is-read	oracle/src/digest.rs	if access.optional {	if false {	1	-
 O124-an-index-in-a-chain-is-unsupported	oracle/src/digest.rs	ChainElement::ComputedMemberExpression(access) => index_digest(access, out),	ChainElement::ComputedMemberExpression(_) => out.push_str("(unsupported chain-element)"),	1	-
 O125-an-index-target-is-unsupported	oracle/src/digest.rs	AssignmentTarget::ComputedMemberExpression(access) => index_digest(access, out),	AssignmentTarget::ComputedMemberExpression(_) => out.push_str("(unsupported assignment-target)"),	1	-
+O126-the-oracle-word-for-a-power	oracle/src/digest.rs	BinaryOperator::Exponential => "pow",	BinaryOperator::Exponential => "mul",	1	-
+O127-the-oracle-word-for-in	oracle/src/digest.rs	BinaryOperator::In => "in",	BinaryOperator::In => "instanceof",	1	-
+O128-the-oracle-word-for-a-negation	oracle/src/digest.rs	out.push_str("(unary neg ");	out.push_str("(unary not ");	1	-

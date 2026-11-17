@@ -21,6 +21,7 @@
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the template literal test for this file (TW-11 L3).
 //! - 2026-11-17T20:30:00Z @AI(PRD-875-EXT TW-11 L5, L7, L10): hand pins for `coalesce`, the optional chain, `throw`/`try`/`forof`/`while`/`break`/`continue` and the container types. Their digest mutants (X159, X163, X164, X169-X171, X175, X176) survived on the M1 without them.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): the hand pin for `(index EXPR KEY)`.
+//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the hand pin for `neg`, `pow` and `in`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -880,6 +881,51 @@ fn a_computed_member_digests_as_index_with_its_literal_key() -> Result<(), Failu
   std::assert_eq!(
     of_expr(Expr::index(link, key)),
     "(program (iife (expr (chain (index (optmember (name a) b) (str \"b-c\"))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn negation_power_and_in_digest_with_their_own_words() -> Result<(), Failure> {
+  // Test: `-a` is `(unary neg (name a))`, `-1` built as a negation of 1 is the number -1, `- -1` is a negation, `a ** b`
+  // is `(binary pow ..)`, `'k' in o` is `(binary in ..)`.
+  // Justification: written by hand from the grammar. `pow` under the word `mul` would let a printer that wrote `*` agree with the
+  // model, and `- -1` folded to a number would let one that dropped a minus agree.
+  std::assert_eq!(
+    of_expr(Expr::negate(name("a")?)),
+    "(program (iife (expr (unary neg (name a)))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::negate(Expr::number(1.0))),
+    "(program (iife (expr (num 0xbff0000000000000))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::negate(Expr::number(-1.0))),
+    "(program (iife (expr (unary neg (num 0xbff0000000000000)))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::negate(Expr::number(f64::NAN))),
+    "(program (iife (expr (unary neg (num NaN)))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::negate(Expr::number(f64::INFINITY))),
+    "(program (iife (expr (num 0xfff0000000000000))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::Exponent,
+      name("a")?,
+      name("b")?
+    )),
+    "(program (iife (expr (binary pow (name a) (name b)))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::In,
+      Expr::string("k"),
+      name("o")?
+    )),
+    "(program (iife (expr (binary in (str \"k\") (name o)))))"
   );
   Ok(())
 }

@@ -184,3 +184,17 @@ X180-an-index-ends-an-optional-chain	src/domain/ts_module/expr_printer.rs	) => i
 X181-the-digest-word-for-an-index	tests/corpus/digest.rs	out.push_str("(index ");	out.push_str("(member ");	2	-
 X182-an-integer-key-digests-as-a-string	tests/corpus/digest.rs	out.push_str(" (num ");	out.push_str(" (str ");	1	-
 X183-an-index-ends-an-optional-chain-in-the-digest	tests/corpus/digest.rs	) => in_optional_chain(object),	) => false,	2	-
+X184-a-negation-prints-as-not	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::Minus);	writer.token(crate::domain::ts_module::token::Token::Bang);	1	-
+X185-a-power-prints-as-a-product	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::StarStar	crate::domain::ts_module::token::Token::Star	1	-
+X186-in-prints-as-instanceof	src/domain/ts_module/expr_printer.rs	BinaryOp::In => crate::domain::ts_module::token::Token::In,	BinaryOp::In => crate::domain::ts_module::token::Token::InstanceOf,	1	-
+X187-a-power-groups-its-left-only-below-its-level	src/domain/ts_module/expr_printer.rs	true => left_level <= crate::domain::ts_module::precedence::Precedence::Unary,	true => left_level < level,	1	-
+X188-a-power-leaves-a-prefix-operator-bare-on-its-left	src/domain/ts_module/expr_printer.rs	true => left_level <= crate::domain::ts_module::precedence::Precedence::Unary,	true => left_level <= level,	1	-
+X189-a-power-groups-its-right-at-its-level	src/domain/ts_module/expr_printer.rs	true => right_level < level,	true => right_level <= level,	1	-
+X190-a-power-binds-as-a-product	src/domain/ts_module/precedence.rs	BinaryOp::Exponent => Precedence::Exponentiation,	BinaryOp::Exponent => Precedence::Multiplicative,	1	-
+X191-in-binds-as-a-sum	src/domain/ts_module/precedence.rs	BinaryOp::In => Precedence::Relational,	BinaryOp::In => Precedence::Additive,	1	-
+X192-the-digest-word-for-a-negation	tests/corpus/digest.rs	UnaryOp::Negate => "neg",	UnaryOp::Negate => "not",	1	-
+X193-the-digest-word-for-a-power	tests/corpus/digest.rs	BinaryOp::Exponent => "pow",	BinaryOp::Exponent => "mul",	1	-
+X194-the-digest-word-for-in	tests/corpus/digest.rs	BinaryOp::In => "in",	BinaryOp::In => "instanceof",	1	-
+X195-a-minus-on-a-number-does-not-fold-in-the-digest	tests/corpus/digest.rs	&& number.is_sign_positive()	&& false	1	-
+X196-a-minus-on-a-negative-number-folds-in-the-digest	tests/corpus/digest.rs	&& number.is_sign_positive()	&& true	1	-
+X197-a-minus-on-nan-folds-in-the-digest	tests/corpus/digest.rs	&& !number.is_nan()	&& true	1	-

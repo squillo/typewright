@@ -35,6 +35,7 @@
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): four template rows. The existing row for a template with no hole keeps its value.
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the coalesce row expects the new word (Scott's permission, 2026-11-17); one new row.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): four optional-chain rows; each tamper moves the end of the chain or removes the link.
+//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): five rows for negation, `**` and `in`; each tamper is the spelling a wrong printer would write.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1155,6 +1156,41 @@ fn rows() -> std::vec::Vec<Row> {
       "(expr (call (name x) (chain (unsupported optional-index))))",
       "a?.['b-c']",
       "a['b-c']"
+    ),
+    js(
+      "a negation of a name",
+      "x(-a);",
+      "(expr (call (name x) (unary neg (name a))))",
+      "-a",
+      "!a"
+    ),
+    js(
+      "a negation of a negative number is not a number",
+      "x(- -1);",
+      "(expr (call (name x) (unary neg (num 0xbff0000000000000))))",
+      "- -1",
+      "-1"
+    ),
+    js(
+      "exponentiation is right-associative",
+      "x(a ** b ** c);",
+      "(expr (call (name x) (binary pow (name a) (binary pow (name b) (name c)))))",
+      "a ** b ** c",
+      "(a ** b) ** c"
+    ),
+    js(
+      "a negation on the left of a power is grouped",
+      "x((-a) ** b);",
+      "(expr (call (name x) (binary pow (unary neg (name a)) (name b))))",
+      "(-a) ** b",
+      "-(a ** b)"
+    ),
+    js(
+      "a property presence test",
+      "x('k' in o);",
+      "(expr (call (name x) (binary in (str \"k\") (name o))))",
+      "'k' in o",
+      "'k' instanceof o"
     ),
     module(
       "a default import",

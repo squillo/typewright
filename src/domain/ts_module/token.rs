@@ -46,6 +46,7 @@
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the optional link `?.` (`Expr::OptionalMember`).
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): nine LAST-POSITION tokens for `throw`, `try`/`catch`/`finally`, `for`..`of`, `while`, `break` and `continue`.
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): four LAST-POSITION type tokens, `undefined`, `unknown`, `Promise` and `Record`.
+//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): two LAST-POSITION tokens, `**` and `in`.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -186,6 +187,10 @@ pub(crate) enum Token {
   PromiseType,
   /// `Record` (`TsType::RecordOf`).
   RecordType,
+  /// `**` (`BinaryOp::Exponent`). Appended last (TW-11 L6), as `In` below.
+  StarStar,
+  /// `in` (`BinaryOp::In`), a reserved word.
+  In,
 }
 
 impl Token {
@@ -259,6 +264,8 @@ impl Token {
       Token::UnknownType => "unknown",
       Token::PromiseType => "Promise",
       Token::RecordType => "Record",
+      Token::StarStar => "**",
+      Token::In => "in",
     }
   }
 }
@@ -266,7 +273,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 67] = [
+  const ALL: [super::Token; 69] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -334,6 +341,8 @@ mod tests {
     super::Token::UnknownType,
     super::Token::PromiseType,
     super::Token::RecordType,
+    super::Token::StarStar,
+    super::Token::In,
   ];
 
   #[test]

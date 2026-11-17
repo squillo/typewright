@@ -73,6 +73,7 @@
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): the words `(throw EXPR)`, `(try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])`, `(forof NAME EXPR (body STMT*))`, `(while EXPR (body STMT*))`, `(break)` and `(continue)`.
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): the types `(ty undefined)`, `(ty unknown)`, `(ty array TYPE)`, `(ty promise TYPE)` and `(ty record TYPE)`.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): a computed member is `(index EXPR (str STR))` or `(index EXPR (num N))`; it continues an optional chain as a member does.
+//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the unary word `neg` and the binary words `pow` and `in`; a minus on a number printed bare digests as the negative number.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -469,13 +470,31 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       out.push(')');
     }
     typewright::domain::ts_module::expr::Expr::Unary { op, operand } => {
-      let word = match op {
-        typewright::domain::ts_module::unary_op::UnaryOp::Not => "not",
-        typewright::domain::ts_module::unary_op::UnaryOp::TypeOf => "typeof",
-      };
-      out.push_str(&std::format!("(unary {word} "));
-      expr(operand, typed, out);
-      out.push(')');
+      // A minus on a number the printer writes bare (`-1`, `-0`, `-Infinity`) is how the language spells the
+      // negative number, the same program as `Expr::number(-1.0)`, so it digests as that number. A negative
+      // operand keeps its own minus (`- -1`) and NaN prints as a global read, so neither folds.
+      if let (
+        typewright::domain::ts_module::unary_op::UnaryOp::Negate,
+        typewright::domain::ts_module::expr::Expr::Literal(
+          typewright::domain::ts_module::literal::Literal::Number(number),
+        ),
+      ) = (op, operand.as_ref())
+        && number.is_sign_positive()
+        && !number.is_nan()
+      {
+        out.push_str("(num ");
+        out.push_str(&num(-number));
+        out.push(')');
+      } else {
+        let word = match op {
+          typewright::domain::ts_module::unary_op::UnaryOp::Not => "not",
+          typewright::domain::ts_module::unary_op::UnaryOp::TypeOf => "typeof",
+          typewright::domain::ts_module::unary_op::UnaryOp::Negate => "neg",
+        };
+        out.push_str(&std::format!("(unary {word} "));
+        expr(operand, typed, out);
+        out.push(')');
+      }
     }
     typewright::domain::ts_module::expr::Expr::Binary { op, left, right } => {
       let word = match op {
@@ -484,6 +503,8 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
         typewright::domain::ts_module::binary_op::BinaryOp::And => "and",
         typewright::domain::ts_module::binary_op::BinaryOp::Or => "or",
         typewright::domain::ts_module::binary_op::BinaryOp::Coalesce => "coalesce",
+        typewright::domain::ts_module::binary_op::BinaryOp::Exponent => "pow",
+        typewright::domain::ts_module::binary_op::BinaryOp::In => "in",
         typewright::domain::ts_module::binary_op::BinaryOp::InstanceOf => "instanceof",
         typewright::domain::ts_module::binary_op::BinaryOp::Add => "add",
         typewright::domain::ts_module::binary_op::BinaryOp::GreaterThan => "gt",

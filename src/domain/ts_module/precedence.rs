@@ -39,6 +39,7 @@
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `of_binary(Coalesce)` is `LogicalOr`; the printer adds the grouping the grammar demands beside `&&` and `||`.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the optional link `?.` (`Expr::OptionalMember`).
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): a computed member (`Reference::Index`) binds as a member, at `Call`.
+//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the `Exponentiation` level between `Multiplicative` and `Unary`; `In` is `Relational`.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -59,6 +60,8 @@ pub(crate) enum Precedence {
   Additive,
   /// `*`, `/`, `%`.
   Multiplicative,
+  /// `**`, right-associative (TW-11 L6; inserted in grammar order, as `Multiplicative` was).
+  Exponentiation,
   /// A prefix operator, and a negative number literal (its `-` is a prefix).
   Unary,
   /// A call, a member access or a `new` with arguments.
@@ -122,6 +125,8 @@ impl Precedence {
       crate::domain::ts_module::binary_op::BinaryOp::Multiply
       | crate::domain::ts_module::binary_op::BinaryOp::Divide
       | crate::domain::ts_module::binary_op::BinaryOp::Remainder => Precedence::Multiplicative,
+      crate::domain::ts_module::binary_op::BinaryOp::Exponent => Precedence::Exponentiation,
+      crate::domain::ts_module::binary_op::BinaryOp::In => Precedence::Relational,
     }
   }
 

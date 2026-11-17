@@ -42,6 +42,7 @@
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `Expr::Template`, appended last, with `template` and `and_hole`.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `Expr::OptionalMember`, appended last, with `optional_member`.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `Expr::index`, a read of `Reference::Index`.
+//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `Expr::negate`.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -318,6 +319,14 @@ impl Expr {
   pub fn type_of(operand: Expr) -> Expr {
     Expr::Unary {
       op: crate::domain::ts_module::unary_op::UnaryOp::TypeOf,
+      operand: std::boxed::Box::new(operand),
+    }
+  }
+
+  /// `-operand`.
+  pub fn negate(operand: Expr) -> Expr {
+    Expr::Unary {
+      op: crate::domain::ts_module::unary_op::UnaryOp::Negate,
       operand: std::boxed::Box::new(operand),
     }
   }

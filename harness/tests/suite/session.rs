@@ -16,6 +16,7 @@
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the `??` test for this file.
 //! - 2026-11-17T19:30:00Z @AI(PRD-875-EXT TW-11 L7): the vector for `for`..`of`, `while`, `break`, `continue`, `throw` and `try`.
 //! - 2026-11-17T21:50:00Z @AI(PRD-875-EXT TW-11 L4): the vector for a computed member read, written and inside an optional chain.
+//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the vector for negation, `**` and `in`.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -930,6 +931,91 @@ fn a_computed_member_reads_and_writes_the_property_its_literal_key_names()
       json(serde_json::json!(6)),
       json(serde_json::json!(9)),
       typewright::domain::vectors::read_value::ReadValue::Undefined,
+    ]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn negation_power_and_in_compute_what_the_language_says() -> std::result::Result<(), Failure> {
+  // Test: `2 ** 3 ** 2` is 512 and `(2 ** 3) ** 2` is 64; `(-2) ** 2` is 4; `-(1)` is -1 and `- -(3)` is 3;
+  // `5 - -(2)` is 7; `2 ** -(1)` is 0.5; `'data-id' in record` is true and `!('x' in record)` is true.
+  // Justification: the oracle shows the text parses to the model's tree; only an engine shows the tree computes
+  // what the model meant. A printer that dropped the group in `(2 ** 3) ** 2` would read 512, one that glued
+  // `- -` into `--` would not parse, and one that printed `in` as `instanceof` would throw a TypeError.
+  let number = crate::common::Expr::number;
+  let neg = crate::common::Expr::negate;
+  let pow = |left: crate::common::Expr, right: crate::common::Expr| {
+    crate::common::Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::Exponent,
+      left,
+      right,
+    )
+  };
+  let has = |key: &str| {
+    crate::common::name("record").map(|record| {
+      crate::common::Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::In,
+        crate::common::text(key),
+        record,
+      )
+    })
+  };
+  let body = std::vec![
+    crate::common::bind(
+      "record",
+      crate::common::Expr::object(std::vec![("data-id", number(7.0))])?
+    )?,
+    crate::common::set_global("right", pow(number(2.0), pow(number(3.0), number(2.0))))?,
+    crate::common::set_global("left", pow(pow(number(2.0), number(3.0)), number(2.0)))?,
+    crate::common::set_global("square", pow(neg(number(2.0)), number(2.0)))?,
+    crate::common::set_global("minus", neg(number(1.0)))?,
+    crate::common::set_global("twice", neg(neg(number(3.0))))?,
+    crate::common::set_global(
+      "difference",
+      crate::common::Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::Subtract,
+        number(5.0),
+        neg(number(2.0)),
+      )
+    )?,
+    crate::common::set_global("half", pow(number(2.0), neg(number(1.0))))?,
+    crate::common::set_global("present", has("data-id")?)?,
+    crate::common::set_global("absent", crate::common::Expr::logical_not(has("x")?))?,
+  ];
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    body,
+    std::vec![],
+    &[
+      "right",
+      "left",
+      "square",
+      "minus",
+      "twice",
+      "difference",
+      "half",
+      "present",
+      "absent",
+    ],
+  )?)?;
+  let read: std::vec::Vec<typewright::domain::vectors::read_value::ReadValue> = outcome
+    .values
+    .iter()
+    .map(|value| value.value.clone())
+    .collect();
+  let json = typewright::domain::vectors::read_value::ReadValue::Json;
+  std::assert_eq!(
+    read,
+    [
+      json(serde_json::json!(512)),
+      json(serde_json::json!(64)),
+      json(serde_json::json!(4)),
+      json(serde_json::json!(-1)),
+      json(serde_json::json!(3)),
+      json(serde_json::json!(7)),
+      json(serde_json::json!(0.5)),
+      json(serde_json::json!(true)),
+      json(serde_json::json!(true)),
     ]
   );
   std::result::Result::Ok(())

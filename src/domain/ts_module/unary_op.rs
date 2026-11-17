@@ -13,6 +13,7 @@
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `TypeOf` appended LAST — the
 //!   feature-detection read (`typeof value === 'function'`) the second generated seam needs; a
 //!   word operator, printed with one space before its operand.
+//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `Negate`, appended last.
 
 /// A prefix operator.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -21,4 +22,7 @@ pub enum UnaryOp {
   Not,
   /// The type tag of a value: `typeof operand`.
   TypeOf,
+  /// Arithmetic negation: `-operand`. Appended last (TW-11 L6). A number-literal operand prints in parentheses,
+  /// `-(1)`, so the negation of a number never prints as the negative number literal `-1`.
+  Negate,
 }
