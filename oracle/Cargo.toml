@@ -16,7 +16,9 @@
 name = "typewright-oracle"
 version = "0.1.0"
 edition = "2024"
-license = "LicenseRef-Proprietary"
+# 2026-11-17 (PRD-875-EXT TW-9): Apache-2.0, the licence ruled for the open-source cut. `publish` stays false:
+# publishing is a separate act.
+license = "Apache-2.0"
 publish = false
 description = "Independent checks of generated TypeScript/JavaScript pairs through oxc: parse cleanliness and erasure equivalence."
 

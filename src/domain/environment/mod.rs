@@ -1,0 +1,20 @@
+//! The environments a generated script is built FOR, as domain data (PRD-875-EXT TW-10, wave E1).
+//!
+//! A script runs in a page, in an extension's content script, in an extension's service worker or in a
+//! plain worker, and each of those has a different set of globals. This module names the four
+//! (`target_environment::Environment`), names what a script may reach as a closed set
+//! (`capability::Capability`), says which environment has which (`environment_profile::EnvironmentProfile`),
+//! and says which host member names each capability covers (`capability_members`), citing the one const
+//! per spelling in `domain::ts_module::host_member` and never respelling a name.
+//!
+//! It is all value data: no I/O, no state, no port. Nothing here CHOOSES an environment; the consumer's
+//! composition root does (SQUILLO_BOOK ch15 §427), which is why `Environment` has no `Default`. There is
+//! no filesystem or Node capability, and a test pins that none of the member names is a Node name.
+//!
+//! Revision History
+//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-10 E1): NEW.
+
+pub mod capability;
+pub mod capability_members;
+pub mod environment_profile;
+pub mod target_environment;

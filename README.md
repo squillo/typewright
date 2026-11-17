@@ -8,8 +8,8 @@ check that a name is declared once or before it is used, so a program built ther
 syntax error; the book's Body Model chapter says which gaps the typed layer closes. No script in this
 repository is hand-written JavaScript.
 
-> **Status:** private and unpublished. The manifest says `license = "LicenseRef-Proprietary"` and
-> `publish = false`, and the licence is decided at the publish step. This is an interim README: it describes
+> **Status:** private and unpublished. The licence is Apache-2.0 (`LICENSE`, and `license = "Apache-2.0"` in each
+> manifest); the manifests still say `publish = false`, and publishing is a separate step. This is an interim README: it describes
 > what the repository does today and, separately and plainly marked, where it is going. The full statement of
 > the guarantee and its known limits is written when the project is prepared for release.
 

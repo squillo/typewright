@@ -1,0 +1,252 @@
+//! `capability_members`: which host member names each capability covers. The table is DATA.
+//!
+//! Every name is cited by its const in `domain::ts_module::host_member`, the one home of each spelling;
+//! no name is written here. Every const of that file belongs to exactly ONE capability: a test counts the
+//! file's `pub const` lines against this table, so a member added there without a capability here fails.
+//!
+//! A name is a spelling, not a receiver: `get` is `Map.prototype.get` and nothing here says whose `get` a
+//! program called. The audit that uses this table (TW-10 E2) decides by global and by receiver; this table
+//! answers only "which capability does this spelling belong to".
+//!
+//! Revision History
+//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-10 E1): NEW.
+
+/// The host member names `capability` covers, in a fixed order.
+pub const fn capability_members(
+  capability: crate::domain::environment::capability::Capability,
+) -> &'static [&'static str] {
+  match capability {
+    crate::domain::environment::capability::Capability::Dom => &[
+      crate::domain::ts_module::host_member::GET_ELEMENT_BY_ID,
+      crate::domain::ts_module::host_member::ACTIVE_ELEMENT,
+      crate::domain::ts_module::host_member::APPEND_CHILD,
+      crate::domain::ts_module::host_member::ATTACH_SHADOW,
+      crate::domain::ts_module::host_member::BODY,
+      crate::domain::ts_module::host_member::CLICK,
+      crate::domain::ts_module::host_member::CREATE_ELEMENT,
+      crate::domain::ts_module::host_member::DOCUMENT,
+      crate::domain::ts_module::host_member::DOCUMENT_ELEMENT,
+      crate::domain::ts_module::host_member::FOCUS,
+      crate::domain::ts_module::host_member::GET_ATTRIBUTE,
+      crate::domain::ts_module::host_member::HIDDEN,
+      crate::domain::ts_module::host_member::HIDE_POPOVER,
+      crate::domain::ts_module::host_member::INNER_TEXT,
+      crate::domain::ts_module::host_member::IS_CONNECTED,
+      crate::domain::ts_module::host_member::LANG,
+      crate::domain::ts_module::host_member::REMOVE,
+      crate::domain::ts_module::host_member::REPLACE_CHILDREN,
+      crate::domain::ts_module::host_member::SET_ATTRIBUTE,
+      crate::domain::ts_module::host_member::SHOW_POPOVER,
+      crate::domain::ts_module::host_member::STYLE,
+      crate::domain::ts_module::host_member::TEXT_CONTENT,
+      crate::domain::ts_module::host_member::SHADOW_INIT_MODE,
+      crate::domain::ts_module::host_member::GET_PROPERTY_VALUE,
+      crate::domain::ts_module::host_member::SET_PROPERTY,
+      crate::domain::ts_module::host_member::MATCH_MEDIA,
+      crate::domain::ts_module::host_member::MEDIA_MATCHES,
+      crate::domain::ts_module::host_member::MUTATION_OBSERVER,
+      crate::domain::ts_module::host_member::OBSERVE,
+      crate::domain::ts_module::host_member::OBSERVER_CHILD_LIST,
+      crate::domain::ts_module::host_member::OBSERVER_SUBTREE,
+      crate::domain::ts_module::host_member::REQUEST_ANIMATION_FRAME,
+      crate::domain::ts_module::host_member::ANIMATE,
+      crate::domain::ts_module::host_member::ANIMATION_FINISHED,
+      crate::domain::ts_module::host_member::KEYFRAME_OFFSET,
+      crate::domain::ts_module::host_member::GET_BOUNDING_CLIENT_RECT,
+      crate::domain::ts_module::host_member::RECT_BOTTOM,
+      crate::domain::ts_module::host_member::RECT_HEIGHT,
+      crate::domain::ts_module::host_member::RECT_TOP,
+      crate::domain::ts_module::host_member::RECT_WIDTH,
+      crate::domain::ts_module::host_member::RECT_X,
+      crate::domain::ts_module::host_member::RECT_Y,
+      crate::domain::ts_module::host_member::SCROLL_BEHAVIOR,
+      crate::domain::ts_module::host_member::SCROLL_BLOCK,
+      crate::domain::ts_module::host_member::SCROLL_INTO_VIEW,
+    ],
+    crate::domain::environment::capability::Capability::Events => {
+      &[crate::domain::ts_module::host_member::ADD_EVENT_LISTENER]
+    }
+    crate::domain::environment::capability::Capability::Network => {
+      &[crate::domain::ts_module::host_member::FETCH]
+    }
+    crate::domain::environment::capability::Capability::Timers => &[
+      crate::domain::ts_module::host_member::SET_TIMEOUT,
+      crate::domain::ts_module::host_member::CLEAR_TIMEOUT,
+    ],
+    crate::domain::environment::capability::Capability::GlobalScope => &[
+      crate::domain::ts_module::host_member::GLOBAL_THIS,
+      crate::domain::ts_module::host_member::LOCATION,
+      crate::domain::ts_module::host_member::LOCATION_ORIGIN,
+      crate::domain::ts_module::host_member::POST_MESSAGE,
+    ],
+    crate::domain::environment::capability::Capability::Language => &[
+      crate::domain::ts_module::host_member::JSON,
+      crate::domain::ts_module::host_member::JSON_PARSE,
+      crate::domain::ts_module::host_member::JSON_STRINGIFY,
+      crate::domain::ts_module::host_member::MAP,
+      crate::domain::ts_module::host_member::MAP_DELETE,
+      crate::domain::ts_module::host_member::GET,
+      crate::domain::ts_module::host_member::SET,
+      crate::domain::ts_module::host_member::OBJECT,
+      crate::domain::ts_module::host_member::OBJECT_CREATE,
+      crate::domain::ts_module::host_member::OBJECT_KEYS,
+      crate::domain::ts_module::host_member::PROMISE,
+      crate::domain::ts_module::host_member::PROMISE_REJECT,
+      crate::domain::ts_module::host_member::PROMISE_RESOLVE,
+      crate::domain::ts_module::host_member::PROMISE_THEN,
+      crate::domain::ts_module::host_member::PROXY,
+      crate::domain::ts_module::host_member::PROXY_CONSTRUCT,
+      crate::domain::ts_module::host_member::REFLECT,
+      crate::domain::ts_module::host_member::REFLECT_APPLY,
+      crate::domain::ts_module::host_member::REFLECT_DELETE_PROPERTY,
+      crate::domain::ts_module::host_member::REFLECT_HAS,
+      crate::domain::ts_module::host_member::STRING,
+      crate::domain::ts_module::host_member::REFLECT_GET_OWN_PROPERTY_DESCRIPTOR,
+      crate::domain::ts_module::host_member::DESCRIPTOR_VALUE,
+      crate::domain::ts_module::host_member::WEAK_MAP,
+      crate::domain::ts_module::host_member::REFLECT_GET_PROTOTYPE_OF,
+      crate::domain::ts_module::host_member::ARRAY_INDEX_OF,
+      crate::domain::ts_module::host_member::ARRAY_MAP,
+      crate::domain::ts_module::host_member::ARRAY_PUSH,
+      crate::domain::ts_module::host_member::ARRAY_SPLICE,
+      crate::domain::ts_module::host_member::FOR_EACH,
+    ],
+    crate::domain::environment::capability::Capability::ExtensionRuntime => &[
+      crate::domain::ts_module::host_member::CHROME,
+      crate::domain::ts_module::host_member::DOCUMENT_ID,
+      crate::domain::ts_module::host_member::PORT_SENDER,
+    ],
+    crate::domain::environment::capability::Capability::ExtensionScripting => &[
+      crate::domain::ts_module::host_member::SCRIPTING,
+      crate::domain::ts_module::host_member::EXECUTE_SCRIPT,
+      crate::domain::ts_module::host_member::INJECTION_ARGS,
+      crate::domain::ts_module::host_member::INJECTION_DOCUMENT_IDS,
+      crate::domain::ts_module::host_member::INJECTION_FUNC,
+      crate::domain::ts_module::host_member::INJECTION_RESULT,
+      crate::domain::ts_module::host_member::INJECTION_TAB_ID,
+      crate::domain::ts_module::host_member::INJECTION_TARGET,
+    ],
+  }
+}
+
+/// The capability the spelling `name` belongs to, or `None` when no host member is spelled that way.
+pub fn capability_of(
+  name: &str,
+) -> std::option::Option<crate::domain::environment::capability::Capability> {
+  crate::domain::environment::capability::Capability::ALL
+    .into_iter()
+    .find(|capability| capability_members(*capability).contains(&name))
+}
+
+#[cfg(test)]
+mod tests {
+  /// Every name in the table, capability by capability.
+  fn every_name() -> std::vec::Vec<&'static str> {
+    crate::domain::environment::capability::Capability::ALL
+      .into_iter()
+      .flat_map(|capability| super::capability_members(capability).iter().copied())
+      .collect()
+  }
+
+  #[test]
+  fn every_host_member_const_belongs_to_exactly_one_capability() {
+    // Test: the table holds as many names as `host_member.rs` declares consts, and no name appears twice.
+    // Justification: totality and disjointness. That file pins that no two consts share a spelling, so
+    // equal counts with no repeat means each const is in exactly one capability; a const added there
+    // and forgotten here makes the counts differ.
+    let declared = include_str!("../ts_module/host_member.rs")
+      .lines()
+      .filter(|line| line.starts_with("pub const "))
+      .count();
+    let all = every_name();
+    std::assert_eq!(all.len(), declared);
+    for (index, left) in all.iter().enumerate() {
+      for right in &all[index + 1..] {
+        std::assert_ne!(left, right, "{left:?} is in two capabilities");
+      }
+    }
+  }
+
+  #[test]
+  fn a_spelling_finds_its_capability_and_an_unknown_one_finds_none() {
+    // Test: `document`, `fetch`, `executeScript`, `chrome` and `map` each resolve to the capability the
+    // table lists them under, read through the consts; `require` and the empty string resolve to none.
+    // Justification: the lookup is the table read backwards; the audit will refuse on its answer.
+    type Capability = crate::domain::environment::capability::Capability;
+    for (name, expected) in [
+      (
+        crate::domain::ts_module::host_member::DOCUMENT,
+        Capability::Dom,
+      ),
+      (
+        crate::domain::ts_module::host_member::FETCH,
+        Capability::Network,
+      ),
+      (
+        crate::domain::ts_module::host_member::EXECUTE_SCRIPT,
+        Capability::ExtensionScripting,
+      ),
+      (
+        crate::domain::ts_module::host_member::CHROME,
+        Capability::ExtensionRuntime,
+      ),
+      (
+        crate::domain::ts_module::host_member::ARRAY_MAP,
+        Capability::Language,
+      ),
+      (
+        crate::domain::ts_module::host_member::ADD_EVENT_LISTENER,
+        Capability::Events,
+      ),
+      (
+        crate::domain::ts_module::host_member::SET_TIMEOUT,
+        Capability::Timers,
+      ),
+      (
+        crate::domain::ts_module::host_member::GLOBAL_THIS,
+        Capability::GlobalScope,
+      ),
+    ] {
+      std::assert_eq!(
+        super::capability_of(name),
+        std::option::Option::Some(expected),
+        "{name}"
+      );
+    }
+    std::assert_eq!(super::capability_of("require"), std::option::Option::None);
+    std::assert_eq!(super::capability_of(""), std::option::Option::None);
+  }
+
+  #[test]
+  fn no_host_member_is_a_node_or_filesystem_name() {
+    // Test: none of the names is `require`, `process`, `fs`, `__dirname`, `__filename`, `Buffer`, `module`
+    // or `exports`.
+    // Justification: the negative pin. No environment this crate targets has those, so a const that
+    // spelled one would be a member no profile could ever grant.
+    let all = every_name();
+    for forbidden in [
+      "require",
+      "process",
+      "fs",
+      "__dirname",
+      "__filename",
+      "Buffer",
+      "module",
+      "exports",
+    ] {
+      std::assert!(!all.contains(&forbidden), "{forbidden}");
+    }
+  }
+
+  #[test]
+  fn every_capability_covers_at_least_one_name() {
+    // Test: no capability's list is empty.
+    // Justification: a capability that covers nothing could be granted or withheld with no effect.
+    for capability in crate::domain::environment::capability::Capability::ALL {
+      std::assert!(
+        !super::capability_members(capability).is_empty(),
+        "{capability}"
+      );
+    }
+  }
+}

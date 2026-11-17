@@ -5,8 +5,8 @@
 # exactly the licenses the tree carries. A new dependency with any other license fails this check, and the
 # maintainer decides on purpose, here, whether to allow it.
 #
-# The crate's own license is a deliberate placeholder (`LicenseRef-Proprietary`, `publish = false`) until
-# the publish step, so unpublished workspace crates are exempt from the license check.
+# The crate's own license is Apache-2.0. It is still `publish = false`, so unpublished workspace crates are
+# exempt from the license check.
 
 [graph]
 all-features = true

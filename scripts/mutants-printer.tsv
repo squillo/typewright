@@ -151,3 +151,9 @@ X147-a-name-before-a-backtick-tags-the-template	src/domain/ts_module/script_writ
 X148-a-template-drops-its-later-holes	src/domain/ts_module/expr_printer.rs	for (value, after) in rest {	for (value, after) in rest.iter().take(0) {	1	-
 X149-a-template-ranks-as-an-assignment	src/domain/ts_module/precedence.rs	Expr::Template { .. } => Precedence::Primary,	Expr::Template { .. } => Precedence::Assignment,	1	-
 X150-the-digest-word-for-a-template	tests/corpus/digest.rs	out.push_str("(template ");	out.push_str("(str ");	1	-
+X151-a-svelte-open-brace-is-raw	src/domain/svelte/encode_markup.rs	'{' => out.push_str("&#123;"),	'{' => out.push('{'),	1	-
+X152-a-svelte-close-brace-is-raw	src/domain/svelte/encode_markup.rs	'}' => out.push_str("&#125;"),	'}' => out.push('}'),	1	-
+X153-any-url-scheme-is-accepted	src/domain/svelte/url_value.rs	if !ALLOWED.contains(&scheme.as_str()) => {	if false && !ALLOWED.contains(&scheme.as_str()) => {	1	-
+X154-javascript-is-an-allowed-scheme	src/domain/svelte/url_value.rs	["http", "https", "mailto", "tel"]	["http", "https", "mailto", "javascript"]	1	-
+X155-every-environment-has-every-capability	src/domain/environment/environment_profile.rs	SHARED.contains(&capability)	true	1	-
+X156-no-member-belongs-to-a-capability	src/domain/environment/capability_members.rs	capability_members(*capability).contains(&name)	false	1	-

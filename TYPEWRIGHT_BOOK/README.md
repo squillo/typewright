@@ -50,8 +50,8 @@ missing and what proof it will need.
 
 What the repository is not, stated once so no chapter has to repeat it:
 
-- It is private and unpublished. The manifest's `license` and `publish` keys are the current
-  statement; the licence is decided at the publish step.
+- It is unpublished. Its licence is Apache-2.0 (`LICENSE` at the repository root); the manifest's
+  `license` and `publish` keys are the current statement.
 - Its examples have not been run in a browser and are not claimed to be `tsc`-clean.
 - The typed layer covers a small subset of the DOM, not the DOM. The model layer checks names
   and shapes, not types; the typed-layer guarantees do not cover programs built from it.
@@ -109,4 +109,5 @@ because the work is planned and not built: everything tracked as planned work.
 - [3.0 The Cargo Roots](./3.%20Reference/3.%20Repository/0.%20The%20Cargo%20Roots.md)
 - [3.1 Commands](./3.%20Reference/3.%20Repository/1.%20Commands.md)
 - [3.2 The Verification Ladder](./3.%20Reference/3.%20Repository/2.%20The%20Verification%20Ladder.md)
+- [3.3 Release Checklist](./3.%20Reference/3.%20Repository/3.%20Release%20Checklist.md)
 - [4.0 Glossary](./3.%20Reference/4.%20Glossary/0.%20Glossary.md)

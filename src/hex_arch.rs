@@ -1,11 +1,90 @@
-//! The crate's hexser registration seam — PRE-DECLARED and empty at the charter; owned by W0-E.
+//! The crate's hexser registration: the domain value objects, as nodes of the hexagonal graph.
 //!
-//! W0-E registers the domain value objects (`ScriptArtifact`, `ScriptSession`, `SessionOutcome`,
-//! `RoundTripVector`, `JsIdent`, and later `TsModule`) through hexser 0.6.0's EXPORTED macros:
-//! `hexser::hex_register_domain!(T, Role::ValueObject)` (or `#[derive(hexser::HexDomain)]` with
-//! `#[hex(role = "ValueObject")]`). It does NOT copy a crate-local `register_component!`: both reasons
-//! such a copy once existed are fixed in the pinned 0.6.0 (PRD-875 plan W0-E, CORRECTED 2026-10-15).
-//! The graph test W0-E adds is presence-only, never a count.
+//! The generator's hexagonal shape (SQUILLO_BOOK ch15 §527 "Hexagonal shape") is: everything in this crate is
+//! DOMAIN; there is one port, `ScriptExecutorPort`, reserved and not minted (`ports`); the adapters (the Boa
+//! executor, the QA executors) live in other crates and depend on this one, never the reverse; and only
+//! composition roots (tests, QA bins) construct an adapter.
+//!
+//! This file registers the domain half through hexser's EXPORTED macro, `hexser::hex_register_domain!(T,
+//! Role)`, which implements `hexser::registry::Registrable` for the type and submits it to hexser's inventory.
+//! There is no crate-local registration macro. Every type here is a VALUE OBJECT: defined by its values,
+//! validated at construction where it has rules, with no identity of its own.
+//!
+//! NOT REGISTERED, and why:
+//! - the enums of the body model (`Expr`, `Stmt`, `ModuleItem`, `TsType`): they are the parts of `TsModule`, the
+//!   value object a consumer holds; registering each part would describe the grammar, not the architecture;
+//! - any generic type: the macro implements a trait for ONE concrete type and names it by
+//!   `std::any::type_name`, so a generic has no single node;
+//! - the typed layer's markers (`domain::typed`): uninhabited labels, never values.
+//!
+//! The graph test (`tests/hex_graph.rs`) is presence-only: it asks for each name below and never counts.
 //!
 //! Revision History
 //! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: W0-E.
+//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-2/§527 hexagonal shape): FILLED. Thirteen domain value objects
+//!   registered through `hexser::hex_register_domain!`; the doc states the shape and what is left out.
+
+hexser::hex_register_domain!(
+  crate::domain::artifact::script_artifact::ScriptArtifact,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::vectors::script_session::ScriptSession,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::vectors::session_outcome::SessionOutcome,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::vectors::round_trip_vector::RoundTripVector,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::js_literal::js_ident::JsIdent,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::js_literal::unicode_ident::UnicodeIdent,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::ts_module::module::TsModule,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::ts_module::comment::Comment,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::ts_module::function_decl::FunctionDecl,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::vectors::host::fetch_row::FetchRow,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::vectors::host::response_headers::ResponseHeaders,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::vectors::host::header_name::HeaderName,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::vectors::host::host_fixture::HostFixture,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::environment::capability::Capability,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::environment::target_environment::Environment,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::environment::environment_profile::EnvironmentProfile,
+  hexser::Role::ValueObject
+);

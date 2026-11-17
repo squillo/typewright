@@ -577,7 +577,7 @@ const STALE_FACTS: [&str; 5] = [
   "# the mutation gates",
   // Item 5: the host list without `fetch` and `window`.
   "Web Storage, cookies, `location`, timers on virtual time",
-  // Item 7: the manifest says `LicenseRef-Proprietary`, not "unlicensed".
+  // Item 7: the manifest names a licence (read by `manifest_license`), so "unlicensed" is false.
   "unlicensed",
 ];
 

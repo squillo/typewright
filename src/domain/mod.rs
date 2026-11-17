@@ -23,6 +23,7 @@
 //!   typewright --lib --tests --locked`; RED returns this file to its withheld form by a guarded
 //!   reverse of this unit only.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-11-17T16:30:00Z @AI(PRD-875-EXT): `environment` (TW-10 E1) and `svelte` (TW-11 L12) declared, appended last.
 
 pub mod artifact;
 pub mod compile_native;
@@ -33,3 +34,6 @@ pub mod syntax;
 pub mod ts_module;
 pub mod typed;
 pub mod vectors;
+// PRD-875-EXT TW-10 E1 and TW-11 L12 (2026-11-17), appended last.
+pub mod environment;
+pub mod svelte;

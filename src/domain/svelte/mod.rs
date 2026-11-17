@@ -1,0 +1,31 @@
+//! The Svelte component model and its one printer (PRD-875-EXT TW-11 L12).
+//!
+//! A component is an instance script (the SAME statements the TypeScript printer prints) and markup built
+//! from typed nodes. The floor it is built under:
+//!
+//! 1. No raw string reaches markup. Text and attribute values go through `encode_markup`; an expression is
+//!    printed by the one expression printer; the script by the one statement printer.
+//! 2. There is NO raw-HTML node, so `{@html ...}` cannot be printed.
+//! 3. Tag, attribute and event names are validated types. A handler is a `Reference`, never text. A
+//!    URL-bearing attribute is its own variant and takes only a checked `UrlValue`.
+//! 4. The script's string and comment text is neutralised by the encoders the TypeScript printer uses.
+//!
+//! NOT BUILT in this slice: components (capitalised tags), directives (`bind:`, `use:`, `class:`), blocks
+//! (`{#if}`, `{#each}`), spreads, a URL computed at run time, `srcdoc`, and the elements whose content is
+//! not ordinary text (`script`, `style`, `svg`, `math` and the raw-text elements).
+//!
+//! Revision History
+//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
+
+pub mod attribute;
+pub mod attribute_name;
+pub mod component;
+pub mod element;
+pub mod encode_markup;
+pub mod event_name;
+pub mod node;
+pub mod print_component;
+pub mod svelte_error;
+pub mod tag_name;
+pub mod url_attribute;
+pub mod url_value;
