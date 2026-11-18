@@ -307,3 +307,21 @@ X303-archive-is-a-plain-name	src/domain/svelte/attribute_name.rs	["srcdoc", "pin
 X304-srcdoc-is-a-plain-name	src/domain/svelte/attribute_name.rs	["srcdoc", "ping", "srcset", "archive"].contains(&name)	["ping", "srcset", "archive"].contains(&name)	1	-
 X305-a-reserved-name-refuses-by-prefix	src/domain/svelte/attribute_name.rs	["srcdoc", "ping", "srcset", "archive"].contains(&name)	["srcdoc", "ping", "srcset", "archive"].iter().any(|reserved| name.starts_with(reserved))	1	-
 X306-the-url-names-are-plain	src/domain/svelte/attribute_name.rs	|| crate::domain::svelte::url_attribute::UrlAttribute::all()	|| false && crate::domain::svelte::url_attribute::UrlAttribute::all()	1	-
+X307-a-custom-child-is-not-exempt	src/domain/svelte/placement_refusal.rs	if child.contains('-') || parent.contains('-') {	if parent.contains('-') {	1	-
+X308-the-direct-rule-is-lost	src/domain/svelte/placement_refusal.rs	direct(parent).contains(&child) || descendant(parent).contains(&child)	descendant(parent).contains(&child)	1	-
+X309-a-parent-ignores-its-descendant-rule	src/domain/svelte/placement_refusal.rs	direct(parent).contains(&child) || descendant(parent).contains(&child)	direct(parent).contains(&child)	1	-
+X310-only-admits-what-it-should-refuse	src/domain/svelte/placement_refusal.rs	return !allowed.contains(&child);	return allowed.contains(&child);	1	-
+X311-a-tr-may-not-hold-a-td	src/domain/svelte/placement_refusal.rs	"tr" => &["th", "td", "style", "script", "template"],	"tr" => &["th", "style", "script", "template"],	1	-
+X312-a-tr-may-stand-anywhere	src/domain/svelte/placement_refusal.rs	| "tr"	| "trow"	1	-
+X313-a-custom-element-between-does-not-reset	src/domain/svelte/placement_refusal.rs	tag.contains('-') || resets.contains(tag)	resets.contains(tag)	1	-
+X314-a-dl-between-does-not-reset	src/domain/svelte/placement_refusal.rs	tag.contains('-') || resets.contains(tag)	tag.contains('-')	1	-
+X315-the-reset-is-asked-the-wrong-way	src/domain/svelte/placement_refusal.rs	if !resets.is_empty()	if resets.is_empty()	1	-
+X316-a-p-may-hold-a-div	src/domain/svelte/placement_refusal.rs	"div",	"dvi",	1	-
+X317-an-a-may-hold-an-a	src/domain/svelte/placement_refusal.rs	"a" => &["a"],	"a" => &[],	1	-
+X318-nothing-resets-a-dt	src/domain/svelte/placement_refusal.rs	"dt" | "dd" => &["dl"],	"dt" | "dd" => &[],	1	-
+X319-a-parent-is-asked-as-an-ancestor	src/domain/svelte/placement_refusal.rs	[] => refused_by_parent(child, container),	[] => refused_by_ancestor(child, &[], container),	1	-
+X320-an-ancestor-is-asked-as-a-parent	src/domain/svelte/placement_refusal.rs	_ => refused_by_ancestor(child, between, container),	_ => refused_by_parent(child, container),	1	-
+X321-a-title-may-hold-an-element	src/domain/svelte/element.rs	if std::matches!(tag.as_str(), "textarea" | "title") {	if std::matches!(tag.as_str(), "textarea" | "titles") {	1	-
+X322-the-walk-stops-at-the-children	src/domain/svelte/element.rs	let below = misplaced(container, &element.children, path);	let below = std::option::Option::None;	1	-
+X323-the-container-is-not-the-ancestor	src/domain/svelte/element.rs	ancestors.push(container);	ancestors.push(tag);	1	-
+X324-a-finished-sibling-stays-on-the-path	src/domain/svelte/element.rs	path.pop();	path.len();	1	-

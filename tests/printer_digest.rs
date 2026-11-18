@@ -36,6 +36,7 @@
 //! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the hand pin for a destructuring in both readings.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): the component digest (`corpus/component.rs`) is pinned here by hand, and this target writes the Svelte components the oracle reads (`the_svelte_components_are_written_for_the_oracle`).
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `a_unicode_name_digests_as_its_text` pins a `UnicodeIdent` binding, write and read.
+//! - 2026-11-18T18:40:00Z @AI(PRD-875-EXT TW-11, the Svelte content model, on Scott's ruling "Refuse both, Svelte's rules"): `structure()` and `the_structure_the_content_model_admits_is_printed_and_written_for_the_oracle`, the positive control written as `svelte_structure`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1339,6 +1340,61 @@ fn dynamic(name: &str, value: Expr) -> Result<Attribute, Failure> {
   })
 }
 
+/// Structure the content model admits: a description list, a table with its body, a list holding inline markup, and
+/// the two text-only elements holding text and an expression.
+fn structure() -> Result<Component, Failure> {
+  Ok(Component {
+    script: vec![],
+    markup: vec![
+      element(
+        "dl",
+        vec![],
+        vec![
+          element("dt", vec![], vec![Node::Text("Term".to_string())])?,
+          element("dd", vec![], vec![Node::Text("Meaning".to_string())])?,
+        ],
+      )?,
+      element(
+        "table",
+        vec![],
+        vec![element(
+          "tbody",
+          vec![],
+          vec![element(
+            "tr",
+            vec![],
+            vec![
+              element("th", vec![], vec![Node::Text("Head".to_string())])?,
+              element("td", vec![], vec![Node::Expression(name("cell")?)])?,
+            ],
+          )?],
+        )?],
+      )?,
+      element(
+        "ul",
+        vec![],
+        vec![element(
+          "li",
+          vec![],
+          vec![
+            Node::Text("one ".to_string()),
+            element("em", vec![], vec![Node::Text("two".to_string())])?,
+          ],
+        )?],
+      )?,
+      element(
+        "textarea",
+        vec![],
+        vec![
+          Node::Text("note: ".to_string()),
+          Node::Expression(name("draft")?),
+        ],
+      )?,
+      element("title", vec![], vec![Node::Text("a <b> & c".to_string())])?,
+    ],
+  })
+}
+
 /// A typed counter: a script, a class, text around an expression, a link, a void element, a handler and a computed
 /// attribute.
 fn counter() -> Result<Component, Failure> {
@@ -1626,5 +1682,30 @@ fn a_unicode_name_digests_as_its_text() -> Result<(), Failure> {
     of_body(body(), false),
     "(program (iife (let (bind größe) (num 0x4000000000000000)) (expr (assign (name größe) (name größe)))))"
   );
+  Ok(())
+}
+
+#[test]
+fn the_structure_the_content_model_admits_is_printed_and_written_for_the_oracle()
+-> Result<(), Failure> {
+  // Test: a description list, a table with its body, a list holding inline markup, a `textarea` holding text and
+  // an expression and a `title` holding text with markup characters print as these bytes, digest as the model's
+  // tree, and are written to the corpus as `svelte_structure`.
+  // Justification: the content model's positive control: every nesting here is one Svelte and the HTML parser
+  // keep as written, so the oracle's html5ever reading of the bytes must be this model's tree; a rule that refused
+  // any of them, or a parse that repaired one, fails here or in the oracle's corpus check.
+  let built = structure()?;
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::JavaScript
+    ),
+    "<dl><dt>Term</dt><dd>Meaning</dd></dl><table><tbody><tr><th>Head</th><td>{cell}</td></tr></tbody></table><ul><li>one <em>two</em></li></ul><textarea>note: {draft}</textarea><title>a &lt;b&gt; &amp; c</title>\n"
+  );
+  std::assert_eq!(
+    component::digest(&built, false),
+    "(component (markup (element dl (attrs) (element dt (attrs) (text \"Term\")) (element dd (attrs) (text \"Meaning\"))) (element table (attrs) (element tbody (attrs) (element tr (attrs) (element th (attrs) (text \"Head\")) (element td (attrs) (expr (name cell)))))) (element ul (attrs) (element li (attrs) (text \"one \") (element em (attrs) (text \"two\")))) (element textarea (attrs) (text \"note: \") (expr (name draft))) (element title (attrs) (text \"a <b> & c\"))))"
+  );
+  component::emit("svelte_structure", &built)?;
   Ok(())
 }

@@ -16,6 +16,7 @@
 //!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
+//! - 2026-11-18T18:05:00Z @AI(PRD-875-EXT TW-11, the Svelte content model): `placement_refusal` declared.
 
 pub mod attribute;
 pub mod attribute_name;
@@ -24,6 +25,7 @@ pub mod element;
 pub mod encode_markup;
 pub mod event_name;
 pub mod node;
+pub mod placement_refusal;
 pub mod print_component;
 pub mod svelte_error;
 pub mod tag_name;

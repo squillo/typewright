@@ -2,6 +2,9 @@
 //!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
+//! - 2026-11-18T18:05:00Z @AI(PRD-875-EXT TW-11, the Svelte content model, on Scott's ruling "Refuse both, Svelte's
+//!   rules"): `ElementInTextOnlyElement` and `InvalidPlacement` appended, last; `ReservedAttributeName`'s message
+//!   names the URL-list attributes reserved by 8e7fc67.
 
 /// A refusal from the Svelte model's constructors. Every one names its candidate.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -32,7 +35,7 @@ pub enum SvelteError {
   },
   /// An attribute name that must be written through a typed variant, or not at all.
   #[error(
-    "attribute {name:?} is refused here: an event handler is `Attribute::On`, a URL is `Attribute::Url`, and `srcdoc` is raw HTML"
+    "attribute {name:?} is refused here: an event handler is `Attribute::On`, a URL is `Attribute::Url`, `srcdoc` is raw HTML, and `ping`, `srcset` and `archive` hold a list of URLs, which has no checked type yet"
   )]
   ReservedAttributeName {
     /// The name as given.
@@ -73,5 +76,25 @@ pub enum SvelteError {
     tag: std::string::String,
     /// The repeated attribute, as printed.
     name: std::string::String,
+  },
+  /// A text-only element was given an element child.
+  #[error(
+    "element `{tag}` holds text and expressions only: a browser reads its content as text, so the child `<{child}>` would not be an element"
+  )]
+  ElementInTextOnlyElement {
+    /// The text-only element's tag.
+    tag: std::string::String,
+    /// The child element's tag.
+    child: std::string::String,
+  },
+  /// An element stands where the HTML parser would close or move it (Svelte's `node_invalid_placement`).
+  #[error(
+    "`<{child}>` cannot stand inside `<{container}>`: the HTML parser would repair the nesting, so the printed tree would not be the model's"
+  )]
+  InvalidPlacement {
+    /// The misplaced element's tag.
+    child: std::string::String,
+    /// The parent or ancestor whose rule refuses it.
+    container: std::string::String,
   },
 }

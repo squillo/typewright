@@ -2,10 +2,17 @@
 //!
 //! The fields are private and `new` is the only way to build one: a void element has no children, and no
 //! attribute name is printed twice (a browser keeps the FIRST of two, so a second `onclick` or `href` would
-//! be silently dropped, and which one wins must never depend on order).
+//! be silently dropped, and which one wins must never depend on order). The tree is one the HTML parser reads
+//! back as it is: `textarea` and `title`, whose content a browser reads as text, hold no element; and no element
+//! stands where the parser would close or move it, by Svelte's own rule (`placement_refusal`). Because a tree is
+//! built from its leaves up, `new` checks the element it builds as the parent of its children and as the
+//! ancestor of everything below them, so every pair is checked once, when the upper one is built.
 //!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
+//! - 2026-11-18T18:05:00Z @AI(PRD-875-EXT TW-11, the Svelte content model, on Scott's ruling "Refuse both, Svelte's
+//!   rules"): `new` refuses an element inside `textarea` or `title` (`ElementInTextOnlyElement`) and an element
+//!   where the parser would repair the nesting (`InvalidPlacement`).
 
 /// One element.
 #[derive(Debug, Clone, PartialEq)]
@@ -20,6 +27,22 @@ pub struct Element {
 
 impl Element {
   /// An element, or the first rule it breaks.
+  ///
+  /// ```
+  /// let p = typewright::domain::svelte::tag_name::TagName::new("p")?;
+  /// let div = typewright::domain::svelte::element::Element::new(
+  ///   typewright::domain::svelte::tag_name::TagName::new("div")?,
+  ///   std::vec![],
+  ///   std::vec![],
+  /// )?;
+  /// std::assert!(typewright::domain::svelte::element::Element::new(
+  ///   p,
+  ///   std::vec![],
+  ///   std::vec![typewright::domain::svelte::node::Node::Element(div)],
+  /// )
+  /// .is_err());
+  /// # std::result::Result::<(), typewright::domain::svelte::svelte_error::SvelteError>::Ok(())
+  /// ```
   pub fn new(
     tag: crate::domain::svelte::tag_name::TagName,
     attributes: std::vec::Vec<crate::domain::svelte::attribute::Attribute>,
@@ -48,6 +71,27 @@ impl Element {
         },
       );
     }
+    if std::matches!(tag.as_str(), "textarea" | "title") {
+      let element_child = children.iter().find_map(|node| match node {
+        crate::domain::svelte::node::Node::Element(child) => {
+          std::option::Option::Some(child.tag.as_str())
+        }
+        _ => std::option::Option::None,
+      });
+      if let std::option::Option::Some(child) = element_child {
+        return std::result::Result::Err(
+          crate::domain::svelte::svelte_error::SvelteError::ElementInTextOnlyElement {
+            tag: std::string::String::from(tag.as_str()),
+            child: std::string::String::from(child),
+          },
+        );
+      }
+    }
+    if let std::option::Option::Some(refusal) =
+      misplaced(tag.as_str(), &children, &mut std::vec::Vec::new())
+    {
+      return std::result::Result::Err(refusal);
+    }
     std::result::Result::Ok(Element {
       tag,
       attributes,
@@ -69,6 +113,34 @@ impl Element {
   pub fn children(&self) -> &[crate::domain::svelte::node::Node] {
     &self.children
   }
+}
+
+/// The first element in `children`, or below them, that may not stand inside `container`; `path` holds the
+/// elements from `container`'s child down to the parent of `children`.
+fn misplaced<'a>(
+  container: &str,
+  children: &'a [crate::domain::svelte::node::Node],
+  path: &mut std::vec::Vec<&'a str>,
+) -> std::option::Option<crate::domain::svelte::svelte_error::SvelteError> {
+  for node in children {
+    if let crate::domain::svelte::node::Node::Element(element) = node {
+      let tag = element.tag.as_str();
+      let mut ancestors: std::vec::Vec<&str> = path.iter().rev().copied().collect();
+      ancestors.push(container);
+      if let std::option::Option::Some(refusal) =
+        crate::domain::svelte::placement_refusal::placement_refusal(tag, &ancestors)
+      {
+        return std::option::Option::Some(refusal);
+      }
+      path.push(tag);
+      let below = misplaced(container, &element.children, path);
+      path.pop();
+      if below.is_some() {
+        return below;
+      }
+    }
+  }
+  std::option::Option::None
 }
 
 #[cfg(test)]
@@ -140,6 +212,103 @@ mod tests {
         std::vec![]
       )
       .is_ok()
+    );
+  }
+
+  fn built(
+    name: &str,
+    children: std::vec::Vec<crate::domain::svelte::node::Node>,
+  ) -> crate::domain::svelte::node::Node {
+    match super::Element::new(tag(name), std::vec![], children) {
+      std::result::Result::Ok(element) => crate::domain::svelte::node::Node::Element(element),
+      std::result::Result::Err(refusal) => std::panic!("fixture element {name:?}: {refusal}"),
+    }
+  }
+
+  fn text(value: &str) -> crate::domain::svelte::node::Node {
+    crate::domain::svelte::node::Node::Text(std::string::String::from(value))
+  }
+
+  #[test]
+  fn a_text_only_element_holds_text_and_expressions_but_no_element() {
+    // Test: `textarea` and `title` holding a `b` are `ElementInTextOnlyElement` naming both tags; holding text
+    // and an expression they build; a `div` holding a `b` builds.
+    // Justification: a browser reads the content of either as text, so a child element would be printed as the
+    // characters of its tags and the tree would not be the model's.
+    for name in ["textarea", "title"] {
+      std::assert_eq!(
+        super::Element::new(
+          tag(name),
+          std::vec![],
+          std::vec![text("a"), built("b", std::vec![])]
+        ),
+        std::result::Result::Err(
+          crate::domain::svelte::svelte_error::SvelteError::ElementInTextOnlyElement {
+            tag: std::string::String::from(name),
+            child: std::string::String::from("b"),
+          }
+        )
+      );
+      let expression = crate::domain::svelte::node::Node::Expression(
+        crate::domain::ts_module::expr::Expr::number(1.0),
+      );
+      std::assert!(
+        super::Element::new(tag(name), std::vec![], std::vec![text("a"), expression]).is_ok()
+      );
+    }
+    std::assert!(
+      super::Element::new(tag("div"), std::vec![], std::vec![built("b", std::vec![])]).is_ok()
+    );
+  }
+
+  #[test]
+  fn an_element_refuses_a_misplaced_child_or_descendant_built_below_it() {
+    // Test: a `p` holding a `div`, and a `p` holding a `span` that holds a `div` (the `span` built first, which
+    // its own rule allows), are `InvalidPlacement` naming the `div` and the `p`; the first misplaced element is
+    // found after an admitted sibling; a `dt` holding a `dl` that holds a `dd` builds (the `dl` resets the rule);
+    // a `p` holding a `span` holding an `em` builds; and a `dt` holding a `dl` and then a `span` holding a `dd` is
+    // refused, the `dl` standing beside the `dd`'s path and not on it.
+    // Justification: the browser closes the `p` before the `div` however deep it is, so the printed tree would
+    // not be the model's; and because a tree is built from its leaves up, only the `p`'s own construction can
+    // see the `div` below its `span`.
+    let refused = std::result::Result::Err(
+      crate::domain::svelte::svelte_error::SvelteError::InvalidPlacement {
+        child: std::string::String::from("div"),
+        container: std::string::String::from("p"),
+      },
+    );
+    std::assert_eq!(
+      super::Element::new(tag("p"), std::vec![], std::vec![built("div", std::vec![])]),
+      refused
+    );
+    let span_holding_div = built("span", std::vec![built("div", std::vec![])]);
+    std::assert_eq!(
+      super::Element::new(
+        tag("p"),
+        std::vec![],
+        std::vec![built("em", std::vec![]), span_holding_div]
+      ),
+      refused
+    );
+    let dl = built("dl", std::vec![built("dd", std::vec![])]);
+    std::assert!(super::Element::new(tag("dt"), std::vec![], std::vec![dl]).is_ok());
+    let span = built("span", std::vec![built("em", std::vec![])]);
+    std::assert!(super::Element::new(tag("p"), std::vec![], std::vec![span]).is_ok());
+    let reset_sibling = built("dl", std::vec![built("span", std::vec![])]);
+    let span_holding_dd = built("span", std::vec![built("dd", std::vec![])]);
+    std::assert_eq!(
+      super::Element::new(
+        tag("dt"),
+        std::vec![],
+        std::vec![reset_sibling, span_holding_dd]
+      ),
+      std::result::Result::Err(
+        crate::domain::svelte::svelte_error::SvelteError::InvalidPlacement {
+          child: std::string::String::from("dd"),
+          container: std::string::String::from("dt"),
+        }
+      ),
+      "a `dl` in one sibling's subtree does not reset the rule for the next sibling's"
     );
   }
 }
