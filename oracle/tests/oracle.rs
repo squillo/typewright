@@ -19,6 +19,7 @@
 //!   assertions are unchanged. New: the digest check's own controls (a missing, stray or malformed digest
 //!   is refused; the oracle's digest of each node kind equals the hand-derived grammar; a one-token tamper
 //!   of each kind still parses but digests differently).
+//! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): `GOOD_DIGEST` re-pinned from `(ty dom Event)` to `(ty name Event)`; nothing else changed.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -34,7 +35,7 @@ const GOOD_JS: &str = "(function () {\n  document.addEventListener('ended', (eve
 
 /// The model digests of the good pair, as the generator would write them (`ts <digest>`, `js <digest>`),
 /// derived by hand from the digest grammar for the program above, not copied from any output.
-const GOOD_DIGEST: &str = "ts (program (iife (expr (call (member (name document) addEventListener) (str \"ended\") (arrow (params (bind event (ty dom Event))) (returns (ty void)) (body (const (bind target) (member (name event) target)) (if (unary not (binary instanceof (name target) (name HTMLVideoElement))) (then (return))) (expr (assign (member (name target) muted) (bool true))))) (bool true)))))\njs (program (iife (expr (call (member (name document) addEventListener) (str \"ended\") (arrow (params (bind event)) (body (const (bind target) (member (name event) target)) (if (unary not (binary instanceof (name target) (name HTMLVideoElement))) (then (return))) (expr (assign (member (name target) muted) (bool true))))) (bool true)))))\n";
+const GOOD_DIGEST: &str = "ts (program (iife (expr (call (member (name document) addEventListener) (str \"ended\") (arrow (params (bind event (ty name Event))) (returns (ty void)) (body (const (bind target) (member (name event) target)) (if (unary not (binary instanceof (name target) (name HTMLVideoElement))) (then (return))) (expr (assign (member (name target) muted) (bool true))))) (bool true)))))\njs (program (iife (expr (call (member (name document) addEventListener) (str \"ended\") (arrow (params (bind event)) (body (const (bind target) (member (name event) target)) (if (unary not (binary instanceof (name target) (name HTMLVideoElement))) (then (return))) (expr (assign (member (name target) muted) (bool true))))) (bool true)))))\n";
 
 /// A fresh empty directory under the target's scratch space.
 fn scratch(name: &str) -> std::io::Result<std::path::PathBuf> {

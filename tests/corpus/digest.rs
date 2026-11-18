@@ -36,11 +36,11 @@
 //! ARG      := EXPR | (spread EXPR)                           an argument, or an item of an array
 //! BODY     := (body STMT*)
 //! OP       := eq | ne | and | or | coalesce | pow | in | instanceof | add | gt | sub | mul | div | rem | lt | le | ge
-//! TYPE     := (ty dom NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
+//! TYPE     := (ty name NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
 //!           | (ty union TYPE TYPE+)                               nested unions are FLATTENED
 //!           | (ty undefined) | (ty unknown) | (ty any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE)
 //!           | (ty fn (params (bind NAME TYPE)*) (returns TYPE)) | (ty object ((prop|opt) NAME TYPE)*)
-//!           | (ty nodelist (ty dom NAME))
+//!           | (ty nodelist (ty name NAME))
 //! NUM      := NaN | 0x followed by the 16 hex digits of the f64's IEEE-754 bits (so 0 and -0 differ)
 //! STR      := " ... " where `"` and `\` are escaped with a backslash and every char below U+0020 or above
 //!             U+007E is written \u{hex} (lowercase hex, no padding)
@@ -89,6 +89,7 @@
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `(export class …)` for `ModuleItem::ExportClass`; `class_digest` takes the opening, as `function_digest` does, and a statement's digest is unchanged.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): an optional call is `(optcall EXPR EXPR*)`, a link of the chain; the grammar block lists it, and also the operator words it lacked (`neg`, `coalesce`, `pow`, `in`).
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): an argument or array item is `EXPR` or `(spread EXPR)` (`argument`), in a call, a `new`, an optional call and an array.
+//! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): a bare type name digests as `(ty name NAME)`, the word the parse can see, in place of `(ty dom NAME)`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -829,7 +830,7 @@ fn key_digest(key: &typewright::domain::ts_module::index_key::IndexKey, out: &mu
 fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut String) {
   match annotation {
     typewright::domain::ts_module::types::TsType::Dom(interface) => {
-      out.push_str(&std::format!("(ty dom {})", interface.text()));
+      out.push_str(&std::format!("(ty name {})", interface.text()));
     }
     typewright::domain::ts_module::types::TsType::Void => out.push_str("(ty void)"),
     typewright::domain::ts_module::types::TsType::Null => out.push_str("(ty null)"),

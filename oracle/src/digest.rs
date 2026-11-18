@@ -34,7 +34,7 @@
 //!          | (cond EXPR EXPR EXPR) | (this) | (super ARG*)   the call that opens a derived constructor
 //!          | (new EXPR ARG*) | (array ARG*) | (asyncarrow (params BIND*) [(returns TYPE)] (body STMT*)) | (await EXPR)
 //!          | (template STR (EXPR STR)+)   the COOKED text of each part; a template with no hole is unsupported
-//! TYPE    := (ty dom NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
+//! TYPE    := (ty name NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
 //!          | (ty undefined|unknown|any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE) | (ty nodelist TYPE)
 //!          | (ty fn (params (bind NAME TYPE)*) (returns TYPE)) | (ty object ((prop|opt) NAME TYPE)*)
 //! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
@@ -85,6 +85,7 @@
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `export class` is `(export class …)`; `class_digest` takes the opening, as `function_digest` does, and a statement's digest is unchanged.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): an optional call `EXPR?.(...)` is `(optcall EXPR EXPR*)`, in place of `(unsupported optional-call)` (Scott's permission for the row, 2026-11-18); the grammar block now lists the optional chain and the operator words it lacked (`neg`, `coalesce`, `pow`, `in`).
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): a spread argument (in a call and a `new`) and a spread array item are `(spread EXPR)` in place of `(unsupported spread-argument)` and `(unsupported spread-element)` (Scott's permission for those rows, 2026-11-18); an object spread stays `(unsupported spread-property)`.
+//! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): a bare type name is `(ty name NAME)` in place of `(ty dom NAME)`: syntax cannot tell a DOM interface from any other named type, so the word claims only what the parse shows.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1120,7 +1121,7 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
       oxc::ast::ast::TSTypeName::IdentifierReference(name)
         if reference.type_arguments.is_none() =>
       {
-        out.push_str("(ty dom ");
+        out.push_str("(ty name ");
         out.push_str(name.name.as_str());
         out.push(')');
       }

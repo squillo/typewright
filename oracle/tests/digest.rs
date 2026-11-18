@@ -44,6 +44,7 @@
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): one `export class` row.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): on Scott's permission (2026-11-18), the optional-call row expects `(optcall ...)` in place of `(unsupported optional-call)`; two optional-call rows; one optional-index row keeps a still-unsupported link of the family marked.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): on Scott's permission (2026-11-18), the three spread rows of the two marker tests expect `(spread (name a))` in place of `(unsupported spread-argument)` and `(unsupported spread-element)`; an object-spread row keeps `(unsupported spread-property)` marked; four spread rows.
+//! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): two rows re-pinned from `(ty dom NAME)` to `(ty name NAME)`; nothing else changed.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -569,7 +570,7 @@ fn rows() -> std::vec::Vec<Row> {
     ts(
       "TypeScript annotations",
       "x((e: Event): void => { return; });",
-      "(expr (call (name x) (arrow (params (bind e (ty dom Event))) (returns (ty void)) (body (return)))))",
+      "(expr (call (name x) (arrow (params (bind e (ty name Event))) (returns (ty void)) (body (return)))))",
       ": void",
       ": null"
     ),
@@ -667,7 +668,7 @@ fn rows() -> std::vec::Vec<Row> {
     ts(
       "a node list type",
       "let u: NodeListOf<HTMLElement> | null;",
-      "(let (bind u (ty union (ty nodelist (ty dom HTMLElement)) (ty null))))",
+      "(let (bind u (ty union (ty nodelist (ty name HTMLElement)) (ty null))))",
       "NodeListOf<HTMLElement>",
       "NodeListOf<Element>"
     ),

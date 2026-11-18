@@ -30,6 +30,7 @@
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): the hand pin for `export class`.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the hand pin for an optional call.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): the hand pin for a spread in a call, a `new` and an array.
+//! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): two expected digests re-pinned from `(ty dom NAME)` to `(ty name NAME)`; nothing else changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -261,7 +262,7 @@ fn an_arrow_keeps_its_types_only_in_the_typescript_reading() -> Result<(), Failu
   let body = vec![Stmt::Expression(arrow)];
   std::assert_eq!(
     of_body(body.clone(), true),
-    "(program (iife (expr (arrow (params (bind event (ty dom MouseEvent))) (returns (ty void)) (body (return))))))"
+    "(program (iife (expr (arrow (params (bind event (ty name MouseEvent))) (returns (ty void)) (body (return))))))"
   );
   std::assert_eq!(
     of_body(body, false),
@@ -1083,7 +1084,7 @@ fn a_class_digests_its_members_in_print_order_and_its_super_call_first() -> Resu
 #[test]
 fn a_node_list_type_digests_with_its_own_word() -> Result<(), Failure> {
   // Test: a `let` typed `NodeListOf<HTMLElement>`, in the TypeScript reading.
-  // Justification: written by hand from the grammar: `(ty nodelist (ty dom NAME))`. The element is a DOM type's
+  // Justification: written by hand from the grammar: `(ty nodelist (ty name NAME))`. The element is a DOM type's
   // own digest, so a printer that wrote another interface, or another container, disagrees with the model.
   let list = Ty::node_list(
     typewright::domain::ts_module::node_interface::NodeInterface::new(
@@ -1098,7 +1099,7 @@ fn a_node_list_type_digests_with_its_own_word() -> Result<(), Failure> {
       }],
       true
     ),
-    "(program (iife (let (bind u (ty nodelist (ty dom HTMLElement))))))"
+    "(program (iife (let (bind u (ty nodelist (ty name HTMLElement))))))"
   );
   Ok(())
 }

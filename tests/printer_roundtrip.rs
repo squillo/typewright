@@ -51,6 +51,7 @@
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `an_exported_class_is_emitted_for_the_oracle`: byte pins and the corpus pair `class_module`.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `optional_calls_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional_call`.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): `spreads_are_emitted_for_the_oracle`: byte pins and the corpus pair `spread`.
+//! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): the corpus word list expects `(ty name ` in place of `(ty dom `.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -815,7 +816,7 @@ fn the_generator_reaches_every_construct_the_digest_covers() -> Result<(), Failu
     "(iife",
     "(returns ",
     "(ty union ",
-    "(ty dom ",
+    "(ty name ",
     "(ty void)",
     "(ty null)",
     "(ty string)",

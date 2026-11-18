@@ -158,3 +158,4 @@ O152-an-exported-class-is-unread	oracle/src/digest.rs	oxc::ast::ast::Declaration
 O153-an-optional-call-reads-as-a-call	oracle/src/digest.rs	true => "(optcall ",	true => "(call ",	1	-
 O154-the-oracle-word-for-a-spread	oracle/src/digest.rs	out.push_str("(spread ");	out.push_str("(splat ");	1	-
 O155-a-spread-argument-reads-as-its-operand	oracle/src/digest.rs	spread_digest(spread, out);	expr(&spread.argument, out);	1	-
+O156-the-oracle-word-for-a-type-name-is-dom	oracle/src/digest.rs	out.push_str("(ty name ");	out.push_str("(ty dom ");	1	-
