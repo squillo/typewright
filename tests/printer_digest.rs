@@ -23,6 +23,7 @@
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): the hand pin for `(index EXPR KEY)`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the hand pin for `neg`, `pow` and `in`.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the hand pin for `switch`.
+//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `any`, function types and object types.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -954,6 +955,40 @@ fn a_switch_digests_its_cases_in_order_and_its_default_last() -> Result<(), Fail
   std::assert_eq!(
     of_body(vec![choice, empty], false),
     "(program (iife (switch (name a) (case (num 0x3ff0000000000000) (body (break))) (case (str \"b\") (body)) (default (body (expr (name c))))) (switch (name d))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn any_function_and_object_types_digest_with_their_own_words() -> Result<(), Failure> {
+  // Test: a `let` typed `any`, a function type, a function type in a union and an object type with a required
+  // and an optional member, in the TypeScript reading.
+  // Justification: written by hand from the grammar: `(ty any)`, `(ty fn (params (bind NAME TYPE)*) (returns
+  // TYPE))`, `(ty object ((prop|opt) NAME TYPE)*)`. An optional member under the word `prop` would let a printer
+  // that dropped the `?` agree with the model.
+  let declare = |text: &str, ty: Ty| -> Result<Stmt, Failure> {
+    Ok(Stmt::Let {
+      binding: typed(text, ty)?,
+      init: None,
+    })
+  };
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let callback = Ty::function(vec![(id("x")?, Ty::String)], Ty::Void);
+  let body = vec![
+    declare("a", Ty::Any)?,
+    declare("b", callback.clone())?,
+    declare("c", callback.or_null())?,
+    declare(
+      "d",
+      Ty::object(vec![
+        typewright::domain::ts_module::type_member::TypeMember::required(member("e")?, Ty::String),
+        typewright::domain::ts_module::type_member::TypeMember::optional(member("f")?, Ty::Number),
+      ]),
+    )?,
+  ];
+  std::assert_eq!(
+    of_body(body, true),
+    "(program (iife (let (bind a (ty any))) (let (bind b (ty fn (params (bind x (ty string))) (returns (ty void))))) (let (bind c (ty union (ty fn (params (bind x (ty string))) (returns (ty void))) (ty null)))) (let (bind d (ty object (prop e (ty string)) (opt f (ty number)))))))"
   );
   Ok(())
 }

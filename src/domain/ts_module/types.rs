@@ -32,6 +32,7 @@
 //!   (M1B's listed members, three of them).
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): `Undefined`, `Unknown`, `ArrayOf`, `PromiseOf` and `RecordOf`, appended last, with `array`, `promise` and `record`.
+//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `Any`, `FunctionOf` and `ObjectOf`, appended last, with `function` and `object`.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -60,6 +61,19 @@ pub enum TsType {
   PromiseOf(std::boxed::Box<TsType>),
   /// `Record<string, T>`: an object read by string keys, every value a `T`.
   RecordOf(std::boxed::Box<TsType>),
+  /// `any`: a value TypeScript does not check. Appended last (TW-11 L10), as the two below.
+  Any,
+  /// `(name: T, …) => R`, the type of a function. Every parameter is named and annotated, as a function type
+  /// requires. It is printed in parentheses wherever the bare form would read as another type: as a union
+  /// member (`(() => void) | null`), as an array element and as a return annotation.
+  FunctionOf {
+    /// The parameters, each a name and its type.
+    params: std::vec::Vec<(crate::domain::js_literal::js_ident::JsIdent, TsType)>,
+    /// What the function returns.
+    returns: std::boxed::Box<TsType>,
+  },
+  /// `{ name: T; other?: U }`, an object type (`type_member::TypeMember`); `{}` when it has no member.
+  ObjectOf(std::vec::Vec<crate::domain::ts_module::type_member::TypeMember>),
 }
 
 impl TsType {
@@ -99,6 +113,24 @@ impl TsType {
   /// `Record<string, value>`.
   pub fn record(value: TsType) -> TsType {
     TsType::RecordOf(std::boxed::Box::new(value))
+  }
+
+  /// `(name: T, …) => returns`.
+  pub fn function(
+    params: std::vec::Vec<(crate::domain::js_literal::js_ident::JsIdent, TsType)>,
+    returns: TsType,
+  ) -> TsType {
+    TsType::FunctionOf {
+      params,
+      returns: std::boxed::Box::new(returns),
+    }
+  }
+
+  /// `{ members }`.
+  pub fn object(
+    members: std::vec::Vec<crate::domain::ts_module::type_member::TypeMember>,
+  ) -> TsType {
+    TsType::ObjectOf(members)
   }
 }
 

@@ -21,6 +21,7 @@
 //!   `TsType::Boolean` print their keyword tokens; the named-type pin covers them.
 //! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 1 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): `undefined`, `unknown`, `T[]` (a union element grouped), `Promise<T>` and `Record<string, T>`, with a byte pin.
+//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `any`, function types and object types; a function type is grouped as a union member and an array element; `print_group` writes every group.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type(
@@ -47,16 +48,10 @@ pub(crate) fn print_type(
       writer.token(crate::domain::ts_module::token::Token::BooleanType)
     }
     crate::domain::ts_module::types::TsType::Union(left, right) => {
-      let grouped = std::matches!(**left, crate::domain::ts_module::types::TsType::Union(_, _));
-      if grouped {
-        writer.token(crate::domain::ts_module::token::Token::OpenParen);
-      }
-      print_type(writer, left);
-      if grouped {
-        writer.token(crate::domain::ts_module::token::Token::CloseParen);
-      }
+      // A function type in a union is grouped on either side: `() => A | B` is a function returning `A | B`.
+      print_group(writer, left, is_union(left) || is_function(left));
       writer.spaced(crate::domain::ts_module::token::Token::Pipe);
-      print_type(writer, right);
+      print_group(writer, right, is_function(right));
     }
     crate::domain::ts_module::types::TsType::Undefined => {
       writer.token(crate::domain::ts_module::token::Token::UndefinedType)
@@ -65,15 +60,9 @@ pub(crate) fn print_type(
       writer.token(crate::domain::ts_module::token::Token::UnknownType)
     }
     crate::domain::ts_module::types::TsType::ArrayOf(element) => {
-      // `A | B[]` is a union whose second member is an array, so a union element is grouped.
-      let grouped = is_union(element);
-      if grouped {
-        writer.token(crate::domain::ts_module::token::Token::OpenParen);
-      }
-      print_type(writer, element);
-      if grouped {
-        writer.token(crate::domain::ts_module::token::Token::CloseParen);
-      }
+      // `A | B[]` is a union whose second member is an array, and `() => A[]` a function returning an array,
+      // so a union or a function element is grouped.
+      print_group(writer, element, is_union(element) || is_function(element));
       writer.token(crate::domain::ts_module::token::Token::OpenBracket);
       writer.token(crate::domain::ts_module::token::Token::CloseBracket);
     }
@@ -91,7 +80,71 @@ pub(crate) fn print_type(
       print_type(writer, value);
       writer.token(crate::domain::ts_module::token::Token::GreaterThan);
     }
+    crate::domain::ts_module::types::TsType::Any => {
+      writer.token(crate::domain::ts_module::token::Token::AnyType)
+    }
+    crate::domain::ts_module::types::TsType::FunctionOf { params, returns } => {
+      writer.token(crate::domain::ts_module::token::Token::OpenParen);
+      for (index, (name, param)) in params.iter().enumerate() {
+        if index > 0 {
+          writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
+        }
+        writer.ident(name);
+        writer.token(crate::domain::ts_module::token::Token::Colon);
+        writer.space();
+        print_type(writer, param);
+      }
+      writer.token(crate::domain::ts_module::token::Token::CloseParen);
+      writer.spaced(crate::domain::ts_module::token::Token::Arrow);
+      print_type(writer, returns);
+    }
+    crate::domain::ts_module::types::TsType::ObjectOf(members) => {
+      writer.token(crate::domain::ts_module::token::Token::OpenBrace);
+      for (index, member) in members.iter().enumerate() {
+        match index {
+          0 => writer.space(),
+          _ => {
+            writer.token(crate::domain::ts_module::token::Token::Semicolon);
+            writer.space();
+          }
+        }
+        writer.member_name(&member.name);
+        if member.optional {
+          writer.token(crate::domain::ts_module::token::Token::Question);
+        }
+        writer.token(crate::domain::ts_module::token::Token::Colon);
+        writer.space();
+        print_type(writer, &member.ty);
+      }
+      if !members.is_empty() {
+        writer.space();
+      }
+      writer.token(crate::domain::ts_module::token::Token::CloseBrace);
+    }
   }
+}
+
+/// Writes `ty`, in parentheses when `grouped`.
+fn print_group(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  ty: &crate::domain::ts_module::types::TsType,
+  grouped: bool,
+) {
+  if grouped {
+    writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  }
+  print_type(writer, ty);
+  if grouped {
+    writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  }
+}
+
+/// Whether `ty` is a function type, which needs a group in a union and before `[]`.
+fn is_function(ty: &crate::domain::ts_module::types::TsType) -> bool {
+  std::matches!(
+    ty,
+    crate::domain::ts_module::types::TsType::FunctionOf { .. }
+  )
 }
 
 /// Whether `ty` is a union, the one type that needs a group before `[]`.
@@ -209,5 +262,81 @@ mod tests {
       ))),
       "Record< string, string[]>"
     );
+  }
+
+  #[test]
+  fn any_function_and_object_types_print_their_typescript_spelling() {
+    // Test: `any`; function types with no parameter and with two; a function type on each side of a union, as an
+    // array element, returning an array, a function and a union; object types empty, with a required and an
+    // optional member, holding a function type, and as an array element.
+    // Justification: `() => void | null` is a function returning `void | null`, and `() => string[]` one returning
+    // an array, so a function type is grouped as a union member and an array element, and nowhere else.
+    let name = |text: &str| match crate::domain::js_literal::js_ident::JsIdent::new(text) {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name {text:?}: {refusal}"),
+    };
+    let member = |text: &str| match crate::domain::ts_module::member_name::MemberName::new(text) {
+      std::result::Result::Ok(member) => member,
+      std::result::Result::Err(refusal) => std::panic!("fixture member {text:?}: {refusal}"),
+    };
+    let string = crate::domain::ts_module::types::TsType::String;
+    let void = crate::domain::ts_module::types::TsType::Void;
+    let function = crate::domain::ts_module::types::TsType::function;
+    let object = crate::domain::ts_module::types::TsType::object;
+    let array = crate::domain::ts_module::types::TsType::array;
+    let required = crate::domain::ts_module::type_member::TypeMember::required;
+    let optional = crate::domain::ts_module::type_member::TypeMember::optional;
+    let callback = || function(std::vec![], void.clone());
+    let cases = [
+      (crate::domain::ts_module::types::TsType::Any, "any"),
+      (callback(), "() => void"),
+      (
+        function(
+          std::vec![
+            (name("a"), string.clone()),
+            (name("b"), crate::domain::ts_module::types::TsType::Number)
+          ],
+          crate::domain::ts_module::types::TsType::Boolean,
+        ),
+        "(a: string, b: number) => boolean",
+      ),
+      (callback().or_null(), "(() => void) | null"),
+      (
+        crate::domain::ts_module::types::TsType::union(
+          crate::domain::ts_module::types::TsType::Null,
+          callback(),
+        ),
+        "null | (() => void)",
+      ),
+      (array(callback()), "(() => void)[]"),
+      (
+        function(std::vec![], array(string.clone())),
+        "() => string[]",
+      ),
+      (function(std::vec![], callback()), "() => () => void"),
+      (
+        function(std::vec![], string.clone().or_null()),
+        "() => string | null",
+      ),
+      (object(std::vec![]), "{}"),
+      (
+        object(std::vec![
+          required(member("a"), string.clone()),
+          optional(member("b"), crate::domain::ts_module::types::TsType::Number)
+        ]),
+        "{ a: string; b?: number }",
+      ),
+      (
+        object(std::vec![required(member("onDone"), callback())]),
+        "{ onDone: () => void }",
+      ),
+      (
+        array(object(std::vec![required(member("a"), string.clone())])),
+        "{ a: string }[]",
+      ),
+    ];
+    for (ty, expected) in cases {
+      std::assert_eq!(typed(&ty), expected, "{ty:?}");
+    }
   }
 }

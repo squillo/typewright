@@ -48,6 +48,7 @@
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): four LAST-POSITION type tokens, `undefined`, `unknown`, `Promise` and `Record`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): two LAST-POSITION tokens, `**` and `in`.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): two LAST-POSITION tokens, `switch` and `case`.
+//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): one LAST-POSITION token, `any`.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -196,6 +197,8 @@ pub(crate) enum Token {
   Switch,
   /// `case`, a reserved word.
   Case,
+  /// `any` (`TsType::Any`). Appended last (TW-11 L10).
+  AnyType,
 }
 
 impl Token {
@@ -273,6 +276,7 @@ impl Token {
       Token::In => "in",
       Token::Switch => "switch",
       Token::Case => "case",
+      Token::AnyType => "any",
     }
   }
 }
@@ -280,7 +284,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 71] = [
+  const ALL: [super::Token; 72] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -352,6 +356,7 @@ mod tests {
     super::Token::In,
     super::Token::Switch,
     super::Token::Case,
+    super::Token::AnyType,
   ];
 
   #[test]

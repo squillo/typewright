@@ -172,7 +172,7 @@ X168-a-catch-prints-as-finally	src/domain/ts_module/stmt_printer.rs	writer.space
 X169-the-digest-word-for-a-throw	tests/corpus/digest.rs	out.push_str("(throw ");	out.push_str("(return ");	1	-
 X170-the-digest-word-for-a-finally	tests/corpus/digest.rs	out.push_str(" (finally");	out.push_str(" (catch");	1	-
 X171-the-digest-word-for-a-break	tests/corpus/digest.rs	Stmt::Break => out.push_str("(break)"),	Stmt::Break => out.push_str("(continue)"),	1	-
-X172-a-union-element-of-an-array-is-not-grouped	src/domain/ts_module/type_printer.rs	let grouped = is_union(element);	let grouped = false;	1	-
+X172-a-union-element-of-an-array-is-not-grouped	src/domain/ts_module/type_printer.rs	print_group(writer, element, is_union(element) || is_function(element));	print_group(writer, element, is_function(element));	1	-
 X173-a-promise-prints-as-a-record	src/domain/ts_module/token.rs	Token::PromiseType => "Promise",	Token::PromiseType => "Record",	1	-
 X174-unknown-prints-as-undefined	src/domain/ts_module/token.rs	Token::UnknownType => "unknown",	Token::UnknownType => "undefined",	1	-
 X175-the-digest-word-for-an-array	tests/corpus/digest.rs	wrapped("(ty array ", of, out),	wrapped("(ty promise ", of, out),	1	-
@@ -206,3 +206,12 @@ X202-the-case-keyword-is-misspelt	src/domain/ts_module/token.rs	Token::Case => "
 X203-the-digest-word-for-a-case	tests/corpus/digest.rs	out.push_str(" (case ");	out.push_str(" (default ");	1	-
 X204-the-digest-word-for-a-default	tests/corpus/digest.rs	out.push_str(" (default (body");	out.push_str(" (case (body");	1	-
 X205-the-digest-word-for-a-switch	tests/corpus/digest.rs	out.push_str("(switch ");	out.push_str("(while ");	1	-
+X206-any-prints-as-unknown	src/domain/ts_module/type_printer.rs	writer.token(crate::domain::ts_module::token::Token::AnyType)	writer.token(crate::domain::ts_module::token::Token::UnknownType)	1	-
+X207-a-function-type-on-the-left-of-a-union-is-bare	src/domain/ts_module/type_printer.rs	print_group(writer, left, is_union(left) || is_function(left));	print_group(writer, left, is_union(left));	1	-
+X208-a-function-type-on-the-right-of-a-union-is-bare	src/domain/ts_module/type_printer.rs	print_group(writer, right, is_function(right));	print_group(writer, right, false);	1	-
+X209-a-function-type-array-element-is-bare	src/domain/ts_module/type_printer.rs	print_group(writer, element, is_union(element) || is_function(element));	print_group(writer, element, is_union(element));	1	-
+X210-an-optional-member-prints-as-required	src/domain/ts_module/type_printer.rs	if member.optional {	if false {	1	-
+X211-a-function-return-type-is-bare	src/domain/ts_module/return_annotation_printer.rs	crate::domain::ts_module::types::TsType::FunctionOf { .. }	crate::domain::ts_module::types::TsType::Any	1	-
+X212-the-digest-word-for-any	tests/corpus/digest.rs	TsType::Any => out.push_str("(ty any)"),	TsType::Any => out.push_str("(ty unknown)"),	1	-
+X213-an-optional-member-digests-as-required	tests/corpus/digest.rs	out.push_str(if member.optional { " (opt " } else { " (prop " });	out.push_str(" (prop ");	1	-
+X214-the-digest-word-for-a-function-type	tests/corpus/digest.rs	out.push_str("(ty fn (params");	out.push_str("(ty object (params");	1	-

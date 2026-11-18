@@ -70,6 +70,7 @@
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `object[key]` with a string or number literal key is `(index EXPR KEY)`, read, as an assignment target and as a chain element; a run-time key stays `(unsupported expression)`, an optional index is `(unsupported optional-index)`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the binary words `pow` (`**`) and `in`; a minus that is not of a bare numeric literal is `(unary neg EXPR)` (it was `(unsupported negation)`; no pinned row named that marker).
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `switch`, each case and the `default` in source order; a case body that is not exactly one block is `(unsupported case-form)`, since the printer writes no other.
+//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `(ty any)`, function types (`function_type`) and object types (`type_literal`), each in the one form the printer writes; anything else in them is marked.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -948,6 +949,9 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
     oxc::ast::ast::TSType::TSBooleanKeyword(_) => out.push_str("(ty boolean)"),
     oxc::ast::ast::TSType::TSUndefinedKeyword(_) => out.push_str("(ty undefined)"),
     oxc::ast::ast::TSType::TSUnknownKeyword(_) => out.push_str("(ty unknown)"),
+    oxc::ast::ast::TSType::TSAnyKeyword(_) => out.push_str("(ty any)"),
+    oxc::ast::ast::TSType::TSFunctionType(function) => function_type(function, out),
+    oxc::ast::ast::TSType::TSTypeLiteral(literal) => type_literal(literal, out),
     oxc::ast::ast::TSType::TSArrayType(array) => {
       out.push_str("(ty array ");
       ty(&array.element_type, out);
@@ -998,6 +1002,64 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
     }
     _ => out.push_str("(unsupported type)"),
   }
+}
+
+/// `(ty fn (params (bind NAME TYPE)*) (returns TYPE))` for a function type whose every parameter is one plain
+/// annotated name, with no type parameter, `this` parameter, rest, default or `?`: the one form the printer
+/// writes. Anything else is `(unsupported function-type-form)`.
+fn function_type(function: &oxc::ast::ast::TSFunctionType, out: &mut Sink<'_>) {
+  let plain = function.type_parameters.is_none()
+    && function.this_param.is_none()
+    && function.params.rest.is_none()
+    && function.params.items.iter().all(|parameter| {
+      parameter.initializer.is_none() && !parameter.optional && parameter.type_annotation.is_some()
+    });
+  if !plain {
+    out.push_str("(unsupported function-type-form)");
+    return;
+  }
+  out.push_str("(ty fn (params");
+  for parameter in &function.params.items {
+    out.push(' ');
+    binding(
+      &parameter.pattern,
+      parameter.type_annotation.as_deref(),
+      out,
+    );
+  }
+  out.push_str(") (returns ");
+  ty(&function.return_type.type_annotation, out);
+  out.push_str("))");
+}
+
+/// `(ty object ((prop|opt) NAME TYPE)*)` for an object type of plain property signatures: a name a `.` could
+/// read, an annotation, no `readonly`, nothing computed. Any other member is `(unsupported type-member)`.
+fn type_literal(literal: &oxc::ast::ast::TSTypeLiteral, out: &mut Sink<'_>) {
+  out.push_str("(ty object");
+  for member in &literal.members {
+    out.push(' ');
+    let oxc::ast::ast::TSSignature::TSPropertySignature(property) = member else {
+      out.push_str("(unsupported type-member)");
+      continue;
+    };
+    match (&property.key, &property.type_annotation) {
+      (
+        oxc::ast::ast::PropertyKey::StaticIdentifier(name),
+        std::option::Option::Some(annotation),
+      ) if !property.computed && !property.readonly => {
+        out.push_str(match property.optional {
+          true => "(opt ",
+          false => "(prop ",
+        });
+        out.push_str(name.name.as_str());
+        out.push(' ');
+        ty(&annotation.type_annotation, out);
+        out.push(')');
+      }
+      _ => out.push_str("(unsupported type-member)"),
+    }
+  }
+  out.push(')');
 }
 
 /// The non-union, non-parenthesised members of a type, left to right.

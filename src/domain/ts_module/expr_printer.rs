@@ -67,6 +67,7 @@
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the `OptionalMember` arm (`?.`), and the two groups the grammar demands: a chain as a `new` callee and as the object of an assignment target; one byte-pin test.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `object[key]` (`Reference::Index`) prints through `print_key`, groups its object as a member does, continues an optional chain, and is grouped as an assignment target whose object is a chain.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `-x`, `a ** b` (right-associative; a prefix-operator left operand grouped) and `k in o`.
+//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `print_signature` writes its return type through `return_annotation_printer`, which groups a function type.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -246,7 +247,9 @@ pub(crate) fn print_signature(
     crate::domain::ts_module::binding_printer::print_binding,
   );
   writer.token(crate::domain::ts_module::token::Token::CloseParen);
-  crate::domain::ts_module::annotation_printer::print_annotation(writer, returns, projection);
+  crate::domain::ts_module::return_annotation_printer::print_return_annotation(
+    writer, returns, projection,
+  );
 }
 
 /// Writes a literal: a string through the one encoder, a number through the writer's number rule,
@@ -897,6 +900,36 @@ mod tests {
       &bin(or, name("a"), arrow(void)),
       "a || ((): void => {})",
       "a || (() => {})",
+    );
+  }
+
+  #[test]
+  fn a_function_return_type_is_grouped() {
+    // Test: an arrow whose return type is a function type prints it in parentheses; one whose return type is an
+    // object type or a union does not.
+    // Justification: an arrow's own `=>` follows its return type, so `(): () => void => {}` would ask the parser
+    // where the return type ends; with the group it never has to.
+    let arrow = |returns: crate::domain::ts_module::types::TsType| {
+      crate::domain::ts_module::expr::Expr::arrow(
+        std::vec![],
+        std::option::Option::Some(returns),
+        std::vec![],
+      )
+    };
+    let callback = crate::domain::ts_module::types::TsType::function(
+      std::vec![],
+      crate::domain::ts_module::types::TsType::Void,
+    );
+    pins(&arrow(callback), "(): (() => void) => {}", "() => {}");
+    pins(
+      &arrow(crate::domain::ts_module::types::TsType::object(std::vec![])),
+      "(): {} => {}",
+      "() => {}",
+    );
+    pins(
+      &arrow(crate::domain::ts_module::types::TsType::String.or_null()),
+      "(): string | null => {}",
+      "() => {}",
     );
   }
 

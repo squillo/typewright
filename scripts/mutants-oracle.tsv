@@ -134,3 +134,7 @@ O128-the-oracle-word-for-a-negation	oracle/src/digest.rs	out.push_str("(unary ne
 O129-the-oracle-word-for-a-default	oracle/src/digest.rs	std::option::Option::None => out.push_str(" (default"),	std::option::Option::None => out.push_str(" (case"),	1	-
 O130-a-case-body-that-is-not-a-block-vanishes	oracle/src/digest.rs	_ => out.push_str(" (unsupported case-form)"),	_ => {}	1	-
 O131-the-oracle-word-for-a-switch	oracle/src/digest.rs	out.push_str("(switch ");	out.push_str("(while ");	1	-
+O132-the-oracle-word-for-any	oracle/src/digest.rs	TSAnyKeyword(_) => out.push_str("(ty any)"),	TSAnyKeyword(_) => out.push_str("(ty unknown)"),	1	-
+O133-an-optional-member-reads-as-required	oracle/src/digest.rs	true => "(opt ",	true => "(prop ",	1	-
+O134-a-readonly-member-is-read-as-plain	oracle/src/digest.rs	) if !property.computed && !property.readonly => {	) if !property.computed => {	1	-
+O135-an-optional-parameter-is-read-as-plain	oracle/src/digest.rs	parameter.initializer.is_none() && !parameter.optional && parameter.type_annotation.is_some()	parameter.initializer.is_none() && parameter.type_annotation.is_some()	1	-

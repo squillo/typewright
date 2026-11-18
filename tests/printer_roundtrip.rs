@@ -44,6 +44,7 @@
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `optional_chains_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `negation_power_and_in_are_emitted_for_the_oracle`: byte pins and the corpus pair `power`.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `a_switch_is_emitted_for_the_oracle`: byte pins and the corpus pair `switch`.
+//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `any_function_and_object_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `fntypes`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2616,5 +2617,81 @@ fn a_switch_is_emitted_for_the_oracle() -> Result<(), Failure> {
   );
   std::assert!(artifact.ts().contains("const v: number = 1;"));
   corpus::emit("switch", &module)?;
+  Ok(())
+}
+
+#[test]
+fn any_function_and_object_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script declaring `let`s typed `any`, a two-parameter function type, a function type in a
+  // union, an object type with required, optional and function-typed members and an array of object types, and an
+  // arrow whose return type is a function type, prints the pinned JavaScript and TypeScript and is written to the
+  // corpus as `fntypes`.
+  // Justification: oxc reads each type back, so a function type left bare in a union (another type), a dropped
+  // `?` or a return type the parser ends early gives a digest that differs from the model's; every type is gone
+  // from the JavaScript, which the erasure check compares with oxc's own strip.
+  type Ty = typewright::domain::ts_module::types::TsType;
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let required = typewright::domain::ts_module::type_member::TypeMember::required;
+  let declare = |text: &str, ty: Ty| -> Result<Stmt, Failure> {
+    Ok(Stmt::Let {
+      binding: typewright::domain::ts_module::binding::Binding::typed(ident(text)?, ty),
+      init: None,
+    })
+  };
+  let callback = || Ty::function(vec![], Ty::Void);
+  let body = vec![
+    declare("a", Ty::Any)?,
+    declare(
+      "b",
+      Ty::function(
+        vec![(ident("x")?, Ty::String), (ident("y")?, Ty::Number)],
+        Ty::Boolean,
+      ),
+    )?,
+    declare("c", callback().or_null())?,
+    declare(
+      "d",
+      Ty::object(vec![
+        required(member("id")?, Ty::String),
+        typewright::domain::ts_module::type_member::TypeMember::optional(
+          member("label")?,
+          Ty::String,
+        ),
+        required(member("onDone")?, callback()),
+      ]),
+    )?,
+    declare(
+      "e",
+      Ty::array(Ty::object(vec![required(member("a")?, Ty::String)])),
+    )?,
+    Stmt::Const {
+      binding: typewright::domain::ts_module::binding::Binding::untyped(ident("f")?),
+      init: Expr::arrow(
+        vec![],
+        Some(callback()),
+        vec![Stmt::Return(Some(Expr::arrow(vec![], None, vec![])))],
+      ),
+    },
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  let a;\n  let b;\n  let c;\n  let d;\n  let e;\n  const f = () => {\n    return () => {};\n  };\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  let a: any;\n  let b: (x: string, y: number) => boolean;\n  let c: (() => void) | null;\n  let d: { id: string; label?: string; onDone: () => void };\n  let e: { a: string }[];\n  const f = (): (() => void) => {\n    return () => {};\n  };\n})();\n"
+  );
+  corpus::emit("fntypes", &module)?;
   Ok(())
 }

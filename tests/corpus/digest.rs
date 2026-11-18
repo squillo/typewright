@@ -75,6 +75,7 @@
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): a computed member is `(index EXPR (str STR))` or `(index EXPR (num N))`; it continues an optional chain as a member does.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the unary word `neg` and the binary words `pow` and `in`; a minus on a number printed bare digests as the negative number.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `(switch EXPR (case EXPR (body STMT*))* [(default (body STMT*))])`.
+//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `(ty any)`, `(ty fn (params (bind NAME TYPE)*) (returns TYPE))` and `(ty object ((prop|opt) NAME TYPE)*)`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -705,6 +706,31 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
     typewright::domain::ts_module::types::TsType::ArrayOf(of) => wrapped("(ty array ", of, out),
     typewright::domain::ts_module::types::TsType::PromiseOf(of) => wrapped("(ty promise ", of, out),
     typewright::domain::ts_module::types::TsType::RecordOf(of) => wrapped("(ty record ", of, out),
+    typewright::domain::ts_module::types::TsType::Any => out.push_str("(ty any)"),
+    typewright::domain::ts_module::types::TsType::FunctionOf { params, returns } => {
+      out.push_str("(ty fn (params");
+      for (name, param) in params {
+        out.push_str(" (bind ");
+        out.push_str(name.as_str());
+        out.push(' ');
+        ty(param, out);
+        out.push(')');
+      }
+      out.push_str(") (returns ");
+      ty(returns, out);
+      out.push_str("))");
+    }
+    typewright::domain::ts_module::types::TsType::ObjectOf(members) => {
+      out.push_str("(ty object");
+      for member in members {
+        out.push_str(if member.optional { " (opt " } else { " (prop " });
+        out.push_str(member.name.as_str());
+        out.push(' ');
+        ty(&member.ty, out);
+        out.push(')');
+      }
+      out.push(')');
+    }
     typewright::domain::ts_module::types::TsType::Union(_, _) => {
       let mut members = Vec::new();
       flatten(annotation, &mut members);
