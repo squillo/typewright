@@ -22,6 +22,7 @@
 //! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 1 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): `undefined`, `unknown`, `T[]` (a union element grouped), `Promise<T>` and `Record<string, T>`, with a byte pin.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `any`, function types and object types; a function type is grouped as a union member and an array element; `print_group` writes every group.
+//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf< T>`, with a byte pin.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type(
@@ -120,6 +121,14 @@ pub(crate) fn print_type(
         writer.space();
       }
       writer.token(crate::domain::ts_module::token::Token::CloseBrace);
+    }
+    crate::domain::ts_module::types::TsType::NodeListOf(of) => {
+      writer.token(crate::domain::ts_module::token::Token::NodeListOfType);
+      writer.token(crate::domain::ts_module::token::Token::LessThan);
+      writer.fixed(crate::domain::ts_module::dom_interface::DomInterface::text(
+        of.interface(),
+      ));
+      writer.token(crate::domain::ts_module::token::Token::GreaterThan);
     }
   }
 }
@@ -338,5 +347,29 @@ mod tests {
     for (ty, expected) in cases {
       std::assert_eq!(typed(&ty), expected, "{ty:?}");
     }
+  }
+
+  #[test]
+  fn a_node_list_prints_its_typescript_spelling() {
+    // Test: `NodeListOf` of `HTMLElement` alone, in a union with `null`, and as an array element.
+    // Justification: the writer's boundary rule spaces a `<` before a letter, so the type reads `NodeListOf<
+    // HTMLElement>`; it is a type reference, which needs no group as a union member or an array element.
+    let node =
+      |interface| match crate::domain::ts_module::node_interface::NodeInterface::new(interface) {
+        std::result::Result::Ok(node) => node,
+        std::result::Result::Err(refusal) => std::panic!("fixture node {interface:?}: {refusal}"),
+      };
+    let list = crate::domain::ts_module::types::TsType::node_list(node(
+      crate::domain::ts_module::dom_interface::DomInterface::HtmlElement,
+    ));
+    std::assert_eq!(typed(&list), "NodeListOf< HTMLElement>");
+    std::assert_eq!(
+      typed(&list.clone().or_null()),
+      "NodeListOf< HTMLElement> | null"
+    );
+    std::assert_eq!(
+      typed(&crate::domain::ts_module::types::TsType::array(list)),
+      "NodeListOf< HTMLElement>[]"
+    );
   }
 }

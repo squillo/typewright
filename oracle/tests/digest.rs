@@ -40,6 +40,7 @@
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): six type rows: `any`, a function type, a function type grouped in a union, an object type, and the two marked forms (a readonly member, an optional parameter).
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): three `as` rows: an assertion, one ending a chain, one of a sum under a product.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): eight class rows: fields, a constructor and a method reading `this`; a derived constructor calling `super`; members named like modifiers; a grouped base; a typed class; and the marked forms (a getter, a readonly field, `implements`).
+//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): one `NodeListOf` row, in a union.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -659,6 +660,13 @@ fn rows() -> std::vec::Vec<Row> {
       "(let (bind u (ty object (unsupported type-member))))",
       "readonly a",
       "a"
+    ),
+    ts(
+      "a node list type",
+      "let u: NodeListOf<HTMLElement> | null;",
+      "(let (bind u (ty union (ty nodelist (ty dom HTMLElement)) (ty null))))",
+      "NodeListOf<HTMLElement>",
+      "NodeListOf<Element>"
     ),
     ts(
       "a function type with an optional parameter is outside the grammar",

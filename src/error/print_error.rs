@@ -19,6 +19,7 @@
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `JsonNumberNotExact` and `JsonTooDeep`, appended last, both produced by `json_expr`.
 //! - 2026-11-15T07:10:00Z @AI(PRD-875-EXT plan phase 9, Scott's card 2026-11-15 "Delete after a census"): `CommentLineTerminator`, `CommentCloser` and `CommentScriptDataHazard` are DELETED with their one message test. Nothing ever produced them: they were chartered for a comment that refuses, and the comment encoder (`js_literal::encode_comment`) neutralises the same three things and never refuses. Census before the delete: no hit outside this file in this repository, the OS tree's crates, vendor and snapps, or the Nimble and Strataform checkouts. The crate is unpublished.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `ReservedClassMember` and `SuperCallMismatch` and `DuplicateClassMember`, appended last, all three produced by `class_decl::ClassDecl::new`.
+//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NotANode`, appended last, produced by `node_interface::NodeInterface::new`.
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -100,6 +101,14 @@ pub enum PrintError {
     name: std::string::String,
     /// Whether the two are static members.
     is_static: bool,
+  },
+  /// A DOM interface that is not a `Node` was given as what a `NodeListOf<T>` holds, which TypeScript refuses
+  /// (`NodeListOf<TNode extends Node>`). Returned only by
+  /// `domain::ts_module::node_interface::NodeInterface::new`. Appended last (TW-11 L10).
+  #[error("`{}` is not a Node, so a NodeListOf cannot hold it", .interface.text())]
+  NotANode {
+    /// The refused interface.
+    interface: crate::domain::ts_module::dom_interface::DomInterface,
   },
 }
 

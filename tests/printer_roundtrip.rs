@@ -47,6 +47,7 @@
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `any_function_and_object_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `fntypes`.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `assertions_are_emitted_for_the_oracle`: byte pins and the corpus pair `assert`.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `classes_are_emitted_for_the_oracle`: byte pins and the corpus pair `class`.
+//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `node_list_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `nodelist`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2948,5 +2949,53 @@ fn classes_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  class Counter {\n    static made: number = 0;\n    count: number;\n    label = 'c';\n    constructor(start: number) {\n      this.count = start;\n    }\n    step(by: number): number {\n      this.count = this.count + by;\n      return this.count;\n    }\n    static async load() {}\n  }\n  class Named extends Counter {\n    constructor(start) {\n      super(start, 'x');\n      this.label = 'n';\n    }\n  }\n  class Odd {\n    static;\n    get = 1;\n    static static = 2;\n    async() {}\n    static get() {}\n    static async async() {}\n  }\n  class Empty {}\n  class Late extends (a || b) {}\n  class Made extends make() {}\n})();\n"
   );
   corpus::emit("class", &module)?;
+  Ok(())
+}
+
+#[test]
+fn node_list_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script declaring `let`s typed `NodeListOf<HTMLElement>`, `NodeListOf<Element> | null` and
+  // `NodeListOf<HTMLInputElement>[]` prints the pinned bytes twice and is written to the corpus as `nodelist`.
+  // Justification: oxc reads each type back, so a printer that wrote another container or another interface gives
+  // a digest that differs from the model's; every type is gone from the JavaScript, which the erasure check
+  // compares with oxc's own strip.
+  type Ty = typewright::domain::ts_module::types::TsType;
+  type Dom = typewright::domain::ts_module::dom_interface::DomInterface;
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let list = |interface| -> Result<Ty, Failure> {
+    Ok(Ty::node_list(
+      typewright::domain::ts_module::node_interface::NodeInterface::new(interface)?,
+    ))
+  };
+  let declare = |text: &str, ty: Ty| -> Result<Stmt, Failure> {
+    Ok(Stmt::Let {
+      binding: typewright::domain::ts_module::binding::Binding::typed(ident(text)?, ty),
+      init: None,
+    })
+  };
+  let body = vec![
+    declare("a", list(Dom::HtmlElement)?)?,
+    declare("b", list(Dom::Element)?.or_null())?,
+    declare("c", Ty::array(list(Dom::HtmlInputElement)?))?,
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  let a;\n  let b;\n  let c;\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  let a: NodeListOf< HTMLElement>;\n  let b: NodeListOf< Element> | null;\n  let c: NodeListOf< HTMLInputElement>[];\n})();\n"
+  );
+  corpus::emit("nodelist", &module)?;
   Ok(())
 }

@@ -31,6 +31,8 @@
 //!          | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] (body STMT*)) | (await EXPR)
 //!          | (template STR (EXPR STR)+)   the COOKED text of each part; a template with no hole is unsupported
 //! TYPE    := (ty dom NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
+//!          | (ty undefined|unknown|any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE) | (ty nodelist TYPE)
+//!          | (ty fn (params (bind NAME TYPE)*) (returns TYPE)) | (ty object ((prop|opt) NAME TYPE)*)
 //! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
 //! ```
 //!
@@ -75,6 +77,7 @@
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `(ty any)`, function types (`function_type`) and object types (`type_literal`), each in the one form the printer writes; anything else in them is marked.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `x as T` is `(as EXPR TYPE)`.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): a class declaration is `(class NAME [(extends EXPR)] MEMBER*)` with `(field …)`, `(constructor …)` and `(method …)` members in source order, else `(unsupported class-form)` or `(unsupported class-member)`; `this` is `(this)`; a call of `super` is `(super EXPR*)`.
+//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf<T>` is `(ty nodelist TYPE)`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1113,6 +1116,11 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
           }
           ("Record", [oxc::ast::ast::TSType::TSStringKeyword(_), value]) => {
             out.push_str("(ty record ");
+            ty(value, out);
+            out.push(')');
+          }
+          ("NodeListOf", [value]) => {
+            out.push_str("(ty nodelist ");
             ty(value, out);
             out.push(')');
           }

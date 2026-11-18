@@ -249,3 +249,8 @@ X245-the-digest-word-for-a-super-call	tests/corpus/digest.rs	out.push_str(" (exp
 X246-the-digest-word-for-a-method	tests/corpus/digest.rs	out.push_str(" (method ");	out.push_str(" (fn ");	1	-
 X247-the-digest-drops-an-async-method-word	tests/corpus/digest.rs	    if method.is_async {	    if false {	1	-
 X248-the-digest-word-for-this	tests/corpus/digest.rs	typewright::domain::ts_module::expr::Expr::This => out.push_str("(this)"),	typewright::domain::ts_module::expr::Expr::This => out.push_str("(self)"),	1	-
+X249-a-node-list-prints-as-a-promise	src/domain/ts_module/type_printer.rs	writer.token(crate::domain::ts_module::token::Token::NodeListOfType);	writer.token(crate::domain::ts_module::token::Token::PromiseType);	1	-
+X250-a-button-is-not-a-node	src/domain/ts_module/dom_interface.rs	| DomInterface::HtmlButtonElement => true,	| DomInterface::HtmlButtonElement => false,	1	-
+X251-a-response-is-a-node	src/domain/ts_module/dom_interface.rs	| DomInterface::Response => false,	| DomInterface::Response => true,	1	-
+X252-a-node-interface-skips-its-check	src/domain/ts_module/node_interface.rs	match crate::domain::ts_module::dom_interface::DomInterface::is_node(interface) {	match true {	1	-
+X253-the-digest-word-for-a-node-list	tests/corpus/digest.rs	"(ty nodelist ",	"(ty nodes ",	1	-

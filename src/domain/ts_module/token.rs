@@ -50,6 +50,7 @@
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): two LAST-POSITION tokens, `switch` and `case`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): one LAST-POSITION token, `any`.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): six LAST-POSITION tokens, `class`, `extends`, `static`, `this`, `super` and `constructor`, and a test that the first five are reserved words.
+//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): one LAST-POSITION token, `NodeListOf`.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -213,6 +214,8 @@ pub(crate) enum Token {
   /// `constructor`, the one method name a class reads as its constructor. Not a reserved word: a field or
   /// method of that name is refused by `class_decl::ClassDecl::new` instead.
   Constructor,
+  /// `NodeListOf` (`TsType::NodeListOf`). Appended last (TW-11 L10).
+  NodeListOfType,
 }
 
 impl Token {
@@ -297,6 +300,7 @@ impl Token {
       Token::This => "this",
       Token::Super => "super",
       Token::Constructor => "constructor",
+      Token::NodeListOfType => "NodeListOf",
     }
   }
 }
@@ -304,7 +308,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 78] = [
+  const ALL: [super::Token; 79] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -383,6 +387,7 @@ mod tests {
     super::Token::This,
     super::Token::Super,
     super::Token::Constructor,
+    super::Token::NodeListOfType,
   ];
 
   #[test]

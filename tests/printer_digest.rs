@@ -26,6 +26,7 @@
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `any`, function types and object types.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `as`, in both readings.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the hand pin for a class, in both readings.
+//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `NodeListOf`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1072,6 +1073,29 @@ fn a_class_digests_its_members_in_print_order_and_its_super_call_first() -> Resu
   std::assert_eq!(
     of_body(vec![Stmt::Class(declared)], false),
     "(program (iife (class A (extends (name B)) (field static x (init (num 0x3ff0000000000000))) (field y) (constructor (params (bind p)) (body (expr (super (name p))) (expr (this)))) (method static async m (params (bind q)) (body (return))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_node_list_type_digests_with_its_own_word() -> Result<(), Failure> {
+  // Test: a `let` typed `NodeListOf<HTMLElement>`, in the TypeScript reading.
+  // Justification: written by hand from the grammar: `(ty nodelist (ty dom NAME))`. The element is a DOM type's
+  // own digest, so a printer that wrote another interface, or another container, disagrees with the model.
+  let list = Ty::node_list(
+    typewright::domain::ts_module::node_interface::NodeInterface::new(
+      typewright::domain::ts_module::dom_interface::DomInterface::HtmlElement,
+    )?,
+  );
+  std::assert_eq!(
+    of_body(
+      vec![Stmt::Let {
+        binding: typed("u", list)?,
+        init: None,
+      }],
+      true
+    ),
+    "(program (iife (let (bind u (ty nodelist (ty dom HTMLElement))))))"
   );
   Ok(())
 }

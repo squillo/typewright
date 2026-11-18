@@ -152,3 +152,5 @@ O146-the-oracle-drops-a-static-method-word	oracle/src/digest.rs	out.push_str("st
 O147-the-oracle-drops-an-async-method-word	oracle/src/digest.rs	if function.r#async {	if false {	2	-
 O148-the-oracle-drops-a-field-type	oracle/src/digest.rs	= &field.type_annotation {	= &field.type_annotation.as_ref().filter(|_| false) {	1	-
 O149-the-oracle-drops-a-field-value	oracle/src/digest.rs	= &field.value {	= &field.value.as_ref().filter(|_| false) {	1	-
+O150-a-node-list-is-unread	oracle/src/digest.rs	("NodeListOf", [value]) => {	("NodeList", [value]) => {	1	-
+O151-the-oracle-word-for-a-node-list	oracle/src/digest.rs	out.push_str("(ty nodelist ");	out.push_str("(ty nodes ");	1	-

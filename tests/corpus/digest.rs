@@ -36,6 +36,9 @@
 //! OP       := eq | ne | and | or | instanceof | add | gt | sub | mul | div | rem | lt | le | ge
 //! TYPE     := (ty dom NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
 //!           | (ty union TYPE TYPE+)                               nested unions are FLATTENED
+//!           | (ty undefined) | (ty unknown) | (ty any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE)
+//!           | (ty fn (params (bind NAME TYPE)*) (returns TYPE)) | (ty object ((prop|opt) NAME TYPE)*)
+//!           | (ty nodelist (ty dom NAME))
 //! NUM      := NaN | 0x followed by the 16 hex digits of the f64's IEEE-754 bits (so 0 and -0 differ)
 //! STR      := " ... " where `"` and `\` are escaped with a backslash and every char below U+0020 or above
 //!             U+007E is written \u{hex} (lowercase hex, no padding)
@@ -80,6 +83,7 @@
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `(ty any)`, `(ty fn (params (bind NAME TYPE)*) (returns TYPE))` and `(ty object ((prop|opt) NAME TYPE)*)`.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `(as EXPR TYPE)` in the TypeScript reading; the JavaScript reading is the value alone.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `(class …)` with its fields, constructor (a derived one's body opens with `(expr (super …))`) and methods, and `(this)`.
+//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `(ty nodelist (ty dom NAME))`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -813,6 +817,11 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
       ty(returns, out);
       out.push_str("))");
     }
+    typewright::domain::ts_module::types::TsType::NodeListOf(of) => wrapped(
+      "(ty nodelist ",
+      &typewright::domain::ts_module::types::TsType::Dom(of.interface()),
+      out,
+    ),
     typewright::domain::ts_module::types::TsType::ObjectOf(members) => {
       out.push_str("(ty object");
       for member in members {

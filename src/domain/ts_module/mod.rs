@@ -41,6 +41,7 @@
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `try_rest` (L7) and `index_key` (L4) were declared without a line here; `switch_case` declared, appended last.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `type_member` and `return_annotation_printer` declared, appended last.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `class_field`, `class_constructor`, `class_method`, `class_decl` and `class_printer` declared, appended last.
+//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `node_interface` declared, appended last.
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `json_expr` declared, appended last.
 
 pub mod decl;
@@ -120,3 +121,5 @@ pub mod class_decl;
 pub mod class_field;
 pub mod class_method;
 pub(crate) mod class_printer;
+// PRD-875-EXT TW-11 L10: a DOM interface that is a node, what a `NodeListOf<T>` holds, appended last.
+pub mod node_interface;

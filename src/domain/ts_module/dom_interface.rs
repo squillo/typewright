@@ -21,6 +21,7 @@
 //!   `KeyboardEvent`, and `Response` (WHATWG Fetch's class, a global like the DOM's; the type of
 //!   what `fetch` resolves to).
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `is_node`, which `NodeInterface` asks.
 
 /// A DOM interface a generated script names as a type or reads as a class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -70,6 +71,23 @@ impl DomInterface {
       DomInterface::HtmlButtonElement => "HTMLButtonElement",
       DomInterface::KeyboardEvent => "KeyboardEvent",
       DomInterface::Response => "Response",
+    }
+  }
+
+  /// Whether the interface is a `Node` (an element), the one kind of type a `NodeListOf<T>` may hold
+  /// (`node_interface::NodeInterface`). Exhaustive, so an interface added later is classified here first.
+  pub const fn is_node(self) -> bool {
+    match self {
+      DomInterface::Element
+      | DomInterface::HtmlElement
+      | DomInterface::HtmlVideoElement
+      | DomInterface::HtmlFormElement
+      | DomInterface::HtmlInputElement
+      | DomInterface::HtmlButtonElement => true,
+      DomInterface::Event
+      | DomInterface::MouseEvent
+      | DomInterface::KeyboardEvent
+      | DomInterface::Response => false,
     }
   }
 }

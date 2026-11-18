@@ -7,7 +7,7 @@
 //!
 //! The body model refers to a `TsType` from exactly two annotation slots, a `Binding`'s (`binding`)
 //! and an arrow's return (`expr::Expr::Arrow`). The JavaScript projection erases both, and the
-//! Python printer (W5-HERMES) maps or refuses each type. There is no type-assertion node.
+//! Python printer (W5-HERMES) maps or refuses each type. A type assertion is an expression, `Expr::As`.
 //!
 //! CLOSED: the DOM interfaces the first generated seam needs (`Dom`, spelled by
 //! `dom_interface::DomInterface`'s one table, the same text an `instanceof` class read prints),
@@ -33,6 +33,7 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): `Undefined`, `Unknown`, `ArrayOf`, `PromiseOf` and `RecordOf`, appended last, with `array`, `promise` and `record`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `Any`, `FunctionOf` and `ObjectOf`, appended last, with `function` and `object`.
+//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf`, appended last, with `node_list`; the module paragraph no longer says there is no type-assertion node (`Expr::As` is one).
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -74,6 +75,9 @@ pub enum TsType {
   },
   /// `{ name: T; other?: U }`, an object type (`type_member::TypeMember`); `{}` when it has no member.
   ObjectOf(std::vec::Vec<crate::domain::ts_module::type_member::TypeMember>),
+  /// `NodeListOf<T>`, what `querySelectorAll` returns, holding a node interface (`node_interface::NodeInterface`,
+  /// which cannot be an event or a response). Appended last (TW-11 L10).
+  NodeListOf(crate::domain::ts_module::node_interface::NodeInterface),
 }
 
 impl TsType {
@@ -131,6 +135,11 @@ impl TsType {
     members: std::vec::Vec<crate::domain::ts_module::type_member::TypeMember>,
   ) -> TsType {
     TsType::ObjectOf(members)
+  }
+
+  /// `NodeListOf<of>`.
+  pub fn node_list(of: crate::domain::ts_module::node_interface::NodeInterface) -> TsType {
+    TsType::NodeListOf(of)
   }
 }
 
