@@ -264,3 +264,4 @@ X260-an-optional-call-is-not-wrapped-in-the-digest	tests/corpus/digest.rs	typewr
 X261-the-spread-token-is-misspelt	src/domain/ts_module/token.rs	Token::Spread => "...",	Token::Spread => "..",	1	-
 X262-a-spread-prints-no-dots	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::Spread);	();	1	-
 X263-the-digest-word-for-a-spread	tests/corpus/digest.rs	out.push_str("(spread ");	out.push_str("(splat ");	1	-
+X264-the-unknown-marker-has-no-spelling	src/domain/typed/unknown.rs	std::option::Option::Some(crate::domain::ts_module::types::TsType::Unknown)	std::option::Option::None	1	-
