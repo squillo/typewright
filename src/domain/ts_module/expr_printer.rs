@@ -68,6 +68,7 @@
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `object[key]` (`Reference::Index`) prints through `print_key`, groups its object as a member does, continues an optional chain, and is grouped as an assignment target whose object is a chain.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `-x`, `a ** b` (right-associative; a prefix-operator left operand grouped) and `k in o`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `print_signature` writes its return type through `return_annotation_printer`, which groups a function type.
+//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `(value as T)`, in its own parentheses in both projections; a value at comparison level or looser is grouped inside.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -184,6 +185,19 @@ pub(crate) fn print_expr(
       let loose = crate::domain::ts_module::precedence::Precedence::of(operand)
         < crate::domain::ts_module::precedence::Precedence::Unary;
       print_wrapped(writer, operand, loose, projection);
+    }
+    crate::domain::ts_module::expr::Expr::As { value, ty } => {
+      // `as` binds like a comparison, so a value at that level or looser is grouped inside the assertion.
+      let asserts = crate::domain::ts_module::projection::Projection::prints_types(projection);
+      let loose_value = crate::domain::ts_module::precedence::Precedence::of(value)
+        <= crate::domain::ts_module::precedence::Precedence::Relational;
+      writer.token(crate::domain::ts_module::token::Token::OpenParen);
+      print_wrapped(writer, value, loose_value, projection);
+      if asserts {
+        writer.spaced(crate::domain::ts_module::token::Token::As);
+        crate::domain::ts_module::type_printer::print_type(writer, ty);
+      }
+      writer.token(crate::domain::ts_module::token::Token::CloseParen);
     }
   }
 }
@@ -2047,6 +2061,79 @@ mod tests {
       &crate::domain::ts_module::expr::Expr::logical_not(has),
       "!('k' in o)",
       "!('k' in o)",
+    );
+  }
+
+  #[test]
+  fn an_assertion_prints_in_its_own_parentheses_in_both_projections() {
+    // Test: `(a as string)`; a member of an assertion; an assertion of a sum (bare inside), of a comparison and
+    // of an assignment (grouped inside); an assertion as a product's operand; an assertion of an optional chain
+    // with a member after it; an assertion of an object literal.
+    // Justification: the JavaScript keeps the TypeScript's parentheses, so erasing `as T` never changes what
+    // groups with what: `(a + b as number) * 2` must not become `a + b * 2`. A value at comparison level or looser
+    // is grouped inside, where `as` would otherwise bind to part of it.
+    let string = crate::domain::ts_module::types::TsType::String;
+    let number = crate::domain::ts_module::types::TsType::Number;
+    let assert = crate::domain::ts_module::expr::Expr::as_type;
+    pins(&assert(name("a"), string.clone()), "(a as string)", "(a)");
+    let element = crate::domain::ts_module::types::TsType::Dom(
+      crate::domain::ts_module::dom_interface::DomInterface::HtmlElement,
+    );
+    pins(
+      &dot(assert(name("a"), element), "b"),
+      "(a as HTMLElement).b",
+      "(a).b",
+    );
+    let sum = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Add,
+      name("a"),
+      name("b"),
+    );
+    pins(
+      &assert(sum.clone(), number.clone()),
+      "(a + b as number)",
+      "(a + b)",
+    );
+    let product = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Multiply,
+      assert(sum, number.clone()),
+      crate::domain::ts_module::expr::Expr::number(2.0),
+    );
+    pins(&product, "(a + b as number) * 2", "(a + b) * 2");
+    let greater = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::GreaterThan,
+      name("a"),
+      name("b"),
+    );
+    pins(
+      &assert(greater, crate::domain::ts_module::types::TsType::Boolean),
+      "((a > b) as boolean)",
+      "((a > b))",
+    );
+    let assigned = crate::domain::ts_module::expr::Expr::assign(place("a"), name("b"));
+    pins(
+      &assert(assigned, number),
+      "((a = b) as number)",
+      "((a = b))",
+    );
+    let chain = crate::domain::ts_module::expr::Expr::optional_member(name("a"), member("b"));
+    pins(
+      &dot(assert(chain, string), "c"),
+      "(a?.b as string).c",
+      "(a?.b).c",
+    );
+    pins(
+      &assert(
+        match crate::domain::ts_module::expr::Expr::object(std::vec![]) {
+          std::result::Result::Ok(empty) => empty,
+          std::result::Result::Err(refusal) => std::panic!("fixture object: {refusal}"),
+        },
+        crate::domain::ts_module::types::TsType::record(
+          crate::domain::ts_module::types::TsType::Number,
+        ),
+      ),
+      "({} as Record< string, number>)",
+      "({})",
     );
   }
 }

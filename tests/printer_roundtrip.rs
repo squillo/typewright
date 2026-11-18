@@ -45,6 +45,7 @@
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `negation_power_and_in_are_emitted_for_the_oracle`: byte pins and the corpus pair `power`.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `a_switch_is_emitted_for_the_oracle`: byte pins and the corpus pair `switch`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `any_function_and_object_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `fntypes`.
+//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `assertions_are_emitted_for_the_oracle`: byte pins and the corpus pair `assert`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2693,5 +2694,79 @@ fn any_function_and_object_types_are_emitted_for_the_oracle() -> Result<(), Fail
     "(function () {\n  let a: any;\n  let b: (x: string, y: number) => boolean;\n  let c: (() => void) | null;\n  let d: { id: string; label?: string; onDone: () => void };\n  let e: { a: string }[];\n  const f = (): (() => void) => {\n    return () => {};\n  };\n})();\n"
   );
   corpus::emit("fntypes", &module)?;
+  Ok(())
+}
+
+#[test]
+fn assertions_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script of assertions: of a name, under a member, of a sum under a product, of a comparison,
+  // of an optional chain under a member, of an object literal at a statement head, and as an initializer,
+  // prints the pinned JavaScript and TypeScript and is written to the corpus as `assert`.
+  // Justification: the erasure check compares the JavaScript with oxc's own strip of the TypeScript, so a
+  // JavaScript that lost a group the assertion's parentheses held (`(a + b) * 2` printed `a + b * 2`) is
+  // another program; the digest reads `(as ..)` back from oxc's TSAsExpression.
+  type Ty = typewright::domain::ts_module::types::TsType;
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let assert = Expr::as_type;
+  let body = vec![
+    Stmt::Expression(assert(name("a")?, Ty::String)),
+    Stmt::Expression(Expr::member(
+      assert(
+        name("a")?,
+        Ty::Dom(typewright::domain::ts_module::dom_interface::DomInterface::HtmlElement),
+      ),
+      member("b")?,
+    )),
+    Stmt::Expression(Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::Multiply,
+      assert(
+        Expr::binary(
+          typewright::domain::ts_module::binary_op::BinaryOp::Add,
+          name("a")?,
+          name("b")?,
+        ),
+        Ty::Number,
+      ),
+      Expr::number(2.0),
+    )),
+    Stmt::Expression(assert(
+      Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::GreaterThan,
+        name("a")?,
+        name("b")?,
+      ),
+      Ty::Boolean,
+    )),
+    Stmt::Expression(Expr::member(
+      assert(Expr::optional_member(name("a")?, member("b")?), Ty::String),
+      member("c")?,
+    )),
+    Stmt::Expression(assert(Expr::object(vec![])?, Ty::record(Ty::Number))),
+    Stmt::Const {
+      binding: typewright::domain::ts_module::binding::Binding::untyped(
+        typewright::domain::js_literal::js_ident::JsIdent::new("v")?,
+      ),
+      init: assert(name("a")?, Ty::Unknown),
+    },
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  (a);\n  (a).b;\n  (a + b) * 2;\n  ((a > b));\n  (a?.b).c;\n  ({});\n  const v = (a);\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  (a as string);\n  (a as HTMLElement).b;\n  (a + b as number) * 2;\n  ((a > b) as boolean);\n  (a?.b as string).c;\n  ({} as Record< string, number>);\n  const v = (a as unknown);\n})();\n"
+  );
+  corpus::emit("assert", &module)?;
   Ok(())
 }

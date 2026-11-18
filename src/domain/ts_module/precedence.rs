@@ -40,6 +40,7 @@
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the optional link `?.` (`Expr::OptionalMember`).
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): a computed member (`Reference::Index`) binds as a member, at `Call`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the `Exponentiation` level between `Multiplicative` and `Unary`; `In` is `Relational`.
+//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `Expr::As` is `Primary`: it prints inside its own parentheses.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -104,6 +105,8 @@ impl Precedence {
       crate::domain::ts_module::expr::Expr::Await(_) => Precedence::Unary,
       crate::domain::ts_module::expr::Expr::Template { .. } => Precedence::Primary,
       crate::domain::ts_module::expr::Expr::OptionalMember { .. } => Precedence::Call,
+      // An assertion prints inside its own parentheses (see `Expr::As`), so it is a primary to what holds it.
+      crate::domain::ts_module::expr::Expr::As { .. } => Precedence::Primary,
     }
   }
 

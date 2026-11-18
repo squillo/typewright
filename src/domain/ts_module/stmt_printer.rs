@@ -15,7 +15,7 @@
 //! when the next token on the same line is an identifier (after `module`/`namespace` also a string,
 //! after `global` also `{`; `isStartOfDeclaration`). No node here can put any of those right after a
 //! leading name: a name is followed only by `.`, `(`, `=`, `?` (a conditional), a binary operator (a punctuator or the
-//! reserved word `instanceof`), `,`, `)` or `;`, and there is no `as` node. So such a statement always
+//! reserved word `instanceof`), `,`, `)` or `;`, and an `as` assertion prints inside its own parentheses. So such a statement always
 //! prints as the expression it is (a test pins three).
 //!
 //! Revision History
@@ -43,6 +43,7 @@
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `Stmt::Function` arm, printed by `function_decl_printer`.
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): the arms for `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, with byte pins.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the `Switch` arm, `print_switch`, and its byte pins.
+//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the statement-head paragraph says an `as` assertion is parenthesized (it no longer says there is no `as` node).
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt(

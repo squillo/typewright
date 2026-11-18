@@ -138,3 +138,4 @@ O132-the-oracle-word-for-any	oracle/src/digest.rs	TSAnyKeyword(_) => out.push_st
 O133-an-optional-member-reads-as-required	oracle/src/digest.rs	true => "(opt ",	true => "(prop ",	1	-
 O134-a-readonly-member-is-read-as-plain	oracle/src/digest.rs	) if !property.computed && !property.readonly => {	) if !property.computed => {	1	-
 O135-an-optional-parameter-is-read-as-plain	oracle/src/digest.rs	parameter.initializer.is_none() && !parameter.optional && parameter.type_annotation.is_some()	parameter.initializer.is_none() && parameter.type_annotation.is_some()	1	-
+O136-the-oracle-word-for-an-assertion	oracle/src/digest.rs	out.push_str("(as ");	out.push_str("(cast ");	1	-

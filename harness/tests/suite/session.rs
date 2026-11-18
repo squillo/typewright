@@ -18,6 +18,7 @@
 //! - 2026-11-17T21:50:00Z @AI(PRD-875-EXT TW-11 L4): the vector for a computed member read, written and inside an optional chain.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the vector for negation, `**` and `in`.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the vector for `switch`.
+//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the vector for `as`: its group holds and it ends an optional chain.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1091,6 +1092,76 @@ fn a_switch_runs_its_matching_case_falls_through_an_empty_one_and_reaches_its_de
       json(serde_json::json!("other")),
       json(serde_json::json!(2)),
     ]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn an_assertion_keeps_its_group_and_ends_an_optional_chain_at_run_time()
+-> std::result::Result<(), Failure> {
+  // Test: `(a + b as number) * 2` with a = 1 and b = 2 is 6, not 5; `(missing?.b as string).c` with `missing`
+  // null throws (the assertion ends the chain, so `.c` reads a property of undefined), and the `catch` runs.
+  // Justification: the engine runs the JavaScript projection, where `as T` is gone and only its parentheses stay;
+  // a printer that dropped them would compute 5, and one that let the chain run on through the assertion would
+  // read undefined and never throw.
+  let number = crate::common::Expr::number;
+  let member = |text: &str| typewright::domain::ts_module::member_name::MemberName::new(text);
+  let body = std::vec![
+    crate::common::bind("a", number(1.0))?,
+    crate::common::bind("b", number(2.0))?,
+    crate::common::set_global(
+      "doubled",
+      crate::common::Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::Multiply,
+        crate::common::Expr::as_type(
+          crate::common::Expr::binary(
+            typewright::domain::ts_module::binary_op::BinaryOp::Add,
+            crate::common::name("a")?,
+            crate::common::name("b")?,
+          ),
+          typewright::domain::ts_module::types::TsType::Number,
+        ),
+        number(2.0),
+      ),
+    )?,
+    crate::common::bind("missing", crate::common::Expr::null())?,
+    crate::common::set_global("threw", crate::common::Expr::boolean(false))?,
+    crate::common::Stmt::Try {
+      block: std::vec![crate::common::set_global(
+        "read",
+        crate::common::Expr::member(
+          crate::common::Expr::as_type(
+            crate::common::Expr::optional_member(crate::common::name("missing")?, member("b")?),
+            typewright::domain::ts_module::types::TsType::String,
+          ),
+          member("c")?,
+        ),
+      )?],
+      rest: typewright::domain::ts_module::try_rest::TryRest::Catch(
+        typewright::domain::ts_module::try_rest::CatchClause {
+          param: std::option::Option::None,
+          body: std::vec![crate::common::set_global(
+            "threw",
+            crate::common::Expr::boolean(true)
+          )?],
+        }
+      ),
+    },
+  ];
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    body,
+    std::vec![],
+    &["doubled", "threw"],
+  )?)?;
+  let read: std::vec::Vec<typewright::domain::vectors::read_value::ReadValue> = outcome
+    .values
+    .iter()
+    .map(|value| value.value.clone())
+    .collect();
+  let json = typewright::domain::vectors::read_value::ReadValue::Json;
+  std::assert_eq!(
+    read,
+    [json(serde_json::json!(6)), json(serde_json::json!(true))]
   );
   std::result::Result::Ok(())
 }

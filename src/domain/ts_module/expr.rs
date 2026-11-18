@@ -43,6 +43,7 @@
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `Expr::OptionalMember`, appended last, with `optional_member`.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `Expr::index`, a read of `Reference::Index`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `Expr::negate`.
+//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `Expr::As`, appended last, and `Expr::as_type`.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -156,6 +157,16 @@ pub enum Expr {
     object: std::boxed::Box<Expr>,
     /// The property's name.
     property: crate::domain::ts_module::member_name::MemberName,
+  },
+  /// `(value as T)`: a TypeScript type assertion; the JavaScript projection prints `(value)`. Appended last
+  /// (TW-11 L10). It always prints inside its own parentheses, in both projections, as a `<` comparison does:
+  /// no parser is asked where the type ends, and the JavaScript keeps every group the TypeScript had. It ends an
+  /// optional chain: `(a?.b as T).c` reads `c` of the chain's result, in both projections.
+  As {
+    /// The value asserted.
+    value: std::boxed::Box<Expr>,
+    /// The type it is asserted to have.
+    ty: crate::domain::ts_module::types::TsType,
   },
 }
 
@@ -328,6 +339,14 @@ impl Expr {
     Expr::Unary {
       op: crate::domain::ts_module::unary_op::UnaryOp::Negate,
       operand: std::boxed::Box::new(operand),
+    }
+  }
+
+  /// `(value as ty)`, a type assertion (TypeScript only; the JavaScript is `(value)`).
+  pub fn as_type(value: Expr, ty: crate::domain::ts_module::types::TsType) -> Expr {
+    Expr::As {
+      value: std::boxed::Box::new(value),
+      ty,
     }
   }
 

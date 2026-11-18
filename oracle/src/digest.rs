@@ -71,6 +71,7 @@
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the binary words `pow` (`**`) and `in`; a minus that is not of a bare numeric literal is `(unary neg EXPR)` (it was `(unsupported negation)`; no pinned row named that marker).
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `switch`, each case and the `default` in source order; a case body that is not exactly one block is `(unsupported case-form)`, since the printer writes no other.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `(ty any)`, function types (`function_type`) and object types (`type_literal`), each in the one form the printer writes; anything else in them is marked.
+//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `x as T` is `(as EXPR TYPE)`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -549,6 +550,13 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
     oxc::ast::ast::Expression::StaticMemberExpression(access) => member_digest(access, out),
     oxc::ast::ast::Expression::ComputedMemberExpression(access) => index_digest(access, out),
     oxc::ast::ast::Expression::CallExpression(call) => call_digest(call, out),
+    oxc::ast::ast::Expression::TSAsExpression(assertion) => {
+      out.push_str("(as ");
+      expr(&assertion.expression, out);
+      out.push(' ');
+      ty(&assertion.type_annotation, out);
+      out.push(')');
+    }
     // An optional chain: `(chain X)` around the member or call that ends it. A link inside it that is
     // optional is `optmember`. The wrapper is what tells `a?.b.c` (one chain) from `(a?.b).c` (a member of one).
     oxc::ast::ast::Expression::ChainExpression(chain) => {

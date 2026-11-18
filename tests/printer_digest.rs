@@ -24,6 +24,7 @@
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the hand pin for `neg`, `pow` and `in`.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the hand pin for `switch`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `any`, function types and object types.
+//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `as`, in both readings.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -989,6 +990,33 @@ fn any_function_and_object_types_digest_with_their_own_words() -> Result<(), Fai
   std::assert_eq!(
     of_body(body, true),
     "(program (iife (let (bind a (ty any))) (let (bind b (ty fn (params (bind x (ty string))) (returns (ty void))))) (let (bind c (ty union (ty fn (params (bind x (ty string))) (returns (ty void))) (ty null)))) (let (bind d (ty object (prop e (ty string)) (opt f (ty number)))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn an_assertion_digests_in_the_typescript_reading_only() -> Result<(), Failure> {
+  // Test: `(a as string)` and `(a?.b as string).c`, read as TypeScript and as JavaScript.
+  // Justification: written by hand from the grammar: `(as EXPR TYPE)` in the TypeScript reading and the value
+  // alone in the JavaScript one. The assertion ends the chain, so `c` is a member OF the chain, `(member (as
+  // (chain ..) ..) c)`, never a link inside it.
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let body = || -> Result<Vec<Stmt>, Failure> {
+    Ok(vec![
+      Stmt::Expression(Expr::as_type(name("a")?, Ty::String)),
+      Stmt::Expression(Expr::member(
+        Expr::as_type(Expr::optional_member(name("a")?, member("b")?), Ty::String),
+        member("c")?,
+      )),
+    ])
+  };
+  std::assert_eq!(
+    of_body(body()?, true),
+    "(program (iife (expr (as (name a) (ty string))) (expr (member (as (chain (optmember (name a) b)) (ty string)) c))))"
+  );
+  std::assert_eq!(
+    of_body(body()?, false),
+    "(program (iife (expr (name a)) (expr (member (chain (optmember (name a) b)) c))))"
   );
   Ok(())
 }

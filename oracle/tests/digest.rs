@@ -38,6 +38,7 @@
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): five rows for negation, `**` and `in`; each tamper is the spelling a wrong printer would write.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): four `switch` rows: cases and a default, a default first, a case body that is not a block, an empty switch.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): six type rows: `any`, a function type, a function type grouped in a union, an object type, and the two marked forms (a readonly member, an optional parameter).
+//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): three `as` rows: an assertion, one ending a chain, one of a sum under a product.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -664,6 +665,27 @@ fn rows() -> std::vec::Vec<Row> {
       "(let (bind u (unsupported function-type-form)))",
       "a?:",
       "a:"
+    ),
+    ts(
+      "an assertion",
+      "x(a as string);",
+      "(expr (call (name x) (as (name a) (ty string))))",
+      "as string",
+      "as number"
+    ),
+    ts(
+      "an assertion ends an optional chain",
+      "x((a?.b as string).c);",
+      "(expr (call (name x) (member (as (chain (optmember (name a) b)) (ty string)) c)))",
+      "(a?.b as string).c",
+      "a?.b.c"
+    ),
+    ts(
+      "an assertion of a sum keeps its group under a product",
+      "x((a + b as number) * 2);",
+      "(expr (call (name x) (binary mul (as (binary add (name a) (name b)) (ty number)) (num 0x4000000000000000))))",
+      "(a + b as number) * 2",
+      "a + (b as number) * 2"
     ),
     module(
       "import for effect",

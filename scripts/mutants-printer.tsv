@@ -215,3 +215,8 @@ X211-a-function-return-type-is-bare	src/domain/ts_module/return_annotation_print
 X212-the-digest-word-for-any	tests/corpus/digest.rs	TsType::Any => out.push_str("(ty any)"),	TsType::Any => out.push_str("(ty unknown)"),	1	-
 X213-an-optional-member-digests-as-required	tests/corpus/digest.rs	out.push_str(if member.optional { " (opt " } else { " (prop " });	out.push_str(" (prop ");	1	-
 X214-the-digest-word-for-a-function-type	tests/corpus/digest.rs	out.push_str("(ty fn (params");	out.push_str("(ty object (params");	1	-
+X215-an-asserted-comparison-is-not-grouped-inside	src/domain/ts_module/expr_printer.rs	<= crate::domain::ts_module::precedence::Precedence::Relational;	< crate::domain::ts_module::precedence::Precedence::Relational;	1	-
+X216-the-javascript-keeps-the-assertion	src/domain/ts_module/expr_printer.rs	let asserts = crate::domain::ts_module::projection::Projection::prints_types(projection);	let asserts = true;	1	-
+X217-an-assertion-ranks-as-an-assignment	src/domain/ts_module/precedence.rs	crate::domain::ts_module::expr::Expr::As { .. } => Precedence::Primary,	crate::domain::ts_module::expr::Expr::As { .. } => Precedence::Assignment,	1	-
+X218-the-digest-word-for-an-assertion	tests/corpus/digest.rs	out.push_str("(as ");	out.push_str("(cast ");	1	-
+X219-the-javascript-digest-keeps-the-assertion	tests/corpus/digest.rs	} => match typed {	} => match true {	1	-

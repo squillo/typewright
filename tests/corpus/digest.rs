@@ -76,6 +76,7 @@
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the unary word `neg` and the binary words `pow` and `in`; a minus on a number printed bare digests as the negative number.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `(switch EXPR (case EXPR (body STMT*))* [(default (body STMT*))])`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `(ty any)`, `(ty fn (params (bind NAME TYPE)*) (returns TYPE))` and `(ty object ((prop|opt) NAME TYPE)*)`.
+//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `(as EXPR TYPE)` in the TypeScript reading; the JavaScript reading is the value alone.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -428,6 +429,19 @@ fn link(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
 /// One expression node.
 fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mut String) {
   match value {
+    typewright::domain::ts_module::expr::Expr::As {
+      value,
+      ty: asserted,
+    } => match typed {
+      true => {
+        out.push_str("(as ");
+        expr(value, typed, out);
+        out.push(' ');
+        ty(asserted, out);
+        out.push(')');
+      }
+      false => expr(value, typed, out),
+    },
     typewright::domain::ts_module::expr::Expr::Literal(literal) => match literal {
       typewright::domain::ts_module::literal::Literal::String(text) => {
         out.push_str("(str ");
