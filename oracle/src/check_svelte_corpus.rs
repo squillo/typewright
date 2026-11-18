@@ -7,7 +7,10 @@
 //! 1. each projection, read by `read_component` (html5ever and oxc, NOT Svelte's parser), digests to the model's
 //!    digest of that projection (`OracleError::DigestMismatch` when not);
 //! 2. the two instance scripts are the same program with only its types erased (`check_pair`, as a module), and a
-//!    component has a script in both projections or in neither.
+//!    component has a script in both projections or in neither;
+//! 3. a module script is in the TypeScript projection only, and erases to nothing (`check_pair` against the empty
+//!    JavaScript): it holds types alone (the Trusted Types declaration, on Scott's ruling "Module script, declare
+//!    var", 2026-11-18).
 //!
 //! Refused, by name: a directory with no component (a check over none checks nothing), a `.svelte` that is not
 //! `<name>.ts.svelte` or `<name>.js.svelte`, a projection with no digest beside it, and a digest missing either
@@ -15,6 +18,7 @@
 //!
 //! Revision History
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
+//! - 2026-11-18T19:50:22Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Module script, declare var"): check 3: a module script is in the TypeScript projection only and erases to nothing.
 
 /// The number of components checked, when every one agrees with its model.
 pub fn check_svelte_corpus(
@@ -98,6 +102,20 @@ pub fn check_svelte_corpus(
         return std::result::Result::Err(in_pair(crate::oracle_error::OracleError::Component {
           reason: std::string::String::from(
             "one projection has an instance script and the other has none",
+          ),
+        }));
+      }
+    }
+    match (&ts.module, &js.module) {
+      (std::option::Option::Some(module), std::option::Option::None) => {
+        crate::check_pair::check_pair(module, "", crate::source_kind::SourceKind::Module)
+          .map_err(in_pair)?;
+      }
+      (std::option::Option::None, std::option::Option::None) => {}
+      (_, std::option::Option::Some(_)) => {
+        return std::result::Result::Err(in_pair(crate::oracle_error::OracleError::Component {
+          reason: std::string::String::from(
+            "the JavaScript projection has a module script: only the TypeScript one declares types",
           ),
         }));
       }
@@ -278,6 +296,74 @@ mod tests {
     ));
     std::assert!(
       message.contains("one projection has an instance script"),
+      "{message}"
+    );
+  }
+
+  #[test]
+  fn a_module_script_is_typescript_only_and_holds_types_alone() {
+    // Test: a module script holding only `declare var` in the TypeScript projection passes; one holding a value
+    // (its digest matching, so only the erasure can catch it) is refused as an unerased difference; and a module
+    // script in the JavaScript projection is refused by name.
+    // Justification: the module script exists to declare `trustedTypes` for the TypeScript reader; a printer that put
+    // a value there, or wrote one into the JavaScript, would change the component's run time unread.
+    let module =
+      |body: &str| ["<script module lang=\"ts\">\n  ", body, "\n</script>\n", TS].concat();
+    let module_digest = |program: &str| {
+      DIGEST.replacen(
+        "ts (component (script",
+        &["ts (component (module ts (program ", program, ")) (script"].concat(),
+        1,
+      )
+    };
+    let declared = module("declare var b: string;");
+    let declared_digest = module_digest("(declare var (bind b (ty string)))");
+    std::assert_eq!(
+      super::check_svelte_corpus(&corpus(
+        "module",
+        &[
+          ("c.ts.svelte", &declared),
+          ("c.js.svelte", JS),
+          ("c.svelte-digest", &declared_digest),
+        ],
+      ))
+      .ok(),
+      std::option::Option::Some(1)
+    );
+    let valued = module("const b = 1;");
+    let valued_digest = module_digest("(const (bind b) (num 0x3ff0000000000000))");
+    let message = refusal(&corpus(
+      "module-value",
+      &[
+        ("c.ts.svelte", &valued),
+        ("c.js.svelte", JS),
+        ("c.svelte-digest", &valued_digest),
+      ],
+    ));
+    std::assert!(
+      message.contains("the erased TypeScript differs"),
+      "{message}"
+    );
+    let js_module = [
+      "<script module lang=\"ts\">\n  declare var b: string;\n</script>\n",
+      JS,
+    ]
+    .concat();
+    let js_module_digest = declared_digest.replacen(
+      "js (component (script",
+      "js (component (module ts (program (declare var (bind b (ty string))))) (script",
+      1,
+    );
+    let message = refusal(&corpus(
+      "module-js",
+      &[
+        ("c.ts.svelte", &declared),
+        ("c.js.svelte", &js_module),
+        ("c.svelte-digest", &js_module_digest),
+      ],
+    ));
+    std::assert!(
+      message.contains("the JavaScript projection has a module script"),
       "{message}"
     );
   }

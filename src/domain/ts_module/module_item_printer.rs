@@ -21,21 +21,40 @@
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `export default value;`, `import local from`, `import * as local from`.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): the `ModuleItem::ExportClass` arm: `export ` then the class.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `ModuleItem::ImportType` prints `import type { … } from '…';` in TypeScript and is erased from JavaScript; a JavaScript left with no import or export ends with `export {};`. `is_shown` and `is_module_declaration` are exhaustive; two byte-pin tests.
+//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): `print_items` takes `with_prelude`; when set, the Trusted Types declaration (TypeScript) and the module-private wrapper print after the imports. The declaration is `declare global` when the printed file is a module by its syntax (an import or an export is shown) and `declare var` when it is not: TypeScript reads such a file as a script, where `declare global` is refused (TS2669).
 
 /// Writes `items`, one per line (`export {};` when there are none).
 pub(crate) fn print_items(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
   items: &[crate::domain::ts_module::module_item::ModuleItem],
   projection: crate::domain::ts_module::projection::Projection,
+  with_prelude: bool,
 ) {
   let shown: std::vec::Vec<&crate::domain::ts_module::module_item::ModuleItem> = items
     .iter()
     .filter(|item| is_shown(item, projection))
     .collect();
-  for item in &shown {
+  let imports = shown
+    .iter()
+    .take_while(|item| {
+      std::matches!(
+        item,
+        crate::domain::ts_module::module_item::ModuleItem::Import { .. }
+          | crate::domain::ts_module::module_item::ModuleItem::ImportType { .. }
+      )
+    })
+    .count();
+  // TypeScript reads a file with no import or export as a script, where `declare global` is refused (TS2669),
+  // so the declaration takes the module form only when the printed file is a module by its own syntax.
+  let in_module = shown.iter().any(|item| is_module_declaration(item));
+  for (index, item) in shown.iter().enumerate() {
+    if with_prelude && index == imports {
+      print_prelude(writer, projection, in_module);
+    }
     print_item(writer, item, projection);
     writer.newline();
   }
+  // A module whose shown items are all imports writes no sink, so the prelude always has an item to precede.
   let erased = shown.len() < items.len();
   if shown.is_empty() || (erased && !shown.iter().any(|item| is_module_declaration(item))) {
     writer.token(crate::domain::ts_module::token::Token::Export);
@@ -45,6 +64,25 @@ pub(crate) fn print_items(
     writer.token(crate::domain::ts_module::token::Token::Semicolon);
     writer.newline();
   }
+}
+
+/// The module's Trusted Types declaration (TypeScript) and wrapper, at module scope after the imports: the
+/// wrapper is module-private, never exported. `in_module` (the file is a module by its syntax) chooses the
+/// declaration's `declare global` form.
+fn print_prelude(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  projection: crate::domain::ts_module::projection::Projection,
+  in_module: bool,
+) {
+  crate::domain::ts_module::trusted_types_declaration_printer::print_trusted_types_declaration(
+    writer, projection, in_module,
+  );
+  crate::domain::ts_module::stmt_printer::print_stmt(
+    writer,
+    &crate::domain::ts_module::trusted_types_prelude::trusted_types_prelude(),
+    projection,
+  );
+  writer.newline();
 }
 
 /// Whether `item` prints in `projection`: a type import is erased from the JavaScript, and every other item

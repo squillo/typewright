@@ -27,6 +27,9 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-10-24T19:50:00Z @AI(PRD-875-EXT P1): crate-private `document()`, the fixed name the typed
 //!   `document.write` sink prints; a test pins it equal to `new("document")`.
+//! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `typewright$html` refused (`GeneratorName`); `trusted_html_wrapper`, crate-private, builds it for the printer.
+//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `fixed`, crate-private, for a name the printer writes itself; a debug build asserts it passes `check`.
+//! - 2026-11-18T20:17:37Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
 
 /// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
 /// a restricted global.
@@ -59,6 +62,26 @@ impl JsIdent {
   pub(crate) fn document() -> JsIdent {
     JsIdent {
       text: std::string::String::from("document"),
+    }
+  }
+
+  /// A name the printer writes itself (the Trusted Types prelude's `policy`, `html`, `trustedTypes`), fixed in
+  /// the source. Crate-private; every such name must pass `new`, which a debug build asserts each time one is
+  /// built (the prelude's tests build every one).
+  pub(crate) fn fixed(text: &'static str) -> JsIdent {
+    std::debug_assert!(check(text).is_ok(), "{text:?} is not a valid identifier");
+    JsIdent {
+      text: std::string::String::from(text),
+    }
+  }
+
+  /// The printer's Trusted Types wrapper (`trusted_html_wrapper`), which `new` refuses so that no model code can
+  /// spell it. Crate-private: only the printer builds it, and no public function returns a value holding it.
+  pub(crate) fn trusted_html_wrapper() -> JsIdent {
+    JsIdent {
+      text: std::string::String::from(
+        crate::domain::js_literal::trusted_html_wrapper::TRUSTED_HTML_WRAPPER,
+      ),
     }
   }
 
@@ -119,11 +142,37 @@ fn check(candidate: &str) -> std::result::Result<(), crate::error::ident_error::
       ident: std::string::String::from(candidate),
     });
   }
+  if candidate == crate::domain::js_literal::trusted_html_wrapper::TRUSTED_HTML_WRAPPER {
+    return std::result::Result::Err(crate::error::ident_error::IdentError::GeneratorName {
+      ident: std::string::String::from(candidate),
+    });
+  }
   std::result::Result::Ok(())
 }
 
 #[cfg(test)]
 mod tests {
+  #[test]
+  fn fixed_holds_the_text_it_was_given() {
+    // Test: `fixed("trustedTypes")` holds `trustedTypes`.
+    // Justification: the printer spells its own fixed names (the Trusted Types prelude's) through `fixed`; a
+    // constructor that held other text would print a different program than the one stated in the book.
+    std::assert_eq!(
+      super::JsIdent::fixed("trustedTypes").as_str(),
+      "trustedTypes"
+    );
+  }
+
+  #[cfg(debug_assertions)]
+  #[test]
+  #[should_panic(expected = "is not a valid identifier")]
+  fn fixed_refuses_an_invalid_name_in_a_debug_build() {
+    // Test: `fixed("if")`, a reserved word, panics in a debug build.
+    // Justification: `fixed` skips the refusal a caller would handle, because the printer's own names are
+    // constants; the debug check is what keeps a typo in one from printing an invalid program.
+    let _ = super::JsIdent::fixed("if");
+  }
+
   #[test]
   fn the_document_constant_is_exactly_what_the_identifier_check_accepts() {
     // Test: `JsIdent::document()` equals `JsIdent::new("document")`.

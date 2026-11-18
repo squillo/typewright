@@ -32,6 +32,7 @@
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): `print_module` dispatches on the module's form: the
 //!   house IIFE (now `iife_printer::print_iife`, bytes unchanged) or the ES module's items
 //!   (`module_item_printer::print_items`). The layout paragraph names both.
+//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `print_module` prints through `trusted_types_printer`: a script holding a sink write begins with the ambient declaration (TypeScript) and, first in its IIFE, the wrapper; a script with none is unchanged.
 
 /// Prints `module` in `projection`: for the house IIFE form the IIFE around its body, then one
 /// newline; for the ES module form its items, one per line.
@@ -39,17 +40,34 @@ pub(crate) fn print_module(
   module: &crate::domain::ts_module::module::TsModule,
   projection: crate::domain::ts_module::projection::Projection,
 ) -> std::string::String {
-  let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(module.style());
-  match module.items() {
-    std::option::Option::Some(items) => {
-      crate::domain::ts_module::module_item_printer::print_items(&mut writer, items, projection)
-    }
-    std::option::Option::None => {
-      crate::domain::ts_module::iife_printer::print_iife(&mut writer, module.body(), projection);
-      writer.newline();
-    }
-  }
-  writer.finish()
+  crate::domain::ts_module::trusted_types_printer::print_with_trusted_types(
+    module.style(),
+    0,
+    |writer, with_prelude| match module.items() {
+      std::option::Option::Some(items) => {
+        crate::domain::ts_module::module_item_printer::print_items(
+          writer,
+          items,
+          projection,
+          with_prelude,
+        )
+      }
+      std::option::Option::None => {
+        if with_prelude {
+          crate::domain::ts_module::trusted_types_declaration_printer::print_trusted_types_declaration(
+            writer, projection, false,
+          );
+          let mut body =
+            std::vec![crate::domain::ts_module::trusted_types_prelude::trusted_types_prelude()];
+          body.extend_from_slice(module.body());
+          crate::domain::ts_module::iife_printer::print_iife(writer, &body, projection);
+        } else {
+          crate::domain::ts_module::iife_printer::print_iife(writer, module.body(), projection);
+        }
+        writer.newline();
+      }
+    },
+  )
 }
 
 #[cfg(test)]

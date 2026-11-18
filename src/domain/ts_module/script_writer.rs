@@ -36,6 +36,7 @@
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comment_line`, the only way caller text reaches a comment: through the one comment encoder.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the four template writers (`template_start`, `template_hole`, `template_resume`, `template_end`) and one boundary rule: a word character before a backtick is spaced, so a template is never tagged.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `name`, which writes a `js_literal::name::Name` (a binding's or a read's) as its text.
+//! - 2026-11-18T19:40:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `declare_wrapper`, `wrapper_in_scope`, `note_sink` and `sinks_printed`, the state the Trusted Types prelude needs; no printed byte changes.
 
 /// The printer's output buffer and position.
 #[derive(Debug)]
@@ -48,6 +49,10 @@ pub(crate) struct ScriptWriter {
   depth: usize,
   /// True when nothing has been written on the current line yet (it still owes its indent).
   line_start: bool,
+  /// True when the script's Trusted Types wrapper is declared at its top, so a sink write calls it by name.
+  wrapper_in_scope: bool,
+  /// How many HTML sink writes have been printed.
+  sinks_printed: usize,
 }
 
 impl ScriptWriter {
@@ -58,6 +63,8 @@ impl ScriptWriter {
       style,
       depth: 0,
       line_start: true,
+      wrapper_in_scope: false,
+      sinks_printed: 0,
     }
   }
 
@@ -195,6 +202,27 @@ impl ScriptWriter {
     self.push(open);
     crate::domain::js_literal::encode_comment::encode_comment_into(&mut self.out, text);
     self.out.push_str(close);
+  }
+
+  /// Marks the script's Trusted Types wrapper as declared at its top (`trusted_types_printer`).
+  pub(crate) fn declare_wrapper(&mut self) {
+    self.wrapper_in_scope = true;
+  }
+
+  /// Whether the Trusted Types wrapper is declared at the script's top; when not, each sink write declares its
+  /// own in a block.
+  pub(crate) fn wrapper_in_scope(&self) -> bool {
+    self.wrapper_in_scope
+  }
+
+  /// Counts one printed HTML sink write.
+  pub(crate) fn note_sink(&mut self) {
+    self.sinks_printed += 1;
+  }
+
+  /// How many HTML sink writes have been printed.
+  pub(crate) fn sinks_printed(&self) -> usize {
+    self.sinks_printed
   }
 
   /// The text written.

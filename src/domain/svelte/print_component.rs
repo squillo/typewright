@@ -9,60 +9,119 @@
 //! reaches markup. The house style is `HouseClassic` (single-quoted strings), which cannot collide with the
 //! double quotes of an attribute.
 //!
+//! TRUSTED TYPES (Scott's rulings "Always", "Module script, declare var" and "One wrapper per component",
+//! 2026-11-18). A component that writes an HTML sink, in its script or in a markup expression, has ONE wrapper:
+//! the instance script begins with the prelude (`trusted_types_prelude`), and every sink write, the markup's
+//! included, calls it by name (Svelte compiles the markup in the instance script's scope). A component with no
+//! statements of its own whose markup writes a sink gets an instance script holding the prelude alone. In the
+//! TypeScript projection the declaration of `trustedTypes` goes FIRST, in `<script module lang="ts">`: Svelte's
+//! own TypeScript strip drops a `declare var` there, and svelte-check reads a module script at module scope,
+//! where a `declare` is allowed (in the instance script it is not, and Svelte refuses `declare global`). The
+//! JavaScript projection prints no module script. A component that writes no sink prints as it did before.
+//!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
+//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): the instance script prints through `trusted_types_printer`.
+//! - 2026-11-18T19:51:14Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): the markup is printed first with the wrapper in scope, counting its sink writes; the instance script carries the prelude when it or the markup writes a sink (alone, when the component has no statements); the TypeScript declaration moves to a module script before it.
 
 /// `component` as the text of a `.svelte` file, with its script in `projection`.
 pub fn print_component(
   component: &crate::domain::svelte::component::SvelteComponent,
   projection: crate::domain::ts_module::projection::Projection,
 ) -> std::string::String {
+  let mut served = 0;
+  let mut markup = std::string::String::new();
+  for node in &component.markup {
+    print_node(&mut markup, node, &mut served);
+  }
+  let with_prelude = std::cell::Cell::new(false);
+  let script = match component.script.is_empty() && served == 0 {
+    true => std::option::Option::None,
+    false => std::option::Option::Some(
+      crate::domain::ts_module::trusted_types_printer::print_with_trusted_types(
+        crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+        served,
+        |writer, prelude| {
+          with_prelude.set(prelude);
+          writer.indent();
+          if prelude {
+            crate::domain::ts_module::stmt_printer::print_stmt(
+              writer,
+              &crate::domain::ts_module::trusted_types_prelude::trusted_types_prelude(),
+              projection,
+            );
+            writer.newline();
+          }
+          for stmt in &component.script {
+            crate::domain::ts_module::stmt_printer::print_stmt(writer, stmt, projection);
+            writer.newline();
+          }
+        },
+      ),
+    ),
+  };
   let mut out = std::string::String::new();
-  if !component.script.is_empty() {
-    out.push_str(match projection {
-      crate::domain::ts_module::projection::Projection::TypeScript => "<script lang=\"ts\">\n",
-      crate::domain::ts_module::projection::Projection::JavaScript => "<script>\n",
-    });
+  if with_prelude.get()
+    && projection == crate::domain::ts_module::projection::Projection::TypeScript
+  {
+    out.push_str("<script module lang=\"ts\">\n");
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
       crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
     );
     writer.indent();
-    for stmt in &component.script {
-      crate::domain::ts_module::stmt_printer::print_stmt(&mut writer, stmt, projection);
-      writer.newline();
-    }
+    crate::domain::ts_module::trusted_types_declaration_printer::print_trusted_types_declaration(
+      &mut writer,
+      projection,
+      false,
+    );
     out.push_str(&writer.finish());
     out.push_str("</script>\n");
   }
-  for node in &component.markup {
-    print_node(&mut out, node);
+  if let std::option::Option::Some(script) = script {
+    out.push_str(match projection {
+      crate::domain::ts_module::projection::Projection::TypeScript => "<script lang=\"ts\">\n",
+      crate::domain::ts_module::projection::Projection::JavaScript => "<script>\n",
+    });
+    out.push_str(&script);
+    out.push_str("</script>\n");
   }
+  out.push_str(&markup);
   out.push('\n');
   out
 }
 
-/// `expr` as the one expression printer writes it, in the JavaScript projection.
-fn expression_text(expr: &crate::domain::ts_module::expr::Expr) -> std::string::String {
+/// `expr` as the one expression printer writes it, in the JavaScript projection, with the component's wrapper
+/// in scope; the sink writes it printed are added to `served`.
+fn expression_text(
+  expr: &crate::domain::ts_module::expr::Expr,
+  served: &mut usize,
+) -> std::string::String {
   let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
     crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
   );
+  writer.declare_wrapper();
   crate::domain::ts_module::expr_printer::print_expr(
     &mut writer,
     expr,
     crate::domain::ts_module::projection::Projection::JavaScript,
   );
+  *served += writer.sinks_printed();
   writer.finish()
 }
 
-/// Appends one node.
-fn print_node(out: &mut std::string::String, node: &crate::domain::svelte::node::Node) {
+/// Appends one node; the sink writes its expressions print are added to `served`.
+fn print_node(
+  out: &mut std::string::String,
+  node: &crate::domain::svelte::node::Node,
+  served: &mut usize,
+) {
   match node {
     crate::domain::svelte::node::Node::Text(text) => {
       crate::domain::svelte::encode_markup::encode_markup_into(out, text);
     }
     crate::domain::svelte::node::Node::Expression(expr) => {
       out.push('{');
-      out.push_str(&expression_text(expr));
+      out.push_str(&expression_text(expr, served));
       out.push('}');
     }
     crate::domain::svelte::node::Node::Element(element) => {
@@ -70,14 +129,14 @@ fn print_node(out: &mut std::string::String, node: &crate::domain::svelte::node:
       out.push_str(element.tag().as_str());
       for attribute in element.attributes() {
         out.push(' ');
-        print_attribute(out, attribute);
+        print_attribute(out, attribute, served);
       }
       out.push('>');
       if element.tag().is_void() {
         return;
       }
       for child in element.children() {
-        print_node(out, child);
+        print_node(out, child, served);
       }
       out.push_str("</");
       out.push_str(element.tag().as_str());
@@ -86,10 +145,11 @@ fn print_node(out: &mut std::string::String, node: &crate::domain::svelte::node:
   }
 }
 
-/// Appends one attribute.
+/// Appends one attribute; the sink writes its expression prints are added to `served`.
 fn print_attribute(
   out: &mut std::string::String,
   attribute: &crate::domain::svelte::attribute::Attribute,
+  served: &mut usize,
 ) {
   out.push_str(&attribute.printed_name());
   out.push('=');
@@ -106,13 +166,14 @@ fn print_attribute(
     }
     crate::domain::svelte::attribute::Attribute::Dynamic { value, .. } => {
       out.push('{');
-      out.push_str(&expression_text(value));
+      out.push_str(&expression_text(value, served));
       out.push('}');
     }
     crate::domain::svelte::attribute::Attribute::On { handler, .. } => {
       out.push('{');
       out.push_str(&expression_text(
         &crate::domain::ts_module::expr::Expr::Reference(handler.clone()),
+        served,
       ));
       out.push('}');
     }

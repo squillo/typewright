@@ -46,6 +46,7 @@
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the statement-head paragraph says an `as` assertion is parenthesized (it no longer says there is no `as` node).
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the `Stmt::Class` arm, printed by `class_printer`.
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `ConstPattern` and `LetPattern` print `keyword pattern[: Type] = init;` through `pattern_printer` and the one annotation slot.
+//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `Stmt::HtmlSink` prints `HtmlSinkWrite::as_printed_expr`, its markup through the script's Trusted Types wrapper; where no wrapper is declared at the script's top (a fragment, a markup expression) the write is a block that declares its own. The sink byte pins are re-pinned on Scott's card text ("This crate's sink pins are re-pinned in that commit").
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt(
@@ -83,7 +84,19 @@ pub(crate) fn print_stmt(
       crate::domain::ts_module::block_printer::print_block(writer, stmts, projection)
     }
     crate::domain::ts_module::stmt::Stmt::HtmlSink(write) => {
-      print_expression_stmt(writer, &write.as_untyped_expr(), projection)
+      writer.note_sink();
+      if writer.wrapper_in_scope() {
+        print_expression_stmt(writer, &write.as_printed_expr(), projection)
+      } else {
+        print_stmt(
+          writer,
+          &crate::domain::ts_module::stmt::Stmt::Block(std::vec![
+            crate::domain::ts_module::trusted_types_prelude::trusted_types_prelude(),
+            crate::domain::ts_module::stmt::Stmt::Expression(write.as_printed_expr()),
+          ]),
+          projection,
+        )
+      }
     }
     crate::domain::ts_module::stmt::Stmt::Comment(comment) => {
       crate::domain::ts_module::comment_printer::print_comment(writer, comment)
@@ -375,7 +388,8 @@ mod tests {
     ))
   }
 
-  /// `stmt` printed alone in `projection`.
+  /// `stmt` printed alone in `projection`, inside a script whose Trusted Types wrapper is declared at its top
+  /// (as every script that holds a sink write is), so a sink write prints its call of the wrapper.
   fn printed(
     stmt: &crate::domain::ts_module::stmt::Stmt,
     projection: crate::domain::ts_module::projection::Projection,
@@ -383,6 +397,7 @@ mod tests {
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
       crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
     );
+    writer.declare_wrapper();
     super::print_stmt(&mut writer, stmt, projection);
     writer.finish()
   }
@@ -759,9 +774,10 @@ mod tests {
 
   #[test]
   fn each_html_sink_write_prints_as_the_ordinary_assignment_or_call() {
-    // Test: the four sink writes print `box.innerHTML = '...';`, `box.outerHTML = '...';`,
-    // `box.insertAdjacentHTML('afterbegin', '...');` and `document.write('...');`, identically in
-    // TypeScript and JavaScript.
+    // Test: the four sink writes print `box.innerHTML = typewright$html('...');`,
+    // `box.outerHTML = typewright$html('...');`, `box.insertAdjacentHTML('afterbegin', typewright$html('...'));`
+    // and `document.write(typewright$html('...'));`, identically in TypeScript and JavaScript (re-pinned for
+    // Trusted Types on Scott's card text, 2026-11-18: the markup goes through the script's wrapper).
     // Justification: the sink node exists to be typed, not to look different: every reader of the printed
     // program (the oracle, the digest, Boa) must see an ordinary program, and the erasure invariant (the
     // JavaScript projection equals the TypeScript one with annotations removed) holds trivially.
@@ -776,8 +792,8 @@ mod tests {
           html: html(),
         },
       ),
-      "box.innerHTML = '<b>x</b>';",
-      "box.innerHTML = '<b>x</b>';",
+      "box.innerHTML = typewright$html('<b>x</b>');",
+      "box.innerHTML = typewright$html('<b>x</b>');",
     );
     pins(
       &write(
@@ -786,8 +802,8 @@ mod tests {
           html: html(),
         },
       ),
-      "box.outerHTML = '<b>x</b>';",
-      "box.outerHTML = '<b>x</b>';",
+      "box.outerHTML = typewright$html('<b>x</b>');",
+      "box.outerHTML = typewright$html('<b>x</b>');",
     );
     pins(
       &write(
@@ -797,13 +813,13 @@ mod tests {
           html: html(),
         },
       ),
-      "box.insertAdjacentHTML('afterbegin', '<b>x</b>');",
-      "box.insertAdjacentHTML('afterbegin', '<b>x</b>');",
+      "box.insertAdjacentHTML('afterbegin', typewright$html('<b>x</b>'));",
+      "box.insertAdjacentHTML('afterbegin', typewright$html('<b>x</b>'));",
     );
     pins(
       &write(crate::domain::ts_module::html_sink::HtmlSinkWrite::DocumentWrite { html: html() }),
-      "document.write('<b>x</b>');",
-      "document.write('<b>x</b>');",
+      "document.write(typewright$html('<b>x</b>'));",
+      "document.write(typewright$html('<b>x</b>'));",
     );
   }
 
@@ -820,7 +836,10 @@ mod tests {
           html: trusted("x"),
         },
       );
-      let expected = std::format!("box.insertAdjacentHTML('{}', 'x');", position.js_name());
+      let expected = std::format!(
+        "box.insertAdjacentHTML('{}', typewright$html('x'));",
+        position.js_name()
+      );
       pins(&stmt, &expected, &expected);
     }
   }
@@ -843,7 +862,7 @@ mod tests {
     );
     std::assert_eq!(
       printed,
-      "box.innerHTML = 'a\\u003c/script>b\\u003c!--c\\'d\\\\e';"
+      "box.innerHTML = typewright$html('a\\u003c/script>b\\u003c!--c\\'d\\\\e');"
     );
     std::assert!(!printed.contains("</script") && !printed.contains("<!--"));
   }
@@ -867,8 +886,8 @@ mod tests {
     );
     pins(
       &on_sum,
-      "(a + b).innerHTML = 'x';",
-      "(a + b).innerHTML = 'x';",
+      "(a + b).innerHTML = typewright$html('x');",
+      "(a + b).innerHTML = typewright$html('x');",
     );
     let on_object = crate::domain::ts_module::stmt::Stmt::HtmlSink(
       crate::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml {
@@ -876,7 +895,11 @@ mod tests {
         html: trusted("x"),
       },
     );
-    pins(&on_object, "({}.innerHTML = 'x');", "({}.innerHTML = 'x');");
+    pins(
+      &on_object,
+      "({}.innerHTML = typewright$html('x'));",
+      "({}.innerHTML = typewright$html('x'));",
+    );
   }
 
   #[test]

@@ -26,6 +26,8 @@
 //!          | (forof NAME EXPR (body STMT*)) | (while EXPR (body STMT*)) | (break) | (continue)
 //!          | (class NAME [(extends EXPR)] (field [static] NAME [TYPE] [(init EXPR)])* [(constructor (params BIND*)
 //!            (body STMT*))] (method [static] [async] NAME (params BIND*) [(returns TYPE)] (body STMT*))*)
+//!          | (declare var BIND) | (declare global (var BIND)*)   the ambient forms, TypeScript only: `declare var NAME:
+//!            TYPE;` and `declare global { var NAME: TYPE; }`, each with no initialiser
 //! COMMENT := (comment block|doc STR+)   one STR per line, DECODED; also an ITEM. Written where it sits.
 //! BIND    := (bind NAME [TYPE])     TYPE only where the TypeScript parse carries one
 //! EXPR    := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
@@ -96,6 +98,7 @@
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): a type import is `(import type STR …)` (it read as a value import before); a `type` modifier on one name is `(unsupported type-specifier)`. `is_the_empty_module` becomes `read_statements`: a LAST `export {};` is read as nothing when no other statement is an import or an export (alone, the empty module, as before; last, after the JavaScript projection erased every import and export); a type-kind `export type {};` is no longer the empty module.
 //! - 2026-11-18T13:31:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): a `const` or `let` whose binding is an object or an array pattern is `(destructure PAT [TYPE])`, nested, with defaults, holes and rests; a computed or string key, a rest that is a pattern, and a pattern anywhere but a declaration stay unsupported.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `expression_digest`, the digest of ONE expression as a component's markup holds it (`read_component`); `string` is crate-visible so the component reader quotes text and attribute values in the same one quoting.
+//! - 2026-11-18T19:48:32Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "One ambient declaration" and "Module script, declare var"): the ambient forms the printer writes for `trustedTypes`: `declare var NAME: TYPE;` is `(declare var BIND)` and `declare global { var NAME: TYPE; }` is `(declare global (var BIND)*)` (`ambient_var`); any other ambient declaration is marked. A non-ambient declaration's digest is unchanged.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -421,7 +424,27 @@ fn statements(list: &[oxc::ast::ast::Statement], end: u32, out: &mut Sink<'_>) {
 /// One statement.
 fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
   match statement {
+    oxc::ast::ast::Statement::VariableDeclaration(declaration) if declaration.declare => {
+      ambient_var(declaration, "(declare var ", out);
+    }
     oxc::ast::ast::Statement::VariableDeclaration(declaration) => variable(declaration, "(", out),
+    oxc::ast::ast::Statement::TSGlobalDeclaration(global)
+      if global.declare && global.body.directives.is_empty() =>
+    {
+      out.push_str("(declare global");
+      for inner in &global.body.body {
+        out.push(' ');
+        match inner {
+          // Inside `declare global` the context is already ambient: the printer writes a bare `var`, and a
+          // `declare` there is a TypeScript error, so it is not the same text.
+          oxc::ast::ast::Statement::VariableDeclaration(declaration) if !declaration.declare => {
+            ambient_var(declaration, "(var ", out);
+          }
+          _ => out.push_str("(unsupported ambient-statement)"),
+        }
+      }
+      out.push(')');
+    }
     oxc::ast::ast::Statement::FunctionDeclaration(function) => {
       function_digest(function, "(", out);
     }
@@ -536,6 +559,28 @@ fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
     oxc::ast::ast::Statement::ClassDeclaration(class) => class_digest(class, "(", out),
     _ => out.push_str("(unsupported statement)"),
   }
+}
+
+/// `OPEN BIND)` for an ambient `var` of exactly one plain annotated name with no initialiser, the one form the
+/// printer writes (`declare var NAME: TYPE;`, or `var NAME: TYPE;` inside `declare global`); else a marker.
+fn ambient_var(declaration: &oxc::ast::ast::VariableDeclaration, open: &str, out: &mut Sink<'_>) {
+  let one = match declaration.declarations.as_slice() {
+    [one]
+      if declaration.kind == oxc::ast::ast::VariableDeclarationKind::Var
+        && one.init.is_none()
+        && one.type_annotation.is_some()
+        && std::matches!(one.id, oxc::ast::ast::BindingPattern::BindingIdentifier(_)) =>
+    {
+      one
+    }
+    _ => {
+      out.push_str("(unsupported ambient-declaration)");
+      return;
+    }
+  };
+  out.push_str(open);
+  binding(&one.id, one.type_annotation.as_deref(), out);
+  out.push(')');
 }
 
 /// The name a pattern binds when it is one plain identifier with no annotation.

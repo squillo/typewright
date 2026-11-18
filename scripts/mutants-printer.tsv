@@ -325,3 +325,38 @@ X321-a-title-may-hold-an-element	src/domain/svelte/element.rs	if std::matches!(t
 X322-the-walk-stops-at-the-children	src/domain/svelte/element.rs	let below = misplaced(container, &element.children, path);	let below = std::option::Option::None;	1	-
 X323-the-container-is-not-the-ancestor	src/domain/svelte/element.rs	ancestors.push(container);	ancestors.push(tag);	1	-
 X324-a-finished-sibling-stays-on-the-path	src/domain/svelte/element.rs	path.pop();	path.len();	1	-
+X325-the-wrapper-name-changes	src/domain/js_literal/trusted_html_wrapper.rs	pub const TRUSTED_HTML_WRAPPER: &str = "typewright$html";	pub const TRUSTED_HTML_WRAPPER: &str = "typewright$htm";	1	-
+X326-the-ascii-check-admits-the-wrapper	src/domain/js_literal/js_ident.rs	if candidate == crate::domain::js_literal::trusted_html_wrapper::TRUSTED_HTML_WRAPPER {	if candidate == "typewright$htm" {	1	-
+X327-the-unicode-check-admits-the-wrapper	src/domain/js_literal/unicode_ident.rs	if candidate == crate::domain::js_literal::trusted_html_wrapper::TRUSTED_HTML_WRAPPER {	if candidate == "typewright$htm" {	1	-
+X328-a-sink-adds-nothing-to-the-count	src/domain/ts_module/script_writer.rs	self.sinks_printed += 1;	self.sinks_printed += 0;	1	-
+X329-declaring-the-wrapper-does-nothing	src/domain/ts_module/script_writer.rs	self.wrapper_in_scope = true;	self.wrapper_in_scope = false;	1	-
+X330-the-wrapper-is-always-in-scope	src/domain/ts_module/script_writer.rs	self.wrapper_in_scope	true	2	-
+X331-the-count-reads-zero	src/domain/ts_module/script_writer.rs	self.sinks_printed	0	2	-
+X332-a-sink-goes-unnoted	src/domain/ts_module/stmt_printer.rs	writer.note_sink();	writer.sinks_printed();	1	-
+X333-the-block-form-where-the-wrapper-is-in-scope	src/domain/ts_module/stmt_printer.rs	if writer.wrapper_in_scope() {	if !writer.wrapper_in_scope() {	1	-
+X334-the-printed-sink-drops-its-markup	src/domain/ts_module/html_sink.rs	std::vec![crate::domain::ts_module::expr::Expr::string(html.as_str())],	std::vec![crate::domain::ts_module::expr::Expr::string("")],	1	-
+X335-served-sinks-are-ignored	src/domain/ts_module/trusted_types_printer.rs	if probe.sinks_printed() + served == 0 {	if probe.sinks_printed() + served * 0 == 0 {	1	-
+X336-the-second-pass-has-no-prelude	src/domain/ts_module/trusted_types_printer.rs	print(&mut writer, true);	print(&mut writer, false);	1	-
+X337-the-second-pass-has-no-wrapper	src/domain/ts_module/trusted_types_printer.rs	writer.declare_wrapper();	writer.sinks_printed();	1	-
+X338-the-declaration-prints-in-javascript	src/domain/ts_module/trusted_types_declaration_printer.rs	if projection == crate::domain::ts_module::projection::Projection::JavaScript {	if projection != crate::domain::ts_module::projection::Projection::JavaScript {	1	-
+X339-the-global-block-does-not-open	src/domain/ts_module/trusted_types_declaration_printer.rs	if in_module {	if !in_module {	1	-
+X340-the-global-block-does-not-close	src/domain/ts_module/trusted_types_declaration_printer.rs	if in_module {	if !in_module {	2	-
+X341-var-is-spelled-let	src/domain/ts_module/token.rs	Token::Var => "var",	Token::Var => "let",	1	-
+X342-declare-is-misspelled	src/domain/ts_module/token.rs	Token::Declare => "declare",	Token::Declare => "declared",	1	-
+X343-global-is-misspelled	src/domain/ts_module/token.rs	Token::Global => "global",	Token::Global => "globals",	1	-
+X344-the-policy-is-misnamed	src/domain/ts_module/trusted_types_prelude.rs	crate::domain::ts_module::expr::Expr::string("typewright"),	crate::domain::ts_module::expr::Expr::string("typewrite"),	1	-
+X345-the-feature-test-reads-object	src/domain/ts_module/trusted_types_prelude.rs	crate::domain::ts_module::expr::Expr::string("undefined"),	crate::domain::ts_module::expr::Expr::string("object"),	1	-
+X346-no-policy-returns-null	src/domain/ts_module/trusted_types_prelude.rs	crate::domain::ts_module::expr::Expr::ident(html()),	crate::domain::ts_module::expr::Expr::null(),	1	-
+X347-the-feature-test-is-negated	src/domain/ts_module/trusted_types_prelude.rs	crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	2	-
+X348-the-global-block-in-every-module	src/domain/ts_module/module_item_printer.rs	let in_module = shown.iter().any(|item| is_module_declaration(item));	let in_module = true;	1	-
+X349-the-prelude-before-the-imports	src/domain/ts_module/module_item_printer.rs	if with_prelude && index == imports {	if with_prelude && index == imports * 0 {	1	-
+X350-the-iife-declares-a-global-block	src/domain/ts_module/printer.rs	writer, projection, false,	writer, projection, true,	1	-
+X351-markup-sinks-alone-get-no-script	src/domain/svelte/print_component.rs	let script = match component.script.is_empty() && served == 0 {	let script = match component.script.is_empty() {	1	-
+X352-the-module-script-in-javascript	src/domain/svelte/print_component.rs	&& projection == crate::domain::ts_module::projection::Projection::TypeScript	&& projection != crate::domain::ts_module::projection::Projection::TypeScript	1	-
+X353-every-component-gets-a-module-script	src/domain/svelte/print_component.rs	with_prelude.set(prelude);	with_prelude.set(true);	1	-
+X354-markup-sinks-are-not-served	src/domain/svelte/print_component.rs	*served += writer.sinks_printed();	*served += 0;	1	-
+X355-markup-has-no-wrapper-in-scope	src/domain/svelte/print_component.rs	writer.declare_wrapper();	writer.sinks_printed();	1	-
+X356-a-fixed-name-holds-other-text	src/domain/js_literal/js_ident.rs	text: std::string::String::from(text),	text: std::string::String::from("x"),	1	-
+X357-a-fixed-name-skips-its-check	src/domain/js_literal/js_ident.rs	std::debug_assert!(check(text).is_ok(),	std::debug_assert!(true,	1	-
+X358-a-fixed-member-holds-other-text	src/domain/ts_module/member_name.rs	text: std::string::String::from(name),	text: std::string::String::from("x"),	1	-
+X359-a-fixed-member-skips-its-check	src/domain/ts_module/member_name.rs	MemberName::new(name).is_ok(),	true,	1	-

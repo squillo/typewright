@@ -48,6 +48,7 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): rows for a named type, a generic, a nested generic and a two-argument `Promise`.
 //! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): rows for a type import, an empty type import, a per-name `type` modifier (unsupported), a last export marker read as nothing, a type-only export marker (unsupported), and an export marker beside an import (unsupported).
 //! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the destructuring marker row changed on Scott's permission (2026-11-18, "Yes, each as it lands"): `const { a } = b;` is in the grammar; a destructured parameter, a computed key and a rest that is a pattern keep the family marked; three digest rows.
+//! - 2026-11-18T19:49:13Z @AI(PRD-875-EXT TW-11, Trusted Types): three ambient rows: `declare var` in a classic script, `declare global { var ... }` in a module, and an ambient var with no type (marked); each tamper is `var` made `let` or the type added.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1552,6 +1553,37 @@ fn rows() -> std::vec::Vec<Row> {
       "export default function f() {}",
       "export function f() {}"
     ),
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      kind: typewright_oracle::source_kind::SourceKind::Classic,
+      ..module(
+        "an ambient var in a classic script",
+        "declare var a: string | undefined;",
+        "(declare var (bind a (ty union (ty string) (ty undefined))))",
+        "var a",
+        "let a"
+      )
+    },
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "an ambient var in a module's global block",
+        "declare global {\n  var a: string;\n}\nexport {};",
+        "(declare global (var (bind a (ty string))))",
+        "var a",
+        "let a"
+      )
+    },
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "an ambient var with no type is marked",
+        "declare var a;",
+        "(unsupported ambient-declaration)",
+        "a;",
+        "a: string;"
+      )
+    },
   ]
 }
 

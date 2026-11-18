@@ -11,13 +11,16 @@
 //! GRAMMAR (the program digest's tokens and quoting, `digest`):
 //!
 //! ```text
-//! COMPONENT := (component [SCRIPT] (markup NODE*))
+//! COMPONENT := (component [MODULE] [SCRIPT] (markup NODE*))
+//! MODULE    := (module ts PROGRAM)   a `<script module lang="ts">` read as a TypeScript module
 //! SCRIPT    := (script ts PROGRAM) | (script js PROGRAM)   the script read as a module; `ts` when it is lang="ts"
 //! NODE      := (element TAG (attrs ATTR*) NODE*) | (text STR) | (expr EXPR)
 //! ATTR      := (attr NAME STR) | (attr-expr NAME EXPR)
 //! ```
 //!
-//! READING. A script element that is the first node is the instance script: no attribute is JavaScript and
+//! READING. A script element that is the first node and has exactly the attributes `module` and `lang="ts"`, in
+//! that order, is the module script; the newline after it is layout and must be all of the text before the next
+//! node. A script element that is then the first node is the instance script: no attribute is JavaScript and
 //! exactly `lang="ts"` is TypeScript; the markup's expressions are read in the script's language (JavaScript when
 //! there is no script), as Svelte reads them. The printer's layout is read strictly: the newline after the script
 //! element and the newline that ends the file are layout, not text, and a component without them is refused.
@@ -39,6 +42,8 @@
 //!
 //! Revision History
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
+//! - 2026-11-18T19:49:38Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Module script, declare var"): a first `<script module lang="ts">` is the module script, `(module ts PROGRAM)`, followed by exactly the layout newline (`module_script_of`, `is_text`); the instance script and the markup are read after it as before.
+//! - 2026-11-18T19:50:22Z @AI(PRD-875-EXT TW-11, Trusted Types): `ReadComponent::module`, the module script's text, for the erasure check.
 
 /// What the reader found in one component.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,6 +52,8 @@ pub struct ReadComponent {
   pub digest: std::string::String,
   /// The instance script's text as html5ever read it, when the component has one it could read.
   pub script: std::option::Option<std::string::String>,
+  /// The module script's text as html5ever read it, when the component has one.
+  pub module: std::option::Option<std::string::String>,
 }
 
 /// `source`, a printed `.svelte` file, read; or the first reason it cannot be.
@@ -79,8 +86,36 @@ pub fn read_component(
   let mut read = ReadComponent {
     digest: std::string::String::from("(component"),
     script: std::option::Option::None,
+    module: std::option::Option::None,
   };
   let mut language = crate::language::Language::JavaScript;
+  let mut nodes = nodes.as_slice();
+  if let std::option::Option::Some((first, after)) = nodes.split_first()
+    && let std::option::Option::Some(text) = module_script_of(first)
+  {
+    if text.chars().any(|ch| split.expression(ch).is_some()) {
+      return std::result::Result::Err(refuse(
+        "the module script element's text holds a markup expression: html5ever ends the script elsewhere than the splitter",
+      ));
+    }
+    let program = crate::digest::digest(
+      &text,
+      crate::language::Language::TypeScript,
+      crate::source_kind::SourceKind::Module,
+    )?;
+    read.digest.push_str(" (module ts ");
+    read.digest.push_str(&program);
+    read.digest.push(')');
+    read.module = std::option::Option::Some(text);
+    nodes = match after.split_first() {
+      std::option::Option::Some((newline, later)) if is_text(newline, "\n") => later,
+      _ => {
+        return std::result::Result::Err(refuse(
+          "the module script element is not followed by the newline the printer writes",
+        ));
+      }
+    };
+  }
   let markup = match nodes.split_first() {
     std::option::Option::Some((first, after)) if is_element(first, "script") => {
       match script_of(first) {
@@ -110,7 +145,7 @@ pub fn read_component(
       }
       layout(after, true)?
     }
-    _ => layout(&nodes, false)?,
+    _ => layout(nodes, false)?,
   };
   read.digest.push_str(" (markup");
   for piece in &markup {
@@ -145,6 +180,48 @@ fn is_element(node: &markup5ever_rcdom::Handle, local: &str) -> bool {
     markup5ever_rcdom::NodeData::Element { name, .. }
       if name.ns == html5ever::ns!(html) && &*name.local == local
   )
+}
+
+/// Whether `node` is a text node holding exactly `text`.
+fn is_text(node: &markup5ever_rcdom::Handle, text: &str) -> bool {
+  std::matches!(
+    &node.data,
+    markup5ever_rcdom::NodeData::Text { contents } if &**contents.borrow() == text
+  )
+}
+
+/// The text of a module script element in the printer's form: the attributes `module` (no value) and
+/// `lang="ts"`, in that order, and only text inside.
+fn module_script_of(
+  script: &markup5ever_rcdom::Handle,
+) -> std::option::Option<std::string::String> {
+  let markup5ever_rcdom::NodeData::Element { name, attrs, .. } = &script.data else {
+    return std::option::Option::None;
+  };
+  if name.ns != html5ever::ns!(html) || &*name.local != "script" {
+    return std::option::Option::None;
+  }
+  let printed = std::matches!(
+    attrs.borrow().as_slice(),
+    [module, lang]
+      if module.name.ns == html5ever::ns!()
+        && &*module.name.local == "module"
+        && module.value.is_empty()
+        && lang.name.ns == html5ever::ns!()
+        && &*lang.name.local == "lang"
+        && &*lang.value == "ts"
+  );
+  if !printed {
+    return std::option::Option::None;
+  }
+  let mut text = std::string::String::new();
+  for child in script.children.borrow().iter() {
+    match &child.data {
+      markup5ever_rcdom::NodeData::Text { contents } => text.push_str(&contents.borrow()),
+      _ => return std::option::Option::None,
+    }
+  }
+  std::option::Option::Some(text)
 }
 
 /// The language and text of a script element in the printer's form: no attribute or exactly `lang="ts"`, and
@@ -397,6 +474,43 @@ mod tests {
       super::read_component(&js).ok().and_then(|read| read.script),
       std::option::Option::Some(std::string::String::from("\n  const count = 1;\n"))
     );
+  }
+
+  #[test]
+  fn a_module_script_reads_as_its_typescript_program_before_the_instance_script() {
+    // Test: `<script module lang="ts">` first reads as `(module ts PROGRAM)` (an ambient `declare var` here), then
+    // the instance script and the markup as before; a module script not followed by exactly the layout newline is
+    // refused; a module script in another form (no `lang`, the attributes swapped) is not read as one.
+    // Justification: the printer writes the Trusted Types declaration of a component in this element (Scott's
+    // ruling "Module script, declare var", 2026-11-18), so the reader must read it, strictly, and nothing else
+    // as it.
+    std::assert_eq!(
+      digest(
+        "<script module lang=\"ts\">\n  declare var a: string;\n</script>\n<script lang=\"ts\">\n  b;\n</script>\n<p></p>\n"
+      ),
+      "(component (module ts (program (declare var (bind a (ty string))))) (script ts (program (expr (name b)))) (markup (element p (attrs))))"
+    );
+    match super::read_component("<script module lang=\"ts\">\n</script><p></p>\n") {
+      std::result::Result::Err(refusal) => {
+        std::assert!(
+          refusal
+            .to_string()
+            .contains("module script element is not followed"),
+          "{refusal}"
+        )
+      }
+      std::result::Result::Ok(read) => std::panic!("read as {read:?}"),
+    }
+    for source in [
+      "<script module>\n</script>\n<p></p>\n",
+      "<script lang=\"ts\" module>\n</script>\n<p></p>\n",
+    ] {
+      let read = digest(source);
+      std::assert!(
+        !read.contains("(module") && read.contains("(unsupported script-element)"),
+        "{source:?}: {read}"
+      );
+    }
   }
 
   #[test]

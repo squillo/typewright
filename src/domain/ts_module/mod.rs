@@ -46,6 +46,7 @@
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `json_expr` declared, appended last.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `type_name` and `generic_type` declared, appended last.
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `pattern`, `pattern_property`, `pattern_element`, `destructuring` and `pattern_printer` declared, appended last.
+//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `trusted_types_declaration_printer`, `trusted_types_policy_type`, `trusted_types_prelude` and `trusted_types_printer` declared.
 
 pub mod decl;
 pub mod expr;
@@ -139,3 +140,7 @@ pub mod pattern;
 pub mod pattern_element;
 pub(crate) mod pattern_printer;
 pub mod pattern_property;
+pub(crate) mod trusted_types_declaration_printer;
+pub(crate) mod trusted_types_policy_type;
+pub(crate) mod trusted_types_prelude;
+pub(crate) mod trusted_types_printer;

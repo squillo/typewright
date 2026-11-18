@@ -38,6 +38,7 @@
 //!   pushed) became `ScriptInTrustedHtml { script }`. Pinned tests edited with Scott's per-edit permission:
 //!   the two script constants of the "kept verbatim" test moved to the refused test, and the variant's
 //!   assertions changed shape (their `script` offsets keep their values).
+//! - 2026-11-18T19:42:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Reserve the name"): `as_printed_expr` (crate-private), the write with its markup passed through the Trusted Types wrapper; it and `as_untyped_expr` share one builder.
 
 /// Markup a sink may be given: an emit-time constant with no `<script` start, or escaped text.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -158,13 +159,34 @@ impl HtmlSinkWrite {
     }
   }
 
-  /// The ordinary expression this write prints as: an assignment for `innerHTML` and `outerHTML`, a method
-  /// call for `insertAdjacentHTML` and `document.write`. The printer prints THIS, so a sink write is the
-  /// same bytes as the untyped form would be, and every reader of the printed program (the oracle, the
-  /// digest, Boa) sees an ordinary program. Its member names bypass the `MemberName` refusal, which is the
-  /// one place a sink name is allowed.
+  /// The ordinary expression this write is, with its markup as a plain string: an assignment for `innerHTML`
+  /// and `outerHTML`, a method call for `insertAdjacentHTML` and `document.write`. Its member names bypass the
+  /// `MemberName` refusal, which is the one place a sink name is allowed. The printer prints
+  /// `as_printed_expr`, which is this with the markup handed through the Trusted Types wrapper.
   pub fn as_untyped_expr(&self) -> crate::domain::ts_module::expr::Expr {
-    let markup = |html: &TrustedHtml| crate::domain::ts_module::expr::Expr::string(html.as_str());
+    self.with_markup(|html| crate::domain::ts_module::expr::Expr::string(html.as_str()))
+  }
+
+  /// What the printer prints: `as_untyped_expr` with the markup passed through the Trusted Types wrapper,
+  /// `typewright$html('<b>x</b>')`, so the sink receives trusted HTML wherever the browser enforces it (Scott's
+  /// ruling "Always"). Crate-private: the expression holds the wrapper's reserved name
+  /// (`trusted_html_wrapper`), and no public function may return a value that does.
+  pub(crate) fn as_printed_expr(&self) -> crate::domain::ts_module::expr::Expr {
+    self.with_markup(|html| {
+      crate::domain::ts_module::expr::Expr::call(
+        crate::domain::ts_module::expr::Expr::ident(
+          crate::domain::js_literal::js_ident::JsIdent::trusted_html_wrapper(),
+        ),
+        std::vec![crate::domain::ts_module::expr::Expr::string(html.as_str())],
+      )
+    })
+  }
+
+  /// The write as an expression, its markup spelled by `markup`.
+  fn with_markup(
+    &self,
+    markup: impl Fn(&TrustedHtml) -> crate::domain::ts_module::expr::Expr,
+  ) -> crate::domain::ts_module::expr::Expr {
     match self {
       HtmlSinkWrite::InnerHtml { target, html } | HtmlSinkWrite::OuterHtml { target, html } => {
         let property =

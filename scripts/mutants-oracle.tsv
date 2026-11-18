@@ -214,3 +214,15 @@ O208-the-scripts-are-not-erasure-checked	oracle/src/check_svelte_corpus.rs	crate
 O209-a-script-in-one-projection-is-accepted	oracle/src/check_svelte_corpus.rs	(std::option::Option::None, std::option::Option::None) => {}	_ => {}	1	-
 O210-the-count-is-off-by-one	oracle/src/check_svelte_corpus.rs	std::result::Result::Ok(listing.component_digests.len())	std::result::Result::Ok(listing.component_digests.len() + 1)	1	-
 O211-a-component-file-is-refused-by-the-listing	oracle/src/corpus.rs	std::option::Option::Some("svelte") => listing.components.push(path),	std::option::Option::Some("svelte-x") => listing.components.push(path),	1	-
+O212-declare-var-is-read-as-a-plain-var	oracle/src/digest.rs	oxc::ast::ast::Statement::VariableDeclaration(declaration) if declaration.declare => {	oxc::ast::ast::Statement::VariableDeclaration(declaration) if declaration.declare && false => {	1	-
+O213-declare-var-is-misspelled	oracle/src/digest.rs	ambient_var(declaration, "(declare var ", out);	ambient_var(declaration, "(declare let ", out);	1	-
+O214-a-global-var-must-be-declared	oracle/src/digest.rs	oxc::ast::ast::Statement::VariableDeclaration(declaration) if !declaration.declare => {	oxc::ast::ast::Statement::VariableDeclaration(declaration) if declaration.declare => {	1	-
+O215-a-global-var-is-misspelled	oracle/src/digest.rs	ambient_var(declaration, "(var ", out);	ambient_var(declaration, "(let ", out);	1	-
+O216-an-ambient-let-is-read	oracle/src/digest.rs	if declaration.kind == oxc::ast::ast::VariableDeclarationKind::Var	if declaration.kind != oxc::ast::ast::VariableDeclarationKind::Var	1	-
+O217-an-untyped-ambient-is-read	oracle/src/digest.rs	&& one.type_annotation.is_some()	&& true	1	-
+O218-the-module-script-is-read-as-the-script	oracle/src/read_component.rs	read.digest.push_str(" (module ts ");	read.digest.push_str(" (script ts ");	1	-
+O219-the-module-script-needs-no-newline	oracle/src/read_component.rs	std::option::Option::Some((newline, later)) if is_text(newline, "\n") => later,	std::option::Option::Some((newline, later)) if is_text(newline, "\n") || true => later,	1	-
+O220-the-module-attribute-is-misread	oracle/src/read_component.rs	&& &*module.name.local == "module"	&& &*module.name.local == "modules"	1	-
+O221-a-module-script-in-javascript-is-read	oracle/src/read_component.rs	&& &*lang.value == "ts"	&& &*lang.value == "js"	1	-
+O222-the-module-script-is-not-erased	oracle/src/check_svelte_corpus.rs	crate::check_pair::check_pair(module, "", crate::source_kind::SourceKind::Module)	crate::check_pair::check_pair(module, module, crate::source_kind::SourceKind::Module)	1	-
+O223-a-javascript-module-script-is-not-named	oracle/src/check_svelte_corpus.rs	"the JavaScript projection has a module script: only the TypeScript one declares types",	"x",	1	-

@@ -23,6 +23,7 @@
 //! PAT      := (object (prop KEY TARGET [(default EXPR)])* [(rest NAME)]) | (array ELEM* [(rest NAME)])
 //! TARGET   := (bind NAME) | PAT            ELEM := (hole) | (elem TARGET [(default EXPR)])
 //! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
+//!           | (declare var BIND) | (declare global (var BIND)*)   TypeScript only: the ambient forms
 //!           | (import type STR (names (NAME NAME)*))   in the TypeScript reading only: the JavaScript erases it
 //! FUNCTION := ([async] function NAME (params BIND*) BODY) | ([async] function NAME (params BIND*) (returns TYPE) BODY)
 //!             a STMT; as an ITEM it is (export function NAME ...), and a class (export class NAME ...)
@@ -58,7 +59,13 @@
 //! the printer writes `export {};` for it, and the oracle reads that one statement back as the empty
 //! program. The house IIFE, whether the whole program or a
 //! `ModuleItem::Run`, is `(iife ...)`. A typed HTML sink write (`Stmt::HtmlSink`) is the `(expr ...)` of the
-//! assignment or call it prints as. Parenthesised expressions have no node. A model that holds two
+//! assignment or call it prints as, its markup inside the Trusted Types wrapper's call,
+//! `(call (name typewright$html) (str STR))`. A program that writes a sink has, as the printer writes it, the
+//! wrapper's `const` first in its IIFE or after its leading imports, and in the TypeScript reading the ambient
+//! declaration of `trustedTypes` before it: `(declare global (var BIND))` in a module that shows an import or an
+//! export, `(declare var BIND)` in a classic script and in a module that shows neither (TypeScript reads that
+//! file as a script). Both are spelled by hand here (`trusted_types_prelude`, `trusted_types_bind`), from the shapes the
+//! book states, not taken from the printer. Parenthesised expressions have no node. A model that holds two
 //! nodes that print to the same text (a `DomClass` and a `Name` of the same word) digests the same: this
 //! check catches a printer that changes a program, not a model that cannot tell two programs apart.
 //!
@@ -99,6 +106,7 @@
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `(const (destructure PAT [TYPE]) EXPR)` and its `let` twin: object and array patterns, nested, with defaults, holes and rests; the annotation in the typed reading only.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `stmts`, `expr` and `string` are public, so the component digest (`component.rs`) reads a script, a markup expression and a text through this one walker.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the grammar says a NAME is written raw, a Unicode name included.
+//! - 2026-11-18T19:53:23Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): a sink write's markup digests inside the wrapper's call (`sink_digest`; the assignment arm is `assign_digest`, shared); a program that writes a sink has the wrapper's `const` first in its IIFE or after its leading imports, and in the TypeScript reading the declaration before it, `(declare var BIND)` or `(declare global (var BIND))`. The prelude and the binding are spelled by hand (`trusted_types_prelude`, `trusted_types_bind`); `holds_sink` reads whether a digest holds a sink write.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -114,18 +122,130 @@ pub fn digest(module: &typewright::domain::ts_module::module::TsModule, typed: b
             typewright::domain::ts_module::module_item::ModuleItem::ImportType { .. }
           )
       };
-      for item in items.iter().filter(read) {
+      let shown: Vec<&typewright::domain::ts_module::module_item::ModuleItem> =
+        items.iter().filter(read).collect();
+      let mut digests: Vec<String> = shown
+        .iter()
+        .map(|item| {
+          let mut one = String::new();
+          item_digest(item, typed, &mut one);
+          one
+        })
+        .collect();
+      if digests.iter().any(|one| holds_sink(one)) {
+        // After the leading imports, as the printer writes it: the declaration, then the wrapper.
+        let imports = shown
+          .iter()
+          .take_while(|item| {
+            std::matches!(
+              item,
+              typewright::domain::ts_module::module_item::ModuleItem::Import { .. }
+                | typewright::domain::ts_module::module_item::ModuleItem::ImportType { .. }
+            )
+          })
+          .count();
+        // TypeScript reads a file with no import or export as a script, where the printer declares the global
+        // with `declare var`; a file that is a module by its syntax gets `declare global`.
+        let in_module = shown.iter().any(|item| {
+          !std::matches!(
+            item,
+            typewright::domain::ts_module::module_item::ModuleItem::Run(_)
+              | typewright::domain::ts_module::module_item::ModuleItem::Comment(_)
+          )
+        });
+        let mut prelude = Vec::new();
+        match (typed, in_module) {
+          (true, true) => {
+            prelude.push(std::format!(
+              "(declare global (var {}))",
+              trusted_types_bind()
+            ));
+          }
+          (true, false) => prelude.push(std::format!("(declare var {})", trusted_types_bind())),
+          (false, _) => {}
+        }
+        prelude.push(trusted_types_prelude(typed));
+        digests.splice(imports..imports, prelude);
+      }
+      for one in digests {
         out.push(' ');
-        item_digest(item, typed, &mut out);
+        out.push_str(&one);
       }
     }
     None => {
-      out.push(' ');
-      iife(module.body(), typed, &mut out);
+      let mut body = String::new();
+      stmts(module.body(), typed, &mut body);
+      if holds_sink(&body) {
+        if typed {
+          out.push_str(&std::format!(" (declare var {})", trusted_types_bind()));
+        }
+        out.push_str(" (iife ");
+        out.push_str(&trusted_types_prelude(typed));
+      } else {
+        out.push_str(" (iife");
+      }
+      out.push_str(&body);
+      out.push(')');
     }
   }
   out.push(')');
   out
+}
+
+/// The digest of a sink write's markup as printed: the call of the Trusted Types wrapper. A NAME can never be
+/// `typewright$html` (both identifier checks refuse it) and a STR escapes every `"` it holds, so this text, whose
+/// last `"` is bare, is written only where a sink write was digested.
+const SINK_CALL: &str = "(call (name typewright$html) (str \"";
+
+/// Whether `digest` holds a sink write's digest (`SINK_CALL`).
+pub fn holds_sink(digest: &str) -> bool {
+  digest.contains(SINK_CALL)
+}
+
+/// `(ty object (prop createHTML (ty fn (params (bind html (ty string))) (returns (ty string)))))`, the type the
+/// printer gives a Trusted Types policy (the book's chapter on Trusted Types states it).
+fn policy_type() -> String {
+  String::from(
+    "(ty object (prop createHTML (ty fn (params (bind html (ty string))) (returns (ty string)))))",
+  )
+}
+
+/// `(bind trustedTypes TYPE)`, the ambient declaration's binding: `{ createPolicy: (name: string, rules: P) => P }
+/// | undefined`, P the policy type.
+pub fn trusted_types_bind() -> String {
+  let policy = policy_type();
+  std::format!(
+    "(bind trustedTypes (ty union (ty object (prop createPolicy (ty fn (params (bind name (ty string)) (bind rules {policy})) (returns {policy})))) (ty undefined)))"
+  )
+}
+
+/// The digest of the Trusted Types wrapper's `const`, in the TypeScript reading (`typed`) or the JavaScript one:
+///
+/// ```text
+/// const typewright$html = ((policy: P | null) => { return (html: string): string => {
+///   return policy === null ? html : policy.createHTML(html); }; })(typeof trustedTypes === 'undefined' ? null
+///   : trustedTypes.createPolicy('typewright', { createHTML: (html: string): string => { return html; } }));
+/// ```
+pub fn trusted_types_prelude(typed: bool) -> String {
+  let (policy, html, returns) = match typed {
+    true => (
+      std::format!("(bind policy (ty union {} (ty null)))", policy_type()),
+      "(bind html (ty string))",
+      " (returns (ty string))",
+    ),
+    false => (String::from("(bind policy)"), "(bind html)", ""),
+  };
+  let wrap = std::format!(
+    "(arrow (params {html}){returns} (body (return (cond (binary eq (name policy) (null)) (name html) (call (member (name policy) createHTML) (name html))))))"
+  );
+  let make = std::format!("(arrow (params {policy}) (body (return {wrap})))");
+  let rules = std::format!(
+    "(object (entry \"createHTML\" (arrow (params {html}){returns} (body (return (name html))))))"
+  );
+  let created = std::format!(
+    "(cond (binary eq (unary typeof (name trustedTypes)) (str \"undefined\")) (null) (call (member (name trustedTypes) createPolicy) (str \"typewright\") {rules}))"
+  );
+  std::format!("(const (bind typewright$html) (call {make} {created}))")
 }
 
 /// `(iife STMT*)`.
@@ -273,10 +393,11 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
       out.push(')');
     }
     typewright::domain::ts_module::stmt::Stmt::HtmlSink(write) => {
-      // A sink write prints as the ordinary assignment or call, so it digests as that expression
-      // statement: the oracle reads the printed text and has no node for "sink".
+      // A sink write prints as the ordinary assignment or call, its markup handed through the Trusted Types
+      // wrapper, so it digests as that expression statement: the oracle reads the printed text and has no
+      // node for "sink".
       out.push_str("(expr ");
-      expr(&write.as_untyped_expr(), typed, out);
+      sink_digest(write, typed, out);
       out.push(')');
     }
     typewright::domain::ts_module::stmt::Stmt::Comment(comment) => comment_digest(comment, out),
@@ -701,31 +822,7 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       out.push(')');
     }
     typewright::domain::ts_module::expr::Expr::Assign { target, value } => {
-      out.push_str("(assign ");
-      match target {
-        // The printer groups a chain that is the object of an assignment target, so there the chain ends at
-        // the object and is wrapped like any other.
-        typewright::domain::ts_module::reference::Reference::Member { object, property }
-          if in_optional_chain(object) =>
-        {
-          out.push_str("(member ");
-          expr(object, typed, out);
-          out.push(' ');
-          out.push_str(property.as_str());
-          out.push(')');
-        }
-        typewright::domain::ts_module::reference::Reference::Index { object, key }
-          if in_optional_chain(object) =>
-        {
-          out.push_str("(index ");
-          expr(object, typed, out);
-          key_digest(key, out);
-        }
-        _ => reference_digest(target, typed, out),
-      }
-      out.push(' ');
-      expr(value, typed, out);
-      out.push(')');
+      assign_digest(target, typed, out, |out| expr(value, typed, out));
     }
     typewright::domain::ts_module::expr::Expr::Unary { op, operand } => {
       // A minus on a number the printer writes bare (`-1`, `-0`, `-Infinity`) is how the language spells the
@@ -905,6 +1002,77 @@ fn argument(
       expr(iterable, typed, out);
       out.push(')');
     }
+  }
+}
+
+/// `(assign TARGET VALUE)`, VALUE written by `value`.
+fn assign_digest(
+  target: &typewright::domain::ts_module::reference::Reference,
+  typed: bool,
+  out: &mut String,
+  value: impl FnOnce(&mut String),
+) {
+  out.push_str("(assign ");
+  match target {
+    // The printer groups a chain that is the object of an assignment target, so there the chain ends at
+    // the object and is wrapped like any other.
+    typewright::domain::ts_module::reference::Reference::Member { object, property }
+      if in_optional_chain(object) =>
+    {
+      out.push_str("(member ");
+      expr(object, typed, out);
+      out.push(' ');
+      out.push_str(property.as_str());
+      out.push(')');
+    }
+    typewright::domain::ts_module::reference::Reference::Index { object, key }
+      if in_optional_chain(object) =>
+    {
+      out.push_str("(index ");
+      expr(object, typed, out);
+      key_digest(key, out);
+    }
+    _ => reference_digest(target, typed, out),
+  }
+  out.push(' ');
+  value(out);
+  out.push(')');
+}
+
+/// A sink write as printed: its untyped form with the markup, its LAST value, inside the wrapper's call.
+fn sink_digest(
+  write: &typewright::domain::ts_module::html_sink::HtmlSinkWrite,
+  typed: bool,
+  out: &mut String,
+) {
+  let wrapped = |markup: &typewright::domain::ts_module::expr::Expr, out: &mut String| {
+    out.push_str("(call (name typewright$html) ");
+    expr(markup, typed, out);
+    out.push(')');
+  };
+  match write.as_untyped_expr() {
+    typewright::domain::ts_module::expr::Expr::Assign { target, value } => {
+      assign_digest(&target, typed, out, |out| wrapped(&value, out));
+    }
+    typewright::domain::ts_module::expr::Expr::Call { callee, args } => {
+      out.push_str("(call ");
+      link(&callee, typed, out);
+      if let Some((markup, before)) = args.split_last() {
+        for arg in before {
+          out.push(' ');
+          argument(arg, typed, out);
+        }
+        out.push(' ');
+        match markup {
+          typewright::domain::ts_module::argument::Argument::Value(value) => wrapped(value, out),
+          typewright::domain::ts_module::argument::Argument::Spread(_) => {
+            out.push_str("(unsupported sink-spread)");
+          }
+        }
+      }
+      out.push(')');
+    }
+    _ => out.push_str("(unsupported sink-form)"),
   }
 }
 

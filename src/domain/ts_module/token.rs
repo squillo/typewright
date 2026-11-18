@@ -54,6 +54,7 @@
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): docs only: `?.` also opens an optional call's arguments.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): one LAST-POSITION token, `...`.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `TypeKeyword` (`type`), appended last; the test list holds it.
+//! - 2026-11-18T19:40:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "One ambient declaration"): `Var`, `Declare` and `Global` appended last, for the ambient declaration of `trustedTypes`; the test list holds them.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -223,6 +224,12 @@ pub(crate) enum Token {
   Spread,
   /// `type`, after `import` in a type-only import (`module_item::ModuleItem::ImportType`). Appended last (TW-11 L9).
   TypeKeyword,
+  /// `var`, in the ambient declaration of `trustedTypes` (`trusted_types_declaration_printer`). Appended last.
+  Var,
+  /// `declare`, before that ambient declaration; TypeScript only. Appended last.
+  Declare,
+  /// `global`, in a module's `declare global { ... }`; TypeScript only. Appended last.
+  Global,
 }
 
 impl Token {
@@ -310,6 +317,9 @@ impl Token {
       Token::NodeListOfType => "NodeListOf",
       Token::Spread => "...",
       Token::TypeKeyword => "type",
+      Token::Var => "var",
+      Token::Declare => "declare",
+      Token::Global => "global",
     }
   }
 }
@@ -317,7 +327,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 81] = [
+  const ALL: [super::Token; 84] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -399,6 +409,9 @@ mod tests {
     super::Token::NodeListOfType,
     super::Token::Spread,
     super::Token::TypeKeyword,
+    super::Token::Var,
+    super::Token::Declare,
+    super::Token::Global,
   ];
 
   #[test]
@@ -475,6 +488,21 @@ mod tests {
     std::assert!(
       !crate::domain::js_literal::reserved_words::RESERVED_WORDS
         .contains(&super::Token::text(super::Token::Constructor))
+    );
+  }
+
+  #[test]
+  fn var_is_a_reserved_word_and_declare_is_not() {
+    // Test: `var` is in the reserved-word list and `declare` is not.
+    // Justification: `var` can never be a binding a `JsIdent` accepts, while `declare` is TypeScript's
+    // contextual word and a legal binding name; the printer writes each only before the ambient declaration.
+    std::assert!(
+      crate::domain::js_literal::reserved_words::RESERVED_WORDS
+        .contains(&super::Token::text(super::Token::Var))
+    );
+    std::assert!(
+      !crate::domain::js_literal::reserved_words::RESERVED_WORDS
+        .contains(&super::Token::text(super::Token::Declare))
     );
   }
 

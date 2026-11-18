@@ -25,7 +25,7 @@ D21-a-member-is-misspelled	tests/corpus/digest.rs	out.push_str("(member ");	out.
 D22-call-arguments-are-dropped	tests/corpus/digest.rs	for arg in args {	for arg in args.iter().take(0) {	1	-
 D23-arrow-parameters-are-misspelled	tests/corpus/digest.rs	out.push_str(" (params");	out.push_str(" (parms");	1	-
 D24-the-sink-arm-does-not-open-an-expression-statement	tests/corpus/digest.rs	      out.push_str("(expr ");	      out.push_str("(stmt ");	2	-
-D25-the-sink-arm-digests-nothing-useful	tests/corpus/digest.rs	      expr(&write.as_untyped_expr(), typed, out);	      expr(&typewright::domain::ts_module::expr::Expr::null(), typed, out);	1	-
+D25-the-sink-arm-digests-nothing-useful	tests/corpus/digest.rs	sink_digest(write, typed, out);	expr(&typewright::domain::ts_module::expr::Expr::null(), typed, out);	1	-
 D26-the-conditional-node-is-misspelled	tests/corpus/digest.rs	out.push_str("(cond ");	out.push_str("(cond2 ");	1	-
 D27-the-conditional-digests-its-alternate-as-its-test	tests/corpus/digest.rs	expr(test, typed, out);	expr(alternate, typed, out);	3	-
 D28-the-conditional-digests-its-alternate-as-its-consequent	tests/corpus/digest.rs	expr(consequent, typed, out);	expr(alternate, typed, out);	1	-
@@ -38,3 +38,10 @@ D34-a-handler-is-named-by-its-event-alone	tests/corpus/component.rs	&["on", even
 D35-an-element-loses-its-children	tests/corpus/component.rs	nodes(element.children(), out);	nodes(&[], out);	1	-
 D36-an-expression-attribute-is-spelled-as-text	tests/corpus/component.rs	out.push_str(" (attr-expr ");	out.push_str(" (attr ");	1	-
 D37-an-attribute-expression-is-read-with-its-types	tests/corpus/component.rs	crate::digest::expr(value, false, out);	crate::digest::expr(value, true, out);	2	-
+D38-no-digest-holds-a-sink	tests/corpus/digest.rs	digest.contains(SINK_CALL)	!digest.contains(SINK_CALL)	1	-
+D39-the-wrapper-before-the-imports	tests/corpus/digest.rs	digests.splice(imports..imports, prelude);	digests.splice(imports * 0..imports * 0, prelude);	1	-
+D40-the-global-block-in-every-module	tests/corpus/digest.rs	let in_module = shown.iter().any(|item| {	let in_module = true || shown.iter().any(|item| {	1	-
+D41-the-iife-has-no-wrapper	tests/corpus/digest.rs	out.push_str(&trusted_types_prelude(typed));	out.push_str("");	1	-
+D42-the-markup-is-not-wrapped	tests/corpus/digest.rs	out.push_str("(call (name typewright$html) ");	out.push_str("(call (name typewright) ");	1	-
+D43-the-module-script-in-javascript	tests/corpus/component.rs	if sinks && typed {	if sinks {	1	-
+D44-markup-sinks-are-not-seen	tests/corpus/component.rs	let sinks = crate::digest::holds_sink(&markup) || crate::digest::holds_sink(&script);	let sinks = crate::digest::holds_sink(&script);	1	-

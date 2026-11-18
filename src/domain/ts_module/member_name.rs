@@ -23,6 +23,9 @@
 //!   and `shaped` is the shape check without the refusal (an object literal's key defines, it does not access).
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): `shaped`'s match names the four new `IdentError` variants (carried through; `JsIdent::new` never returns them).
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `shaped`'s match names `KeyIsAName` (carried through; `JsIdent::new` never returns it).
+//! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `GeneratorName` is a binding refusal, so a member `.typewright$html` is accepted.
+//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `fixed`, crate-private, for a member name the printer writes itself; a debug build asserts it passes `new`.
+//! - 2026-11-18T20:17:37Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
 
 /// A name that may follow `.` in a member access: `JsIdent`'s shape, reserved words allowed.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -67,7 +70,9 @@ impl MemberName {
       }),
       std::result::Result::Err(
         crate::error::ident_error::IdentError::ReservedWord { .. }
-        | crate::error::ident_error::IdentError::RestrictedGlobal { .. },
+        | crate::error::ident_error::IdentError::RestrictedGlobal { .. }
+        // A member `.typewright$html` is a property, not the printer's wrapper binding.
+        | crate::error::ident_error::IdentError::GeneratorName { .. },
       ) => std::result::Result::Ok(MemberName {
         text: std::string::String::from(candidate),
       }),
@@ -85,6 +90,18 @@ impl MemberName {
         // `JsIdent::new` never returns the index-key refusal either; carried through the same way.
         | crate::error::ident_error::IdentError::KeyIsAName { .. }),
       ) => std::result::Result::Err(refusal),
+    }
+  }
+
+  /// A member name the printer writes itself (the Trusted Types prelude's `createHTML`, `createPolicy`), fixed
+  /// in the source. Crate-private; a debug build asserts it passes `new`.
+  pub(crate) fn fixed(name: &'static str) -> MemberName {
+    std::debug_assert!(
+      MemberName::new(name).is_ok(),
+      "{name:?} is not a valid member name"
+    );
+    MemberName {
+      text: std::string::String::from(name),
     }
   }
 
@@ -110,6 +127,27 @@ impl std::fmt::Display for MemberName {
 
 #[cfg(test)]
 mod tests {
+  #[test]
+  fn fixed_holds_the_text_it_was_given() {
+    // Test: `fixed("createPolicy")` holds `createPolicy`.
+    // Justification: the printer spells its own fixed member names (the Trusted Types prelude's) through
+    // `fixed`; a constructor that held other text would print a different program than the one stated.
+    std::assert_eq!(
+      super::MemberName::fixed("createPolicy").as_str(),
+      "createPolicy"
+    );
+  }
+
+  #[cfg(debug_assertions)]
+  #[test]
+  #[should_panic(expected = "is not a valid member name")]
+  fn fixed_refuses_an_invalid_member_name_in_a_debug_build() {
+    // Test: `fixed("innerHTML")`, an HTML sink name, panics in a debug build.
+    // Justification: the debug check is what keeps a typo in one of the printer's constants from printing a
+    // member the model itself refuses.
+    let _ = super::MemberName::fixed("innerHTML");
+  }
+
   #[test]
   fn binding_names_reserved_words_and_restricted_globals_are_member_names() {
     // Test: an ordinary name, the reserved words `catch`, `default` and `class`, and the restricted

@@ -14,6 +14,7 @@
 //!   does not produce it.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): `UnicodeStart`, `UnicodeCharacter`, `HiddenCharacter` and `NotNormalized`, appended last, for `UnicodeIdent`.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `KeyIsAName`, appended last, for `IndexKey::string`.
+//! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `GeneratorName` appended, last.
 
 /// Why a candidate name was refused as a [`crate::domain::js_literal::js_ident::JsIdent`].
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -132,6 +133,16 @@ pub enum IdentError {
   KeyIsAName {
     /// The key as given.
     key: std::string::String,
+  },
+  /// The candidate is the name of the Trusted Types wrapper the printer writes
+  /// (`domain::js_literal::trusted_html_wrapper`). Code that could call it could turn any string into trusted
+  /// HTML, so no model code may spell it. Appended last (TW-11, Trusted Types).
+  #[error(
+    "identifier {ident:?} is reserved for the Trusted Types wrapper the printer writes: choose another name"
+  )]
+  GeneratorName {
+    /// The candidate as given.
+    ident: std::string::String,
   },
 }
 

@@ -37,6 +37,9 @@
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): the component digest (`corpus/component.rs`) is pinned here by hand, and this target writes the Svelte components the oracle reads (`the_svelte_components_are_written_for_the_oracle`).
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `a_unicode_name_digests_as_its_text` pins a `UnicodeIdent` binding, write and read.
 //! - 2026-11-18T18:40:00Z @AI(PRD-875-EXT TW-11, the Svelte content model, on Scott's ruling "Refuse both, Svelte's rules"): `structure()` and `the_structure_the_content_model_admits_is_printed_and_written_for_the_oracle`, the positive control written as `svelte_structure`.
+//! - 2026-11-18T19:58:38Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Always", whose card re-pinned this crate's sink pins): the sink digest test expects the markup inside `(call (name typewright$html) ...)` after the wrapper's `const`, and one typed row with the ambient declaration.
+//! - 2026-11-18T20:05:46Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): two components pinned by hand and emitted for the oracle: one whose script writes a sink (`svelte_sink_script`), one whose markup alone does (`svelte_sink_markup`, a script holding the wrapper alone).
+//! - 2026-11-18T20:20:09Z @AI(PRD-875-EXT TW-11, Trusted Types): a module that writes a sink digests its declaration and wrapper after its imports (`declare global` beside an import, `declare var` for a run alone), by hand.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -398,28 +401,42 @@ fn module_items_digest_in_order() -> Result<(), Failure> {
 
 #[test]
 fn a_typed_html_sink_digests_as_the_expression_statement_it_prints_as() -> Result<(), Failure> {
-  // Test: the four sink writes digest as the assignment or call they print as: `el.innerHTML = '<b>'`,
-  // `el.outerHTML = '<b>'`, `el.insertAdjacentHTML('beforeend', '<b>')` and `document.write('<b>')`.
+  // Test: the four sink writes digest as the assignment or call they print as, the markup through the Trusted
+  // Types wrapper: `el.innerHTML = typewright$html('<b>')`, `el.outerHTML = typewright$html('<b>')`,
+  // `el.insertAdjacentHTML('beforeend', typewright$html('<b>'))` and `document.write(typewright$html('<b>'))`,
+  // each after the wrapper's `const`, first in the IIFE; and in the TypeScript reading the ambient declaration
+  // comes before the IIFE.
   // Justification: the oracle reads the printed text and has no node for "sink", so the model-side digest of
-  // a sink must be exactly the digest of its ordinary form; the expected text is derived by hand from the
-  // grammar (`(expr (assign (member OBJ NAME) STR))` and `(expr (call (member OBJ NAME) STR*))`), not copied
-  // from the walker.
+  // a sink must be exactly the digest of its printed form; the expected text is derived by hand from the
+  // grammar (`(expr (assign (member OBJ NAME) (call (name typewright$html) STR)))` and the call form), not
+  // copied from the walker. The wrapper's digest is the hand-spelled `trusted_types_prelude`, which the oracle
+  // checks against oxc's reading of every corpus program that writes a sink.
   type Sink = typewright::domain::ts_module::html_sink::HtmlSinkWrite;
   let html = || typewright::domain::ts_module::html_sink::TrustedHtml::constant("<b>");
   let write = |sink: Sink| of_body(vec![Stmt::HtmlSink(sink)], false);
+  let program = |statement: &str| {
+    std::format!(
+      "(program (iife {} {statement}))",
+      digest::trusted_types_prelude(false)
+    )
+  };
   std::assert_eq!(
     write(Sink::InnerHtml {
       target: name("el")?,
       html: html()?
     }),
-    "(program (iife (expr (assign (member (name el) innerHTML) (str \"<b>\")))))"
+    program(
+      "(expr (assign (member (name el) innerHTML) (call (name typewright$html) (str \"<b>\"))))"
+    )
   );
   std::assert_eq!(
     write(Sink::OuterHtml {
       target: name("el")?,
       html: html()?
     }),
-    "(program (iife (expr (assign (member (name el) outerHTML) (str \"<b>\")))))"
+    program(
+      "(expr (assign (member (name el) outerHTML) (call (name typewright$html) (str \"<b>\"))))"
+    )
   );
   std::assert_eq!(
     write(Sink::InsertAdjacentHtml {
@@ -427,11 +444,26 @@ fn a_typed_html_sink_digests_as_the_expression_statement_it_prints_as() -> Resul
       position: typewright::domain::vectors::host::adjacent_position::AdjacentPosition::BeforeEnd,
       html: html()?
     }),
-    "(program (iife (expr (call (member (name el) insertAdjacentHTML) (str \"beforeend\") (str \"<b>\")))))"
+    program(
+      "(expr (call (member (name el) insertAdjacentHTML) (str \"beforeend\") (call (name typewright$html) (str \"<b>\"))))"
+    )
   );
   std::assert_eq!(
     write(Sink::DocumentWrite { html: html()? }),
-    "(program (iife (expr (call (member (name document) write) (str \"<b>\")))))"
+    program(
+      "(expr (call (member (name document) write) (call (name typewright$html) (str \"<b>\"))))"
+    )
+  );
+  std::assert_eq!(
+    of_body(
+      vec![Stmt::HtmlSink(Sink::DocumentWrite { html: html()? })],
+      true
+    ),
+    std::format!(
+      "(program (declare var {}) (iife {} (expr (call (member (name document) write) (call (name typewright$html) (str \"<b>\"))))))",
+      digest::trusted_types_bind(),
+      digest::trusted_types_prelude(true)
+    )
   );
   Ok(())
 }
@@ -1707,5 +1739,198 @@ fn the_structure_the_content_model_admits_is_printed_and_written_for_the_oracle(
     "(component (markup (element dl (attrs) (element dt (attrs) (text \"Term\")) (element dd (attrs) (text \"Meaning\"))) (element table (attrs) (element tbody (attrs) (element tr (attrs) (element th (attrs) (text \"Head\")) (element td (attrs) (expr (name cell)))))) (element ul (attrs) (element li (attrs) (text \"one \") (element em (attrs) (text \"two\")))) (element textarea (attrs) (text \"note: \") (expr (name draft))) (element title (attrs) (text \"a <b> & c\"))))"
   );
   component::emit("svelte_structure", &built)?;
+  Ok(())
+}
+
+/// The Trusted Types wrapper's `const` as an instance script prints it (indented once), typed or not.
+fn script_prelude(typed: bool) -> &'static str {
+  match typed {
+    true => {
+      "  const typewright$html = ((policy: { createHTML: (html: string) => string } | null) => {\n    return (html: string): string => {\n      return policy === null ? html : policy.createHTML(html);\n    };\n  })(typeof trustedTypes === 'undefined' ? null : trustedTypes.createPolicy('typewright', { createHTML: (html: string): string => {\n    return html;\n  } }));\n"
+    }
+    false => {
+      "  const typewright$html = ((policy) => {\n    return (html) => {\n      return policy === null ? html : policy.createHTML(html);\n    };\n  })(typeof trustedTypes === 'undefined' ? null : trustedTypes.createPolicy('typewright', { createHTML: (html) => {\n    return html;\n  } }));\n"
+    }
+  }
+}
+
+/// The module script a TypeScript component that writes a sink begins with.
+const MODULE_SCRIPT: &str = "<script module lang=\"ts\">\n  declare var trustedTypes: { createPolicy: (name: string, rules: { createHTML: (html: string) => string }) => { createHTML: (html: string) => string } } | undefined;\n</script>\n";
+
+/// `document.write('<p>w</p>')` as a typed sink write.
+fn write_p() -> Result<Stmt, Failure> {
+  Ok(Stmt::HtmlSink(
+    typewright::domain::ts_module::html_sink::HtmlSinkWrite::DocumentWrite {
+      html: typewright::domain::ts_module::html_sink::TrustedHtml::constant("<p>w</p>")?,
+    },
+  ))
+}
+
+/// The digest of `write_p`'s statement as printed.
+const WRITE_P: &str =
+  "(expr (call (member (name document) write) (call (name typewright$html) (str \"<p>w</p>\"))))";
+
+#[test]
+fn a_component_whose_script_writes_a_sink_declares_trusted_types_in_a_module_script()
+-> Result<(), Failure> {
+  // Test: a component whose script writes a sink prints, in TypeScript, the module script declaring `trustedTypes`,
+  // then the instance script with the wrapper first, then the markup; in JavaScript no module script. Both digest
+  // as written here by hand, and are written to the corpus as `svelte_sink_script`.
+  // Justification: Scott's ruling "Module script, declare var" (2026-11-18): a `declare` in the instance script is
+  // refused where svelte-check puts it (inside its render function), and Svelte refuses `declare global`; a module
+  // script is read at module scope and its `declare var` is dropped by Svelte's own strip.
+  let built = Component {
+    script: vec![write_p()?],
+    markup: vec![element("p", vec![], vec![Node::Text(String::from("x"))])?],
+  };
+  let script = |typed: bool| {
+    [
+      if typed {
+        "<script lang=\"ts\">\n"
+      } else {
+        "<script>\n"
+      },
+      script_prelude(typed),
+      "  document.write(typewright$html('<p>w</p>'));\n</script>\n<p>x</p>\n",
+    ]
+    .concat()
+  };
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::TypeScript
+    ),
+    [MODULE_SCRIPT, &script(true)].concat()
+  );
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::JavaScript
+    ),
+    script(false)
+  );
+  std::assert_eq!(
+    component::digest(&built, true),
+    std::format!(
+      "(component (module ts (program (declare var {}))) (script ts (program {} {WRITE_P})) (markup (element p (attrs) (text \"x\"))))",
+      digest::trusted_types_bind(),
+      digest::trusted_types_prelude(true)
+    )
+  );
+  std::assert_eq!(
+    component::digest(&built, false),
+    std::format!(
+      "(component (script js (program {} {WRITE_P})) (markup (element p (attrs) (text \"x\"))))",
+      digest::trusted_types_prelude(false)
+    )
+  );
+  component::emit("svelte_sink_script", &built)?;
+  Ok(())
+}
+
+#[test]
+fn a_component_whose_markup_alone_writes_a_sink_gets_a_script_holding_the_wrapper()
+-> Result<(), Failure> {
+  // Test: a component with no statements whose markup holds an arrow writing a sink prints an instance script
+  // holding the wrapper alone (and, in TypeScript, the module script before it), and the arrow calls the wrapper by
+  // name; a component with no sink anywhere prints no script at all (`svelte_structure`, above). Written to the
+  // corpus as `svelte_sink_markup`.
+  // Justification: Scott's ruling "One wrapper per component" (2026-11-18): Svelte compiles the markup in the
+  // instance script's scope, so the markup's sink writes are served by the script's one wrapper.
+  let arrow = Expr::arrow(vec![], None, vec![write_p()?]);
+  let built = Component {
+    script: vec![],
+    markup: vec![element("p", vec![], vec![Node::Expression(arrow)])?],
+  };
+  let markup = "<p>{() => {\n  document.write(typewright$html('<p>w</p>'));\n}}</p>\n";
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::TypeScript
+    ),
+    [
+      MODULE_SCRIPT,
+      "<script lang=\"ts\">\n",
+      script_prelude(true),
+      "</script>\n",
+      markup
+    ]
+    .concat()
+  );
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::JavaScript
+    ),
+    ["<script>\n", script_prelude(false), "</script>\n", markup].concat()
+  );
+  let tree =
+    std::format!(" (markup (element p (attrs) (expr (arrow (params) (body {WRITE_P}))))))");
+  std::assert_eq!(
+    component::digest(&built, true),
+    std::format!(
+      "(component (module ts (program (declare var {}))) (script ts (program {})){tree}",
+      digest::trusted_types_bind(),
+      digest::trusted_types_prelude(true)
+    )
+  );
+  std::assert_eq!(
+    component::digest(&built, false),
+    std::format!(
+      "(component (script js (program {})){tree}",
+      digest::trusted_types_prelude(false)
+    )
+  );
+  component::emit("svelte_sink_markup", &built)?;
+  Ok(())
+}
+
+#[test]
+fn a_module_that_writes_a_sink_digests_its_declaration_and_wrapper_after_its_imports()
+-> Result<(), Failure> {
+  // Test: a module of a side-effect import, a type import and a run writing a sink digests, typed, as both imports,
+  // `(declare global (var BIND))`, the wrapper's `const`, then the run; untyped, the type import is erased and the
+  // wrapper follows the one import left. A module of the run alone declares with `(declare var BIND)`.
+  // Justification: written by hand from the grammar and the book's table of where the wrapper goes; a walker that
+  // put the wrapper before the imports, or chose the declaration's form by anything but the file's own syntax,
+  // would disagree with the printer and pass nothing here.
+  let run = typewright::domain::ts_module::module_item::ModuleItem::Run(vec![write_p()?]);
+  let items = vec![
+    typewright::domain::ts_module::module_item::ModuleItem::Import {
+      specifier: String::from("x"),
+      clause: typewright::domain::ts_module::import_clause::ImportClause::SideEffect,
+    },
+    typewright::domain::ts_module::module_item::ModuleItem::ImportType {
+      specifier: String::from("y"),
+      names: vec![typewright::domain::ts_module::import_name::ImportName::new(
+        id("A")?,
+        id("A")?,
+      )],
+    },
+    run.clone(),
+  ];
+  std::assert_eq!(
+    of_items(items.clone(), true),
+    std::format!(
+      "(program (import \"x\") (import type \"y\" (names (A A))) (declare global (var {})) {} (iife {WRITE_P}))",
+      digest::trusted_types_bind(),
+      digest::trusted_types_prelude(true)
+    )
+  );
+  std::assert_eq!(
+    of_items(items, false),
+    std::format!(
+      "(program (import \"x\") {} (iife {WRITE_P}))",
+      digest::trusted_types_prelude(false)
+    )
+  );
+  std::assert_eq!(
+    of_items(vec![run], true),
+    std::format!(
+      "(program (declare var {}) {} (iife {WRITE_P}))",
+      digest::trusted_types_bind(),
+      digest::trusted_types_prelude(true)
+    )
+  );
   Ok(())
 }

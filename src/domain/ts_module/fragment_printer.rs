@@ -21,6 +21,7 @@
 //! Revision History
 //! - 2026-11-09T21:09:07Z @AI(PRD-875-EXT /loop, the STC lane's request for EB-4 Firefox): NEW leaf, one public
 //!   function (`print_fragment`). UNCOMPILED.
+//! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Always"): one test: a sink write in a fragment prints as a block declaring its own wrapper.
 
 /// Prints `fragment` at `base_indent` levels in `style` and `projection`: its statements one per
 /// line, no wrapper, no trailing line break (the module documentation).
@@ -98,6 +99,30 @@ mod tests {
     );
     std::assert_eq!(unknown, "    return null;");
     std::assert_eq!(unknown.len(), 16);
+  }
+
+  #[test]
+  fn a_sink_write_in_a_fragment_declares_its_own_wrapper_in_a_block() {
+    // Test: a fragment holding `document.write('<p>w</p>')` prints, at its base indent, a block holding the
+    // wrapper's `const` and then the write through it.
+    // Justification: a fragment lands inside a consumer's function, whose top it does not own, so no script-wide
+    // wrapper is in scope; the write must still never reach the sink unwrapped (Scott's ruling "Always").
+    let write = match crate::domain::ts_module::html_sink::TrustedHtml::constant("<p>w</p>") {
+      std::result::Result::Ok(html) => crate::domain::ts_module::stmt::Stmt::HtmlSink(
+        crate::domain::ts_module::html_sink::HtmlSinkWrite::DocumentWrite { html },
+      ),
+      std::result::Result::Err(refusal) => std::panic!("fixture markup: {refusal}"),
+    };
+    let fragment = crate::domain::ts_module::fragment::Fragment::new(std::vec![write]);
+    std::assert_eq!(
+      super::print_fragment(
+        &fragment,
+        1,
+        crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+        crate::domain::ts_module::projection::Projection::JavaScript,
+      ),
+      "  {\n    const typewright$html = ((policy) => {\n      return (html) => {\n        return policy === null ? html : policy.createHTML(html);\n      };\n    })(typeof trustedTypes === 'undefined' ? null : trustedTypes.createPolicy('typewright', { createHTML: (html) => {\n      return html;\n    } }));\n    document.write(typewright$html('<p>w</p>'));\n  }"
+    );
   }
 
   #[test]

@@ -6,7 +6,8 @@
 //! byte-equal. The grammar is that file's, in the program digest's tokens and quoting (`digest.rs`):
 //!
 //! ```text
-//! COMPONENT := (component [SCRIPT] (markup NODE*))
+//! COMPONENT := (component [MODULE] [SCRIPT] (markup NODE*))
+//! MODULE    := (module ts (program (declare var BIND)))      the Trusted Types declaration, TypeScript only
 //! SCRIPT    := (script ts PROGRAM) | (script js PROGRAM)   PROGRAM := (program STMT*), the statements in order
 //! NODE      := (element TAG (attrs ATTR*) NODE*) | (text STR) | (expr EXPR)
 //! ATTR      := (attr NAME STR) | (attr-expr NAME EXPR)
@@ -19,28 +20,49 @@
 //! `attr-expr` named `on` and its event, holding the reference. Names are spelled here, not taken from the model's
 //! own `printed_name`, so a printer that misspelled one differs.
 //!
+//! TRUSTED TYPES (Scott's rulings "Module script, declare var" and "One wrapper per component", 2026-11-18): a
+//! component whose script or markup writes a sink has the wrapper's `const` first in its script (a script holding
+//! it alone when the component has no statements), and in the TypeScript reading the module script declaring
+//! `trustedTypes` before it; both are the program digest's hand-spelled forms (`digest.rs`).
+//!
 //! `emit` writes `<name>.ts.svelte`, `<name>.js.svelte` and `<name>.svelte-digest` into the corpus directory
 //! `corpus::directory` names (this file is included by a target that does not include `corpus/mod.rs`).
 //!
 //! Revision History
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
+//! - 2026-11-18T19:54:06Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): a component that writes a sink, in its script or its markup, digests with the wrapper first in its script and, typed, the module script declaring `trustedTypes`.
 
 /// The digest of `component` as the TypeScript projection reads (`typed`) or the JavaScript one reads (`!typed`).
 pub fn digest(
   component: &typewright::domain::svelte::component::SvelteComponent,
   typed: bool,
 ) -> String {
+  let mut markup = String::new();
+  nodes(&component.markup, &mut markup);
+  let mut script = String::new();
+  crate::digest::stmts(&component.script, typed, &mut script);
+  let sinks = crate::digest::holds_sink(&markup) || crate::digest::holds_sink(&script);
   let mut out = String::from("(component");
-  if !component.script.is_empty() {
+  if sinks && typed {
+    out.push_str(&std::format!(
+      " (module ts (program (declare var {})))",
+      crate::digest::trusted_types_bind()
+    ));
+  }
+  if !component.script.is_empty() || sinks {
     out.push_str(match typed {
       true => " (script ts (program",
       false => " (script js (program",
     });
-    crate::digest::stmts(&component.script, typed, &mut out);
+    if sinks {
+      out.push(' ');
+      out.push_str(&crate::digest::trusted_types_prelude(typed));
+    }
+    out.push_str(&script);
     out.push_str("))");
   }
   out.push_str(" (markup");
-  nodes(&component.markup, &mut out);
+  out.push_str(&markup);
   out.push_str("))");
   out
 }
