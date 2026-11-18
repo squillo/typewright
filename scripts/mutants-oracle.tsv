@@ -166,3 +166,8 @@ O160-a-type-import-reads-as-a-value-import	oracle/src/digest.rs	out.push_str("ty
 O161-a-type-modifier-reads-as-a-name	oracle/src/digest.rs	if named.import_kind.is_type()	if false	1	-
 O162-a-marker-beside-an-import-is-read-as-nothing	oracle/src/digest.rs	.any(oxc::ast::ast::Statement::is_module_declaration)	.any(|_| false)	1	-
 O163-a-type-only-export-marker-is-the-empty-module	oracle/src/digest.rs	&& export.export_kind.is_value()	&& true	1	-
+O164-the-oracle-word-for-a-destructuring	oracle/src/digest.rs	out.push_str("(destructure ");	out.push_str("(pattern ");	1	-
+O165-a-hole-reads-as-nothing	oracle/src/digest.rs	std::option::Option::None => out.push_str(" (hole)"),	std::option::Option::None => {}	1	-
+O166-a-pattern-default-is-unread	oracle/src/digest.rs	expr(&defaulted.right, out);	out.push_str("(name x)");	1	-
+O167-a-rest-that-is-a-pattern-reads-as-nothing	oracle/src/digest.rs	std::option::Option::Some(_) => out.push_str(" (unsupported pattern-rest)"),	std::option::Option::Some(_) => {}	1	-
+O168-a-declared-pattern-reads-as-a-binding	oracle/src/digest.rs	pattern_digest(&one.id, out);	binding(&one.id, std::option::Option::None, out);	1	-

@@ -22,6 +22,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the vector for classes: a derived constructor's super call runs first and its fields are set when it returns.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the vector for an optional call: a method keeps its `this`, a nullish callee skips its arguments and the rest of its chain.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): the vector for spread: into a call's parameters, into a constructor's, and into an array.
+//! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the vector for destructuring: a short property, a rename, a default, a nested array with a hole and a rest, an object rest, and an array with a leading hole and defaults.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1437,6 +1438,155 @@ fn an_optional_call_keeps_its_this_and_skips_its_arguments_when_the_callee_is_nu
   std::assert_eq!(
     read(3),
     typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!("none"))
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_destructuring_binds_each_place_its_default_and_its_rest() -> std::result::Result<(), Failure> {
+  // Test: `const source = { a: 1, b: 2, list: [10, 20, 30, 40], extra: 5 }`; `const { a, b: renamed, missing = 7,
+  // ...others } = source`; `const { list: [first, , third, ...tail] } = source`; then `let [, second = 9, gone = 8]
+  // = [0, 5]`. The globals read a 1, renamed 2, missing 7, others { list: [10, 20, 30, 40], extra: 5 }, first 10,
+  // third 30, tail [40], second 5 (its default unused) and gone 8.
+  // Justification: the engine runs the JavaScript projection. A printer that dropped a rename would bind `b`, one
+  // that lost a hole would shift every later element, one that lost a default would read `undefined`, and one that
+  // lost a rest would leave `tail` and `others` unbound. The nested pattern and the object rest are two
+  // declarations because Boa 0.21.1 keeps, in an object rest, a property bound by a nested pattern (its
+  // `declaration_pattern.rs` adds the key to the excluded keys for a single name only), which ECMA-262 excludes; the
+  // printed JavaScript is the language's, and this vector checks the printer, not that engine path.
+  type Pattern = typewright::domain::ts_module::pattern::Pattern;
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let number = crate::common::Expr::number;
+  let name = |text: &str| -> std::result::Result<Pattern, Failure> {
+    std::result::Result::Ok(Pattern::Name(ident(text)?))
+  };
+  let property = |key: &str,
+                  value: Pattern,
+                  default: std::option::Option<crate::common::Expr>|
+   -> std::result::Result<
+    typewright::domain::ts_module::pattern_property::PatternProperty,
+    Failure,
+  > {
+    std::result::Result::Ok(
+      typewright::domain::ts_module::pattern_property::PatternProperty {
+        key: typewright::domain::ts_module::member_name::MemberName::new(key)?,
+        value,
+        default,
+      },
+    )
+  };
+  let element = |value: Pattern, default: std::option::Option<crate::common::Expr>| {
+    std::option::Option::Some(
+      typewright::domain::ts_module::pattern_element::PatternElement { value, default },
+    )
+  };
+  let object = typewright::domain::ts_module::destructuring::Destructuring::new(Pattern::Object {
+    properties: std::vec![
+      property("a", name("a")?, std::option::Option::None)?,
+      property("b", name("renamed")?, std::option::Option::None)?,
+      property(
+        "missing",
+        name("missing")?,
+        std::option::Option::Some(number(7.0))
+      )?,
+    ],
+    rest: std::option::Option::Some(ident("others")?),
+  })?;
+  let nested = typewright::domain::ts_module::destructuring::Destructuring::new(Pattern::Object {
+    properties: std::vec![property(
+      "list",
+      Pattern::Array {
+        elements: std::vec![
+          element(name("first")?, std::option::Option::None),
+          std::option::Option::None,
+          element(name("third")?, std::option::Option::None),
+        ],
+        rest: std::option::Option::Some(ident("tail")?),
+      },
+      std::option::Option::None,
+    )?,],
+    rest: std::option::Option::None,
+  })?;
+  let array = typewright::domain::ts_module::destructuring::Destructuring::new(Pattern::Array {
+    elements: std::vec![
+      std::option::Option::None,
+      element(name("second")?, std::option::Option::Some(number(9.0))),
+      element(name("gone")?, std::option::Option::Some(number(8.0))),
+    ],
+    rest: std::option::Option::None,
+  })?;
+  let mut body = std::vec![
+    crate::common::bind(
+      "source",
+      crate::common::Expr::object(std::vec![
+        ("a", number(1.0)),
+        ("b", number(2.0)),
+        (
+          "list",
+          crate::common::Expr::array(std::vec![
+            number(10.0),
+            number(20.0),
+            number(30.0),
+            number(40.0)
+          ])
+        ),
+        ("extra", number(5.0)),
+      ])?,
+    )?,
+    crate::common::Stmt::ConstPattern {
+      pattern: object,
+      annotation: std::option::Option::None,
+      init: crate::common::name("source")?,
+    },
+    crate::common::Stmt::ConstPattern {
+      pattern: nested,
+      annotation: std::option::Option::None,
+      init: crate::common::name("source")?,
+    },
+    crate::common::Stmt::LetPattern {
+      pattern: array,
+      annotation: std::option::Option::None,
+      init: crate::common::Expr::array(std::vec![number(0.0), number(5.0)]),
+    },
+  ];
+  let read = [
+    "a", "renamed", "missing", "others", "first", "third", "tail", "second", "gone",
+  ];
+  for local in read {
+    body.push(crate::common::set_global(
+      &std::format!("got_{local}"),
+      crate::common::name(local)?,
+    )?);
+  }
+  let globals: std::vec::Vec<std::string::String> = read
+    .iter()
+    .map(|local| std::format!("got_{local}"))
+    .collect();
+  let globals: std::vec::Vec<&str> = globals.iter().map(std::string::String::as_str).collect();
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    body,
+    std::vec![],
+    &globals,
+  )?)?;
+  let values: std::vec::Vec<typewright::domain::vectors::read_value::ReadValue> = outcome
+    .values
+    .iter()
+    .map(|read| read.value.clone())
+    .collect();
+  let json = typewright::domain::vectors::read_value::ReadValue::Json;
+  std::assert_eq!(
+    values,
+    std::vec![
+      json(serde_json::json!(1)),
+      json(serde_json::json!(2)),
+      json(serde_json::json!(7)),
+      json(serde_json::json!({ "list": [10, 20, 30, 40], "extra": 5 })),
+      json(serde_json::json!(10)),
+      json(serde_json::json!(30)),
+      json(serde_json::json!([40])),
+      json(serde_json::json!(5)),
+      json(serde_json::json!(8)),
+    ]
   );
   std::result::Result::Ok(())
 }

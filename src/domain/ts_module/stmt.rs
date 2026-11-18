@@ -24,6 +24,7 @@
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, appended last.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `Switch`, appended last.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Class`, appended last.
+//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `ConstPattern` and `LetPattern`, appended last.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -113,4 +114,25 @@ pub enum Stmt {
   /// `class Name[ extends Base] { … }` (`class_decl::ClassDecl`, checked when built). A declaration ends at its
   /// closing brace: it takes no semicolon. Appended last (TW-11 L8).
   Class(crate::domain::ts_module::class_decl::ClassDecl),
+  /// `const { a, b: c } = init;` or `const [a, , b] = init;`: a destructuring declaration
+  /// (`destructuring::Destructuring`, checked when built), with an optional annotation for the whole pattern
+  /// (`const { a }: T = init;`), erased from the JavaScript as every annotation is. Appended last (TW-11 L8), as the
+  /// one below.
+  ConstPattern {
+    /// The pattern bound.
+    pattern: crate::domain::ts_module::destructuring::Destructuring,
+    /// The type of the whole value, printed only in the TypeScript projection.
+    annotation: std::option::Option<crate::domain::ts_module::types::TsType>,
+    /// The value destructured.
+    init: crate::domain::ts_module::expr::Expr,
+  },
+  /// `let { a } = init;`: as `ConstPattern`, bound by `let`. A destructuring `let` always has an initializer.
+  LetPattern {
+    /// The pattern bound.
+    pattern: crate::domain::ts_module::destructuring::Destructuring,
+    /// The type of the whole value, printed only in the TypeScript projection.
+    annotation: std::option::Option<crate::domain::ts_module::types::TsType>,
+    /// The value destructured.
+    init: crate::domain::ts_module::expr::Expr,
+  },
 }

@@ -8,8 +8,8 @@
 //!
 //! The optional annotation is the binding's one type slot: the TypeScript projection prints it as
 //! `name: Type` (`binding_printer`), the JavaScript projection erases it, and the Python printer
-//! (W5-HERMES) maps it to its own annotation or refuses the type. Destructuring patterns are not
-//! modelled.
+//! (W5-HERMES) maps it to its own annotation or refuses the type. A destructuring declaration binds a
+//! pattern, not a `Binding` (`stmt::Stmt::ConstPattern`, `destructuring::Destructuring`).
 //!
 //! Revision History
 //! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
@@ -18,6 +18,7 @@
 //!   named for its item; `ident.rs` is W0-A's placeholder again. Code unchanged; fixtures use
 //!   `TsType::Dom`.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the module paragraph points at the destructuring declarations in place of "destructuring patterns are not modelled"; docs only.
 
 /// A declared name and its optional type annotation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

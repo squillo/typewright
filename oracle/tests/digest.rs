@@ -47,6 +47,7 @@
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): two rows re-pinned from `(ty dom NAME)` to `(ty name NAME)`; nothing else changed.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): rows for a named type, a generic, a nested generic and a two-argument `Promise`.
 //! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): rows for a type import, an empty type import, a per-name `type` modifier (unsupported), a last export marker read as nothing, a type-only export marker (unsupported), and an export marker beside an import (unsupported).
+//! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the destructuring marker row changed on Scott's permission (2026-11-18, "Yes, each as it lands"): `const { a } = b;` is in the grammar; a destructured parameter, a computed key and a rest that is a pattern keep the family marked; three digest rows.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -666,6 +667,27 @@ fn rows() -> std::vec::Vec<Row> {
       "(let (bind u (ty object (unsupported type-member))))",
       "readonly a",
       "a"
+    ),
+    js(
+      "an object pattern with a rename, a default and a rest",
+      "const { a, b: c, d = 1, ...e } = f;",
+      "(const (destructure (object (prop a (bind a)) (prop b (bind c)) (prop d (bind d) (default (num 0x3ff0000000000000))) (rest e))) (name f))",
+      "b: c",
+      "b: g"
+    ),
+    js(
+      "an array pattern with holes, nesting and a rest",
+      "let [, a, , [b], { c }, ...d] = e;",
+      "(let (destructure (array (hole) (elem (bind a)) (hole) (elem (array (elem (bind b)))) (elem (object (prop c (bind c)))) (rest d))) (name e))",
+      ", a, ,",
+      ", a,"
+    ),
+    ts(
+      "a pattern with an annotation",
+      "const { a }: { a: string } = b;",
+      "(const (destructure (object (prop a (bind a))) (ty object (prop a (ty string)))) (name b))",
+      "a: string",
+      "a: number"
     ),
     ts(
       "a named type",
@@ -1657,9 +1679,24 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "(unsupported parameter-form)",
     ),
     (
-      "destructuring",
+      "destructuring is in the grammar since TW-11 (Scott's permission for this row, 2026-11-18)",
       wrapped("const { a } = b;"),
+      "(const (destructure (object (prop a (bind a)))) (name b))",
+    ),
+    (
+      "a destructured parameter",
+      wrapped("x(({ a }) => {});"),
       "(unsupported destructuring)",
+    ),
+    (
+      "a computed key in a pattern",
+      wrapped("const { [k]: v } = b;"),
+      "(unsupported pattern-key)",
+    ),
+    (
+      "a rest that is a pattern",
+      wrapped("const [...[a]] = b;"),
+      "(unsupported pattern-rest)",
     ),
     (
       "two declarators",

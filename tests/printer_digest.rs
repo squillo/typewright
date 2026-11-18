@@ -33,6 +33,7 @@
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): two expected digests re-pinned from `(ty dom NAME)` to `(ty name NAME)`; nothing else changed.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): the hand pin for a named type and a generic.
 //! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): the hand pin for a type import in both readings.
+//! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the hand pin for a destructuring in both readings.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1136,6 +1137,60 @@ fn a_named_type_digests_as_a_name_and_a_generic_with_its_arguments_in_order() ->
       true
     ),
     "(program (iife (let (bind u (ty name Point))) (let (bind v (ty generic Map (ty string) (ty name Point))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_destructuring_digests_each_place_in_order() -> Result<(), Failure> {
+  // Test: `const { a: b = 1, ...c }: T = d;` and `let [, e] = f;`, in both readings.
+  // Justification: written by hand from the grammar: `(const (destructure PAT [TYPE]) EXPR)`, a property as
+  // `(prop KEY TARGET [(default EXPR)])`, a hole as `(hole)`, a rest as `(rest NAME)`. The annotation is in the
+  // TypeScript reading only.
+  type Pattern = typewright::domain::ts_module::pattern::Pattern;
+  let object = typewright::domain::ts_module::destructuring::Destructuring::new(Pattern::Object {
+    properties: vec![
+      typewright::domain::ts_module::pattern_property::PatternProperty {
+        key: typewright::domain::ts_module::member_name::MemberName::new("a")?,
+        value: Pattern::Name(id("b")?),
+        default: Some(Expr::number(1.0)),
+      },
+    ],
+    rest: Some(id("c")?),
+  })?;
+  let array = typewright::domain::ts_module::destructuring::Destructuring::new(Pattern::Array {
+    elements: vec![
+      None,
+      Some(
+        typewright::domain::ts_module::pattern_element::PatternElement {
+          value: Pattern::Name(id("e")?),
+          default: None,
+        },
+      ),
+    ],
+    rest: None,
+  })?;
+  let body = vec![
+    Stmt::ConstPattern {
+      pattern: object,
+      annotation: Some(Ty::Named(
+        typewright::domain::ts_module::type_name::TypeName::new(id("T")?)?,
+      )),
+      init: name("d")?,
+    },
+    Stmt::LetPattern {
+      pattern: array,
+      annotation: None,
+      init: name("f")?,
+    },
+  ];
+  std::assert_eq!(
+    of_body(body.clone(), true),
+    "(program (iife (const (destructure (object (prop a (bind b) (default (num 0x3ff0000000000000))) (rest c)) (ty name T)) (name d)) (let (destructure (array (hole) (elem (bind e)))) (name f))))"
+  );
+  std::assert_eq!(
+    of_body(body, false),
+    "(program (iife (const (destructure (object (prop a (bind b) (default (num 0x3ff0000000000000))) (rest c))) (name d)) (let (destructure (array (hole) (elem (bind e)))) (name f))))"
   );
   Ok(())
 }

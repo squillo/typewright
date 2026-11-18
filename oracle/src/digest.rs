@@ -18,6 +18,9 @@
 //!            a LAST `export {};` with no other import or export beside it is read as nothing
 //! FUNCTION := ([async] function NAME (params BIND*) [(returns TYPE)] (body STMT*))   a STMT; as an ITEM, (export function NAME ...); a class likewise
 //! STMT    := (const BIND EXPR) | (let BIND [EXPR]) | (expr EXPR) | (return [EXPR]) | (block STMT*)
+//!          | (const (destructure PAT [TYPE]) EXPR) | (let (destructure PAT [TYPE]) EXPR)   a declaration only;
+//!            PAT := (object (prop KEY TARGET [(default EXPR)])* [(rest NAME)]) | (array ELEM* [(rest NAME)]),
+//!            TARGET := (bind NAME) | PAT, ELEM := (hole) | (elem TARGET [(default EXPR)])
 //!          | (if EXPR (then STMT*) [(else STMT*)]) | COMMENT
 //!          | (throw EXPR) | (try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])
 //!          | (forof NAME EXPR (body STMT*)) | (while EXPR (body STMT*)) | (break) | (continue)
@@ -91,6 +94,7 @@
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): a bare type name is `(ty name NAME)` in place of `(ty dom NAME)`: syntax cannot tell a DOM interface from any other named type, so the word claims only what the parse shows.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): any other name with type arguments is `(ty generic NAME TYPE+)`; `Promise`, `Record`, `NodeListOf` and `Array` in any other form stay `(unsupported type-reference)`.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): a type import is `(import type STR …)` (it read as a value import before); a `type` modifier on one name is `(unsupported type-specifier)`. `is_the_empty_module` becomes `read_statements`: a LAST `export {};` is read as nothing when no other statement is an import or an export (alone, the empty module, as before; last, after the JavaScript projection erased every import and export); a type-kind `export type {};` is no longer the empty module.
+//! - 2026-11-18T13:31:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): a `const` or `let` whose binding is an object or an array pattern is `(destructure PAT [TYPE])`, nested, with defaults, holes and rests; a computed or string key, a rest that is a pattern, and a pattern anywhere but a declaration stay unsupported.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -526,12 +530,99 @@ fn variable(declaration: &oxc::ast::ast::VariableDeclaration, open: &str, out: &
   out.push_str(open);
   out.push_str(word);
   out.push(' ');
-  binding(&one.id, one.type_annotation.as_deref(), out);
+  match &one.id {
+    oxc::ast::ast::BindingPattern::ObjectPattern(_)
+    | oxc::ast::ast::BindingPattern::ArrayPattern(_) => {
+      out.push_str("(destructure ");
+      pattern_digest(&one.id, out);
+      if let std::option::Option::Some(annotation) = one.type_annotation.as_deref() {
+        out.push(' ');
+        ty(&annotation.type_annotation, out);
+      }
+      out.push(')');
+    }
+    _ => binding(&one.id, one.type_annotation.as_deref(), out),
+  }
   if let std::option::Option::Some(init) = &one.init {
     out.push(' ');
     expr(init, out);
   }
   out.push(')');
+}
+
+/// `(bind NAME)`, `(object (prop KEY TARGET [(default EXPR)])* [(rest NAME)])` or `(array ELEM* [(rest NAME)])`:
+/// one place of a destructuring declaration. A key the printer never writes (computed, a string, a number) is
+/// `(unsupported pattern-key)`, and a rest that is itself a pattern `(unsupported pattern-rest)`. A default is read
+/// where it stands, on the place it belongs to.
+fn pattern_digest(pattern: &oxc::ast::ast::BindingPattern, out: &mut Sink<'_>) {
+  match pattern {
+    oxc::ast::ast::BindingPattern::BindingIdentifier(identifier) => {
+      out.push_str("(bind ");
+      out.push_str(identifier.name.as_str());
+      out.push(')');
+    }
+    oxc::ast::ast::BindingPattern::ObjectPattern(object) => {
+      out.push_str("(object");
+      for property in &object.properties {
+        match (&property.key, property.computed) {
+          (oxc::ast::ast::PropertyKey::StaticIdentifier(key), false) => {
+            out.push_str(" (prop ");
+            out.push_str(key.name.as_str());
+            out.push(' ');
+            place_digest(&property.value, out);
+            out.push(')');
+          }
+          _ => out.push_str(" (unsupported pattern-key)"),
+        }
+      }
+      rest_digest(object.rest.as_deref(), out);
+      out.push(')');
+    }
+    oxc::ast::ast::BindingPattern::ArrayPattern(array) => {
+      out.push_str("(array");
+      for element in &array.elements {
+        match element {
+          std::option::Option::Some(element) => {
+            out.push_str(" (elem ");
+            place_digest(element, out);
+            out.push(')');
+          }
+          std::option::Option::None => out.push_str(" (hole)"),
+        }
+      }
+      rest_digest(array.rest.as_deref(), out);
+      out.push(')');
+    }
+    oxc::ast::ast::BindingPattern::AssignmentPattern(_) => {
+      out.push_str("(unsupported pattern-default)")
+    }
+  }
+}
+
+/// `TARGET [(default EXPR)]`: a place of a pattern, its default split off.
+fn place_digest(place: &oxc::ast::ast::BindingPattern, out: &mut Sink<'_>) {
+  match place {
+    oxc::ast::ast::BindingPattern::AssignmentPattern(defaulted) => {
+      pattern_digest(&defaulted.left, out);
+      out.push_str(" (default ");
+      expr(&defaulted.right, out);
+      out.push(')');
+    }
+    _ => pattern_digest(place, out),
+  }
+}
+
+/// ` (rest NAME)` for a rest that is a name.
+fn rest_digest(rest: std::option::Option<&oxc::ast::ast::BindingRestElement>, out: &mut Sink<'_>) {
+  match rest.map(|rest| &rest.argument) {
+    std::option::Option::Some(oxc::ast::ast::BindingPattern::BindingIdentifier(name)) => {
+      out.push_str(" (rest ");
+      out.push_str(name.name.as_str());
+      out.push(')');
+    }
+    std::option::Option::Some(_) => out.push_str(" (unsupported pattern-rest)"),
+    std::option::Option::None => {}
+  }
 }
 
 /// `(bind NAME [TYPE])`.

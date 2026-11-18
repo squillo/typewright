@@ -21,6 +21,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `ReservedClassMember` and `SuperCallMismatch` and `DuplicateClassMember`, appended last, all three produced by `class_decl::ClassDecl::new`.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NotANode`, appended last, produced by `node_interface::NodeInterface::new`.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `ReservedTypeName` and `NoTypeArguments`, appended last, produced by `type_name::TypeName::new` and `generic_type::GenericType::new`.
+//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `NotAPattern`, `TrailingHole` and `DuplicateBinding`, appended last, produced by `destructuring::Destructuring::new`.
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -129,6 +130,28 @@ pub enum PrintError {
   NoTypeArguments {
     /// The type's name.
     name: crate::domain::ts_module::type_name::TypeName,
+  },
+  /// A destructuring built around a bare name, which is a plain `const` or `let`. Returned only by
+  /// `domain::ts_module::destructuring::Destructuring::new`. Appended last (TW-11 L8), as the two below.
+  #[error(
+    "a destructuring needs an object or an array pattern: a single name is a plain `const` or `let`"
+  )]
+  NotAPattern,
+  /// An array pattern whose last element is a hole and which has no rest: it prints a trailing comma and binds
+  /// nothing. Returned only by `Destructuring::new`.
+  #[error(
+    "an array pattern ends in a hole, which prints as a trailing comma and binds nothing: drop the hole or end \
+     the pattern with a rest"
+  )]
+  TrailingHole,
+  /// A name bound twice in one destructuring, an early SyntaxError in a `const` or `let`. Returned only by
+  /// `Destructuring::new`, naming the second binding.
+  #[error(
+    "`{name}` is bound twice in one pattern, which a `const` or `let` refuses: rename one of them"
+  )]
+  DuplicateBinding {
+    /// The repeated name.
+    name: crate::domain::js_literal::js_ident::JsIdent,
   },
 }
 

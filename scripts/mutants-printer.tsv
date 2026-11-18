@@ -281,3 +281,14 @@ X277-no-export-marker-after-an-erasure	src/domain/ts_module/module_item_printer.
 X278-the-digest-word-for-a-type-import	tests/corpus/digest.rs	out.push_str("(import type ");	out.push_str("(import ");	1	-
 X279-the-javascript-reading-keeps-a-type-import	tests/corpus/digest.rs	typewright::domain::ts_module::module_item::ModuleItem::ImportType { .. }	typewright::domain::ts_module::module_item::ModuleItem::Comment(_)	1	-
 X280-a-type-import-specifier-erased	src/domain/ts_module/module_item_printer.rs	writer.string_literal(specifier);	writer.string_literal("");	1	-
+X281-a-short-property-prints-its-key-twice	src/domain/ts_module/pattern_printer.rs	if !short {	if true {	1	-
+X282-a-hole-is-dropped-from-an-array-pattern	src/domain/ts_module/pattern_printer.rs	for (index, element) in elements.iter().enumerate() {	for (index, element) in elements.iter().filter(|element| element.is_some()).enumerate() {	1	-
+X283-a-pattern-rest-prints-no-dots	src/domain/ts_module/pattern_printer.rs	writer.token(crate::domain::ts_module::token::Token::Spread);	();	1	-
+X284-a-pattern-default-is-dropped	src/domain/ts_module/pattern_printer.rs	if let std::option::Option::Some(value) = default {	if let std::option::Option::Some(value) = default.filter(|_| false) {	1	-
+X285-an-empty-object-pattern-prints-a-space	src/domain/ts_module/pattern_printer.rs	if properties.is_empty() && rest.is_none() {	if false {	1	-
+X286-a-trailing-hole-is-built	src/domain/ts_module/destructuring.rs	if rest.is_none()	if false	1	-
+X287-a-repeated-name-is-built	src/domain/ts_module/destructuring.rs	if names.contains(&name) {	if false {	1	-
+X288-a-bare-name-is-a-pattern	src/domain/ts_module/destructuring.rs	if let crate::domain::ts_module::pattern::Pattern::Name(_) = pattern {	if false {	1	-
+X289-a-pattern-annotation-is-dropped	src/domain/ts_module/stmt_printer.rs	crate::domain::ts_module::annotation_printer::print_annotation(writer, annotation, projection);	();	1	-
+X290-the-digest-word-for-a-destructuring	tests/corpus/digest.rs	out.push_str("(destructure ");	out.push_str("(pattern ");	1	-
+X291-the-digest-word-for-a-hole	tests/corpus/digest.rs	None => out.push_str(" (hole)"),	None => out.push_str(" (gap)"),	1	-

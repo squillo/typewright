@@ -45,6 +45,7 @@
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the `Switch` arm, `print_switch`, and its byte pins.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the statement-head paragraph says an `as` assertion is parenthesized (it no longer says there is no `as` node).
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the `Stmt::Class` arm, printed by `class_printer`.
+//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `ConstPattern` and `LetPattern` print `keyword pattern[: Type] = init;` through `pattern_printer` and the one annotation slot.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt(
@@ -159,7 +160,55 @@ pub(crate) fn print_stmt(
     crate::domain::ts_module::stmt::Stmt::Class(declared) => {
       crate::domain::ts_module::class_printer::print_class(writer, declared, projection)
     }
+    crate::domain::ts_module::stmt::Stmt::ConstPattern {
+      pattern,
+      annotation,
+      init,
+    } => {
+      let keyword = crate::domain::ts_module::token::Token::Const;
+      print_pattern_declaration(
+        writer,
+        keyword,
+        pattern,
+        annotation.as_ref(),
+        init,
+        projection,
+      )
+    }
+    crate::domain::ts_module::stmt::Stmt::LetPattern {
+      pattern,
+      annotation,
+      init,
+    } => {
+      let keyword = crate::domain::ts_module::token::Token::Let;
+      print_pattern_declaration(
+        writer,
+        keyword,
+        pattern,
+        annotation.as_ref(),
+        init,
+        projection,
+      )
+    }
   }
+}
+
+/// Writes `keyword pattern[: Type] = init;`, the annotation in the TypeScript projection only.
+fn print_pattern_declaration(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  keyword: crate::domain::ts_module::token::Token,
+  pattern: &crate::domain::ts_module::destructuring::Destructuring,
+  annotation: std::option::Option<&crate::domain::ts_module::types::TsType>,
+  init: &crate::domain::ts_module::expr::Expr,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  writer.token(keyword);
+  writer.space();
+  crate::domain::ts_module::pattern_printer::print_pattern(writer, pattern.pattern(), projection);
+  crate::domain::ts_module::annotation_printer::print_annotation(writer, annotation, projection);
+  writer.spaced(crate::domain::ts_module::token::Token::Assign);
+  crate::domain::ts_module::expr_printer::print_expr(writer, init, projection);
+  writer.token(crate::domain::ts_module::token::Token::Semicolon);
 }
 
 /// Writes `keyword binding;` or `keyword binding = init;`.

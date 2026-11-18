@@ -45,6 +45,7 @@
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): `argument` declared, appended last.
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `json_expr` declared, appended last.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `type_name` and `generic_type` declared, appended last.
+//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `pattern`, `pattern_property`, `pattern_element`, `destructuring` and `pattern_printer` declared, appended last.
 
 pub mod decl;
 pub mod expr;
@@ -131,3 +132,10 @@ pub mod argument;
 // PRD-875-EXT TW-11 L10: a type the model has no variant for, by name, bare or with type arguments.
 pub mod generic_type;
 pub mod type_name;
+
+// PRD-875-EXT TW-11 L8: destructuring declarations, the pattern model and its printer.
+pub mod destructuring;
+pub mod pattern;
+pub mod pattern_element;
+pub(crate) mod pattern_printer;
+pub mod pattern_property;

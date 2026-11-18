@@ -19,6 +19,9 @@
 //!           | (forof NAME EXPR (body STMT*)) | (while EXPR (body STMT*)) | (break) | (continue)
 //!           | (class NAME [(extends EXPR)] (field [static] NAME [TYPE] [(init EXPR)])* [(constructor (params BIND*)
 //!             (body [(expr (super EXPR*))] STMT*))] (method [static] [async] NAME (params BIND*) [(returns TYPE)] BODY)*)
+//! Also a STMT: (const (destructure PAT [TYPE]) EXPR) | (let (destructure PAT [TYPE]) EXPR)
+//! PAT      := (object (prop KEY TARGET [(default EXPR)])* [(rest NAME)]) | (array ELEM* [(rest NAME)])
+//! TARGET   := (bind NAME) | PAT            ELEM := (hole) | (elem TARGET [(default EXPR)])
 //! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
 //!           | (import type STR (names (NAME NAME)*))   in the TypeScript reading only: the JavaScript erases it
 //! FUNCTION := ([async] function NAME (params BIND*) BODY) | ([async] function NAME (params BIND*) (returns TYPE) BODY)
@@ -93,6 +96,7 @@
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): a bare type name digests as `(ty name NAME)`, the word the parse can see, in place of `(ty dom NAME)`.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral word")): a named type is `(ty name NAME)`, the word a DOM interface has, and a generic `(ty generic NAME TYPE+)`.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `(import type STR (names …))` in the TypeScript reading; the JavaScript reading has no item for a type import. The names list is one function for both imports.
+//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `(const (destructure PAT [TYPE]) EXPR)` and its `let` twin: object and array patterns, nested, with defaults, holes and rests; the annotation in the typed reading only.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -348,6 +352,99 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
     typewright::domain::ts_module::stmt::Stmt::Class(declared) => {
       class_digest("(", declared, typed, out)
     }
+    typewright::domain::ts_module::stmt::Stmt::ConstPattern {
+      pattern,
+      annotation,
+      init,
+    } => destructure_digest("(const ", pattern, annotation.as_ref(), init, typed, out),
+    typewright::domain::ts_module::stmt::Stmt::LetPattern {
+      pattern,
+      annotation,
+      init,
+    } => destructure_digest("(let ", pattern, annotation.as_ref(), init, typed, out),
+  }
+}
+
+/// `OPEN(destructure PAT [TYPE]) EXPR)`, the annotation in the typed reading only.
+fn destructure_digest(
+  open: &str,
+  pattern: &typewright::domain::ts_module::destructuring::Destructuring,
+  annotation: Option<&typewright::domain::ts_module::types::TsType>,
+  init: &typewright::domain::ts_module::expr::Expr,
+  typed: bool,
+  out: &mut String,
+) {
+  out.push_str(open);
+  out.push_str("(destructure ");
+  pattern_digest(pattern.pattern(), typed, out);
+  if typed && let Some(annotation) = annotation {
+    out.push(' ');
+    ty(annotation, out);
+  }
+  out.push_str(") ");
+  expr(init, typed, out);
+  out.push(')');
+}
+
+/// `(bind NAME)`, `(object PROP* [(rest NAME)])` or `(array ELEM* [(rest NAME)])`.
+fn pattern_digest(
+  pattern: &typewright::domain::ts_module::pattern::Pattern,
+  typed: bool,
+  out: &mut String,
+) {
+  match pattern {
+    typewright::domain::ts_module::pattern::Pattern::Name(name) => {
+      out.push_str(&std::format!("(bind {})", name.as_str()));
+    }
+    typewright::domain::ts_module::pattern::Pattern::Object { properties, rest } => {
+      out.push_str("(object");
+      for property in properties {
+        out.push_str(" (prop ");
+        out.push_str(property.key.as_str());
+        out.push(' ');
+        pattern_digest(&property.value, typed, out);
+        default_digest(property.default.as_ref(), typed, out);
+        out.push(')');
+      }
+      rest_digest(rest.as_ref(), out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::pattern::Pattern::Array { elements, rest } => {
+      out.push_str("(array");
+      for element in elements {
+        match element {
+          Some(element) => {
+            out.push_str(" (elem ");
+            pattern_digest(&element.value, typed, out);
+            default_digest(element.default.as_ref(), typed, out);
+            out.push(')');
+          }
+          None => out.push_str(" (hole)"),
+        }
+      }
+      rest_digest(rest.as_ref(), out);
+      out.push(')');
+    }
+  }
+}
+
+/// ` (default EXPR)` when there is a default.
+fn default_digest(
+  default: Option<&typewright::domain::ts_module::expr::Expr>,
+  typed: bool,
+  out: &mut String,
+) {
+  if let Some(value) = default {
+    out.push_str(" (default ");
+    expr(value, typed, out);
+    out.push(')');
+  }
+}
+
+/// ` (rest NAME)` when there is a rest.
+fn rest_digest(rest: Option<&typewright::domain::js_literal::js_ident::JsIdent>, out: &mut String) {
+  if let Some(name) = rest {
+    out.push_str(&std::format!(" (rest {})", name.as_str()));
   }
 }
 

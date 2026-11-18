@@ -54,6 +54,7 @@
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): the corpus word list expects `(ty name ` in place of `(ty dom `.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `named_and_generic_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `named`.
 //! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `type_imports_are_emitted_for_the_oracle`: byte pins and the corpus pairs `import_type` and `import_type_run`.
+//! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `destructurings_are_emitted_for_the_oracle`: byte pins and the corpus pair `destructuring`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -3128,6 +3129,156 @@ fn an_exported_class_is_emitted_for_the_oracle() -> Result<(), Failure> {
     "export class Counter extends Base {\n  count = 0;\n  constructor(start) {\n    super(start);\n  }\n}\nexport class Empty {}\n"
   );
   corpus::emit("class_module", &module)?;
+  Ok(())
+}
+
+#[test]
+fn destructurings_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script with an object pattern (a short property, a rename, a default, a nested object, a
+  // reserved-word key and a rest), an array pattern (a hole, a default, a nested array and object, a rest), an
+  // annotated object pattern, an array pattern with a leading hole, and an empty object and array pattern prints the
+  // pinned bytes twice and is written to the corpus as `destructuring`.
+  // Justification: oxc reads each pattern back, so a printer that dropped a hole, a rename, a default or a rest, or
+  // wrote a property in the wrong form, gives a digest that differs from the model's; the annotation is gone from
+  // the JavaScript, which the erasure check compares with oxc's own strip.
+  type Pattern = typewright::domain::ts_module::pattern::Pattern;
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let name = |text: &str| -> Result<Pattern, Failure> { Ok(Pattern::Name(ident(text)?)) };
+  let property =
+    |key: &str,
+     value: Pattern,
+     default: Option<Expr>|
+     -> Result<typewright::domain::ts_module::pattern_property::PatternProperty, Failure> {
+      Ok(
+        typewright::domain::ts_module::pattern_property::PatternProperty {
+          key: typewright::domain::ts_module::member_name::MemberName::new(key)?,
+          value,
+          default,
+        },
+      )
+    };
+  let element = |value: Pattern, default: Option<Expr>| {
+    Some(typewright::domain::ts_module::pattern_element::PatternElement { value, default })
+  };
+  let checked = |pattern: Pattern| -> Result<
+    typewright::domain::ts_module::destructuring::Destructuring,
+    Failure,
+  > {
+    Ok(typewright::domain::ts_module::destructuring::Destructuring::new(pattern)?)
+  };
+  let read = |text: &str| -> Result<Expr, Failure> { Ok(Expr::ident(ident(text)?)) };
+  let object = checked(Pattern::Object {
+    properties: vec![
+      property("a", name("a")?, None)?,
+      property("b", name("c")?, None)?,
+      property("d", name("d")?, Some(Expr::number(1.0)))?,
+      property(
+        "e",
+        Pattern::Object {
+          properties: vec![property("f", name("f")?, None)?],
+          rest: None,
+        },
+        None,
+      )?,
+      property("default", name("g")?, None)?,
+    ],
+    rest: Some(ident("rest")?),
+  })?;
+  let array = checked(Pattern::Array {
+    elements: vec![
+      element(name("h")?, None),
+      None,
+      element(name("i")?, Some(Expr::number(2.0))),
+      element(
+        Pattern::Array {
+          elements: vec![element(name("j")?, None)],
+          rest: None,
+        },
+        None,
+      ),
+      element(
+        Pattern::Object {
+          properties: vec![property("k", name("k")?, None)?],
+          rest: None,
+        },
+        None,
+      ),
+    ],
+    rest: Some(ident("more")?),
+  })?;
+  let annotated = checked(Pattern::Object {
+    properties: vec![property("l", name("l")?, None)?],
+    rest: None,
+  })?;
+  let leading = checked(Pattern::Array {
+    elements: vec![None, element(name("m")?, None)],
+    rest: None,
+  })?;
+  let empty_object = checked(Pattern::Object {
+    properties: vec![],
+    rest: None,
+  })?;
+  let empty_array = checked(Pattern::Array {
+    elements: vec![],
+    rest: None,
+  })?;
+  let body = vec![
+    Stmt::ConstPattern {
+      pattern: object,
+      annotation: None,
+      init: read("source")?,
+    },
+    Stmt::LetPattern {
+      pattern: array,
+      annotation: None,
+      init: read("list")?,
+    },
+    Stmt::ConstPattern {
+      pattern: annotated,
+      annotation: Some(typewright::domain::ts_module::types::TsType::object(vec![
+        typewright::domain::ts_module::type_member::TypeMember {
+          name: typewright::domain::ts_module::member_name::MemberName::new("l")?,
+          optional: false,
+          ty: typewright::domain::ts_module::types::TsType::String,
+        },
+      ])),
+      init: read("typed")?,
+    },
+    Stmt::LetPattern {
+      pattern: leading,
+      annotation: None,
+      init: read("pair")?,
+    },
+    Stmt::ConstPattern {
+      pattern: empty_object,
+      annotation: None,
+      init: read("empty")?,
+    },
+    Stmt::ConstPattern {
+      pattern: empty_array,
+      annotation: None,
+      init: read("none")?,
+    },
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const { a, b: c, d = 1, e: { f }, default: g, ...rest } = source;\n  let [h, , i = 2, [j], { k }, ...more] = list;\n  const { l }: { l: string } = typed;\n  let [, m] = pair;\n  const {} = empty;\n  const [] = none;\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  const { a, b: c, d = 1, e: { f }, default: g, ...rest } = source;\n  let [h, , i = 2, [j], { k }, ...more] = list;\n  const { l } = typed;\n  let [, m] = pair;\n  const {} = empty;\n  const [] = none;\n})();\n"
+  );
+  corpus::emit("destructuring", &module)?;
   Ok(())
 }
 

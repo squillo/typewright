@@ -93,3 +93,7 @@ E49-failure-handler-attached-with-then	src/examples/load_more.rs	"catch"	"then"	
 P09-conditional-consequent-prints-the-alternate	src/domain/ts_module/expr_printer.rs	print_expr(writer, consequent, projection);	print_expr(writer, alternate, projection);	1	-
 P10-conditional-branches-cross-at-the-call	src/domain/ts_module/expr_printer.rs	} => print_conditional(writer, test, consequent, alternate, projection),	} => print_conditional(writer, test, alternate, consequent, projection),	1	-
 P11-conditional-test-is-never-grouped	src/domain/ts_module/expr_printer.rs	<= crate::domain::ts_module::precedence::Precedence::Conditional;	< crate::domain::ts_module::precedence::Precedence::Conditional;	1	-
+P12-a-pattern-rest-prints-no-dots	src/domain/ts_module/pattern_printer.rs	writer.token(crate::domain::ts_module::token::Token::Spread);	();	1	-
+P13-a-hole-is-dropped-from-an-array-pattern	src/domain/ts_module/pattern_printer.rs	for (index, element) in elements.iter().enumerate() {	for (index, element) in elements.iter().filter(|element| element.is_some()).enumerate() {	1	-
+P14-a-pattern-default-is-dropped	src/domain/ts_module/pattern_printer.rs	if let std::option::Option::Some(value) = default {	if let std::option::Option::Some(value) = default.filter(|_| false) {	1	-
+P15-a-renamed-property-prints-short	src/domain/ts_module/pattern_printer.rs	if !short {	if false {	1	-
