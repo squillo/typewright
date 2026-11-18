@@ -3,11 +3,14 @@
 //! The only way to use one is to narrow it (`Block::if_unknown_function`), exactly as TypeScript
 //! demands. It is deliberately NOT `any`: `Reflect.get` is `any` in the DOM library, and the typed layer
 //! models it as `unknown`, which is stricter and prints the same text. Not `NonNull` (`unknown` includes
-//! `null`), so a `Nullable<Unknown>` has no spelling. `ts_type` is `None` (no `TsType::Unknown` yet).
+//! `null`), so a `Nullable<Unknown>` has no spelling. `ts_type` is `None`, so a parameter of it is refused as
+//! `Unannotatable`. `TsType::Unknown` exists since TW-11 L10; giving the marker that spelling changes the pinned
+//! expectation of the test below, and waits for a ruling.
 //!
 //! Revision History
 //! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): NEW.
 //! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): the same annotation-contract test.
+//! - 2026-11-18T02:45:00Z @AI(PRD-875-EXT TW-11 L10 follow-up): the module paragraph no longer says there is no `TsType::Unknown`; docs only, behaviour unchanged.
 
 /// TypeScript's `unknown`.
 #[derive(Debug)]
