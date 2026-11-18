@@ -55,6 +55,7 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `named_and_generic_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `named`.
 //! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `type_imports_are_emitted_for_the_oracle`: byte pins and the corpus pairs `import_type` and `import_type_run`.
 //! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `destructurings_are_emitted_for_the_oracle`: byte pins and the corpus pair `destructuring`.
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Reference::Name` holds a `Name`, so its three constructions here convert their `JsIdent` with `.into()`; `a_unicode_name_prints_its_text_where_it_is_declared_and_read` pins the bytes and writes the `unicode_names` pair.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -555,7 +556,7 @@ fn build_ex(spec: &Ex, namer: &mut Namer) -> Result<Expr, Failure> {
       )
     }
     Ex::AssignName(at, value) => Expr::assign(
-      typewright::domain::ts_module::reference::Reference::Name(read(*at)?),
+      typewright::domain::ts_module::reference::Reference::Name(read(*at)?.into()),
       build_ex(value, namer)?,
     ),
     Ex::AssignMember(object, at, value) => Expr::assign(
@@ -1487,7 +1488,7 @@ fn build_wide_ex(spec: &Wx, namer: &mut Namer) -> Result<Expr, Failure> {
     Wx::Array(items) => Expr::array(build_wide_list(items, namer)?),
     Wx::Arrow(params, returns, body) => build_wide_arrow(params, returns.as_ref(), body, namer)?,
     Wx::AssignName(at, value) => {
-      let target = typewright::domain::ts_module::reference::Reference::Name(read(*at)?);
+      let target = typewright::domain::ts_module::reference::Reference::Name(read(*at)?.into());
       build_wide_assign(target, value, namer)?
     }
     Wx::AssignMember(object, at, value) => {
@@ -1937,7 +1938,7 @@ fn comparisons_are_emitted_for_the_oracle() -> Result<(), Failure> {
   let bin = Expr::binary;
   let place = |text: &str| -> Result<typewright::domain::ts_module::reference::Reference, Failure> {
     Ok(typewright::domain::ts_module::reference::Reference::Name(
-      typewright::domain::js_literal::js_ident::JsIdent::new(text)?,
+      typewright::domain::js_literal::js_ident::JsIdent::new(text)?.into(),
     ))
   };
   let grouped = Expr::assign(place("d")?, name("e")?);
@@ -3462,5 +3463,62 @@ fn spreads_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  f(...a);\n  f(a, ...b, c);\n  new F(...a);\n  g?.(...a);\n  [...a, b];\n  f(...a ? b : c);\n})();\n"
   );
   corpus::emit("spread", &module)?;
+  Ok(())
+}
+
+#[test]
+fn a_unicode_name_prints_its_text_where_it_is_declared_and_read() -> Result<(), Failure> {
+  // Test: `let größe: number = 2;`, the write `größe = größe * 3;`, and an arrow whose parameter is `zähler` and
+  // whose body reads both names print the pinned bytes, the names raw, in both projections; the pair goes to the
+  // corpus, where oxc parses each name back.
+  // Justification: a `UnicodeIdent` reaches a program only through a binding and a read (`Name`); the printer
+  // writes its text as it writes other non-ASCII text, unescaped, so the TypeScript and the JavaScript are the
+  // program the model holds.
+  type TsType = typewright::domain::ts_module::types::TsType;
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  let size = typewright::domain::js_literal::unicode_ident::UnicodeIdent::new("größe")?;
+  let count = typewright::domain::js_literal::unicode_ident::UnicodeIdent::new("zähler")?;
+  let body = vec![
+    Stmt::Let {
+      binding: typewright::domain::ts_module::binding::Binding::typed(size.clone(), TsType::Number),
+      init: Some(Expr::number(2.0)),
+    },
+    Stmt::Expression(Expr::assign(
+      typewright::domain::ts_module::reference::Reference::name(size.clone()),
+      Expr::binary(Op::Multiply, Expr::ident(size.clone()), Expr::number(3.0)),
+    )),
+    Stmt::Const {
+      binding: typewright::domain::ts_module::binding::Binding::untyped(
+        typewright::domain::js_literal::js_ident::JsIdent::new("wert")?,
+      ),
+      init: Expr::arrow(
+        vec![typewright::domain::ts_module::binding::Binding::typed(
+          count.clone(),
+          TsType::Number,
+        )],
+        Some(TsType::Number),
+        vec![Stmt::Return(Some(Expr::binary(
+          Op::Add,
+          Expr::ident(count),
+          Expr::ident(size),
+        )))],
+      ),
+    },
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  let größe: number = 2;\n  größe = größe * 3;\n  const wert = (zähler: number): number => {\n    return zähler + größe;\n  };\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  let größe = 2;\n  größe = größe * 3;\n  const wert = (zähler) => {\n    return zähler + größe;\n  };\n})();\n"
+  );
+  corpus::emit("unicode_names", &module)?;
   Ok(())
 }

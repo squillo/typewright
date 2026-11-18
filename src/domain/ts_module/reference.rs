@@ -5,7 +5,7 @@
 //! so an assignment to something that is not a place (a call, a literal) cannot be built. A method
 //! call is an `Expr::Call` whose callee is a member reference, so `this` binds as JavaScript binds it
 //! and there is one model value per printed call (injective, SQUILLO_BOOK ch15 §151). A name is a
-//! `JsIdent` (the one identifier check); a member's property is a `MemberName`, which asks the same
+//! `js_literal::name::Name` (a `JsIdent` or a `UnicodeIdent`); a member's property is a `MemberName`, which asks the same
 //! check and admits the reserved words JavaScript allows after a `.` (`promise.catch`). A computed
 //! access (`object[key]`) takes a LITERAL key only, an `IndexKey`; a key computed at run time is the typed
 //! layer's (Scott's ruling, 2026-11-17).
@@ -19,12 +19,13 @@
 //!   name is neutral (`node`); code unchanged.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `Reference::Index`, appended last, with `index`.
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Name` holds a `js_literal::name::Name` (`Ascii` or `Unicode`); `Reference::name` takes any `Into<Name>`.
 
 /// A readable and assignable place.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Reference {
   /// A name in scope (a binding, or a global such as `document`).
-  Name(crate::domain::js_literal::js_ident::JsIdent),
+  Name(crate::domain::js_literal::name::Name),
   /// `object.property`.
   Member {
     /// The object whose property is referenced.
@@ -43,8 +44,8 @@ pub enum Reference {
 
 impl Reference {
   /// A name in scope.
-  pub fn name(name: crate::domain::js_literal::js_ident::JsIdent) -> Reference {
-    Reference::Name(name)
+  pub fn name(name: impl std::convert::Into<crate::domain::js_literal::name::Name>) -> Reference {
+    Reference::Name(name.into())
   }
 
   /// `object.property`.

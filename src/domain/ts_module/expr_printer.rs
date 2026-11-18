@@ -72,6 +72,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `this`.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the `OptionalCall` arm (`callee?.(args)`), a link of the chain in `in_optional_chain`; one byte-pin test.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): a call's, a `new`'s, an optional call's and an array's items print through `print_argument` (`...` before a spread, never grouped); one byte-pin test.
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): a `Reference::Name` is written by `ScriptWriter::name`.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -307,7 +308,7 @@ fn print_reference(
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   match reference {
-    crate::domain::ts_module::reference::Reference::Name(name) => writer.ident(name),
+    crate::domain::ts_module::reference::Reference::Name(name) => writer.name(name),
     crate::domain::ts_module::reference::Reference::Member { object, property } => {
       print_object(writer, object, projection);
       writer.token(crate::domain::ts_module::token::Token::Dot);

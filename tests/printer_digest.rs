@@ -35,6 +35,7 @@
 //! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): the hand pin for a type import in both readings.
 //! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the hand pin for a destructuring in both readings.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): the component digest (`corpus/component.rs`) is pinned here by hand, and this target writes the Svelte components the oracle reads (`the_svelte_components_are_written_for_the_oracle`).
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `a_unicode_name_digests_as_its_text` pins a `UnicodeIdent` binding, write and read.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1595,5 +1596,35 @@ fn the_svelte_components_are_written_for_the_oracle() -> Result<(), Failure> {
       )
     );
   }
+  Ok(())
+}
+
+#[test]
+fn a_unicode_name_digests_as_its_text() -> Result<(), Failure> {
+  // Test: `let größe: number = 2; größe = größe;` digests its name as the text `größe` where it is bound, written
+  // and read, with the annotation in the TypeScript reading only.
+  // Justification: NAME is the identifier text in the grammar, for a Unicode name as for an ASCII one; the oracle
+  // writes the text oxc parsed, so the two halves meet on the same bytes.
+  let size = typewright::domain::js_literal::unicode_ident::UnicodeIdent::new("größe")?;
+  let body = || {
+    vec![
+      Stmt::Let {
+        binding: typewright::domain::ts_module::binding::Binding::typed(size.clone(), Ty::Number),
+        init: Some(Expr::number(2.0)),
+      },
+      Stmt::Expression(Expr::assign(
+        typewright::domain::ts_module::reference::Reference::name(size.clone()),
+        Expr::ident(size.clone()),
+      )),
+    ]
+  };
+  std::assert_eq!(
+    of_body(body(), true),
+    "(program (iife (let (bind größe (ty number)) (num 0x4000000000000000)) (expr (assign (name größe) (name größe)))))"
+  );
+  std::assert_eq!(
+    of_body(body(), false),
+    "(program (iife (let (bind größe) (num 0x4000000000000000)) (expr (assign (name größe) (name größe)))))"
+  );
   Ok(())
 }

@@ -35,6 +35,7 @@
 //!   printer sites that open-coded `space, token, space`; `space` already never doubles or leads a line, so no byte moves.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comment_line`, the only way caller text reaches a comment: through the one comment encoder.
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the four template writers (`template_start`, `template_hole`, `template_resume`, `template_end`) and one boundary rule: a word character before a backtick is spaced, so a template is never tagged.
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `name`, which writes a `js_literal::name::Name` (a binding's or a read's) as its text.
 
 /// The printer's output buffer and position.
 #[derive(Debug)]
@@ -94,6 +95,11 @@ impl ScriptWriter {
   /// Writes a checked binding or read name.
   pub(crate) fn ident(&mut self, ident: &crate::domain::js_literal::js_ident::JsIdent) {
     self.push(ident.as_str());
+  }
+
+  /// Writes a checked declared or read name, ASCII or Unicode, as its text.
+  pub(crate) fn name(&mut self, name: &crate::domain::js_literal::name::Name) {
+    self.push(name.as_str());
   }
 
   /// Writes a checked member name (the part after a `.`).

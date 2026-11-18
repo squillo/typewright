@@ -47,6 +47,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Expr::This`, appended last.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `Expr::OptionalCall`, appended last, with `optional_call`; the `OptionalMember` doc names it as a link.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread; Scott's ruling 2026-11-18 "Argument lists hold Argument"): `Call`, `Construct`, `OptionalCall` and `Array` hold `Argument`s; `call`, `construct`, `optional_call` and `array` still take `Vec<Expr>` (each a value); `call_with`, `construct_with`, `optional_call_with` and `array_with` take `Argument`s. Three in-file tests that spell the nodes directly wrap each item in `Argument::Value`; the programs they expect are unchanged.
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Expr::ident` takes any `Into<Name>`, so a read of a `UnicodeIdent` binding is built as one of a `JsIdent`.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -191,8 +192,10 @@ pub enum Expr {
 
 impl Expr {
   /// A read of a name in scope.
-  pub fn ident(name: crate::domain::js_literal::js_ident::JsIdent) -> Expr {
-    Expr::Reference(crate::domain::ts_module::reference::Reference::Name(name))
+  pub fn ident(name: impl std::convert::Into<crate::domain::js_literal::name::Name>) -> Expr {
+    Expr::Reference(crate::domain::ts_module::reference::Reference::Name(
+      name.into(),
+    ))
   }
 
   /// A string literal (any text; the one encoder makes it safe to print).

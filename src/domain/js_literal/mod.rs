@@ -14,12 +14,14 @@
 //!   home of the `__proto__` key refusal).
 //! - 2026-11-15T00:30:00Z @AI(PRD-875-EXT TW-11 S1): `encode_comment` declared (the one comment encoder).
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): `unicode_ident` declared.
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `name`, the `Name` a declaration or a read holds (`Ascii` or `Unicode`).
 
 pub mod encode;
 pub mod encode_comment;
 pub mod encode_into;
 pub mod js_ident;
 pub mod list_separator;
+pub mod name;
 pub mod object_body;
 pub mod pair_rows;
 pub mod property_key;

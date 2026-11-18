@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW leaf, one item per file:
 //!   `print_binding` moved here from `printer.rs`, code unchanged.
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the name is written by `ScriptWriter::name` (a `Name`, ASCII or Unicode).
 
 /// Writes a binding: its name, then its annotation in the TypeScript projection.
 pub(crate) fn print_binding(
@@ -14,7 +15,7 @@ pub(crate) fn print_binding(
   binding: &crate::domain::ts_module::binding::Binding,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
-  writer.ident(binding.name());
+  writer.name(binding.name());
   crate::domain::ts_module::annotation_printer::print_annotation(
     writer,
     binding.annotation(),

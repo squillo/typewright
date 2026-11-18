@@ -23,6 +23,7 @@
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the vector for an optional call: a method keeps its `this`, a nullish callee skips its arguments and the rest of its chain.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): the vector for spread: into a call's parameters, into a constructor's, and into an array.
 //! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the vector for destructuring: a short property, a rename, a default, a nested array with a hole and a rest, an object rest, and an array with a leading hole and defaults.
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `a_unicode_name_is_declared_written_and_read_by_its_text`.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1705,6 +1706,47 @@ fn a_spread_passes_each_value_of_its_iterable_in_order() -> std::result::Result<
   std::assert_eq!(
     read(3),
     typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(12))
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_unicode_name_is_declared_written_and_read_by_its_text() -> std::result::Result<(), Failure> {
+  // Test: `let größe = 2; größe = größe * 3;` and the global `got` set to `größe` reads 6.
+  // Justification: the engine runs the JavaScript projection; a printer that wrote the name differently where it is
+  // bound and where it is read (an escape in one place, a normalisation in another) would leave the read unbound
+  // or reading another binding.
+  let size = typewright::domain::js_literal::unicode_ident::UnicodeIdent::new("größe")?;
+  let body = std::vec![
+    crate::common::Stmt::Let {
+      binding: typewright::domain::ts_module::binding::Binding::untyped(size.clone()),
+      init: std::option::Option::Some(crate::common::Expr::number(2.0)),
+    },
+    crate::common::Stmt::Expression(crate::common::Expr::assign(
+      typewright::domain::ts_module::reference::Reference::name(size.clone()),
+      crate::common::Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::Multiply,
+        crate::common::Expr::ident(size.clone()),
+        crate::common::Expr::number(3.0),
+      ),
+    )),
+    crate::common::set_global("got", crate::common::Expr::ident(size))?,
+  ];
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    body,
+    std::vec![],
+    &["got"],
+  )?)?;
+  let values: std::vec::Vec<typewright::domain::vectors::read_value::ReadValue> = outcome
+    .values
+    .iter()
+    .map(|read| read.value.clone())
+    .collect();
+  std::assert_eq!(
+    values,
+    std::vec![typewright::domain::vectors::read_value::ReadValue::Json(
+      serde_json::json!(6)
+    )]
   );
   std::result::Result::Ok(())
 }

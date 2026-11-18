@@ -48,7 +48,7 @@
 //! NUM      := NaN | 0x followed by the 16 hex digits of the f64's IEEE-754 bits (so 0 and -0 differ)
 //! STR      := " ... " where `"` and `\` are escaped with a backslash and every char below U+0020 or above
 //!             U+007E is written \u{hex} (lowercase hex, no padding)
-//! NAME     := the identifier text
+//! NAME     := the identifier text, written raw (a Unicode name included)
 //! ```
 //!
 //! CANONICALISATIONS, because the printer spells some model values with a different tree shape: a
@@ -98,6 +98,7 @@
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `(import type STR (names …))` in the TypeScript reading; the JavaScript reading has no item for a type import. The names list is one function for both imports.
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `(const (destructure PAT [TYPE]) EXPR)` and its `let` twin: object and array patterns, nested, with defaults, holes and rests; the annotation in the typed reading only.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `stmts`, `expr` and `string` are public, so the component digest (`component.rs`) reads a script, a markup expression and a text through this one walker.
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the grammar says a NAME is written raw, a Unicode name included.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).

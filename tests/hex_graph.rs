@@ -7,6 +7,8 @@
 //!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-2/§527 hexagonal shape): NEW.
+//! - 2026-11-18T16:40:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's word "Yes, register Name"): `Name` added, last, to the
+//!   presence list (16 to 17); no entry changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -28,7 +30,7 @@ extern crate boa_parser as _;
 type Failure = std::boxed::Box<dyn std::error::Error>;
 
 /// The value objects `src/hex_arch.rs` registers, by type name.
-const REGISTERED: [&str; 16] = [
+const REGISTERED: [&str; 17] = [
   "ScriptArtifact",
   "ScriptSession",
   "SessionOutcome",
@@ -45,6 +47,7 @@ const REGISTERED: [&str; 16] = [
   "Capability",
   "Environment",
   "EnvironmentProfile",
+  "Name",
 ];
 
 /// The node hexser's inventory holds for a type of this crate named `type_name`, if any.

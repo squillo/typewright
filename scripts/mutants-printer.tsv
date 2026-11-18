@@ -57,7 +57,7 @@ X53-house-double-indents-four	src/domain/ts_module/print_style.rs	PrintStyle::Ho
 X54-greater-than-prints-the-plus-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::GreaterThan	crate::domain::ts_module::token::Token::Plus	1	-
 X55-the-digest-word-for-greater-than	tests/corpus/digest.rs	BinaryOp::GreaterThan => "gt"	BinaryOp::GreaterThan => "ge"	1	-
 X56-subtract-prints-the-plus-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::Minus	crate::domain::ts_module::token::Token::Plus	1	-
-X57-multiply-prints-the-slash-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::Star	crate::domain::ts_module::token::Token::Slash	1	-
+X57-multiply-prints-the-slash-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::Star	crate::domain::ts_module::token::Token::Slash	2	-
 X58-divide-prints-the-star-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::Slash	crate::domain::ts_module::token::Token::Star	1	-
 X59-remainder-prints-the-slash-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::Percent	crate::domain::ts_module::token::Token::Slash	1	-
 X60-subtract-binds-as-a-product	src/domain/ts_module/precedence.rs	BinaryOp::Subtract => Precedence::Additive,	BinaryOp::Subtract => Precedence::Multiplicative,	1	-
@@ -292,3 +292,10 @@ X288-a-bare-name-is-a-pattern	src/domain/ts_module/destructuring.rs	if let crate
 X289-a-pattern-annotation-is-dropped	src/domain/ts_module/stmt_printer.rs	crate::domain::ts_module::annotation_printer::print_annotation(writer, annotation, projection);	();	1	-
 X290-the-digest-word-for-a-destructuring	tests/corpus/digest.rs	out.push_str("(destructure ");	out.push_str("(pattern ");	1	-
 X291-the-digest-word-for-a-hole	tests/corpus/digest.rs	None => out.push_str(" (hole)"),	None => out.push_str(" (gap)"),	1	-
+X292-a-unicode-name-loses-its-text	src/domain/js_literal/name.rs	Name::Unicode(name) => name.as_str(),	Name::Unicode(_) => "x",	1	-
+X293-an-ascii-name-loses-its-text	src/domain/js_literal/name.rs	Name::Ascii(name) => name.as_str(),	Name::Ascii(_) => "x",	1	-
+X294-every-two-names-are-equal	src/domain/js_literal/name.rs	self.as_str() == other.as_str()	true	1	-
+X295-a-name-equals-every-ascii-identifier	src/domain/js_literal/name.rs	self.as_str() == other.as_str()	true	2	-
+X296-every-name-hashes-alike	src/domain/js_literal/name.rs	self.as_str().hash(state);	0u8.hash(state);	1	-
+X297-a-name-displays-as-another	src/domain/js_literal/name.rs	formatter.write_str(self.as_str())	formatter.write_str("x")	1	-
+X298-the-writer-loses-a-name	src/domain/ts_module/script_writer.rs	self.push(name.as_str());	self.push("x");	1	-

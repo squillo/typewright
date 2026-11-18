@@ -21,11 +21,13 @@
 //! NOT DETECTED: confusables across scripts (a Cyrillic letter that renders as a Latin one). That is a
 //! lint for a reviewer, not a refusal here.
 //!
-//! NOT YET USABLE IN A PROGRAM: `Binding`, the import names and the references hold a `JsIdent`. Widening
-//! them is its own landing (`docs/rules/widening-a-shared-shape.md`); this file is the type and its rules.
+//! WHERE IT IS USED: a binding (`Binding`) and a read (`Reference::Name`) hold a `name::Name`, which is this
+//! type or a `JsIdent`. A pattern's places, a function, a class and an import name still hold a `JsIdent`; each
+//! is widened in its own landing (`docs/rules/widening-a-shared-shape.md`).
 //!
 //! Revision History
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): NEW.
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the NOT YET USABLE paragraph is replaced: a binding and a read take one through `name::Name`.
 
 /// A Unicode identifier that passed the check in the module documentation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]

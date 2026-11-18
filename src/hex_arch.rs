@@ -23,6 +23,7 @@
 //! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: W0-E.
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-2/§527 hexagonal shape): FILLED. Thirteen domain value objects
 //!   registered through `hexser::hex_register_domain!`; the doc states the shape and what is left out.
+//! - 2026-11-18T16:40:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's word "Yes, register Name"): `Name` registered, last.
 
 hexser::hex_register_domain!(
   crate::domain::artifact::script_artifact::ScriptArtifact,
@@ -86,5 +87,9 @@ hexser::hex_register_domain!(
 );
 hexser::hex_register_domain!(
   crate::domain::environment::environment_profile::EnvironmentProfile,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::js_literal::name::Name,
   hexser::Role::ValueObject
 );

@@ -1,8 +1,9 @@
 //! `Binding`: a declared name and its optional type annotation (a `const`, a `let`, a parameter).
 //!
-//! The name is a `domain::js_literal::js_ident::JsIdent`, the one identifier check (W0-A, validated
-//! at construction); this module never validates a second time (PRD-875 plan M1A; UCE-JOINT
-//! question 8). A READ of a name is `reference::Reference::Name`, over the same `JsIdent`; the name
+//! The name is a `domain::js_literal::name::Name`: a `JsIdent` (the ASCII check, W0-A) or a `UnicodeIdent`
+//! (letters beyond ASCII, chosen by the caller), each validated at construction; this module never validates a
+//! second time (PRD-875 plan M1A; UCE-JOINT question 8). A READ of a name is `reference::Reference::Name`, over
+//! the same `Name`; the name
 //! after a `.` is `member_name::MemberName`, which asks the same check. `ident` stays W0-A's
 //! placeholder for the model's identifier node.
 //!
@@ -19,12 +20,13 @@
 //!   `TsType::Dom`.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the module paragraph points at the destructuring declarations in place of "destructuring patterns are not modelled"; docs only.
+//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the name is a `js_literal::name::Name` (`Ascii` or `Unicode`); `typed` and `untyped` take any `Into<Name>`, so a `JsIdent` still builds one; `name()` returns the `Name`.
 
 /// A declared name and its optional type annotation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Binding {
   /// The bound name, already checked.
-  name: crate::domain::js_literal::js_ident::JsIdent,
+  name: crate::domain::js_literal::name::Name,
   /// The type annotation, printed only in the TypeScript projection.
   annotation: std::option::Option<crate::domain::ts_module::types::TsType>,
 }
@@ -44,25 +46,25 @@ impl Binding {
   /// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
   /// ```
   pub fn typed(
-    name: crate::domain::js_literal::js_ident::JsIdent,
+    name: impl std::convert::Into<crate::domain::js_literal::name::Name>,
     annotation: crate::domain::ts_module::types::TsType,
   ) -> Binding {
     Binding {
-      name,
+      name: name.into(),
       annotation: std::option::Option::Some(annotation),
     }
   }
 
   /// A binding without a type annotation (TypeScript infers the type).
-  pub fn untyped(name: crate::domain::js_literal::js_ident::JsIdent) -> Binding {
+  pub fn untyped(name: impl std::convert::Into<crate::domain::js_literal::name::Name>) -> Binding {
     Binding {
-      name,
+      name: name.into(),
       annotation: std::option::Option::None,
     }
   }
 
   /// The bound name.
-  pub fn name(&self) -> &crate::domain::js_literal::js_ident::JsIdent {
+  pub fn name(&self) -> &crate::domain::js_literal::name::Name {
     &self.name
   }
 
