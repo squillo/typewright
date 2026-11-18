@@ -17,6 +17,7 @@
 //! - 2026-11-17T19:30:00Z @AI(PRD-875-EXT TW-11 L7): the vector for `for`..`of`, `while`, `break`, `continue`, `throw` and `try`.
 //! - 2026-11-17T21:50:00Z @AI(PRD-875-EXT TW-11 L4): the vector for a computed member read, written and inside an optional chain.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the vector for negation, `**` and `in`.
+//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the vector for `switch`.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1016,6 +1017,79 @@ fn negation_power_and_in_compute_what_the_language_says() -> std::result::Result
       json(serde_json::json!(0.5)),
       json(serde_json::json!(true)),
       json(serde_json::json!(true)),
+    ]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_switch_runs_its_matching_case_falls_through_an_empty_one_and_reaches_its_default()
+-> std::result::Result<(), Failure> {
+  // Test: on 2, an empty case falls through into the next, which binds its own `v` and breaks; on 9 no case
+  // matches and `default` runs; on 1 a case with no `break` runs on into `default`, so the count is 2.
+  // Justification: the oracle shows the text parses to the model's tree; only an engine shows the tree runs as
+  // the model meant. Two cases each binding `v` run only because each body is its own block, a `break`
+  // printed as `continue` would be a SyntaxError outside a loop, and a moved `default` would change the count.
+  let number = crate::common::Expr::number;
+  let case = |test, body| typewright::domain::ts_module::switch_case::SwitchCase { test, body };
+  let choose = |mode: f64, global: &str| -> std::result::Result<crate::common::Stmt, Failure> {
+    let reach = |text: &str| -> std::result::Result<std::vec::Vec<crate::common::Stmt>, Failure> {
+      std::result::Result::Ok(std::vec![
+        crate::common::bind("v", crate::common::text(text))?,
+        crate::common::set_global(global, crate::common::name("v")?)?,
+        crate::common::Stmt::Break,
+      ])
+    };
+    std::result::Result::Ok(crate::common::Stmt::Switch {
+      discriminant: number(mode),
+      cases: std::vec![
+        case(number(1.0), reach("one")?),
+        case(number(2.0), std::vec![]),
+        case(number(3.0), reach("two-or-three")?),
+      ],
+      default: std::option::Option::Some(std::vec![crate::common::set_global(
+        global,
+        crate::common::text("other")
+      )?]),
+    })
+  };
+  let count = || -> std::result::Result<crate::common::Stmt, Failure> {
+    crate::common::set_global(
+      "count",
+      crate::common::Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::Add,
+        crate::common::name("count")?,
+        number(1.0),
+      ),
+    )
+  };
+  let body = std::vec![
+    choose(2.0, "fell")?,
+    choose(9.0, "missed")?,
+    crate::common::set_global("count", number(0.0))?,
+    crate::common::Stmt::Switch {
+      discriminant: number(1.0),
+      cases: std::vec![case(number(1.0), std::vec![count()?])],
+      default: std::option::Option::Some(std::vec![count()?]),
+    },
+  ];
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    body,
+    std::vec![],
+    &["fell", "missed", "count"],
+  )?)?;
+  let read: std::vec::Vec<typewright::domain::vectors::read_value::ReadValue> = outcome
+    .values
+    .iter()
+    .map(|value| value.value.clone())
+    .collect();
+  let json = typewright::domain::vectors::read_value::ReadValue::Json;
+  std::assert_eq!(
+    read,
+    [
+      json(serde_json::json!("two-or-three")),
+      json(serde_json::json!("other")),
+      json(serde_json::json!(2)),
     ]
   );
   std::result::Result::Ok(())

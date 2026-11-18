@@ -131,3 +131,6 @@ O125-an-index-target-is-unsupported	oracle/src/digest.rs	AssignmentTarget::Compu
 O126-the-oracle-word-for-a-power	oracle/src/digest.rs	BinaryOperator::Exponential => "pow",	BinaryOperator::Exponential => "mul",	1	-
 O127-the-oracle-word-for-in	oracle/src/digest.rs	BinaryOperator::In => "in",	BinaryOperator::In => "instanceof",	1	-
 O128-the-oracle-word-for-a-negation	oracle/src/digest.rs	out.push_str("(unary neg ");	out.push_str("(unary not ");	1	-
+O129-the-oracle-word-for-a-default	oracle/src/digest.rs	std::option::Option::None => out.push_str(" (default"),	std::option::Option::None => out.push_str(" (case"),	1	-
+O130-a-case-body-that-is-not-a-block-vanishes	oracle/src/digest.rs	_ => out.push_str(" (unsupported case-form)"),	_ => {}	1	-
+O131-the-oracle-word-for-a-switch	oracle/src/digest.rs	out.push_str("(switch ");	out.push_str("(while ");	1	-

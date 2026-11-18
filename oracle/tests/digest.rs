@@ -36,6 +36,7 @@
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the coalesce row expects the new word (Scott's permission, 2026-11-17); one new row.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): four optional-chain rows; each tamper moves the end of the chain or removes the link.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): five rows for negation, `**` and `in`; each tamper is the spelling a wrong printer would write.
+//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): four `switch` rows: cases and a default, a default first, a case body that is not a block, an empty switch.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1191,6 +1192,34 @@ fn rows() -> std::vec::Vec<Row> {
       "(expr (call (name x) (binary in (str \"k\") (name o))))",
       "'k' in o",
       "'k' instanceof o"
+    ),
+    js(
+      "a switch with a case that breaks, an empty case and a default",
+      "switch (a) { case 1: { b(); break; } case 2: {} default: { c(); } }",
+      "(switch (name a) (case (num 0x3ff0000000000000) (body (expr (call (name b))) (break))) (case (num 0x4000000000000000) (body)) (default (body (expr (call (name c))))))",
+      "case 2",
+      "case 3"
+    ),
+    js(
+      "a default before a case keeps its place",
+      "switch (a) { default: {} case 1: {} }",
+      "(switch (name a) (default (body)) (case (num 0x3ff0000000000000) (body)))",
+      "default: {} case 1: {}",
+      "case 1: {} default: {}"
+    ),
+    js(
+      "a case body that is not one block is outside the grammar",
+      "switch (a) { case 1: b(); }",
+      "(switch (name a) (case (num 0x3ff0000000000000) (body (unsupported case-form))))",
+      "b();",
+      "{ b(); }"
+    ),
+    js(
+      "an empty switch",
+      "switch (a) {}",
+      "(switch (name a))",
+      "(a)",
+      "(b)"
     ),
     module(
       "a default import",

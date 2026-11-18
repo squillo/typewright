@@ -38,6 +38,7 @@
 //! - 2026-11-09T21:09:25Z @AI(PRD-875-EXT /loop, the STC lane request for EB-4 Firefox): `fragment` is filled (no longer a placeholder) and `fragment_printer` declared beside it (the public print entry for a `Fragment`); inserted in the first block in rustfmt order, so no existing line moved.
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comment` and `comment_printer` declared, appended last.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `function_decl` and `function_decl_printer` declared, appended last.
+//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `try_rest` (L7) and `index_key` (L4) were declared without a line here; `switch_case` declared, appended last.
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `json_expr` declared, appended last.
 
 pub mod decl;
@@ -105,3 +106,5 @@ pub mod json_expr;
 pub mod try_rest;
 // PRD-875-EXT TW-11 L4: the literal key of a computed member access, appended last.
 pub mod index_key;
+// PRD-875-EXT TW-11 L7: one case of a `switch`, appended last.
+pub mod switch_case;

@@ -42,6 +42,7 @@
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `Stmt::Comment` arm, printed by `comment_printer`.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `Stmt::Function` arm, printed by `function_decl_printer`.
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): the arms for `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, with byte pins.
+//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the `Switch` arm, `print_switch`, and its byte pins.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt(
@@ -148,6 +149,11 @@ pub(crate) fn print_stmt(
       writer.token(crate::domain::ts_module::token::Token::Continue);
       writer.token(crate::domain::ts_module::token::Token::Semicolon);
     }
+    crate::domain::ts_module::stmt::Stmt::Switch {
+      discriminant,
+      cases,
+      default,
+    } => print_switch(writer, discriminant, cases, default.as_deref(), projection),
   }
 }
 
@@ -216,6 +222,48 @@ fn print_if(
     writer.spaced(crate::domain::ts_module::token::Token::Else);
     crate::domain::ts_module::block_printer::print_block(writer, otherwise, projection);
   }
+}
+
+/// Writes `switch (discriminant) {`, one `case test: { … }` line per case, then `default: { … }` when there
+/// is one, and `}`. A `switch` with neither prints `switch (discriminant) {}`.
+fn print_switch(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  discriminant: &crate::domain::ts_module::expr::Expr,
+  cases: &[crate::domain::ts_module::switch_case::SwitchCase],
+  default: std::option::Option<&[crate::domain::ts_module::stmt::Stmt]>,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  writer.token(crate::domain::ts_module::token::Token::Switch);
+  writer.space();
+  writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  crate::domain::ts_module::expr_printer::print_expr(writer, discriminant, projection);
+  writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  writer.space();
+  writer.token(crate::domain::ts_module::token::Token::OpenBrace);
+  if cases.is_empty() && default.is_none() {
+    writer.token(crate::domain::ts_module::token::Token::CloseBrace);
+    return;
+  }
+  writer.newline();
+  writer.indent();
+  for case in cases {
+    writer.token(crate::domain::ts_module::token::Token::Case);
+    writer.space();
+    crate::domain::ts_module::expr_printer::print_expr(writer, &case.test, projection);
+    writer.token(crate::domain::ts_module::token::Token::Colon);
+    writer.space();
+    crate::domain::ts_module::block_printer::print_block(writer, &case.body, projection);
+    writer.newline();
+  }
+  if let std::option::Option::Some(body) = default {
+    writer.token(crate::domain::ts_module::token::Token::Default);
+    writer.token(crate::domain::ts_module::token::Token::Colon);
+    writer.space();
+    crate::domain::ts_module::block_printer::print_block(writer, body, projection);
+    writer.newline();
+  }
+  writer.dedent();
+  writer.token(crate::domain::ts_module::token::Token::CloseBrace);
 }
 
 #[cfg(test)]
@@ -889,5 +937,78 @@ mod tests {
     };
     let looped_text = "while (ready) {\n  refresh();\n  break;\n}";
     pins(&looped, looped_text, looped_text);
+  }
+
+  #[test]
+  fn a_switch_prints_each_case_as_a_block_and_its_default_last() {
+    // Test: a `switch` with a case that breaks, an empty case that falls through, a string case and a
+    // `default`; one with no `default`; and one with neither cases nor `default`.
+    // Justification: each body is its own block, so two cases may declare the same name; `default` is
+    // written once and last; an empty case is `{}` and still falls through, as a bare `case 2:` would.
+    let case = |test, body| crate::domain::ts_module::switch_case::SwitchCase { test, body };
+    let number = crate::domain::ts_module::expr::Expr::number;
+    let choice = crate::domain::ts_module::stmt::Stmt::Switch {
+      discriminant: name("mode"),
+      cases: std::vec![
+        case(
+          number(1.0),
+          std::vec![
+            call_stmt("open"),
+            crate::domain::ts_module::stmt::Stmt::Break
+          ]
+        ),
+        case(number(2.0), std::vec![]),
+        case(
+          crate::domain::ts_module::expr::Expr::string("last"),
+          std::vec![call_stmt("close")]
+        ),
+      ],
+      default: std::option::Option::Some(std::vec![call_stmt("report")]),
+    };
+    let text = "switch (mode) {
+  case 1: {
+    open();
+    break;
+  }
+  case 2: {}
+  case 'last': {
+    close();
+  }
+  default: {
+    report();
+  }
+}";
+    pins(&choice, text, text);
+    let no_default = crate::domain::ts_module::stmt::Stmt::Switch {
+      discriminant: name("mode"),
+      cases: std::vec![case(number(1.0), std::vec![call_stmt("open")])],
+      default: std::option::Option::None,
+    };
+    let no_default_text = "switch (mode) {
+  case 1: {
+    open();
+  }
+}";
+    pins(&no_default, no_default_text, no_default_text);
+    let only_default = crate::domain::ts_module::stmt::Stmt::Switch {
+      discriminant: name("mode"),
+      cases: std::vec![],
+      default: std::option::Option::Some(std::vec![]),
+    };
+    pins(
+      &only_default,
+      "switch (mode) {
+  default: {}
+}",
+      "switch (mode) {
+  default: {}
+}",
+    );
+    let empty = crate::domain::ts_module::stmt::Stmt::Switch {
+      discriminant: name("mode"),
+      cases: std::vec![],
+      default: std::option::Option::None,
+    };
+    pins(&empty, "switch (mode) {}", "switch (mode) {}");
   }
 }

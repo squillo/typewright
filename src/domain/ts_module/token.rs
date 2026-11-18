@@ -47,6 +47,7 @@
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): nine LAST-POSITION tokens for `throw`, `try`/`catch`/`finally`, `for`..`of`, `while`, `break` and `continue`.
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): four LAST-POSITION type tokens, `undefined`, `unknown`, `Promise` and `Record`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): two LAST-POSITION tokens, `**` and `in`.
+//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): two LAST-POSITION tokens, `switch` and `case`.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -191,6 +192,10 @@ pub(crate) enum Token {
   StarStar,
   /// `in` (`BinaryOp::In`), a reserved word.
   In,
+  /// `switch` (`Stmt::Switch`), a reserved word. Appended last (TW-11 L7), as `Case` below.
+  Switch,
+  /// `case`, a reserved word.
+  Case,
 }
 
 impl Token {
@@ -266,6 +271,8 @@ impl Token {
       Token::RecordType => "Record",
       Token::StarStar => "**",
       Token::In => "in",
+      Token::Switch => "switch",
+      Token::Case => "case",
     }
   }
 }
@@ -273,7 +280,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 69] = [
+  const ALL: [super::Token; 71] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -343,6 +350,8 @@ mod tests {
     super::Token::RecordType,
     super::Token::StarStar,
     super::Token::In,
+    super::Token::Switch,
+    super::Token::Case,
   ];
 
   #[test]

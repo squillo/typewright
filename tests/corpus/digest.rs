@@ -74,6 +74,7 @@
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): the types `(ty undefined)`, `(ty unknown)`, `(ty array TYPE)`, `(ty promise TYPE)` and `(ty record TYPE)`.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): a computed member is `(index EXPR (str STR))` or `(index EXPR (num N))`; it continues an optional chain as a member does.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the unary word `neg` and the binary words `pow` and `in`; a minus on a number printed bare digests as the negative number.
+//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `(switch EXPR (case EXPR (body STMT*))* [(default (body STMT*))])`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -280,6 +281,27 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
     }
     typewright::domain::ts_module::stmt::Stmt::Break => out.push_str("(break)"),
     typewright::domain::ts_module::stmt::Stmt::Continue => out.push_str("(continue)"),
+    typewright::domain::ts_module::stmt::Stmt::Switch {
+      discriminant,
+      cases,
+      default,
+    } => {
+      out.push_str("(switch ");
+      expr(discriminant, typed, out);
+      for case in cases {
+        out.push_str(" (case ");
+        expr(&case.test, typed, out);
+        out.push_str(" (body");
+        stmts(&case.body, typed, out);
+        out.push_str("))");
+      }
+      if let Some(body) = default {
+        out.push_str(" (default (body");
+        stmts(body, typed, out);
+        out.push_str("))");
+      }
+      out.push(')');
+    }
   }
 }
 

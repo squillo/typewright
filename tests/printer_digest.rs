@@ -22,6 +22,7 @@
 //! - 2026-11-17T20:30:00Z @AI(PRD-875-EXT TW-11 L5, L7, L10): hand pins for `coalesce`, the optional chain, `throw`/`try`/`forof`/`while`/`break`/`continue` and the container types. Their digest mutants (X159, X163, X164, X169-X171, X175, X176) survived on the M1 without them.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): the hand pin for `(index EXPR KEY)`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the hand pin for `neg`, `pow` and `in`.
+//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the hand pin for `switch`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -926,6 +927,33 @@ fn negation_power_and_in_digest_with_their_own_words() -> Result<(), Failure> {
       name("o")?
     )),
     "(program (iife (expr (binary in (str \"k\") (name o)))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_switch_digests_its_cases_in_order_and_its_default_last() -> Result<(), Failure> {
+  // Test: a `switch` on `a` with a case that breaks, an empty string case and a `default`, and one with nothing.
+  // Justification: written by hand from the grammar: `(switch EXPR (case EXPR (body STMT*))* [(default (body
+  // STMT*))])`. A `default` under the word `case`, or the cases in another order, would let a printer that
+  // moved or merged them agree with the model.
+  let case = |test, body| typewright::domain::ts_module::switch_case::SwitchCase { test, body };
+  let choice = Stmt::Switch {
+    discriminant: name("a")?,
+    cases: vec![
+      case(Expr::number(1.0), vec![Stmt::Break]),
+      case(Expr::string("b"), vec![]),
+    ],
+    default: Some(vec![Stmt::Expression(name("c")?)]),
+  };
+  let empty = Stmt::Switch {
+    discriminant: name("d")?,
+    cases: vec![],
+    default: None,
+  };
+  std::assert_eq!(
+    of_body(vec![choice, empty], false),
+    "(program (iife (switch (name a) (case (num 0x3ff0000000000000) (body (break))) (case (str \"b\") (body)) (default (body (expr (name c))))) (switch (name d))))"
   );
   Ok(())
 }

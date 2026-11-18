@@ -22,6 +22,7 @@
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `Stmt::Comment`, appended last: a block or JSDoc comment (`comment::Comment`).
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `Stmt::Function`, appended last: a function declaration (`function_decl::FunctionDecl`).
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, appended last.
+//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `Switch`, appended last.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -97,4 +98,15 @@ pub enum Stmt {
   Break,
   /// `continue;` (unlabelled), with the same unchecked rule as `Break`.
   Continue,
+  /// `switch (discriminant) { case test: { body } … default: { body } }` (`switch_case::SwitchCase`). Every
+  /// case body prints as a block, and the one `default`, if any, prints after every case. Appended last
+  /// (TW-11 L7).
+  Switch {
+    /// The value each case's test is compared with, by `===`.
+    discriminant: crate::domain::ts_module::expr::Expr,
+    /// The cases, in order.
+    cases: std::vec::Vec<crate::domain::ts_module::switch_case::SwitchCase>,
+    /// The statements of `default:`; `None` prints no `default`.
+    default: std::option::Option<std::vec::Vec<Stmt>>,
+  },
 }

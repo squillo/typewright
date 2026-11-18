@@ -43,6 +43,7 @@
 //! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the `??` test for this file.
 //! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `optional_chains_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `negation_power_and_in_are_emitted_for_the_oracle`: byte pins and the corpus pair `power`.
+//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `a_switch_is_emitted_for_the_oracle`: byte pins and the corpus pair `switch`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2545,5 +2546,75 @@ fn negation_power_and_in_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  -a;\n  -1;\n  - -1;\n  - -a;\n  -NaN;\n  -Infinity;\n  a - -b;\n  a ** b ** c;\n  (a ** b) ** c;\n  (-a) ** b;\n  (-2) ** b;\n  a ** -b;\n  (a * b) ** c;\n  'k' in o;\n  !('k' in o);\n})();\n"
   );
   corpus::emit("power", &module)?;
+  Ok(())
+}
+
+#[test]
+fn a_switch_is_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding a `switch` whose first and third cases each declare their own `v` (one typed
+  // `number`), with an empty case between them and a `default`, then an empty `switch`, prints the pinned bytes
+  // twice and is written to the corpus as `switch`.
+  // Justification: the oracle parses each case body as a block, so two `const v` in one `switch` are legal only
+  // because each sits in its own; a printer that dropped the braces gives an early error, one that moved the
+  // `default` or dropped the empty case gives a digest that differs from the model's.
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let call = |callee: &str, args: Vec<Expr>| -> Result<Stmt, Failure> {
+    Ok(Stmt::Expression(Expr::call(name(callee)?, args)))
+  };
+  let case = |test, body| typewright::domain::ts_module::switch_case::SwitchCase { test, body };
+  let body = vec![
+    Stmt::Switch {
+      discriminant: name("mode")?,
+      cases: vec![
+        case(
+          Expr::number(1.0),
+          vec![
+            Stmt::Const {
+              binding: typewright::domain::ts_module::binding::Binding::typed(
+                ident("v")?,
+                typewright::domain::ts_module::types::TsType::Number,
+              ),
+              init: Expr::number(1.0),
+            },
+            call("open", vec![name("v")?])?,
+            Stmt::Break,
+          ],
+        ),
+        case(Expr::number(2.0), vec![]),
+        case(
+          Expr::string("last"),
+          vec![
+            Stmt::Const {
+              binding: typewright::domain::ts_module::binding::Binding::untyped(ident("v")?),
+              init: Expr::number(2.0),
+            },
+            call("close", vec![name("v")?])?,
+          ],
+        ),
+      ],
+      default: Some(vec![call("report", vec![])?]),
+    },
+    Stmt::Switch {
+      discriminant: name("mode")?,
+      cases: vec![],
+      default: None,
+    },
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  switch (mode) {\n    case 1: {\n      const v = 1;\n      open(v);\n      break;\n    }\n    case 2: {}\n    case 'last': {\n      const v = 2;\n      close(v);\n    }\n    default: {\n      report();\n    }\n  }\n  switch (mode) {}\n})();\n"
+  );
+  std::assert!(artifact.ts().contains("const v: number = 1;"));
+  corpus::emit("switch", &module)?;
   Ok(())
 }

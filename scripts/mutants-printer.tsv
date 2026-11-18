@@ -198,3 +198,11 @@ X194-the-digest-word-for-in	tests/corpus/digest.rs	BinaryOp::In => "in",	BinaryO
 X195-a-minus-on-a-number-does-not-fold-in-the-digest	tests/corpus/digest.rs	&& number.is_sign_positive()	&& false	1	-
 X196-a-minus-on-a-negative-number-folds-in-the-digest	tests/corpus/digest.rs	&& number.is_sign_positive()	&& true	1	-
 X197-a-minus-on-nan-folds-in-the-digest	tests/corpus/digest.rs	&& !number.is_nan()	&& true	1	-
+X198-a-case-prints-as-a-default	src/domain/ts_module/stmt_printer.rs	writer.token(crate::domain::ts_module::token::Token::Case);	writer.token(crate::domain::ts_module::token::Token::Default);	1	-
+X199-an-empty-switch-opens-a-line	src/domain/ts_module/stmt_printer.rs	if cases.is_empty() && default.is_none() {	if false {	1	-
+X200-a-case-drops-its-body	src/domain/ts_module/stmt_printer.rs	crate::domain::ts_module::block_printer::print_block(writer, &case.body, projection);	crate::domain::ts_module::block_printer::print_block(writer, &[], projection);	1	-
+X201-the-switch-keyword-is-misspelt	src/domain/ts_module/token.rs	Token::Switch => "switch",	Token::Switch => "select",	1	-
+X202-the-case-keyword-is-misspelt	src/domain/ts_module/token.rs	Token::Case => "case",	Token::Case => "when",	1	-
+X203-the-digest-word-for-a-case	tests/corpus/digest.rs	out.push_str(" (case ");	out.push_str(" (default ");	1	-
+X204-the-digest-word-for-a-default	tests/corpus/digest.rs	out.push_str(" (default (body");	out.push_str(" (case (body");	1	-
+X205-the-digest-word-for-a-switch	tests/corpus/digest.rs	out.push_str("(switch ");	out.push_str("(while ");	1	-

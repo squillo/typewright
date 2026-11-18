@@ -69,6 +69,7 @@
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): the types `(ty undefined)`, `(ty unknown)`, `(ty array TYPE)`, `(ty promise TYPE)` for `Promise<T>` and `(ty record TYPE)` for `Record<string, T>`. Any other reference that carries type arguments, and a `Record` whose key is not `string`, stay `(unsupported type-reference)`.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `object[key]` with a string or number literal key is `(index EXPR KEY)`, read, as an assignment target and as a chain element; a run-time key stays `(unsupported expression)`, an optional index is `(unsupported optional-index)`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the binary words `pow` (`**`) and `in`; a minus that is not of a bare numeric literal is `(unary neg EXPR)` (it was `(unsupported negation)`; no pinned row named that marker).
+//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `switch`, each case and the `default` in source order; a case body that is not exactly one block is `(unsupported case-form)`, since the printer writes no other.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -399,6 +400,28 @@ fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
       std::option::Option::None => out.push_str("(continue)"),
       std::option::Option::Some(_) => out.push_str("(unsupported labelled-jump)"),
     },
+    oxc::ast::ast::Statement::SwitchStatement(choice) => {
+      out.push_str("(switch ");
+      expr(&choice.discriminant, out);
+      for case in &choice.cases {
+        match &case.test {
+          std::option::Option::Some(test) => {
+            out.push_str(" (case ");
+            expr(test, out);
+          }
+          std::option::Option::None => out.push_str(" (default"),
+        }
+        out.push_str(" (body");
+        match case.consequent.as_slice() {
+          [oxc::ast::ast::Statement::BlockStatement(block)] => {
+            statements(&block.body, block.span.end, out)
+          }
+          _ => out.push_str(" (unsupported case-form)"),
+        }
+        out.push_str("))");
+      }
+      out.push(')');
+    }
     _ => out.push_str("(unsupported statement)"),
   }
 }
