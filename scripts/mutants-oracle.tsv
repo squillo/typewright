@@ -171,3 +171,46 @@ O165-a-hole-reads-as-nothing	oracle/src/digest.rs	std::option::Option::None => o
 O166-a-pattern-default-is-unread	oracle/src/digest.rs	expr(&defaulted.right, out);	out.push_str("(name x)");	1	-
 O167-a-rest-that-is-a-pattern-reads-as-nothing	oracle/src/digest.rs	std::option::Option::Some(_) => out.push_str(" (unsupported pattern-rest)"),	std::option::Option::Some(_) => {}	1	-
 O168-a-declared-pattern-reads-as-a-binding	oracle/src/digest.rs	pattern_digest(&one.id, out);	binding(&one.id, std::option::Option::None, out);	1	-
+O169-a-private-use-character-is-not-refused	oracle/src/split_markup.rs	.any(|ch| (FIRST..=LAST).contains(&u32::from(ch)))	.any(|_| false)	1	-
+O170-the-script-element-is-split-as-markup	oracle/src/split_markup.rs	if script_starts(bytes, at) {	if false {	1	-
+O171-a-brace-that-closes-nothing-is-text	oracle/src/split_markup.rs	      b'}' => {	      b'\x00' => {	1	-
+O172-no-expression-follows-an-equals-sign	oracle/src/split_markup.rs	follows_equals: at > 0 && bytes[at - 1] == b'=',	follows_equals: false,	1	-
+O173-an-inner-brace-does-not-nest	oracle/src/split_markup.rs	depth += 1;	depth += 0;	1	-
+O174-a-double-quoted-string-is-code	oracle/src/split_markup.rs	b'\'' | b'"' => at = string_end(bytes, at)?,	b'\'' => at = string_end(bytes, at)?,	1	-
+O175-a-template-literal-is-code	oracle/src/split_markup.rs	b'`' => at = template_end(bytes, at)?,	b'\x01' => at = template_end(bytes, at)?,	1	-
+O176-a-template-hole-is-template-text	oracle/src/split_markup.rs	b'$' if bytes.get(index + 1) == std::option::Option::Some(&b'{') => {	b'$' if false => {	1	-
+O177-a-block-comment-is-code	oracle/src/split_markup.rs	b'/' if bytes.get(at + 1) == std::option::Option::Some(&b'*') => {	b'/' if false => {	1	-
+O178-a-line-comment-is-code	oracle/src/split_markup.rs	b'/' if bytes.get(at + 1) == std::option::Option::Some(&b'/') => {	b'/' if false => {	1	-
+O179-a-string-escape-is-one-byte	oracle/src/split_markup.rs	b'\\' => index += 2,	b'\\' => index += 1,	1	-
+O180-a-string-may-run-past-its-line	oracle/src/split_markup.rs	b'\n' | b'\r' => break,	b'\x02' => break,	1	-
+O181-the-script-tag-is-matched-in-one-case	oracle/src/split_markup.rs	.position(|window| window.eq_ignore_ascii_case(needle))	.position(|window| window == needle)	1	-
+O182-any-name-starting-script-is-a-script	oracle/src/split_markup.rs	std::option::Option::Some(b'>' | b'/' | b' ' | b'\t' | b'\n' | b'\r' | b'\x0c')	std::option::Option::Some(_)	1	-
+O183-a-placeholder-names-the-next-expression	oracle/src/split_markup.rs	let index = u32::from(ch).checked_sub(FIRST)?;	let index = u32::from(ch).checked_sub(FIRST + 1)?;	1	-
+O184-the-newline-after-the-script-is-text	oracle/src/read_component.rs	  if after_script {	  if false {	1	-
+O185-the-final-newline-is-not-layout	oracle/src/read_component.rs	if text.ends_with('\n') => {	if text.ends_with('\n') && false => {	1	-
+O186-a-typescript-script-reads-as-javascript	oracle/src/read_component.rs	crate::language::Language::TypeScript => " (script ts ",	crate::language::Language::TypeScript => " (script js ",	1	-
+O187-any-lang-is-typescript	oracle/src/read_component.rs	&& &*only.value == "ts" =>	&& true =>	1	-
+O188-markup-is-read-as-javascript-always	oracle/src/read_component.rs	language = script_language;	language = crate::language::Language::JavaScript;	1	-
+O189-a-script-the-readers-end-apart-goes-to-oxc	oracle/src/read_component.rs	if text.chars().any(|ch| split.expression(ch).is_some()) {	if false {	1	-
+O190-an-expression-in-text-is-misspelled	oracle/src/read_component.rs	out.push_str(" (expr ");	out.push_str(" (exp ");	1	-
+O191-an-empty-run-of-text-is-written	oracle/src/read_component.rs	  if run.is_empty() {	  if false {	1	-
+O192-a-svelte-tag-goes-to-oxc	oracle/src/read_component.rs	if found.text.trim_start().starts_with(['#', '@', ':', '/']) {	if false {	1	-
+O193-a-foreign-element-is-read-as-html	oracle/src/read_component.rs	if name.ns != html5ever::ns!(html) {	if false {	1	-
+O194-a-later-script-is-an-element	oracle/src/read_component.rs	if name.local == html5ever::local_name!("script") || template_contents.borrow().is_some() {	if template_contents.borrow().is_some() {	1	-
+O195-a-quoted-expression-is-an-expression-attribute	oracle/src/read_component.rs	std::option::Option::Some(found) if found.follows_equals => {	std::option::Option::Some(found) => {	1	-
+O196-an-expression-inside-a-value-is-text	oracle/src/read_component.rs	_ if holds_expression(value) => out.push_str(" (unsupported attribute-value)"),	_ if false => out.push_str(" (unsupported attribute-value)"),	1	-
+O197-an-expression-as-an-attribute-name-is-read	oracle/src/read_component.rs	if name.ns != html5ever::ns!() || name.prefix.is_some() || holds_expression(&name.local) {	if name.ns != html5ever::ns!() || name.prefix.is_some() {	1	-
+O198-an-element-loses-its-tag	oracle/src/read_component.rs	out.push_str(&name.local);	out.push_str("x");	1	-
+O199-an-html-comment-reads-as-nothing	oracle/src/read_component.rs	out.push_str(" (unsupported html-comment)");	out.push_str("");	1	-
+O200-the-strict-one-expression-parse-reads-other-text	oracle/src/digest.rs	let alone = oxc::parser::Parser::new(&allocator, source, source_type)	let alone = oxc::parser::Parser::new(&allocator, "0", source_type)	1	-
+O201-an-unplaced-comment-in-an-expression-is-dropped	oracle/src/digest.rs	out.comments_before(u32::MAX);	out.comments_before(0);	2	-
+O202-no-component-is-a-pass	oracle/src/check_svelte_corpus.rs	if listing.component_digests.is_empty() {	if false {	1	-
+O203-a-misnamed-component-is-taken-as-typescript	oracle/src/check_svelte_corpus.rs	.strip_suffix(".ts.svelte")	.strip_suffix(".svelte")	1	-
+O204-a-component-with-no-digest-is-accepted	oracle/src/check_svelte_corpus.rs	if !listing.component_digests.contains(&digest) {	if false {	1	-
+O205-a-missing-projection-is-not-named	oracle/src/check_svelte_corpus.rs	if !listing.components.contains(projection) {	if false {	1	-
+O206-the-typescript-reading-is-not-compared	oracle/src/check_svelte_corpus.rs	ts.digest,	model_typescript.clone(),	1	-
+O207-the-javascript-reading-is-not-compared	oracle/src/check_svelte_corpus.rs	js.digest,	model_javascript.clone(),	1	-
+O208-the-scripts-are-not-erasure-checked	oracle/src/check_svelte_corpus.rs	crate::check_pair::check_pair(ts_script, js_script,	crate::check_pair::check_pair(js_script, js_script,	1	-
+O209-a-script-in-one-projection-is-accepted	oracle/src/check_svelte_corpus.rs	(std::option::Option::None, std::option::Option::None) => {}	_ => {}	1	-
+O210-the-count-is-off-by-one	oracle/src/check_svelte_corpus.rs	std::result::Result::Ok(listing.component_digests.len())	std::result::Result::Ok(listing.component_digests.len() + 1)	1	-
+O211-a-component-file-is-refused-by-the-listing	oracle/src/corpus.rs	std::option::Option::Some("svelte") => listing.components.push(path),	std::option::Option::Some("svelte-x") => listing.components.push(path),	1	-

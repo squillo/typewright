@@ -34,6 +34,7 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): the hand pin for a named type and a generic.
 //! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): the hand pin for a type import in both readings.
 //! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the hand pin for a destructuring in both readings.
+//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): the component digest (`corpus/component.rs`) is pinned here by hand, and this target writes the Svelte components the oracle reads (`the_svelte_components_are_written_for_the_oracle`).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -56,6 +57,9 @@ extern crate boa_parser as _;
 // Only the digest walker is under test here; `emit` and the rest of `corpus` are not used by this target.
 #[path = "corpus/digest.rs"]
 mod digest;
+// The component digest reads through the walker above; it is pinned here, and this target writes the components.
+#[path = "corpus/component.rs"]
+mod component;
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -1295,5 +1299,301 @@ fn a_spread_digests_with_its_own_word_where_it_stands() -> Result<(), Failure> {
     ])),
     "(program (iife (expr (array (spread (name a)) (name b)))))"
   );
+  Ok(())
+}
+
+type Node = typewright::domain::svelte::node::Node;
+type Attribute = typewright::domain::svelte::attribute::Attribute;
+type Component = typewright::domain::svelte::component::SvelteComponent;
+
+/// The text a script close tag, a quote, an expression and a raw-HTML tag would need to break out.
+const HOSTILE: &str = "</script><img src=x onerror=alert(1)>\" onclick=\"x {@html y}";
+/// `HOSTILE` in the digest's quoting, written by hand: its two `"` are backslash-escaped.
+const HOSTILE_STR: &str = "\"</script><img src=x onerror=alert(1)>\\\" onclick=\\\"x {@html y}\"";
+
+/// `<tag attributes>children</tag>`.
+fn element(tag: &str, attributes: Vec<Attribute>, children: Vec<Node>) -> Result<Node, Failure> {
+  Ok(Node::Element(
+    typewright::domain::svelte::element::Element::new(
+      typewright::domain::svelte::tag_name::TagName::new(tag)?,
+      attributes,
+      children,
+    )?,
+  ))
+}
+
+/// `name="value"`.
+fn text_attribute(name: &str, value: &str) -> Result<Attribute, Failure> {
+  Ok(Attribute::Text {
+    name: typewright::domain::svelte::attribute_name::AttributeName::new(name)?,
+    value: value.to_string(),
+  })
+}
+
+/// `name={value}`.
+fn dynamic(name: &str, value: Expr) -> Result<Attribute, Failure> {
+  Ok(Attribute::Dynamic {
+    name: typewright::domain::svelte::attribute_name::AttributeName::new(name)?,
+    value,
+  })
+}
+
+/// A typed counter: a script, a class, text around an expression, a link, a void element, a handler and a computed
+/// attribute.
+fn counter() -> Result<Component, Failure> {
+  Ok(Component {
+    script: vec![Stmt::Const {
+      binding: typed("count", Ty::Number)?,
+      init: Expr::number(1.0),
+    }],
+    markup: vec![element(
+      "p",
+      vec![text_attribute("class", "note")?],
+      vec![
+        Node::Text("Count: ".to_string()),
+        Node::Expression(name("count")?),
+        element(
+          "a",
+          vec![Attribute::Url {
+            name: typewright::domain::svelte::url_attribute::UrlAttribute::Href,
+            value: typewright::domain::svelte::url_value::UrlValue::new("/docs?a=1&b=2")?,
+          }],
+          vec![Node::Text("docs".to_string())],
+        )?,
+        element("br", vec![], vec![])?,
+        element(
+          "button",
+          vec![
+            Attribute::On {
+              event: typewright::domain::svelte::event_name::EventName::new("click")?,
+              handler: typewright::domain::ts_module::reference::Reference::name(id("save")?),
+            },
+            dynamic("disabled", Expr::logical_not(name("ready")?))?,
+          ],
+          vec![Node::Text("Save".to_string())],
+        )?,
+      ],
+    )?],
+  })
+}
+
+/// The hostile label in the script's string, a text attribute, text, a string expression in text, a link and a
+/// computed attribute.
+fn hostile() -> Result<Component, Failure> {
+  Ok(Component {
+    script: vec![Stmt::Const {
+      binding: typed("label", Ty::String)?,
+      init: Expr::string(HOSTILE),
+    }],
+    markup: vec![
+      element(
+        "p",
+        vec![text_attribute("title", HOSTILE)?],
+        vec![
+          Node::Text(HOSTILE.to_string()),
+          Node::Expression(Expr::string(HOSTILE)),
+        ],
+      )?,
+      element(
+        "a",
+        vec![Attribute::Url {
+          name: typewright::domain::svelte::url_attribute::UrlAttribute::Href,
+          value: typewright::domain::svelte::url_value::UrlValue::new(HOSTILE)?,
+        }],
+        vec![Node::Text("x".to_string())],
+      )?,
+      element(
+        "span",
+        vec![dynamic("data-label", Expr::string(HOSTILE))?],
+        vec![],
+      )?,
+    ],
+  })
+}
+
+/// No script; nesting, adjacent and empty text, and expressions holding braces: an object, a template literal, a
+/// conditional, an `as` and an arrow with a block body, whose types markup never holds.
+fn nested() -> Result<Component, Failure> {
+  Ok(Component {
+    script: vec![],
+    markup: vec![
+      element(
+        "ul",
+        vec![],
+        vec![
+          element("li", vec![], vec![Node::Text("one".to_string())])?,
+          element(
+            "li",
+            vec![],
+            vec![Node::Expression(Expr::member(
+              name("items")?,
+              typewright::domain::ts_module::member_name::MemberName::new("length")?,
+            ))],
+          )?,
+        ],
+      )?,
+      element(
+        "section",
+        vec![dynamic(
+          "data-config",
+          Expr::object(vec![("a", Expr::number(1.0)), ("b", Expr::string("}"))])?,
+        )?],
+        vec![
+          element("h2", vec![], vec![Node::Text("Title".to_string())])?,
+          element(
+            "p",
+            vec![],
+            vec![
+              Node::Text("a".to_string()),
+              Node::Text("b".to_string()),
+              Node::Text(String::new()),
+              Node::Expression(name("c")?),
+              Node::Text("d".to_string()),
+              Node::Expression(Expr::template("", name("e")?, "!")),
+              Node::Expression(Expr::conditional(
+                name("f")?,
+                Expr::string("x"),
+                Expr::string("y"),
+              )),
+              Node::Expression(Expr::as_type(name("g")?, Ty::String)),
+            ],
+          )?,
+          element(
+            "button",
+            vec![dynamic(
+              "data-run",
+              Expr::arrow(
+                vec![typed("n", Ty::Number)?],
+                Some(Ty::Number),
+                vec![Stmt::Return(Some(name("n")?))],
+              ),
+            )?],
+            vec![Node::Text("Run".to_string())],
+          )?,
+        ],
+      )?,
+    ],
+  })
+}
+
+/// A script and no markup.
+fn script_only() -> Result<Component, Failure> {
+  Ok(Component {
+    script: vec![
+      Stmt::Const {
+        binding: typed("label", Ty::String)?,
+        init: Expr::string("a"),
+      },
+      Stmt::Expression(Expr::call(
+        Expr::member(
+          name("console")?,
+          typewright::domain::ts_module::member_name::MemberName::new("log")?,
+        ),
+        vec![name("label")?],
+      )),
+    ],
+    markup: vec![],
+  })
+}
+
+#[test]
+fn a_component_digests_its_script_and_its_markup_tree() -> Result<(), Failure> {
+  // Test: the counter, in both readings, is the digest written by hand from the grammar in `corpus/component.rs`:
+  // the script with its annotation in the TypeScript reading only, a text and a URL attribute as `attr`, a handler
+  // and a computed attribute as `attr-expr`, text around an expression, and a void element with no children.
+  // Justification: the oracle's reading of the printed file must equal this; if this half were wrong the check
+  // would fail, or pass, for the wrong reason.
+  let tree = " (markup (element p (attrs (attr class \"note\")) (text \"Count: \") (expr (name count)) (element a (attrs (attr href \"/docs?a=1&b=2\")) (text \"docs\")) (element br (attrs)) (element button (attrs (attr-expr onclick (name save)) (attr-expr disabled (unary not (name ready)))) (text \"Save\")))))";
+  std::assert_eq!(
+    component::digest(&counter()?, true),
+    [
+      "(component (script ts (program (const (bind count (ty number)) (num 0x3ff0000000000000))))",
+      tree
+    ]
+    .concat()
+  );
+  std::assert_eq!(
+    component::digest(&counter()?, false),
+    [
+      "(component (script js (program (const (bind count) (num 0x3ff0000000000000))))",
+      tree
+    ]
+    .concat()
+  );
+  Ok(())
+}
+
+#[test]
+fn a_component_digest_holds_text_as_the_model_does_and_merges_adjacent_text() -> Result<(), Failure>
+{
+  // Test: the hostile label is digested unencoded wherever it stands; adjacent text nodes are one text and an empty
+  // one is nothing; expressions keep their own digests (an object, a template literal, a conditional, and an `as`
+  // and an arrow whose types are read in neither projection, since markup is printed in the JavaScript one);
+  // a component with no markup has an empty `(markup)`, and an empty component is `(component (markup))`.
+  // Justification: a browser's parse decodes entities and cannot see where one text node of the model ended and the
+  // next began, so the model's half must read text the same way, or every correct print would differ.
+  let h = HOSTILE_STR;
+  std::assert_eq!(
+    component::digest(&hostile()?, true),
+    std::format!(
+      "(component (script ts (program (const (bind label (ty string)) (str {h})))) (markup (element p (attrs (attr title {h})) (text {h}) (expr (str {h}))) (element a (attrs (attr href {h})) (text \"x\")) (element span (attrs (attr-expr data-label (str {h}))))))"
+    )
+  );
+  let nested_digest = "(component (markup (element ul (attrs) (element li (attrs) (text \"one\")) (element li (attrs) (expr (member (name items) length)))) (element section (attrs (attr-expr data-config (object (entry \"a\" (num 0x3ff0000000000000)) (entry \"b\" (str \"}\"))))) (element h2 (attrs) (text \"Title\")) (element p (attrs) (text \"ab\") (expr (name c)) (text \"d\") (expr (template \"\" (name e) \"!\")) (expr (cond (name f) (str \"x\") (str \"y\"))) (expr (name g))) (element button (attrs (attr-expr data-run (arrow (params (bind n)) (body (return (name n)))))) (text \"Run\")))))";
+  std::assert_eq!(component::digest(&nested()?, true), nested_digest);
+  std::assert_eq!(component::digest(&nested()?, false), nested_digest);
+  std::assert_eq!(
+    component::digest(&script_only()?, false),
+    "(component (script js (program (const (bind label) (str \"a\")) (expr (call (member (name console) log) (name label))))) (markup))"
+  );
+  std::assert_eq!(
+    component::digest(
+      &Component {
+        script: vec![],
+        markup: vec![]
+      },
+      true
+    ),
+    "(component (markup))"
+  );
+  Ok(())
+}
+
+#[test]
+fn the_svelte_components_are_written_for_the_oracle() -> Result<(), Failure> {
+  // Test: the counter, the hostile label, the nested markup, a script alone and the empty component are written to
+  // the corpus, each projection holding what the one Svelte printer prints for it.
+  // Justification: the oracle (`check_svelte_corpus`) reads these files with html5ever and oxc and compares its
+  // reading with the digests written beside them; it refuses a corpus with no component, so this is its input.
+  let components = [
+    ("svelte_counter", counter()?),
+    ("svelte_hostile", hostile()?),
+    ("svelte_nested", nested()?),
+    ("svelte_script_only", script_only()?),
+    (
+      "svelte_empty",
+      Component {
+        script: vec![],
+        markup: vec![],
+      },
+    ),
+  ];
+  for (corpus_name, built) in &components {
+    let (typescript, javascript) = component::emit(corpus_name, built)?;
+    std::assert_eq!(
+      std::fs::read_to_string(&typescript)?,
+      typewright::domain::svelte::print_component::print_component(
+        built,
+        typewright::domain::ts_module::projection::Projection::TypeScript
+      )
+    );
+    std::assert_eq!(
+      std::fs::read_to_string(&javascript)?,
+      typewright::domain::svelte::print_component::print_component(
+        built,
+        typewright::domain::ts_module::projection::Projection::JavaScript
+      )
+    );
+  }
   Ok(())
 }

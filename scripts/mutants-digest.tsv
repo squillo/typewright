@@ -1,4 +1,4 @@
-# mutants-digest.tsv: the mutation gate's list for the MODEL-SIDE digest walker, tests/corpus/digest.rs (see mutate.sh; format as mutants.tsv).
+# mutants-digest.tsv: the mutation gate's list for the MODEL-SIDE digest walkers, tests/corpus/digest.rs and the Svelte component digest tests/corpus/component.rs (see mutate.sh; format as mutants.tsv).
 # It is judged by the hand-derived pins in tests/printer_digest.rs, in the ROOT crate:
 #   bash scripts/mutate.sh scripts/mutants-digest.tsv . "--test printer_digest"
 D01-equality-spelled-inequality	tests/corpus/digest.rs	BinaryOp::StrictEquals => "eq",	BinaryOp::StrictEquals => "ne",	1	-
@@ -29,3 +29,12 @@ D25-the-sink-arm-digests-nothing-useful	tests/corpus/digest.rs	      expr(&write
 D26-the-conditional-node-is-misspelled	tests/corpus/digest.rs	out.push_str("(cond ");	out.push_str("(cond2 ");	1	-
 D27-the-conditional-digests-its-alternate-as-its-test	tests/corpus/digest.rs	expr(test, typed, out);	expr(alternate, typed, out);	3	-
 D28-the-conditional-digests-its-alternate-as-its-consequent	tests/corpus/digest.rs	expr(consequent, typed, out);	expr(alternate, typed, out);	1	-
+D29-a-typescript-script-is-spelled-javascript	tests/corpus/component.rs	true => " (script ts (program",	true => " (script js (program",	1	-
+D30-a-text-expression-is-read-with-its-types	tests/corpus/component.rs	crate::digest::expr(value, false, out);	crate::digest::expr(value, true, out);	1	-
+D31-adjacent-text-is-not-merged	tests/corpus/component.rs	typewright::domain::svelte::node::Node::Text(text) => run.push_str(text),	typewright::domain::svelte::node::Node::Text(text) => { flush(&mut run, out); run.push_str(text) }	1	-
+D32-an-empty-text-is-written	tests/corpus/component.rs	  if run.is_empty() {	  if false {	1	-
+D33-a-url-attribute-is-an-expression	tests/corpus/component.rs	text_attribute(name.as_str(), value.as_str(), out);	expression_attribute(name.as_str(), &typewright::domain::ts_module::expr::Expr::string(value.as_str()), out);	1	-
+D34-a-handler-is-named-by-its-event-alone	tests/corpus/component.rs	&["on", event.as_str()].concat(),	event.as_str(),	1	-
+D35-an-element-loses-its-children	tests/corpus/component.rs	nodes(element.children(), out);	nodes(&[], out);	1	-
+D36-an-expression-attribute-is-spelled-as-text	tests/corpus/component.rs	out.push_str(" (attr-expr ");	out.push_str(" (attr ");	1	-
+D37-an-attribute-expression-is-read-with-its-types	tests/corpus/component.rs	crate::digest::expr(value, false, out);	crate::digest::expr(value, true, out);	2	-

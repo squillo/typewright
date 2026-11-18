@@ -95,6 +95,7 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): any other name with type arguments is `(ty generic NAME TYPE+)`; `Promise`, `Record`, `NodeListOf` and `Array` in any other form stay `(unsupported type-reference)`.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): a type import is `(import type STR …)` (it read as a value import before); a `type` modifier on one name is `(unsupported type-specifier)`. `is_the_empty_module` becomes `read_statements`: a LAST `export {};` is read as nothing when no other statement is an import or an export (alone, the empty module, as before; last, after the JavaScript projection erased every import and export); a type-kind `export type {};` is no longer the empty module.
 //! - 2026-11-18T13:31:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): a `const` or `let` whose binding is an object or an array pattern is `(destructure PAT [TYPE])`, nested, with defaults, holes and rests; a computed or string key, a rest that is a pattern, and a pattern anywhere but a declaration stay unsupported.
+//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `expression_digest`, the digest of ONE expression as a component's markup holds it (`read_component`); `string` is crate-visible so the component reader quotes text and attribute values in the same one quoting.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -143,6 +144,70 @@ pub fn digest(
   }
   out.comments_before(u32::MAX);
   out.push(')');
+  std::result::Result::Ok(out.text)
+}
+
+/// The digest of `source` read as exactly ONE expression in `language`, as a component's markup holds one between
+/// its braces, or why it is not one.
+///
+/// Two parses, because each alone admits too much. The strict one reads the text alone as an expression, so text
+/// that is not one expression (`a)(b`) is refused; the second reads `(source)` as a program, which gives the
+/// comments their places, and its one statement's expression is digested. A comment the walk does not place is
+/// written at the end, so it shows as a difference, never as nothing.
+pub fn expression_digest(
+  source: &str,
+  language: crate::language::Language,
+) -> std::result::Result<std::string::String, crate::oracle_error::OracleError> {
+  let allocator = oxc::allocator::Allocator::default();
+  let options = oxc::parser::ParseOptions {
+    preserve_parens: false,
+    ..oxc::parser::ParseOptions::default()
+  };
+  let source_type = language.source_type(crate::source_kind::SourceKind::Module);
+  let alone = oxc::parser::Parser::new(&allocator, source, source_type)
+    .with_options(options)
+    .parse_expression();
+  if let std::result::Result::Err(diagnostics) = alone {
+    return std::result::Result::Err(crate::oracle_error::OracleError::Parse {
+      language,
+      diagnostics: crate::describe::describe(&diagnostics),
+    });
+  }
+  let wrapped = ["(", source, ")"].concat();
+  let parsed = oxc::parser::Parser::new(&allocator, &wrapped, source_type)
+    .with_options(options)
+    .parse();
+  if parsed.fatal_error || parsed.diagnostics.has_errors() {
+    return std::result::Result::Err(crate::oracle_error::OracleError::Parse {
+      language,
+      diagnostics: crate::describe::describe(&parsed.diagnostics),
+    });
+  }
+  let mut out = Sink {
+    text: std::string::String::new(),
+    source: &wrapped,
+    comments: parsed
+      .program
+      .comments
+      .iter()
+      .map(|comment| PrintedComment {
+        start: comment.span.start,
+        block: comment.is_block(),
+        content: comment.content_span(),
+      })
+      .collect(),
+    next: 0,
+  };
+  match (
+    parsed.program.directives.is_empty(),
+    parsed.program.body.as_slice(),
+  ) {
+    (true, [oxc::ast::ast::Statement::ExpressionStatement(statement)]) => {
+      expr(&statement.expression, &mut out);
+    }
+    _ => out.push_str("(unsupported expression-text)"),
+  }
+  out.comments_before(u32::MAX);
   std::result::Result::Ok(out.text)
 }
 
@@ -1405,7 +1470,7 @@ fn num(value: f64) -> std::string::String {
 
 /// A string in the digest's one quoting: `"` and `\` are backslash-escaped and every char below U+0020 or
 /// above U+007E is written `\u{hex}` (lowercase hex, no padding).
-fn string(text: &str) -> std::string::String {
+pub(crate) fn string(text: &str) -> std::string::String {
   let mut quoted = std::string::String::from("\"");
   for c in text.chars() {
     match c {

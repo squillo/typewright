@@ -97,6 +97,7 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral word")): a named type is `(ty name NAME)`, the word a DOM interface has, and a generic `(ty generic NAME TYPE+)`.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `(import type STR (names …))` in the TypeScript reading; the JavaScript reading has no item for a type import. The names list is one function for both imports.
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `(const (destructure PAT [TYPE]) EXPR)` and its `let` twin: object and array patterns, nested, with defaults, holes and rests; the annotation in the typed reading only.
+//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `stmts`, `expr` and `string` are public, so the component digest (`component.rs`) reads a script, a markup expression and a text through this one walker.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -587,7 +588,7 @@ fn comment_digest(comment: &typewright::domain::ts_module::comment::Comment, out
 }
 
 /// ` STMT` for each statement (each preceded by one space).
-fn stmts(body: &[typewright::domain::ts_module::stmt::Stmt], typed: bool, out: &mut String) {
+pub fn stmts(body: &[typewright::domain::ts_module::stmt::Stmt], typed: bool, out: &mut String) {
   for stmt in body {
     out.push(' ');
     stmt_digest(stmt, typed, out);
@@ -606,7 +607,7 @@ fn bind(binding: &typewright::domain::ts_module::binding::Binding, typed: bool, 
 }
 
 /// One expression.
-fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mut String) {
+pub fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mut String) {
   // A member access or call whose object or callee leads down to an optional link is ONE optional chain, and
   // the chain is wrapped where it ends: `a?.b.c` is `(chain (member (optmember ..) c))`.
   if in_optional_chain(value) {
@@ -1050,7 +1051,7 @@ fn num(value: f64) -> String {
 }
 
 /// A string in the digest's one quoting.
-fn string(text: &str) -> String {
+pub fn string(text: &str) -> String {
   let mut quoted = String::from("\"");
   for c in text.chars() {
     match c {

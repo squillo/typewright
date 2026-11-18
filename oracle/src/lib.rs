@@ -15,6 +15,11 @@
 //! parser, for the typed HTML sink check: `check_html_corpus`), so it trusts nothing about
 //! the generator and has no path dependency a neutral repository would have to rewrite.
 //!
+//! It also reads each printed Svelte component (`check_svelte_corpus`, `read_component`): its own splitter takes
+//! out each `{...}`, html5ever parses the markup, and oxc parses the instance script and each expression; the
+//! reading's digest must equal the generator's digest of the component's model. THAT READING IS NOT SVELTE'S
+//! PARSER. It covers the subset the generator prints, and it does not claim what Svelte would compile.
+//!
 //! NOT CLAIMED. The digest covers the grammar it names and nothing else, and a pair that passes all three
 //! checks can still behave differently from what the builder meant: the reference semantics (R5), the type
 //! check (R6) and real browsers (R7) are other rungs. oxc is a second implementation of the language, not
@@ -34,12 +39,14 @@
 //!   generator and the harness already carry.
 //! - 2026-11-15T01:40:00Z @AI(PRD-875-EXT TW-11 S1): `comment_text`, the read-back of a printed comment for the digest.
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `reserved_names`, the scan that refuses a shipped pair naming a test-host capability.
+//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `split_markup`, `markup_expression`, `read_component` and `check_svelte_corpus`, the reading of a printed Svelte component (html5ever for the markup, oxc for the script and each expression; NOT Svelte's parser).
 
 #![forbid(unsafe_code)]
 
 pub mod check_digest;
 pub mod check_html_corpus;
 pub mod check_pair;
+pub mod check_svelte_corpus;
 pub mod comment_text;
 pub mod corpus;
 pub mod describe;
@@ -50,8 +57,11 @@ pub mod fold_empty_imports;
 pub mod foreign_script;
 pub mod hex_lines;
 pub mod language;
+pub mod markup_expression;
 pub mod normalise;
 pub mod oracle_error;
 pub mod parse_clean;
+pub mod read_component;
 pub mod reserved_names;
 pub mod source_kind;
+pub mod split_markup;

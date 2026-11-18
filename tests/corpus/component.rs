@@ -1,0 +1,171 @@
+//! A Svelte component for the oracle: its structural digest, computed from the generator's MODEL, and the files the
+//! oracle reads.
+//!
+//! The digest is the model-side half of the component check. The oracle's half (`oracle/src/read_component.rs`)
+//! reads the PRINTED file with its own splitter, html5ever and oxc, which is not Svelte's parser; the two must be
+//! byte-equal. The grammar is that file's, in the program digest's tokens and quoting (`digest.rs`):
+//!
+//! ```text
+//! COMPONENT := (component [SCRIPT] (markup NODE*))
+//! SCRIPT    := (script ts PROGRAM) | (script js PROGRAM)   PROGRAM := (program STMT*), the statements in order
+//! NODE      := (element TAG (attrs ATTR*) NODE*) | (text STR) | (expr EXPR)
+//! ATTR      := (attr NAME STR) | (attr-expr NAME EXPR)
+//! ```
+//!
+//! The script is `ts` in the TypeScript reading and `js` in the JavaScript one, with types only in the first; markup
+//! expressions are always read without types, since the printer writes them in the JavaScript projection.
+//! CANONICALISATIONS, because a browser's parse cannot tell the model's forms apart: adjacent text nodes are one
+//! text and an empty one is nothing; a URL attribute is an `attr` like any text attribute; a handler is an
+//! `attr-expr` named `on` and its event, holding the reference. Names are spelled here, not taken from the model's
+//! own `printed_name`, so a printer that misspelled one differs.
+//!
+//! `emit` writes `<name>.ts.svelte`, `<name>.js.svelte` and `<name>.svelte-digest` into the corpus directory
+//! `corpus::directory` names (this file is included by a target that does not include `corpus/mod.rs`).
+//!
+//! Revision History
+//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
+
+/// The digest of `component` as the TypeScript projection reads (`typed`) or the JavaScript one reads (`!typed`).
+pub fn digest(
+  component: &typewright::domain::svelte::component::SvelteComponent,
+  typed: bool,
+) -> String {
+  let mut out = String::from("(component");
+  if !component.script.is_empty() {
+    out.push_str(match typed {
+      true => " (script ts (program",
+      false => " (script js (program",
+    });
+    crate::digest::stmts(&component.script, typed, &mut out);
+    out.push_str("))");
+  }
+  out.push_str(" (markup");
+  nodes(&component.markup, &mut out);
+  out.push_str("))");
+  out
+}
+
+/// Writes both projections of `component` and its digests under the corpus directory, as `<name>.ts.svelte`,
+/// `<name>.js.svelte` and `<name>.svelte-digest`; returns the two projections' paths.
+pub fn emit(
+  name: &str,
+  component: &typewright::domain::svelte::component::SvelteComponent,
+) -> std::io::Result<(std::path::PathBuf, std::path::PathBuf)> {
+  if name.is_empty() || name.contains(['.', '/', '\\']) {
+    return std::result::Result::Err(std::io::Error::new(
+      std::io::ErrorKind::InvalidInput,
+      "a corpus name is a plain stem: no dot, no path separator",
+    ));
+  }
+  let directory = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("typewright-corpus");
+  std::fs::create_dir_all(&directory)?;
+  let typescript = directory.join([name, ".ts.svelte"].concat());
+  let javascript = directory.join([name, ".js.svelte"].concat());
+  std::fs::write(
+    &typescript,
+    typewright::domain::svelte::print_component::print_component(
+      component,
+      typewright::domain::ts_module::projection::Projection::TypeScript,
+    ),
+  )?;
+  std::fs::write(
+    &javascript,
+    typewright::domain::svelte::print_component::print_component(
+      component,
+      typewright::domain::ts_module::projection::Projection::JavaScript,
+    ),
+  )?;
+  std::fs::write(
+    directory.join([name, ".svelte-digest"].concat()),
+    std::format!(
+      "ts {}\njs {}\n",
+      digest(component, true),
+      digest(component, false)
+    ),
+  )?;
+  std::result::Result::Ok((typescript, javascript))
+}
+
+/// ` NODE` for each of `list`, adjacent text as one.
+fn nodes(list: &[typewright::domain::svelte::node::Node], out: &mut String) {
+  let mut run = String::new();
+  for node in list {
+    match node {
+      typewright::domain::svelte::node::Node::Text(text) => run.push_str(text),
+      typewright::domain::svelte::node::Node::Expression(value) => {
+        flush(&mut run, out);
+        out.push_str(" (expr ");
+        crate::digest::expr(value, false, out);
+        out.push(')');
+      }
+      typewright::domain::svelte::node::Node::Element(element) => {
+        flush(&mut run, out);
+        element_digest(element, out);
+      }
+    }
+  }
+  flush(&mut run, out);
+}
+
+/// ` (text STR)` for the run so far, when it is not empty; the run is emptied.
+fn flush(run: &mut String, out: &mut String) {
+  if run.is_empty() {
+    return;
+  }
+  out.push_str(" (text ");
+  out.push_str(&crate::digest::string(run));
+  out.push(')');
+  run.clear();
+}
+
+/// ` (element TAG (attrs ATTR*) NODE*)`.
+fn element_digest(element: &typewright::domain::svelte::element::Element, out: &mut String) {
+  out.push_str(" (element ");
+  out.push_str(element.tag().as_str());
+  out.push_str(" (attrs");
+  for attribute in element.attributes() {
+    match attribute {
+      typewright::domain::svelte::attribute::Attribute::Text { name, value } => {
+        text_attribute(name.as_str(), value, out);
+      }
+      typewright::domain::svelte::attribute::Attribute::Url { name, value } => {
+        text_attribute(name.as_str(), value.as_str(), out);
+      }
+      typewright::domain::svelte::attribute::Attribute::Dynamic { name, value } => {
+        expression_attribute(name.as_str(), value, out);
+      }
+      typewright::domain::svelte::attribute::Attribute::On { event, handler } => {
+        expression_attribute(
+          &["on", event.as_str()].concat(),
+          &typewright::domain::ts_module::expr::Expr::Reference(handler.clone()),
+          out,
+        );
+      }
+    }
+  }
+  out.push(')');
+  nodes(element.children(), out);
+  out.push(')');
+}
+
+/// ` (attr NAME STR)`.
+fn text_attribute(name: &str, value: &str, out: &mut String) {
+  out.push_str(" (attr ");
+  out.push_str(name);
+  out.push(' ');
+  out.push_str(&crate::digest::string(value));
+  out.push(')');
+}
+
+/// ` (attr-expr NAME EXPR)`.
+fn expression_attribute(
+  name: &str,
+  value: &typewright::domain::ts_module::expr::Expr,
+  out: &mut String,
+) {
+  out.push_str(" (attr-expr ");
+  out.push_str(name);
+  out.push(' ');
+  crate::digest::expr(value, false, out);
+  out.push(')');
+}

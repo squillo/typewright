@@ -41,6 +41,7 @@
 # - 2026-10-28T01:40:00Z @AI(PRD-875-EXT P14 phase 3): step 10 also requires the four lines phase 3's live-file tests print (`mutate digest:`, `keys:`, `reads:`, `instrument:`), each with a count above zero.
 # - 2026-10-28T17:20:00Z @AI(PRD-875-EXT P14 phase 4): a PRECONDITION before step 1: `typewright-mutate pending` must say no journal entry is pending (a possibly-mutated tree is never verified, and so never pushed); a check that cannot run fails closed.
 # - 2026-11-06T19:40:27Z @AI(PRD-875-EXT P14 phase 5): step 10 also requires the line the mutation receipt's live test prints (`mutate receipt: N gate(s), M row(s), 0 skipped`, counts above zero), and the header says a push now needs a mutation receipt.
+# - 2026-11-18T14:11:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): step 8 also requires the `svelte corpus: N component(s) verified` line (N above zero): the oracle's reading of every printed Svelte component, which the generator's tests write into the same corpus directory.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -110,6 +111,7 @@ in_root oracle env TYPEWRIGHT_CORPUS="$CORPUS" TYPEWRIGHT_HTML_CORPUS="$HTML_COR
 # The count is the proof the gate looked at something: a missing count is a failure, not a note.
 grep -oE 'corpus: [0-9]+ pair\(s\) verified in [^ ]+' "$log" || { rm -f "$log"; die "no 'corpus: N pair(s) verified' line"; }
 grep -oE 'html corpus: [1-9][0-9]* accepted constant\(s\) parsed' "$log" || { rm -f "$log"; die "no 'html corpus: N accepted constant(s) parsed' line"; }
+grep -oE 'svelte corpus: [1-9][0-9]* component\(s\) verified in [^ ]+' "$log" || { rm -f "$log"; die "no 'svelte corpus: N component(s) verified' line"; }
 rm -f "$log"
 
 run "harness, vectors through the one Boa harness"

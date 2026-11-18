@@ -12,6 +12,7 @@
 //!   one (a pair with no model digest verifies nothing about the tree, so it is refused, never skipped);
 //!   `check_digest` runs after `check_pair`.
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): a pair may carry a `.shipped` marker listing reserved names; such a pair is refused when either projection names one (`reserved_names`). A marker with no pair, or listing nothing, is refused.
+//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): the listing also takes the printed Svelte components (`<name>.ts.svelte`, `<name>.js.svelte`) and their model digests (`<name>.svelte-digest`), which `check_svelte_corpus` checks; `list` and `Listing` are crate-visible for it. `check_corpus` reads pairs only, as before.
 
 /// A refusal about one path.
 fn refuse(path: &std::path::Path, reason: &str) -> crate::oracle_error::OracleError {
@@ -22,19 +23,24 @@ fn refuse(path: &std::path::Path, reason: &str) -> crate::oracle_error::OracleEr
 }
 
 /// The corpus files of a directory, each kind sorted.
-struct Listing {
+pub(crate) struct Listing {
   /// The `.ts` files.
-  typescript: std::vec::Vec<std::path::PathBuf>,
+  pub(crate) typescript: std::vec::Vec<std::path::PathBuf>,
   /// The `.js` files.
-  javascript: std::vec::Vec<std::path::PathBuf>,
+  pub(crate) javascript: std::vec::Vec<std::path::PathBuf>,
   /// The `.digest` files.
-  digests: std::vec::Vec<std::path::PathBuf>,
+  pub(crate) digests: std::vec::Vec<std::path::PathBuf>,
   /// The `.shipped` markers: a pair that has one is a program meant to ship.
-  shipped: std::vec::Vec<std::path::PathBuf>,
+  pub(crate) shipped: std::vec::Vec<std::path::PathBuf>,
+  /// The `.svelte` files: the printed components, each projection its own file.
+  pub(crate) components: std::vec::Vec<std::path::PathBuf>,
+  /// The `.svelte-digest` files: one component's model digests.
+  pub(crate) component_digests: std::vec::Vec<std::path::PathBuf>,
 }
 
-/// The `.ts`, `.js`, `.digest` and `.shipped` files of the directory, each sorted. Any other entry is refused.
-fn list(
+/// The `.ts`, `.js`, `.digest`, `.shipped`, `.svelte` and `.svelte-digest` files of the directory, each sorted. Any
+/// other entry is refused.
+pub(crate) fn list(
   directory: &std::path::Path,
 ) -> std::result::Result<Listing, crate::oracle_error::OracleError> {
   let entries = std::fs::read_dir(directory).map_err(|e| refuse(directory, &e.to_string()))?;
@@ -43,6 +49,8 @@ fn list(
     javascript: std::vec::Vec::new(),
     digests: std::vec::Vec::new(),
     shipped: std::vec::Vec::new(),
+    components: std::vec::Vec::new(),
+    component_digests: std::vec::Vec::new(),
   };
   for entry in entries {
     let path = entry.map_err(|e| refuse(directory, &e.to_string()))?.path();
@@ -51,10 +59,12 @@ fn list(
       std::option::Option::Some("js") => listing.javascript.push(path),
       std::option::Option::Some("digest") => listing.digests.push(path),
       std::option::Option::Some("shipped") => listing.shipped.push(path),
+      std::option::Option::Some("svelte") => listing.components.push(path),
+      std::option::Option::Some("svelte-digest") => listing.component_digests.push(path),
       _ => {
         return std::result::Result::Err(refuse(
           &path,
-          "not a .ts, .js, .digest or .shipped corpus file",
+          "not a .ts, .js, .digest, .shipped, .svelte or .svelte-digest corpus file",
         ));
       }
     }
@@ -62,6 +72,8 @@ fn list(
   listing.typescript.sort();
   listing.javascript.sort();
   listing.digests.sort();
+  listing.components.sort();
+  listing.component_digests.sort();
   std::result::Result::Ok(listing)
 }
 
@@ -139,6 +151,7 @@ pub fn check_corpus(
     javascript,
     digests,
     shipped,
+    ..
   } = list(directory)?;
   if typescript.is_empty() && javascript.is_empty() && digests.is_empty() {
     return std::result::Result::Err(crate::oracle_error::OracleError::EmptyCorpus {
