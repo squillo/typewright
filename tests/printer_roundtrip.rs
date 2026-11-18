@@ -52,6 +52,7 @@
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `optional_calls_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional_call`.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): `spreads_are_emitted_for_the_oracle`: byte pins and the corpus pair `spread`.
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): the corpus word list expects `(ty name ` in place of `(ty dom `.
+//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `named_and_generic_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `named`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -3001,6 +3002,73 @@ fn node_list_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  let a: NodeListOf< HTMLElement>;\n  let b: NodeListOf< Element> | null;\n  let c: NodeListOf< HTMLInputElement>[];\n})();\n"
   );
   corpus::emit("nodelist", &module)?;
+  Ok(())
+}
+
+#[test]
+fn named_and_generic_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script declaring `let`s typed `Point`, `Point | null`, `Point[]`, `Map<string, Point>` and a
+  // generic holding a union, a function type and another generic prints the pinned bytes twice and is written to the
+  // corpus as `named`.
+  // Justification: oxc reads each type back, so a printer that dropped a name, reordered the arguments or lost one
+  // gives a digest that differs from the model's; every type is gone from the JavaScript, which the erasure check
+  // compares with oxc's own strip.
+  type Ty = typewright::domain::ts_module::types::TsType;
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let name = |text: &str| -> Result<typewright::domain::ts_module::type_name::TypeName, Failure> {
+    Ok(typewright::domain::ts_module::type_name::TypeName::new(
+      ident(text)?,
+    )?)
+  };
+  let generic = |text: &str, arguments: Vec<Ty>| -> Result<Ty, Failure> {
+    Ok(Ty::Generic(
+      typewright::domain::ts_module::generic_type::GenericType::new(name(text)?, arguments)?,
+    ))
+  };
+  let declare = |text: &str, ty: Ty| -> Result<Stmt, Failure> {
+    Ok(Stmt::Let {
+      binding: typewright::domain::ts_module::binding::Binding::typed(ident(text)?, ty),
+      init: None,
+    })
+  };
+  let point = Ty::Named(name("Point")?);
+  let map = generic("Map", vec![Ty::String, point.clone()])?;
+  let body = vec![
+    declare("a", point.clone())?,
+    declare("b", point.clone().or_null())?,
+    declare("c", Ty::array(point))?,
+    declare("d", map.clone())?,
+    declare(
+      "e",
+      generic(
+        "Box",
+        vec![
+          Ty::String.or_null(),
+          Ty::function(Vec::new(), Ty::Void),
+          map,
+        ],
+      )?,
+    )?,
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  let a;\n  let b;\n  let c;\n  let d;\n  let e;\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  let a: Point;\n  let b: Point | null;\n  let c: Point[];\n  let d: Map< string, Point>;\n  let e: Box< string | null, () => void, Map< string, Point>>;\n})();\n"
+  );
+  corpus::emit("named", &module)?;
   Ok(())
 }
 

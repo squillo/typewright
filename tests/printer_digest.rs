@@ -31,6 +31,7 @@
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the hand pin for an optional call.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): the hand pin for a spread in a call, a `new` and an array.
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): two expected digests re-pinned from `(ty dom NAME)` to `(ty name NAME)`; nothing else changed.
+//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): the hand pin for a named type and a generic.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1100,6 +1101,40 @@ fn a_node_list_type_digests_with_its_own_word() -> Result<(), Failure> {
       true
     ),
     "(program (iife (let (bind u (ty nodelist (ty name HTMLElement))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_named_type_digests_as_a_name_and_a_generic_with_its_arguments_in_order() -> Result<(), Failure>
+{
+  // Test: a `let` typed `Point` and one typed `Map<string, Point>`, in the TypeScript reading.
+  // Justification: written by hand from the grammar: `(ty name NAME)` and `(ty generic NAME TYPE+)`. A named type
+  // has the word a DOM interface has, since the parse cannot tell them apart, and the arguments keep their order.
+  let name = |text: &str| -> Result<typewright::domain::ts_module::type_name::TypeName, Failure> {
+    Ok(typewright::domain::ts_module::type_name::TypeName::new(
+      typewright::domain::js_literal::js_ident::JsIdent::new(text)?,
+    )?)
+  };
+  let map = typewright::domain::ts_module::generic_type::GenericType::new(
+    name("Map")?,
+    vec![Ty::String, Ty::Named(name("Point")?)],
+  )?;
+  std::assert_eq!(
+    of_body(
+      vec![
+        Stmt::Let {
+          binding: typed("u", Ty::Named(name("Point")?))?,
+          init: None,
+        },
+        Stmt::Let {
+          binding: typed("v", Ty::Generic(map))?,
+          init: None,
+        },
+      ],
+      true
+    ),
+    "(program (iife (let (bind u (ty name Point))) (let (bind v (ty generic Map (ty string) (ty name Point))))))"
   );
   Ok(())
 }

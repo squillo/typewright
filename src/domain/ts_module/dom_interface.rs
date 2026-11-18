@@ -22,6 +22,7 @@
 //!   what `fetch` resolves to).
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `is_node`, which `NodeInterface` asks.
+//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `ALL`, every interface in declaration order, read by `type_name::TypeName::new`; a test pins it to the test module's own list.
 
 /// A DOM interface a generated script names as a type or reads as a class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -49,6 +50,21 @@ pub enum DomInterface {
 }
 
 impl DomInterface {
+  /// Every interface, in declaration order: what `type_name::TypeName::new` reads to refuse a DOM spelling, so a
+  /// named type never prints the text of a `TsType::Dom`.
+  pub const ALL: [DomInterface; 10] = [
+    DomInterface::Element,
+    DomInterface::HtmlElement,
+    DomInterface::HtmlVideoElement,
+    DomInterface::Event,
+    DomInterface::MouseEvent,
+    DomInterface::HtmlFormElement,
+    DomInterface::HtmlInputElement,
+    DomInterface::HtmlButtonElement,
+    DomInterface::KeyboardEvent,
+    DomInterface::Response,
+  ];
+
   /// The interface's DOM spelling: the one text both the type and the class read print.
   ///
   /// ```
@@ -127,6 +143,14 @@ mod tests {
         );
       }
     }
+  }
+
+  #[test]
+  fn the_public_list_holds_every_interface_in_declaration_order() {
+    // Test: `DomInterface::ALL` equals this module's own list, written out here.
+    // Justification: `TypeName::new` refuses a DOM spelling by reading `ALL`, so an interface missing from it
+    // could be printed by a named type too, one text for two values.
+    std::assert_eq!(super::DomInterface::ALL, ALL);
   }
 
   #[test]

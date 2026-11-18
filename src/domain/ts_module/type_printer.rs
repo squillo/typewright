@@ -23,6 +23,7 @@
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): `undefined`, `unknown`, `T[]` (a union element grouped), `Promise<T>` and `Record<string, T>`, with a byte pin.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `any`, function types and object types; a function type is grouped as a union member and an array element; `print_group` writes every group.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf< T>`, with a byte pin.
+//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): a named type prints its name, and a generic its name and its arguments `Name< A, B>`; a byte pin.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type(
@@ -128,6 +129,18 @@ pub(crate) fn print_type(
       writer.fixed(crate::domain::ts_module::dom_interface::DomInterface::text(
         of.interface(),
       ));
+      writer.token(crate::domain::ts_module::token::Token::GreaterThan);
+    }
+    crate::domain::ts_module::types::TsType::Named(name) => writer.ident(name.ident()),
+    crate::domain::ts_module::types::TsType::Generic(generic) => {
+      writer.ident(generic.name().ident());
+      writer.token(crate::domain::ts_module::token::Token::LessThan);
+      for (index, argument) in generic.arguments().iter().enumerate() {
+        if index > 0 {
+          writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
+        }
+        print_type(writer, argument);
+      }
       writer.token(crate::domain::ts_module::token::Token::GreaterThan);
     }
   }
@@ -371,5 +384,54 @@ mod tests {
       typed(&crate::domain::ts_module::types::TsType::array(list)),
       "NodeListOf< HTMLElement>[]"
     );
+  }
+
+  #[test]
+  fn a_named_type_prints_its_name_and_a_generic_its_arguments_in_order() {
+    // Test: `Point` alone, as a union member and an array element; `Map< string, Point>`; a generic holding a union,
+    // a function type and another generic; a generic in a union and as an array element.
+    // Justification: a type reference needs no group as a union member or an array element, and an argument list is
+    // comma-separated, so a union or a function type in it needs none either; the writer's boundary rule spaces a
+    // `<` before a letter and a `(`. Arguments keep their order (`Map<K, V>`).
+    type Ty = crate::domain::ts_module::types::TsType;
+    let name = |text: &str| match crate::domain::js_literal::js_ident::JsIdent::new(text)
+      .map_err(|refusal| refusal.to_string())
+      .and_then(|ident| {
+        crate::domain::ts_module::type_name::TypeName::new(ident)
+          .map_err(|refusal| refusal.to_string())
+      }) {
+      std::result::Result::Ok(name) => name,
+      std::result::Result::Err(refusal) => std::panic!("fixture name {text}: {refusal}"),
+    };
+    let generic = |text: &str, arguments: std::vec::Vec<Ty>| {
+      match crate::domain::ts_module::generic_type::GenericType::new(name(text), arguments) {
+        std::result::Result::Ok(generic) => Ty::Generic(generic),
+        std::result::Result::Err(refusal) => std::panic!("fixture generic {text}: {refusal}"),
+      }
+    };
+    let point = Ty::Named(name("Point"));
+    let map = generic("Map", std::vec![Ty::String, point.clone()]);
+    let cases = [
+      (point.clone(), "Point"),
+      (point.clone().or_null(), "Point | null"),
+      (Ty::array(point.clone()), "Point[]"),
+      (map.clone(), "Map< string, Point>"),
+      (
+        generic(
+          "Box",
+          std::vec![
+            Ty::String.or_null(),
+            Ty::function(std::vec::Vec::new(), Ty::Void),
+            map.clone(),
+          ],
+        ),
+        "Box< string | null, () => void, Map< string, Point>>",
+      ),
+      (map.clone().or_null(), "Map< string, Point> | null"),
+      (Ty::array(map), "Map< string, Point>[]"),
+    ];
+    for (ty, expected) in cases {
+      std::assert_eq!(typed(&ty), expected, "{ty:?}");
+    }
   }
 }

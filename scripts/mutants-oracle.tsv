@@ -159,3 +159,6 @@ O153-an-optional-call-reads-as-a-call	oracle/src/digest.rs	true => "(optcall ",	
 O154-the-oracle-word-for-a-spread	oracle/src/digest.rs	out.push_str("(spread ");	out.push_str("(splat ");	1	-
 O155-a-spread-argument-reads-as-its-operand	oracle/src/digest.rs	spread_digest(spread, out);	expr(&spread.argument, out);	1	-
 O156-the-oracle-word-for-a-type-name-is-dom	oracle/src/digest.rs	out.push_str("(ty name ");	out.push_str("(ty dom ");	1	-
+O157-the-oracle-word-for-a-generic	oracle/src/digest.rs	out.push_str("(ty generic ");	out.push_str("(ty gen ");	1	-
+O158-array-with-arguments-reads-as-a-generic	oracle/src/digest.rs	("Promise" | "Record" | "NodeListOf" | "Array", _) =>	("Promise" | "Record" | "NodeListOf", _) =>	1	-
+O159-a-generic-reads-its-arguments-reversed	oracle/src/digest.rs	for argument in arguments {	for argument in arguments.iter().rev() {	1	-

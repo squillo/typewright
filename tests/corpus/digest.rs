@@ -40,7 +40,7 @@
 //!           | (ty union TYPE TYPE+)                               nested unions are FLATTENED
 //!           | (ty undefined) | (ty unknown) | (ty any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE)
 //!           | (ty fn (params (bind NAME TYPE)*) (returns TYPE)) | (ty object ((prop|opt) NAME TYPE)*)
-//!           | (ty nodelist (ty name NAME))
+//!           | (ty nodelist (ty name NAME)) | (ty generic NAME TYPE+)
 //! NUM      := NaN | 0x followed by the 16 hex digits of the f64's IEEE-754 bits (so 0 and -0 differ)
 //! STR      := " ... " where `"` and `\` are escaped with a backslash and every char below U+0020 or above
 //!             U+007E is written \u{hex} (lowercase hex, no padding)
@@ -90,6 +90,7 @@
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): an optional call is `(optcall EXPR EXPR*)`, a link of the chain; the grammar block lists it, and also the operator words it lacked (`neg`, `coalesce`, `pow`, `in`).
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): an argument or array item is `EXPR` or `(spread EXPR)` (`argument`), in a call, a `new`, an optional call and an array.
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): a bare type name digests as `(ty name NAME)`, the word the parse can see, in place of `(ty dom NAME)`.
+//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral word")): a named type is `(ty name NAME)`, the word a DOM interface has, and a generic `(ty generic NAME TYPE+)`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -869,6 +870,18 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
         out.push(' ');
         ty(&member.ty, out);
         out.push(')');
+      }
+      out.push(')');
+    }
+    typewright::domain::ts_module::types::TsType::Named(name) => {
+      out.push_str(&std::format!("(ty name {})", name.ident()));
+    }
+    typewright::domain::ts_module::types::TsType::Generic(generic) => {
+      out.push_str("(ty generic ");
+      out.push_str(generic.name().ident().as_str());
+      for argument in generic.arguments() {
+        out.push(' ');
+        ty(argument, out);
       }
       out.push(')');
     }

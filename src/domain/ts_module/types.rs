@@ -11,7 +11,8 @@
 //!
 //! CLOSED: the DOM interfaces the first generated seam needs (`Dom`, spelled by
 //! `dom_interface::DomInterface`'s one table, the same text an `instanceof` class read prints),
-//! `void`, `null` and a binary union. Nothing is open-ended (no type named by caller text). A union
+//! `void`, `null` and a binary union. A type named by caller text (`Named`, `Generic`) is a checked
+//! `type_name::TypeName`, which refuses every spelling another variant prints. A union
 //! is printed right-nested flat and left-nested in parentheses (`type_printer`), so the printer is
 //! total and injective with no validating constructor. M1B's remaining members (`string`, `number`,
 //! `boolean`, `undefined`, `unknown`, arrays, `NodeListOf<T>`, function and record types for locals,
@@ -34,6 +35,7 @@
 //! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): `Undefined`, `Unknown`, `ArrayOf`, `PromiseOf` and `RecordOf`, appended last, with `array`, `promise` and `record`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `Any`, `FunctionOf` and `ObjectOf`, appended last, with `function` and `object`.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf`, appended last, with `node_list`; the module paragraph no longer says there is no type-assertion node (`Expr::As` is one).
+//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral word")): `Named` and `Generic`, appended last; the CLOSED paragraph names the checked `TypeName` in place of "nothing is open-ended".
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -78,6 +80,12 @@ pub enum TsType {
   /// `NodeListOf<T>`, what `querySelectorAll` returns, holding a node interface (`node_interface::NodeInterface`,
   /// which cannot be an event or a response). Appended last (TW-11 L10).
   NodeListOf(crate::domain::ts_module::node_interface::NodeInterface),
+  /// A type the model has no variant for, by its name (`Point`, `HTMLDivElement`): an interface or a type alias the
+  /// reader declares. The name is a `TypeName`, which refuses a spelling another variant prints. Appended last
+  /// (TW-11 L10), as the one below.
+  Named(crate::domain::ts_module::type_name::TypeName),
+  /// `Name< A, B>`, a named type with type arguments (`generic_type::GenericType`, never empty).
+  Generic(crate::domain::ts_module::generic_type::GenericType),
 }
 
 impl TsType {

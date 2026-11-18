@@ -20,6 +20,7 @@
 //! - 2026-11-15T07:10:00Z @AI(PRD-875-EXT plan phase 9, Scott's card 2026-11-15 "Delete after a census"): `CommentLineTerminator`, `CommentCloser` and `CommentScriptDataHazard` are DELETED with their one message test. Nothing ever produced them: they were chartered for a comment that refuses, and the comment encoder (`js_literal::encode_comment`) neutralises the same three things and never refuses. Census before the delete: no hit outside this file in this repository, the OS tree's crates, vendor and snapps, or the Nimble and Strataform checkouts. The crate is unpublished.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `ReservedClassMember` and `SuperCallMismatch` and `DuplicateClassMember`, appended last, all three produced by `class_decl::ClassDecl::new`.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NotANode`, appended last, produced by `node_interface::NodeInterface::new`.
+//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `ReservedTypeName` and `NoTypeArguments`, appended last, produced by `type_name::TypeName::new` and `generic_type::GenericType::new`.
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -109,6 +110,25 @@ pub enum PrintError {
   NotANode {
     /// The refused interface.
     interface: crate::domain::ts_module::dom_interface::DomInterface,
+  },
+  /// A type name that another variant already spells, or that TypeScript reads as something other than a type
+  /// reference: a predefined type keyword, a type operator, a DOM interface's spelling, or one of the generics
+  /// the model spells with its own variant. Returned only by `domain::ts_module::type_name::TypeName::new`.
+  /// Appended last (TW-11 L10), as the one below.
+  #[error(
+    "`{name}` cannot be a type name: it is a keyword type, a type operator, a DOM interface or a generic that \
+     has its own variant; use that variant"
+  )]
+  ReservedTypeName {
+    /// The refused name.
+    name: crate::domain::js_literal::js_ident::JsIdent,
+  },
+  /// A generic type with no type argument, which prints `Name<>` and does not parse. Returned only by
+  /// `domain::ts_module::generic_type::GenericType::new`.
+  #[error("the generic type `{}` has no type argument: a type with none is a named type", .name.ident())]
+  NoTypeArguments {
+    /// The type's name.
+    name: crate::domain::ts_module::type_name::TypeName,
   },
 }
 

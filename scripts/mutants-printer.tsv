@@ -266,3 +266,11 @@ X262-a-spread-prints-no-dots	src/domain/ts_module/expr_printer.rs	writer.token(c
 X263-the-digest-word-for-a-spread	tests/corpus/digest.rs	out.push_str("(spread ");	out.push_str("(splat ");	1	-
 X264-the-unknown-marker-has-no-spelling	src/domain/typed/unknown.rs	std::option::Option::Some(crate::domain::ts_module::types::TsType::Unknown)	std::option::Option::None	1	-
 X265-the-digest-word-for-a-type-name-is-dom	tests/corpus/digest.rs	std::format!("(ty name {})", interface.text())	std::format!("(ty dom {})", interface.text())	1	-
+X266-a-named-type-prints-nothing	src/domain/ts_module/type_printer.rs	TsType::Named(name) => writer.ident(name.ident()),	TsType::Named(name) => (),	1	-
+X267-a-generic-prints-its-arguments-reversed	src/domain/ts_module/type_printer.rs	generic.arguments().iter().enumerate()	generic.arguments().iter().rev().enumerate()	1	-
+X268-a-generic-prints-no-name	src/domain/ts_module/type_printer.rs	writer.ident(generic.name().ident());	();	1	-
+X269-array-is-a-type-name	src/domain/ts_module/type_name.rs	"Array",	"Arrays",	1	-
+X270-a-dom-spelling-is-a-type-name	src/domain/ts_module/type_name.rs	match dom || RESERVED.contains(&text)	match RESERVED.contains(&text)	1	-
+X271-an-empty-generic-is-built	src/domain/ts_module/generic_type.rs	match arguments.is_empty()	match false	1	-
+X272-the-digest-word-for-a-generic	tests/corpus/digest.rs	out.push_str("(ty generic ");	out.push_str("(ty gen ");	1	-
+X273-the-digest-word-for-a-named-type	tests/corpus/digest.rs	std::format!("(ty name {})", name.ident())	std::format!("(ty named {})", name.ident())	1	-
