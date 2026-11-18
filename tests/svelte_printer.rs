@@ -10,6 +10,8 @@
 //!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
+//! - 2026-11-18T16:48:00Z @AI(PRD-875-EXT TW-11, Svelte URL attributes, on Scott's ruling "Type single, refuse
+//!   lists"): `every_single_url_attribute_prints_its_checked_value_and_none_is_plain_text`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -279,5 +281,54 @@ fn there_is_no_node_that_prints_raw_html() -> Result<(), Failure> {
   let file = printed(vec![], nodes, JS);
   std::assert_eq!(file, "&lt;b&gt;x&lt;/b&gt;{'<b>x</b>'}<span></span>\n");
   std::assert!(!file.contains('@'), "{file}");
+  Ok(())
+}
+
+#[test]
+fn every_single_url_attribute_prints_its_checked_value_and_none_is_plain_text()
+-> Result<(), Failure> {
+  // Test: a `video` with a `poster` and a `blockquote` with a `cite`, each a `UrlValue`, print as `poster="..."`
+  // and `cite="..."` with the value markup-encoded; `javascript:` is refused for either; and every one of the
+  // eleven URL names, and the URL-list names `ping`, `srcset` and `archive`, is refused as a plain attribute name.
+  // Justification: the seven names added to the floor's four each carry a URL a browser fetches or follows;
+  // written as text they would skip the scheme check, and a URL list has no check yet.
+  let markup = vec![
+    element(
+      "video",
+      vec![Attribute::Url {
+        name: typewright::domain::svelte::url_attribute::UrlAttribute::Poster,
+        value: typewright::domain::svelte::url_value::UrlValue::new("/a.png?w=1&h=2")?,
+      }],
+      vec![],
+    )?,
+    element(
+      "blockquote",
+      vec![Attribute::Url {
+        name: typewright::domain::svelte::url_attribute::UrlAttribute::Cite,
+        value: typewright::domain::svelte::url_value::UrlValue::new("https://example.com/q")?,
+      }],
+      vec![Node::Text("q".to_string())],
+    )?,
+  ];
+  std::assert_eq!(
+    printed(vec![], markup, JS),
+    "<video poster=\"/a.png?w=1&amp;h=2\"></video><blockquote cite=\"https://example.com/q\">q</blockquote>\n"
+  );
+  std::assert!(std::matches!(
+    typewright::domain::svelte::url_value::UrlValue::new("javascript:alert(1)"),
+    Err(Refusal::RefusedUrlScheme { .. })
+  ));
+  let url_names = typewright::domain::svelte::url_attribute::UrlAttribute::all()
+    .map(typewright::domain::svelte::url_attribute::UrlAttribute::as_str);
+  std::assert_eq!(url_names.len(), 11);
+  for reserved in url_names.iter().chain(["ping", "srcset", "archive"].iter()) {
+    std::assert_eq!(
+      typewright::domain::svelte::attribute_name::AttributeName::new(reserved),
+      Err(Refusal::ReservedAttributeName {
+        name: reserved.to_string()
+      }),
+      "{reserved}"
+    );
+  }
   Ok(())
 }

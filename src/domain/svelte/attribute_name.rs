@@ -1,11 +1,15 @@
 //! `AttributeName`: a validated, lowercase HTML attribute name for a text or computed value.
 //!
-//! Three kinds of name are REFUSED here because each has its own typed door or none: a name starting with
-//! `on` (an event handler is `Attribute::On`), the URL-bearing names (`Attribute::Url`), and `srcdoc`
-//! (raw HTML). A `:` is outside the grammar, so no Svelte directive can be spelled.
+//! Four kinds of name are REFUSED here because each has its own typed door or none: a name starting with
+//! `on` (an event handler is `Attribute::On`), the single-URL names (`Attribute::Url`, the eleven of
+//! `UrlAttribute`), `srcdoc` (raw HTML), and the names whose value is a LIST of URLs (`ping`, `srcset`,
+//! `archive`), refused until a URL-list type exists. A `:` is outside the grammar, so no Svelte directive can be
+//! spelled.
 //!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
+//! - 2026-11-18T16:47:00Z @AI(PRD-875-EXT TW-11, Svelte URL attributes, on Scott's ruling "Type single, refuse
+//!   lists"): `ping`, `srcset` and `archive` reserved beside `srcdoc`; the URL names now number eleven.
 
 /// A validated attribute name.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -38,7 +42,7 @@ impl AttributeName {
       );
     }
     let reserved = name.starts_with("on")
-      || name == "srcdoc"
+      || ["srcdoc", "ping", "srcset", "archive"].contains(&name)
       || crate::domain::svelte::url_attribute::UrlAttribute::all()
         .iter()
         .any(|url| url.as_str() == name);
@@ -106,6 +110,31 @@ mod tests {
           }
         )
       );
+    }
+  }
+
+  #[test]
+  fn every_url_name_and_every_url_list_name_is_reserved() {
+    // Test: each of `UrlAttribute`'s eleven names, and `ping`, `srcset` and `archive`, is
+    // `ReservedAttributeName`; `data-src`, `citation` and `pings`, which only begin like one, build.
+    // Justification: a single-URL name written as text would skip `UrlValue`'s scheme check, and a URL-list name
+    // has no check at all yet; the near names show the refusal is by whole name, not by prefix.
+    let list_names = ["ping", "srcset", "archive"];
+    let url_names = crate::domain::svelte::url_attribute::UrlAttribute::all()
+      .map(crate::domain::svelte::url_attribute::UrlAttribute::as_str);
+    for name in url_names.iter().chain(list_names.iter()) {
+      std::assert_eq!(
+        super::AttributeName::new(name),
+        std::result::Result::Err(
+          crate::domain::svelte::svelte_error::SvelteError::ReservedAttributeName {
+            name: std::string::String::from(*name),
+          }
+        ),
+        "{name}"
+      );
+    }
+    for name in ["data-src", "citation", "pings"] {
+      std::assert!(super::AttributeName::new(name).is_ok(), "{name}");
     }
   }
 }

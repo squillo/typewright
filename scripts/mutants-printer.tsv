@@ -299,3 +299,11 @@ X295-a-name-equals-every-ascii-identifier	src/domain/js_literal/name.rs	self.as_
 X296-every-name-hashes-alike	src/domain/js_literal/name.rs	self.as_str().hash(state);	0u8.hash(state);	1	-
 X297-a-name-displays-as-another	src/domain/js_literal/name.rs	formatter.write_str(self.as_str())	formatter.write_str("x")	1	-
 X298-the-writer-loses-a-name	src/domain/ts_module/script_writer.rs	self.push(name.as_str());	self.push("x");	1	-
+X299-a-poster-is-spelled-otherwise	src/domain/svelte/url_attribute.rs	UrlAttribute::Poster => "poster",	UrlAttribute::Poster => "posters",	1	-
+X300-codebase-is-listed-as-href	src/domain/svelte/url_attribute.rs	UrlAttribute::Codebase,	UrlAttribute::Href,	1	-
+X301-ping-is-a-plain-name	src/domain/svelte/attribute_name.rs	["srcdoc", "ping", "srcset", "archive"].contains(&name)	["srcdoc", "srcset", "archive"].contains(&name)	1	-
+X302-srcset-is-a-plain-name	src/domain/svelte/attribute_name.rs	["srcdoc", "ping", "srcset", "archive"].contains(&name)	["srcdoc", "ping", "archive"].contains(&name)	1	-
+X303-archive-is-a-plain-name	src/domain/svelte/attribute_name.rs	["srcdoc", "ping", "srcset", "archive"].contains(&name)	["srcdoc", "ping", "srcset"].contains(&name)	1	-
+X304-srcdoc-is-a-plain-name	src/domain/svelte/attribute_name.rs	["srcdoc", "ping", "srcset", "archive"].contains(&name)	["ping", "srcset", "archive"].contains(&name)	1	-
+X305-a-reserved-name-refuses-by-prefix	src/domain/svelte/attribute_name.rs	["srcdoc", "ping", "srcset", "archive"].contains(&name)	["srcdoc", "ping", "srcset", "archive"].iter().any(|reserved| name.starts_with(reserved))	1	-
+X306-the-url-names-are-plain	src/domain/svelte/attribute_name.rs	|| crate::domain::svelte::url_attribute::UrlAttribute::all()	|| false && crate::domain::svelte::url_attribute::UrlAttribute::all()	1	-
