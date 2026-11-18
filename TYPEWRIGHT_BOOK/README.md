@@ -23,7 +23,7 @@ the crate.
 | Tier | Directory | What it holds |
 |---|---|---|
 | 1 | `1. Getting Started/` | What typewright is, the smallest program end to end, the anatomy of a program, and how to verify one. Start here. |
-| 2 | `2. Fundamentals/` | One concept per chapter: the encoder, validated names, the body model, the printer and its two projections, the typed layer, the typed HTML sink, the vectors and the Boa harness, the independent oracle, the mutation gates. Flat `N.` files. |
+| 2 | `2. Fundamentals/` | One concept per chapter: the encoder, validated names, the body model, the printer and its two projections, the typed layer, the typed HTML sink, the vectors and the Boa harness, the independent oracle, the mutation gates, writing a test, the Svelte component printer. Flat `N.` files. |
 | 3 | `3. Reference/` | Numbered topic directories; `§N.M` resolves to `3. Reference/N. <Topic>/M. <Chapter>.md`. Module map, error enums, the examples with the test that pins each, the cargo roots, the commands, the verification ladder, the glossary. |
 
 Read the three Getting Started chapters in order, then Fundamentals 1 to 5, which are the
@@ -96,6 +96,7 @@ because the work is planned and not built: everything tracked as planned work.
 - [8. The Independent Oracle](./2.%20Fundamentals/8.%20The%20Independent%20Oracle.md)
 - [9. Mutation Gates and the Receipt](./2.%20Fundamentals/9.%20Mutation%20Gates%20and%20the%20Receipt.md)
 - [10. Writing a Test](./2.%20Fundamentals/10.%20Writing%20a%20Test.md)
+- [11. The Svelte Component Printer](./2.%20Fundamentals/11.%20The%20Svelte%20Component%20Printer.md)
 
 ### 3. Reference
 
