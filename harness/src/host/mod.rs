@@ -42,6 +42,15 @@
 //! the name `__proto__`, and a write the engine refuses (`window`) are each a `TypeError` thrown to the script;
 //! `publish` records no effect and no refusal.
 //!
+//! TRUSTED TYPES: a fixture whose document enforces them (`TrustedTypesHost::Enforcing`) gets `trustedTypes`, after
+//! `publish` (`install_trusted_types`). Its `createPolicy` admits only the policy name the header lists, as often as
+//! it is asked (`create_policy`). A policy's `createHTML` runs the policy's rule and mints a `TrustedHTML`, held by
+//! identity in the registry (`policy_create_html`). `innerHTML` and `insertAdjacentHTML` take the minted text, and
+//! refuse anything else with a `TypeError` before recording (`trusted_markup`). A host with no Trusted Types
+//! installs none of it, and its sinks convert as before. NOT MODELLED: the factory's other members, the
+//! script and script-URL types, a `default` policy, and `TrustedHTML`'s stringifier, none of which a printed program
+//! calls.
+//!
 //! Revision History
 //! - 2026-10-24T03:00:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): FETCH declared: `install_fetch`, `fetch`, `fetch_response`, `fetch_answer`, `resolve_fetch_url`, `read_fetch_init`, `record_fetch_request`, `record_refusal`, `read_refusals`, `to_promise`, and the `Response` / `Headers` pieces (`make_response`, `make_headers`, `response_getter`, `response_members`, `response_json`, `response_text`, `take_body`, `headers_get`, `headers_has`).
@@ -53,12 +62,14 @@
 //! - 2026-11-08T22:41:52Z @AI(PRD-875-EXT A2, lane H): PUBLISH declared (`install_publish`, `publish`, `published_name`): the test-host-only capability that sets a global, installed last, never shipped.
 //! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
 //! - 2026-11-15T16:10:00Z @AI(PRD-875-EXT D3): response headers are modelled; `header_pairs` declared.
+//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): TRUSTED TYPES declared (`install_trusted_types`, `create_policy`, `policy_create_html`, `trusted_markup`): the enforcing host's fake, installed only when the fixture asks for it.
 
 pub mod advance_time;
 pub mod clear_timer;
 pub mod cookie_assignment;
 pub mod cookie_get;
 pub mod cookie_set;
+pub mod create_policy;
 pub mod create_timer;
 pub mod fetch;
 pub mod fetch_answer;
@@ -73,6 +84,7 @@ pub mod install_location;
 pub mod install_publish;
 pub mod install_storage;
 pub mod install_timers;
+pub mod install_trusted_types;
 pub mod location_assign;
 pub mod location_part;
 pub mod location_replace;
@@ -86,6 +98,7 @@ pub mod next_counter;
 pub mod next_due;
 pub mod part_getter;
 pub mod part_setter;
+pub mod policy_create_html;
 pub mod publish;
 pub mod published_name;
 pub mod read_cookies;
@@ -121,6 +134,7 @@ pub mod take_body;
 pub(crate) mod test_receivers;
 pub mod timer;
 pub mod to_promise;
+pub mod trusted_markup;
 pub mod type_error;
 pub mod write_cookies;
 pub mod write_entries;

@@ -344,7 +344,7 @@ X340-the-global-block-does-not-close	src/domain/ts_module/trusted_types_declarat
 X341-var-is-spelled-let	src/domain/ts_module/token.rs	Token::Var => "var",	Token::Var => "let",	1	-
 X342-declare-is-misspelled	src/domain/ts_module/token.rs	Token::Declare => "declare",	Token::Declare => "declared",	1	-
 X343-global-is-misspelled	src/domain/ts_module/token.rs	Token::Global => "global",	Token::Global => "globals",	1	-
-X344-the-policy-is-misnamed	src/domain/ts_module/trusted_types_prelude.rs	crate::domain::ts_module::expr::Expr::string("typewright"),	crate::domain::ts_module::expr::Expr::string("typewrite"),	1	-
+X344-the-policy-is-misnamed	src/domain/ts_module/trusted_types_prelude.rs	          crate::domain::vectors::host::trusted_types_host::TrustedTypesHost::POLICY	          "typewrite"	1	-
 X345-the-feature-test-reads-object	src/domain/ts_module/trusted_types_prelude.rs	crate::domain::ts_module::expr::Expr::string("undefined"),	crate::domain::ts_module::expr::Expr::string("object"),	1	-
 X346-no-policy-returns-null	src/domain/ts_module/trusted_types_prelude.rs	crate::domain::ts_module::expr::Expr::ident(html()),	crate::domain::ts_module::expr::Expr::null(),	1	-
 X347-the-feature-test-is-negated	src/domain/ts_module/trusted_types_prelude.rs	crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	2	-

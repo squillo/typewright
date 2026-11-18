@@ -8,11 +8,16 @@
 //! a call a browser throws on. The markup is appended to the effects log verbatim with its normalized
 //! position; the element's children are NOT changed.
 //!
+//! A document that enforces Trusted Types takes the text of a `TrustedHTML` its policies minted and refuses
+//! anything else with a `TypeError` (`trusted_markup`). The standard makes that the method's first step, so it
+//! comes after the two arguments are converted and before the position is checked.
+//!
 //! Revision History
 //! - 2026-10-24T21:05:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-25T11:20:00Z @AI(PRD-875-EXT P1): the second argument is converted directly; its own "needed 2"
 //!   check was dead (the first call refuses fewer than two), which made mutant `H10` equivalent. No behaviour
 //!   changed.
+//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): the markup goes through `trusted_markup` before the position is checked, so an enforcing document records a minted text and refuses a string; two tests for it.
 
 /// The native `insertAdjacentHTML`.
 pub fn insert_adjacent_html(
@@ -32,9 +37,14 @@ pub fn insert_adjacent_html(
   )?;
   // The call above already refused fewer than two arguments, so index 1 exists; asking `required_string` again
   // would repeat a check that can never differ (the mutation gate's `H10` was exactly that, equivalent).
-  let markup = arguments[1]
-    .to_string(context)
-    .map(|text| text.to_std_string_escaped())?;
+  let markup = match crate::host::trusted_markup::trusted_markup(
+    &arguments[1],
+    "insertAdjacentHTML",
+    context,
+  )? {
+    std::option::Option::Some(minted) => minted,
+    std::option::Option::None => arguments[1].to_string(context)?.to_std_string_escaped(),
+  };
   let position =
     typewright::domain::vectors::host::adjacent_position::AdjacentPosition::from_js_name(
       &position_text,
@@ -200,5 +210,63 @@ mod tests {
     );
     std::assert_eq!(name, "TypeError");
     std::assert!(message.contains("not an element"), "{message}");
+  }
+
+  #[test]
+  fn an_enforcing_document_records_a_minted_value_as_its_text() -> boa_engine::JsResult<()> {
+    // Test: in a world whose document enforces Trusted Types, `insertAdjacentHTML('beforeend', minted)` with a
+    // `TrustedHTML` minted from `<i>y</i>` records one write at `beforeend` of `<i>y</i>`.
+    // Justification: that is the value the printed prelude passes when the page has `trustedTypes`; the effect must
+    // be the text the policy minted, at the position given.
+    let mut world = crate::dom::test_world::enforcing_world();
+    let minted = crate::dom::test_world::trusted_html("<i>y</i>", &mut world.context)?;
+    let this = boa_engine::JsValue::from(world.element.clone());
+    super::insert_adjacent_html(&this, &[text("beforeend"), minted], &mut world.context)?;
+    match crate::host::read_effects::read_effects(&mut world.context) {
+      std::result::Result::Ok(log) => std::assert_eq!(
+        log.effects,
+        std::vec![
+          typewright::domain::vectors::host::host_effect::HostEffect::html_sink_write_with_position(
+            typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::InsertAdjacentHtml,
+            std::option::Option::Some(
+              typewright::domain::vectors::host::adjacent_position::AdjacentPosition::BeforeEnd
+            ),
+            "<i>y</i>"
+          )
+        ]
+      ),
+      std::result::Result::Err(error) => std::panic!("read_effects: {error:?}"),
+    }
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn an_enforcing_document_refuses_a_string_before_it_checks_the_position() {
+    // Test: in a world whose document enforces Trusted Types, a string at `beforeend`, and a string at the bad
+    // position `sideways`, are each a `TypeError` naming `insertAdjacentHTML` and `TrustedHTML`, and record nothing.
+    // Justification: a browser refuses the string as the method's first step, so even a bad position reports the
+    // Trusted Types refusal and not the `SyntaxError`. A host that checked in the other order would report a
+    // different failure than the page does.
+    for position in ["beforeend", "sideways"] {
+      let mut world = crate::dom::test_world::enforcing_world();
+      let this = boa_engine::JsValue::from(world.element.clone());
+      let (name, message) = crate::dom::test_world::refusal(
+        super::insert_adjacent_html(
+          &this,
+          &[text(position), text("<i>y</i>")],
+          &mut world.context,
+        ),
+        &mut world.context,
+      );
+      std::assert_eq!(name, "TypeError", "{position}");
+      std::assert!(
+        message.contains("insertAdjacentHTML") && message.contains("TrustedHTML"),
+        "{position}: {message}"
+      );
+      match crate::host::read_effects::read_effects(&mut world.context) {
+        std::result::Result::Ok(log) => std::assert!(log.effects.is_empty(), "{position}"),
+        std::result::Result::Err(error) => std::panic!("read_effects: {error:?}"),
+      }
+    }
   }
 }

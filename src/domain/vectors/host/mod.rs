@@ -44,6 +44,7 @@
 //!   helper and the oracle scan.
 //! - 2026-11-12T17:27:30Z @AI(PRD-875-EXT TW-1 rung 6, Scott: "Yes, one full landing", 2026-11-12): the prose names the Boa harness's module by its own name, `typewright_boa::host` (it said `squillo_tsgen_boa::host`, which is being removed); no code line changed.
 //! - 2026-11-15T14:50:00Z @AI(PRD-875-EXT D3): `header_name` and `response_headers` declared, appended last.
+//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types): `trusted_types_host` declared (whether the document has Trusted Types and enforces them), appended last.
 
 pub mod cookie;
 pub mod cookie_jar;
@@ -72,3 +73,6 @@ pub mod publish_global;
 // PRD-875-EXT D3 (2026-11-15): a scripted response's headers, appended LAST.
 pub mod header_name;
 pub mod response_headers;
+
+// PRD-875-EXT TW-11 (2026-11-18): the Trusted Types host, appended LAST.
+pub mod trusted_types_host;

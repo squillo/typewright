@@ -7,8 +7,13 @@
 //! recorded string with the typed `TrustedHtml` the program was built from. A receiver that is not an
 //! element is a `TypeError`.
 //!
+//! A document that enforces Trusted Types takes the text of a `TrustedHTML` its policies minted and refuses
+//! anything else, `null` included, with a `TypeError` before recording (`trusted_markup`); the conversion above
+//! is for a document that does not.
+//!
 //! Revision History
 //! - 2026-10-24T21:05:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): the value goes through `trusted_markup` first, so an enforcing document records a minted text and refuses a string; two tests for it.
 
 /// The native setter of `Element.prototype.innerHTML`.
 pub fn inner_html_set(
@@ -22,10 +27,10 @@ pub fn inner_html_set(
     .first()
     .cloned()
     .unwrap_or_else(boa_engine::JsValue::undefined);
-  let markup = if value.is_null() {
-    std::string::String::new()
-  } else {
-    value.to_string(context)?.to_std_string_escaped()
+  let markup = match crate::host::trusted_markup::trusted_markup(&value, "innerHTML", context)? {
+    std::option::Option::Some(minted) => minted,
+    std::option::Option::None if value.is_null() => std::string::String::new(),
+    std::option::Option::None => value.to_string(context)?.to_std_string_escaped(),
   };
   crate::host::record_html_sink::record_html_sink(
     typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::InnerHtml,
@@ -107,6 +112,59 @@ mod tests {
     match crate::host::read_effects::read_effects(&mut world.context) {
       std::result::Result::Ok(log) => std::assert!(log.effects.is_empty()),
       std::result::Result::Err(error) => std::panic!("read_effects: {error:?}"),
+    }
+  }
+
+  #[test]
+  fn an_enforcing_document_records_a_minted_value_as_its_text() -> boa_engine::JsResult<()> {
+    // Test: in a world whose document enforces Trusted Types, setting a `TrustedHTML` minted from `<b>x</b>` records
+    // exactly one `InnerHtml` write of `<b>x</b>`.
+    // Justification: that is the value the printed prelude passes when the page has `trustedTypes`. The effect must
+    // be the text the policy minted, not the object's string form.
+    let mut world = crate::dom::test_world::enforcing_world();
+    let minted = crate::dom::test_world::trusted_html("<b>x</b>", &mut world.context)?;
+    let this = boa_engine::JsValue::from(world.element.clone());
+    super::inner_html_set(&this, &[minted], &mut world.context)?;
+    match crate::host::read_effects::read_effects(&mut world.context) {
+      std::result::Result::Ok(log) => std::assert_eq!(
+        log.effects,
+        std::vec![
+          typewright::domain::vectors::host::host_effect::HostEffect::html_sink_write(
+            typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::InnerHtml,
+            "<b>x</b>"
+          )
+        ]
+      ),
+      std::result::Result::Err(error) => std::panic!("read_effects: {error:?}"),
+    }
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn an_enforcing_document_refuses_a_string_and_null_and_records_nothing() {
+    // Test: in a world whose document enforces Trusted Types, setting the string `<b>x</b>`, or `null`, is a
+    // `TypeError` naming `innerHTML` and `TrustedHTML`, and the effects log stays empty.
+    // Justification: `require-trusted-types-for 'script'` with no `default` policy refuses both in a browser. A
+    // host that recorded either would pass a write the page cannot make.
+    for value in [
+      boa_engine::JsValue::from(boa_engine::JsString::from("<b>x</b>")),
+      boa_engine::JsValue::null(),
+    ] {
+      let mut world = crate::dom::test_world::enforcing_world();
+      let this = boa_engine::JsValue::from(world.element.clone());
+      let (name, message) = crate::dom::test_world::refusal(
+        super::inner_html_set(&this, std::slice::from_ref(&value), &mut world.context),
+        &mut world.context,
+      );
+      std::assert_eq!(name, "TypeError", "{value:?}");
+      std::assert!(
+        message.contains("innerHTML") && message.contains("TrustedHTML"),
+        "{value:?}: {message}"
+      );
+      match crate::host::read_effects::read_effects(&mut world.context) {
+        std::result::Result::Ok(log) => std::assert!(log.effects.is_empty(), "{value:?}"),
+        std::result::Result::Err(error) => std::panic!("read_effects: {error:?}"),
+      }
     }
   }
 }

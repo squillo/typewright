@@ -35,3 +35,7 @@ C32-a-header-value-is-not-trimmed	src/domain/vectors/host/response_headers.rs	le
 C33-a-line-break-inside-a-value-is-accepted	src/domain/vectors/host/response_headers.rs	if value.contains(['\u{0}', '\n', '\r']) {	if false {	1	-
 C34-with-headers-drops-the-headers	src/domain/vectors/host/fetch_row.rs	self.headers = headers;	let _ = headers;	1	-
 C35-a-header-is-found-under-any-name	src/domain/vectors/host/response_headers.rs	.find(|(held, _)| held == name.as_str())	.find(|_| true)	1	-
+C36-new-gives-an-enforcing-host	src/domain/vectors/host/host_fixture.rs	      trusted_types: crate::domain::vectors::host::trusted_types_host::TrustedTypesHost::Absent,	      trusted_types: crate::domain::vectors::host::trusted_types_host::TrustedTypesHost::Enforcing,	1	-
+C37-with-trusted-types-keeps-the-old-host	src/domain/vectors/host/host_fixture.rs	      trusted_types,	      trusted_types: self.trusted_types,	1	-
+C38-all-runs-the-absent-host-twice	src/domain/vectors/host/trusted_types_host.rs	  pub const ALL: [TrustedTypesHost; 2] = [TrustedTypesHost::Absent, TrustedTypesHost::Enforcing];	  pub const ALL: [TrustedTypesHost; 2] = [TrustedTypesHost::Absent, TrustedTypesHost::Absent];	1	-
+C39-the-policy-is-another-name	src/domain/vectors/host/trusted_types_host.rs	  pub const POLICY: &str = "typewright";	  pub const POLICY: &str = "typewright-other";	1	-

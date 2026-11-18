@@ -3,9 +3,10 @@
 //! The global is a plain native (`publish`) of two declared arguments, a writable, NON-enumerable,
 //! configurable, non-constructible property of the global object, exactly as `fetch` and the timers are.
 //! Its name is the core's `PUBLISH_GLOBAL`, one spelling shared with the test helper that prints the call
-//! and (when step E, an owned deferral, builds it) with the oracle's emitted-tree scan. It is installed LAST by `install_host`, so every existing
-//! global keeps its position in the global object's own-key order (the order is property creation order)
-//! and nothing the host binds earlier can depend on it.
+//! and (when step E, an owned deferral, builds it) with the oracle's emitted-tree scan. It is installed after every other global an empty host
+//! has, so every existing global keeps its position in the global object's own-key order (the order is
+//! property creation order) and nothing the host binds earlier can depend on it. Only an enforcing host's
+//! `trustedTypes` comes after it.
 //!
 //! TEST HOST ONLY: `publish` is never shipped. A page has no such global, and every executor that runs a
 //! printed test script (the real-browser executors included) must realize one of this name.
@@ -14,6 +15,7 @@
 //! - 2026-11-08T22:40:49Z @AI(PRD-875-EXT A2, lane H): NEW.
 //! - 2026-11-09T01:52:45Z @AI(PRD-875-EXT A2 verify M2, applied by the orchestrator): the oracle's emitted-tree scan is step E, an owned deferral and not built; the doc said it already shared the spelling.
 //! - 2026-11-09T01:31:28Z @AI(PRD-875-EXT A2 verify L1, applied by the orchestrator): the test reads the last own string key with `next_back()` (the iterator is double-ended; clippy `double_ended_iterator_last` under `-D warnings`), same value.
+//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types): the doc says `publish` is last among the globals an empty host has; an enforcing host's `trustedTypes` follows it. No code changed.
 
 /// Installs the global `publish`.
 pub fn install_publish(context: &mut boa_engine::Context) -> boa_engine::JsResult<()> {

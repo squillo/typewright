@@ -1,7 +1,7 @@
-# mutants-sink-host.tsv: the mutation gate's list for the HTML SINKS in the Boa host (innerHTML, outerHTML, insertAdjacentHTML, and the effect rows they record). See mutate.sh.
+# mutants-sink-host.tsv: the mutation gate's list for the HTML SINKS in the Boa host (innerHTML, outerHTML, insertAdjacentHTML, the effect rows they record, and the enforcing Trusted Types fake behind them). See mutate.sh.
 # Judged by the harness's own tests (the natives' unit tests and harness/tests/suite/dom_sinks.rs), run in harness/:
 #   bash scripts/mutate-all.sh --only sink-host   (the judge for each gate is the table in scripts/mutate-all.sh)
-H01-null-is-recorded-as-the-text-null	harness/src/dom/inner_html_set.rs	  let markup = if value.is_null() {	  let markup = if false {	1	-
+H01-null-is-recorded-as-the-text-null	harness/src/dom/inner_html_set.rs	    std::option::Option::None if value.is_null() => std::string::String::new(),	    std::option::Option::None if false => std::string::String::new(),	1	-
 H02-the-inner-html-setter-skips-the-element-check	harness/src/dom/inner_html_set.rs	  crate::dom::attributes_of::attributes_of(&element, "innerHTML", context)?;	  let _ = &element;	1	-
 H03-the-inner-html-setter-records-the-outer-api	harness/src/dom/inner_html_set.rs	    typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::InnerHtml,	    typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::OuterHtml,	1	-
 H04-the-inner-html-setter-records-a-position	harness/src/dom/inner_html_set.rs	    std::option::Option::None,	    std::option::Option::Some(typewright::domain::vectors::host::adjacent_position::AdjacentPosition::AfterEnd),	1	-
@@ -29,3 +29,20 @@ H26-an-empty-position-cell-is-read-as-a-position	harness/src/host/read_effects.r
 H27-the-inner-html-accessor-has-no-setter	harness/src/dom/install_accessors.rs	      crate::dom::inner_html_set::inner_html_set,	      crate::dom::outer_html_refuse::outer_html_refuse,	1	-
 H28-outer-html-has-no-refusal-on-write	harness/src/dom/install_accessors.rs	      crate::dom::outer_html_refuse::outer_html_refuse,	      crate::dom::inner_html_set::inner_html_set,	1	-
 H29-insert-adjacent-html-is-not-installed-with-two-parameters	harness/src/dom/install_methods.rs	    "insertAdjacentHTML",	    "insertAdjacentText",	1	-
+H30-an-enforcing-fixture-installs-nothing	harness/src/host/install_trusted_types.rs	    typewright::domain::vectors::host::trusted_types_host::TrustedTypesHost::Enforcing => {}	    typewright::domain::vectors::host::trusted_types_host::TrustedTypesHost::Enforcing => return std::result::Result::Ok(()),	1	-
+H31-trusted-types-is-never-installed	harness/src/host/install_host.rs	  crate::host::install_trusted_types::install_trusted_types(fixture, context)?;	  let _ = fixture;	1	-
+H32-any-policy-name-is-admitted	harness/src/host/create_policy.rs	  if name != listed {	  if false {	1	-
+H33-missing-options-are-not-an-object	harness/src/host/create_policy.rs	  let rule = if options.is_null_or_undefined() {	  let rule = if false {	1	-
+H34-a-rule-that-is-not-callable-is-kept	harness/src/host/create_policy.rs	  if !rule.is_undefined() && rule.as_callable().is_none() {	  if false {	1	-
+H35-the-factory-receiver-is-not-checked	harness/src/host/create_policy.rs	      if crate::dom::hidden::get(&factory, "__is_policy_factory", context)?.to_boolean() => {}	      if crate::dom::hidden::get(&factory, "__is_policy_factory", context).is_ok() => {}	1	-
+H36-the-factory-is-not-branded	harness/src/host/install_trusted_types.rs	    "__is_policy_factory",	    "__is_not_the_policy_factory",	1	-
+H37-the-policy-receiver-is-not-checked	harness/src/host/policy_create_html.rs	      if crate::dom::hidden::get(&policy, "__is_policy", context)?.to_boolean() =>	      if crate::dom::hidden::get(&policy, "__is_policy", context).is_ok() =>	1	-
+H38-the-policy-keeps-no-rule	harness/src/host/create_policy.rs	  crate::dom::hidden::set(&policy, "__create_html", rule, context)?;	  crate::dom::hidden::set(&policy, "__create_html", boa_engine::JsValue::undefined(), context)?;	1	-
+H39-further-arguments-are-dropped	harness/src/host/policy_create_html.rs	  call_arguments.extend(arguments.iter().skip(1).cloned());	  call_arguments.extend(arguments.iter().skip(arguments.len()).cloned());	1	-
+H40-a-null-result-is-the-text-null	harness/src/host/policy_create_html.rs	  let text = if value.is_null_or_undefined() {	  let text = if value.is_undefined() {	1	-
+H41-the-minted-text-is-lost	harness/src/host/policy_create_html.rs	      boa_engine::JsValue::from(text),	      boa_engine::JsValue::from(boa_engine::JsString::from("")),	1	-
+H42-a-host-with-no-trusted-types-refuses	harness/src/host/trusted_markup.rs	    return std::result::Result::Ok(std::option::Option::None);	    return std::result::Result::Err(crate::host::type_error::type_error("refused"));	1	-
+H43-the-lookup-takes-another-minted-value	harness/src/host/trusted_markup.rs	        .is_some_and(|held| boa_engine::JsObject::equals(&held, &object))	        .is_some_and(|held| !boa_engine::JsObject::equals(&held, &object))	1	-
+H44-an-enforcing-host-takes-a-string	harness/src/host/trusted_markup.rs	  std::result::Result::Err(crate::host::type_error::type_error(&refusal))	  { let _ = refusal; std::result::Result::Ok(std::option::Option::None) }	1	-
+H45-inner-html-records-the-object-not-its-text	harness/src/dom/inner_html_set.rs	    std::option::Option::Some(minted) => minted,	    std::option::Option::Some(_minted) => value.to_string(context)?.to_std_string_escaped(),	1	-
+H46-insert-adjacent-records-the-object-not-its-text	harness/src/dom/insert_adjacent_html.rs	    std::option::Option::Some(minted) => minted,	    std::option::Option::Some(_minted) => arguments[1].to_string(context)?.to_std_string_escaped(),	1	-

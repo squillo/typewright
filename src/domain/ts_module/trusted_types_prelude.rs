@@ -34,6 +34,7 @@
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script,
 //!   closure-held" and "Reserve the name"): NEW.
 //! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types): one test pinning the prelude in both projections.
+//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types): the policy name is `TrustedTypesHost::POLICY`, the one spelling the harness's enforcing host admits; it prints `typewright` as before, so no pin changed.
 
 /// `const typewright$html = ...;`, the script's Trusted Types wrapper.
 pub(crate) fn trusted_types_prelude() -> crate::domain::ts_module::stmt::Stmt {
@@ -103,7 +104,9 @@ pub(crate) fn trusted_types_prelude() -> crate::domain::ts_module::stmt::Stmt {
       trusted_types(),
       crate::domain::ts_module::member_name::MemberName::fixed("createPolicy"),
       std::vec![
-        crate::domain::ts_module::expr::Expr::string("typewright"),
+        crate::domain::ts_module::expr::Expr::string(
+          crate::domain::vectors::host::trusted_types_host::TrustedTypesHost::POLICY
+        ),
         rules
       ],
     ),

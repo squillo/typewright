@@ -8,9 +8,15 @@
 //! values the typed node cannot produce are pinned in the natives' own unit tests. Nothing here is
 //! hand-written JavaScript.
 //!
+//! BOTH PATHS RUN (Scott's ruling "Per-script, closure-held"): every vector runs on a document with no Trusted
+//! Types and again on one that enforces them, and the two runs must end the same way. An enforcing document's sinks
+//! refuse a string (pinned in `trusted_markup` and the sink natives), so an equal record from the second run shows
+//! that the printed prelude made the `typewright` policy and the sink got a `TrustedHTML` minted from the typed value.
+//!
 //! Revision History
 //! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): both paths run. `effects_of`, `failure_message` and the children read run each body under `TrustedTypesHost::ALL` (`both_paths`, `session_under`) and require the two answers to be equal; no test and no expected value changed.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -23,6 +29,8 @@ type Html = typewright::domain::ts_module::html_sink::TrustedHtml;
 type Api = typewright::domain::vectors::host::html_sink_api::HtmlSinkApi;
 type Position = typewright::domain::vectors::host::adjacent_position::AdjacentPosition;
 type Effect = typewright::domain::vectors::host::host_effect::HostEffect;
+type TrustedTypes = typewright::domain::vectors::host::trusted_types_host::TrustedTypesHost;
+type Session = typewright::domain::vectors::script_session::ScriptSession;
 
 fn el() -> Result<Expr, Failure> {
   crate::common::name("el")
@@ -51,27 +59,71 @@ fn inner(markup: Html) -> Result<Stmt, Failure> {
   }))
 }
 
-/// Runs `body` and returns the effects it recorded, in order.
-fn effects_of(body: Vec<Stmt>) -> Result<Vec<Effect>, Failure> {
-  let session = crate::common::session(body, vec![], &[])?;
-  Ok(
-    typewright_boa::run_session::run_session(&session)?
-      .effects
-      .effects,
-  )
+/// The session that loads `body` and reads `reads`, on an empty document at the default location whose Trusted Types
+/// are `trusted_types`.
+fn session_under(
+  body: Vec<Stmt>,
+  reads: &[&str],
+  trusted_types: TrustedTypes,
+) -> Result<Session, Failure> {
+  let location = typewright::domain::vectors::host::host_location::HostLocation::new(
+    typewright_boa::kit::session_builder::DEFAULT_LOCATION,
+  )?;
+  typewright_boa::kit::session_builder::SessionBuilder::classic(body)
+    .host(
+      typewright::domain::vectors::host::host_fixture::HostFixture::empty(location)
+        .with_trusted_types(trusted_types),
+    )
+    .reads(reads)
+    .build()
 }
 
-/// The failure message a script's run ends in.
+/// `run` of `body` under each Trusted Types host, absent first. The two answers must be equal, and that answer is
+/// returned.
+fn both_paths<T: PartialEq + std::fmt::Debug>(
+  body: Vec<Stmt>,
+  run: impl Fn(Vec<Stmt>, TrustedTypes) -> Result<T, Failure>,
+) -> Result<T, Failure> {
+  let [absent, enforcing] = TrustedTypes::ALL;
+  let without = run(body.clone(), absent)?;
+  let with = run(body, enforcing)?;
+  std::assert_eq!(
+    without,
+    with,
+    "the run ends differently when the document enforces Trusted Types"
+  );
+  Ok(without)
+}
+
+/// Runs `body` under both hosts and returns the effects it recorded, in order.
+fn effects_of(body: Vec<Stmt>) -> Result<Vec<Effect>, Failure> {
+  both_paths(body, |body, trusted_types| {
+    Ok(
+      typewright_boa::run_session::run_session(&session_under(body, &[], trusted_types)?)?
+        .effects
+        .effects,
+    )
+  })
+}
+
+/// The failure message a script's run ends in, under both hosts.
 fn failure_message(body: Vec<Stmt>) -> Result<String, Failure> {
-  match crate::common::failure_of(body)? {
-    typewright_boa::harness_error::HarnessError::ScriptFailed { stage, message } => {
-      std::assert_eq!(stage, "artifact");
-      Ok(message)
-    }
-    other => Err(Failure::from(std::format!(
-      "expected ScriptFailed, got {other:?}"
-    ))),
-  }
+  both_paths(
+    body,
+    |body, trusted_types| match typewright_boa::kit::refusal_of::refusal_of(&session_under(
+      body,
+      &[],
+      trusted_types,
+    )?)? {
+      typewright_boa::harness_error::HarnessError::ScriptFailed { stage, message } => {
+        std::assert_eq!(stage, "artifact");
+        Ok(message)
+      }
+      other => Err(Failure::from(std::format!(
+        "expected ScriptFailed, got {other:?}"
+      ))),
+    },
+  )
 }
 
 #[test]
@@ -265,7 +317,9 @@ fn a_sink_write_leaves_the_elements_children_alone() -> Result<(), Failure> {
     ),
   )?);
   std::assert_eq!(
-    crate::common::values(body, &["same"])?,
+    both_paths(body, |body, trusted_types| {
+      typewright_boa::kit::read_values::read_values(&session_under(body, &["same"], trusted_types)?)
+    })?,
     vec![serde_json::json!(true)]
   );
   Ok(())

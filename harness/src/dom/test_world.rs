@@ -13,6 +13,7 @@
 //!   promise: `promise_state`, `rejection`, `fulfilled`; `registry_rows` reads the host's effect and refusal
 //!   lists as text; `row`, `world_serving(rows)` and `push_registry_row`; `enumerable_keys` and `descriptor`
 //!   (through the engine's own `Object` statics) for what a script can see of an object's properties.
+//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types): `enforcing_world()`, a world whose document enforces Trusted Types; `identity_rule`, `policy_with` and `trusted_html` make a policy and mint through it, as the printed prelude does.
 
 /// A context and the attached `div` its natives are called on.
 pub(crate) struct World {
@@ -34,6 +35,85 @@ pub(crate) fn world_at(href: &str) -> World {
     std::result::Result::Err(error) => std::panic!("test world location: {error:?}"),
   };
   world_with(typewright::domain::vectors::host::host_fixture::HostFixture::empty(location))
+}
+
+/// A fresh world at `https://example.test/` whose document enforces Trusted Types.
+pub(crate) fn enforcing_world() -> World {
+  let location = match typewright::domain::vectors::host::host_location::HostLocation::new(
+    "https://example.test/",
+  ) {
+    std::result::Result::Ok(location) => location,
+    std::result::Result::Err(error) => std::panic!("test world location: {error:?}"),
+  };
+  world_with(
+    typewright::domain::vectors::host::host_fixture::HostFixture::empty(location)
+      .with_trusted_types(
+        typewright::domain::vectors::host::trusted_types_host::TrustedTypesHost::Enforcing,
+      ),
+  )
+}
+
+/// A native function that returns its first argument: the rule the printed prelude's policy has.
+pub(crate) fn identity_rule(context: &mut boa_engine::Context) -> boa_engine::JsValue {
+  fn identity(
+    _this: &boa_engine::JsValue,
+    arguments: &[boa_engine::JsValue],
+    _context: &mut boa_engine::Context,
+  ) -> boa_engine::JsResult<boa_engine::JsValue> {
+    std::result::Result::Ok(
+      arguments
+        .first()
+        .cloned()
+        .unwrap_or_else(boa_engine::JsValue::undefined),
+    )
+  }
+  boa_engine::JsValue::from(
+    boa_engine::object::FunctionObjectBuilder::new(
+      context.realm(),
+      boa_engine::NativeFunction::from_fn_ptr(identity),
+    )
+    .length(1)
+    .build(),
+  )
+}
+
+/// `trustedTypes.createPolicy('typewright', { createHTML: rule })` in an enforcing world; `undefined` gives no options.
+pub(crate) fn policy_with(
+  rule: boa_engine::JsValue,
+  context: &mut boa_engine::Context,
+) -> boa_engine::JsResult<boa_engine::JsValue> {
+  let factory = context
+    .global_object()
+    .get(boa_engine::JsString::from("trustedTypes"), context)?;
+  let name = boa_engine::JsValue::from(boa_engine::JsString::from(
+    typewright::domain::vectors::host::trusted_types_host::TrustedTypesHost::POLICY,
+  ));
+  if rule.is_undefined() {
+    return crate::host::create_policy::create_policy(&factory, &[name], context);
+  }
+  let options = boa_engine::JsObject::with_object_proto(context.intrinsics());
+  options.create_data_property_or_throw(boa_engine::JsString::from("createHTML"), rule, context)?;
+  crate::host::create_policy::create_policy(
+    &factory,
+    &[name, boa_engine::JsValue::from(options)],
+    context,
+  )
+}
+
+/// A `TrustedHTML` of `markup`, minted as the printed prelude mints one: through a policy whose rule is the identity.
+pub(crate) fn trusted_html(
+  markup: &str,
+  context: &mut boa_engine::Context,
+) -> boa_engine::JsResult<boa_engine::JsValue> {
+  let rule = identity_rule(context);
+  let policy = policy_with(rule, context)?;
+  crate::host::policy_create_html::policy_create_html(
+    &policy,
+    &[boa_engine::JsValue::from(boa_engine::JsString::from(
+      markup,
+    ))],
+    context,
+  )
 }
 
 /// A fresh world whose host is seeded from `fixture` (scripted fetch rows, a location, stored state).
