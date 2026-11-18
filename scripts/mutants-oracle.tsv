@@ -139,8 +139,8 @@ O133-an-optional-member-reads-as-required	oracle/src/digest.rs	true => "(opt ",	
 O134-a-readonly-member-is-read-as-plain	oracle/src/digest.rs	) if !property.computed && !property.readonly => {	) if !property.computed => {	1	-
 O135-an-optional-parameter-is-read-as-plain	oracle/src/digest.rs	parameter.initializer.is_none() && !parameter.optional && parameter.type_annotation.is_some()	parameter.initializer.is_none() && parameter.type_annotation.is_some()	1	-
 O136-the-oracle-word-for-an-assertion	oracle/src/digest.rs	out.push_str("(as ");	out.push_str("(cast ");	1	-
-O137-a-class-declaration-is-unread	oracle/src/digest.rs	oxc::ast::ast::Statement::ClassDeclaration(class) => class_digest(class, out),	oxc::ast::ast::Statement::ClassDeclaration(_) => out.push_str("(unsupported statement)"),	1	-
-O138-the-oracle-word-for-a-class	oracle/src/digest.rs	out.push_str("(class ");	out.push_str("(klass ");	1	-
+O137-a-class-declaration-is-unread	oracle/src/digest.rs	oxc::ast::ast::Statement::ClassDeclaration(class) => class_digest(class, "(", out),	oxc::ast::ast::Statement::ClassDeclaration(_) => out.push_str("(unsupported statement)"),	1	-
+O138-the-oracle-word-for-a-class	oracle/src/digest.rs	out.push_str("class ");	out.push_str("klass ");	1	-
 O139-the-oracle-word-for-a-base	oracle/src/digest.rs	out.push_str(" (extends ");	out.push_str(" (base ");	1	-
 O140-the-oracle-word-for-this	oracle/src/digest.rs	oxc::ast::ast::Expression::ThisExpression(_) => out.push_str("(this)"),	oxc::ast::ast::Expression::ThisExpression(_) => out.push_str("(self)"),	1	-
 O141-a-super-call-is-read-as-a-call	oracle/src/digest.rs	oxc::ast::ast::Expression::Super(_) => out.push_str("(super"),	oxc::ast::ast::Expression::Super(_) => out.push_str("(call (super)"),	1	-
@@ -154,3 +154,4 @@ O148-the-oracle-drops-a-field-type	oracle/src/digest.rs	= &field.type_annotation
 O149-the-oracle-drops-a-field-value	oracle/src/digest.rs	= &field.value {	= &field.value.as_ref().filter(|_| false) {	1	-
 O150-a-node-list-is-unread	oracle/src/digest.rs	("NodeListOf", [value]) => {	("NodeList", [value]) => {	1	-
 O151-the-oracle-word-for-a-node-list	oracle/src/digest.rs	out.push_str("(ty nodelist ");	out.push_str("(ty nodes ");	1	-
+O152-an-exported-class-is-unread	oracle/src/digest.rs	oxc::ast::ast::Declaration::ClassDeclaration(class) => class_digest(class, "(export ", out),	oxc::ast::ast::Declaration::ClassDeclaration(_) => out.push_str("(unsupported export-declaration)"),	1	-

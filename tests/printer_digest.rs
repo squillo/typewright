@@ -27,6 +27,7 @@
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `as`, in both readings.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the hand pin for a class, in both readings.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `NodeListOf`.
+//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): the hand pin for `export class`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1097,5 +1098,29 @@ fn a_node_list_type_digests_with_its_own_word() -> Result<(), Failure> {
     ),
     "(program (iife (let (bind u (ty nodelist (ty dom HTMLElement))))))"
   );
+  Ok(())
+}
+
+#[test]
+fn an_exported_class_digests_as_an_export() -> Result<(), Failure> {
+  // Test: a module exporting an empty class extending `B`, in both readings.
+  // Justification: written by hand from the grammar: as a module item a class is `(export class NAME ...)`, as a
+  // function is `(export function NAME ...)`, so a printer that dropped the `export` disagrees with the model.
+  let declared = typewright::domain::ts_module::class_decl::ClassDecl::new(
+    id("A")?,
+    Some(name("B")?),
+    vec![],
+    None,
+    vec![],
+  )?;
+  for typed in [true, false] {
+    std::assert_eq!(
+      of_items(
+        vec![typewright::domain::ts_module::module_item::ModuleItem::ExportClass(declared.clone())],
+        typed
+      ),
+      "(program (export class A (extends (name B))))"
+    );
+  }
   Ok(())
 }

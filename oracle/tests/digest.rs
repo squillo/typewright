@@ -41,6 +41,7 @@
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): three `as` rows: an assertion, one ending a chain, one of a sum under a product.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): eight class rows: fields, a constructor and a method reading `this`; a derived constructor calling `super`; members named like modifiers; a grouped base; a typed class; and the marked forms (a getter, a readonly field, `implements`).
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): one `NodeListOf` row, in a union.
+//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): one `export class` row.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -751,6 +752,13 @@ fn rows() -> std::vec::Vec<Row> {
       "(unsupported class-form)",
       " implements B",
       ""
+    ),
+    module(
+      "an exported class",
+      "export class A extends B { x = 1; }",
+      "(export class A (extends (name B)) (field x (init (num 0x3ff0000000000000))))",
+      "export class A",
+      "class A"
     ),
     module(
       "import for effect",

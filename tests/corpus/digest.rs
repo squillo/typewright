@@ -21,7 +21,7 @@
 //!             (body [(expr (super EXPR*))] STMT*))] (method [static] [async] NAME (params BIND*) [(returns TYPE)] BODY)*)
 //! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
 //! FUNCTION := ([async] function NAME (params BIND*) BODY) | ([async] function NAME (params BIND*) (returns TYPE) BODY)
-//!             a STMT; as an ITEM it is (export function NAME ...)
+//!             a STMT; as an ITEM it is (export function NAME ...), and a class (export class NAME ...)
 //! COMMENT  := (comment block|doc STR+)                         one STR per line, the text the MODEL holds
 //! BIND     := (bind NAME) | (bind NAME TYPE)                    TYPE only in the TypeScript projection
 //! EXPR     := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
@@ -84,6 +84,7 @@
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `(as EXPR TYPE)` in the TypeScript reading; the JavaScript reading is the value alone.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `(class …)` with its fields, constructor (a derived one's body opens with `(expr (super …))`) and methods, and `(this)`.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `(ty nodelist (ty dom NAME))`.
+//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `(export class …)` for `ModuleItem::ExportClass`; `class_digest` takes the opening, as `function_digest` does, and a statement's digest is unchanged.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -174,6 +175,9 @@ fn item_digest(
     }
     typewright::domain::ts_module::module_item::ModuleItem::ExportFunction(declared) => {
       function_digest("(export ", declared, typed, out);
+    }
+    typewright::domain::ts_module::module_item::ModuleItem::ExportClass(declared) => {
+      class_digest("(export ", declared, typed, out);
     }
   }
 }
@@ -312,7 +316,7 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
       out.push(')');
     }
     typewright::domain::ts_module::stmt::Stmt::Class(declared) => {
-      class_digest(declared, typed, out)
+      class_digest("(", declared, typed, out)
     }
   }
 }
@@ -341,16 +345,19 @@ fn signature(
   out.push(')');
 }
 
-/// `(class NAME [(extends EXPR)] MEMBER*)`, the members in the order the class prints them: each field
+/// `OPEN class NAME [(extends EXPR)] MEMBER*)`, where `OPEN` is `(` for a statement and `(export ` for a module
+/// item, the members in the order the class prints them: each field
 /// `(field [static] NAME [TYPE] [(init EXPR)])`, then the constructor `(constructor (params BIND*) (body STMT*))`,
 /// whose body opens with `(expr (super EXPR*))` in a derived class, then each method
 /// `(method [static] [async] NAME (params BIND*) [(returns TYPE)] (body STMT*))`.
 fn class_digest(
+  open: &str,
   declared: &typewright::domain::ts_module::class_decl::ClassDecl,
   typed: bool,
   out: &mut String,
 ) {
-  out.push_str("(class ");
+  out.push_str(open);
+  out.push_str("class ");
   out.push_str(declared.name().as_str());
   if let Some(base) = declared.extends() {
     out.push_str(" (extends ");

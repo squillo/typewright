@@ -237,7 +237,7 @@ X233-a-duplicate-member-is-built	src/domain/ts_module/class_decl.rs	if !seen.ins
 X234-instance-and-static-names-share-one-set	src/domain/ts_module/class_decl.rs	seen.insert((is_static, member.as_str()))	seen.insert((false, member.as_str()))	1	-
 X235-this-prints-as-super	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::This)	writer.token(crate::domain::ts_module::token::Token::Super)	1	-
 X236-this-ranks-as-an-assignment	src/domain/ts_module/precedence.rs	crate::domain::ts_module::expr::Expr::This => Precedence::Primary,	crate::domain::ts_module::expr::Expr::This => Precedence::Assignment,	1	-
-X237-the-digest-word-for-a-class	tests/corpus/digest.rs	out.push_str("(class ");	out.push_str("(klass ");	1	-
+X237-the-digest-word-for-a-class	tests/corpus/digest.rs	out.push_str("class ");	out.push_str("klass ");	1	-
 X238-the-digest-word-for-a-base	tests/corpus/digest.rs	out.push_str(" (extends ");	out.push_str(" (base ");	1	-
 X239-the-digest-word-for-a-field	tests/corpus/digest.rs	out.push_str(" (field ");	out.push_str(" (prop ");	1	-
 X240-the-digest-drops-a-static-field-word	tests/corpus/digest.rs	out.push_str("static ");	out.push_str("");	1	-
@@ -254,3 +254,5 @@ X250-a-button-is-not-a-node	src/domain/ts_module/dom_interface.rs	| DomInterface
 X251-a-response-is-a-node	src/domain/ts_module/dom_interface.rs	| DomInterface::Response => false,	| DomInterface::Response => true,	1	-
 X252-a-node-interface-skips-its-check	src/domain/ts_module/node_interface.rs	match crate::domain::ts_module::dom_interface::DomInterface::is_node(interface) {	match true {	1	-
 X253-the-digest-word-for-a-node-list	tests/corpus/digest.rs	"(ty nodelist ",	"(ty nodes ",	1	-
+X254-an-exported-class-prints-no-export	src/domain/ts_module/module_item_printer.rs	writer.token(crate::domain::ts_module::token::Token::Export);	();	6	-
+X255-the-digest-of-an-exported-class-drops-export	tests/corpus/digest.rs	class_digest("(export ", declared, typed, out);	class_digest("(", declared, typed, out);	1	-

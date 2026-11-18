@@ -48,6 +48,7 @@
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `assertions_are_emitted_for_the_oracle`: byte pins and the corpus pair `assert`.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `classes_are_emitted_for_the_oracle`: byte pins and the corpus pair `class`.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `node_list_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `nodelist`.
+//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `an_exported_class_is_emitted_for_the_oracle`: byte pins and the corpus pair `class_module`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2997,5 +2998,63 @@ fn node_list_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  let a: NodeListOf< HTMLElement>;\n  let b: NodeListOf< Element> | null;\n  let c: NodeListOf< HTMLInputElement>[];\n})();\n"
   );
   corpus::emit("nodelist", &module)?;
+  Ok(())
+}
+
+#[test]
+fn an_exported_class_is_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: an ES module exporting a class that extends `Base` with a typed field and a constructor that calls
+  // `super(start)`, then an empty exported class, prints the pinned bytes twice and is written to the corpus as
+  // `class_module`.
+  // Justification: oxc parses the module and reads each `export class` back, so a printer that dropped the
+  // `export`, or printed the class differently at module level than inside a script, gives a digest that differs
+  // from the model's; the annotation is gone from the JavaScript, which the erasure check compares with oxc's own
+  // strip.
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let counter = typewright::domain::ts_module::class_decl::ClassDecl::new(
+    ident("Counter")?,
+    Some(name("Base")?),
+    vec![typewright::domain::ts_module::class_field::ClassField {
+      name: typewright::domain::ts_module::member_name::MemberName::new("count")?,
+      is_static: false,
+      ty: Some(typewright::domain::ts_module::types::TsType::Number),
+      init: Some(Expr::number(0.0)),
+    }],
+    Some(
+      typewright::domain::ts_module::class_constructor::ClassConstructor {
+        params: vec![typewright::domain::ts_module::binding::Binding::untyped(
+          ident("start")?,
+        )],
+        super_args: Some(vec![name("start")?]),
+        body: vec![],
+      },
+    ),
+    vec![],
+  )?;
+  let empty = typewright::domain::ts_module::class_decl::ClassDecl::new(
+    ident("Empty")?,
+    None,
+    vec![],
+    None,
+    vec![],
+  )?;
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![Item::ExportClass(counter), Item::ExportClass(empty)],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.ts(),
+    "export class Counter extends Base {\n  count: number = 0;\n  constructor(start) {\n    super(start);\n  }\n}\nexport class Empty {}\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "export class Counter extends Base {\n  count = 0;\n  constructor(start) {\n    super(start);\n  }\n}\nexport class Empty {}\n"
+  );
+  corpus::emit("class_module", &module)?;
   Ok(())
 }

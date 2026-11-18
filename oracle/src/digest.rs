@@ -14,7 +14,7 @@
 //! program := (program ITEM*)        ITEM := (iife STMT*) | (import STR) | (import STR (names (NAME NAME)*))
 //!                                         | (export const BIND EXPR) | (export let BIND [EXPR])
 //! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
-//! FUNCTION := ([async] function NAME (params BIND*) [(returns TYPE)] (body STMT*))   a STMT; as an ITEM, (export function NAME ...)
+//! FUNCTION := ([async] function NAME (params BIND*) [(returns TYPE)] (body STMT*))   a STMT; as an ITEM, (export function NAME ...); a class likewise
 //! STMT    := (const BIND EXPR) | (let BIND [EXPR]) | (expr EXPR) | (return [EXPR]) | (block STMT*)
 //!          | (if EXPR (then STMT*) [(else STMT*)]) | COMMENT
 //!          | (throw EXPR) | (try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])
@@ -78,6 +78,7 @@
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `x as T` is `(as EXPR TYPE)`.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): a class declaration is `(class NAME [(extends EXPR)] MEMBER*)` with `(field …)`, `(constructor …)` and `(method …)` members in source order, else `(unsupported class-form)` or `(unsupported class-member)`; `this` is `(this)`; a call of `super` is `(super EXPR*)`.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf<T>` is `(ty nodelist TYPE)`.
+//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `export class` is `(export class …)`; `class_digest` takes the opening, as `function_digest` does, and a statement's digest is unchanged.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -262,6 +263,7 @@ fn item(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
       oxc::ast::ast::Declaration::FunctionDeclaration(function) => {
         function_digest(function, "(export ", out);
       }
+      oxc::ast::ast::Declaration::ClassDeclaration(class) => class_digest(class, "(export ", out),
       _ => out.push_str("(unsupported export-declaration)"),
     },
     oxc::ast::ast::Statement::ExpressionStatement(expression) => {
@@ -430,7 +432,7 @@ fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
       }
       out.push(')');
     }
-    oxc::ast::ast::Statement::ClassDeclaration(class) => class_digest(class, out),
+    oxc::ast::ast::Statement::ClassDeclaration(class) => class_digest(class, "(", out),
     _ => out.push_str("(unsupported statement)"),
   }
 }
@@ -930,10 +932,11 @@ fn function_digest(function: &oxc::ast::ast::Function, open: &str, out: &mut Sin
   }
 }
 
-/// `(class NAME [(extends EXPR)] MEMBER*)` for a class declaration in the one form the printer writes: no
+/// `OPEN class NAME [(extends EXPR)] MEMBER*)` for a class declaration, where `OPEN` is `(` for a statement and
+/// `(export ` for an export, in the one form the printer writes: no
 /// decorator, type parameter, `implements`, `abstract` or `declare`, and a base without type arguments; any
 /// other class is `(unsupported class-form)`. Each member is read in source order (`class_member`).
-fn class_digest(class: &oxc::ast::ast::Class, out: &mut Sink<'_>) {
+fn class_digest(class: &oxc::ast::ast::Class, open: &str, out: &mut Sink<'_>) {
   let plain = class.decorators.is_empty()
     && class.type_parameters.is_none()
     && class.implements.is_empty()
@@ -947,7 +950,8 @@ fn class_digest(class: &oxc::ast::ast::Class, out: &mut Sink<'_>) {
     out.push_str("(unsupported class-form)");
     return;
   };
-  out.push_str("(class ");
+  out.push_str(open);
+  out.push_str("class ");
   out.push_str(name.name.as_str());
   if let std::option::Option::Some(heritage) = &class.heritage {
     out.push_str(" (extends ");

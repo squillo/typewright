@@ -15,6 +15,7 @@
 //! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `ModuleItem::Comment` arm, printed by `comment_printer`.
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `ModuleItem::ExportFunction` arm: `export ` then the declaration.
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `export default value;`, `import local from`, `import * as local from`.
+//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): the `ModuleItem::ExportClass` arm: `export ` then the class.
 
 /// Writes `items`, one per line (`export {};` when there are none).
 pub(crate) fn print_items(
@@ -89,6 +90,11 @@ fn print_item(
       crate::domain::ts_module::function_decl_printer::print_function_decl(
         writer, declared, projection,
       );
+    }
+    crate::domain::ts_module::module_item::ModuleItem::ExportClass(declared) => {
+      writer.token(crate::domain::ts_module::token::Token::Export);
+      writer.space();
+      crate::domain::ts_module::class_printer::print_class(writer, declared, projection);
     }
   }
 }
