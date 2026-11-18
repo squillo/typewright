@@ -1,0 +1,13 @@
+error[E0599]: the method `closest` exists for struct `Ex<'_, OrUndefined<typewright::domain::typed::element::Element>>`, but its trait bounds were not satisfied
+  --> tests/ui/typed/member_through_or_undefined.rs:17:34
+   |
+17 |       let _ = items.index(&zero).closest(&selector);
+   |                                  ^^^^^^^
+   |
+  ::: src/domain/typed/or_undefined.rs
+   |
+   | pub struct OrUndefined<P>(std::marker::PhantomData<fn() -> P>);
+   | ------------------------- doesn't satisfy `_: Extends<Element>`
+   |
+   = note: the following trait bounds were not satisfied:
+           `OrUndefined<typewright::domain::typed::element::Element>: Extends<typewright::domain::typed::element::Element>`

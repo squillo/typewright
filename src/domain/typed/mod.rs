@@ -19,6 +19,7 @@
 //! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): the rest of the shipped hero's listeners: `ended` and
 //!   `play` events, `HtmlElement`, `Unknown`, `AnyFunction` + `UntypedArg`, `GlobalThis`.
 //! - 2026-11-08T20:43:29Z @AI(PRD-875-EXT W6 landing): `transition_end` and `transition_cancel` declared, appended LAST: the two transition events.
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `ts_array` and `or_undefined` declared, appended LAST: an array read by a run-time index, `T | undefined`.
 
 pub mod any_function;
 pub mod block;
@@ -59,3 +60,7 @@ pub mod var;
 // PRD-875-EXT W6 landing (2026-11-08): the two transition events, appended LAST.
 pub mod transition_cancel;
 pub mod transition_end;
+
+// PRD-875-EXT TW-11 (2026-11-18): the typed index, appended LAST.
+pub mod or_undefined;
+pub mod ts_array;

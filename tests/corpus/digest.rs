@@ -107,6 +107,7 @@
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `stmts`, `expr` and `string` are public, so the component digest (`component.rs`) reads a script, a markup expression and a text through this one walker.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the grammar says a NAME is written raw, a Unicode name included.
 //! - 2026-11-18T19:53:23Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): a sink write's markup digests inside the wrapper's call (`sink_digest`; the assignment arm is `assign_digest`, shared); a program that writes a sink has the wrapper's `const` first in its IIFE or after its leading imports, and in the TypeScript reading the declaration before it, `(declare var BIND)` or `(declare global (var BIND))`. The prelude and the binding are spelled by hand (`trusted_types_prelude`, `trusted_types_bind`); `holds_sink` reads whether a digest holds a sink write.
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` digests as oxc reads it, `(name undefined)`; a run-time key (`IndexKeyValue::Computed`) digests as its expression, `(index EXPR EXPR)`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -799,6 +800,10 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
         out.push_str(if *flag { "(bool true)" } else { "(bool false)" });
       }
       typewright::domain::ts_module::literal::Literal::Null => out.push_str("(null)"),
+      // `undefined` is a literal in the model and an identifier read to oxc, so it digests as the read.
+      typewright::domain::ts_module::literal::Literal::Undefined => {
+        out.push_str("(name undefined)")
+      }
     },
     typewright::domain::ts_module::expr::Expr::Reference(reference) => {
       reference_digest(reference, typed, out)
@@ -1030,7 +1035,7 @@ fn assign_digest(
     {
       out.push_str("(index ");
       expr(object, typed, out);
-      key_digest(key, out);
+      key_digest(key, typed, out);
     }
     _ => reference_digest(target, typed, out),
   }
@@ -1096,13 +1101,18 @@ fn reference_digest(
     typewright::domain::ts_module::reference::Reference::Index { object, key } => {
       out.push_str("(index ");
       link(object, typed, out);
-      key_digest(key, out);
+      key_digest(key, typed, out);
     }
   }
 }
 
-/// ` KEY)`: a string key as `(str STR)`, an integer key as `(num N)`, then the close of the `(index` node.
-fn key_digest(key: &typewright::domain::ts_module::index_key::IndexKey, out: &mut String) {
+/// ` KEY)`: a string key as `(str STR)`, an integer key as `(num N)`, a run-time key as its expression, then the
+/// close of the `(index` node.
+fn key_digest(
+  key: &typewright::domain::ts_module::index_key::IndexKey,
+  typed: bool,
+  out: &mut String,
+) {
   match key.value() {
     typewright::domain::ts_module::index_key::IndexKeyValue::String(text) => {
       out.push_str(" (str ");
@@ -1113,6 +1123,10 @@ fn key_digest(key: &typewright::domain::ts_module::index_key::IndexKey, out: &mu
       out.push_str(" (num ");
       out.push_str(&num(f64::from(position)));
       out.push(')');
+    }
+    typewright::domain::ts_module::index_key::IndexKeyValue::Computed(key) => {
+      out.push(' ');
+      expr(key, typed, out);
     }
   }
   out.push(')');

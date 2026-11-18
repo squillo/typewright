@@ -73,6 +73,7 @@
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the `OptionalCall` arm (`callee?.(args)`), a link of the chain in `in_optional_chain`; one byte-pin test.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): a call's, a `new`'s, an optional call's and an array's items print through `print_argument` (`...` before a spread, never grouped); one byte-pin test.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): a `Reference::Name` is written by `ScriptWriter::name`.
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` prints through the one token of that spelling; a run-time key (`IndexKeyValue::Computed`) prints as its expression inside the brackets; one byte-pin test.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -111,7 +112,7 @@ pub(crate) fn print_expr(
           if in_optional_chain(object) =>
         {
           print_wrapped(writer, object, true, projection);
-          print_key(writer, key);
+          print_key(writer, key, projection);
         }
         _ => print_reference(writer, target, projection),
       }
@@ -298,6 +299,10 @@ fn print_literal(
     crate::domain::ts_module::literal::Literal::Null => {
       writer.token(crate::domain::ts_module::token::Token::Null)
     }
+    // The one token spelled `undefined`, the value here as well as the type.
+    crate::domain::ts_module::literal::Literal::Undefined => {
+      writer.token(crate::domain::ts_module::token::Token::UndefinedType)
+    }
   }
 }
 
@@ -316,21 +321,26 @@ fn print_reference(
     }
     crate::domain::ts_module::reference::Reference::Index { object, key } => {
       print_object(writer, object, projection);
-      print_key(writer, key);
+      print_key(writer, key, projection);
     }
   }
 }
 
-/// Writes `[key]`: a string key through the one encoder, an integer key in decimal.
+/// Writes `[key]`: a string key through the one encoder, an integer key in decimal, a run-time key as its
+/// expression (the brackets delimit it, so it is never grouped).
 fn print_key(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
   key: &crate::domain::ts_module::index_key::IndexKey,
+  projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::OpenBracket);
   match key.value() {
     crate::domain::ts_module::index_key::IndexKeyValue::String(text) => writer.string_literal(text),
     crate::domain::ts_module::index_key::IndexKeyValue::Position(position) => {
       writer.number(f64::from(position))
+    }
+    crate::domain::ts_module::index_key::IndexKeyValue::Computed(key) => {
+      print_expr(writer, key, projection)
     }
   }
   writer.token(crate::domain::ts_module::token::Token::CloseBracket);
@@ -2260,6 +2270,59 @@ mod tests {
       ),
       "({} as Record< string, number>)",
       "({})",
+    );
+  }
+
+  #[test]
+  fn undefined_and_a_run_time_key_print_as_written() {
+    // Test: `undefined` prints `undefined` in both projections; a run-time key prints `a[i]`; a key that is a sum
+    // prints `a[i + 1]`, ungrouped inside the brackets; an array literal keeps its brackets as the object,
+    // `['x'][i]`; and the read compared with `undefined` prints `a[i] === undefined`.
+    // Justification: the typed layer's array read and its guard print through these arms. A grouped key would
+    // still parse, but the pins say the brackets alone delimit it, and a lost key would read another property.
+    pins(
+      &crate::domain::ts_module::expr::Expr::undefined(),
+      "undefined",
+      "undefined",
+    );
+    let at = |object: crate::domain::ts_module::expr::Expr,
+              key: crate::domain::ts_module::expr::Expr| {
+      crate::domain::ts_module::expr::Expr::index(
+        object,
+        crate::domain::ts_module::index_key::IndexKey::computed(key),
+      )
+    };
+    pins(&at(name("a"), name("i")), "a[i]", "a[i]");
+    pins(
+      &at(
+        name("a"),
+        bin(
+          crate::domain::ts_module::binary_op::BinaryOp::Add,
+          name("i"),
+          crate::domain::ts_module::expr::Expr::number(1.0),
+        ),
+      ),
+      "a[i + 1]",
+      "a[i + 1]",
+    );
+    pins(
+      &at(
+        crate::domain::ts_module::expr::Expr::array(std::vec![
+          crate::domain::ts_module::expr::Expr::string("x")
+        ]),
+        name("i"),
+      ),
+      "['x'][i]",
+      "['x'][i]",
+    );
+    pins(
+      &bin(
+        crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,
+        at(name("a"), name("i")),
+        crate::domain::ts_module::expr::Expr::undefined(),
+      ),
+      "a[i] === undefined",
+      "a[i] === undefined",
     );
   }
 }

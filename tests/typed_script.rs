@@ -28,6 +28,7 @@
 //! - 2026-10-23T13:57:31Z @AI(PRD-875-EXT TW-5): the click handler is also built as a MODULE and emitted as a `module` corpus pair, so the oracle parses the generated code under strict mode too.
 //! - 2026-10-23T15:44:22Z @AI(PRD-875-EXT P1): the fixture builder moved to `typewright::examples` (one program for the pins and the Boa vectors); the pinned bytes are unchanged.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): the typed array read is emitted to the corpus as `typed_index`, for the oracle. A read whose array or index holds a name out of scope is `OutOfScope`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -224,6 +225,44 @@ fn a_name_declared_in_a_closed_scope_can_be_declared_again()
 }
 
 #[test]
+fn an_array_or_an_index_that_reads_a_name_out_of_scope_is_refused() {
+  // Test: an array whose element is a constant from a closed `if` body, and an index that is such a constant, are
+  // each refused as `OutOfScope` when the read is declared.
+  // Justification: the array and the index carry the names they read, so the declaration that holds the read
+  // checks them. One that dropped them would print a read of a name that is not in scope there.
+  for escaped_as in ["element", "index"] {
+    let built = script_of(|b| {
+      let yes = b.boolean(true);
+      let mut escaped = std::option::Option::None;
+      b.if_(&yes, |h| {
+        let one = h.number(1.0);
+        escaped = std::option::Option::Some(h.constant("inner", &one)?);
+        std::result::Result::Ok(())
+      })?;
+      let std::option::Option::Some(inner) = escaped else {
+        return std::result::Result::Ok(());
+      };
+      let zero = b.number(0.0);
+      let two = b.number(2.0);
+      let read = if escaped_as == "element" {
+        b.array(&inner, &[]).index(&zero)
+      } else {
+        b.array(&two, &[]).index(&inner)
+      };
+      b.constant("read", &read)?;
+      std::result::Result::Ok(())
+    });
+    std::assert_eq!(
+      built,
+      std::result::Result::Err(typewright::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("inner"),
+      }),
+      "{escaped_as}"
+    );
+  }
+}
+
+#[test]
 fn a_constant_cannot_be_used_after_its_scope_closed() {
   // Test: a handle made inside an `if` body and used in the outer block is refused as `OutOfScope`.
   // Justification: the printed program would read a name that is not in scope there.
@@ -350,6 +389,35 @@ fn the_click_handler_is_emitted_as_a_corpus_pair_with_the_generators_own_bytes()
   let (typescript, javascript) = corpus::emit("click", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn an_array_read_by_a_run_time_index_is_emitted_for_the_oracle()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a script that reads an array of two strings at a declared index, guards the read with `guard_defined`
+  // and uses the element is emitted to the corpus as `typed_index`, and the pair on disk is the artifact's two
+  // projections.
+  // Justification: the oracle reads this pair with oxc and compares its digest with the model's, so the run-time
+  // key and the `undefined` test are checked by a parser that is not ours.
+  let program = script_of(|b| {
+    let a = b.string("a");
+    let second = b.string("b");
+    let list = b.array(&a, &[&second]);
+    let items = b.constant("items", &list)?;
+    let one = b.number(1.0);
+    let index = b.constant("index", &one)?;
+    let read = items.index(&index);
+    let item = b.constant("item", &read)?;
+    let present = b.guard_defined(&item)?;
+    b.constant("copy", &present)?;
+    std::result::Result::Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&program);
+  let (typescript, javascript) = corpus::emit("typed_index", &program)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::assert!(artifact.js().contains("const item = items[index];"));
   std::result::Result::Ok(())
 }
 

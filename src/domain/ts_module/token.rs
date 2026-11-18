@@ -55,6 +55,7 @@
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): one LAST-POSITION token, `...`.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `TypeKeyword` (`type`), appended last; the test list holds it.
 //! - 2026-11-18T19:40:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "One ambient declaration"): `Var`, `Declare` and `Global` appended last, for the ambient declaration of `trustedTypes`; the test list holds them.
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `UndefinedType` also spells the value `undefined` (`Literal::Undefined`); the token list keeps one token per spelling.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -187,7 +188,8 @@ pub(crate) enum Token {
   Break,
   /// `continue`.
   Continue,
-  /// `undefined` as a type (`TsType::Undefined`; TypeScript projection only, as the three below).
+  /// `undefined`, as a type (`TsType::Undefined`, TypeScript projection only, as the three below are) and as a
+  /// value (`Literal::Undefined`, both projections): one spelling, one token.
   UndefinedType,
   /// `unknown` (`TsType::Unknown`).
   UnknownType,

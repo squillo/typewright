@@ -1,7 +1,11 @@
-//! `IndexKey`: the literal key of a computed member access, `object['data-id']` or `items[0]`.
+//! `IndexKey`: the key of a computed member access, `object['data-id']`, `items[0]` or, from the typed layer, `items[i]`.
 //!
 //! Scott's ruling (2026-11-17, "Typed index + Trusted Types"): the untyped model takes LITERAL keys only. A key
-//! computed at run time belongs to the typed layer, on arrays and records, where its type is known.
+//! computed at run time belongs to the typed layer, on arrays and records, where its type is known. So the third
+//! kind, a key that is an expression (`IndexKey::computed`), is crate-private: only the typed layer builds one, and
+//! only on a receiver whose type says what the read gives (`TsArray::index`, which reads `T | undefined`). The key
+//! kind is private, so no caller outside the crate can name it. A computed key holds an expression, which is not
+//! `Eq`, so a key is `PartialEq` only.
 //!
 //! A key is a non-negative integer (`IndexKey::position`) or a string (`IndexKey::string`). A string that is an
 //! IdentifierName is REFUSED (`IdentError::KeyIsAName`): `a['b']` is `a.b`, which `MemberName` spells, so a
@@ -13,30 +17,36 @@
 //!
 //! Revision History
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): NEW. `IndexKey::string`, `IndexKey::position`, `value`.
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): the crate-private `IndexKey::computed` and `IndexKeyValue::Computed`, appended last; `Eq` and `Hash` dropped (an expression has neither; nothing relied on them); one test.
 
-/// The literal key of `object[key]`, checked.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+/// The key of `object[key]`: a checked literal, or a run-time key the typed layer built.
+#[derive(Debug, Clone, PartialEq)]
 pub struct IndexKey {
   /// The key, as built.
   key: Key,
 }
 
-/// The two kinds of key, private so a string key is only ever built through the check.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+/// The kinds of key, private so a string key is only ever built through the check, and a run-time key only by
+/// the typed layer.
+#[derive(Debug, Clone, PartialEq)]
 enum Key {
   /// A string that is not an IdentifierName.
   String(std::string::String),
   /// A non-negative integer.
   Position(u32),
+  /// An expression evaluated at run time; built only by `IndexKey::computed`.
+  Computed(std::boxed::Box<crate::domain::ts_module::expr::Expr>),
 }
 
 /// A key as the printer and the digest read it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum IndexKeyValue<'a> {
   /// A string key, printed as a string literal.
   String(&'a str),
   /// An integer key, printed in decimal.
   Position(u32),
+  /// A run-time key, printed as its expression. Appended last (TW-11, typed index).
+  Computed(&'a crate::domain::ts_module::expr::Expr),
 }
 
 impl IndexKey {
@@ -69,11 +79,20 @@ impl IndexKey {
     }
   }
 
+  /// The run-time key `key`. Crate-private: the typed layer builds one only on a receiver whose type says what the
+  /// read gives, so the untyped model keeps its literal keys.
+  pub(crate) fn computed(key: crate::domain::ts_module::expr::Expr) -> IndexKey {
+    IndexKey {
+      key: Key::Computed(std::boxed::Box::new(key)),
+    }
+  }
+
   /// The key.
   pub fn value(&self) -> IndexKeyValue<'_> {
     match &self.key {
       Key::String(text) => IndexKeyValue::String(text),
       Key::Position(position) => IndexKeyValue::Position(*position),
+      Key::Computed(key) => IndexKeyValue::Computed(key),
     }
   }
 }
@@ -125,5 +144,18 @@ mod tests {
       super::IndexKey::position(u32::MAX).value(),
       super::IndexKeyValue::Position(u32::MAX)
     );
+  }
+
+  #[test]
+  fn a_computed_key_reads_back_as_its_expression() {
+    // Test: `computed(i)` reads back as `Computed` holding the expression `i`, and is not equal to a literal key.
+    // Justification: the printer writes the expression it reads here; a computed key read back as anything else
+    // would print a different property than the typed layer built.
+    let read = crate::domain::ts_module::expr::Expr::ident(
+      crate::domain::js_literal::js_ident::JsIdent::new("i").expect("`i` is a name"),
+    );
+    let key = super::IndexKey::computed(read.clone());
+    std::assert_eq!(key.value(), super::IndexKeyValue::Computed(&read));
+    std::assert_ne!(key, super::IndexKey::position(0));
   }
 }

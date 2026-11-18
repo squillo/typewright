@@ -40,6 +40,7 @@
 //! - 2026-11-18T19:58:38Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Always", whose card re-pinned this crate's sink pins): the sink digest test expects the markup inside `(call (name typewright$html) ...)` after the wrapper's `const`, and one typed row with the ambient declaration.
 //! - 2026-11-18T20:05:46Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): two components pinned by hand and emitted for the oracle: one whose script writes a sink (`svelte_sink_script`), one whose markup alone does (`svelte_sink_markup`, a script holding the wrapper alone).
 //! - 2026-11-18T20:20:09Z @AI(PRD-875-EXT TW-11, Trusted Types): a module that writes a sink digests its declaration and wrapper after its imports (`declare global` beside an import, `declare var` for a run alone), by hand.
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` digests as `(name undefined)`. A typed array read digests its run-time key as `(index (name items) (name index))`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -131,6 +132,51 @@ fn of_items(
 /// The digest of one expression statement, JavaScript reading.
 fn of_expr(value: Expr) -> String {
   of_body(vec![Stmt::Expression(value)], false)
+}
+
+#[test]
+fn a_run_time_key_digests_as_its_expression() -> Result<(), Failure> {
+  // Test: a typed array read at a declared index digests as `(index (name items) (name index))`, and its guard as
+  // the test `(binary eq (name item) (name undefined))`.
+  // Justification: only the typed layer builds a run-time key, so this is the one way to reach that arm of the
+  // digest; the oracle compares the same form, read from oxc's parse of the printed `items[index]`.
+  let module = typewright::domain::typed::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    |b| {
+      let one = b.number(1.0);
+      let list = b.array(&one, &[]);
+      let items = b.constant("items", &list)?;
+      let zero = b.number(0.0);
+      let index = b.constant("index", &zero)?;
+      let read = items.index(&index);
+      let item = b.constant("item", &read)?;
+      b.guard_defined(&item)?;
+      std::result::Result::Ok(())
+    },
+  )?;
+  let digest = digest::digest(&module, false);
+  std::assert!(
+    digest.contains("(index (name items) (name index))"),
+    "{digest}"
+  );
+  std::assert!(
+    digest.contains("(binary eq (name item) (name undefined))"),
+    "{digest}"
+  );
+  Ok(())
+}
+
+#[test]
+fn undefined_digests_as_the_name_oxc_reads() {
+  // Test: the model's `undefined` digests as `(name undefined)`, the same as the read of a name.
+  // Justification: the model holds it as a literal, because no `Name` may spell it, but oxc parses the printed
+  // `undefined` as an identifier read. The two digests must agree, or the oracle reports a difference that is not
+  // in the program.
+  std::assert_eq!(
+    of_expr(Expr::undefined()),
+    "(program (iife (expr (name undefined))))"
+  );
 }
 
 #[test]

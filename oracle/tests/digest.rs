@@ -49,6 +49,7 @@
 //! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): rows for a type import, an empty type import, a per-name `type` modifier (unsupported), a last export marker read as nothing, a type-only export marker (unsupported), and an export marker beside an import (unsupported).
 //! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the destructuring marker row changed on Scott's permission (2026-11-18, "Yes, each as it lands"): `const { a } = b;` is in the grammar; a destructured parameter, a computed key and a rest that is a pattern keep the family marked; three digest rows.
 //! - 2026-11-18T19:49:13Z @AI(PRD-875-EXT TW-11, Trusted Types): three ambient rows: `declare var` in a classic script, `declare global { var ... }` in a module, and an ambient var with no type (marked); each tamper is `var` made `let` or the type added.
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): two rows: a computed member with a run-time key, `(index (name a) (name i))`, tampered to another key; and `undefined` read as a name, tampered to `null`. On Scott's permission ("Yes, each as it lands"), the marker row "a computed member" (`a[b]()`, `(unsupported expression)`) becomes "an optional computed member" (`a?.[b]()`, `(unsupported optional-index)`): the run-time key is in the grammar now, and the row keeps the family's still-unsupported link marked, as the optional-call row did.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1435,6 +1436,20 @@ fn rows() -> std::vec::Vec<Row> {
       "a['0']"
     ),
     js(
+      "a computed member with a run-time key",
+      "x(a[i]);",
+      "(expr (call (name x) (index (name a) (name i))))",
+      "a[i]",
+      "a[j]"
+    ),
+    js(
+      "undefined, read as a name",
+      "x(a === undefined);",
+      "(expr (call (name x) (binary eq (name a) (name undefined))))",
+      "undefined",
+      "null"
+    ),
+    js(
       "an assignment to a computed member",
       "a['b-c'] = d;",
       "(expr (assign (index (name a) (str \"b-c\")) (name d)))",
@@ -1736,9 +1751,9 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "(unsupported multiple-declarators)",
     ),
     (
-      "a computed member",
-      wrapped("a[b]();"),
-      "(unsupported expression)",
+      "an optional computed member",
+      wrapped("a?.[b]();"),
+      "(unsupported optional-index)",
     ),
     (
       "a method definition",

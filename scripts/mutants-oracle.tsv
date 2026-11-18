@@ -124,7 +124,6 @@ O118-a-record-reads-with-any-key-type	oracle/src/digest.rs	("Record", [oxc::ast:
 O119-a-promise-reads-as-a-record	oracle/src/digest.rs	out.push_str("(ty promise ");	out.push_str("(ty record ");	1	-
 O120-unknown-reads-as-undefined	oracle/src/digest.rs	TSUnknownKeyword(_) => out.push_str("(ty unknown)"),	TSUnknownKeyword(_) => out.push_str("(ty undefined)"),	1	-
 O121-an-index-reads-as-a-member	oracle/src/digest.rs	out.push_str("(index ");	out.push_str("(member ");	1	-
-O122-a-run-time-key-is-read	oracle/src/digest.rs	if !literal {	if false {	1	-
 O123-an-optional-index-is-read	oracle/src/digest.rs	if access.optional {	if false {	1	-
 O124-an-index-in-a-chain-is-unsupported	oracle/src/digest.rs	ChainElement::ComputedMemberExpression(access) => index_digest(access, out),	ChainElement::ComputedMemberExpression(_) => out.push_str("(unsupported chain-element)"),	1	-
 O125-an-index-target-is-unsupported	oracle/src/digest.rs	AssignmentTarget::ComputedMemberExpression(access) => index_digest(access, out),	AssignmentTarget::ComputedMemberExpression(_) => out.push_str("(unsupported assignment-target)"),	1	-
@@ -226,3 +225,4 @@ O220-the-module-attribute-is-misread	oracle/src/read_component.rs	&& &*module.na
 O221-a-module-script-in-javascript-is-read	oracle/src/read_component.rs	&& &*lang.value == "ts"	&& &*lang.value == "js"	1	-
 O222-the-module-script-is-not-erased	oracle/src/check_svelte_corpus.rs	crate::check_pair::check_pair(module, "", crate::source_kind::SourceKind::Module)	crate::check_pair::check_pair(module, module, crate::source_kind::SourceKind::Module)	1	-
 O223-a-javascript-module-script-is-not-named	oracle/src/check_svelte_corpus.rs	"the JavaScript projection has a module script: only the TypeScript one declares types",	"x",	1	-
+O224-a-run-time-key-is-not-digested	oracle/src/digest.rs	  expr(&access.expression, out);	  out.push_str("(unsupported expression)");	1	-

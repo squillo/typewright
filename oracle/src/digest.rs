@@ -99,6 +99,7 @@
 //! - 2026-11-18T13:31:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): a `const` or `let` whose binding is an object or an array pattern is `(destructure PAT [TYPE])`, nested, with defaults, holes and rests; a computed or string key, a rest that is a pattern, and a pattern anywhere but a declaration stay unsupported.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `expression_digest`, the digest of ONE expression as a component's markup holds it (`read_component`); `string` is crate-visible so the component reader quotes text and attribute values in the same one quoting.
 //! - 2026-11-18T19:48:32Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "One ambient declaration" and "Module script, declare var"): the ambient forms the printer writes for `trustedTypes`: `declare var NAME: TYPE;` is `(declare var BIND)` and `declare global { var NAME: TYPE; }` is `(declare global (var BIND)*)` (`ambient_var`); any other ambient declaration is marked. A non-ambient declaration's digest is unchanged.
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's permission "Yes, each as it lands"): a key computed at run time is in the grammar, `(index EXPR EXPR)`, for the typed layer's array read; it was `(unsupported expression)`. The marker row that pinned it moves to the optional index (`oracle/tests/digest.rs`).
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1055,20 +1056,12 @@ fn member_digest(access: &oxc::ast::ast::StaticMemberExpression, out: &mut Sink<
   out.push(')');
 }
 
-/// `(index EXPR KEY)` for `object[key]` whose key is a string or a number literal. A key computed at run time is
-/// outside the grammar, `(unsupported expression)` as it always was; an optional index (`a?.[k]`) is
+/// `(index EXPR KEY)` for `object[key]`: a string or a number literal key (the untyped model's), or a key computed
+/// at run time (the typed layer's, `a[i]`), digested as the expression it is. An optional index (`a?.[k]`) is
 /// `(unsupported optional-index)`: the model has none.
 fn index_digest(access: &oxc::ast::ast::ComputedMemberExpression, out: &mut Sink<'_>) {
   if access.optional {
     out.push_str("(unsupported optional-index)");
-    return;
-  }
-  let literal = std::matches!(
-    access.expression,
-    oxc::ast::ast::Expression::StringLiteral(_) | oxc::ast::ast::Expression::NumericLiteral(_)
-  );
-  if !literal {
-    out.push_str("(unsupported expression)");
     return;
   }
   out.push_str("(index ");

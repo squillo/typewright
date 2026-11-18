@@ -45,3 +45,5 @@ D41-the-iife-has-no-wrapper	tests/corpus/digest.rs	out.push_str(&trusted_types_p
 D42-the-markup-is-not-wrapped	tests/corpus/digest.rs	out.push_str("(call (name typewright$html) ");	out.push_str("(call (name typewright) ");	1	-
 D43-the-module-script-in-javascript	tests/corpus/component.rs	if sinks && typed {	if sinks {	1	-
 D44-markup-sinks-are-not-seen	tests/corpus/component.rs	let sinks = crate::digest::holds_sink(&markup) || crate::digest::holds_sink(&script);	let sinks = crate::digest::holds_sink(&script);	1	-
+D45-undefined-digests-as-null	tests/corpus/digest.rs	        out.push_str("(name undefined)")	        out.push_str("(null)")	1	-
+D46-a-run-time-key-digests-as-nothing	tests/corpus/digest.rs	      expr(key, typed, out);	      let _ = (key, typed);	1	-

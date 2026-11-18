@@ -11,8 +11,9 @@
 //!
 //! Builders are functions, values in and a new value out, so a seam reads as the program it builds.
 //! A method call is a call whose callee is a member reference (`method_call`), not a second node.
-//! M1A's remaining expressions (function expressions, `+=`, `RegexLiteral`, computed access) are
-//! LAST-POSITION variants (SQUILLO_BOOK ch15 §172). `new`, `typeof`, the ternary and the object and
+//! M1A's remaining expressions (function expressions, `+=`, `RegexLiteral`) are LAST-POSITION
+//! variants (SQUILLO_BOOK ch15 §172). Computed access needs no variant: an `Index` takes a run-time key
+//! through the crate-private `IndexKey::computed`, which only the typed layer calls. `new`, `typeof`, the ternary and the object and
 //! array literals have landed (`Construct`, `UnaryOp::TypeOf`, `Conditional`, `Object`, `Array`).
 //!
 //! Revision History
@@ -48,6 +49,7 @@
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `Expr::OptionalCall`, appended last, with `optional_call`; the `OptionalMember` doc names it as a link.
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread; Scott's ruling 2026-11-18 "Argument lists hold Argument"): `Call`, `Construct`, `OptionalCall` and `Array` hold `Argument`s; `call`, `construct`, `optional_call` and `array` still take `Vec<Expr>` (each a value); `call_with`, `construct_with`, `optional_call_with` and `array_with` take `Argument`s. Three in-file tests that spell the nodes directly wrap each item in `Argument::Value`; the programs they expect are unchanged.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Expr::ident` takes any `Into<Name>`, so a read of a `UnicodeIdent` binding is built as one of a `JsIdent`.
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `Expr::undefined`; the module doc no longer lists computed access as missing.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -218,6 +220,11 @@ impl Expr {
   /// `null`.
   pub fn null() -> Expr {
     Expr::Literal(crate::domain::ts_module::literal::Literal::Null)
+  }
+
+  /// `undefined`, a read of the global no generated binding can shadow.
+  pub fn undefined() -> Expr {
+    Expr::Literal(crate::domain::ts_module::literal::Literal::Undefined)
   }
 
   /// A read of `object.property`.

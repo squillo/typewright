@@ -42,6 +42,7 @@
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `Expr::As` is `Primary`: it prints inside its own parentheses.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Expr::This` is `Primary`; the module paragraph that said there is no `as` node now says how `Expr::As` binds.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `Expr::OptionalCall` is `Call`, as the optional link is.
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` is a primary.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -147,7 +148,8 @@ impl Precedence {
       crate::domain::ts_module::literal::Literal::Number(_)
       | crate::domain::ts_module::literal::Literal::String(_)
       | crate::domain::ts_module::literal::Literal::Boolean(_)
-      | crate::domain::ts_module::literal::Literal::Null => Precedence::Primary,
+      | crate::domain::ts_module::literal::Literal::Null
+      | crate::domain::ts_module::literal::Literal::Undefined => Precedence::Primary,
     }
   }
 }

@@ -20,6 +20,7 @@
 //!   `guard_instance_of_or` (an early-return guard with an extra bail condition on the narrowed
 //!   value); plus `global_this` and `reflect_get` for `Reflect.get(globalThis, key)`.
 //! - 2026-11-06T01:05:04Z @AI(PRD-875-EXT D0): the `addEventListener` member name is the `host_member::ADD_EVENT_LISTENER` const, not a string literal.
+//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): `array` (an array literal of one or more `T`) and `guard_defined` (`if (subject === undefined) { return; }`); two tests.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::domain::typed::ty::Ty> {
@@ -244,6 +245,26 @@ impl<'s, 'b, R: crate::domain::typed::ty::Ty> Block<'s, 'b, R> {
     crate::domain::typed::ex::Ex::from_parts(
       crate::domain::ts_module::expr::Expr::boolean(value),
       std::vec::Vec::new(),
+    )
+  }
+
+  /// `[first, rest...]`: an array of `T`. At least one element, so TypeScript infers `T[]` for the unannotated
+  /// `const` that holds it.
+  pub fn array<T: crate::domain::typed::ty::Ty>(
+    &self,
+    first: &crate::domain::typed::ex::Ex<'s, T>,
+    rest: &[&crate::domain::typed::ex::Ex<'s, T>],
+  ) -> crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_array::TsArray<T>> {
+    let items = std::iter::once(first).chain(rest.iter().copied());
+    let mut exprs = std::vec::Vec::new();
+    let mut refs = std::vec::Vec::new();
+    for item in items {
+      exprs.push(item.expr().clone());
+      refs.extend(item.refs().iter().cloned());
+    }
+    crate::domain::typed::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::array(exprs),
+      refs,
     )
   }
 
@@ -592,6 +613,22 @@ impl<'s, 'b> Block<'s, 'b, crate::domain::typed::ts_void::TsVoid> {
     std::result::Result::Ok(self.narrowed(subject))
   }
 
+  /// `if (subject === undefined) { return; }`, then `subject` as a `P`.
+  pub fn guard_defined<P: crate::domain::typed::non_null::NonNull>(
+    &mut self,
+    subject: &crate::domain::typed::var::Var<
+      's,
+      crate::domain::typed::or_undefined::OrUndefined<P>,
+    >,
+  ) -> std::result::Result<
+    crate::domain::typed::var::Var<'s, P>,
+    crate::error::build_error::BuildError,
+  > {
+    let test = subject.is_undefined();
+    self.push_early_return(test.expr().clone(), test.refs())?;
+    std::result::Result::Ok(self.narrowed(subject))
+  }
+
   /// `if (test) { return; }`.
   fn push_early_return(
     &mut self,
@@ -714,5 +751,62 @@ mod tests {
       "(function () {\n  const swallow = () => {};\n})();\n"
     );
     std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn an_array_read_by_a_run_time_index_is_guarded_before_use()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: an array of two strings, read at a declared index, guarded with `guard_defined`, and the narrowed
+    // element declared again, prints the pinned script, the same bytes in both projections (no annotation).
+    // Justification: the read gives `T | undefined`, and the guard is the one way to a `T`. The pin shows the
+    // read is `items[index]`, evaluated once into a name, and the guard returns before any use.
+    let module = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let a = b.string("a");
+        let second = b.string("b");
+        let list = b.array(&a, &[&second]);
+        let items = b.constant("items", &list)?;
+        let one = b.number(1.0);
+        let index = b.constant("index", &one)?;
+        let read = items.index(&index);
+        let item = b.constant("item", &read)?;
+        let present = b.guard_defined(&item)?;
+        b.constant("copy", &present)?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    let pinned = "(function () {\n  const items = ['a', 'b'];\n  const index = 1;\n  const item = items[index];\n  if (item === undefined) {\n    return;\n  }\n  const copy = item;\n})();\n";
+    std::assert_eq!(artifact.ts(), pinned);
+    std::assert_eq!(artifact.js(), pinned);
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn an_array_holds_its_first_element_then_the_rest_in_order() {
+    // Test: `array(x, [y, z])` is the model's array `[x, y, z]`.
+    // Justification: the order of the elements is the order of the array; a builder that put the first element
+    // last, or dropped one, would build a different array than the one written.
+    let built = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let x = b.number(1.0);
+        let y = b.number(2.0);
+        let z = b.number(3.0);
+        std::assert_eq!(
+          b.array(&x, &[&y, &z]).expr(),
+          &crate::domain::ts_module::expr::Expr::array(std::vec![
+            crate::domain::ts_module::expr::Expr::number(1.0),
+            crate::domain::ts_module::expr::Expr::number(2.0),
+            crate::domain::ts_module::expr::Expr::number(3.0),
+          ])
+        );
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert!(built.is_ok(), "{built:?}");
   }
 }
