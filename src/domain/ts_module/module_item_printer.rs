@@ -9,6 +9,10 @@
 //! printer's declaration behind `export `. An empty module prints `export {};`, the idiom that keeps a
 //! file a module, so a module's text is never empty.
 //!
+//! A type import (`import type { … } from 'specifier';`) prints in the TypeScript projection only. When the
+//! JavaScript projection erases it and no other import or export is left, the JavaScript ends with `export {};`,
+//! which is what TypeScript's emit and oxc's strip write, so the file stays a module.
+//!
 //! Revision History
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW leaf: `print_items` and its private helpers.
 //! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 2 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
@@ -16,6 +20,7 @@
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `ModuleItem::ExportFunction` arm: `export ` then the declaration.
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `export default value;`, `import local from`, `import * as local from`.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): the `ModuleItem::ExportClass` arm: `export ` then the class.
+//! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `ModuleItem::ImportType` prints `import type { … } from '…';` in TypeScript and is erased from JavaScript; a JavaScript left with no import or export ends with `export {};`. `is_shown` and `is_module_declaration` are exhaustive; two byte-pin tests.
 
 /// Writes `items`, one per line (`export {};` when there are none).
 pub(crate) fn print_items(
@@ -23,18 +28,58 @@ pub(crate) fn print_items(
   items: &[crate::domain::ts_module::module_item::ModuleItem],
   projection: crate::domain::ts_module::projection::Projection,
 ) {
-  if items.is_empty() {
+  let shown: std::vec::Vec<&crate::domain::ts_module::module_item::ModuleItem> = items
+    .iter()
+    .filter(|item| is_shown(item, projection))
+    .collect();
+  for item in &shown {
+    print_item(writer, item, projection);
+    writer.newline();
+  }
+  let erased = shown.len() < items.len();
+  if shown.is_empty() || (erased && !shown.iter().any(|item| is_module_declaration(item))) {
     writer.token(crate::domain::ts_module::token::Token::Export);
     writer.space();
     writer.token(crate::domain::ts_module::token::Token::OpenBrace);
     writer.token(crate::domain::ts_module::token::Token::CloseBrace);
     writer.token(crate::domain::ts_module::token::Token::Semicolon);
     writer.newline();
-    return;
   }
-  for item in items {
-    print_item(writer, item, projection);
-    writer.newline();
+}
+
+/// Whether `item` prints in `projection`: a type import is erased from the JavaScript, and every other item
+/// prints in both.
+fn is_shown(
+  item: &crate::domain::ts_module::module_item::ModuleItem,
+  projection: crate::domain::ts_module::projection::Projection,
+) -> bool {
+  match item {
+    crate::domain::ts_module::module_item::ModuleItem::ImportType { .. } => {
+      crate::domain::ts_module::projection::Projection::prints_types(projection)
+    }
+    crate::domain::ts_module::module_item::ModuleItem::Import { .. }
+    | crate::domain::ts_module::module_item::ModuleItem::ExportConst { .. }
+    | crate::domain::ts_module::module_item::ModuleItem::ExportLet { .. }
+    | crate::domain::ts_module::module_item::ModuleItem::Run(_)
+    | crate::domain::ts_module::module_item::ModuleItem::Comment(_)
+    | crate::domain::ts_module::module_item::ModuleItem::ExportFunction(_)
+    | crate::domain::ts_module::module_item::ModuleItem::ExportDefault(_)
+    | crate::domain::ts_module::module_item::ModuleItem::ExportClass(_) => true,
+  }
+}
+
+/// Whether `item` is an import or an export, which makes a file a module.
+fn is_module_declaration(item: &crate::domain::ts_module::module_item::ModuleItem) -> bool {
+  match item {
+    crate::domain::ts_module::module_item::ModuleItem::Import { .. }
+    | crate::domain::ts_module::module_item::ModuleItem::ImportType { .. }
+    | crate::domain::ts_module::module_item::ModuleItem::ExportConst { .. }
+    | crate::domain::ts_module::module_item::ModuleItem::ExportLet { .. }
+    | crate::domain::ts_module::module_item::ModuleItem::ExportFunction(_)
+    | crate::domain::ts_module::module_item::ModuleItem::ExportDefault(_)
+    | crate::domain::ts_module::module_item::ModuleItem::ExportClass(_) => true,
+    crate::domain::ts_module::module_item::ModuleItem::Run(_)
+    | crate::domain::ts_module::module_item::ModuleItem::Comment(_) => false,
   }
 }
 
@@ -95,6 +140,16 @@ fn print_item(
       writer.token(crate::domain::ts_module::token::Token::Export);
       writer.space();
       crate::domain::ts_module::class_printer::print_class(writer, declared, projection);
+    }
+    crate::domain::ts_module::module_item::ModuleItem::ImportType { specifier, names } => {
+      writer.token(crate::domain::ts_module::token::Token::Import);
+      writer.space();
+      writer.token(crate::domain::ts_module::token::Token::TypeKeyword);
+      writer.space();
+      print_names(writer, names);
+      writer.spaced(crate::domain::ts_module::token::Token::From);
+      writer.string_literal(specifier);
+      writer.token(crate::domain::ts_module::token::Token::Semicolon);
     }
   }
 }
@@ -316,6 +371,102 @@ mod tests {
     // Justification: an empty module must still be a module (the idiom), and a module's text is never
     // empty, so an artifact's text always ends in a newline.
     std::assert_eq!(same_in_both(std::vec![]), "export {};\n");
+  }
+
+  /// `import type { names } from 'specifier'` where each name is `(imported, local)`.
+  fn type_import(
+    specifier: &str,
+    names: &[(&str, &str)],
+  ) -> crate::domain::ts_module::module_item::ModuleItem {
+    crate::domain::ts_module::module_item::ModuleItem::ImportType {
+      specifier: std::string::String::from(specifier),
+      names: names
+        .iter()
+        .map(|(imported, local)| {
+          crate::domain::ts_module::import_name::ImportName::new(ident(imported), ident(local))
+        })
+        .collect(),
+    }
+  }
+
+  #[test]
+  fn a_type_import_prints_in_typescript_and_is_erased_from_javascript() {
+    // Test: a type import beside a value import and an export prints `import type { A, B as C } from 'stub';` in
+    // TypeScript and nothing in JavaScript; an empty one prints `import type {} from 'stub';`.
+    // Justification: a type import loads nothing, so TypeScript's emit drops it whole; the names list is the
+    // value import's own, so the two can never spell a name differently.
+    let export = crate::domain::ts_module::module_item::ModuleItem::ExportConst {
+      binding: crate::domain::ts_module::binding::Binding::untyped(ident("done")),
+      init: crate::domain::ts_module::expr::Expr::number(0.0),
+    };
+    let items = std::vec![
+      type_import("stub", &[("A", "A"), ("B", "C")]),
+      named("stub", &[("a", "a")]),
+      type_import("empty", &[]),
+      export,
+    ];
+    std::assert_eq!(
+      printed(
+        items.clone(),
+        crate::domain::ts_module::projection::Projection::TypeScript
+      ),
+      "import type { A, B as C } from 'stub';\nimport { a } from 'stub';\nimport type {} from 'empty';\nexport const done = 0;\n"
+    );
+    std::assert_eq!(
+      printed(
+        items,
+        crate::domain::ts_module::projection::Projection::JavaScript
+      ),
+      "import { a } from 'stub';\nexport const done = 0;\n"
+    );
+  }
+
+  #[test]
+  fn a_javascript_left_with_no_import_or_export_ends_with_export_braces() {
+    // Test: a type import before a run prints the run then `export {};` in JavaScript; a type import alone prints
+    // only `export {};`; a type import before a comment prints the comment then `export {};`. Each TypeScript
+    // keeps the import and adds nothing.
+    // Justification: once the type import is erased nothing else makes the file a module, and TypeScript's emit and
+    // oxc's strip both end such a file with `export {};`; the TypeScript is a module through its import.
+    let run = crate::domain::ts_module::module_item::ModuleItem::Run(std::vec![
+      crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::None)
+    ]);
+    let comment = crate::domain::ts_module::module_item::ModuleItem::Comment(
+      crate::domain::ts_module::comment::Comment::block("note"),
+    );
+    let cases = [
+      (
+        std::vec![type_import("stub", &[("A", "A")]), run],
+        "import type { A } from 'stub';\n(function () {\n  return;\n})();\n",
+        "(function () {\n  return;\n})();\nexport {};\n",
+      ),
+      (
+        std::vec![type_import("stub", &[("A", "A")])],
+        "import type { A } from 'stub';\n",
+        "export {};\n",
+      ),
+      (
+        std::vec![type_import("stub", &[("A", "A")]), comment],
+        "import type { A } from 'stub';\n/* note */\n",
+        "/* note */\nexport {};\n",
+      ),
+    ];
+    for (items, typescript, javascript) in cases {
+      std::assert_eq!(
+        printed(
+          items.clone(),
+          crate::domain::ts_module::projection::Projection::TypeScript
+        ),
+        typescript
+      );
+      std::assert_eq!(
+        printed(
+          items,
+          crate::domain::ts_module::projection::Projection::JavaScript
+        ),
+        javascript
+      );
+    }
   }
 
   #[test]

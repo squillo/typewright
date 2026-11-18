@@ -14,6 +14,8 @@
 //! program := (program ITEM*)        ITEM := (iife STMT*) | (import STR) | (import STR (names (NAME NAME)*))
 //!                                         | (export const BIND EXPR) | (export let BIND [EXPR])
 //! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
+//!          | (import type STR (names (NAME NAME)*))   a type import, also with (default NAME) or (namespace NAME);
+//!            a LAST `export {};` with no other import or export beside it is read as nothing
 //! FUNCTION := ([async] function NAME (params BIND*) [(returns TYPE)] (body STMT*))   a STMT; as an ITEM, (export function NAME ...); a class likewise
 //! STMT    := (const BIND EXPR) | (let BIND [EXPR]) | (expr EXPR) | (return [EXPR]) | (block STMT*)
 //!          | (if EXPR (then STMT*) [(else STMT*)]) | COMMENT
@@ -88,6 +90,7 @@
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): a spread argument (in a call and a `new`) and a spread array item are `(spread EXPR)` in place of `(unsupported spread-argument)` and `(unsupported spread-element)` (Scott's permission for those rows, 2026-11-18); an object spread stays `(unsupported spread-property)`.
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): a bare type name is `(ty name NAME)` in place of `(ty dom NAME)`: syntax cannot tell a DOM interface from any other named type, so the word claims only what the parse shows.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): any other name with type arguments is `(ty generic NAME TYPE+)`; `Promise`, `Record`, `NodeListOf` and `Array` in any other form stay `(unsupported type-reference)`.
+//! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): a type import is `(import type STR …)` (it read as a value import before); a `type` modifier on one name is `(unsupported type-specifier)`. `is_the_empty_module` becomes `read_statements`: a LAST `export {};` is read as nothing when no other statement is an import or an export (alone, the empty module, as before; last, after the JavaScript projection erased every import and export); a type-kind `export type {};` is no longer the empty module.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -129,12 +132,10 @@ pub fn digest(
     out.push_str(&string(directive.directive.as_str()));
     out.push(')');
   }
-  if !is_the_empty_module(&parsed.program.body) {
-    for statement in &parsed.program.body {
-      out.comments_before(oxc::span::GetSpan::span(statement).start);
-      out.push(' ');
-      item(statement, &mut out);
-    }
+  for statement in read_statements(&parsed.program.body) {
+    out.comments_before(oxc::span::GetSpan::span(statement).start);
+    out.push(' ');
+    item(statement, &mut out);
   }
   out.comments_before(u32::MAX);
   out.push(')');
@@ -199,13 +200,26 @@ impl Sink<'_> {
   }
 }
 
-/// Whether `body` is exactly the one statement `export {};`, which is how the printer keeps an EMPTY module
-/// a module. It is the empty program `(program)`; anywhere else (a second statement beside it) it is not
-/// part of the grammar and is marked unsupported like any other statement.
-fn is_the_empty_module(body: &[oxc::ast::ast::Statement]) -> bool {
-  match body {
-    [oxc::ast::ast::Statement::ExportNamedDeclaration(export)] => export.specifiers.is_empty(),
-    _ => false,
+/// The statements the digest reads: all of `body`, or all but a LAST `export {};` when no other statement is an
+/// import or an export. The printer writes that statement to keep a file a module: alone when the module is
+/// empty, which is the empty program `(program)`, and last when the JavaScript projection erased every import
+/// and export (a type import), as TypeScript's emit and oxc's strip do. Anywhere else (beside an import or an
+/// export, or before another statement) it is not part of the grammar and is marked unsupported like any other
+/// statement.
+fn read_statements<'b, 'a>(
+  body: &'b [oxc::ast::ast::Statement<'a>],
+) -> &'b [oxc::ast::ast::Statement<'a>] {
+  match body.split_last() {
+    std::option::Option::Some((oxc::ast::ast::Statement::ExportNamedDeclaration(export), rest))
+      if export.specifiers.is_empty()
+        && export.export_kind.is_value()
+        && !rest
+          .iter()
+          .any(oxc::ast::ast::Statement::is_module_declaration) =>
+    {
+      rest
+    }
+    _ => body,
   }
 }
 
@@ -214,6 +228,9 @@ fn item(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
   match statement {
     oxc::ast::ast::Statement::ImportDeclaration(import) => {
       out.push_str("(import ");
+      if import.import_kind.is_type() {
+        out.push_str("type ");
+      }
       out.push_str(&string_literal(&import.source));
       if let std::option::Option::Some(specifiers) = &import.specifiers {
         // A default or a namespace import that stands ALONE is its own form; mixed with other specifiers it
@@ -236,6 +253,12 @@ fn item(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
         out.push_str(" (names");
         for specifier in specifiers {
           match specifier {
+            // A `type` modifier on one name (`import { type A, b }`) is a form the printer never writes.
+            oxc::ast::ast::ImportDeclarationSpecifier::ImportSpecifier(named)
+              if named.import_kind.is_type() =>
+            {
+              out.push_str(" (unsupported type-specifier)");
+            }
             oxc::ast::ast::ImportDeclarationSpecifier::ImportSpecifier(named) => {
               out.push_str(" (");
               out.push_str(&export_name(&named.imported));

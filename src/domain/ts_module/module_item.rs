@@ -14,6 +14,7 @@
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `ModuleItem::ExportFunction`, appended last: `export function`.
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `ModuleItem::ExportDefault`, appended last.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `ModuleItem::ExportClass`, appended last: `export class`.
+//! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `ModuleItem::ImportType`, appended last: `import type { … } from '…';`, erased whole in the JavaScript projection.
 
 /// One top-level item of an ES module.
 #[derive(Debug, Clone, PartialEq)]
@@ -51,4 +52,15 @@ pub enum ModuleItem {
   ExportDefault(crate::domain::ts_module::expr::Expr),
   /// `export class Name { … }` (`class_decl::ClassDecl`, checked when built). Appended last (TW-11 L8).
   ExportClass(crate::domain::ts_module::class_decl::ClassDecl),
+  /// `import type { A, B as C } from 'specifier';`: names a module exports, used here only as types
+  /// (`types::TsType::Named`). The TypeScript projection prints it; the JavaScript projection erases it whole, as
+  /// TypeScript does, since a type import loads nothing. When that erasure leaves no import or export, the
+  /// JavaScript ends with `export {};`, so it is still a module (`module_item_printer`). An empty list prints
+  /// `import type {} from 'specifier';`. Appended last (TW-11 L9).
+  ImportType {
+    /// The specifier, printed as a string literal by the one encoder.
+    specifier: std::string::String,
+    /// The names, each imported under a local name.
+    names: std::vec::Vec<crate::domain::ts_module::import_name::ImportName>,
+  },
 }

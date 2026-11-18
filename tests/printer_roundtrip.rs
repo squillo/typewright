@@ -53,6 +53,7 @@
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): `spreads_are_emitted_for_the_oracle`: byte pins and the corpus pair `spread`.
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): the corpus word list expects `(ty name ` in place of `(ty dom `.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `named_and_generic_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `named`.
+//! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `type_imports_are_emitted_for_the_oracle`: byte pins and the corpus pairs `import_type` and `import_type_run`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -3127,6 +3128,94 @@ fn an_exported_class_is_emitted_for_the_oracle() -> Result<(), Failure> {
     "export class Counter extends Base {\n  count = 0;\n  constructor(start) {\n    super(start);\n  }\n}\nexport class Empty {}\n"
   );
   corpus::emit("class_module", &module)?;
+  Ok(())
+}
+
+#[test]
+fn type_imports_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a module with a type import (one name renamed), a value import, an empty type import and an export typed
+  // by the imported name; and a module with a type import before a run. Each prints the pinned bytes twice and is
+  // written to the corpus, as `import_type` and `import_type_run`.
+  // Justification: oxc reads the type import back with its kind, so a printer that dropped `type` gives a value
+  // import the digest tells apart; oxc's own strip drops every type import and ends a file left with no import or
+  // export with `export {};`, which the erasure check compares with the printer's JavaScript.
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let import_name = |imported: &str,
+                     local: &str|
+   -> Result<typewright::domain::ts_module::import_name::ImportName, Failure> {
+    Ok(typewright::domain::ts_module::import_name::ImportName::new(
+      ident(imported)?,
+      ident(local)?,
+    ))
+  };
+  let point = || -> Result<typewright::domain::ts_module::types::TsType, Failure> {
+    Ok(typewright::domain::ts_module::types::TsType::Named(
+      typewright::domain::ts_module::type_name::TypeName::new(ident("Point")?)?,
+    ))
+  };
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![
+      Item::ImportType {
+        specifier: String::from("./geometry"),
+        names: vec![
+          import_name("Point", "Point")?,
+          import_name("Shape", "Form")?,
+        ],
+      },
+      Item::Import {
+        specifier: String::from("./geometry"),
+        clause: typewright::domain::ts_module::import_clause::ImportClause::Named(vec![
+          import_name("make", "make")?,
+        ]),
+      },
+      Item::ImportType {
+        specifier: String::from("./empty"),
+        names: vec![],
+      },
+      Item::ExportConst {
+        binding: typewright::domain::ts_module::binding::Binding::typed(ident("origin")?, point()?),
+        init: Expr::call(Expr::ident(ident("make")?), vec![]),
+      },
+    ],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.ts(),
+    "import type { Point, Shape as Form } from './geometry';\nimport { make } from './geometry';\nimport type {} from './empty';\nexport const origin: Point = make();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "import { make } from './geometry';\nexport const origin = make();\n"
+  );
+  corpus::emit("import_type", &module)?;
+  let run = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![
+      Item::ImportType {
+        specifier: String::from("./geometry"),
+        names: vec![import_name("Point", "Point")?],
+      },
+      Item::Run(vec![Stmt::Let {
+        binding: typewright::domain::ts_module::binding::Binding::typed(ident("p")?, point()?),
+        init: None,
+      }]),
+    ],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&run);
+  std::assert_eq!(
+    artifact.ts(),
+    "import type { Point } from './geometry';\n(function () {\n  let p: Point;\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  let p;\n})();\nexport {};\n"
+  );
+  corpus::emit("import_type_run", &run)?;
   Ok(())
 }
 

@@ -20,6 +20,7 @@
 //!           | (class NAME [(extends EXPR)] (field [static] NAME [TYPE] [(init EXPR)])* [(constructor (params BIND*)
 //!             (body [(expr (super EXPR*))] STMT*))] (method [static] [async] NAME (params BIND*) [(returns TYPE)] BODY)*)
 //! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
+//!           | (import type STR (names (NAME NAME)*))   in the TypeScript reading only: the JavaScript erases it
 //! FUNCTION := ([async] function NAME (params BIND*) BODY) | ([async] function NAME (params BIND*) (returns TYPE) BODY)
 //!             a STMT; as an ITEM it is (export function NAME ...), and a class (export class NAME ...)
 //! COMMENT  := (comment block|doc STR+)                         one STR per line, the text the MODEL holds
@@ -91,6 +92,7 @@
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): an argument or array item is `EXPR` or `(spread EXPR)` (`argument`), in a call, a `new`, an optional call and an array.
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): a bare type name digests as `(ty name NAME)`, the word the parse can see, in place of `(ty dom NAME)`.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral word")): a named type is `(ty name NAME)`, the word a DOM interface has, and a generic `(ty generic NAME TYPE+)`.
+//! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `(import type STR (names …))` in the TypeScript reading; the JavaScript reading has no item for a type import. The names list is one function for both imports.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -98,7 +100,15 @@ pub fn digest(module: &typewright::domain::ts_module::module::TsModule, typed: b
   let mut out = String::from("(program");
   match module.items() {
     Some(items) => {
-      for item in items {
+      // A type import is erased from the JavaScript, so that reading has no item for it.
+      let read = |item: &&typewright::domain::ts_module::module_item::ModuleItem| {
+        typed
+          || !std::matches!(
+            item,
+            typewright::domain::ts_module::module_item::ModuleItem::ImportType { .. }
+          )
+      };
+      for item in items.iter().filter(read) {
         out.push(' ');
         item_digest(item, typed, &mut out);
       }
@@ -135,15 +145,7 @@ fn item_digest(
       match clause {
         typewright::domain::ts_module::import_clause::ImportClause::SideEffect => {}
         typewright::domain::ts_module::import_clause::ImportClause::Named(names) => {
-          out.push_str(" (names");
-          for name in names {
-            out.push_str(&std::format!(
-              " ({} {})",
-              name.imported().as_str(),
-              name.local().as_str()
-            ));
-          }
-          out.push(')');
+          names_digest(names, out);
         }
         typewright::domain::ts_module::import_clause::ImportClause::Default(local) => {
           out.push_str(&std::format!(" (default {})", local.as_str()));
@@ -185,7 +187,29 @@ fn item_digest(
     typewright::domain::ts_module::module_item::ModuleItem::ExportClass(declared) => {
       class_digest("(export ", declared, typed, out);
     }
+    typewright::domain::ts_module::module_item::ModuleItem::ImportType { specifier, names } => {
+      out.push_str("(import type ");
+      out.push_str(&string(specifier));
+      names_digest(names, out);
+      out.push(')');
+    }
   }
+}
+
+/// ` (names (IMPORTED LOCAL)*)`, the list of a named import or a type import.
+fn names_digest(
+  names: &[typewright::domain::ts_module::import_name::ImportName],
+  out: &mut String,
+) {
+  out.push_str(" (names");
+  for name in names {
+    out.push_str(&std::format!(
+      " ({} {})",
+      name.imported().as_str(),
+      name.local().as_str()
+    ));
+  }
+  out.push(')');
 }
 
 /// One statement.

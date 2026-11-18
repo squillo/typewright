@@ -1,17 +1,17 @@
 # mutants-printer.tsv: the mutation gate's list for the ES MODULE PRINTER (see mutate.sh; format as mutants.tsv).
 # Run in the ROOT crate, whose in-file pins and integration pins judge the printed bytes (the harness only sees behaviour):
 #   bash scripts/mutate.sh scripts/mutants-printer.tsv .
-X01-empty-module-prints-nothing	src/domain/ts_module/module_item_printer.rs	if items.is_empty() {	if false {	1	-
+X01-empty-module-prints-nothing	src/domain/ts_module/module_item_printer.rs	if shown.is_empty() ||	if false ||	1	-
 X02-names-joined-by-space	src/domain/ts_module/module_item_printer.rs	writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);	writer.space();	1	-
 X03-name-always-renamed	src/domain/ts_module/module_item_printer.rs	if name.imported() != name.local() {	if true {	1	-
 X04-rename-never-printed	src/domain/ts_module/module_item_printer.rs	if name.imported() != name.local() {	if false {	1	-
-X05-from-printed-as-as	src/domain/ts_module/module_item_printer.rs	Token::From);	Token::As);	1	-
+X05-from-printed-as-as	src/domain/ts_module/module_item_printer.rs	Token::From);	Token::As);	2	-
 X06-export-const-prints-let	src/domain/ts_module/module_item_printer.rs	Token::Const,	Token::Let,	1	-
 X07-export-let-prints-const	src/domain/ts_module/module_item_printer.rs	Token::Let,	Token::Const,	1	-
 X08-export-const-loses-its-initializer	src/domain/ts_module/module_item_printer.rs	std::option::Option::Some(init),	std::option::Option::None,	1	-
 X09-export-let-loses-its-initializer	src/domain/ts_module/module_item_printer.rs	init.as_ref(),	std::option::Option::None,	1	-
-X10-names-not-printed	src/domain/ts_module/module_item_printer.rs	print_names(writer, names);	();	1	-
-X11-specifier-erased	src/domain/ts_module/module_item_printer.rs	writer.string_literal(specifier);	writer.string_literal("");	1	-
+X10-names-not-printed	src/domain/ts_module/module_item_printer.rs	print_names(writer, names);	();	2	-
+X11-specifier-erased	src/domain/ts_module/module_item_printer.rs	writer.string_literal(specifier);	writer.string_literal("");	2	-
 X12-empty-list-prints-inner-space	src/domain/ts_module/module_item_printer.rs	if names.is_empty() {	if false {	1	-
 X13-separator-before-first-name	src/domain/ts_module/module_item_printer.rs	if index > 0 {	if index >= 0 {	1	-
 X14-module-form-ignored	src/domain/ts_module/module.rs	items: std::option::Option::Some(items),	items: std::option::Option::None,	1	-
@@ -274,3 +274,10 @@ X270-a-dom-spelling-is-a-type-name	src/domain/ts_module/type_name.rs	match dom |
 X271-an-empty-generic-is-built	src/domain/ts_module/generic_type.rs	match arguments.is_empty()	match false	1	-
 X272-the-digest-word-for-a-generic	tests/corpus/digest.rs	out.push_str("(ty generic ");	out.push_str("(ty gen ");	1	-
 X273-the-digest-word-for-a-named-type	tests/corpus/digest.rs	std::format!("(ty name {})", name.ident())	std::format!("(ty named {})", name.ident())	1	-
+X274-the-type-keyword-is-misspelt	src/domain/ts_module/token.rs	Token::TypeKeyword => "type",	Token::TypeKeyword => "typ",	1	-
+X275-a-type-import-prints-in-javascript	src/domain/ts_module/module_item_printer.rs	crate::domain::ts_module::projection::Projection::prints_types(projection)	true	1	-
+X276-a-type-import-prints-no-type-keyword	src/domain/ts_module/module_item_printer.rs	writer.token(crate::domain::ts_module::token::Token::TypeKeyword);	();	1	-
+X277-no-export-marker-after-an-erasure	src/domain/ts_module/module_item_printer.rs	if shown.is_empty() || (erased && !shown.iter().any(|item| is_module_declaration(item)))	if shown.is_empty()	1	-
+X278-the-digest-word-for-a-type-import	tests/corpus/digest.rs	out.push_str("(import type ");	out.push_str("(import ");	1	-
+X279-the-javascript-reading-keeps-a-type-import	tests/corpus/digest.rs	typewright::domain::ts_module::module_item::ModuleItem::ImportType { .. }	typewright::domain::ts_module::module_item::ModuleItem::Comment(_)	1	-
+X280-a-type-import-specifier-erased	src/domain/ts_module/module_item_printer.rs	writer.string_literal(specifier);	writer.string_literal("");	1	-

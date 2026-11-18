@@ -2,10 +2,11 @@
 //!
 //! One printer, two projections; the JavaScript projection is the TypeScript projection with every
 //! annotation and type node removed (plan M1B, D4; the model admits erasable syntax only, so erasure
-//! is the whole compile, Scott's R-Q). The printer asks `prints_types` at one place, the annotation
-//! slot (`annotation_printer`, used by a binding's annotation and an arrow's return annotation);
-//! nothing else reads it, which is what makes the erasure invariant hold by construction
-//! (`tests/erasure_projection.rs` proves it). Ambient `declare` items (`decl`, M1B) will print in
+//! is the whole compile, Scott's R-Q). The printer asks `prints_types` only where TypeScript syntax
+//! stands: the annotation slots (`annotation_printer`, `return_annotation_printer`), a type assertion
+//! (`expr_printer`, `as`), and a type import (`module_item_printer`, `import type`, erased whole). That is
+//! what makes the erasure invariant hold by construction (`tests/erasure_projection.rs` and the oracle's
+//! erasure check prove it). Ambient `declare` items (`decl`, M1B) will print in
 //! TypeScript and emit nothing in JavaScript.
 //!
 //! Revision History
@@ -15,6 +16,7 @@
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): docs only: the type-assertion
 //!   slot and the precedence table's reading are gone with `Expr::TypeAssertion`; `prints_types` has
 //!   one reader, the annotation slot; the invariant's proof lives in `tests/erasure_projection.rs`.
+//! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): the module paragraph lists every reader of `prints_types` (the return annotation, the type assertion and now the type import had joined the annotation slot); docs only.
 
 /// Which rendering of a typed program the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

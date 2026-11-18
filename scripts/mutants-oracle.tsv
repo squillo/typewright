@@ -37,8 +37,8 @@ O31-the-ts-label-needs-no-space	oracle/src/digest_file.rs	.and_then(|line| line.
 O32-a-missing-digest-is-skipped	oracle/src/corpus.rs	if !digests.contains(&path.with_extension("digest")) {	if false {	1	-
 O33-a-stray-digest-is-accepted	oracle/src/corpus.rs	if !typescript.contains(&path.with_extension("ts")) {	if false {	2	-
 O34-the-corpus-never-runs-the-digest-check	oracle/src/corpus.rs	crate::check_digest::check_digest(&ts_text, &js_text, kind, &digest_text).map_err(in_pair)	std::result::Result::Ok(())	1	-
-O35-the-empty-module-is-not-recognised	oracle/src/digest.rs	[oxc::ast::ast::Statement::ExportNamedDeclaration(export)] => export.specifiers.is_empty(),	[oxc::ast::ast::Statement::ExportNamedDeclaration(export)] => false,	1	-
-O36-the-empty-module-is-always-walked	oracle/src/digest.rs	if !is_the_empty_module(&parsed.program.body) {	if true {	1	-
+O35-the-empty-module-is-not-recognised	oracle/src/digest.rs	if export.specifiers.is_empty()	if !export.specifiers.is_empty()	1	-
+O36-the-empty-module-is-always-walked	oracle/src/digest.rs	for statement in read_statements(&parsed.program.body) {	for statement in &parsed.program.body {	1	-
 O37-a-non-empty-import-is-folded	oracle/src/fold_empty_imports.rs	.is_some_and(|specifiers| specifiers.is_empty())	.is_some_and(|specifiers| !specifiers.is_empty())	1	-
 O38-the-strip-never-folds	oracle/src/erase.rs	crate::fold_empty_imports::fold_empty_imports(&mut program);	();	1	oxc 0.155's strip already writes an empty named import as an import for effect, so folding its output again changes nothing; the fold stays so the comparison does not depend on that oxc behaviour (a version that kept `import {}` would still compare equal)
 O39-the-javascript-is-never-folded	oracle/src/normalise.rs	crate::fold_empty_imports::fold_empty_imports(&mut program);	();	1	-
@@ -162,3 +162,7 @@ O156-the-oracle-word-for-a-type-name-is-dom	oracle/src/digest.rs	out.push_str("(
 O157-the-oracle-word-for-a-generic	oracle/src/digest.rs	out.push_str("(ty generic ");	out.push_str("(ty gen ");	1	-
 O158-array-with-arguments-reads-as-a-generic	oracle/src/digest.rs	("Promise" | "Record" | "NodeListOf" | "Array", _) =>	("Promise" | "Record" | "NodeListOf", _) =>	1	-
 O159-a-generic-reads-its-arguments-reversed	oracle/src/digest.rs	for argument in arguments {	for argument in arguments.iter().rev() {	1	-
+O160-a-type-import-reads-as-a-value-import	oracle/src/digest.rs	out.push_str("type ");	out.push_str("");	1	-
+O161-a-type-modifier-reads-as-a-name	oracle/src/digest.rs	if named.import_kind.is_type()	if false	1	-
+O162-a-marker-beside-an-import-is-read-as-nothing	oracle/src/digest.rs	.any(oxc::ast::ast::Statement::is_module_declaration)	.any(|_| false)	1	-
+O163-a-type-only-export-marker-is-the-empty-module	oracle/src/digest.rs	&& export.export_kind.is_value()	&& true	1	-

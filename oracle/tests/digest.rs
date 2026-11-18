@@ -46,6 +46,7 @@
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): on Scott's permission (2026-11-18), the three spread rows of the two marker tests expect `(spread (name a))` in place of `(unsupported spread-argument)` and `(unsupported spread-element)`; an object-spread row keeps `(unsupported spread-property)` marked; four spread rows.
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): two rows re-pinned from `(ty dom NAME)` to `(ty name NAME)`; nothing else changed.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): rows for a named type, a generic, a nested generic and a two-argument `Promise`.
+//! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): rows for a type import, an empty type import, a per-name `type` modifier (unsupported), a last export marker read as nothing, a type-only export marker (unsupported), and an export marker beside an import (unsupported).
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -812,6 +813,60 @@ fn rows() -> std::vec::Vec<Row> {
       "(import \"x\" (names))",
       "import {} from 'x';",
       "import 'x';"
+    ),
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "a type import is not a value import",
+        "import type { A, B as C } from 'x';",
+        "(import type \"x\" (names (A A) (B C)))",
+        "import type {",
+        "import {"
+      )
+    },
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "an empty type import",
+        "import type {} from 'x';",
+        "(import type \"x\" (names))",
+        "type {}",
+        "{}"
+      )
+    },
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "a type modifier on one name is outside the grammar",
+        "import { type A, b } from 'x';",
+        "(import \"x\" (names (unsupported type-specifier) (b b)))",
+        "type A",
+        "A"
+      )
+    },
+    module(
+      "a last export marker with no import or export beside it is read as nothing",
+      "(function () {})();\nexport {};",
+      "(iife)",
+      "export {};",
+      "export {};\nexport {};"
+    ),
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "a type-only export marker is outside the grammar",
+        "export type {};",
+        "(unsupported statement)",
+        "type {}",
+        "{}"
+      )
+    },
+    module(
+      "an export marker beside an import is outside the grammar",
+      "import 'x';\nexport {};",
+      "(import \"x\") (unsupported statement)",
+      "'x'",
+      "'y'"
     ),
     module(
       "export const",

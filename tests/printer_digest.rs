@@ -32,6 +32,7 @@
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): the hand pin for a spread in a call, a `new` and an array.
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): two expected digests re-pinned from `(ty dom NAME)` to `(ty name NAME)`; nothing else changed.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): the hand pin for a named type and a generic.
+//! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): the hand pin for a type import in both readings.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1136,6 +1137,30 @@ fn a_named_type_digests_as_a_name_and_a_generic_with_its_arguments_in_order() ->
     ),
     "(program (iife (let (bind u (ty name Point))) (let (bind v (ty generic Map (ty string) (ty name Point))))))"
   );
+  Ok(())
+}
+
+#[test]
+fn a_type_import_digests_in_the_typescript_reading_only() -> Result<(), Failure> {
+  // Test: a module of a type import taking `A` and `B as C`, then a run, in both readings.
+  // Justification: written by hand from the grammar: `(import type STR (names (NAME NAME)*))` in the TypeScript
+  // reading; the JavaScript erases the import, so its reading is the run alone (the trailing `export {};` the
+  // printer adds is read as nothing).
+  let items = vec![
+    typewright::domain::ts_module::module_item::ModuleItem::ImportType {
+      specifier: String::from("x"),
+      names: vec![
+        typewright::domain::ts_module::import_name::ImportName::new(id("A")?, id("A")?),
+        typewright::domain::ts_module::import_name::ImportName::new(id("B")?, id("C")?),
+      ],
+    },
+    typewright::domain::ts_module::module_item::ModuleItem::Run(vec![]),
+  ];
+  std::assert_eq!(
+    of_items(items.clone(), true),
+    "(program (import type \"x\" (names (A A) (B C))) (iife))"
+  );
+  std::assert_eq!(of_items(items, false), "(program (iife))");
   Ok(())
 }
 
