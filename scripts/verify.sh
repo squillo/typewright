@@ -42,6 +42,7 @@
 # - 2026-10-28T17:20:00Z @AI(PRD-875-EXT P14 phase 4): a PRECONDITION before step 1: `typewright-mutate pending` must say no journal entry is pending (a possibly-mutated tree is never verified, and so never pushed); a check that cannot run fails closed.
 # - 2026-11-06T19:40:27Z @AI(PRD-875-EXT P14 phase 5): step 10 also requires the line the mutation receipt's live test prints (`mutate receipt: N gate(s), M row(s), 0 skipped`, counts above zero), and the header says a push now needs a mutation receipt.
 # - 2026-11-18T14:11:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): step 8 also requires the `svelte corpus: N component(s) verified` line (N above zero): the oracle's reading of every printed Svelte component, which the generator's tests write into the same corpus directory.
+# - 2026-11-18T23:59:11Z @AI(PRD-875-EXT, on Scott's ruling "Plain tree, no git"): a comment says "fresh export" where it said "fresh clone"; the release gate no longer clones.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -70,7 +71,7 @@ done
 # PRECONDITION, before step 1: no mutation may still be live. A mutation run writes a journal entry BEFORE it edits a
 # file and removes it only after the original bytes are verified back, so an entry that is still there means a run
 # was killed in between and a source file may hold a mutant. Verifying (or pushing: scripts/release-gate.sh runs this
-# script, and again in a fresh clone) a tree in that state would certify the mutant (Scott's "journal" ruling,
+# script, and its tests again in a fresh export) a tree in that state would certify the mutant (Scott's "journal" ruling,
 # 2026-10-27; plan P14 phase 4, ruling D2). The definition of "pending" lives in ONE place, the orchestrator's
 # `pending` command, and a tool that cannot run fails this closed.
 in_root mutate cargo run --quiet --locked -- pending --repository "$ROOT" || die "a journal entry is pending or the check could not run: a source file may still hold a mutation (run: cargo run --manifest-path mutate/Cargo.toml -- recover)"

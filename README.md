@@ -149,8 +149,8 @@ cargo run --manifest-path mutate/Cargo.toml --locked -- receipt verify --reposit
   a bad `check` is refused. A new field means a new version.
 - `scripts/release-gate.sh` is everything a tree must pass before it is pushed, in one command: `verify.sh`, every
   runner gate with one served kill per gate killed again (`run --reverify 1`), the corpus regenerated from the tree,
-  `receipt write` and `receipt verify`, and `receipt verify` again in a fresh clone of the commit. It never pushes: it
-  prints the commit that is ready, and a person pushes that exact sha.
+  `receipt write` and `receipt verify`, and `receipt verify` again in a fresh export of the commit (no `.git`). It
+  never pushes: it prints the commit that is ready, and a person pushes that exact sha.
 
 Exit codes are the names in `mutate/src/gate_exit.rs`: `Ok` 0 (the receipt describes this tree, or was written);
 `Failed` 1 (it parses but differs from the tree, or a gate did not hold); `Refused` 2 (no receipt, unreadable or
