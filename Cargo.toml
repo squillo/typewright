@@ -45,7 +45,7 @@ syntax = [
 ]
 
 [dependencies]
-hexser = "0.6.0"
+hexser = "0.7.0"
 serde_json = "1"
 thiserror = "2"
 # The Unicode identifier type (`domain::js_literal::unicode_ident`, TW-11 L14; Scott 2026-11-13 and 2026-11-15):

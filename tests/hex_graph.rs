@@ -9,6 +9,7 @@
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-2/§527 hexagonal shape): NEW.
 //! - 2026-11-18T16:40:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's word "Yes, register Name"): `Name` added, last, to the
 //!   presence list (16 to 17); no entry changed.
+//! - 2026-11-18T23:12:58Z @AI(PRD-875-EXT lane H, hexser 0.6 to 0.7, on Scott's word "Yes, all ten in 1.1.70, in parallel"): the graph cell `the_architecture_graph_has_no_findings`, with an arm that shows the reader reports a dangling edge.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -157,4 +158,36 @@ fn no_file_of_the_core_constructs_an_adapter() -> std::result::Result<(), Failur
     "let parser = boa_parser::Parser::new(source);"
   ));
   std::result::Result::Ok(())
+}
+
+#[test]
+fn the_architecture_graph_has_no_findings() {
+  // Test: the graph hexser builds from its inventory reports no finding (no short-name collision, no adapter
+  // without a proved port, no edge to an unregistered node); and a graph holding one edge between two ids that
+  // are not nodes reports exactly that edge.
+  // Justification: hexser 0.7 reports what is wrong with a graph as values; 0.6 merged a collision in silence.
+  // The second graph shows the reader can fail, so an empty answer here is a measurement and not a blind spot.
+  std::assert_eq!(
+    hexser::registry::ComponentRegistry::build_graph().findings(),
+    std::vec::Vec::<hexser::GraphFinding>::new()
+  );
+  let (source, target) = (
+    hexser::NodeId::from_name("NotANodeSource"),
+    hexser::NodeId::from_name("NotANodeTarget"),
+  );
+  let dangling = hexser::GraphBuilder::new()
+    .with_edge(hexser::HexEdge::new(
+      source,
+      target,
+      hexser::Relationship::Depends,
+    ))
+    .build();
+  std::assert_eq!(
+    dangling.findings(),
+    std::vec![hexser::GraphFinding::EdgeToUnregisteredNode {
+      source,
+      target,
+      relationship: hexser::Relationship::Depends,
+    }]
+  );
 }
