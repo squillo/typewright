@@ -23,6 +23,7 @@
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): the instance script prints through `trusted_types_printer`.
 //! - 2026-11-18T19:51:14Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): the markup is printed first with the wrapper in scope, counting its sink writes; the instance script carries the prelude when it or the markup writes a sink (alone, when the component has no statements); the TypeScript declaration moves to a module script before it.
+//! - 2026-11-18T23:10:03Z @AI(PRD-875-EXT TW-11, Trusted Types): one test, that a component writing no sink prints no module script (mutant X353 survived the M1 run without it).
 
 /// `component` as the text of a `.svelte` file, with its script in `projection`.
 pub fn print_component(
@@ -177,5 +178,45 @@ fn print_attribute(
       ));
       out.push('}');
     }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn a_component_that_writes_no_sink_prints_no_module_script_in_either_projection() {
+    // Test: a component whose one statement is `const count = 1;` and whose markup is the text `Count` prints the
+    // instance script and the markup, with no `<script module` block, in the TypeScript projection and in the
+    // JavaScript one.
+    // Justification: the module script exists only to declare `trustedTypes` for a component that has the wrapper
+    // (Scott's ruling "Module script, declare var"). A component that writes no sink prints as it did before
+    // Trusted Types; a declaration there would be a stray ambient in every typed Svelte file.
+    let name = match crate::domain::js_literal::js_ident::JsIdent::new("count") {
+      std::result::Result::Ok(name) => name,
+      std::result::Result::Err(refusal) => std::panic!("fixture name: {refusal}"),
+    };
+    let component = crate::domain::svelte::component::SvelteComponent {
+      script: std::vec![crate::domain::ts_module::stmt::Stmt::Const {
+        binding: crate::domain::ts_module::binding::Binding::untyped(name),
+        init: crate::domain::ts_module::expr::Expr::number(1.0),
+      }],
+      markup: std::vec![crate::domain::svelte::node::Node::Text(
+        std::string::String::from("Count")
+      )],
+    };
+    std::assert_eq!(
+      super::print_component(
+        &component,
+        crate::domain::ts_module::projection::Projection::TypeScript
+      ),
+      "<script lang=\"ts\">\n  const count = 1;\n</script>\nCount\n"
+    );
+    std::assert_eq!(
+      super::print_component(
+        &component,
+        crate::domain::ts_module::projection::Projection::JavaScript
+      ),
+      "<script>\n  const count = 1;\n</script>\nCount\n"
+    );
   }
 }
