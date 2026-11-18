@@ -49,6 +49,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `classes_are_emitted_for_the_oracle`: byte pins and the corpus pair `class`.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `node_list_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `nodelist`.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `an_exported_class_is_emitted_for_the_oracle`: byte pins and the corpus pair `class_module`.
+//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `optional_calls_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional_call`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -3056,5 +3057,52 @@ fn an_exported_class_is_emitted_for_the_oracle() -> Result<(), Failure> {
     "export class Counter extends Base {\n  count = 0;\n  constructor(start) {\n    super(start);\n  }\n}\nexport class Empty {}\n"
   );
   corpus::emit("class_module", &module)?;
+  Ok(())
+}
+
+#[test]
+fn optional_calls_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding an optional call alone, with arguments, on a member callee, on an optional
+  // link, continued by a member and by a call, under a `??`, as a `new` callee and as the object of an assignment
+  // target prints the pinned bytes twice and is written to the corpus as `optional_call`.
+  // Justification: an optional call is a link of its chain, so where the chain ends decides what is skipped. The
+  // oracle reads `(chain ...)` where oxc ends each chain and `optcall` for the link, so a dropped `?.` or a group
+  // the printer added or dropped makes the digests differ.
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let opt = |callee: Expr, args: Vec<Expr>| Expr::optional_call(callee, args);
+  let place = typewright::domain::ts_module::reference::Reference::Member {
+    object: Box::new(opt(name("a")?, vec![])),
+    property: member("b")?,
+  };
+  let shapes = vec![
+    opt(name("a")?, vec![]),
+    opt(name("a")?, vec![name("b")?, name("c")?]),
+    opt(Expr::member(name("a")?, member("b")?), vec![]),
+    opt(Expr::optional_member(name("a")?, member("b")?), vec![]),
+    Expr::member(opt(name("a")?, vec![]), member("c")?),
+    Expr::call(opt(name("a")?, vec![]), vec![]),
+    Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::Coalesce,
+      opt(name("f")?, vec![]),
+      Expr::string("none"),
+    ),
+    Expr::construct(opt(name("a")?, vec![]), vec![]),
+    Expr::assign(place, name("c")?),
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    shapes.into_iter().map(Stmt::Expression).collect(),
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  a?.();\n  a?.(b, c);\n  a.b?.();\n  a?.b?.();\n  a?.().c;\n  a?.()();\n  f?.() ?? 'none';\n  new (a?.())();\n  (a?.()).b = c;\n})();\n"
+  );
+  corpus::emit("optional_call", &module)?;
   Ok(())
 }

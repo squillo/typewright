@@ -45,6 +45,7 @@
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `Expr::negate`.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `Expr::As`, appended last, and `Expr::as_type`.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Expr::This`, appended last.
+//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `Expr::OptionalCall`, appended last, with `optional_call`; the `OptionalMember` doc names it as a link.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -150,8 +151,8 @@ pub enum Expr {
     rest: std::vec::Vec<(Expr, std::string::String)>,
   },
   /// `object?.property`: the property when `object` is neither `null` nor `undefined`, else `undefined`.
-  /// Appended last (TW-11 L5). It is a link of an optional CHAIN: a member access or a call built on top of
-  /// it (`a?.b.c`, `a?.b()`) belongs to the same chain and is skipped with it. It is not a `Reference`, so it
+  /// Appended last (TW-11 L5). It is a link of an optional CHAIN, as `OptionalCall` is: a member access or a call
+  /// built on top of it (`a?.b.c`, `a?.b()`) belongs to the same chain and is skipped with it. It is not a `Reference`, so it
   /// cannot be assigned to. The property is a `MemberName`, so an HTML sink name is refused here too.
   OptionalMember {
     /// The object, which may be nullish.
@@ -174,6 +175,17 @@ pub enum Expr {
   /// it is a ReferenceError when the constructor runs (the oracle parses each such program; Boa runs the ones
   /// the vectors pin).
   This,
+  /// `callee?.(arg, arg)`: the call when `callee` is neither `null` nor `undefined`, else `undefined` and no
+  /// argument is evaluated. Appended last (TW-11). The fields are `Call`'s, name for name and type for type. It is
+  /// a link of an optional chain, as `OptionalMember` is: a member access or a call built on top of it
+  /// (`a?.().b`, `a?.()()`) belongs to the same chain and is skipped with it. A member callee keeps its `this`:
+  /// `a.b?.()` calls `b` with `a` as `this`, as `a.b()` does.
+  OptionalCall {
+    /// What is called, which may be nullish; a member reference makes this a method call.
+    callee: std::boxed::Box<Expr>,
+    /// The arguments, in order; evaluated only when the callee is called.
+    args: std::vec::Vec<Expr>,
+  },
 }
 
 impl Expr {
@@ -448,6 +460,25 @@ impl Expr {
     Expr::OptionalMember {
       object: std::boxed::Box::new(object),
       property,
+    }
+  }
+
+  /// `callee?.(args)`.
+  ///
+  /// ```
+  /// let call = typewright::domain::ts_module::expr::Expr::optional_call(
+  ///   typewright::domain::ts_module::expr::Expr::null(),
+  ///   std::vec::Vec::new(),
+  /// );
+  /// std::assert!(std::matches!(
+  ///   call,
+  ///   typewright::domain::ts_module::expr::Expr::OptionalCall { .. }
+  /// ));
+  /// ```
+  pub fn optional_call(callee: Expr, args: std::vec::Vec<Expr>) -> Expr {
+    Expr::OptionalCall {
+      callee: std::boxed::Box::new(callee),
+      args,
     }
   }
 

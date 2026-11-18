@@ -51,6 +51,7 @@
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): one LAST-POSITION token, `any`.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): six LAST-POSITION tokens, `class`, `extends`, `static`, `this`, `super` and `constructor`, and a test that the first five are reserved words.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): one LAST-POSITION token, `NodeListOf`.
+//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): docs only: `?.` also opens an optional call's arguments.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -163,7 +164,7 @@ pub(crate) enum Token {
   Default,
   /// `??` (`BinaryOp::Coalesce`).
   Coalesce,
-  /// `?.` (`Expr::OptionalMember`).
+  /// `?.` (`Expr::OptionalMember`, and before the arguments of `Expr::OptionalCall`).
   OptionalDot,
   /// `throw` (`Stmt::Throw`), a reserved word, as the eight below are except `of`.
   Throw,

@@ -70,6 +70,7 @@
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `print_signature` writes its return type through `return_annotation_printer`, which groups a function type.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `(value as T)`, in its own parentheses in both projections; a value at comparison level or looser is grouped inside.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `this`.
+//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the `OptionalCall` arm (`callee?.(args)`), a link of the chain in `in_optional_chain`; one byte-pin test.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -202,6 +203,13 @@ pub(crate) fn print_expr(
     }
     crate::domain::ts_module::expr::Expr::This => {
       writer.token(crate::domain::ts_module::token::Token::This)
+    }
+    crate::domain::ts_module::expr::Expr::OptionalCall { callee, args } => {
+      print_object(writer, callee, projection);
+      writer.token(crate::domain::ts_module::token::Token::OptionalDot);
+      writer.token(crate::domain::ts_module::token::Token::OpenParen);
+      print_list(writer, args.as_slice(), projection, print_expr);
+      writer.token(crate::domain::ts_module::token::Token::CloseParen);
     }
   }
 }
@@ -521,7 +529,8 @@ fn construct_callee_is_grouped(callee: &crate::domain::ts_module::expr::Expr) ->
   loose || number || reaches_a_call(callee) || in_optional_chain(callee)
 }
 
-/// Whether `expr` is an optional link, or a member access or call whose object or callee (recursively) is one.
+/// Whether `expr` is an optional link (`?.b` or `?.()`), or a member access or call whose object or callee
+/// (recursively) is one.
 fn in_optional_chain(expr: &crate::domain::ts_module::expr::Expr) -> bool {
   match expr {
     crate::domain::ts_module::expr::Expr::OptionalMember { .. } => true,
@@ -532,6 +541,7 @@ fn in_optional_chain(expr: &crate::domain::ts_module::expr::Expr) -> bool {
       crate::domain::ts_module::reference::Reference::Index { object, .. },
     ) => in_optional_chain(object),
     crate::domain::ts_module::expr::Expr::Call { callee, .. } => in_optional_chain(callee),
+    crate::domain::ts_module::expr::Expr::OptionalCall { .. } => true,
     _ => false,
   }
 }
@@ -1599,6 +1609,47 @@ mod tests {
     };
     let assigned = crate::domain::ts_module::expr::Expr::assign(place, name("d"));
     pins(&assigned, "(a?.b).c = d", "(a?.b).c = d");
+  }
+
+  #[test]
+  fn an_optional_call_prints_its_chain_and_is_grouped_where_a_chain_may_not_stand() {
+    // Test: `a?.()` and `a?.(b, c)`; `a.b?.()` keeps the member callee; `a?.().b` and `a?.()()` continue the chain
+    // with no group; a loose callee is grouped, `(a || b)?.()`; a chain as a `new` callee and as the object of an
+    // assignment target is grouped.
+    // Justification: an optional call is a link of the chain, so what follows it is skipped with it; `new a?.()()`
+    // and `a?.().b = c` are SyntaxErrors, so those two groups are required, and a group anywhere else would end
+    // the chain early.
+    let member = |text: &str| match crate::domain::ts_module::member_name::MemberName::new(text) {
+      std::result::Result::Ok(name) => name,
+      std::result::Result::Err(refusal) => std::panic!("{refusal}"),
+    };
+    let opt = |callee, args| crate::domain::ts_module::expr::Expr::optional_call(callee, args);
+    pins(&opt(name("a"), std::vec![]), "a?.()", "a?.()");
+    pins(
+      &opt(name("a"), std::vec![name("b"), name("c")]),
+      "a?.(b, c)",
+      "a?.(b, c)",
+    );
+    pins(&opt(dot(name("a"), "b"), std::vec![]), "a.b?.()", "a.b?.()");
+    pins(&dot(opt(name("a"), std::vec![]), "b"), "a?.().b", "a?.().b");
+    let called =
+      crate::domain::ts_module::expr::Expr::call(opt(name("a"), std::vec![]), std::vec![]);
+    pins(&called, "a?.()()", "a?.()()");
+    let either = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Or,
+      name("a"),
+      name("b"),
+    );
+    pins(&opt(either, std::vec![]), "(a || b)?.()", "(a || b)?.()");
+    let made =
+      crate::domain::ts_module::expr::Expr::construct(opt(name("a"), std::vec![]), std::vec![]);
+    pins(&made, "new (a?.())()", "new (a?.())()");
+    let place = crate::domain::ts_module::reference::Reference::Member {
+      object: std::boxed::Box::new(opt(name("a"), std::vec![])),
+      property: member("b"),
+    };
+    let assigned = crate::domain::ts_module::expr::Expr::assign(place, name("c"));
+    pins(&assigned, "(a?.()).b = c", "(a?.()).b = c");
   }
 
   #[test]

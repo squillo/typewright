@@ -42,6 +42,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): eight class rows: fields, a constructor and a method reading `this`; a derived constructor calling `super`; members named like modifiers; a grouped base; a typed class; and the marked forms (a getter, a readonly field, `implements`).
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): one `NodeListOf` row, in a union.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): one `export class` row.
+//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): on Scott's permission (2026-11-18), the optional-call row expects `(optcall ...)` in place of `(unsupported optional-call)`; two optional-call rows; one optional-index row keeps a still-unsupported link of the family marked.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1199,11 +1200,32 @@ fn rows() -> std::vec::Vec<Row> {
       "(a?.b)()"
     ),
     js(
-      "an optional call is outside the grammar",
+      "an optional call is in the grammar since TW-11 (Scott's permission for this row, 2026-11-18)",
       "x(a?.());",
-      "(expr (call (name x) (chain (unsupported optional-call))))",
+      "(expr (call (name x) (chain (optcall (name a)))))",
       "a?.()",
       "a()"
+    ),
+    js(
+      "an optional call on a member keeps the member as its callee",
+      "x(a.b?.(c));",
+      "(expr (call (name x) (chain (optcall (member (name a) b) (name c)))))",
+      "a.b?.(c)",
+      "a?.b(c)"
+    ),
+    js(
+      "a member after an optional call is in the same chain",
+      "x(a?.().b);",
+      "(expr (call (name x) (chain (member (optcall (name a)) b))))",
+      "a?.().b",
+      "(a?.()).b"
+    ),
+    js(
+      "an optional index is outside the grammar",
+      "x(a?.['b']);",
+      "(expr (call (name x) (chain (unsupported optional-index))))",
+      "a?.['b']",
+      "a['b']"
     ),
     js(
       "a throw",

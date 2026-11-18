@@ -256,3 +256,8 @@ X252-a-node-interface-skips-its-check	src/domain/ts_module/node_interface.rs	mat
 X253-the-digest-word-for-a-node-list	tests/corpus/digest.rs	"(ty nodelist ",	"(ty nodes ",	1	-
 X254-an-exported-class-prints-no-export	src/domain/ts_module/module_item_printer.rs	writer.token(crate::domain::ts_module::token::Token::Export);	();	6	-
 X255-the-digest-of-an-exported-class-drops-export	tests/corpus/digest.rs	class_digest("(export ", declared, typed, out);	class_digest("(", declared, typed, out);	1	-
+X256-an-optional-call-prints-no-optional-dot	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::OptionalDot);	();	2	-
+X257-an-optional-call-is-not-a-link-of-its-chain	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::expr::Expr::OptionalCall { .. } => true,	crate::domain::ts_module::expr::Expr::OptionalCall { .. } => false,	1	-
+X258-an-optional-call-binds-like-an-assignment	src/domain/ts_module/precedence.rs	crate::domain::ts_module::expr::Expr::OptionalCall { .. } => Precedence::Call,	crate::domain::ts_module::expr::Expr::OptionalCall { .. } => Precedence::Assignment,	1	-
+X259-the-digest-word-for-an-optional-call	tests/corpus/digest.rs	out.push_str("(optcall ");	out.push_str("(call ");	1	-
+X260-an-optional-call-is-not-wrapped-in-the-digest	tests/corpus/digest.rs	typewright::domain::ts_module::expr::Expr::OptionalCall { .. } => true,	typewright::domain::ts_module::expr::Expr::OptionalCall { .. } => false,	1	-

@@ -26,7 +26,10 @@
 //! EXPR    := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!          | (index EXPR (str STR)) | (index EXPR (num NUM))
 //!          | (call EXPR EXPR*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
-//!          | (unary not|typeof EXPR) | (binary eq|ne|and|or|instanceof|add|gt|sub|mul|div|rem|lt|le|ge EXPR EXPR) | (object (entry STR EXPR)*)
+//!          | (unary not|typeof|neg EXPR) | (binary eq|ne|and|or|coalesce|pow|in|instanceof|add|gt|sub|mul|div|rem|lt|le|ge EXPR EXPR)
+//!          | (object (entry STR EXPR)*)
+//!          | (chain EXPR)   around the member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
+//!            or (optcall EXPR EXPR*)
 //!          | (cond EXPR EXPR EXPR) | (this) | (super EXPR*)   the call that opens a derived constructor
 //!          | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] (body STMT*)) | (await EXPR)
 //!          | (template STR (EXPR STR)+)   the COOKED text of each part; a template with no hole is unsupported
@@ -79,6 +82,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): a class declaration is `(class NAME [(extends EXPR)] MEMBER*)` with `(field …)`, `(constructor …)` and `(method …)` members in source order, else `(unsupported class-form)` or `(unsupported class-member)`; `this` is `(this)`; a call of `super` is `(super EXPR*)`.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf<T>` is `(ty nodelist TYPE)`.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `export class` is `(export class …)`; `class_digest` takes the opening, as `function_digest` does, and a statement's digest is unchanged.
+//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): an optional call `EXPR?.(...)` is `(optcall EXPR EXPR*)`, in place of `(unsupported optional-call)` (Scott's permission for the row, 2026-11-18); the grammar block now lists the optional chain and the operator words it lacked (`neg`, `coalesce`, `pow`, `in`).
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -568,7 +572,8 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
       out.push(')');
     }
     // An optional chain: `(chain X)` around the member or call that ends it. A link inside it that is
-    // optional is `optmember`. The wrapper is what tells `a?.b.c` (one chain) from `(a?.b).c` (a member of one).
+    // optional is `optmember` or `optcall`. The wrapper is what tells `a?.b.c` (one chain) from `(a?.b).c` (a
+    // member of one).
     oxc::ast::ast::Expression::ChainExpression(chain) => {
       out.push_str("(chain ");
       match &chain.expression {
@@ -830,12 +835,8 @@ fn index_digest(access: &oxc::ast::ast::ComputedMemberExpression, out: &mut Sink
   out.push(')');
 }
 
-/// `(call EXPR EXPR*)`.
+/// `(call EXPR EXPR*)`, or `(optcall EXPR EXPR*)` for an optional call `EXPR?.(...)`, a link of its chain.
 fn call_digest(call: &oxc::ast::ast::CallExpression, out: &mut Sink<'_>) {
-  if call.optional {
-    out.push_str("(unsupported optional-call)");
-    return;
-  }
   if call.type_arguments.is_some() {
     out.push_str("(unsupported call-type-arguments)");
     return;
@@ -844,7 +845,10 @@ fn call_digest(call: &oxc::ast::ast::CallExpression, out: &mut Sink<'_>) {
   match &call.callee {
     oxc::ast::ast::Expression::Super(_) => out.push_str("(super"),
     callee => {
-      out.push_str("(call ");
+      out.push_str(match call.optional {
+        true => "(optcall ",
+        false => "(call ",
+      });
       expr(callee, out);
     }
   }

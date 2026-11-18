@@ -27,13 +27,14 @@
 //! EXPR     := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!           | (index EXPR (str STR)) | (index EXPR (num NUM))
 //!           | (call EXPR EXPR*) | (arrow (params BIND*) BODY) | (arrow (params BIND*) (returns TYPE) BODY)
-//!           | (assign EXPR EXPR) | (unary not|typeof EXPR) | (binary OP EXPR EXPR) | (object (entry STR EXPR)*)
+//!           | (assign EXPR EXPR) | (unary not|typeof|neg EXPR) | (binary OP EXPR EXPR) | (object (entry STR EXPR)*)
 //!           | (cond EXPR EXPR EXPR) | (this)
 //!           | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] BODY) | (await EXPR)
 //!           | (template STR (EXPR STR)+)       the text parts as the MODEL holds them, a hole between each two
 //!           | (chain EXPR)   around a member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
+//!             or (optcall EXPR EXPR*)
 //! BODY     := (body STMT*)
-//! OP       := eq | ne | and | or | instanceof | add | gt | sub | mul | div | rem | lt | le | ge
+//! OP       := eq | ne | and | or | coalesce | pow | in | instanceof | add | gt | sub | mul | div | rem | lt | le | ge
 //! TYPE     := (ty dom NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
 //!           | (ty union TYPE TYPE+)                               nested unions are FLATTENED
 //!           | (ty undefined) | (ty unknown) | (ty any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE)
@@ -85,6 +86,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `(class …)` with its fields, constructor (a derived one's body opens with `(expr (super …))`) and methods, and `(this)`.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `(ty nodelist (ty dom NAME))`.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `(export class …)` for `ModuleItem::ExportClass`; `class_digest` takes the opening, as `function_digest` does, and a statement's digest is unchanged.
+//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): an optional call is `(optcall EXPR EXPR*)`, a link of the chain; the grammar block lists it, and also the operator words it lacked (`neg`, `coalesce`, `pow`, `in`).
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -491,7 +493,8 @@ fn expr(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
   }
 }
 
-/// Whether `value` is an optional link, or a member access or call whose object or callee (recursively) is one.
+/// Whether `value` is an optional link (`?.b` or `?.()`), or a member access or call whose object or callee
+/// (recursively) is one.
 fn in_optional_chain(value: &typewright::domain::ts_module::expr::Expr) -> bool {
   match value {
     typewright::domain::ts_module::expr::Expr::OptionalMember { .. } => true,
@@ -502,6 +505,7 @@ fn in_optional_chain(value: &typewright::domain::ts_module::expr::Expr) -> bool 
       typewright::domain::ts_module::reference::Reference::Index { object, .. },
     ) => in_optional_chain(object),
     typewright::domain::ts_module::expr::Expr::Call { callee, .. } => in_optional_chain(callee),
+    typewright::domain::ts_module::expr::Expr::OptionalCall { .. } => true,
     _ => false,
   }
 }
@@ -717,6 +721,15 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
     typewright::domain::ts_module::expr::Expr::Await(operand) => {
       out.push_str("(await ");
       expr(operand, typed, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::expr::Expr::OptionalCall { callee, args } => {
+      out.push_str("(optcall ");
+      link(callee, typed, out);
+      for arg in args {
+        out.push(' ');
+        expr(arg, typed, out);
+      }
       out.push(')');
     }
   }

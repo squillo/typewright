@@ -20,6 +20,7 @@
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the vector for `switch`.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the vector for `as`: its group holds and it ends an optional chain.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the vector for classes: a derived constructor's super call runs first and its fields are set when it returns.
+//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the vector for an optional call: a method keeps its `this`, a nullish callee skips its arguments and the rest of its chain.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1333,6 +1334,108 @@ fn a_derived_class_runs_its_super_call_first_and_its_fields_after_it()
       json(serde_json::json!(true)),
       json(serde_json::json!(1)),
     ]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn an_optional_call_keeps_its_this_and_skips_its_arguments_when_the_callee_is_nullish()
+-> std::result::Result<(), Failure> {
+  // Test: `class Holder { v = 3; get() { return this.v; } }`, `const h = new Holder()`, `const missing = null`;
+  // `h.get?.()` is 3; `missing?.(boom())` is undefined and `boom`, which is not defined, is never read;
+  // `missing?.().x` is undefined; `missing?.() ?? 'none'` is the fallback.
+  // Justification: the engine runs the JavaScript projection. A printer that dropped the member callee's object
+  // would lose `this` (a TypeError reading `v`); one that evaluated the arguments, or ended the chain before
+  // `.x`, would throw a ReferenceError or a TypeError here.
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let member = |text: &str| typewright::domain::ts_module::member_name::MemberName::new(text);
+  let holder = typewright::domain::ts_module::class_decl::ClassDecl::new(
+    ident("Holder")?,
+    std::option::Option::None,
+    std::vec![typewright::domain::ts_module::class_field::ClassField {
+      name: member("v")?,
+      is_static: false,
+      ty: std::option::Option::None,
+      init: std::option::Option::Some(crate::common::Expr::number(3.0)),
+    }],
+    std::option::Option::None,
+    std::vec![typewright::domain::ts_module::class_method::ClassMethod {
+      name: member("get")?,
+      is_static: false,
+      is_async: false,
+      params: std::vec![],
+      returns: std::option::Option::None,
+      body: std::vec![crate::common::Stmt::Return(std::option::Option::Some(
+        crate::common::Expr::Reference(
+          typewright::domain::ts_module::reference::Reference::member(
+            crate::common::Expr::This,
+            member("v")?,
+          )
+        )
+      ))],
+    }],
+  )?;
+  let missing_call = |args| -> std::result::Result<crate::common::Expr, Failure> {
+    std::result::Result::Ok(crate::common::Expr::optional_call(
+      crate::common::name("missing")?,
+      args,
+    ))
+  };
+  let body = std::vec![
+    crate::common::Stmt::Class(holder),
+    crate::common::bind(
+      "h",
+      crate::common::Expr::construct(crate::common::name("Holder")?, std::vec![])
+    )?,
+    crate::common::bind("missing", crate::common::Expr::null())?,
+    crate::common::set_global(
+      "called",
+      crate::common::Expr::optional_call(
+        crate::common::Expr::member(crate::common::name("h")?, member("get")?),
+        std::vec![],
+      ),
+    )?,
+    crate::common::set_global(
+      "skipped",
+      missing_call(std::vec![crate::common::Expr::call(
+        crate::common::name("boom")?,
+        std::vec![]
+      )])?,
+    )?,
+    crate::common::set_global(
+      "after",
+      crate::common::Expr::member(missing_call(std::vec![])?, member("x")?),
+    )?,
+    crate::common::set_global(
+      "fallback",
+      crate::common::Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::Coalesce,
+        missing_call(std::vec![])?,
+        crate::common::text("none"),
+      ),
+    )?,
+  ];
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    body,
+    std::vec![],
+    &["called", "skipped", "after", "fallback"],
+  )?)?;
+  let read = |index: usize| outcome.values[index].value.clone();
+  std::assert_eq!(
+    read(0),
+    typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(3))
+  );
+  std::assert_eq!(
+    read(1),
+    typewright::domain::vectors::read_value::ReadValue::Undefined
+  );
+  std::assert_eq!(
+    read(2),
+    typewright::domain::vectors::read_value::ReadValue::Undefined
+  );
+  std::assert_eq!(
+    read(3),
+    typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!("none"))
   );
   std::result::Result::Ok(())
 }
