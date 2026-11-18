@@ -26,13 +26,14 @@
 //! BIND     := (bind NAME) | (bind NAME TYPE)                    TYPE only in the TypeScript projection
 //! EXPR     := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!           | (index EXPR (str STR)) | (index EXPR (num NUM))
-//!           | (call EXPR EXPR*) | (arrow (params BIND*) BODY) | (arrow (params BIND*) (returns TYPE) BODY)
+//!           | (call EXPR ARG*) | (arrow (params BIND*) BODY) | (arrow (params BIND*) (returns TYPE) BODY)
 //!           | (assign EXPR EXPR) | (unary not|typeof|neg EXPR) | (binary OP EXPR EXPR) | (object (entry STR EXPR)*)
 //!           | (cond EXPR EXPR EXPR) | (this)
-//!           | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] BODY) | (await EXPR)
+//!           | (new EXPR ARG*) | (array ARG*) | (asyncarrow (params BIND*) [(returns TYPE)] BODY) | (await EXPR)
 //!           | (template STR (EXPR STR)+)       the text parts as the MODEL holds them, a hole between each two
 //!           | (chain EXPR)   around a member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
-//!             or (optcall EXPR EXPR*)
+//!             or (optcall EXPR ARG*)
+//! ARG      := EXPR | (spread EXPR)                           an argument, or an item of an array
 //! BODY     := (body STMT*)
 //! OP       := eq | ne | and | or | coalesce | pow | in | instanceof | add | gt | sub | mul | div | rem | lt | le | ge
 //! TYPE     := (ty dom NAME) | (ty void) | (ty null) | (ty string) | (ty number) | (ty boolean)
@@ -87,6 +88,7 @@
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `(ty nodelist (ty dom NAME))`.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `(export class …)` for `ModuleItem::ExportClass`; `class_digest` takes the opening, as `function_digest` does, and a statement's digest is unchanged.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): an optional call is `(optcall EXPR EXPR*)`, a link of the chain; the grammar block lists it, and also the operator words it lacked (`neg`, `coalesce`, `pow`, `in`).
+//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): an argument or array item is `EXPR` or `(spread EXPR)` (`argument`), in a call, a `new`, an optional call and an array.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -560,7 +562,7 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       link(callee, typed, out);
       for arg in args {
         out.push(' ');
-        expr(arg, typed, out);
+        argument(arg, typed, out);
       }
       out.push(')');
     }
@@ -728,7 +730,7 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       link(callee, typed, out);
       for arg in args {
         out.push(' ');
-        expr(arg, typed, out);
+        argument(arg, typed, out);
       }
       out.push(')');
     }
@@ -738,7 +740,7 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
 /// `(new CALLEE ARG*)`.
 fn construct_digest(
   callee: &typewright::domain::ts_module::expr::Expr,
-  args: &[typewright::domain::ts_module::expr::Expr],
+  args: &[typewright::domain::ts_module::argument::Argument],
   typed: bool,
   out: &mut String,
 ) {
@@ -746,23 +748,39 @@ fn construct_digest(
   expr(callee, typed, out);
   for arg in args {
     out.push(' ');
-    expr(arg, typed, out);
+    argument(arg, typed, out);
   }
   out.push(')');
 }
 
-/// `(array ITEM*)`.
+/// `(array ARG*)`.
 fn array_digest(
-  items: &[typewright::domain::ts_module::expr::Expr],
+  items: &[typewright::domain::ts_module::argument::Argument],
   typed: bool,
   out: &mut String,
 ) {
   out.push_str("(array");
   for item in items {
     out.push(' ');
-    expr(item, typed, out);
+    argument(item, typed, out);
   }
   out.push(')');
+}
+
+/// One argument or array item: `EXPR` for a value, `(spread EXPR)` for a spread.
+fn argument(
+  item: &typewright::domain::ts_module::argument::Argument,
+  typed: bool,
+  out: &mut String,
+) {
+  match item {
+    typewright::domain::ts_module::argument::Argument::Value(value) => expr(value, typed, out),
+    typewright::domain::ts_module::argument::Argument::Spread(iterable) => {
+      out.push_str("(spread ");
+      expr(iterable, typed, out);
+      out.push(')');
+    }
+  }
 }
 
 /// A name or member read, as the expression it is.

@@ -66,7 +66,7 @@ O60-the-conditional-digests-its-alternate-as-its-consequent	oracle/src/digest.rs
 O61-the-oxc-digest-word-for-greater-than	oracle/src/digest.rs	BinaryOperator::GreaterThan => "gt",	BinaryOperator::GreaterThan => "ge",	1	-
 O62-a-new-expression-digests-as-newx	oracle/src/digest.rs	out.push_str("(new ");	out.push_str("(newx ");	1	-
 O63-an-array-digests-as-arrayx	oracle/src/digest.rs	out.push_str("(array");	out.push_str("(arrayx");	1	-
-O64-a-spread-element-is-marked-as-an-argument	oracle/src/digest.rs	out.push_str("(unsupported spread-element)");	out.push_str("(unsupported spread-argument)");	1	-
+O64-a-spread-item-reads-as-its-operand	oracle/src/digest.rs	oxc::ast::ast::ArrayExpressionElement::SpreadElement(spread) => spread_digest(spread, out),	oxc::ast::ast::ArrayExpressionElement::SpreadElement(spread) => expr(&spread.argument, out),	1	-
 O65-an-array-hole-is-marked-as-a-spread	oracle/src/digest.rs	out.push_str("(unsupported array-hole)");	out.push_str("(unsupported spread-element)");	1	-
 O66-the-oxc-digest-word-for-subtraction	oracle/src/digest.rs	BinaryOperator::Subtraction => "sub",	BinaryOperator::Subtraction => "subtract",	1	-
 O67-the-oxc-digest-word-for-multiplication	oracle/src/digest.rs	BinaryOperator::Multiplication => "mul",	BinaryOperator::Multiplication => "times",	1	-
@@ -156,3 +156,5 @@ O150-a-node-list-is-unread	oracle/src/digest.rs	("NodeListOf", [value]) => {	("N
 O151-the-oracle-word-for-a-node-list	oracle/src/digest.rs	out.push_str("(ty nodelist ");	out.push_str("(ty nodes ");	1	-
 O152-an-exported-class-is-unread	oracle/src/digest.rs	oxc::ast::ast::Declaration::ClassDeclaration(class) => class_digest(class, "(export ", out),	oxc::ast::ast::Declaration::ClassDeclaration(_) => out.push_str("(unsupported export-declaration)"),	1	-
 O153-an-optional-call-reads-as-a-call	oracle/src/digest.rs	true => "(optcall ",	true => "(call ",	1	-
+O154-the-oracle-word-for-a-spread	oracle/src/digest.rs	out.push_str("(spread ");	out.push_str("(splat ");	1	-
+O155-a-spread-argument-reads-as-its-operand	oracle/src/digest.rs	spread_digest(spread, out);	expr(&spread.argument, out);	1	-

@@ -25,13 +25,14 @@
 //! BIND    := (bind NAME [TYPE])     TYPE only where the TypeScript parse carries one
 //! EXPR    := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!          | (index EXPR (str STR)) | (index EXPR (num NUM))
-//!          | (call EXPR EXPR*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
+//!          | (call EXPR ARG*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
 //!          | (unary not|typeof|neg EXPR) | (binary eq|ne|and|or|coalesce|pow|in|instanceof|add|gt|sub|mul|div|rem|lt|le|ge EXPR EXPR)
 //!          | (object (entry STR EXPR)*)
 //!          | (chain EXPR)   around the member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
-//!            or (optcall EXPR EXPR*)
-//!          | (cond EXPR EXPR EXPR) | (this) | (super EXPR*)   the call that opens a derived constructor
-//!          | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] (body STMT*)) | (await EXPR)
+//!            or (optcall EXPR ARG*)
+//! ARG     := EXPR | (spread EXPR)   an argument, or an item of an array; an array hole is unsupported
+//!          | (cond EXPR EXPR EXPR) | (this) | (super ARG*)   the call that opens a derived constructor
+//!          | (new EXPR ARG*) | (array ARG*) | (asyncarrow (params BIND*) [(returns TYPE)] (body STMT*)) | (await EXPR)
 //!          | (template STR (EXPR STR)+)   the COOKED text of each part; a template with no hole is unsupported
 //! TYPE    := (ty dom NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
 //!          | (ty undefined|unknown|any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE) | (ty nodelist TYPE)
@@ -83,6 +84,7 @@
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf<T>` is `(ty nodelist TYPE)`.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `export class` is `(export class …)`; `class_digest` takes the opening, as `function_digest` does, and a statement's digest is unchanged.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): an optional call `EXPR?.(...)` is `(optcall EXPR EXPR*)`, in place of `(unsupported optional-call)` (Scott's permission for the row, 2026-11-18); the grammar block now lists the optional chain and the operator words it lacked (`neg`, `coalesce`, `pow`, `in`).
+//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): a spread argument (in a call and a `new`) and a spread array item are `(spread EXPR)` in place of `(unsupported spread-argument)` and `(unsupported spread-element)` (Scott's permission for those rows, 2026-11-18); an object spread stays `(unsupported spread-property)`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -670,7 +672,7 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
   }
 }
 
-/// A `new` expression: `(new CALLEE ARG*)`. Type arguments and a spread argument are marked, never skipped.
+/// A `new` expression: `(new CALLEE ARG*)`. Type arguments are marked, never skipped.
 fn construct_digest(construct: &oxc::ast::ast::NewExpression, out: &mut Sink<'_>) {
   if construct.type_arguments.is_some() {
     out.push_str("(unsupported type-arguments)");
@@ -680,23 +682,37 @@ fn construct_digest(construct: &oxc::ast::ast::NewExpression, out: &mut Sink<'_>
   expr(&construct.callee, out);
   for argument in &construct.arguments {
     out.push(' ');
-    match argument.as_expression() {
-      std::option::Option::Some(value) => expr(value, out),
-      std::option::Option::None => out.push_str("(unsupported spread-argument)"),
-    }
+    argument_digest(argument, out);
   }
   out.push(')');
 }
 
-/// An array literal: `(array ITEM*)`. A spread element and a hole are marked, never skipped.
+/// One argument of a call or a `new`: `EXPR`, or `(spread EXPR)` for `...EXPR`.
+fn argument_digest(argument: &oxc::ast::ast::Argument, out: &mut Sink<'_>) {
+  if let oxc::ast::ast::Argument::SpreadElement(spread) = argument {
+    spread_digest(spread, out);
+    return;
+  }
+  match argument.as_expression() {
+    std::option::Option::Some(value) => expr(value, out),
+    std::option::Option::None => out.push_str("(unsupported argument)"),
+  }
+}
+
+/// `(spread EXPR)`, for `...EXPR` among the arguments of a call or a `new`, or the items of an array.
+fn spread_digest(spread: &oxc::ast::ast::SpreadElement, out: &mut Sink<'_>) {
+  out.push_str("(spread ");
+  expr(&spread.argument, out);
+  out.push(')');
+}
+
+/// An array literal: `(array ARG*)`. A hole is marked, never skipped.
 fn array_digest(array: &oxc::ast::ast::ArrayExpression, out: &mut Sink<'_>) {
   out.push_str("(array");
   for element in &array.elements {
     out.push(' ');
     match element {
-      oxc::ast::ast::ArrayExpressionElement::SpreadElement(_) => {
-        out.push_str("(unsupported spread-element)");
-      }
+      oxc::ast::ast::ArrayExpressionElement::SpreadElement(spread) => spread_digest(spread, out),
       oxc::ast::ast::ArrayExpressionElement::Elision(_) => {
         out.push_str("(unsupported array-hole)");
       }
@@ -854,10 +870,7 @@ fn call_digest(call: &oxc::ast::ast::CallExpression, out: &mut Sink<'_>) {
   }
   for argument in &call.arguments {
     out.push(' ');
-    match argument.as_expression() {
-      std::option::Option::Some(value) => expr(value, out),
-      std::option::Option::None => out.push_str("(unsupported spread-argument)"),
-    }
+    argument_digest(argument, out);
   }
   out.push(')');
 }

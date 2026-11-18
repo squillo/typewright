@@ -49,7 +49,7 @@ X45-the-open-bracket-prints-a-paren	src/domain/ts_module/token.rs	Token::OpenBra
 X46-the-close-bracket-prints-a-paren	src/domain/ts_module/token.rs	Token::CloseBracket => "]"	Token::CloseBracket => ")"	1	-
 X47-a-construct-callee-never-groups-a-call	src/domain/ts_module/expr_printer.rs	|| reaches_a_call(callee)	|| false	1	-
 X48-a-construct-callee-is-never-grouped	src/domain/ts_module/expr_printer.rs	construct_callee_is_grouped(callee),	false,	1	-
-X49-an-array-drops-its-items	src/domain/ts_module/expr_printer.rs	print_list(writer, items, projection, print_expr);	();	1	-
+X49-an-array-drops-its-items	src/domain/ts_module/expr_printer.rs	print_list(writer, items, projection, print_argument);	();	1	-
 X50-an-array-opens-with-the-close-bracket	src/domain/ts_module/expr_printer.rs	Token::OpenBracket);	Token::CloseBracket);	1	-
 X51-a-construct-prints-an-open-paren-for-new	src/domain/ts_module/expr_printer.rs	Token::New);	Token::OpenParen);	1	-
 X52-house-double-quotes-single	src/domain/ts_module/print_style.rs	PrintStyle::HouseDouble => crate::domain::js_literal::quote_style::QuoteStyle::Double,	PrintStyle::HouseDouble => crate::domain::js_literal::quote_style::QuoteStyle::Single,	1	-
@@ -261,3 +261,6 @@ X257-an-optional-call-is-not-a-link-of-its-chain	src/domain/ts_module/expr_print
 X258-an-optional-call-binds-like-an-assignment	src/domain/ts_module/precedence.rs	crate::domain::ts_module::expr::Expr::OptionalCall { .. } => Precedence::Call,	crate::domain::ts_module::expr::Expr::OptionalCall { .. } => Precedence::Assignment,	1	-
 X259-the-digest-word-for-an-optional-call	tests/corpus/digest.rs	out.push_str("(optcall ");	out.push_str("(call ");	1	-
 X260-an-optional-call-is-not-wrapped-in-the-digest	tests/corpus/digest.rs	typewright::domain::ts_module::expr::Expr::OptionalCall { .. } => true,	typewright::domain::ts_module::expr::Expr::OptionalCall { .. } => false,	1	-
+X261-the-spread-token-is-misspelt	src/domain/ts_module/token.rs	Token::Spread => "...",	Token::Spread => "..",	1	-
+X262-a-spread-prints-no-dots	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::Spread);	();	1	-
+X263-the-digest-word-for-a-spread	tests/corpus/digest.rs	out.push_str("(spread ");	out.push_str("(splat ");	1	-

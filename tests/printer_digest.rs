@@ -29,6 +29,7 @@
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `NodeListOf`.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): the hand pin for `export class`.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the hand pin for an optional call.
+//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): the hand pin for a spread in a call, a `new` and an array.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1146,6 +1147,37 @@ fn an_optional_call_digests_as_a_link_of_its_chain() -> Result<(), Failure> {
   std::assert_eq!(
     of_expr(member(Expr::optional_call(name("a")?, vec![]), "d")?),
     "(program (iife (expr (chain (member (optcall (name a)) d)))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_spread_digests_with_its_own_word_where_it_stands() -> Result<(), Failure> {
+  // Test: `f(a, ...b)` is `(call (name f) (name a) (spread (name b)))`; `new F(...a)` is `(new (name F) (spread
+  // (name a)))`; `[...a, b]` is `(array (spread (name a)) (name b))`.
+  // Justification: written by hand from the grammar's `ARG := EXPR | (spread EXPR)`. A spread digested as its bare
+  // operand would let a printer that dropped the `...` agree with the model.
+  type Arg = typewright::domain::ts_module::argument::Argument;
+  std::assert_eq!(
+    of_expr(Expr::call_with(
+      name("f")?,
+      vec![Arg::Value(name("a")?), Arg::Spread(name("b")?)]
+    )),
+    "(program (iife (expr (call (name f) (name a) (spread (name b))))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::construct_with(
+      name("F")?,
+      vec![Arg::Spread(name("a")?)]
+    )),
+    "(program (iife (expr (new (name F) (spread (name a))))))"
+  );
+  std::assert_eq!(
+    of_expr(Expr::array_with(vec![
+      Arg::Spread(name("a")?),
+      Arg::Value(name("b")?)
+    ])),
+    "(program (iife (expr (array (spread (name a)) (name b)))))"
   );
   Ok(())
 }

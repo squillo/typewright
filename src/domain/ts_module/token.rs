@@ -52,6 +52,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): six LAST-POSITION tokens, `class`, `extends`, `static`, `this`, `super` and `constructor`, and a test that the first five are reserved words.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): one LAST-POSITION token, `NodeListOf`.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): docs only: `?.` also opens an optional call's arguments.
+//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): one LAST-POSITION token, `...`.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -217,6 +218,8 @@ pub(crate) enum Token {
   Constructor,
   /// `NodeListOf` (`TsType::NodeListOf`). Appended last (TW-11 L10).
   NodeListOfType,
+  /// `...`, before a spread argument or item (`argument::Argument::Spread`). Appended last (TW-11).
+  Spread,
 }
 
 impl Token {
@@ -302,6 +305,7 @@ impl Token {
       Token::Super => "super",
       Token::Constructor => "constructor",
       Token::NodeListOfType => "NodeListOf",
+      Token::Spread => "...",
     }
   }
 }
@@ -309,7 +313,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 79] = [
+  const ALL: [super::Token; 80] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -389,6 +393,7 @@ mod tests {
     super::Token::Super,
     super::Token::Constructor,
     super::Token::NodeListOfType,
+    super::Token::Spread,
   ];
 
   #[test]

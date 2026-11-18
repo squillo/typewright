@@ -43,6 +43,7 @@
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): one `NodeListOf` row, in a union.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): one `export class` row.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): on Scott's permission (2026-11-18), the optional-call row expects `(optcall ...)` in place of `(unsupported optional-call)`; two optional-call rows; one optional-index row keeps a still-unsupported link of the family marked.
+//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): on Scott's permission (2026-11-18), the three spread rows of the two marker tests expect `(spread (name a))` in place of `(unsupported spread-argument)` and `(unsupported spread-element)`; an object-spread row keeps `(unsupported spread-property)` marked; four spread rows.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1228,6 +1229,34 @@ fn rows() -> std::vec::Vec<Row> {
       "a['b']"
     ),
     js(
+      "a spread among the arguments of a call",
+      "x(a, ...b, c);",
+      "(expr (call (name x) (name a) (spread (name b)) (name c)))",
+      "...b",
+      "b"
+    ),
+    js(
+      "a spread among the arguments of a new",
+      "x(new F(...a));",
+      "(expr (call (name x) (new (name F) (spread (name a)))))",
+      "...a",
+      "a"
+    ),
+    js(
+      "a spread among the items of an array",
+      "x([...a, b]);",
+      "(expr (call (name x) (array (spread (name a)) (name b))))",
+      "[...a, b]",
+      "[a, b]"
+    ),
+    js(
+      "a spread takes a whole conditional",
+      "x(...a ? b : c);",
+      "(expr (call (name x) (spread (cond (name a) (name b) (name c)))))",
+      "...a ? b : c",
+      "...a"
+    ),
+    js(
       "a throw",
       "throw a;",
       "(throw (name a))",
@@ -1493,9 +1522,14 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
     ),
     ("template", wrapped("x(`t`);"), "(unsupported expression)"),
     (
-      "spread",
+      "a spread argument is in the grammar since TW-11 (Scott's permission for this row, 2026-11-18)",
       wrapped("x(...a);"),
-      "(unsupported spread-argument)",
+      "(spread (name a))",
+    ),
+    (
+      "an object spread",
+      wrapped("x({ ...a });"),
+      "(unsupported spread-property)",
     ),
     (
       "compound assignment",
@@ -1621,16 +1655,16 @@ fn the_new_nodes_mark_what_their_grammar_does_not_cover_never_skipping_it() {
   let wrapped = |statement: &str| std::format!("(function () {{\n  {statement}\n}})();\n");
   for (label, language, text, marker) in [
     (
-      "a spread argument to new",
+      "a spread argument to new is in the grammar since TW-11 (Scott's permission for this row, 2026-11-18)",
       javascript,
       wrapped("x(new Foo(...a));"),
-      "(unsupported spread-argument)",
+      "(spread (name a))",
     ),
     (
-      "a spread array element",
+      "a spread array element is in the grammar since TW-11 (Scott's permission for this row, 2026-11-18)",
       javascript,
       wrapped("x([...a]);"),
-      "(unsupported spread-element)",
+      "(spread (name a))",
     ),
     (
       "an array hole",

@@ -71,6 +71,7 @@
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `(value as T)`, in its own parentheses in both projections; a value at comparison level or looser is grouped inside.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `this`.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the `OptionalCall` arm (`callee?.(args)`), a link of the chain in `in_optional_chain`; one byte-pin test.
+//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): a call's, a `new`'s, an optional call's and an array's items print through `print_argument` (`...` before a spread, never grouped); one byte-pin test.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -86,7 +87,7 @@ pub(crate) fn print_expr(
     crate::domain::ts_module::expr::Expr::Call { callee, args } => {
       print_object(writer, callee, projection);
       writer.token(crate::domain::ts_module::token::Token::OpenParen);
-      print_list(writer, args.as_slice(), projection, print_expr);
+      print_list(writer, args.as_slice(), projection, print_argument);
       writer.token(crate::domain::ts_module::token::Token::CloseParen);
     }
     crate::domain::ts_module::expr::Expr::Arrow {
@@ -208,7 +209,7 @@ pub(crate) fn print_expr(
       print_object(writer, callee, projection);
       writer.token(crate::domain::ts_module::token::Token::OptionalDot);
       writer.token(crate::domain::ts_module::token::Token::OpenParen);
-      print_list(writer, args.as_slice(), projection, print_expr);
+      print_list(writer, args.as_slice(), projection, print_argument);
       writer.token(crate::domain::ts_module::token::Token::CloseParen);
     }
   }
@@ -496,7 +497,7 @@ fn print_conditional(
 fn print_construct(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
   callee: &crate::domain::ts_module::expr::Expr,
-  args: &[crate::domain::ts_module::expr::Expr],
+  args: &[crate::domain::ts_module::argument::Argument],
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::New);
@@ -508,7 +509,7 @@ fn print_construct(
     projection,
   );
   writer.token(crate::domain::ts_module::token::Token::OpenParen);
-  print_list(writer, args, projection, print_expr);
+  print_list(writer, args, projection, print_argument);
   writer.token(crate::domain::ts_module::token::Token::CloseParen);
 }
 
@@ -565,12 +566,30 @@ fn reaches_a_call(expr: &crate::domain::ts_module::expr::Expr) -> bool {
 /// assignment level so none is grouped.
 fn print_array(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  items: &[crate::domain::ts_module::expr::Expr],
+  items: &[crate::domain::ts_module::argument::Argument],
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::OpenBracket);
-  print_list(writer, items, projection, print_expr);
+  print_list(writer, items, projection, print_argument);
   writer.token(crate::domain::ts_module::token::Token::CloseBracket);
+}
+
+/// Writes one argument or array item: a value as it is, a spread as `...` and its operand. The operand is an
+/// assignment-level expression in the grammar and the model has no comma node, so it is never grouped.
+fn print_argument(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  argument: &crate::domain::ts_module::argument::Argument,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  match argument {
+    crate::domain::ts_module::argument::Argument::Value(value) => {
+      print_expr(writer, value, projection)
+    }
+    crate::domain::ts_module::argument::Argument::Spread(iterable) => {
+      writer.token(crate::domain::ts_module::token::Token::Spread);
+      print_expr(writer, iterable, projection);
+    }
+  }
 }
 
 /// Writes `expr`, inside parentheses when `wrap` holds.
@@ -1650,6 +1669,57 @@ mod tests {
     };
     let assigned = crate::domain::ts_module::expr::Expr::assign(place, name("c"));
     pins(&assigned, "(a?.()).b = c", "(a?.()).b = c");
+  }
+
+  #[test]
+  fn a_spread_prints_where_an_argument_or_an_item_stands_and_is_never_grouped() {
+    // Test: `f(...a)`, `f(a, ...b, c)`, `new F(...a)`, `a?.(...b)`, `[...a, b]`; a spread of a conditional, of an
+    // assignment and of an arrow is not grouped.
+    // Justification: a spread's operand is an AssignmentExpression, so `...a ? b : c` spreads the whole
+    // conditional; a group there would be harmless but is not the printer's rule, and the pins fix the bytes.
+    type Arg = crate::domain::ts_module::argument::Argument;
+    let call = |items| crate::domain::ts_module::expr::Expr::call_with(name("f"), items);
+    pins(
+      &call(std::vec![Arg::Spread(name("a"))]),
+      "f(...a)",
+      "f(...a)",
+    );
+    pins(
+      &call(std::vec![
+        Arg::Value(name("a")),
+        Arg::Spread(name("b")),
+        Arg::Value(name("c")),
+      ]),
+      "f(a, ...b, c)",
+      "f(a, ...b, c)",
+    );
+    let made = crate::domain::ts_module::expr::Expr::construct_with(
+      name("F"),
+      std::vec![Arg::Spread(name("a"))],
+    );
+    pins(&made, "new F(...a)", "new F(...a)");
+    let maybe = crate::domain::ts_module::expr::Expr::optional_call_with(
+      name("a"),
+      std::vec![Arg::Spread(name("b"))],
+    );
+    pins(&maybe, "a?.(...b)", "a?.(...b)");
+    let items = crate::domain::ts_module::expr::Expr::array_with(std::vec![
+      Arg::Spread(name("a")),
+      Arg::Value(name("b")),
+    ]);
+    pins(&items, "[...a, b]", "[...a, b]");
+    let either = crate::domain::ts_module::expr::Expr::conditional(name("a"), name("b"), name("c"));
+    pins(
+      &call(std::vec![Arg::Spread(either)]),
+      "f(...a ? b : c)",
+      "f(...a ? b : c)",
+    );
+    let set = crate::domain::ts_module::expr::Expr::assign(place("a"), name("b"));
+    pins(
+      &call(std::vec![Arg::Spread(set)]),
+      "f(...a = b)",
+      "f(...a = b)",
+    );
   }
 
   #[test]

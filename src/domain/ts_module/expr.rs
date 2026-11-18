@@ -46,6 +46,7 @@
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `Expr::As`, appended last, and `Expr::as_type`.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Expr::This`, appended last.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `Expr::OptionalCall`, appended last, with `optional_call`; the `OptionalMember` doc names it as a link.
+//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread; Scott's ruling 2026-11-18 "Argument lists hold Argument"): `Call`, `Construct`, `OptionalCall` and `Array` hold `Argument`s; `call`, `construct`, `optional_call` and `array` still take `Vec<Expr>` (each a value); `call_with`, `construct_with`, `optional_call_with` and `array_with` take `Argument`s. Three in-file tests that spell the nodes directly wrap each item in `Argument::Value`; the programs they expect are unchanged.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -58,8 +59,8 @@ pub enum Expr {
   Call {
     /// What is called; a member reference makes this a method call.
     callee: std::boxed::Box<Expr>,
-    /// The arguments, in order.
-    args: std::vec::Vec<Expr>,
+    /// The arguments, in order; a spread passes each value of an iterable.
+    args: std::vec::Vec<crate::domain::ts_module::argument::Argument>,
   },
   /// `(param, param): returns => { body }`; the annotations print in the TypeScript projection only.
   Arrow {
@@ -116,12 +117,12 @@ pub enum Expr {
   Construct {
     /// What is constructed; a name or a member path prints `new Foo()` and `new a.b.C()`.
     callee: std::boxed::Box<Expr>,
-    /// The arguments, in order.
-    args: std::vec::Vec<Expr>,
+    /// The arguments, in order; a spread passes each value of an iterable.
+    args: std::vec::Vec<crate::domain::ts_module::argument::Argument>,
   },
-  /// `[item, item]`, the items in order (`[]` when empty). A primary; an item is an assignment-level expression,
-  /// so the printer never groups one.
-  Array(std::vec::Vec<Expr>),
+  /// `[item, item]`, the items in order (`[]` when empty). A primary; an item is a value or a spread, each an
+  /// assignment-level expression, so the printer never groups one.
+  Array(std::vec::Vec<crate::domain::ts_module::argument::Argument>),
   /// `async (param, param): returns => { body }`: an arrow whose body may `await` and whose call returns a
   /// promise. A sibling of `Arrow`, appended last (TW-11 L2), so an existing arrow's shape and bytes are
   /// untouched.
@@ -184,7 +185,7 @@ pub enum Expr {
     /// What is called, which may be nullish; a member reference makes this a method call.
     callee: std::boxed::Box<Expr>,
     /// The arguments, in order; evaluated only when the callee is called.
-    args: std::vec::Vec<Expr>,
+    args: std::vec::Vec<crate::domain::ts_module::argument::Argument>,
   },
 }
 
@@ -230,8 +231,37 @@ impl Expr {
     ))
   }
 
-  /// `callee(args…)`.
+  /// `callee(args…)`, each argument a value.
   pub fn call(callee: Expr, args: std::vec::Vec<Expr>) -> Expr {
+    Expr::call_with(
+      callee,
+      args
+        .into_iter()
+        .map(crate::domain::ts_module::argument::Argument::Value)
+        .collect(),
+    )
+  }
+
+  /// `callee(args…)`, where an argument may be a spread.
+  ///
+  /// ```
+  /// let call = typewright::domain::ts_module::expr::Expr::call_with(
+  ///   typewright::domain::ts_module::expr::Expr::ident(
+  ///     typewright::domain::js_literal::js_ident::JsIdent::new("f")?,
+  ///   ),
+  ///   std::vec![typewright::domain::ts_module::argument::Argument::Spread(
+  ///     typewright::domain::ts_module::expr::Expr::ident(
+  ///       typewright::domain::js_literal::js_ident::JsIdent::new("items")?,
+  ///     ),
+  ///   )],
+  /// );
+  /// std::assert!(std::matches!(call, typewright::domain::ts_module::expr::Expr::Call { .. }));
+  /// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
+  /// ```
+  pub fn call_with(
+    callee: Expr,
+    args: std::vec::Vec<crate::domain::ts_module::argument::Argument>,
+  ) -> Expr {
     Expr::Call {
       callee: std::boxed::Box::new(callee),
       args,
@@ -405,6 +435,20 @@ impl Expr {
   /// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
   /// ```
   pub fn construct(callee: Expr, args: std::vec::Vec<Expr>) -> Expr {
+    Expr::construct_with(
+      callee,
+      args
+        .into_iter()
+        .map(crate::domain::ts_module::argument::Argument::Value)
+        .collect(),
+    )
+  }
+
+  /// `new callee(args…)`, where an argument may be a spread.
+  pub fn construct_with(
+    callee: Expr,
+    args: std::vec::Vec<crate::domain::ts_module::argument::Argument>,
+  ) -> Expr {
     Expr::Construct {
       callee: std::boxed::Box::new(callee),
       args,
@@ -424,6 +468,16 @@ impl Expr {
   /// ));
   /// ```
   pub fn array(items: std::vec::Vec<Expr>) -> Expr {
+    Expr::Array(
+      items
+        .into_iter()
+        .map(crate::domain::ts_module::argument::Argument::Value)
+        .collect(),
+    )
+  }
+
+  /// `[items…]`, where an item may be a spread.
+  pub fn array_with(items: std::vec::Vec<crate::domain::ts_module::argument::Argument>) -> Expr {
     Expr::Array(items)
   }
 
@@ -463,7 +517,7 @@ impl Expr {
     }
   }
 
-  /// `callee?.(args)`.
+  /// `callee?.(args)`, each argument a value.
   ///
   /// ```
   /// let call = typewright::domain::ts_module::expr::Expr::optional_call(
@@ -476,6 +530,20 @@ impl Expr {
   /// ));
   /// ```
   pub fn optional_call(callee: Expr, args: std::vec::Vec<Expr>) -> Expr {
+    Expr::optional_call_with(
+      callee,
+      args
+        .into_iter()
+        .map(crate::domain::ts_module::argument::Argument::Value)
+        .collect(),
+    )
+  }
+
+  /// `callee?.(args…)`, where an argument may be a spread.
+  pub fn optional_call_with(
+    callee: Expr,
+    args: std::vec::Vec<crate::domain::ts_module::argument::Argument>,
+  ) -> Expr {
     Expr::OptionalCall {
       callee: std::boxed::Box::new(callee),
       args,
@@ -560,8 +628,8 @@ mod tests {
           property: member_name("toggle"),
         },
       )),
-      args: std::vec![super::Expr::Literal(
-        crate::domain::ts_module::literal::Literal::Boolean(true)
+      args: std::vec![crate::domain::ts_module::argument::Argument::Value(
+        super::Expr::Literal(crate::domain::ts_module::literal::Literal::Boolean(true))
       )],
     };
     std::assert_eq!(built, spelled);
@@ -679,7 +747,12 @@ mod tests {
 
   /// The callee and arguments of a call or a construct: one or-pattern, which compiles only while the two nodes
   /// carry the same field names and the same field types.
-  fn callee_and_args(value: &super::Expr) -> std::option::Option<(&super::Expr, &[super::Expr])> {
+  fn callee_and_args(
+    value: &super::Expr,
+  ) -> std::option::Option<(
+    &super::Expr,
+    &[crate::domain::ts_module::argument::Argument],
+  )> {
     match value {
       super::Expr::Call { callee, args } | super::Expr::Construct { callee, args } => {
         std::option::Option::Some((&**callee, args.as_slice()))
@@ -700,7 +773,10 @@ mod tests {
     );
     let spelled = super::Expr::Construct {
       callee: std::boxed::Box::new(super::Expr::ident(ident("Foo"))),
-      args: std::vec![super::Expr::boolean(true), super::Expr::null()],
+      args: std::vec![
+        crate::domain::ts_module::argument::Argument::Value(super::Expr::boolean(true)),
+        crate::domain::ts_module::argument::Argument::Value(super::Expr::null()),
+      ],
     };
     std::assert_eq!(built, spelled);
     let called = super::Expr::call(
@@ -725,8 +801,8 @@ mod tests {
     std::assert_eq!(
       built,
       super::Expr::Array(std::vec![
-        super::Expr::string("a"),
-        super::Expr::number(2.0)
+        crate::domain::ts_module::argument::Argument::Value(super::Expr::string("a")),
+        crate::domain::ts_module::argument::Argument::Value(super::Expr::number(2.0))
       ])
     );
     std::assert_ne!(
@@ -739,6 +815,54 @@ mod tests {
     std::assert_eq!(
       super::Expr::array(std::vec![]),
       super::Expr::Array(std::vec::Vec::new())
+    );
+  }
+
+  #[test]
+  fn the_with_builders_keep_each_spread_where_it_was_given() {
+    // Test: `call_with`, `construct_with`, `optional_call_with` and `array_with` build their node with the items
+    // as given, a spread in the middle staying a spread in the middle; the plain builders make every item a value.
+    // Justification: `f(a, ...b)` and `f(...a, b)` are different programs, so a builder may neither move a spread
+    // nor turn one into a value.
+    type Arg = crate::domain::ts_module::argument::Argument;
+    let items = || {
+      std::vec![
+        Arg::Value(super::Expr::ident(ident("a"))),
+        Arg::Spread(super::Expr::ident(ident("b"))),
+      ]
+    };
+    let callee = || super::Expr::ident(ident("f"));
+    std::assert_eq!(
+      super::Expr::call_with(callee(), items()),
+      super::Expr::Call {
+        callee: std::boxed::Box::new(callee()),
+        args: items(),
+      }
+    );
+    std::assert_eq!(
+      super::Expr::construct_with(callee(), items()),
+      super::Expr::Construct {
+        callee: std::boxed::Box::new(callee()),
+        args: items(),
+      }
+    );
+    std::assert_eq!(
+      super::Expr::optional_call_with(callee(), items()),
+      super::Expr::OptionalCall {
+        callee: std::boxed::Box::new(callee()),
+        args: items(),
+      }
+    );
+    std::assert_eq!(
+      super::Expr::array_with(items()),
+      super::Expr::Array(items())
+    );
+    std::assert_eq!(
+      super::Expr::call(callee(), std::vec![super::Expr::ident(ident("a"))]),
+      super::Expr::call_with(
+        callee(),
+        std::vec![Arg::Value(super::Expr::ident(ident("a")))]
+      )
     );
   }
 }

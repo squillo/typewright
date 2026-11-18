@@ -50,6 +50,7 @@
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `node_list_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `nodelist`.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `an_exported_class_is_emitted_for_the_oracle`: byte pins and the corpus pair `class_module`.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `optional_calls_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional_call`.
+//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): `spreads_are_emitted_for_the_oracle`: byte pins and the corpus pair `spread`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -3104,5 +3105,53 @@ fn optional_calls_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  a?.();\n  a?.(b, c);\n  a.b?.();\n  a?.b?.();\n  a?.().c;\n  a?.()();\n  f?.() ?? 'none';\n  new (a?.())();\n  (a?.()).b = c;\n})();\n"
   );
   corpus::emit("optional_call", &module)?;
+  Ok(())
+}
+
+#[test]
+fn spreads_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding a spread alone and among values in a call, in a `new`, in an optional call and
+  // in an array, and a spread of a conditional, prints the pinned bytes twice and is written to the corpus as
+  // `spread`.
+  // Justification: the oracle reads `(spread ...)` where oxc finds `...`, so a dropped or moved spread, or a
+  // conditional the printer cut short, makes the digests differ.
+  type Arg = typewright::domain::ts_module::argument::Argument;
+  let shapes = vec![
+    Expr::call_with(name("f")?, vec![Arg::Spread(name("a")?)]),
+    Expr::call_with(
+      name("f")?,
+      vec![
+        Arg::Value(name("a")?),
+        Arg::Spread(name("b")?),
+        Arg::Value(name("c")?),
+      ],
+    ),
+    Expr::construct_with(name("F")?, vec![Arg::Spread(name("a")?)]),
+    Expr::optional_call_with(name("g")?, vec![Arg::Spread(name("a")?)]),
+    Expr::array_with(vec![Arg::Spread(name("a")?), Arg::Value(name("b")?)]),
+    Expr::call_with(
+      name("f")?,
+      vec![Arg::Spread(Expr::conditional(
+        name("a")?,
+        name("b")?,
+        name("c")?,
+      ))],
+    ),
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    shapes.into_iter().map(Stmt::Expression).collect(),
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  f(...a);\n  f(a, ...b, c);\n  new F(...a);\n  g?.(...a);\n  [...a, b];\n  f(...a ? b : c);\n})();\n"
+  );
+  corpus::emit("spread", &module)?;
   Ok(())
 }

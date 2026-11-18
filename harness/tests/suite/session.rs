@@ -21,6 +21,7 @@
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the vector for `as`: its group holds and it ends an optional chain.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the vector for classes: a derived constructor's super call runs first and its fields are set when it returns.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the vector for an optional call: a method keeps its `this`, a nullish callee skips its arguments and the rest of its chain.
+//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): the vector for spread: into a call's parameters, into a constructor's, and into an array.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1436,6 +1437,124 @@ fn an_optional_call_keeps_its_this_and_skips_its_arguments_when_the_callee_is_nu
   std::assert_eq!(
     read(3),
     typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!("none"))
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_spread_passes_each_value_of_its_iterable_in_order() -> std::result::Result<(), Failure> {
+  // Test: `const xs = [1, 2]`; `const sum3 = (a, b, c) => { return a * 100 + b * 10 + c; }`; `sum3(...xs, 3)` is
+  // 123 and `sum3(3, ...xs)` is 312; `[0, ...xs, ...xs]` is `[0, 1, 2, 1, 2]`; `new Pair(...xs)` for `class Pair {
+  // constructor(a, b) { this.sum = a * 10 + b; } }` has `sum` 12.
+  // Justification: the engine runs the JavaScript projection. A printer that dropped a `...` would pass the array
+  // as one value (a NaN sum, a nested array); one that moved a spread would reorder the digits.
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let member = |text: &str| typewright::domain::ts_module::member_name::MemberName::new(text);
+  type Arg = typewright::domain::ts_module::argument::Argument;
+  type Op = typewright::domain::ts_module::binary_op::BinaryOp;
+  let number = crate::common::Expr::number;
+  let times = |value, by| crate::common::Expr::binary(Op::Multiply, value, number(by));
+  let plus = |left, right| crate::common::Expr::binary(Op::Add, left, right);
+  let param =
+    |text: &str| -> std::result::Result<typewright::domain::ts_module::binding::Binding, Failure> {
+      std::result::Result::Ok(typewright::domain::ts_module::binding::Binding::untyped(
+        ident(text)?,
+      ))
+    };
+  let sum3 = crate::common::Expr::arrow(
+    std::vec![param("a")?, param("b")?, param("c")?],
+    std::option::Option::None,
+    std::vec![crate::common::Stmt::Return(std::option::Option::Some(
+      plus(
+        plus(
+          times(crate::common::name("a")?, 100.0),
+          times(crate::common::name("b")?, 10.0)
+        ),
+        crate::common::name("c")?,
+      )
+    ))],
+  );
+  let pair = typewright::domain::ts_module::class_decl::ClassDecl::new(
+    ident("Pair")?,
+    std::option::Option::None,
+    std::vec![],
+    std::option::Option::Some(
+      typewright::domain::ts_module::class_constructor::ClassConstructor {
+        params: std::vec![param("a")?, param("b")?],
+        super_args: std::option::Option::None,
+        body: std::vec![crate::common::Stmt::Expression(
+          crate::common::Expr::assign(
+            typewright::domain::ts_module::reference::Reference::member(
+              crate::common::Expr::This,
+              member("sum")?,
+            ),
+            plus(
+              times(crate::common::name("a")?, 10.0),
+              crate::common::name("b")?
+            ),
+          )
+        )],
+      },
+    ),
+    std::vec![],
+  )?;
+  let xs = || -> std::result::Result<Arg, Failure> {
+    std::result::Result::Ok(Arg::Spread(crate::common::name("xs")?))
+  };
+  let body = std::vec![
+    crate::common::Stmt::Class(pair),
+    crate::common::bind(
+      "xs",
+      crate::common::Expr::array(std::vec![number(1.0), number(2.0)])
+    )?,
+    crate::common::bind("sum3", sum3)?,
+    crate::common::set_global(
+      "front",
+      crate::common::Expr::call_with(
+        crate::common::name("sum3")?,
+        std::vec![xs()?, Arg::Value(number(3.0))],
+      ),
+    )?,
+    crate::common::set_global(
+      "back",
+      crate::common::Expr::call_with(
+        crate::common::name("sum3")?,
+        std::vec![Arg::Value(number(3.0)), xs()?],
+      ),
+    )?,
+    crate::common::set_global(
+      "items",
+      crate::common::Expr::array_with(std::vec![Arg::Value(number(0.0)), xs()?, xs()?]),
+    )?,
+    crate::common::set_global(
+      "pairSum",
+      crate::common::Expr::member(
+        crate::common::Expr::construct_with(crate::common::name("Pair")?, std::vec![xs()?]),
+        member("sum")?,
+      ),
+    )?,
+  ];
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    body,
+    std::vec![],
+    &["front", "back", "items", "pairSum"],
+  )?)?;
+  let read = |index: usize| outcome.values[index].value.clone();
+  std::assert_eq!(
+    read(0),
+    typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(123))
+  );
+  std::assert_eq!(
+    read(1),
+    typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(312))
+  );
+  std::assert_eq!(
+    read(2),
+    typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!([0, 1, 2, 1, 2]))
+  );
+  std::assert_eq!(
+    read(3),
+    typewright::domain::vectors::read_value::ReadValue::Json(serde_json::json!(12))
   );
   std::result::Result::Ok(())
 }
