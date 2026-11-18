@@ -44,6 +44,7 @@
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `Expr::index`, a read of `Reference::Index`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `Expr::negate`.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `Expr::As`, appended last, and `Expr::as_type`.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Expr::This`, appended last.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -168,6 +169,11 @@ pub enum Expr {
     /// The type it is asserted to have.
     ty: crate::domain::ts_module::types::TsType,
   },
+  /// `this`. Appended last (TW-11 L8). The model does not check where it stands: at a module's top level it is
+  /// `undefined`, inside an arrow it is the enclosing function's, and in a derived class's `super(…)` arguments
+  /// it is a ReferenceError when the constructor runs (the oracle parses each such program; Boa runs the ones
+  /// the vectors pin).
+  This,
 }
 
 impl Expr {

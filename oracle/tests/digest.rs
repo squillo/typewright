@@ -39,6 +39,7 @@
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): four `switch` rows: cases and a default, a default first, a case body that is not a block, an empty switch.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): six type rows: `any`, a function type, a function type grouped in a union, an object type, and the two marked forms (a readonly member, an optional parameter).
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): three `as` rows: an assertion, one ending a chain, one of a sum under a product.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): eight class rows: fields, a constructor and a method reading `this`; a derived constructor calling `super`; members named like modifiers; a grouped base; a typed class; and the marked forms (a getter, a readonly field, `implements`).
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -686,6 +687,62 @@ fn rows() -> std::vec::Vec<Row> {
       "(expr (call (name x) (binary mul (as (binary add (name a) (name b)) (ty number)) (num 0x4000000000000000))))",
       "(a + b as number) * 2",
       "a + (b as number) * 2"
+    ),
+    js(
+      "a class with a field, a constructor and a method",
+      "class A { x = 1; constructor(p) { this.x = p; } m() { return this.x; } }",
+      "(class A (field x (init (num 0x3ff0000000000000))) (constructor (params (bind p)) (body (expr (assign (member (this) x) (name p))))) (method m (params) (body (return (member (this) x)))))",
+      "x = 1",
+      "x = 2"
+    ),
+    js(
+      "a derived class calls super first",
+      "class A extends B { constructor(p) { super(p, 1); } }",
+      "(class A (extends (name B)) (constructor (params (bind p)) (body (expr (super (name p) (num 0x3ff0000000000000))))))",
+      "super(p, 1)",
+      "super(p)"
+    ),
+    js(
+      "members named like modifiers",
+      "class A { static; static static = 2; static async get() {} async() {} }",
+      "(class A (field static) (field static static (init (num 0x4000000000000000))) (method static async get (params) (body)) (method async (params) (body)))",
+      "static;",
+      "static x;"
+    ),
+    js(
+      "a class base looser than a call is grouped",
+      "class A extends (a || b) {}",
+      "(class A (extends (binary or (name a) (name b))))",
+      "a || b",
+      "a && b"
+    ),
+    js(
+      "a getter is outside the grammar",
+      "class A { get a() { return 1; } }",
+      "(class A (unsupported class-member))",
+      "get a()",
+      "a()"
+    ),
+    ts(
+      "a typed class",
+      "class A { x: number; m(a: string): void {} }",
+      "(class A (field x (ty number)) (method m (params (bind a (ty string))) (returns (ty void)) (body)))",
+      "x: number",
+      "x: string"
+    ),
+    ts(
+      "a readonly field is outside the grammar",
+      "class A { readonly x = 1; }",
+      "(class A (unsupported class-member))",
+      "readonly x",
+      "x"
+    ),
+    ts(
+      "an implementing class is outside the grammar",
+      "class A implements B {}",
+      "(unsupported class-form)",
+      " implements B",
+      ""
     ),
     module(
       "import for effect",

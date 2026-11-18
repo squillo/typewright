@@ -46,6 +46,7 @@
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `a_switch_is_emitted_for_the_oracle`: byte pins and the corpus pair `switch`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `any_function_and_object_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `fntypes`.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `assertions_are_emitted_for_the_oracle`: byte pins and the corpus pair `assert`.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `classes_are_emitted_for_the_oracle`: byte pins and the corpus pair `class`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2768,5 +2769,184 @@ fn assertions_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  (a as string);\n  (a as HTMLElement).b;\n  (a + b as number) * 2;\n  ((a > b) as boolean);\n  (a?.b as string).c;\n  ({} as Record< string, number>);\n  const v = (a as unknown);\n})();\n"
   );
   corpus::emit("assert", &module)?;
+  Ok(())
+}
+
+#[test]
+fn classes_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script declaring a base class with a typed static field, a typed field with no value, a
+  // field with one, a constructor, a method that reads and writes `this` and a static async method; a derived
+  // class whose constructor calls `super(start, 'x')` first; a class whose instance and static members are each
+  // named `static`, `get` and `async`; an empty class; and two derived classes with no body, one whose base is grouped. It prints the
+  // pinned bytes twice and is written to the corpus as `class`.
+  // Justification: oxc reads each class back, so a member printed in another order, a field run into the next
+  // member, a `super` call not first, or a base read as part of a looser expression gives a digest that differs
+  // from the model's; every annotation is gone from the JavaScript, which the erasure check compares with oxc's
+  // own strip, and a member named like a modifier reads as a name only because of what follows it.
+  type Ty = typewright::domain::ts_module::types::TsType;
+  type Field = typewright::domain::ts_module::class_field::ClassField;
+  type Method = typewright::domain::ts_module::class_method::ClassMethod;
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let this = |text: &str| -> Result<typewright::domain::ts_module::reference::Reference, Failure> {
+    Ok(typewright::domain::ts_module::reference::Reference::member(
+      Expr::This,
+      member(text)?,
+    ))
+  };
+  let field =
+    |text: &str, is_static: bool, ty: Option<Ty>, init: Option<Expr>| -> Result<Field, Failure> {
+      Ok(Field {
+        name: member(text)?,
+        is_static,
+        ty,
+        init,
+      })
+    };
+  let method = |text: &str, is_static: bool, is_async: bool| -> Result<Method, Failure> {
+    Ok(Method {
+      name: member(text)?,
+      is_static,
+      is_async,
+      params: vec![],
+      returns: None,
+      body: vec![],
+    })
+  };
+  let class =
+    |text: &str,
+     extends: Option<Expr>,
+     fields: Vec<Field>,
+     constructor: Option<typewright::domain::ts_module::class_constructor::ClassConstructor>,
+     methods: Vec<Method>|
+     -> Result<Stmt, Failure> {
+      Ok(Stmt::Class(
+        typewright::domain::ts_module::class_decl::ClassDecl::new(
+          ident(text)?,
+          extends,
+          fields,
+          constructor,
+          methods,
+        )?,
+      ))
+    };
+  let count = || -> Result<Expr, Failure> { Ok(Expr::Reference(this("count")?)) };
+  let counter = class(
+    "Counter",
+    None,
+    vec![
+      field("made", true, Some(Ty::Number), Some(Expr::number(0.0)))?,
+      field("count", false, Some(Ty::Number), None)?,
+      field("label", false, None, Some(Expr::string("c")))?,
+    ],
+    Some(
+      typewright::domain::ts_module::class_constructor::ClassConstructor {
+        params: vec![typewright::domain::ts_module::binding::Binding::typed(
+          ident("start")?,
+          Ty::Number,
+        )],
+        super_args: None,
+        body: vec![Stmt::Expression(Expr::assign(
+          this("count")?,
+          name("start")?,
+        ))],
+      },
+    ),
+    vec![
+      Method {
+        name: member("step")?,
+        is_static: false,
+        is_async: false,
+        params: vec![typewright::domain::ts_module::binding::Binding::typed(
+          ident("by")?,
+          Ty::Number,
+        )],
+        returns: Some(Ty::Number),
+        body: vec![
+          Stmt::Expression(Expr::assign(
+            this("count")?,
+            Expr::binary(
+              typewright::domain::ts_module::binary_op::BinaryOp::Add,
+              count()?,
+              name("by")?,
+            ),
+          )),
+          Stmt::Return(Some(count()?)),
+        ],
+      },
+      method("load", true, true)?,
+    ],
+  )?;
+  let named = class(
+    "Named",
+    Some(name("Counter")?),
+    vec![],
+    Some(
+      typewright::domain::ts_module::class_constructor::ClassConstructor {
+        params: vec![typewright::domain::ts_module::binding::Binding::untyped(
+          ident("start")?,
+        )],
+        super_args: Some(vec![name("start")?, Expr::string("x")]),
+        body: vec![Stmt::Expression(Expr::assign(
+          this("label")?,
+          Expr::string("n"),
+        ))],
+      },
+    ),
+    vec![],
+  )?;
+  let odd = class(
+    "Odd",
+    None,
+    vec![
+      field("static", false, None, None)?,
+      field("get", false, None, Some(Expr::number(1.0)))?,
+      field("static", true, None, Some(Expr::number(2.0)))?,
+    ],
+    None,
+    vec![
+      method("async", false, false)?,
+      method("get", true, false)?,
+      method("async", true, true)?,
+    ],
+  )?;
+  let either = Expr::binary(
+    typewright::domain::ts_module::binary_op::BinaryOp::Or,
+    name("a")?,
+    name("b")?,
+  );
+  let body = vec![
+    counter,
+    named,
+    odd,
+    class("Empty", None, vec![], None, vec![])?,
+    class("Late", Some(either), vec![], None, vec![])?,
+    class(
+      "Made",
+      Some(Expr::call(name("make")?, vec![])),
+      vec![],
+      None,
+      vec![],
+    )?,
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  class Counter {\n    static made = 0;\n    count;\n    label = 'c';\n    constructor(start) {\n      this.count = start;\n    }\n    step(by) {\n      this.count = this.count + by;\n      return this.count;\n    }\n    static async load() {}\n  }\n  class Named extends Counter {\n    constructor(start) {\n      super(start, 'x');\n      this.label = 'n';\n    }\n  }\n  class Odd {\n    static;\n    get = 1;\n    static static = 2;\n    async() {}\n    static get() {}\n    static async async() {}\n  }\n  class Empty {}\n  class Late extends (a || b) {}\n  class Made extends make() {}\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  class Counter {\n    static made: number = 0;\n    count: number;\n    label = 'c';\n    constructor(start: number) {\n      this.count = start;\n    }\n    step(by: number): number {\n      this.count = this.count + by;\n      return this.count;\n    }\n    static async load() {}\n  }\n  class Named extends Counter {\n    constructor(start) {\n      super(start, 'x');\n      this.label = 'n';\n    }\n  }\n  class Odd {\n    static;\n    get = 1;\n    static static = 2;\n    async() {}\n    static get() {}\n    static async async() {}\n  }\n  class Empty {}\n  class Late extends (a || b) {}\n  class Made extends make() {}\n})();\n"
+  );
+  corpus::emit("class", &module)?;
   Ok(())
 }

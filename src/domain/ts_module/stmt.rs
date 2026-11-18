@@ -23,6 +23,7 @@
 //! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `Stmt::Function`, appended last: a function declaration (`function_decl::FunctionDecl`).
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, appended last.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `Switch`, appended last.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Class`, appended last.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -109,4 +110,7 @@ pub enum Stmt {
     /// The statements of `default:`; `None` prints no `default`.
     default: std::option::Option<std::vec::Vec<Stmt>>,
   },
+  /// `class Name[ extends Base] { … }` (`class_decl::ClassDecl`, checked when built). A declaration ends at its
+  /// closing brace: it takes no semicolon. Appended last (TW-11 L8).
+  Class(crate::domain::ts_module::class_decl::ClassDecl),
 }

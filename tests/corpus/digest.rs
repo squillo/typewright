@@ -17,6 +17,8 @@
 //!           | (block STMT*) | (if EXPR (then STMT*)) | (if EXPR (then STMT*) (else STMT*)) | COMMENT
 //!           | (throw EXPR) | (try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])
 //!           | (forof NAME EXPR (body STMT*)) | (while EXPR (body STMT*)) | (break) | (continue)
+//!           | (class NAME [(extends EXPR)] (field [static] NAME [TYPE] [(init EXPR)])* [(constructor (params BIND*)
+//!             (body [(expr (super EXPR*))] STMT*))] (method [static] [async] NAME (params BIND*) [(returns TYPE)] BODY)*)
 //! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
 //! FUNCTION := ([async] function NAME (params BIND*) BODY) | ([async] function NAME (params BIND*) (returns TYPE) BODY)
 //!             a STMT; as an ITEM it is (export function NAME ...)
@@ -26,7 +28,7 @@
 //!           | (index EXPR (str STR)) | (index EXPR (num NUM))
 //!           | (call EXPR EXPR*) | (arrow (params BIND*) BODY) | (arrow (params BIND*) (returns TYPE) BODY)
 //!           | (assign EXPR EXPR) | (unary not|typeof EXPR) | (binary OP EXPR EXPR) | (object (entry STR EXPR)*)
-//!           | (cond EXPR EXPR EXPR)
+//!           | (cond EXPR EXPR EXPR) | (this)
 //!           | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] BODY) | (await EXPR)
 //!           | (template STR (EXPR STR)+)       the text parts as the MODEL holds them, a hole between each two
 //!           | (chain EXPR)   around a member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
@@ -77,6 +79,7 @@
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `(switch EXPR (case EXPR (body STMT*))* [(default (body STMT*))])`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `(ty any)`, `(ty fn (params (bind NAME TYPE)*) (returns TYPE))` and `(ty object ((prop|opt) NAME TYPE)*)`.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `(as EXPR TYPE)` in the TypeScript reading; the JavaScript reading is the value alone.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `(class …)` with its fields, constructor (a derived one's body opens with `(expr (super …))`) and methods, and `(this)`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -304,6 +307,9 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
       }
       out.push(')');
     }
+    typewright::domain::ts_module::stmt::Stmt::Class(declared) => {
+      class_digest(declared, typed, out)
+    }
   }
 }
 
@@ -328,6 +334,78 @@ fn signature(
   }
   out.push_str(" (body");
   stmts(body, typed, out);
+  out.push(')');
+}
+
+/// `(class NAME [(extends EXPR)] MEMBER*)`, the members in the order the class prints them: each field
+/// `(field [static] NAME [TYPE] [(init EXPR)])`, then the constructor `(constructor (params BIND*) (body STMT*))`,
+/// whose body opens with `(expr (super EXPR*))` in a derived class, then each method
+/// `(method [static] [async] NAME (params BIND*) [(returns TYPE)] (body STMT*))`.
+fn class_digest(
+  declared: &typewright::domain::ts_module::class_decl::ClassDecl,
+  typed: bool,
+  out: &mut String,
+) {
+  out.push_str("(class ");
+  out.push_str(declared.name().as_str());
+  if let Some(base) = declared.extends() {
+    out.push_str(" (extends ");
+    expr(base, typed, out);
+    out.push(')');
+  }
+  for field in declared.fields() {
+    out.push_str(" (field ");
+    if field.is_static {
+      out.push_str("static ");
+    }
+    out.push_str(field.name.as_str());
+    if typed && let Some(annotation) = &field.ty {
+      out.push(' ');
+      ty(annotation, out);
+    }
+    if let Some(init) = &field.init {
+      out.push_str(" (init ");
+      expr(init, typed, out);
+      out.push(')');
+    }
+    out.push(')');
+  }
+  if let Some(made) = declared.constructor() {
+    out.push_str(" (constructor (params");
+    for param in &made.params {
+      out.push(' ');
+      bind(param, typed, out);
+    }
+    out.push_str(") (body");
+    if let Some(args) = &made.super_args {
+      out.push_str(" (expr (super");
+      for arg in args {
+        out.push(' ');
+        expr(arg, typed, out);
+      }
+      out.push_str("))");
+    }
+    stmts(&made.body, typed, out);
+    out.push_str("))");
+  }
+  for method in declared.methods() {
+    out.push_str(" (method ");
+    if method.is_static {
+      out.push_str("static ");
+    }
+    if method.is_async {
+      out.push_str("async ");
+    }
+    out.push_str(method.name.as_str());
+    signature(
+      &method.params,
+      method.returns.as_ref(),
+      &method.body,
+      typed,
+      out,
+    );
+    out.push(')');
+  }
   out.push(')');
 }
 
@@ -442,6 +520,7 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       }
       false => expr(value, typed, out),
     },
+    typewright::domain::ts_module::expr::Expr::This => out.push_str("(this)"),
     typewright::domain::ts_module::expr::Expr::Literal(literal) => match literal {
       typewright::domain::ts_module::literal::Literal::String(text) => {
         out.push_str("(str ");

@@ -19,13 +19,15 @@
 //!          | (if EXPR (then STMT*) [(else STMT*)]) | COMMENT
 //!          | (throw EXPR) | (try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])
 //!          | (forof NAME EXPR (body STMT*)) | (while EXPR (body STMT*)) | (break) | (continue)
+//!          | (class NAME [(extends EXPR)] (field [static] NAME [TYPE] [(init EXPR)])* [(constructor (params BIND*)
+//!            (body STMT*))] (method [static] [async] NAME (params BIND*) [(returns TYPE)] (body STMT*))*)
 //! COMMENT := (comment block|doc STR+)   one STR per line, DECODED; also an ITEM. Written where it sits.
 //! BIND    := (bind NAME [TYPE])     TYPE only where the TypeScript parse carries one
 //! EXPR    := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!          | (index EXPR (str STR)) | (index EXPR (num NUM))
 //!          | (call EXPR EXPR*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
 //!          | (unary not|typeof EXPR) | (binary eq|ne|and|or|instanceof|add|gt|sub|mul|div|rem|lt|le|ge EXPR EXPR) | (object (entry STR EXPR)*)
-//!          | (cond EXPR EXPR EXPR)
+//!          | (cond EXPR EXPR EXPR) | (this) | (super EXPR*)   the call that opens a derived constructor
 //!          | (new EXPR EXPR*) | (array EXPR*) | (asyncarrow (params BIND*) [(returns TYPE)] (body STMT*)) | (await EXPR)
 //!          | (template STR (EXPR STR)+)   the COOKED text of each part; a template with no hole is unsupported
 //! TYPE    := (ty dom NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
@@ -72,6 +74,7 @@
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `switch`, each case and the `default` in source order; a case body that is not exactly one block is `(unsupported case-form)`, since the printer writes no other.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `(ty any)`, function types (`function_type`) and object types (`type_literal`), each in the one form the printer writes; anything else in them is marked.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `x as T` is `(as EXPR TYPE)`.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): a class declaration is `(class NAME [(extends EXPR)] MEMBER*)` with `(field …)`, `(constructor …)` and `(method …)` members in source order, else `(unsupported class-form)` or `(unsupported class-member)`; `this` is `(this)`; a call of `super` is `(super EXPR*)`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -424,6 +427,7 @@ fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
       }
       out.push(')');
     }
+    oxc::ast::ast::Statement::ClassDeclaration(class) => class_digest(class, out),
     _ => out.push_str("(unsupported statement)"),
   }
 }
@@ -550,6 +554,7 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
     oxc::ast::ast::Expression::StaticMemberExpression(access) => member_digest(access, out),
     oxc::ast::ast::Expression::ComputedMemberExpression(access) => index_digest(access, out),
     oxc::ast::ast::Expression::CallExpression(call) => call_digest(call, out),
+    oxc::ast::ast::Expression::ThisExpression(_) => out.push_str("(this)"),
     oxc::ast::ast::Expression::TSAsExpression(assertion) => {
       out.push_str("(as ");
       expr(&assertion.expression, out);
@@ -830,8 +835,14 @@ fn call_digest(call: &oxc::ast::ast::CallExpression, out: &mut Sink<'_>) {
     out.push_str("(unsupported call-type-arguments)");
     return;
   }
-  out.push_str("(call ");
-  expr(&call.callee, out);
+  // `super(…)`, the call that opens a derived class's constructor, is `(super EXPR*)`: `super` alone is no value.
+  match &call.callee {
+    oxc::ast::ast::Expression::Super(_) => out.push_str("(super"),
+    callee => {
+      out.push_str("(call ");
+      expr(callee, out);
+    }
+  }
   for argument in &call.arguments {
     out.push(' ');
     match argument.as_expression() {
@@ -913,6 +924,122 @@ fn function_digest(function: &oxc::ast::ast::Function, open: &str, out: &mut Sin
       out.push(')');
     }
     _ => out.push_str("(unsupported function-form)"),
+  }
+}
+
+/// `(class NAME [(extends EXPR)] MEMBER*)` for a class declaration in the one form the printer writes: no
+/// decorator, type parameter, `implements`, `abstract` or `declare`, and a base without type arguments; any
+/// other class is `(unsupported class-form)`. Each member is read in source order (`class_member`).
+fn class_digest(class: &oxc::ast::ast::Class, out: &mut Sink<'_>) {
+  let plain = class.decorators.is_empty()
+    && class.type_parameters.is_none()
+    && class.implements.is_empty()
+    && !class.r#abstract
+    && !class.declare
+    && class
+      .heritage
+      .as_ref()
+      .is_none_or(|heritage| heritage.type_arguments.is_none());
+  let std::option::Option::Some(name) = class.id.as_ref().filter(|_| plain) else {
+    out.push_str("(unsupported class-form)");
+    return;
+  };
+  out.push_str("(class ");
+  out.push_str(name.name.as_str());
+  if let std::option::Option::Some(heritage) = &class.heritage {
+    out.push_str(" (extends ");
+    expr(&heritage.expression, out);
+    out.push(')');
+  }
+  for member in &class.body.body {
+    out.push(' ');
+    class_member(member, out);
+  }
+  out.push(')');
+}
+
+/// One class member: `(field [static] NAME [TYPE] [(init EXPR)])`, `(constructor (params BIND*) (body STMT*))`
+/// or `(method [static] [async] NAME (params BIND*) [(returns TYPE)] (body STMT*))`. A member with a computed
+/// or private name, a decorator, a TypeScript modifier (`declare`, `override`, `readonly`, an accessibility,
+/// `?`, `!`, `abstract`), a getter, a setter, a generator, a static block or an index signature is
+/// `(unsupported class-member)`.
+fn class_member(member: &oxc::ast::ast::ClassElement, out: &mut Sink<'_>) {
+  match member {
+    oxc::ast::ast::ClassElement::PropertyDefinition(field) => {
+      let plain = field.r#type == oxc::ast::ast::PropertyDefinitionType::PropertyDefinition
+        && field.decorators.is_empty()
+        && !field.computed
+        && !field.declare
+        && !field.r#override
+        && !field.optional
+        && !field.definite
+        && !field.readonly
+        && field.accessibility.is_none();
+      match (&field.key, plain) {
+        (oxc::ast::ast::PropertyKey::StaticIdentifier(name), true) => {
+          out.push_str("(field ");
+          if field.r#static {
+            out.push_str("static ");
+          }
+          out.push_str(name.name.as_str());
+          if let std::option::Option::Some(annotation) = &field.type_annotation {
+            out.push(' ');
+            ty(&annotation.type_annotation, out);
+          }
+          if let std::option::Option::Some(value) = &field.value {
+            out.push_str(" (init ");
+            expr(value, out);
+            out.push(')');
+          }
+          out.push(')');
+        }
+        _ => out.push_str("(unsupported class-member)"),
+      }
+    }
+    oxc::ast::ast::ClassElement::MethodDefinition(method) => {
+      let function = &method.value;
+      let plain = method.r#type == oxc::ast::ast::MethodDefinitionType::MethodDefinition
+        && method.decorators.is_empty()
+        && !method.computed
+        && !method.r#override
+        && !method.optional
+        && method.accessibility.is_none()
+        && !function.generator
+        && function.type_parameters.is_none()
+        && function.this_param.is_none()
+        && function.params.rest.is_none();
+      match (&method.key, &function.body, method.kind, plain) {
+        (
+          oxc::ast::ast::PropertyKey::StaticIdentifier(_),
+          std::option::Option::Some(body),
+          oxc::ast::ast::MethodDefinitionKind::Constructor,
+          true,
+        ) if body.directives.is_empty() => {
+          out.push_str("(constructor");
+          signature(&function.params, function.return_type.as_deref(), body, out);
+          out.push(')');
+        }
+        (
+          oxc::ast::ast::PropertyKey::StaticIdentifier(name),
+          std::option::Option::Some(body),
+          oxc::ast::ast::MethodDefinitionKind::Method,
+          true,
+        ) if body.directives.is_empty() => {
+          out.push_str("(method ");
+          if method.r#static {
+            out.push_str("static ");
+          }
+          if function.r#async {
+            out.push_str("async ");
+          }
+          out.push_str(name.name.as_str());
+          signature(&function.params, function.return_type.as_deref(), body, out);
+          out.push(')');
+        }
+        _ => out.push_str("(unsupported class-member)"),
+      }
+    }
+    _ => out.push_str("(unsupported class-member)"),
   }
 }
 

@@ -139,3 +139,16 @@ O133-an-optional-member-reads-as-required	oracle/src/digest.rs	true => "(opt ",	
 O134-a-readonly-member-is-read-as-plain	oracle/src/digest.rs	) if !property.computed && !property.readonly => {	) if !property.computed => {	1	-
 O135-an-optional-parameter-is-read-as-plain	oracle/src/digest.rs	parameter.initializer.is_none() && !parameter.optional && parameter.type_annotation.is_some()	parameter.initializer.is_none() && parameter.type_annotation.is_some()	1	-
 O136-the-oracle-word-for-an-assertion	oracle/src/digest.rs	out.push_str("(as ");	out.push_str("(cast ");	1	-
+O137-a-class-declaration-is-unread	oracle/src/digest.rs	oxc::ast::ast::Statement::ClassDeclaration(class) => class_digest(class, out),	oxc::ast::ast::Statement::ClassDeclaration(_) => out.push_str("(unsupported statement)"),	1	-
+O138-the-oracle-word-for-a-class	oracle/src/digest.rs	out.push_str("(class ");	out.push_str("(klass ");	1	-
+O139-the-oracle-word-for-a-base	oracle/src/digest.rs	out.push_str(" (extends ");	out.push_str(" (base ");	1	-
+O140-the-oracle-word-for-this	oracle/src/digest.rs	oxc::ast::ast::Expression::ThisExpression(_) => out.push_str("(this)"),	oxc::ast::ast::Expression::ThisExpression(_) => out.push_str("(self)"),	1	-
+O141-a-super-call-is-read-as-a-call	oracle/src/digest.rs	oxc::ast::ast::Expression::Super(_) => out.push_str("(super"),	oxc::ast::ast::Expression::Super(_) => out.push_str("(call (super)"),	1	-
+O142-an-implementing-class-is-read-as-plain	oracle/src/digest.rs	&& class.implements.is_empty()	&& true	1	-
+O143-a-readonly-field-is-read-as-plain	oracle/src/digest.rs	&& !field.readonly	&& true	1	-
+O144-a-getter-is-read-as-a-method	oracle/src/digest.rs	oxc::ast::ast::MethodDefinitionKind::Method,	_,	1	-
+O145-the-oracle-drops-a-static-field-word	oracle/src/digest.rs	out.push_str("static ");	out.push_str("");	1	-
+O146-the-oracle-drops-a-static-method-word	oracle/src/digest.rs	out.push_str("static ");	out.push_str("");	2	-
+O147-the-oracle-drops-an-async-method-word	oracle/src/digest.rs	if function.r#async {	if false {	2	-
+O148-the-oracle-drops-a-field-type	oracle/src/digest.rs	= &field.type_annotation {	= &field.type_annotation.as_ref().filter(|_| false) {	1	-
+O149-the-oracle-drops-a-field-value	oracle/src/digest.rs	= &field.value {	= &field.value.as_ref().filter(|_| false) {	1	-

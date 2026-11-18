@@ -8,10 +8,9 @@
 //! (W5-HERMES) owns its own.
 //!
 //! A node binds the same in both projections: an erased slot (an annotation) never sits where it
-//! could change grouping, so the table takes no projection. There is no type-assertion row because
-//! the model has no `as` node (F3). If one is ever added, note that TypeScript parses `as` at
-//! relational precedence (`a === x as T` is `a === (x as T)`); a row ranking it lower would only add
-//! parentheses, never remove them.
+//! could change grouping, so the table takes no projection. A type assertion (`Expr::As`) prints inside its own
+//! parentheses, so it is a primary to what holds it; inside them its value is grouped at comparison level
+//! or looser, because TypeScript parses `as` at relational precedence (`a === x as T` is `a === (x as T)`).
 //!
 //! Revision History
 //! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
@@ -41,6 +40,7 @@
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): a computed member (`Reference::Index`) binds as a member, at `Call`.
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the `Exponentiation` level between `Multiplicative` and `Unary`; `In` is `Relational`.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `Expr::As` is `Primary`: it prints inside its own parentheses.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Expr::This` is `Primary`; the module paragraph that said there is no `as` node now says how `Expr::As` binds.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -107,6 +107,7 @@ impl Precedence {
       crate::domain::ts_module::expr::Expr::OptionalMember { .. } => Precedence::Call,
       // An assertion prints inside its own parentheses (see `Expr::As`), so it is a primary to what holds it.
       crate::domain::ts_module::expr::Expr::As { .. } => Precedence::Primary,
+      crate::domain::ts_module::expr::Expr::This => Precedence::Primary,
     }
   }
 

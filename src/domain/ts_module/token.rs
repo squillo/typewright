@@ -49,6 +49,7 @@
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): two LAST-POSITION tokens, `**` and `in`.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): two LAST-POSITION tokens, `switch` and `case`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): one LAST-POSITION token, `any`.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): six LAST-POSITION tokens, `class`, `extends`, `static`, `this`, `super` and `constructor`, and a test that the first five are reserved words.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -199,6 +200,19 @@ pub(crate) enum Token {
   Case,
   /// `any` (`TsType::Any`). Appended last (TW-11 L10).
   AnyType,
+  /// `class`, a reserved word (`Stmt::Class`). Appended last (TW-11 L8).
+  Class,
+  /// `extends`, a reserved word.
+  Extends,
+  /// `static`, a reserved word in strict code, which every module is.
+  Static,
+  /// `this`, a reserved word (`Expr::This`).
+  This,
+  /// `super`, a reserved word: only ever the call that opens a derived class's constructor.
+  Super,
+  /// `constructor`, the one method name a class reads as its constructor. Not a reserved word: a field or
+  /// method of that name is refused by `class_decl::ClassDecl::new` instead.
+  Constructor,
 }
 
 impl Token {
@@ -277,6 +291,12 @@ impl Token {
       Token::Switch => "switch",
       Token::Case => "case",
       Token::AnyType => "any",
+      Token::Class => "class",
+      Token::Extends => "extends",
+      Token::Static => "static",
+      Token::This => "this",
+      Token::Super => "super",
+      Token::Constructor => "constructor",
     }
   }
 }
@@ -284,7 +304,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 72] = [
+  const ALL: [super::Token; 78] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -357,6 +377,12 @@ mod tests {
     super::Token::Switch,
     super::Token::Case,
     super::Token::AnyType,
+    super::Token::Class,
+    super::Token::Extends,
+    super::Token::Static,
+    super::Token::This,
+    super::Token::Super,
+    super::Token::Constructor,
   ];
 
   #[test]
@@ -408,6 +434,32 @@ mod tests {
         "{keyword:?}"
       );
     }
+  }
+
+  #[test]
+  fn the_class_keyword_tokens_are_reserved_words() {
+    // Test: `class`, `extends`, `static`, `this` and `super` are in the one reserved-word list, and
+    // `constructor` is not.
+    // Justification: none of the five can then be a `JsIdent`, so a binding never prints as one of them; a
+    // member named `constructor` is a legal name that `ClassDecl::new` refuses where the language reads it
+    // as something else.
+    for keyword in [
+      super::Token::Class,
+      super::Token::Extends,
+      super::Token::Static,
+      super::Token::This,
+      super::Token::Super,
+    ] {
+      std::assert!(
+        crate::domain::js_literal::reserved_words::RESERVED_WORDS
+          .contains(&super::Token::text(keyword)),
+        "{keyword:?}"
+      );
+    }
+    std::assert!(
+      !crate::domain::js_literal::reserved_words::RESERVED_WORDS
+        .contains(&super::Token::text(super::Token::Constructor))
+    );
   }
 
   #[test]

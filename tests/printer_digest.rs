@@ -25,6 +25,7 @@
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the hand pin for `switch`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `any`, function types and object types.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `as`, in both readings.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the hand pin for a class, in both readings.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1017,6 +1018,60 @@ fn an_assertion_digests_in_the_typescript_reading_only() -> Result<(), Failure> 
   std::assert_eq!(
     of_body(body()?, false),
     "(program (iife (expr (name a)) (expr (member (chain (optmember (name a) b)) c))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_class_digests_its_members_in_print_order_and_its_super_call_first() -> Result<(), Failure> {
+  // Test: a class extending `B` with a typed static field that has a value, an instance field with none, a
+  // constructor whose body is `super(p)` then `this`, and a static async method with a typed parameter and a
+  // return type, in both readings.
+  // Justification: written by hand from the grammar: `(class NAME [(extends EXPR)] (field [static] NAME [TYPE]
+  // [(init EXPR)])* [(constructor (params BIND*) (body [(expr (super EXPR*))] STMT*))] (method [static] [async]
+  // NAME (params BIND*) [(returns TYPE)] BODY)*)`. The super call as the body's first statement is where oxc
+  // reads it; a field without its `static` word would let a printer that dropped the keyword agree with the model.
+  let key = typewright::domain::ts_module::member_name::MemberName::new;
+  let declared = typewright::domain::ts_module::class_decl::ClassDecl::new(
+    id("A")?,
+    Some(name("B")?),
+    vec![
+      typewright::domain::ts_module::class_field::ClassField {
+        name: key("x")?,
+        is_static: true,
+        ty: Some(Ty::Number),
+        init: Some(Expr::number(1.0)),
+      },
+      typewright::domain::ts_module::class_field::ClassField {
+        name: key("y")?,
+        is_static: false,
+        ty: None,
+        init: None,
+      },
+    ],
+    Some(
+      typewright::domain::ts_module::class_constructor::ClassConstructor {
+        params: vec![plain("p")?],
+        super_args: Some(vec![name("p")?]),
+        body: vec![Stmt::Expression(Expr::This)],
+      },
+    ),
+    vec![typewright::domain::ts_module::class_method::ClassMethod {
+      name: key("m")?,
+      is_static: true,
+      is_async: true,
+      params: vec![typed("q", Ty::String)?],
+      returns: Some(Ty::Void),
+      body: vec![Stmt::Return(None)],
+    }],
+  )?;
+  std::assert_eq!(
+    of_body(vec![Stmt::Class(declared.clone())], true),
+    "(program (iife (class A (extends (name B)) (field static x (ty number) (init (num 0x3ff0000000000000))) (field y) (constructor (params (bind p)) (body (expr (super (name p))) (expr (this)))) (method static async m (params (bind q (ty string))) (returns (ty void)) (body (return))))))"
+  );
+  std::assert_eq!(
+    of_body(vec![Stmt::Class(declared)], false),
+    "(program (iife (class A (extends (name B)) (field static x (init (num 0x3ff0000000000000))) (field y) (constructor (params (bind p)) (body (expr (super (name p))) (expr (this)))) (method static async m (params (bind q)) (body (return))))))"
   );
   Ok(())
 }

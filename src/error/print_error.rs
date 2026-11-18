@@ -18,6 +18,7 @@
 //!   permission).
 //! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `JsonNumberNotExact` and `JsonTooDeep`, appended last, both produced by `json_expr`.
 //! - 2026-11-15T07:10:00Z @AI(PRD-875-EXT plan phase 9, Scott's card 2026-11-15 "Delete after a census"): `CommentLineTerminator`, `CommentCloser` and `CommentScriptDataHazard` are DELETED with their one message test. Nothing ever produced them: they were chartered for a comment that refuses, and the comment encoder (`js_literal::encode_comment`) neutralises the same three things and never refuses. Census before the delete: no hit outside this file in this repository, the OS tree's crates, vendor and snapps, or the Nimble and Strataform checkouts. The crate is unpublished.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `ReservedClassMember` and `SuperCallMismatch` and `DuplicateClassMember`, appended last, all three produced by `class_decl::ClassDecl::new`.
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -69,6 +70,36 @@ pub enum PrintError {
   JsonTooDeep {
     /// The bound, `json_expr::JSON_DEPTH_LIMIT`.
     limit: usize,
+  },
+  /// A class member that the language reads as something else, or refuses: a field or method named
+  /// `constructor`, or a static field or method named `prototype`. Returned only by
+  /// `domain::ts_module::class_decl::ClassDecl::new`. Appended last (TW-11 L8).
+  #[error("a class member may not be named `{name}` here: rename it")]
+  ReservedClassMember {
+    /// The refused name.
+    name: std::string::String,
+  },
+  /// A class constructor that calls `super(…)` in a class that extends nothing (a SyntaxError), or does not
+  /// in one that extends another (a ReferenceError at the first `new`). Returned only by
+  /// `domain::ts_module::class_decl::ClassDecl::new`. Appended last (TW-11 L8).
+  #[error(
+    "a class constructor must call super(…) exactly when its class extends another (this class {})",
+    if *derived { "extends one, and the constructor has no super call" } else { "extends none, and the constructor has a super call" }
+  )]
+  SuperCallMismatch {
+    /// Whether the class extends another.
+    derived: bool,
+  },
+  /// Two members of a class with one name and one placement: two instance members (fields and methods
+  /// together), or two static ones. TypeScript refuses the class (a duplicate identifier); JavaScript keeps the
+  /// later member and drops the earlier one without a word. Returned only by
+  /// `domain::ts_module::class_decl::ClassDecl::new`. Appended last (TW-11 L8).
+  #[error("a class has two {} members named `{name}`: rename one", if *is_static { "static" } else { "instance" })]
+  DuplicateClassMember {
+    /// The repeated name.
+    name: std::string::String,
+    /// Whether the two are static members.
+    is_static: bool,
   },
 }
 

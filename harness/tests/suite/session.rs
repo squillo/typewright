@@ -19,6 +19,7 @@
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the vector for negation, `**` and `in`.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the vector for `switch`.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the vector for `as`: its group holds and it ends an optional chain.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the vector for classes: a derived constructor's super call runs first and its fields are set when it returns.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1162,6 +1163,176 @@ fn an_assertion_keeps_its_group_and_ends_an_optional_chain_at_run_time()
   std::assert_eq!(
     read,
     [json(serde_json::json!(6)), json(serde_json::json!(true))]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_derived_class_runs_its_super_call_first_and_its_fields_after_it()
+-> std::result::Result<(), Failure> {
+  // Test: `class Base { static made = 0; count; constructor(start) { Base.made = Base.made + 1; this.count =
+  // start; } step(by) { this.count = this.count + by; return this.count; } }` and `class Derived extends Base {
+  // label = 'd'; constructor(start) { super(start + 1); this.label = this.label + this.count; } }`; after `new
+  // Derived(1)`, `step(3)` is 5, `label` is `'d2'`, the object is an instance of `Base`, and `Base.made` is 1.
+  // Justification: the engine runs the JavaScript projection. A derived class's fields are set when its
+  // `super(…)` call returns, so `this.label` is already `'d'` in the next statement, and `this.count` was set by
+  // the base constructor the call ran; a printer that put the super call anywhere but first, or dropped a
+  // `static`, would leave a ReferenceError, `'undefined2'` or a `made` on each instance.
+  let number = crate::common::Expr::number;
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let member = |text: &str| typewright::domain::ts_module::member_name::MemberName::new(text);
+  let this = |text: &str| -> std::result::Result<
+    typewright::domain::ts_module::reference::Reference,
+    Failure,
+  > {
+    std::result::Result::Ok(typewright::domain::ts_module::reference::Reference::member(
+      crate::common::Expr::This,
+      member(text)?,
+    ))
+  };
+  let read_this = |text: &str| -> std::result::Result<crate::common::Expr, Failure> {
+    std::result::Result::Ok(crate::common::Expr::Reference(this(text)?))
+  };
+  let add = |left, right| {
+    crate::common::Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::Add,
+      left,
+      right,
+    )
+  };
+  let made =
+    || -> std::result::Result<typewright::domain::ts_module::reference::Reference, Failure> {
+      std::result::Result::Ok(typewright::domain::ts_module::reference::Reference::member(
+        crate::common::name("Base")?,
+        member("made")?,
+      ))
+    };
+  let base = typewright::domain::ts_module::class_decl::ClassDecl::new(
+    ident("Base")?,
+    std::option::Option::None,
+    std::vec![
+      typewright::domain::ts_module::class_field::ClassField {
+        name: member("made")?,
+        is_static: true,
+        ty: std::option::Option::None,
+        init: std::option::Option::Some(number(0.0)),
+      },
+      typewright::domain::ts_module::class_field::ClassField {
+        name: member("count")?,
+        is_static: false,
+        ty: std::option::Option::None,
+        init: std::option::Option::None,
+      },
+    ],
+    std::option::Option::Some(
+      typewright::domain::ts_module::class_constructor::ClassConstructor {
+        params: std::vec![typewright::domain::ts_module::binding::Binding::untyped(
+          ident("start")?
+        )],
+        super_args: std::option::Option::None,
+        body: std::vec![
+          crate::common::Stmt::Expression(crate::common::Expr::assign(
+            made()?,
+            add(crate::common::Expr::Reference(made()?), number(1.0)),
+          )),
+          crate::common::Stmt::Expression(crate::common::Expr::assign(
+            this("count")?,
+            crate::common::name("start")?,
+          )),
+        ],
+      },
+    ),
+    std::vec![typewright::domain::ts_module::class_method::ClassMethod {
+      name: member("step")?,
+      is_static: false,
+      is_async: false,
+      params: std::vec![typewright::domain::ts_module::binding::Binding::untyped(
+        ident("by")?
+      )],
+      returns: std::option::Option::None,
+      body: std::vec![
+        crate::common::Stmt::Expression(crate::common::Expr::assign(
+          this("count")?,
+          add(read_this("count")?, crate::common::name("by")?),
+        )),
+        crate::common::Stmt::Return(std::option::Option::Some(read_this("count")?)),
+      ],
+    }],
+  )?;
+  let derived = typewright::domain::ts_module::class_decl::ClassDecl::new(
+    ident("Derived")?,
+    std::option::Option::Some(crate::common::name("Base")?),
+    std::vec![typewright::domain::ts_module::class_field::ClassField {
+      name: member("label")?,
+      is_static: false,
+      ty: std::option::Option::None,
+      init: std::option::Option::Some(crate::common::Expr::string("d")),
+    }],
+    std::option::Option::Some(
+      typewright::domain::ts_module::class_constructor::ClassConstructor {
+        params: std::vec![typewright::domain::ts_module::binding::Binding::untyped(
+          ident("start")?
+        )],
+        super_args: std::option::Option::Some(std::vec![add(
+          crate::common::name("start")?,
+          number(1.0)
+        )]),
+        body: std::vec![crate::common::Stmt::Expression(
+          crate::common::Expr::assign(
+            this("label")?,
+            add(read_this("label")?, read_this("count")?),
+          )
+        )],
+      },
+    ),
+    std::vec![],
+  )?;
+  let made_one =
+    crate::common::Expr::construct(crate::common::name("Derived")?, std::vec![number(1.0)]);
+  let body = std::vec![
+    crate::common::Stmt::Class(base),
+    crate::common::Stmt::Class(derived),
+    crate::common::bind("d", made_one)?,
+    crate::common::set_global(
+      "stepped",
+      crate::common::Expr::call(
+        crate::common::Expr::member(crate::common::name("d")?, member("step")?),
+        std::vec![number(3.0)],
+      ),
+    )?,
+    crate::common::set_global(
+      "label",
+      crate::common::Expr::member(crate::common::name("d")?, member("label")?),
+    )?,
+    crate::common::set_global(
+      "isBase",
+      crate::common::Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+        crate::common::name("d")?,
+        crate::common::name("Base")?,
+      ),
+    )?,
+    crate::common::set_global("made", crate::common::Expr::Reference(made()?))?,
+  ];
+  let outcome = typewright_boa::run_session::run_session(&crate::common::session(
+    body,
+    std::vec![],
+    &["stepped", "label", "isBase", "made"],
+  )?)?;
+  let read: std::vec::Vec<typewright::domain::vectors::read_value::ReadValue> = outcome
+    .values
+    .iter()
+    .map(|value| value.value.clone())
+    .collect();
+  let json = typewright::domain::vectors::read_value::ReadValue::Json;
+  std::assert_eq!(
+    read,
+    [
+      json(serde_json::json!(5)),
+      json(serde_json::json!("d2")),
+      json(serde_json::json!(true)),
+      json(serde_json::json!(1)),
+    ]
   );
   std::result::Result::Ok(())
 }

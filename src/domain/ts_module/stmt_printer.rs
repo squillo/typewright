@@ -44,6 +44,7 @@
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): the arms for `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, with byte pins.
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the `Switch` arm, `print_switch`, and its byte pins.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the statement-head paragraph says an `as` assertion is parenthesized (it no longer says there is no `as` node).
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the `Stmt::Class` arm, printed by `class_printer`.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt(
@@ -155,6 +156,9 @@ pub(crate) fn print_stmt(
       cases,
       default,
     } => print_switch(writer, discriminant, cases, default.as_deref(), projection),
+    crate::domain::ts_module::stmt::Stmt::Class(declared) => {
+      crate::domain::ts_module::class_printer::print_class(writer, declared, projection)
+    }
   }
 }
 

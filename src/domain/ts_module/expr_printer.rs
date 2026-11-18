@@ -69,6 +69,7 @@
 //! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `-x`, `a ** b` (right-associative; a prefix-operator left operand grouped) and `k in o`.
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `print_signature` writes its return type through `return_annotation_printer`, which groups a function type.
 //! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `(value as T)`, in its own parentheses in both projections; a value at comparison level or looser is grouped inside.
+//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `this`.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -198,6 +199,9 @@ pub(crate) fn print_expr(
         crate::domain::ts_module::type_printer::print_type(writer, ty);
       }
       writer.token(crate::domain::ts_module::token::Token::CloseParen);
+    }
+    crate::domain::ts_module::expr::Expr::This => {
+      writer.token(crate::domain::ts_module::token::Token::This)
     }
   }
 }

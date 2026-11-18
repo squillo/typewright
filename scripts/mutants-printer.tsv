@@ -220,3 +220,32 @@ X216-the-javascript-keeps-the-assertion	src/domain/ts_module/expr_printer.rs	let
 X217-an-assertion-ranks-as-an-assignment	src/domain/ts_module/precedence.rs	crate::domain::ts_module::expr::Expr::As { .. } => Precedence::Primary,	crate::domain::ts_module::expr::Expr::As { .. } => Precedence::Assignment,	1	-
 X218-the-digest-word-for-an-assertion	tests/corpus/digest.rs	out.push_str("(as ");	out.push_str("(cast ");	1	-
 X219-the-javascript-digest-keeps-the-assertion	tests/corpus/digest.rs	} => match typed {	} => match true {	1	-
+X220-a-loose-class-base-is-not-grouped	src/domain/ts_module/class_printer.rs	< crate::domain::ts_module::precedence::Precedence::Call;	< crate::domain::ts_module::precedence::Precedence::Assignment;	1	-
+X221-a-static-field-prints-no-static	src/domain/ts_module/class_printer.rs	if field.is_static {	if false {	1	-
+X222-a-static-method-prints-no-static	src/domain/ts_module/class_printer.rs	if method.is_static {	if false {	1	-
+X223-an-async-method-prints-no-async	src/domain/ts_module/class_printer.rs	if method.is_async {	if false {	1	-
+X224-a-field-annotation-is-dropped	src/domain/ts_module/class_printer.rs	field.ty.as_ref(),	field.ty.as_ref().filter(|_| false),	1	-
+X225-a-field-value-is-dropped	src/domain/ts_module/class_printer.rs	= &field.init {	= &field.init.clone().filter(|_| false) {	1	-
+X226-a-field-ends-without-a-semicolon	src/domain/ts_module/class_printer.rs	writer.token(crate::domain::ts_module::token::Token::Semicolon);	();	1	-
+X227-the-super-call-is-not-printed-as-super	src/domain/ts_module/class_printer.rs	writer.token(crate::domain::ts_module::token::Token::Super);	writer.token(crate::domain::ts_module::token::Token::This);	1	-
+X228-super-arguments-run-together	src/domain/ts_module/class_printer.rs	writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);	writer.space();	1	-
+X229-an-empty-class-prints-a-line	src/domain/ts_module/class_printer.rs	if empty {	if false {	1	-
+X230-a-member-named-constructor-is-built	src/domain/ts_module/class_decl.rs	member.as_str() == "constructor" ||	false ||	1	-
+X231-every-member-named-prototype-is-refused	src/domain/ts_module/class_decl.rs	(is_static && member.as_str() == "prototype")	(member.as_str() == "prototype")	1	-
+X232-a-super-mismatch-is-built	src/domain/ts_module/class_decl.rs	if made.super_args.is_some() != derived {	if false {	1	-
+X233-a-duplicate-member-is-built	src/domain/ts_module/class_decl.rs	if !seen.insert(	if false && !seen.insert(	1	-
+X234-instance-and-static-names-share-one-set	src/domain/ts_module/class_decl.rs	seen.insert((is_static, member.as_str()))	seen.insert((false, member.as_str()))	1	-
+X235-this-prints-as-super	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::This)	writer.token(crate::domain::ts_module::token::Token::Super)	1	-
+X236-this-ranks-as-an-assignment	src/domain/ts_module/precedence.rs	crate::domain::ts_module::expr::Expr::This => Precedence::Primary,	crate::domain::ts_module::expr::Expr::This => Precedence::Assignment,	1	-
+X237-the-digest-word-for-a-class	tests/corpus/digest.rs	out.push_str("(class ");	out.push_str("(klass ");	1	-
+X238-the-digest-word-for-a-base	tests/corpus/digest.rs	out.push_str(" (extends ");	out.push_str(" (base ");	1	-
+X239-the-digest-word-for-a-field	tests/corpus/digest.rs	out.push_str(" (field ");	out.push_str(" (prop ");	1	-
+X240-the-digest-drops-a-static-field-word	tests/corpus/digest.rs	out.push_str("static ");	out.push_str("");	1	-
+X241-the-digest-drops-a-static-method-word	tests/corpus/digest.rs	out.push_str("static ");	out.push_str("");	2	-
+X242-the-javascript-digest-keeps-a-field-type	tests/corpus/digest.rs	if typed && let Some(annotation) = &field.ty {	if let Some(annotation) = &field.ty {	1	-
+X243-the-digest-word-for-a-field-value	tests/corpus/digest.rs	out.push_str(" (init ");	out.push_str(" (value ");	1	-
+X244-the-digest-word-for-a-constructor	tests/corpus/digest.rs	out.push_str(" (constructor (params");	out.push_str(" (method (params");	1	-
+X245-the-digest-word-for-a-super-call	tests/corpus/digest.rs	out.push_str(" (expr (super");	out.push_str(" (expr (base");	1	-
+X246-the-digest-word-for-a-method	tests/corpus/digest.rs	out.push_str(" (method ");	out.push_str(" (fn ");	1	-
+X247-the-digest-drops-an-async-method-word	tests/corpus/digest.rs	    if method.is_async {	    if false {	1	-
+X248-the-digest-word-for-this	tests/corpus/digest.rs	typewright::domain::ts_module::expr::Expr::This => out.push_str("(this)"),	typewright::domain::ts_module::expr::Expr::This => out.push_str("(self)"),	1	-
