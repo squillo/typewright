@@ -59,6 +59,7 @@
 //! - 2026-11-19T04:02:31Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `type_declarations_are_emitted_for_the_oracle`: an exported interface and type alias, pinned in both projections and emitted to the corpus (`type_declarations`, `type_declarations_only`).
 //! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): `literal_types_are_emitted_for_the_oracle`: a closed refusal set and a tagged result, emitted to the corpus (`literal_types`).
 //! - 2026-11-19T13:58:00Z @AI(PRD-875-EXT, the data model, on Scott's rulings "One Rust-semantic core" and "{ Ok: T } | { Err: E }"): `the_data_model_is_emitted_for_the_oracle`: every row of the one mapping, pinned byte for byte and emitted to the corpus (`data_model`).
+//! - 2026-11-19T15:33:03Z @AI(PRD-875-EXT, the data model's struct variants, for the Rust front end on Scott's ruling "Trace its serde impl"): `a_struct_variant_is_emitted_for_the_oracle`: pinned byte for byte and emitted to the corpus (`data_model_struct_variant`).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -3621,6 +3622,62 @@ fn the_data_model_is_emitted_for_the_oracle() -> Result<(), Failure> {
   );
   std::assert_eq!(artifact.js(), "export {};\n");
   corpus::emit("data_model", &module)?;
+  Ok(())
+}
+
+#[test]
+fn a_struct_variant_is_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: an enum of a unit variant and two struct variants maps to the pinned TypeScript, `{ Tag: { field: T } }`
+  // for each struct variant, which erases to `export {};` and is written to the corpus as
+  // `data_model_struct_variant`.
+  // Justification: serde writes a struct variant as its tag holding an object of its fields; oxc reads the nested
+  // object type back, so a printer that flattened the fields into the tag's object or dropped one gives a tree the
+  // digest tells apart.
+  type DataType = typewright::domain::data_model::data_type::DataType;
+  type Scalar = typewright::domain::data_model::scalar::Scalar;
+  type Variant = typewright::domain::data_model::data_variant::DataVariant;
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let field = |name: &str,
+               ty: DataType|
+   -> Result<typewright::domain::data_model::data_field::DataField, Failure> {
+    Ok(typewright::domain::data_model::data_field::DataField::new(
+      member(name)?,
+      ty,
+    ))
+  };
+  let refusal = typewright::domain::data_model::data_decl::DataDecl::new(
+    typewright::domain::ts_module::type_name::TypeName::new(
+      typewright::domain::js_literal::js_ident::JsIdent::new("Refusal")?,
+    )?,
+    typewright::domain::data_model::data_shape::DataShape::Enum(vec![
+      Variant::Unit(String::from("Busy")),
+      Variant::Struct(
+        member("NotFound")?,
+        vec![
+          field("id", DataType::Scalar(Scalar::Str))?,
+          field("at", DataType::Scalar(Scalar::U32))?,
+        ],
+      ),
+      Variant::Struct(
+        member("Invalid")?,
+        vec![field(
+          "reason",
+          DataType::option(DataType::Scalar(Scalar::Str)),
+        )?],
+      ),
+    ]),
+  );
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![refusal.module_item()?],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "export type Refusal = 'Busy' | { NotFound: { id: string; at: number } } | { Invalid: { reason: string | null } };\n"
+  );
+  std::assert_eq!(artifact.js(), "export {};\n");
+  corpus::emit("data_model_struct_variant", &module)?;
   Ok(())
 }
 

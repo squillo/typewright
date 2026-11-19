@@ -445,3 +445,6 @@ X441-every-variant-repeats-the-first	src/domain/data_model/data_decl.rs	        
 X442-a-union-swaps-its-sides	src/domain/data_model/union_of.rs	    .reduce(|right, left| crate::domain::ts_module::types::TsType::union(left, right))	    .reduce(|right, left| crate::domain::ts_module::types::TsType::union(right, left))	1	-
 X443-a-union-reverses-its-members	src/domain/data_model/union_of.rs	    .rev()	    .skip(0)	1	-
 X444-a-record-member-is-unknown	src/domain/data_model/data_decl.rs	            field.ty.ts_type()?,	            crate::domain::ts_module::types::TsType::Unknown,	1	-
+X445-a-struct-variant-is-told-by-nothing	src/domain/data_model/data_variant.rs	      DataVariant::Struct(tag, _) => tag.as_str(),	      DataVariant::Struct(_, _) => "",	1	-
+X446-every-struct-field-repeats-the-first	src/domain/data_model/data_variant.rs	            .any(|earlier| earlier.name == field.name)	            .any(|earlier| earlier.name != field.name)	1	-
+X447-a-struct-variant-holds-no-fields	src/domain/data_model/data_variant.rs	            crate::domain::ts_module::types::TsType::object(members)	            crate::domain::ts_module::types::TsType::object(std::vec::Vec::new())	1	-

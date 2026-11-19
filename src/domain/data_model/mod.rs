@@ -21,19 +21,21 @@
 //! | `DataType::Named(N)` | `N` |
 //! | `DataType::OneOf(["a", "b"])` | `'a' \| 'b'` |
 //! | `DataShape::Record(fields)` | `export interface N { field: T; … }` |
-//! | `DataShape::Enum(variants)`, externally tagged | `export type N = 'Unit' \| { Tag: T } \| …;` |
+//! | `DataShape::Enum(variants)`, externally tagged | `export type N = 'Unit' \| { Tag: T } \| { Tag: { a: T } } \| …;` |
 //! | `DataShape::Alias(T)` | `export type N = T;` |
 //!
-//! An enum is externally tagged (serde's default; n_dm D32 for N Lang): a unit variant is its text, and a newtype
-//! variant is an object with its tag as the one key. A unit variant's text is what the wire carries: a Rust
+//! An enum is externally tagged (serde's default; n_dm D32 for N Lang): a unit variant is its text, a newtype
+//! variant is an object with its tag as the one key, and a struct variant is the same with an object of its fields
+//! as the value. A unit variant's text is what the wire carries: a Rust
 //! variant's serde name, an N Lang variant's type path (`<$::E::v>`, N_BOOK §24.8).
 //!
 //! Not in the model yet, each waiting for a consumer: bytes (§24.8 says `Uint8Array`, the serde_json wire is an
 //! array of numbers: a card when it is needed), `char`, the 128-bit integers, `datetime`, the unit type, tuples
-//! and a variant of two or more fields. A front end refuses them; it never guesses.
+//! and a tuple variant of two or more fields. A front end refuses them; it never guesses.
 //!
 //! Revision History
 //! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, the data model, on Scott's rulings "One Rust-semantic core", "Types now, code later" and "{ Ok: T } | { Err: E }"): NEW.
+//! - 2026-11-19T15:37:44Z @AI(PRD-875-EXT, the data model, for the Rust front end on Scott's ruling "Trace its serde impl"): struct variants (`DataVariant::Struct`) in the table and the tagging paragraph.
 
 pub mod data_decl;
 pub mod data_field;

@@ -2,12 +2,14 @@
 //! refusal set.
 //!
 //! Every refusal here is a declaration Rust and N Lang refuse too (an enum of no variant, two variants or two
-//! members of a closed set written alike), so no front end can hand one in from a program that compiles. Two
+//! members of a closed set written alike, two fields of a struct variant with one name), so no front end can hand
+//! one in from a program that compiles. Two
 //! members of a record with one name are refused by the one interface check (`InterfaceDecl::new`) and carried
 //! through as `Print`.
 //!
 //! Revision History
 //! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, the data model, on Scott's rulings "One Rust-semantic core", "Types now, code later" and "{ Ok: T } | { Err: E }"): NEW.
+//! - 2026-11-19T15:30:47Z @AI(PRD-875-EXT, the data model, for the Rust front end on Scott's ruling "Trace its serde impl"): `DuplicateVariantField`, appended last, returned for a struct variant (`DataVariant::Struct`).
 
 /// Why a declaration of the data model was refused.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -40,6 +42,15 @@ pub enum DataModelError {
   /// through unchanged.
   #[error(transparent)]
   Print(#[from] crate::error::print_error::PrintError),
+  /// Two fields of one struct variant with one name. TypeScript refuses the object type (a duplicate identifier,
+  /// TS2300), and a reader could not tell the fields apart. Appended last.
+  #[error("the variant `{variant}` has two fields named `{field}`: rename one")]
+  DuplicateVariantField {
+    /// The variant's tag.
+    variant: std::string::String,
+    /// The repeated field name.
+    field: std::string::String,
+  },
 }
 
 #[cfg(test)]
