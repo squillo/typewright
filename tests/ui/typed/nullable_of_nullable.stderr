@@ -1,17 +1,17 @@
-error[E0277]: the trait bound `Nullable<typewright::domain::typed::element::Element>: typewright::domain::typed::non_null::NonNull` is not satisfied
+error[E0277]: the trait bound `Nullable<typewright::rust::element::Element>: typewright::rust::non_null::NonNull` is not satisfied
   --> tests/ui/typed/nullable_of_nullable.rs:6:7
    |
- 6 |     _: &typewright::domain::typed::ex::Ex<
+ 6 |     _: &typewright::rust::ex::Ex<
    |  _______^
  7 | |     '_,
- 8 | |     typewright::domain::typed::nullable::Nullable<
- 9 | |       typewright::domain::typed::nullable::Nullable<
+ 8 | |     typewright::rust::nullable::Nullable<
+ 9 | |       typewright::rust::nullable::Nullable<
 ...  |
 12 | |     >,
 13 | |   >,
-   | |___^ the trait `typewright::domain::typed::non_null::NonNull` is not implemented for `Nullable<typewright::domain::typed::element::Element>`
+   | |___^ the trait `typewright::rust::non_null::NonNull` is not implemented for `Nullable<typewright::rust::element::Element>`
    |
-   = help: the following other types implement trait `typewright::domain::typed::non_null::NonNull`:
+   = help: the following other types implement trait `typewright::rust::non_null::NonNull`:
              AnyFunction
              Document
              EventTarget
@@ -21,9 +21,9 @@ error[E0277]: the trait bound `Nullable<typewright::domain::typed::element::Elem
              TsBoolean
              TsNumber
            and $N others
-   = note: required for `Nullable<Nullable<typewright::domain::typed::element::Element>>` to implement `Ty`
+   = note: required for `Nullable<Nullable<typewright::rust::element::Element>>` to implement `Ty`
 note: required by a bound in `Ex`
-  --> src/domain/typed/ex.rs
+  --> src/rust/ex.rs
    |
-   | pub struct Ex<'s, T: crate::domain::typed::ty::Ty> {
-   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Ex`
+   | pub struct Ex<'s, T: crate::rust::ty::Ty> {
+   |                      ^^^^^^^^^^^^^^^^^^^ required by this bound in `Ex`

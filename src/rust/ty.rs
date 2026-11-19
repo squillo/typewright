@@ -1,0 +1,19 @@
+//! `Ty`: a typed marker, the Rust-side name of one TypeScript type.
+//!
+//! A marker is never constructed (every one is uninhabited); it only labels an `Ex<T>`, a `Var<T>` or
+//! a `Place<T>`. The trait is sealed, so the set of types is exactly what this crate defines.
+//! `ts_type` is the model's spelling of the type, or `None` when the model has no spelling yet (an
+//! `EventTarget`, a `Promise`, a function type): an attempt to ANNOTATE such a type is a build-time
+//! `Unannotatable` refusal, which forces a LAST-POSITION addition to `TsType` instead of a silent
+//! omission. An annotation is always derived from here and never supplied by a caller, so it cannot
+//! lie.
+//!
+//! Revision History
+//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+
+/// One TypeScript type, named in Rust.
+pub trait Ty: crate::rust::seal::Seal + 'static {
+  /// The model's spelling of this type, or `None` when the model cannot spell it yet.
+  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType>;
+}

@@ -9,7 +9,7 @@ error[E0308]: mismatched types
    = note: expected reference `&Var<'_, TsString>`
               found reference `&Ex<'_, TsString>`
 note: method defined here
-  --> src/domain/typed/block.rs
+  --> src/rust/block.rs
    |
-   |   pub fn record_get<T: crate::domain::typed::non_null::NonNull>(
+   |   pub fn record_get<T: crate::rust::non_null::NonNull>(
    |          ^^^^^^^^^^

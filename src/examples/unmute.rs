@@ -1,5 +1,5 @@
 //! `unmute`: switch a muted, autoplaying hero video's sound on at the visitor's first click, built only
-//! through the typed layer (`domain::typed`).
+//! through the typed layer (`rust`).
 //!
 //! The problem it solves. Browsers refuse to play sound before a user gesture, so a page autoplays its hero
 //! video muted. The first click anywhere on the page must turn the sound on, and a page whose `video` is
@@ -22,6 +22,7 @@
 //! Revision History
 //! - 2026-11-05T14:25:33Z @AI(PRD-875-EXT D0): NEW. The README quick start: the one typed example, with a
 //!   doctest that builds and erases it and a `compile_fail,E0308` doctest that makes typing level 1 visible.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 /// A page autoplays a muted hero video, and the visitor's first click must switch the sound on without
 /// throwing when the page has no `video` or the match is not a video.
@@ -60,7 +61,7 @@
 /// below only shows it: it passes on any E0308, while the trybuild case pins the exact message.
 ///
 /// ```compile_fail,E0308
-/// let _ = typewright::domain::typed::script::Script::iife(
+/// let _ = typewright::rust::script::Script::iife(
 ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
 ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
 ///   |b| {
@@ -77,24 +78,22 @@ pub fn unmute(
   crate::domain::ts_module::module::TsModule,
   crate::error::build_error::BuildError,
 > {
-  crate::domain::typed::script::Script::iife(
+  crate::rust::script::Script::iife(
     kind,
     crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
       let document = b.document();
       b.add_event_listener(
         &document,
-        crate::domain::typed::click::Click,
+        crate::rust::click::Click,
         "event",
         true,
         |h, _event| {
           let selector = h.string("video");
           let found = document.query_selector(&selector)?;
           let film = h.constant("film", &found)?;
-          let film = h
-            .guard_instance_of::<_, crate::domain::typed::html_video_element::HtmlVideoElement>(
-              &film,
-            )?;
+          let film =
+            h.guard_instance_of::<_, crate::rust::html_video_element::HtmlVideoElement>(&film)?;
           let off = h.boolean(false);
           film.set_muted(h, &off)
         },

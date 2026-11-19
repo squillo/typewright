@@ -1,23 +1,23 @@
-error[E0277]: the trait bound `typewright::domain::typed::mouse_event::MouseEvent: Extends<typewright::domain::typed::element::Element>` is not satisfied
+error[E0277]: the trait bound `typewright::rust::mouse_event::MouseEvent: Extends<typewright::rust::element::Element>` is not satisfied
   --> tests/ui/typed/guard_unrelated_class.rs:15:34
    |
-15 |         b.guard_instance_of::<_, typewright::domain::typed::mouse_event::MouseEvent>(&maybe);
-   |           -----------------      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Extends<typewright::domain::typed::element::Element>` is not implemented for `typewright::domain::typed::mouse_event::MouseEvent`
+15 |         b.guard_instance_of::<_, typewright::rust::mouse_event::MouseEvent>(&maybe);
+   |           -----------------      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Extends<typewright::rust::element::Element>` is not implemented for `typewright::rust::mouse_event::MouseEvent`
    |           |
    |           required by a bound introduced by this call
    |
-help: the trait `Extends<typewright::domain::typed::element::Element>` is not implemented for `typewright::domain::typed::mouse_event::MouseEvent`
-      but trait `Extends<typewright::domain::typed::event::Event>` is implemented for it
-  --> src/domain/typed/mouse_event.rs
+help: the trait `Extends<typewright::rust::element::Element>` is not implemented for `typewright::rust::mouse_event::MouseEvent`
+      but trait `Extends<typewright::rust::event::Event>` is implemented for it
+  --> src/rust/mouse_event.rs
    |
-   | impl crate::domain::typed::extends::Extends<crate::domain::typed::event::Event> for MouseEvent {}
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = help: for that trait implementation, expected `typewright::domain::typed::event::Event`, found `typewright::domain::typed::element::Element`
-note: required by a bound in `typewright::domain::typed::block::Block::<'s, 'b, TsVoid>::guard_instance_of`
-  --> src/domain/typed/block.rs
+   | impl crate::rust::extends::Extends<crate::rust::event::Event> for MouseEvent {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `typewright::rust::event::Event`, found `typewright::rust::element::Element`
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, TsVoid>::guard_instance_of`
+  --> src/rust/block.rs
    |
    |   pub fn guard_instance_of<P, C>(
    |          ----------------- required by a bound in this associated function
 ...
-   |       + crate::domain::typed::extends::Extends<P>,
-   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, TsVoid>::guard_instance_of`
+   |     C: crate::rust::instance_class::InstanceClass + crate::rust::extends::Extends<P>,
+   |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, TsVoid>::guard_instance_of`

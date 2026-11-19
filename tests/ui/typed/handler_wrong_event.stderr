@@ -5,23 +5,23 @@ error[E0631]: type mismatch in closure arguments
    |           ^^^^^^^^^^^^^^^^^^ expected due to this
 ...
 16 | /         |_h,
-17 | |          _event: &typewright::domain::typed::var::Var<
+17 | |          _event: &typewright::rust::var::Var<
 18 | |           '_,
-19 | |           typewright::domain::typed::element::Element,
+19 | |           typewright::rust::element::Element,
 20 | |         >| std::result::Result::Ok(()),
    | |__________- found signature defined here
    |
-   = note: expected closure signature `for<'a, 'b, 'c> fn(&'a mut typewright::domain::typed::block::Block<'_, 'b, TsVoid>, &'c Var<'_, typewright::domain::typed::mouse_event::MouseEvent>) -> _`
-              found closure signature `fn(&mut typewright::domain::typed::block::Block<'_, '_, TsVoid>, &Var<'_, typewright::domain::typed::element::Element>) -> _`
-note: required by a bound in `typewright::domain::typed::block::Block::<'s, 'b, R>::add_event_listener`
-  --> src/domain/typed/block.rs
+   = note: expected closure signature `for<'a, 'b, 'c> fn(&'a mut typewright::rust::block::Block<'_, 'b, TsVoid>, &'c Var<'_, typewright::rust::mouse_event::MouseEvent>) -> _`
+              found closure signature `fn(&mut typewright::rust::block::Block<'_, '_, TsVoid>, &Var<'_, typewright::rust::element::Element>) -> _`
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R>::add_event_listener`
+  --> src/rust/block.rs
    |
    |     pub fn add_event_listener<E, F>(
    |            ------------------ required by a bound in this associated function
 ...
    |       F: FnOnce(
    |  ________^
-   | |       &mut Block<'s, '_, crate::domain::typed::ts_void::TsVoid>,
-   | |       &crate::domain::typed::var::Var<'s, E::Event>,
+   | |       &mut Block<'s, '_, crate::rust::ts_void::TsVoid>,
+   | |       &crate::rust::var::Var<'s, E::Event>,
    | |     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
    | |_______________________________________________________________________^ required by this bound in `Block::<'s, 'b, R>::add_event_listener`

@@ -42,6 +42,7 @@
 //! - 2026-11-05T14:55:25Z @AI(PRD-875-EXT D0): NEW. Scenarios S1, S2, S3 and S5.
 //! - 2026-11-05T15:06:34Z @AI(PRD-875-EXT D0): the private `||` builder is the kit's `or`; no model operator is named in this file any more.
 //! - 2026-11-05T15:40:31Z @AI(PRD-875-EXT D0): de-duplication (wave 5). The private `row`, `entry`, `advance`, `click`, `generated`, `burst`, `autosave_vector` and `theme_vector` are gone: the one `common::round_trip` (`found`, `storage_entry`, `advance`, `click_at`, `source_of`, `expecting`, `clock_stamp`) and `common::example_pages` (`autosave_burst`, `clicks_then_probe`, `autosave_vector`, `theme_vector`) serve this file and `examples_tour`; each reload chain builds its program once and passes it to the shared vector builders. No assertion, expected value, vector label, test name, kickoff or order of kickoffs changed.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 /// Any test failure: a model refusal, a harness refusal, or a message of this module.
 type Failure = crate::common::Failure;
@@ -568,7 +569,7 @@ fn media_page() -> std::result::Result<std::vec::Vec<Stmt>, Failure> {
 fn media_muter(
   declare_again: bool,
 ) -> std::result::Result<Module, typewright::error::build_error::BuildError> {
-  typewright::domain::typed::script::Script::iife(
+  typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
@@ -581,7 +582,7 @@ fn media_muter(
         b.constant("found", &looked_up)?;
       }
       let film = b
-        .guard_instance_of::<_, typewright::domain::typed::html_video_element::HtmlVideoElement>(
+        .guard_instance_of::<_, typewright::rust::html_video_element::HtmlVideoElement>(
           &found,
         )?;
       let on = b.boolean(true);

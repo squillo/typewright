@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-10-23T15:44:08Z @AI(PRD-875-EXT P1): NEW. Moved verbatim from `tests/typed_script.rs` so the byte pins and the
 //!   behaviour vectors build ONE program, not two.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 /// A generic click handler, built ONLY through the typed layer, as a script of the given kind.
 ///
@@ -21,7 +22,7 @@ pub fn click_handler(
   crate::domain::ts_module::module::TsModule,
   crate::error::build_error::BuildError,
 > {
-  crate::domain::typed::script::Script::iife(
+  crate::rust::script::Script::iife(
     kind,
     crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
@@ -32,22 +33,20 @@ pub fn click_handler(
       let document = b.document();
       b.add_event_listener(
         &document,
-        crate::domain::typed::click::Click,
+        crate::rust::click::Click,
         "event",
         true,
         |h, event| {
           let raw_target = event.target()?;
           let target = h.constant("target", &raw_target)?;
-          let target = h.guard_instance_of::<_, crate::domain::typed::element::Element>(&target)?;
+          let target = h.guard_instance_of::<_, crate::rust::element::Element>(&target)?;
           let found = target.closest(&trigger)?;
           let watch = h.constant("watch", &found)?;
           let watch = h.guard_not_null(&watch)?;
           let looked_up = document.query_selector(&media)?;
           let film = h.constant("film", &looked_up)?;
-          let film = h
-            .guard_instance_of::<_, crate::domain::typed::html_video_element::HtmlVideoElement>(
-              &film,
-            )?;
+          let film =
+            h.guard_instance_of::<_, crate::rust::html_video_element::HtmlVideoElement>(&film)?;
           let aria = h.string("aria-expanded");
           let yes = h.string("true");
           let open = watch.get_attribute(&aria)?.strict_eq_value(&yes);

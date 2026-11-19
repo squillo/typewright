@@ -3,8 +3,11 @@
 //! whose signature carries the typing rule, so a lying `Ex<T>` has no constructor.
 
 fn main() {
-  let _ = typewright::domain::typed::ex::Ex::<typewright::domain::typed::ts_string::TsString>::from_parts(
+  let _ = typewright::rust::ex::Ex::<typewright::rust::ts_string::TsString>::from_parts(
     typewright::domain::ts_module::expr::Expr::null(),
     std::vec::Vec::new(),
   );
 }
+
+// Revision History
+// - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).

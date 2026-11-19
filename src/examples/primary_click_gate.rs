@@ -9,6 +9,7 @@
 //! Revision History
 //! - 2026-10-23T15:55:51Z @AI(PRD-875-EXT P1): NEW. Added when the mutation gate showed that no other example reached
 //!   `Ex::and` or `Ex::strict_eq`: a mutant of either survived every vector.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 /// A click handler: on a primary-button click whose target contains the `[data-role="media"] video`,
 /// that video is muted. Any other button, a target that does not contain it, or no such video does nothing.
@@ -18,7 +19,7 @@ pub fn primary_click_gate(
   crate::domain::ts_module::module::TsModule,
   crate::error::build_error::BuildError,
 > {
-  crate::domain::typed::script::Script::iife(
+  crate::rust::script::Script::iife(
     kind,
     crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
@@ -27,13 +28,13 @@ pub fn primary_click_gate(
       let document = b.document();
       b.add_event_listener(
         &document,
-        crate::domain::typed::click::Click,
+        crate::rust::click::Click,
         "event",
         true,
         |h, event| {
           let raw_target = event.target()?;
           let target = h.constant("target", &raw_target)?;
-          let target = h.guard_instance_of::<_, crate::domain::typed::element::Element>(&target)?;
+          let target = h.guard_instance_of::<_, crate::rust::element::Element>(&target)?;
           let looked_up = document.query_selector(&media)?;
           let found = h.constant("found", &looked_up)?;
           let zero = h.number(0.0);
@@ -41,10 +42,8 @@ pub fn primary_click_gate(
           let covers = target.contains(&found)?;
           let both = primary.and(&covers);
           h.if_(&both, |h| {
-            let film = h
-              .guard_instance_of::<_, crate::domain::typed::html_video_element::HtmlVideoElement>(
-                &found,
-              )?;
+            let film =
+              h.guard_instance_of::<_, crate::rust::html_video_element::HtmlVideoElement>(&found)?;
             let on = h.boolean(true);
             film.set_muted(h, &on)
           })

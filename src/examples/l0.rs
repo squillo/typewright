@@ -1,7 +1,7 @@
 //! `l0`: the one shared kit the L0 example programs and their tests are built from.
 //!
 //! "L0" is the body model, `domain::ts_module` (`Expr`, `Stmt`, `Binding`, `Reference`), as opposed
-//! to the typed layer, `domain::typed`. This file is the ONE home of the small builders every L0
+//! to the typed layer, `rust`. This file is the ONE home of the small builders every L0
 //! program needs: `id`, `dot`, `call`, `apply`, `eq`, `plus`, `bind`, `arrow`, `on_click` and
 //! `page`, the two element lookups `by_id` and `by_id_expr`, and the four MIGRATION POINTS `run`,
 //! `set`, `cell` and `replace`. It is the single home on purpose: no example and no test builds a
@@ -40,6 +40,7 @@
 //! - 2026-11-05T15:06:14Z @AI(PRD-875-EXT D0): R-e. The harness `common` builders now delegate to this kit, so the preamble no longer calls them twins.
 //! - 2026-11-05T15:06:34Z @AI(PRD-875-EXT D0): `or` (`||`) joins `eq` and `plus`; the end-to-end S1 matrix needed it and had built it privately.
 //! - 2026-11-06T01:05:36Z @AI(PRD-875-EXT D0): data contracts. `listen::<E>` registers a listener by event TYPE (name from `EventKey::NAME`, member from `host_member`), `Click` aliases the click key, and `getElementById` reads its const; no event or host-member name is a string literal in this kit outside its tests.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 /// Any build-time refusal: a name the model refuses, or a value the model will not build.
 pub type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -57,7 +58,7 @@ pub type Ty = crate::domain::ts_module::types::TsType;
 pub type Built = std::result::Result<crate::domain::ts_module::module::TsModule, Failure>;
 
 /// The `click` event key: the type a click listener is registered by (see `listen`).
-pub type Click = crate::domain::typed::click::Click;
+pub type Click = crate::rust::click::Click;
 
 /// A declared name with its optional annotation; the one place a `Binding` is made.
 fn binding_of(
@@ -152,13 +153,13 @@ pub fn on_click(body: std::vec::Vec<Stmt>) -> std::result::Result<Expr, Failure>
 /// `target.addEventListener(<the event E names>, listener, capture);` as a statement. The event is
 /// chosen by TYPE (`Click`), never by a string: its name is `EventKey::NAME` and the member is
 /// `host_member::ADD_EVENT_LISTENER`, each defined once.
-pub fn listen<E: crate::domain::typed::event_key::EventKey>(
+pub fn listen<E: crate::rust::event_key::EventKey>(
   target: Expr,
   listener: Expr,
   capture: bool,
 ) -> std::result::Result<Stmt, Failure> {
   let member = crate::domain::ts_module::host_member::ADD_EVENT_LISTENER;
-  let event = Expr::string(<E as crate::domain::typed::event_key::EventKey>::NAME);
+  let event = Expr::string(<E as crate::rust::event_key::EventKey>::NAME);
   let register = call(
     target,
     member,

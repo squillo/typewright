@@ -28,7 +28,7 @@
 //!   printer run in both projections over the same typed value (Scott's R-Q: no Node in any build).
 //! - [`domain::ts_module::html_sink`]: `TrustedHtml` and `HtmlSinkWrite`, the typed HTML sink: the
 //!   four DOM APIs that parse a string as HTML can be written only through it (plan D10).
-//! - [`domain::typed`]: the typed layer, a construction facade over the body model so that an
+//! - [`rust`]: the typed layer, a construction facade over the body model so that an
 //!   ill-typed script has no constructor. It covers a small subset (the `click`, `ended` and `play`
 //!   listeners and what they read and write, and the `transitionend` and `transitioncancel` event
 //!   keys), not the whole DOM.
@@ -109,6 +109,7 @@
 //! - 2026-11-05T15:36:59Z @AI(PRD-875-EXT D0): docs only. The "pre-declared and empty" list is now measured: `html_sink` (399 lines, 20 items) and `domain::syntax` (the parse-only check) are filled and move to the "partly filled" list with `domain::typed` and `examples`, which it never named; `dev_dependency_links` holds three test-only links, so no count is written.
 //! - 2026-11-08T21:58:36Z @AI(PRD-875-EXT W6 landing): docs only. The typed-layer sentence names the `transitionend` and
 //!   `transitioncancel` event keys the W6 landing added.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 #![forbid(unsafe_code)]
 
@@ -118,3 +119,5 @@ pub mod error;
 pub mod examples;
 pub mod hex_arch;
 pub mod ports;
+// PRD-875-EXT (2026-11-19, Scott's rulings "Move and re-pin" and "Move now, first"), appended last: the typed layer.
+pub mod rust;

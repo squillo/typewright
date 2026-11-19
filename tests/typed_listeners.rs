@@ -18,6 +18,7 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-10-23T15:44:22Z @AI(PRD-875-EXT P1): the fixture builder moved to `typewright::examples` (one program for the pins and the Boa vectors); the pinned bytes are unchanged.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -132,7 +133,7 @@ fn an_untyped_call_prints_exactly_its_arguments_in_order()
   // Test: `function.call_untyped(&[a.untyped(), b.untyped()])` prints `hook(a, b)`, and an empty list
   // prints `hook()`.
   // Justification: the visible escape must not reorder, drop or add an argument.
-  let module = typewright::domain::typed::script::Script::iife(
+  let module = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
@@ -163,7 +164,7 @@ fn the_right_side_of_null_or_sees_the_narrowed_name_and_nothing_else_does()
   // refused as `OutOfScope`.
   // Justification: TypeScript narrows `x` on the right of `x === null || ...` only; after the
   // expression `x` is nullable again, so a narrowed handle that outlived it would be a lie.
-  let built = typewright::domain::typed::script::Script::iife(
+  let built = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {

@@ -25,6 +25,7 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-17T16:30:00Z @AI(PRD-875-EXT): `environment` (TW-10 E1) and `svelte` (TW-11 L12) declared, appended last.
 //! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, on Scott's ruling "One Rust-semantic core"): `data_model` declared, appended last: the one declaration model Rust and N Lang lower into, and its one TypeScript mapping.
+//! - 2026-11-19T14:55:52Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `typed` is no longer declared here; the typed layer is the crate-root module `rust` (`src/rust/`).
 
 pub mod artifact;
 pub mod compile_native;
@@ -33,7 +34,6 @@ pub mod py_module;
 #[cfg(feature = "syntax")]
 pub mod syntax;
 pub mod ts_module;
-pub mod typed;
 pub mod vectors;
 // PRD-875-EXT TW-10 E1 and TW-11 L12 (2026-11-17), appended last.
 pub mod environment;

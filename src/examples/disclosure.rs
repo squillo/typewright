@@ -19,7 +19,7 @@
 //!
 //! Layer and claim: this is an L0 program, built from the body model (`domain::ts_module`) through the
 //! shared kit `examples::l0`, not through the typed layer. Claims (a) "well-typed by construction" and
-//! (b) "zero `tsc` diagnostics" cover the typed layer (`domain::typed`) only, so they do not cover it.
+//! (b) "zero `tsc` diagnostics" cover the typed layer (`rust`) only, so they do not cover it.
 //! What covers it is the printer's own well-formedness (the oxc parse-back and the erasure equivalence,
 //! rungs R3 and R4) and the Boa half of claim (c): the behaviour vectors. It has not been run in a
 //! browser (rungs R6 and R7 are not run).
@@ -33,6 +33,7 @@
 //!   (its id is the computed `aria-controls` value) and the result alias is the kit's `Made<T>`; the
 //!   printed program is unchanged.
 //! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 /// The model's expression type, under a short name for the helpers below.
 type Expr = crate::domain::ts_module::expr::Expr;

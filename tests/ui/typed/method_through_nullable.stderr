@@ -1,13 +1,13 @@
-error[E0599]: the method `closest` exists for struct `Ex<'_, Nullable<typewright::domain::typed::element::Element>>`, but its trait bounds were not satisfied
+error[E0599]: the method `closest` exists for struct `Ex<'_, Nullable<typewright::rust::element::Element>>`, but its trait bounds were not satisfied
   --> tests/ui/typed/method_through_nullable.rs:13:21
    |
 13 |       let _ = maybe.closest(&selector);
    |                     ^^^^^^^
    |
-  ::: src/domain/typed/nullable.rs
+  ::: src/rust/nullable.rs
    |
    | pub struct Nullable<P>(std::marker::PhantomData<fn() -> P>);
    | ---------------------- doesn't satisfy `_: Extends<Element>`
    |
    = note: the following trait bounds were not satisfied:
-           `Nullable<typewright::domain::typed::element::Element>: Extends<typewright::domain::typed::element::Element>`
+           `Nullable<typewright::rust::element::Element>: Extends<typewright::rust::element::Element>`

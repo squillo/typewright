@@ -33,6 +33,7 @@
 //! - 2026-11-19T02:28:26Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): the typed map is emitted to the corpus as `typed_map`, for the oracle.
 //! - 2026-11-19T02:41:32Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): the checked slot and `push` are emitted to the corpus as `typed_slot`, for the oracle; a check, a slot write or a push that reads a name out of scope is `OutOfScope`.
 //! - 2026-11-19T03:18:19Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's rulings "Typed key, no guard", "Object type" and "Read and write"): the keyed record is emitted to the corpus as `typed_keyed_record`, for the oracle; a keyed record's value, a key's record, a choice's test or a written value that reads a name out of scope is `OutOfScope`.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -108,10 +109,10 @@ fn click_script_of(kind: typewright::domain::artifact::script_kind::ScriptKind) 
 fn script_of<F>(build: F) -> Built
 where
   F: for<'s> FnOnce(
-    &mut typewright::domain::typed::block::Block<'s, '_, typewright::domain::typed::ts_void::TsVoid>,
+    &mut typewright::rust::block::Block<'s, '_, typewright::rust::ts_void::TsVoid>,
   ) -> std::result::Result<(), typewright::error::build_error::BuildError>,
 {
-  typewright::domain::typed::script::Script::iife(
+  typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     build,
@@ -323,7 +324,7 @@ fn a_map_write_or_read_that_reads_a_name_out_of_scope_is_refused() {
   // them. One that dropped them would print a read of a name that is not in scope there.
   for escaped_as in ["set key", "set value", "has key", "get key"] {
     let built = script_of(|b| {
-      let scores = b.map::<typewright::domain::typed::ts_string::TsString>("scores")?;
+      let scores = b.map::<typewright::rust::ts_string::TsString>("scores")?;
       let yes = b.boolean(true);
       let mut escaped = std::option::Option::None;
       b.if_(&yes, |h| {
@@ -527,7 +528,7 @@ fn a_handle_from_a_sibling_closure_is_refused_even_when_the_name_matches() {
     let mut stale = std::option::Option::None;
     b.add_event_listener(
       &document,
-      typewright::domain::typed::click::Click,
+      typewright::rust::click::Click,
       "event",
       true,
       |h, event| {
@@ -538,7 +539,7 @@ fn a_handle_from_a_sibling_closure_is_refused_even_when_the_name_matches() {
     )?;
     b.add_event_listener(
       &document,
-      typewright::domain::typed::click::Click,
+      typewright::rust::click::Click,
       "event",
       true,
       |h, event| {
@@ -665,7 +666,7 @@ fn a_map_written_and_read_by_a_run_time_key_is_emitted_for_the_oracle()
   // Justification: the oracle reads this pair with oxc and compares its digest with the model's, so the annotated
   // `Map<string, number>`, the `new Map()` and the two method calls are checked by a parser that is not ours.
   let program = script_of(|b| {
-    let scores = b.map::<typewright::domain::typed::ts_number::TsNumber>("scores")?;
+    let scores = b.map::<typewright::rust::ts_number::TsNumber>("scores")?;
     let a = b.string("a");
     let key = b.constant("key", &a)?;
     let one = b.number(1.0);

@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:44:08Z @AI(PRD-875-EXT P1): NEW. Moved verbatim from `tests/typed_listeners.rs`.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 /// Two generic media listeners (`ended` and `play`), built ONLY through the typed layer.
 ///
@@ -16,7 +17,7 @@ pub fn media_listeners() -> std::result::Result<
   crate::domain::ts_module::module::TsModule,
   crate::error::build_error::BuildError,
 > {
-  crate::domain::typed::script::Script::iife(
+  crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
@@ -32,19 +33,17 @@ pub fn media_listeners() -> std::result::Result<
       let global = b.global_this();
       b.add_event_listener(
         &document,
-        crate::domain::typed::ended::Ended,
+        crate::rust::ended::Ended,
         "event",
         true,
         |h, event| {
           let raw = event.target()?;
           let target = h.constant("target", &raw)?;
-          let target = h.guard_instance_of_or::<
-            _,
-            crate::domain::typed::html_video_element::HtmlVideoElement,
-            _,
-          >(&target, |video| {
-            std::result::Result::Ok(video.closest(&area)?.is_null())
-          })?;
+          let target = h
+            .guard_instance_of_or::<_, crate::rust::html_video_element::HtmlVideoElement, _>(
+              &target,
+              |video| std::result::Result::Ok(video.closest(&area)?.is_null()),
+            )?;
           let fullscreen = document.fullscreen_element()?.strict_eq_value(&target);
           h.if_(&fullscreen, |h| {
             let exit = document.exit_fullscreen()?;
@@ -55,10 +54,9 @@ pub fn media_listeners() -> std::result::Result<
           h.if_(&inside, |h| {
             let found = document.query_selector(&link_selector)?;
             let link = h.constant("link", &found)?;
-            h.if_instance_of::<_, crate::domain::typed::html_element::HtmlElement, _>(
-              &link,
-              |h, element| h.run(&element.focus()?),
-            )
+            h.if_instance_of::<_, crate::rust::html_element::HtmlElement, _>(&link, |h, element| {
+              h.run(&element.focus()?)
+            })
           })?;
           let on = h.boolean(true);
           target.set_muted(h, &on)?;
@@ -72,19 +70,17 @@ pub fn media_listeners() -> std::result::Result<
       )?;
       b.add_event_listener(
         &document,
-        crate::domain::typed::play::Play,
+        crate::rust::play::Play,
         "event",
         true,
         |h, event| {
           let raw = event.target()?;
           let target = h.constant("target", &raw)?;
-          let target = h.guard_instance_of_or::<
-            _,
-            crate::domain::typed::html_video_element::HtmlVideoElement,
-            _,
-          >(&target, |video| {
-            std::result::Result::Ok(video.closest(&area)?.is_null())
-          })?;
+          let target = h
+            .guard_instance_of_or::<_, crate::rust::html_video_element::HtmlVideoElement, _>(
+              &target,
+              |video| std::result::Result::Ok(video.closest(&area)?.is_null()),
+            )?;
           let found = document.query_selector(&link_selector)?;
           let link = h.constant("link", &found)?;
           let attribute = h.string("aria-expanded");

@@ -43,6 +43,7 @@
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` digests as `(name undefined)`. A typed array read digests its run-time key as `(index (name items) (name index))`.
 //! - 2026-11-19T04:02:31Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `an_interface_and_a_type_alias_digest_in_the_typescript_reading_only`, written by hand from the grammar.
 //! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): `a_literal_type_digests_as_its_one_value`, written by hand from the grammar.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -142,7 +143,7 @@ fn a_run_time_key_digests_as_its_expression() -> Result<(), Failure> {
   // the test `(binary eq (name item) (name undefined))`.
   // Justification: only the typed layer builds a run-time key, so this is the one way to reach that arm of the
   // digest; the oracle compares the same form, read from oxc's parse of the printed `items[index]`.
-  let module = typewright::domain::typed::script::Script::iife(
+  let module = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {

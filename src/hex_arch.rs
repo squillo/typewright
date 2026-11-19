@@ -15,7 +15,7 @@
 //!   value object a consumer holds; registering each part would describe the grammar, not the architecture;
 //! - any generic type: the macro implements a trait for ONE concrete type and names it by
 //!   `std::any::type_name`, so a generic has no single node;
-//! - the typed layer's markers (`domain::typed`): uninhabited labels, never values.
+//! - the typed layer's markers (`rust`): uninhabited labels, never values.
 //!
 //! The graph test (`tests/hex_graph.rs`) is presence-only: it asks for each name below and never counts.
 //!
@@ -24,6 +24,7 @@
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-2/§527 hexagonal shape): FILLED. Thirteen domain value objects
 //!   registered through `hexser::hex_register_domain!`; the doc states the shape and what is left out.
 //! - 2026-11-18T16:40:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's word "Yes, register Name"): `Name` registered, last.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 hexser::hex_register_domain!(
   crate::domain::artifact::script_artifact::ScriptArtifact,

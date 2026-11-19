@@ -17,7 +17,7 @@
 //! `the_readme_quick_start_is_the_unmute_program`, so a change to that pin changes the README in the same
 //! edit.
 //!
-//! WHAT IS NOT CLAIMED. `unmute` is a typed-layer program (`domain::typed`). The other seven are L0
+//! WHAT IS NOT CLAIMED. `unmute` is a typed-layer program (`rust`). The other seven are L0
 //! programs (`domain::ts_module`, built through `examples::l0`): they are covered by the printer's
 //! well-formedness (the oxc parse-back and the erasure check, through the corpus pairs this file writes) and
 //! by the Boa vectors in the harness, and NOT by the typed-layer claims. Nothing here says a program is
@@ -32,6 +32,7 @@
 //!   (`TransitionEnd`, `TransitionCancel`), LAST: the guard only widens, no existing entry or assertion changed.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-15T11:00:00Z @AI(PRD-875-EXT phase 1): the underscore guard: `no_underscore_path_is_in_this_repository`, with its must-fail arm over a scratch tree. The book reaches the public tree by an allow-list, and this is the cell that fails if an internal underscore directory ever does (security, ledger 222142).
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.

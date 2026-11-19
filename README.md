@@ -82,7 +82,7 @@ Boa harness runs. `src/examples/mod.rs` lists them all. The practical ones, by t
 | `autosave` | One save after the last change, not one per change, on virtual time. | model |
 | `load_more` | The next page loads on demand, a failure is visible, and a retry asks for the same page. | model |
 
-Only `unmute` is typed: it is built through `domain::typed`, where a mistyped program does not compile (the
+Only `unmute` is typed: it is built through `typewright::rust`, where a mistyped program does not compile (the
 cases under `tests/ui/typed/`). The other seven are model-layer programs: they are built from the body model
 (`domain::ts_module`) through a small shared kit, `src/examples/l0.rs`, and the typed-layer claims do not
 cover them. What covers them is the printer's well-formedness (the `oxc` parse-back and the erasure check) and

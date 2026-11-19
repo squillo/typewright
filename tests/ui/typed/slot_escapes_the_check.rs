@@ -3,7 +3,7 @@
 //! only; reads guarded"); a slot kept for later could write after the proof no longer holds.
 
 fn main() {
-  let _ = typewright::domain::typed::script::Script::iife(
+  let _ = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
     |b| {
@@ -24,3 +24,6 @@ fn main() {
     },
   );
 }
+
+// Revision History
+// - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).

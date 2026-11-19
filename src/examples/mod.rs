@@ -5,7 +5,7 @@
 //! the byte pins and the behaviour vectors build the SAME program. There are three kinds.
 //!
 //! - Typed layer: `click_handler`, `media_listeners` and `primary_click_gate` are built ONLY
-//!   through `domain::typed`.
+//!   through `rust`.
 //! - Model form: `es_module_pair` is built from the model's `ModuleItem` forms, because the typed
 //!   layer does not cover ES module structure yet.
 //! - Practical applications: eight small programs, each named for the problem it solves. They are
@@ -31,6 +31,7 @@
 //!   its two stub modules, built from `ModuleItem`s; the intro names the one exception to "typed only".
 //! - 2026-11-05T14:30:44Z @AI(PRD-875-EXT D0): `l0` and the eight practical applications declared
 //!   LAST-POSITION; the intro now names three kinds of example instead of four.
+//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 
 pub mod click_handler;
 pub mod media_listeners;
