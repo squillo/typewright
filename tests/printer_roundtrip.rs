@@ -58,6 +58,7 @@
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Reference::Name` holds a `Name`, so its three constructions here convert their `JsIdent` with `.into()`; `a_unicode_name_prints_its_text_where_it_is_declared_and_read` pins the bytes and writes the `unicode_names` pair.
 //! - 2026-11-19T04:02:31Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `type_declarations_are_emitted_for_the_oracle`: an exported interface and type alias, pinned in both projections and emitted to the corpus (`type_declarations`, `type_declarations_only`).
 //! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): `literal_types_are_emitted_for_the_oracle`: a closed refusal set and a tagged result, emitted to the corpus (`literal_types`).
+//! - 2026-11-19T13:58:00Z @AI(PRD-875-EXT, the data model, on Scott's rulings "One Rust-semantic core" and "{ Ok: T } | { Err: E }"): `the_data_model_is_emitted_for_the_oracle`: every row of the one mapping, pinned byte for byte and emitted to the corpus (`data_model`).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -3534,6 +3535,92 @@ fn literal_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
   std::assert!(!ts.contains("</script"), "{ts}");
   std::assert_eq!(artifact.js(), "export {};\n");
   corpus::emit("literal_types", &module)?;
+  Ok(())
+}
+
+#[test]
+fn the_data_model_is_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a record using every type of the data model, an enum of unit and newtype variants and an alias map to the
+  // pinned TypeScript, which erases to `export {};` and is written to the corpus as `data_model`.
+  // Justification: the data model is the one place Rust and N Lang declarations become TypeScript (Scott's ruling
+  // "One Rust-semantic core"); the pin is the mapping table read row by row, and oxc reads it back, so a row that
+  // spelled a type wrongly, dropped `| null` or re-cased `Ok` gives a tree the digest tells apart.
+  type DataType = typewright::domain::data_model::data_type::DataType;
+  type Scalar = typewright::domain::data_model::scalar::Scalar;
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let type_name =
+    |text: &str| -> Result<typewright::domain::ts_module::type_name::TypeName, Failure> {
+      Ok(typewright::domain::ts_module::type_name::TypeName::new(
+        typewright::domain::js_literal::js_ident::JsIdent::new(text)?,
+      )?)
+    };
+  let field = |name: &str,
+               ty: DataType|
+   -> Result<typewright::domain::data_model::data_field::DataField, Failure> {
+    Ok(typewright::domain::data_model::data_field::DataField::new(
+      member(name)?,
+      ty,
+    ))
+  };
+  let refusal = DataType::OneOf(vec![String::from("NotFound"), String::from("Busy")]);
+  let decls = [
+    typewright::domain::data_model::data_decl::DataDecl::new(
+      type_name("Run")?,
+      typewright::domain::data_model::data_shape::DataShape::Record(vec![
+        field("id", DataType::Scalar(Scalar::Str))?,
+        field("attempts", DataType::Scalar(Scalar::U32))?,
+        field("ok", DataType::Scalar(Scalar::Bool))?,
+        field("note", DataType::option(DataType::Scalar(Scalar::Str)))?,
+        field("tags", DataType::list(DataType::Scalar(Scalar::Str)))?,
+        field("scores", DataType::map(DataType::Scalar(Scalar::F64)))?,
+        field("state", DataType::Named(type_name("State")?))?,
+        field(
+          "outcome",
+          DataType::result(DataType::Named(type_name("Run")?), refusal),
+        )?,
+        field(
+          "grid",
+          DataType::list(DataType::list(DataType::Scalar(Scalar::I64))),
+        )?,
+      ]),
+    ),
+    typewright::domain::data_model::data_decl::DataDecl::new(
+      type_name("State")?,
+      typewright::domain::data_model::data_shape::DataShape::Enum(vec![
+        typewright::domain::data_model::data_variant::DataVariant::Unit(String::from(
+          "<$::State::Idle>",
+        )),
+        typewright::domain::data_model::data_variant::DataVariant::Newtype(
+          member("Custom")?,
+          DataType::Scalar(Scalar::Str),
+        ),
+        typewright::domain::data_model::data_variant::DataVariant::Unit(String::from(
+          "<$::State::Done>",
+        )),
+      ]),
+    ),
+    typewright::domain::data_model::data_decl::DataDecl::new(
+      type_name("Tags")?,
+      typewright::domain::data_model::data_shape::DataShape::Alias(DataType::map(
+        DataType::Scalar(Scalar::Str),
+      )),
+    ),
+  ];
+  let mut items = Vec::new();
+  for decl in &decls {
+    items.push(decl.module_item()?);
+  }
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    items,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "export interface Run {\n  id: string;\n  attempts: number;\n  ok: boolean;\n  note: string | null;\n  tags: string[];\n  scores: Record< string, number>;\n  state: State;\n  outcome: { Ok: Run } | { Err: 'NotFound' | 'Busy' };\n  grid: number[][];\n}\nexport type State = '<$::State::Idle>' | { Custom: string } | '<$::State::Done>';\nexport type Tags = Record< string, string>;\n"
+  );
+  std::assert_eq!(artifact.js(), "export {};\n");
+  corpus::emit("data_model", &module)?;
   Ok(())
 }
 

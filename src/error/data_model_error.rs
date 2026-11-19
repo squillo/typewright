@@ -1,0 +1,59 @@
+//! Why a declaration of the data model (`domain::data_model`) has no TypeScript spelling: the data model's closed
+//! refusal set.
+//!
+//! Every refusal here is a declaration Rust and N Lang refuse too (an enum of no variant, two variants or two
+//! members of a closed set written alike), so no front end can hand one in from a program that compiles. Two
+//! members of a record with one name are refused by the one interface check (`InterfaceDecl::new`) and carried
+//! through as `Print`.
+//!
+//! Revision History
+//! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, the data model, on Scott's rulings "One Rust-semantic core", "Types now, code later" and "{ Ok: T } | { Err: E }"): NEW.
+
+/// Why a declaration of the data model was refused.
+#[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
+pub enum DataModelError {
+  /// An enum with no variant. TypeScript has no union of nothing, and no value of the type could be written.
+  #[error("the enum `{name}` has no variant: give it one")]
+  EmptyEnum {
+    /// The enum's name.
+    name: std::string::String,
+  },
+  /// Two variants of one enum written alike on the wire (a unit variant's text, or a newtype variant's tag). A
+  /// reader could not tell them apart.
+  #[error("the enum `{name}` has two variants written `{wire}`: rename one")]
+  DuplicateVariant {
+    /// The enum's name.
+    name: std::string::String,
+    /// The text both variants are written as.
+    wire: std::string::String,
+  },
+  /// A closed set of strings with no member. TypeScript has no union of nothing.
+  #[error("a closed set of strings has no member: give it one")]
+  EmptyOneOf,
+  /// A closed set of strings that names one string twice.
+  #[error("a closed set of strings names `{text}` twice")]
+  DuplicateInOneOf {
+    /// The repeated string.
+    text: std::string::String,
+  },
+  /// The declaration was refused when it was built for printing (two members of a record with one name); carried
+  /// through unchanged.
+  #[error(transparent)]
+  Print(#[from] crate::error::print_error::PrintError),
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn a_print_refusal_is_carried_through_unchanged() {
+    // Test: a printer refusal converts into `Print` and keeps its message.
+    // Justification: a record's duplicate member is refused by the one interface check, and the reader must see
+    // that check's message, not a second wording of it.
+    let refusal = crate::error::print_error::PrintError::DuplicateTypeMember {
+      name: std::string::String::from("id"),
+    };
+    let carried: super::DataModelError = refusal.clone().into();
+    std::assert_eq!(carried.to_string(), refusal.to_string());
+    std::assert_eq!(carried, super::DataModelError::Print(refusal));
+  }
+}

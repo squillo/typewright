@@ -14,9 +14,13 @@
 //!   typed layer's first green compile (see `domain/mod.rs`); the file is inert while undeclared.
 //! - 2026-10-23T00:05:00Z @AI(PRD-875-EXT TW-3): `build_error` RE-DECLARED with `domain::typed`
 //!   (the entry above is superseded); RED returns this file to its withheld form.
+//! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, the data model, on Scott's ruling "One Rust-semantic core"): a sixth
+//!   area, `data_model_error`: why a declaration of the data model has no TypeScript spelling.
 
 pub mod build_error;
 pub mod ident_error;
 pub mod print_error;
 pub mod regex_error;
 pub mod vector_error;
+// PRD-875-EXT, the data model (2026-11-19), appended last.
+pub mod data_model_error;

@@ -427,3 +427,21 @@ X423-the-alias-has-no-equals	src/domain/ts_module/module_item_printer.rs	      w
 X424-an-interface-is-spelled-type	src/domain/ts_module/token.rs	      Token::Interface => "interface",	      Token::Interface => "type",	1	-
 X425-a-string-literal-type-prints-no-text	src/domain/ts_module/type_printer.rs	    crate::domain::ts_module::types::TsType::StringLiteral(text) => writer.string_literal(text),	    crate::domain::ts_module::types::TsType::StringLiteral(_) => writer.string_literal(""),	1	-
 X426-a-false-literal-type-prints-true	src/domain/ts_module/type_printer.rs	      false => crate::domain::ts_module::token::Token::False,	      false => crate::domain::ts_module::token::Token::True,	1	-
+X427-a-bool-scalar-spells-string	src/domain/data_model/scalar.rs	      Scalar::Bool => crate::domain::ts_module::types::TsType::Boolean,	      Scalar::Bool => crate::domain::ts_module::types::TsType::String,	1	-
+X428-a-string-scalar-spells-number	src/domain/data_model/scalar.rs	      Scalar::Str => crate::domain::ts_module::types::TsType::String,	      Scalar::Str => crate::domain::ts_module::types::TsType::Number,	1	-
+X429-every-number-width-spells-string	src/domain/data_model/scalar.rs	      | Scalar::F64 => crate::domain::ts_module::types::TsType::Number,	      | Scalar::F64 => crate::domain::ts_module::types::TsType::String,	1	-
+X430-an-option-drops-its-null	src/domain/data_model/data_type.rs	      DataType::Option(of) => of.ts_type()?.or_null(),	      DataType::Option(of) => of.ts_type()?,	1	-
+X431-a-list-is-its-element	src/domain/data_model/data_type.rs	      DataType::List(of) => crate::domain::ts_module::types::TsType::array(of.ts_type()?),	      DataType::List(of) => of.ts_type()?,	1	-
+X432-a-map-is-an-array	src/domain/data_model/data_type.rs	      DataType::Map(of) => crate::domain::ts_module::types::TsType::record(of.ts_type()?),	      DataType::Map(of) => crate::domain::ts_module::types::TsType::array(of.ts_type()?),	1	-
+X433-a-result-ok-is-lowercased	src/domain/data_model/data_type.rs	          crate::domain::ts_module::member_name::MemberName::fixed("Ok"),	          crate::domain::ts_module::member_name::MemberName::fixed("ok"),	1	-
+X434-a-result-err-is-lowercased	src/domain/data_model/data_type.rs	          crate::domain::ts_module::member_name::MemberName::fixed("Err"),	          crate::domain::ts_module::member_name::MemberName::fixed("err"),	1	-
+X435-a-named-type-is-string	src/domain/data_model/data_type.rs	      DataType::Named(name) => crate::domain::ts_module::types::TsType::Named(name.clone()),	      DataType::Named(_) => crate::domain::ts_module::types::TsType::String,	1	-
+X436-a-closed-set-keeps-a-repeat	src/domain/data_model/data_type.rs	          if texts[..index].contains(text) {	          if texts[..index].contains(text) && index == 0 {	1	-
+X437-a-unit-variant-is-told-by-nothing	src/domain/data_model/data_variant.rs	      DataVariant::Unit(text) => text,	      DataVariant::Unit(_) => "",	1	-
+X438-a-newtype-variant-is-told-by-nothing	src/domain/data_model/data_variant.rs	      DataVariant::Newtype(tag, _) => tag.as_str(),	      DataVariant::Newtype(_, _) => "",	1	-
+X439-a-unit-variant-is-re-cased	src/domain/data_model/data_variant.rs	        crate::domain::ts_module::types::TsType::StringLiteral(text.clone())	        crate::domain::ts_module::types::TsType::StringLiteral(text.to_uppercase())	1	-
+X440-a-record-member-is-optional	src/domain/data_model/data_decl.rs	          members.push(crate::domain::ts_module::type_member::TypeMember::required(	          members.push(crate::domain::ts_module::type_member::TypeMember::optional(	1	-
+X441-every-variant-repeats-the-first	src/domain/data_model/data_decl.rs	            .any(|earlier| earlier.wire() == variant.wire())	            .any(|earlier| earlier.wire() != variant.wire())	1	-
+X442-a-union-swaps-its-sides	src/domain/data_model/union_of.rs	    .reduce(|right, left| crate::domain::ts_module::types::TsType::union(left, right))	    .reduce(|right, left| crate::domain::ts_module::types::TsType::union(right, left))	1	-
+X443-a-union-reverses-its-members	src/domain/data_model/union_of.rs	    .rev()	    .skip(0)	1	-
+X444-a-record-member-is-unknown	src/domain/data_model/data_decl.rs	            field.ty.ts_type()?,	            crate::domain::ts_module::types::TsType::Unknown,	1	-
