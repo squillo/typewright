@@ -24,6 +24,7 @@
 //! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): `record` (`const name: Record<string, T> = { ... };`, the one annotated `const`; a `__proto__` key and a key written twice refused) and `record_get` (`Object.prototype.hasOwnProperty.call(r, k) ? r[k] : undefined`, `T | undefined`, r and k declared names); three tests.
 //! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): `map` (`const name: Map<string, T> = new Map();`); two tests.
 //! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `if_slot` (`if (Number.isInteger(i) && i >= 0 && i < a.length) { body }`, the body holding a `Slot`) and `set_slot` (`a[i] = v;`); one test (the slot's escape is a compile-fail case, `slot_escapes_the_check`).
+//! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three", "Typed key, no guard", "Object type" and "Read and write"): `keyed_record` (`const name: { a: T; b: T } = { a: …, b: … };`, returning a `KeyedRecord`) and `set_key` (`record[key] = value;`, no run-time check).
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::domain::typed::ty::Ty> {
@@ -420,6 +421,73 @@ impl<'s, 'b, R: crate::domain::typed::ty::Ty> Block<'s, 'b, R> {
         crate::domain::ts_module::expr::Expr::assign(slot.target().clone(), value.expr().clone()),
       ),
       &[slot.refs(), value.refs()].concat(),
+    )
+  }
+
+  /// `const name: { key: T; … } = { key: value, … };`: declares a keyed record, an object whose keys are exactly
+  /// `entries`' keys, and returns its handle (Scott's rulings "All three", "Typed key, no guard", "Object type" and
+  /// "Read and write"). A key is a member name; a `__proto__` key is `BuildError::Print`, a key written twice
+  /// `DuplicateKey`, a `T` with no spelling `Unannotatable`. Its keys come from the handle only, so a write
+  /// (`set_key`) or a read (`RecordKey::get`) needs no run-time check.
+  pub fn keyed_record<T: crate::domain::typed::ty::Ty>(
+    &mut self,
+    name: &str,
+    entries: &[(&str, &crate::domain::typed::ex::Ex<'s, T>)],
+  ) -> std::result::Result<
+    crate::domain::typed::keyed_record::KeyedRecord<'s, T>,
+    crate::error::build_error::BuildError,
+  > {
+    let value_type = <T as crate::domain::typed::ty::Ty>::ts_type().ok_or_else(|| {
+      crate::error::build_error::BuildError::Unannotatable {
+        ident: std::string::String::from(name),
+      }
+    })?;
+    let mut members = std::vec::Vec::with_capacity(entries.len());
+    let mut fields = std::vec::Vec::with_capacity(entries.len());
+    let mut keys = std::vec::Vec::with_capacity(entries.len());
+    let mut refs = std::vec::Vec::new();
+    for (index, (key, value)) in entries.iter().enumerate() {
+      if entries[..index].iter().any(|(earlier, _)| earlier == key) {
+        return std::result::Result::Err(crate::error::build_error::BuildError::DuplicateKey {
+          key: std::string::String::from(*key),
+        });
+      }
+      members.push(crate::domain::ts_module::type_member::TypeMember::required(
+        crate::domain::ts_module::member_name::MemberName::new(key)?,
+        value_type.clone(),
+      ));
+      fields.push((*key, value.expr().clone()));
+      keys.push(std::string::String::from(*key));
+      refs.extend(value.refs().iter().cloned());
+    }
+    let init = crate::domain::ts_module::expr::Expr::object(fields)?;
+    self.scope.check(&refs)?;
+    let (ident, id) = self.scope.declare(name)?;
+    let binding = crate::domain::ts_module::binding::Binding::typed(
+      ident.clone(),
+      crate::domain::ts_module::types::TsType::object(members),
+    );
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Const { binding, init },
+      &refs,
+    )?;
+    std::result::Result::Ok(crate::domain::typed::keyed_record::KeyedRecord::declared(
+      ident, id, keys,
+    ))
+  }
+
+  /// `record[key] = value;`: a write to a keyed record at one of its own keys. The key is typed by the record's
+  /// key set, so the write needs no run-time check (Scott's ruling "Typed key, no guard").
+  pub fn set_key<T: crate::domain::typed::ty::Ty>(
+    &mut self,
+    key: &crate::domain::typed::record_key::RecordKey<'s, T>,
+    value: &crate::domain::typed::ex::Ex<'s, T>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Expression(
+        crate::domain::ts_module::expr::Expr::assign(key.target(), value.expr().clone()),
+      ),
+      &[key.refs(), value.refs()].concat(),
     )
   }
 
@@ -1236,6 +1304,109 @@ mod tests {
     std::assert_eq!(artifact.ts(), pinned);
     std::assert_eq!(artifact.js(), pinned);
     std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_keyed_record_is_written_and_read_by_a_typed_key_with_no_guard()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a keyed record of two numbers, written at a key chosen at run time between its two keys and read at one
+    // of them, prints the pinned script: the `const` is annotated with the object type of its keys in the TypeScript
+    // projection only, the write has no check around it, and the read has no guard after it.
+    // Justification: Scott's rulings "Typed key, no guard", "Object type" and "Read and write". The key can only be
+    // one of the record's own keys, which TypeScript sees as the literal union `'a' | 'b'`, and every key holds a
+    // value from the start, so the write and the read are both safe by their types.
+    let module = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let one = b.number(1.0);
+        let two = b.number(2.0);
+        let scores = b.keyed_record("scores", &[("a", &one), ("b", &two)])?;
+        let yes = b.boolean(true);
+        let flag = b.constant("flag", &yes)?;
+        let chosen = scores.choose(&flag, "a", "b")?;
+        let three = b.number(3.0);
+        b.set_key(&chosen, &three)?;
+        let first = scores.key("a")?;
+        b.constant("copy", &first.get())?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    let body = " = { a: 1, b: 2 };\n  const flag = true;\n  scores[flag ? 'a' : 'b'] = 3;\n  const copy = scores['a'];\n})();\n";
+    std::assert_eq!(
+      artifact.ts(),
+      std::format!("(function () {{\n  const scores: {{ a: number; b: number }}{body}")
+    );
+    std::assert_eq!(
+      artifact.js(),
+      std::format!("(function () {{\n  const scores{body}")
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_keyed_record_refuses_a_key_it_was_not_declared_with_and_what_a_record_refuses() {
+    // Test: `keyed_record` refuses a `__proto__` key with the print refusal naming its entry, a key written twice, a
+    // key that is not a member name with the identifier area's refusal, a name already declared, and a value whose
+    // type has no spelling (a function); a declared keyed record refuses a key, or a choice, that names a key it was
+    // not declared with, as `UnknownKey`.
+    // Justification: the record's writes and reads need no run-time check only because every key it hands out is
+    // one of its own; a key it was not declared with would index a property that may not exist. The other refusals
+    // are a record's, and the object type spells each key as a member name.
+    let built = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let one = b.number(1.0);
+        std::assert_eq!(
+          b.keyed_record("scores", &[("a", &one), ("__proto__", &one)])
+            .err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::Print(
+            crate::error::print_error::PrintError::ProtoKey { entry: 1 }
+          ))
+        );
+        std::assert_eq!(
+          b.keyed_record("scores", &[("a", &one), ("b", &one), ("a", &one)])
+            .err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::DuplicateKey {
+            key: std::string::String::from("a"),
+          })
+        );
+        std::assert_eq!(
+          b.keyed_record("scores", &[("a", &one), ("a-b", &one)])
+            .err(),
+          crate::domain::ts_module::member_name::MemberName::new("a-b")
+            .err()
+            .map(crate::error::build_error::BuildError::from)
+        );
+        std::assert_eq!(
+          b.keyed_record("document", &[("a", &one)]).err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+            ident: std::string::String::from("document"),
+          })
+        );
+        let arrow = b.void_arrow(|_| std::result::Result::Ok(()))?;
+        std::assert_eq!(
+          b.keyed_record("handlers", &[("a", &arrow)]).err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::Unannotatable {
+            ident: std::string::String::from("handlers"),
+          })
+        );
+        let scores = b.keyed_record("scores", &[("a", &one), ("b", &one)])?;
+        let unknown =
+          std::option::Option::Some(crate::error::build_error::BuildError::UnknownKey {
+            key: std::string::String::from("c"),
+          });
+        std::assert_eq!(scores.key("c").err(), unknown);
+        let yes = b.boolean(true);
+        std::assert_eq!(scores.choose(&yes, "c", "a").err(), unknown);
+        std::assert_eq!(scores.choose(&yes, "a", "c").err(), unknown);
+        std::assert!(scores.key("b").is_ok());
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert!(built.is_ok(), "{built:?}");
   }
 
   #[test]

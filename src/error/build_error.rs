@@ -11,6 +11,7 @@
 //! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's ruling "Annotated const"): `Print` (a print refusal,
 //!   carried through unchanged: a record's `__proto__` key) and `DuplicateKey` (a record key written twice),
 //!   appended LAST; the message test names the new candidate.
+//! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's ruling "Typed key, no guard"): `UnknownKey` (a key asked of a keyed record that was not declared with it), appended LAST; the message test names it.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -61,6 +62,16 @@ pub enum BuildError {
     /// The key as given.
     key: std::string::String,
   },
+  /// A key asked of a keyed record that the record was not declared with. A keyed record is written and read at its
+  /// own keys only, which is why its writes need no run-time check.
+  #[error(
+    "the key {key:?} is not one of this keyed record's keys: declare the record with it, or use a map for a key \
+     from outside"
+  )]
+  UnknownKey {
+    /// The key as given.
+    key: std::string::String,
+  },
 }
 
 #[cfg(test)]
@@ -101,6 +112,9 @@ mod tests {
         ident: std::string::String::from("film"),
       },
       super::BuildError::DuplicateKey {
+        key: std::string::String::from("film"),
+      },
+      super::BuildError::UnknownKey {
         key: std::string::String::from("film"),
       },
     ] {

@@ -23,6 +23,7 @@
 //! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): `ts_record` declared, appended LAST.
 //! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): `ts_map` declared, appended LAST.
 //! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `slot` declared, appended LAST.
+//! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's rulings "Typed key, no guard", "Object type" and "Read and write"): `keyed_record` and `record_key` declared, appended LAST.
 
 pub mod any_function;
 pub mod block;
@@ -65,7 +66,9 @@ pub mod transition_cancel;
 pub mod transition_end;
 
 // PRD-875-EXT TW-11 (2026-11-18): the typed index, appended LAST.
+pub mod keyed_record;
 pub mod or_undefined;
+pub mod record_key;
 pub mod slot;
 pub mod ts_array;
 pub mod ts_map;

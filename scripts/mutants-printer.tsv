@@ -406,3 +406,16 @@ X402-the-slot-write-keeps-no-value-reads	src/domain/typed/block.rs	      &[slot.
 X403-push-is-unshift	src/domain/typed/ts_array.rs	    self.call_method("push", std::vec![value.expr().clone()], value.refs())	    self.call_method("unshift", std::vec![value.expr().clone()], value.refs())	1	-
 X404-push-keeps-no-reads	src/domain/typed/ts_array.rs	    self.call_method("push", std::vec![value.expr().clone()], value.refs())	    self.call_method("push", std::vec![value.expr().clone()], &[])	1	-
 X405-number-is-not-ambient	src/domain/typed/scope.rs	    root.declare(ids[6], number.clone());	    let _ = &number;	1	-
+X406-a-keyed-record-is-annotated-as-a-plain-record	src/domain/typed/block.rs	      crate::domain::ts_module::types::TsType::object(members),	      crate::domain::ts_module::types::TsType::record(crate::domain::ts_module::types::TsType::Number),	1	-
+X407-a-keyed-record-member-has-another-type	src/domain/typed/block.rs	        value_type.clone(),	        crate::domain::ts_module::types::TsType::String,	1	-
+X408-a-keyed-record-keeps-no-reads	src/domain/typed/block.rs	      refs.extend(value.refs().iter().cloned());	      let _ = value.refs();	2	-
+X409-a-keyed-record-holds-no-keys	src/domain/typed/block.rs	      keys.push(std::string::String::from(*key));	      let _ = &keys;	1	-
+X410-the-key-check-accepts-any-key	src/domain/typed/keyed_record.rs	    if self.keys.iter().any(|held| held == key) {	    if true {	1	-
+X411-choose-picks-the-first-key-twice	src/domain/typed/keyed_record.rs	      self.literal(second)?,	      self.literal(first)?,	1	-
+X412-choose-keeps-no-test-reads	src/domain/typed/keyed_record.rs	      [self.refs.as_slice(), test.refs()].concat(),	      self.refs.clone(),	1	-
+X413-a-key-keeps-no-record-reads	src/domain/typed/keyed_record.rs	      self.refs.clone(),	      std::vec::Vec::new(),	1	-
+X414-an-unknown-key-names-another-key	src/domain/typed/keyed_record.rs	        key: std::string::String::from(key),	        key: std::string::String::from("a"),	1	-
+X415-set-key-keeps-no-value-reads	src/domain/typed/block.rs	      &[key.refs(), value.refs()].concat(),	      key.refs(),	1	-
+X416-set-key-keeps-no-key-reads	src/domain/typed/block.rs	      &[key.refs(), value.refs()].concat(),	      value.refs(),	1	-
+X417-a-key-reads-a-fixed-key	src/domain/typed/record_key.rs	      crate::domain::ts_module::index_key::IndexKey::computed(self.key.clone()),	      crate::domain::ts_module::index_key::IndexKey::computed(crate::domain::ts_module::expr::Expr::string("a")),	1	-
+X418-a-keyed-read-keeps-no-reads	src/domain/typed/record_key.rs	      self.refs.clone(),	      std::vec::Vec::new(),	1	-

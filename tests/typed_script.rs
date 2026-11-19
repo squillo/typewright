@@ -32,6 +32,7 @@
 //! - 2026-11-19T01:09:51Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): the typed record read is emitted to the corpus as `typed_record`, for the oracle. A record whose value, or a read whose record or key, holds a name out of scope is `OutOfScope`.
 //! - 2026-11-19T02:28:26Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): the typed map is emitted to the corpus as `typed_map`, for the oracle.
 //! - 2026-11-19T02:41:32Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): the checked slot and `push` are emitted to the corpus as `typed_slot`, for the oracle; a check, a slot write or a push that reads a name out of scope is `OutOfScope`.
+//! - 2026-11-19T03:18:19Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's rulings "Typed key, no guard", "Object type" and "Read and write"): the keyed record is emitted to the corpus as `typed_keyed_record`, for the oracle; a keyed record's value, a key's record, a choice's test or a written value that reads a name out of scope is `OutOfScope`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -406,6 +407,62 @@ fn a_slot_check_write_or_push_that_reads_a_name_out_of_scope_is_refused() {
 }
 
 #[test]
+fn a_keyed_record_value_key_choice_or_write_that_reads_a_name_out_of_scope_is_refused() {
+  // Test: a keyed record whose value, a key whose record, a choice whose test, or a write whose value was declared
+  // in a closed `if` body is refused when the record, the read, the choice's write or the write is built, each
+  // `OutOfScope` naming `inner`.
+  // Justification: a key carries its record's name and its test's names, and the record and the write carry their
+  // values' names, so the statement that holds them checks them. One that dropped them would print a read of a
+  // name that is not in scope there.
+  for escaped_as in ["value", "record", "test", "written"] {
+    let built = script_of(|b| {
+      let yes = b.boolean(true);
+      let mut number = std::option::Option::None;
+      let mut record = std::option::Option::None;
+      let mut flag = std::option::Option::None;
+      b.if_(&yes, |h| {
+        let one = h.number(1.0);
+        match escaped_as {
+          "record" => record = std::option::Option::Some(h.keyed_record("inner", &[("a", &one)])?),
+          "test" => {
+            let t = h.boolean(true);
+            flag = std::option::Option::Some(h.constant("inner", &t)?)
+          }
+          _ => number = std::option::Option::Some(h.constant("inner", &one)?),
+        }
+        std::result::Result::Ok(())
+      })?;
+      let one = b.number(1.0);
+      match (escaped_as, &number, &record, &flag) {
+        ("value", std::option::Option::Some(inner), _, _) => {
+          b.keyed_record("scores", &[("a", inner)])?;
+        }
+        ("record", _, std::option::Option::Some(inner), _) => {
+          b.constant("copy", &inner.key("a")?.get())?;
+        }
+        ("test", _, _, std::option::Option::Some(inner)) => {
+          let scores = b.keyed_record("scores", &[("a", &one), ("b", &one)])?;
+          b.set_key(&scores.choose(inner, "a", "b")?, &one)?;
+        }
+        (_, std::option::Option::Some(inner), _, _) => {
+          let scores = b.keyed_record("scores", &[("a", &one)])?;
+          b.set_key(&scores.key("a")?, inner)?;
+        }
+        _ => {}
+      }
+      std::result::Result::Ok(())
+    });
+    std::assert_eq!(
+      built,
+      std::result::Result::Err(typewright::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("inner"),
+      }),
+      "{escaped_as}"
+    );
+  }
+}
+
+#[test]
 fn a_constant_cannot_be_used_after_its_scope_closed() {
   // Test: a handle made inside an `if` body and used in the outer block is refused as `OutOfScope`.
   // Justification: the printed program would read a name that is not in scope there.
@@ -659,6 +716,36 @@ fn a_checked_slot_write_and_a_push_are_emitted_for_the_oracle()
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(artifact.js().contains("    items[index] = 'c';"));
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_keyed_record_written_and_read_by_a_typed_key_is_emitted_for_the_oracle()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a script that declares a keyed record, writes it at a key chosen at run time and reads it at a fixed key
+  // is emitted to the corpus as `typed_keyed_record`, and the pair on disk is the artifact's two projections.
+  // Justification: the oracle reads this pair with oxc and compares its digest with the model's, so the object
+  // type annotation, its erasure and the computed write and read are checked by a parser that is not ours.
+  let program = script_of(|b| {
+    let one = b.number(1.0);
+    let two = b.number(2.0);
+    let scores = b.keyed_record("scores", &[("a", &one), ("b", &two)])?;
+    let yes = b.boolean(true);
+    let flag = b.constant("flag", &yes)?;
+    let three = b.number(3.0);
+    b.set_key(&scores.choose(&flag, "a", "b")?, &three)?;
+    b.constant("copy", &scores.key("a")?.get())?;
+    std::result::Result::Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&program);
+  let (typescript, javascript) = corpus::emit("typed_keyed_record", &program)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::assert!(
+    artifact
+      .ts()
+      .contains("  const scores: { a: number; b: number } = { a: 1, b: 2 };")
+  );
   std::result::Result::Ok(())
 }
 
