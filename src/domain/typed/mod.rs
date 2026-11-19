@@ -21,6 +21,7 @@
 //! - 2026-11-08T20:43:29Z @AI(PRD-875-EXT W6 landing): `transition_end` and `transition_cancel` declared, appended LAST: the two transition events.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `ts_array` and `or_undefined` declared, appended LAST: an array read by a run-time index, `T | undefined`.
 //! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): `ts_record` declared, appended LAST.
+//! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): `ts_map` declared, appended LAST.
 
 pub mod any_function;
 pub mod block;
@@ -65,4 +66,5 @@ pub mod transition_end;
 // PRD-875-EXT TW-11 (2026-11-18): the typed index, appended LAST.
 pub mod or_undefined;
 pub mod ts_array;
+pub mod ts_map;
 pub mod ts_record;

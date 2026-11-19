@@ -22,6 +22,7 @@
 //! - 2026-11-06T01:05:04Z @AI(PRD-875-EXT D0): the `addEventListener` member name is the `host_member::ADD_EVENT_LISTENER` const, not a string literal.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): `array` (an array literal of one or more `T`) and `guard_defined` (`if (subject === undefined) { return; }`); two tests.
 //! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): `record` (`const name: Record<string, T> = { ... };`, the one annotated `const`; a `__proto__` key and a key written twice refused) and `record_get` (`Object.prototype.hasOwnProperty.call(r, k) ? r[k] : undefined`, `T | undefined`, r and k declared names); three tests.
+//! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): `map` (`const name: Map<string, T> = new Map();`); two tests.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::domain::typed::ty::Ty> {
@@ -305,6 +306,35 @@ impl<'s, 'b, R: crate::domain::typed::ty::Ty> Block<'s, 'b, R> {
     self.push(
       crate::domain::ts_module::stmt::Stmt::Const { binding, init },
       &refs,
+    )?;
+    std::result::Result::Ok(crate::domain::typed::var::Var::declared(ident, id))
+  }
+
+  /// `const name: Map<string, T> = new Map();`: declares an empty map of `T` and returns its handle. Annotated, like a
+  /// record (Scott's ruling "Annotated const"): `new Map()` alone is `Map<any, any>`. A map is where a key from
+  /// outside goes (`TsMap`): `set` is safe for every key, `__proto__` included.
+  pub fn map<T: crate::domain::typed::ty::Ty>(
+    &mut self,
+    name: &str,
+  ) -> std::result::Result<
+    crate::domain::typed::var::Var<'s, crate::domain::typed::ts_map::TsMap<T>>,
+    crate::error::build_error::BuildError,
+  > {
+    let annotation =
+      <crate::domain::typed::ts_map::TsMap<T> as crate::domain::typed::ty::Ty>::ts_type()
+        .ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
+          ident: std::string::String::from(name),
+        })?;
+    let constructor = self.scope.map_ref();
+    let init = crate::domain::ts_module::expr::Expr::construct(
+      crate::domain::ts_module::expr::Expr::ident(constructor.name().clone()),
+      std::vec::Vec::new(),
+    );
+    let (ident, id) = self.scope.declare(name)?;
+    let binding = crate::domain::ts_module::binding::Binding::typed(ident.clone(), annotation);
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Const { binding, init },
+      &[constructor],
     )?;
     std::result::Result::Ok(crate::domain::typed::var::Var::declared(ident, id))
   }
@@ -1000,6 +1030,88 @@ mod tests {
             ),
             crate::domain::ts_module::expr::Expr::undefined(),
           )
+        );
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert!(built.is_ok(), "{built:?}");
+  }
+
+  #[test]
+  fn a_map_takes_any_key_and_its_read_is_guarded_before_use()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a map of numbers declared with `map`, set at a declared key and at the key `__proto__`, asked `has`, read
+    // with `get`, guarded with `guard_defined`, and the value declared again, prints the pinned script: the `const` is
+    // annotated `Map<string, number>` in the TypeScript projection only.
+    // Justification: Scott's write contract ("All three"): an open-ended key goes in a map, where `__proto__` is an
+    // ordinary key, so `set` takes it without a refusal; `get` of an absent key is `undefined`, so the read is
+    // `T | undefined` and is guarded. Without the annotation `new Map()` would be `Map<any, any>`.
+    let module = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let scores = b.map::<crate::domain::typed::ts_number::TsNumber>("scores")?;
+        let a = b.string("a");
+        let key = b.constant("key", &a)?;
+        let one = b.number(1.0);
+        b.run(&scores.set(&key, &one)?)?;
+        let proto = b.string("__proto__");
+        b.run(&scores.set(&proto, &one)?)?;
+        let held = scores.has(&key)?;
+        b.constant("held", &held)?;
+        let read = scores.get(&key)?;
+        let score = b.constant("score", &read)?;
+        let present = b.guard_defined(&score)?;
+        b.constant("copy", &present)?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    let body = "  const key = 'a';\n  scores.set(key, 1);\n  scores.set('__proto__', 1);\n  const held = scores.has(key);\n  const score = scores.get(key);\n  if (score === undefined) {\n    return;\n  }\n  const copy = score;\n})();\n";
+    std::assert_eq!(
+      artifact.ts(),
+      std::format!("(function () {{\n  const scores: Map< string, number> = new Map();\n{body}")
+    );
+    std::assert_eq!(
+      artifact.js(),
+      std::format!("(function () {{\n  const scores = new Map();\n{body}")
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_map_refuses_a_taken_name_and_an_unspelled_value() {
+    // Test: `map` refuses the name `Map` (an ambient global) and a name already declared as `Redeclared`, and a map of
+    // a value whose type has no spelling (a function) as `Unannotatable`.
+    // Justification: a binding named `Map` would shadow the constructor every map is built with; the annotation is
+    // the map's whole type, so a map that cannot be spelled cannot be declared.
+    let built = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        std::assert_eq!(
+          b.map::<crate::domain::typed::ts_number::TsNumber>("Map")
+            .err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+            ident: std::string::String::from("Map"),
+          })
+        );
+        std::assert_eq!(
+          b.map::<crate::domain::typed::fn0::Fn0<crate::domain::typed::ts_void::TsVoid>>(
+            "handlers"
+          )
+          .err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::Unannotatable {
+            ident: std::string::String::from("handlers"),
+          })
+        );
+        b.map::<crate::domain::typed::ts_string::TsString>("names")?;
+        std::assert_eq!(
+          b.map::<crate::domain::typed::ts_string::TsString>("names")
+            .err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+            ident: std::string::String::from("names"),
+          })
         );
         std::result::Result::Ok(())
       },

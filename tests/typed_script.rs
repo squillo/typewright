@@ -30,6 +30,7 @@
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): the typed array read is emitted to the corpus as `typed_index`, for the oracle. A read whose array or index holds a name out of scope is `OutOfScope`.
 //! - 2026-11-19T01:09:51Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): the typed record read is emitted to the corpus as `typed_record`, for the oracle. A record whose value, or a read whose record or key, holds a name out of scope is `OutOfScope`.
+//! - 2026-11-19T02:28:26Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): the typed map is emitted to the corpus as `typed_map`, for the oracle.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -313,6 +314,44 @@ fn a_record_value_or_a_record_read_that_reads_a_name_out_of_scope_is_refused() {
 }
 
 #[test]
+fn a_map_write_or_read_that_reads_a_name_out_of_scope_is_refused() {
+  // Test: a `set` whose key, or whose value, is a constant from a closed `if` body, and a `has` or a `get` whose key
+  // is one, are each refused as `OutOfScope` naming `inner` when the statement that holds them is built.
+  // Justification: each method carries the names its arguments read, so the statement that holds the call checks
+  // them. One that dropped them would print a read of a name that is not in scope there.
+  for escaped_as in ["set key", "set value", "has key", "get key"] {
+    let built = script_of(|b| {
+      let scores = b.map::<typewright::domain::typed::ts_string::TsString>("scores")?;
+      let yes = b.boolean(true);
+      let mut escaped = std::option::Option::None;
+      b.if_(&yes, |h| {
+        let a = h.string("a");
+        escaped = std::option::Option::Some(h.constant("inner", &a)?);
+        std::result::Result::Ok(())
+      })?;
+      let std::option::Option::Some(inner) = escaped else {
+        return std::result::Result::Ok(());
+      };
+      let a = b.string("a");
+      match escaped_as {
+        "set key" => b.run(&scores.set(&inner, &a)?)?,
+        "set value" => b.run(&scores.set(&a, &inner)?)?,
+        "has key" => b.run(&scores.has(&inner)?)?,
+        _ => b.run(&scores.get(&inner)?)?,
+      }
+      std::result::Result::Ok(())
+    });
+    std::assert_eq!(
+      built,
+      std::result::Result::Err(typewright::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("inner"),
+      }),
+      "{escaped_as}"
+    );
+  }
+}
+
+#[test]
 fn a_constant_cannot_be_used_after_its_scope_closed() {
   // Test: a handle made inside an `if` body and used in the outer block is refused as `OutOfScope`.
   // Justification: the printed program would read a name that is not in scope there.
@@ -503,6 +542,39 @@ fn a_record_read_by_a_run_time_key_is_emitted_for_the_oracle()
   std::assert!(artifact.js().contains(
     "const score = Object.prototype.hasOwnProperty.call(scores, key) ? scores[key] : undefined;"
   ));
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_map_written_and_read_by_a_run_time_key_is_emitted_for_the_oracle()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a script that declares a map of numbers, sets it at a declared key, reads it back with `get`, guards the
+  // read and uses the value is emitted to the corpus as `typed_map`, and the pair on disk is the artifact's two
+  // projections.
+  // Justification: the oracle reads this pair with oxc and compares its digest with the model's, so the annotated
+  // `Map<string, number>`, the `new Map()` and the two method calls are checked by a parser that is not ours.
+  let program = script_of(|b| {
+    let scores = b.map::<typewright::domain::typed::ts_number::TsNumber>("scores")?;
+    let a = b.string("a");
+    let key = b.constant("key", &a)?;
+    let one = b.number(1.0);
+    b.run(&scores.set(&key, &one)?)?;
+    let read = scores.get(&key)?;
+    let score = b.constant("score", &read)?;
+    let present = b.guard_defined(&score)?;
+    b.constant("copy", &present)?;
+    std::result::Result::Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&program);
+  let (typescript, javascript) = corpus::emit("typed_map", &program)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::assert!(
+    artifact
+      .ts()
+      .contains("const scores: Map< string, number> = new Map();")
+  );
+  std::assert!(artifact.js().contains("const score = scores.get(key);"));
   std::result::Result::Ok(())
 }
 

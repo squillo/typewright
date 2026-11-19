@@ -386,3 +386,14 @@ X382-a-record-spells-an-array	src/domain/typed/ts_record.rs	      .map(crate::do
 X383-a-string-has-no-spelling	src/domain/typed/ts_string.rs	    std::option::Option::Some(crate::domain::ts_module::types::TsType::String)	    std::option::Option::None	1	-
 X384-a-number-has-no-spelling	src/domain/typed/ts_number.rs	    std::option::Option::Some(crate::domain::ts_module::types::TsType::Number)	    std::option::Option::None	1	-
 X385-a-boolean-has-no-spelling	src/domain/typed/ts_boolean.rs	    std::option::Option::Some(crate::domain::ts_module::types::TsType::Boolean)	    std::option::Option::None	1	-
+X386-a-map-has-no-key-type	src/domain/typed/ts_map.rs	      std::vec![crate::domain::ts_module::types::TsType::String, value],	      std::vec![value],	1	-
+X387-has-asks-get	src/domain/typed/ts_map.rs	    self.call_method("has", std::vec![key.expr().clone()], key.refs())	    self.call_method("get", std::vec![key.expr().clone()], key.refs())	1	-
+X388-set-is-add	src/domain/typed/ts_map.rs	      "set",	      "add",	1	-
+X389-set-swaps-key-and-value	src/domain/typed/ts_map.rs	      std::vec![key.expr().clone(), value.expr().clone()],	      std::vec![value.expr().clone(), key.expr().clone()],	1	-
+X390-set-keeps-only-key-reads	src/domain/typed/ts_map.rs	      &[key.refs(), value.refs()].concat(),	      key.refs(),	1	-
+X391-get-keeps-no-reads	src/domain/typed/ts_map.rs	    self.call_method("get", std::vec![key.expr().clone()], key.refs())	    self.call_method("get", std::vec![key.expr().clone()], &[])	1	-
+X392-has-keeps-no-reads	src/domain/typed/ts_map.rs	    self.call_method("has", std::vec![key.expr().clone()], key.refs())	    self.call_method("has", std::vec![key.expr().clone()], &[])	1	-
+X393-a-map-is-not-annotated	src/domain/typed/block.rs	    let binding = crate::domain::ts_module::binding::Binding::typed(ident.clone(), annotation);	    let binding = crate::domain::ts_module::binding::Binding::untyped(ident.clone()); let _ = annotation;	2	-
+X394-an-unannotatable-map-names-another-binding	src/domain/typed/block.rs	          ident: std::string::String::from(name),	          ident: std::string::String::from("map"),	2	-
+X395-map-is-not-ambient	src/domain/typed/scope.rs	    root.declare(ids[5], map.clone());	    let _ = &map;	1	-
+X396-the-map-constructs-an-object	src/domain/typed/block.rs	      crate::domain::ts_module::expr::Expr::ident(constructor.name().clone()),	      crate::domain::ts_module::expr::Expr::ident(crate::domain::js_literal::js_ident::JsIdent::new("Object")?),	1	-

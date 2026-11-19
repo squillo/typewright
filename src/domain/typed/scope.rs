@@ -2,9 +2,9 @@
 //!
 //! A script owns one `Scope`. It allocates declaration ids, refuses a name that is already visible
 //! (no re-declaration, no shadowing), and refuses a statement that reads a declaration whose scope
-//! has closed. The root frame declares the five ambient globals the typed scripts model: `document`,
-//! `globalThis`, `Reflect`, `Function` and `Object`. They are declarations with ids, not free names, so
-//! none can be re-declared or shadowed. The brand `'s` ties every handle to this scope's script.
+//! has closed. The root frame declares the six ambient globals the typed scripts model: `document`,
+//! `globalThis`, `Reflect`, `Function`, `Object` and `Map`. They are declarations with ids, not free names,
+//! so none can be re-declared or shadowed. The brand `'s` ties every handle to this scope's script.
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
@@ -13,6 +13,8 @@
 //! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's ruling "Own-property guard"): the root frame declares
 //!   `Object` as well (the guard reads `Object.prototype.hasOwnProperty`), last, with `object_ref`; the ambient
 //!   test names it.
+//! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const"): the root
+//!   frame declares `Map` as well (`Block::map` constructs one), last, with `map_ref`; the ambient test names it.
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {
@@ -23,6 +25,7 @@ pub(crate) struct Scope<'s> {
   reflect: crate::domain::typed::decl_ref::DeclRef,
   function: crate::domain::typed::decl_ref::DeclRef,
   object: crate::domain::typed::decl_ref::DeclRef,
+  map: crate::domain::typed::decl_ref::DeclRef,
 }
 
 impl<'s> Scope<'s> {
@@ -33,12 +36,14 @@ impl<'s> Scope<'s> {
     let reflect = crate::domain::js_literal::js_ident::JsIdent::new("Reflect")?;
     let function = crate::domain::js_literal::js_ident::JsIdent::new("Function")?;
     let object = crate::domain::js_literal::js_ident::JsIdent::new("Object")?;
+    let map = crate::domain::js_literal::js_ident::JsIdent::new("Map")?;
     let ids = [
       crate::domain::typed::decl_id::DeclId::new(0),
       crate::domain::typed::decl_id::DeclId::new(1),
       crate::domain::typed::decl_id::DeclId::new(2),
       crate::domain::typed::decl_id::DeclId::new(3),
       crate::domain::typed::decl_id::DeclId::new(4),
+      crate::domain::typed::decl_id::DeclId::new(5),
     ];
     let mut root = crate::domain::typed::frame::Frame::new();
     root.declare(ids[0], document.clone());
@@ -46,14 +51,16 @@ impl<'s> Scope<'s> {
     root.declare(ids[2], reflect.clone());
     root.declare(ids[3], function.clone());
     root.declare(ids[4], object.clone());
+    root.declare(ids[5], map.clone());
     std::result::Result::Ok(Scope {
-      next: 5,
+      next: 6,
       frames: std::vec![root],
       document: crate::domain::typed::var::Var::declared(document, ids[0]),
       global_this: crate::domain::typed::var::Var::declared(global_this, ids[1]),
       reflect: crate::domain::typed::decl_ref::DeclRef::new(ids[2], reflect),
       function: crate::domain::typed::decl_ref::DeclRef::new(ids[3], function),
       object: crate::domain::typed::decl_ref::DeclRef::new(ids[4], object),
+      map: crate::domain::typed::decl_ref::DeclRef::new(ids[5], map),
     })
   }
 
@@ -84,6 +91,11 @@ impl<'s> Scope<'s> {
   /// A use of the ambient `Object`.
   pub(crate) fn object_ref(&self) -> crate::domain::typed::decl_ref::DeclRef {
     self.object.clone()
+  }
+
+  /// A use of the ambient `Map`.
+  pub(crate) fn map_ref(&self) -> crate::domain::typed::decl_ref::DeclRef {
+    self.map.clone()
   }
 
   /// Opens a frame.
@@ -177,14 +189,21 @@ mod tests {
   }
 
   #[test]
-  fn the_root_declares_the_five_ambient_globals_and_nothing_else()
+  fn the_root_declares_the_six_ambient_globals_and_nothing_else()
   -> std::result::Result<(), crate::error::build_error::BuildError> {
-    // Test: `document`, `globalThis`, `Reflect`, `Function` and `Object` are visible from the start, so
-    // none can be re-declared; any other name can.
+    // Test: `document`, `globalThis`, `Reflect`, `Function`, `Object` and `Map` are visible from the start,
+    // so none can be re-declared; any other name can.
     // Justification: they are declarations with ids, not free names; shadowing one would print two
     // different bindings under one name.
     let mut scope = script_scope();
-    for ambient in ["document", "globalThis", "Reflect", "Function", "Object"] {
+    for ambient in [
+      "document",
+      "globalThis",
+      "Reflect",
+      "Function",
+      "Object",
+      "Map",
+    ] {
       std::assert_eq!(
         scope.declare(ambient),
         std::result::Result::Err(crate::error::build_error::BuildError::Redeclared {
