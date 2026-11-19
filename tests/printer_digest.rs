@@ -45,6 +45,7 @@
 //! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): `a_literal_type_digests_as_its_one_value`, written by hand from the grammar.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): every component built here gains `imports: vec![]`; two tests pin a component's imports, in both projections with hand-written digests, and write `svelte_imports` and `svelte_type_import` for the oracle. No expected value changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1502,6 +1503,7 @@ fn dynamic(name: &str, value: Expr) -> Result<Attribute, Failure> {
 /// the two text-only elements holding text and an expression.
 fn structure() -> Result<Component, Failure> {
   Ok(Component {
+    imports: vec![],
     script: vec![],
     markup: vec![
       element(
@@ -1557,6 +1559,7 @@ fn structure() -> Result<Component, Failure> {
 /// attribute.
 fn counter() -> Result<Component, Failure> {
   Ok(Component {
+    imports: vec![],
     script: vec![Stmt::Const {
       binding: typed("count", Ty::Number)?,
       init: Expr::number(1.0),
@@ -1596,6 +1599,7 @@ fn counter() -> Result<Component, Failure> {
 /// computed attribute.
 fn hostile() -> Result<Component, Failure> {
   Ok(Component {
+    imports: vec![],
     script: vec![Stmt::Const {
       binding: typed("label", Ty::String)?,
       init: Expr::string(HOSTILE),
@@ -1630,6 +1634,7 @@ fn hostile() -> Result<Component, Failure> {
 /// conditional, an `as` and an arrow with a block body, whose types markup never holds.
 fn nested() -> Result<Component, Failure> {
   Ok(Component {
+    imports: vec![],
     script: vec![],
     markup: vec![
       element(
@@ -1694,6 +1699,7 @@ fn nested() -> Result<Component, Failure> {
 /// A script and no markup.
 fn script_only() -> Result<Component, Failure> {
   Ok(Component {
+    imports: vec![],
     script: vec![
       Stmt::Const {
         binding: typed("label", Ty::String)?,
@@ -1764,6 +1770,7 @@ fn a_component_digest_holds_text_as_the_model_does_and_merges_adjacent_text() ->
   std::assert_eq!(
     component::digest(
       &Component {
+        imports: vec![],
         script: vec![],
         markup: vec![]
       },
@@ -1788,6 +1795,7 @@ fn the_svelte_components_are_written_for_the_oracle() -> Result<(), Failure> {
     (
       "svelte_empty",
       Component {
+        imports: vec![],
         script: vec![],
         markup: vec![],
       },
@@ -1906,6 +1914,7 @@ fn a_component_whose_script_writes_a_sink_declares_trusted_types_in_a_module_scr
   // refused where svelte-check puts it (inside its render function), and Svelte refuses `declare global`; a module
   // script is read at module scope and its `declare var` is dropped by Svelte's own strip.
   let built = Component {
+    imports: vec![],
     script: vec![write_p()?],
     markup: vec![element("p", vec![], vec![Node::Text(String::from("x"))])?],
   };
@@ -1965,6 +1974,7 @@ fn a_component_whose_markup_alone_writes_a_sink_gets_a_script_holding_the_wrappe
   // instance script's scope, so the markup's sink writes are served by the script's one wrapper.
   let arrow = Expr::arrow(vec![], None, vec![write_p()?]);
   let built = Component {
+    imports: vec![],
     script: vec![],
     markup: vec![element("p", vec![], vec![Node::Expression(arrow)])?],
   };
@@ -2058,5 +2068,143 @@ fn a_module_that_writes_a_sink_digests_its_declaration_and_wrapper_after_its_imp
       digest::trusted_types_prelude(true)
     )
   );
+  Ok(())
+}
+
+/// `import { … } from 'specifier';` of names each imported under its own name.
+fn import_named(
+  specifier: &str,
+  names: &[&str],
+) -> Result<typewright::domain::svelte::script_import::ScriptImport, Failure> {
+  let mut list = Vec::new();
+  for one in names {
+    list.push(typewright::domain::ts_module::import_name::ImportName::new(
+      id(one)?,
+      id(one)?,
+    ));
+  }
+  Ok(
+    typewright::domain::svelte::script_import::ScriptImport::Value {
+      specifier: specifier.to_string(),
+      clause: typewright::domain::ts_module::import_clause::ImportClause::Named(list),
+    },
+  )
+}
+
+/// `import type { Snippet } from 'svelte';`.
+fn import_snippet() -> Result<typewright::domain::svelte::script_import::ScriptImport, Failure> {
+  Ok(
+    typewright::domain::svelte::script_import::ScriptImport::Type {
+      specifier: "svelte".to_string(),
+      names: vec![typewright::domain::ts_module::import_name::ImportName::new(
+        id("Snippet")?,
+        id("Snippet")?,
+      )],
+    },
+  )
+}
+
+#[test]
+fn a_components_imports_print_first_and_are_written_for_the_oracle() -> Result<(), Failure> {
+  // Test: a component importing `page` by name, the type `Snippet` and a sibling component by default prints the
+  // three imports first in its script, then a `const` annotated with the imported type, then markup reading
+  // `page.route.id`; the JavaScript drops the type import and the annotation. Both digest as written here by hand,
+  // and are written to the corpus as `svelte_imports`.
+  // Justification: Scott's ruling "Typed imports field" (2026-11-19), for Nimble's Layout-by-route: the imports are
+  // the module printer's, so the oracle reads them as it reads a module's; a type import kept in the JavaScript, a
+  // value import dropped from it, or an import printed after a statement differs here or in the oracle.
+  let built = Component {
+    script: vec![Stmt::Const {
+      binding: typed(
+        "view",
+        Ty::Named(typewright::domain::ts_module::type_name::TypeName::new(
+          id("Snippet")?,
+        )?)
+        .or_null(),
+      )?,
+      init: Expr::null(),
+    }],
+    markup: vec![element(
+      "p",
+      vec![],
+      vec![Node::Expression(member(
+        member(name("page")?, "route")?,
+        "id",
+      )?)],
+    )?],
+    imports: vec![
+      import_named("$app/state", &["page"])?,
+      import_snippet()?,
+      typewright::domain::svelte::script_import::ScriptImport::Value {
+        specifier: "./Fill_HOME_HEADER.svelte".to_string(),
+        clause: typewright::domain::ts_module::import_clause::ImportClause::Default(id(
+          "Fill_HOME_HEADER",
+        )?),
+      },
+    ],
+  };
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::TypeScript
+    ),
+    "<script lang=\"ts\">\n  import { page } from '$app/state';\n  import type { Snippet } from 'svelte';\n  import Fill_HOME_HEADER from './Fill_HOME_HEADER.svelte';\n  const view: Snippet | null = null;\n</script>\n<p>{page.route.id}</p>\n"
+  );
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::JavaScript
+    ),
+    "<script>\n  import { page } from '$app/state';\n  import Fill_HOME_HEADER from './Fill_HOME_HEADER.svelte';\n  const view = null;\n</script>\n<p>{page.route.id}</p>\n"
+  );
+  std::assert_eq!(
+    component::digest(&built, true),
+    "(component (script ts (program (import \"$app/state\" (names (page page))) (import type \"svelte\" (names (Snippet Snippet))) (import \"./Fill_HOME_HEADER.svelte\" (default Fill_HOME_HEADER)) (const (bind view (ty union (ty name Snippet) (ty null))) (null)))) (markup (element p (attrs) (expr (member (member (name page) route) id)))))"
+  );
+  std::assert_eq!(
+    component::digest(&built, false),
+    "(component (script js (program (import \"$app/state\" (names (page page))) (import \"./Fill_HOME_HEADER.svelte\" (default Fill_HOME_HEADER)) (const (bind view) (null)))) (markup (element p (attrs) (expr (member (member (name page) route) id)))))"
+  );
+  component::emit("svelte_imports", &built)?;
+  Ok(())
+}
+
+#[test]
+fn a_component_whose_only_import_is_a_type_has_an_empty_script_in_javascript() -> Result<(), Failure>
+{
+  // Test: a component with one type import and no statement prints the import in a TypeScript script and an empty
+  // `<script>` in JavaScript; both digest as written here by hand, and are written to the corpus as
+  // `svelte_type_import`.
+  // Justification: whether a component has a script does not depend on the projection, so the oracle's rule "a
+  // script in both projections or in neither" holds, and the JavaScript script is the TypeScript one with its
+  // types erased: nothing.
+  let built = Component {
+    script: vec![],
+    markup: vec![element("p", vec![], vec![Node::Text(String::from("x"))])?],
+    imports: vec![import_snippet()?],
+  };
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::TypeScript
+    ),
+    "<script lang=\"ts\">\n  import type { Snippet } from 'svelte';\n</script>\n<p>x</p>\n"
+  );
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::JavaScript
+    ),
+    "<script>\n</script>\n<p>x</p>\n"
+  );
+  std::assert_eq!(
+    component::digest(&built, true),
+    "(component (script ts (program (import type \"svelte\" (names (Snippet Snippet))))) (markup (element p (attrs) (text \"x\"))))"
+  );
+  std::assert_eq!(
+    component::digest(&built, false),
+    "(component (script js (program)) (markup (element p (attrs) (text \"x\"))))"
+  );
+  component::emit("svelte_type_import", &built)?;
   Ok(())
 }

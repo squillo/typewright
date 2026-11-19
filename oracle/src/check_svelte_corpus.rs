@@ -6,7 +6,8 @@
 //!
 //! 1. each projection, read by `read_component` (html5ever and oxc, NOT Svelte's parser), digests to the model's
 //!    digest of that projection (`OracleError::DigestMismatch` when not);
-//! 2. the two instance scripts are the same program with only its types erased (`check_pair`, as a module), and a
+//! 2. the two instance scripts are the same program with only its types erased (`check_instance_script`: as a
+//!    module, with the strip's own `export {};` marker folded when the TypeScript writes no export), and a
 //!    component has a script in both projections or in neither;
 //! 3. a module script is in the TypeScript projection only, and erases to nothing (`check_pair` against the empty
 //!    JavaScript): it holds types alone (the Trusted Types declaration, on Scott's ruling "Module script, declare
@@ -19,6 +20,7 @@
 //! Revision History
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
 //! - 2026-11-18T19:50:22Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Module script, declare var"): check 3: a module script is in the TypeScript projection only and erases to nothing.
+//! - 2026-11-19T23:35:00Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): the instance scripts are compared by `check_instance_script` (as Svelte reads them), not `check_pair`: a component whose only import is a type import erased to `export {};` against its correct empty JavaScript.
 
 /// The number of components checked, when every one agrees with its model.
 pub fn check_svelte_corpus(
@@ -94,7 +96,7 @@ pub fn check_svelte_corpus(
     .map_err(in_pair)?;
     match (&ts.script, &js.script) {
       (std::option::Option::Some(ts_script), std::option::Option::Some(js_script)) => {
-        crate::check_pair::check_pair(ts_script, js_script, crate::source_kind::SourceKind::Module)
+        crate::check_instance_script::check_instance_script(ts_script, js_script)
           .map_err(in_pair)?;
       }
       (std::option::Option::None, std::option::Option::None) => {}

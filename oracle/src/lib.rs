@@ -40,6 +40,7 @@
 //! - 2026-11-15T01:40:00Z @AI(PRD-875-EXT TW-11 S1): `comment_text`, the read-back of a printed comment for the digest.
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `reserved_names`, the scan that refuses a shipped pair naming a test-host capability.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `split_markup`, `markup_expression`, `read_component` and `check_svelte_corpus`, the reading of a printed Svelte component (html5ever for the markup, oxc for the script and each expression; NOT Svelte's parser).
+//! - 2026-11-19T23:35:00Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): `check_instance_script`, appended last: a component's instance scripts compared as Svelte reads them (the strip's own `export {};` marker folded when the TypeScript writes no export).
 
 #![forbid(unsafe_code)]
 
@@ -65,3 +66,6 @@ pub mod read_component;
 pub mod reserved_names;
 pub mod source_kind;
 pub mod split_markup;
+
+// PRD-875-EXT, Svelte imports (2026-11-19), appended last.
+pub mod check_instance_script;

@@ -13,6 +13,7 @@
 //! - 2026-11-18T16:48:00Z @AI(PRD-875-EXT TW-11, Svelte URL attributes, on Scott's ruling "Type single, refuse
 //!   lists"): `every_single_url_attribute_prints_its_checked_value_and_none_is_plain_text`.
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): the component built here gains `imports: Vec::new()`. No expected value changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -72,7 +73,11 @@ fn printed(
   projection: typewright::domain::ts_module::projection::Projection,
 ) -> String {
   typewright::domain::svelte::print_component::print_component(
-    &typewright::domain::svelte::component::SvelteComponent { script, markup },
+    &typewright::domain::svelte::component::SvelteComponent {
+      script,
+      markup,
+      imports: Vec::new(),
+    },
     projection,
   )
 }

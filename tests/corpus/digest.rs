@@ -112,6 +112,7 @@
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` digests as oxc reads it, `(name undefined)`; a run-time key (`IndexKeyValue::Computed`) digests as its expression, `(index EXPR EXPR)`.
 //! - 2026-11-19T04:00:06Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `(export interface NAME ((prop|opt) NAME TYPE)*)` and `(export type NAME TYPE)`, in the TypeScript reading only; the JavaScript reading has no item for either.
 //! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `(ty literal STR)`, `(ty literal true)` and `(ty literal false)`.
+//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): `item_digest` is public, so the component digest spells a component's imports as a module's.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -267,7 +268,7 @@ fn iife(body: &[typewright::domain::ts_module::stmt::Stmt], typed: bool, out: &m
 }
 
 /// One module item.
-fn item_digest(
+pub fn item_digest(
   item: &typewright::domain::ts_module::module_item::ModuleItem,
   typed: bool,
   out: &mut String,

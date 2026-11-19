@@ -351,7 +351,7 @@ X347-the-feature-test-is-negated	src/domain/ts_module/trusted_types_prelude.rs	c
 X348-the-global-block-in-every-module	src/domain/ts_module/module_item_printer.rs	let in_module = shown.iter().any(|item| is_module_declaration(item));	let in_module = true;	1	-
 X349-the-prelude-before-the-imports	src/domain/ts_module/module_item_printer.rs	if with_prelude && index == imports {	if with_prelude && index == imports * 0 {	1	-
 X350-the-iife-declares-a-global-block	src/domain/ts_module/printer.rs	writer, projection, false,	writer, projection, true,	1	-
-X351-markup-sinks-alone-get-no-script	src/domain/svelte/print_component.rs	let script = match component.script.is_empty() && served == 0 {	let script = match component.script.is_empty() {	1	-
+X351-markup-sinks-alone-get-no-script	src/domain/svelte/print_component.rs	component.script.is_empty() && served == 0 {	component.script.is_empty() {	1	-
 X352-the-module-script-in-javascript	src/domain/svelte/print_component.rs	&& projection == crate::domain::ts_module::projection::Projection::TypeScript	&& projection != crate::domain::ts_module::projection::Projection::TypeScript	1	-
 X353-every-component-gets-a-module-script	src/domain/svelte/print_component.rs	with_prelude.set(prelude);	with_prelude.set(true);	1	-
 X354-markup-sinks-are-not-served	src/domain/svelte/print_component.rs	*served += writer.sinks_printed();	*served += 0;	1	-
@@ -460,3 +460,8 @@ X456-variants-in-reverse-index-order	src/rust/serde_trace/lower_container.rs	   
 X457-a-unit-struct-is-an-empty-record	src/rust/serde_trace/lower_container.rs	    ContainerFormat::UnitStruct => return std::result::Result::Err(unsupported("a unit struct")),	    ContainerFormat::UnitStruct => DataShape::Record(std::vec::Vec::new()),	1	-
 X458-an-enum-is-traced-one-variant-only	src/rust/serde_trace/data_trace.rs	    self.tracer.trace_simple_type::<T>().map_err(|refusal| {	    self.tracer.trace_type_once::<T>(&serde_reflection::Samples::new()).map_err(|refusal| {	1	-
 X459-every-field-is-named-x	src/rust/serde_trace/lower_fields.rs	        crate::rust::serde_trace::member_name_of::member_name_of(&field.name)?,	        crate::rust::serde_trace::member_name_of::member_name_of("x")?,	1	-
+X460-a-type-import-is-kept-in-javascript	src/domain/svelte/print_component.rs	      crate::domain::svelte::script_import::ScriptImport::Type { .. } => projection.prints_types(),	      crate::domain::svelte::script_import::ScriptImport::Type { .. } => true,	1	-
+X461-a-value-import-is-dropped-from-javascript	src/domain/svelte/print_component.rs	      crate::domain::svelte::script_import::ScriptImport::Value { .. } => true,	      crate::domain::svelte::script_import::ScriptImport::Value { .. } => projection.prints_types(),	1	-
+X462-imports-alone-give-no-script	src/domain/svelte/print_component.rs	  let script = match component.imports.is_empty() && component.script.is_empty() && served == 0 {	  let script = match component.script.is_empty() && served == 0 {	1	-
+X463-imports-are-never-printed	src/domain/svelte/print_component.rs	          if !imports.is_empty() {	          if false {	1	-
+X464-a-type-import-names-nothing	src/domain/svelte/script_import.rs	          names: names.clone(),	          names: std::vec::Vec::new(),	1	-

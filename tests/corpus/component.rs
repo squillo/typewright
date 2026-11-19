@@ -8,7 +8,8 @@
 //! ```text
 //! COMPONENT := (component [MODULE] [SCRIPT] (markup NODE*))
 //! MODULE    := (module ts (program (declare var BIND)))      the Trusted Types declaration, TypeScript only
-//! SCRIPT    := (script ts PROGRAM) | (script js PROGRAM)   PROGRAM := (program STMT*), the statements in order
+//! SCRIPT    := (script ts PROGRAM) | (script js PROGRAM)   PROGRAM := (program IMPORT* STMT*), in order
+//! IMPORT    := the program digest's (import …) or (import type …); a type import in the ts reading only
 //! NODE      := (element TAG (attrs ATTR*) NODE*) | (text STR) | (expr EXPR)
 //! ATTR      := (attr NAME STR) | (attr-expr NAME EXPR)
 //! ```
@@ -31,6 +32,7 @@
 //! Revision History
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
 //! - 2026-11-18T19:54:06Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): a component that writes a sink, in its script or its markup, digests with the wrapper first in its script and, typed, the module script declaring `trustedTypes`.
+//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): a component's imports, first in its script before the wrapper and the statements, each as the program digest spells a module's import; a type import in the TypeScript reading only. A component with an import has a script in both readings. SCRIPT's grammar gains IMPORT.
 
 /// The digest of `component` as the TypeScript projection reads (`typed`) or the JavaScript one reads (`!typed`).
 pub fn digest(
@@ -39,6 +41,18 @@ pub fn digest(
 ) -> String {
   let mut markup = String::new();
   nodes(&component.markup, &mut markup);
+  let mut imports = String::new();
+  for import in &component.imports {
+    if typed
+      || std::matches!(
+        import,
+        typewright::domain::svelte::script_import::ScriptImport::Value { .. }
+      )
+    {
+      imports.push(' ');
+      crate::digest::item_digest(&import.module_item(), typed, &mut imports);
+    }
+  }
   let mut script = String::new();
   crate::digest::stmts(&component.script, typed, &mut script);
   let sinks = crate::digest::holds_sink(&markup) || crate::digest::holds_sink(&script);
@@ -49,11 +63,12 @@ pub fn digest(
       crate::digest::trusted_types_bind()
     ));
   }
-  if !component.script.is_empty() || sinks {
+  if !component.imports.is_empty() || !component.script.is_empty() || sinks {
     out.push_str(match typed {
       true => " (script ts (program",
       false => " (script js (program",
     });
+    out.push_str(&imports);
     if sinks {
       out.push(' ');
       out.push_str(&crate::digest::trusted_types_prelude(typed));

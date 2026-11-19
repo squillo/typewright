@@ -209,7 +209,7 @@ O204-a-component-with-no-digest-is-accepted	oracle/src/check_svelte_corpus.rs	if
 O205-a-missing-projection-is-not-named	oracle/src/check_svelte_corpus.rs	if !listing.components.contains(projection) {	if false {	1	-
 O206-the-typescript-reading-is-not-compared	oracle/src/check_svelte_corpus.rs	ts.digest,	model_typescript.clone(),	1	-
 O207-the-javascript-reading-is-not-compared	oracle/src/check_svelte_corpus.rs	js.digest,	model_javascript.clone(),	1	-
-O208-the-scripts-are-not-erasure-checked	oracle/src/check_svelte_corpus.rs	crate::check_pair::check_pair(ts_script, js_script,	crate::check_pair::check_pair(js_script, js_script,	1	-
+O208-the-scripts-are-not-erasure-checked	oracle/src/check_svelte_corpus.rs	crate::check_instance_script::check_instance_script(ts_script, js_script)	crate::check_instance_script::check_instance_script(js_script, js_script)	1	-
 O209-a-script-in-one-projection-is-accepted	oracle/src/check_svelte_corpus.rs	(std::option::Option::None, std::option::Option::None) => {}	_ => {}	1	-
 O210-the-count-is-off-by-one	oracle/src/check_svelte_corpus.rs	std::result::Result::Ok(listing.component_digests.len())	std::result::Result::Ok(listing.component_digests.len() + 1)	1	-
 O211-a-component-file-is-refused-by-the-listing	oracle/src/corpus.rs	std::option::Option::Some("svelte") => listing.components.push(path),	std::option::Option::Some("svelte-x") => listing.components.push(path),	1	-
@@ -237,3 +237,7 @@ O232-an-interface-reads-no-members	oracle/src/digest.rs	        type_members(&in
 O233-a-type-alias-reads-no-type	oracle/src/digest.rs	        ty(&alias.type_annotation, out);	        let _ = &alias.type_annotation;	1	-
 O234-a-string-literal-type-reads-no-text	oracle/src/digest.rs	        out.push_str(&string_literal(text));	        let _ = text;	1	-
 O235-a-false-literal-type-reads-true	oracle/src/digest.rs	          "(ty literal false)"	          "(ty literal true)"	1	-
+O236-the-marker-is-never-folded	oracle/src/check_instance_script.rs	const MODULE_MARKER: &str = "export {};\n";	const MODULE_MARKER: &str = "export {}\n";	1	-
+O237-the-marker-is-folded-only-after-an-export	oracle/src/check_instance_script.rs	    (false, std::option::Option::Some(program)) => std::string::String::from(program),	    (true, std::option::Option::Some(program)) => std::string::String::from(program),	1	-
+O238-every-instance-script-pair-agrees	oracle/src/check_instance_script.rs	  if erased == normalised {	  if true {	1	-
+O239-an-export-list-is-not-an-export	oracle/src/check_instance_script.rs	        | oxc::ast::ast::Statement::ExportNamedDeclaration(_)	        | oxc::ast::ast::Statement::EmptyStatement(_)	1	-

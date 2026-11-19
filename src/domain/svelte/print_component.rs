@@ -19,11 +19,18 @@
 //! where a `declare` is allowed (in the instance script it is not, and Svelte refuses `declare global`). The
 //! JavaScript projection prints no module script. A component that writes no sink prints as it did before.
 //!
+//! IMPORTS (Scott's ruling "Typed imports field", 2026-11-19) print first in the instance script, one per line, by
+//! the one module printer, before the Trusted Types wrapper and the statements. A type import prints in the
+//! TypeScript projection only. Whether a component has an instance script does not depend on the projection, so a
+//! component whose only imports are type imports prints an empty `<script>` in JavaScript: the two projections have
+//! a script or neither does, as the oracle reads them, and the script is the TypeScript with its types erased.
+//!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): the instance script prints through `trusted_types_printer`.
 //! - 2026-11-18T19:51:14Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): the markup is printed first with the wrapper in scope, counting its sink writes; the instance script carries the prelude when it or the markup writes a sink (alone, when the component has no statements); the TypeScript declaration moves to a module script before it.
 //! - 2026-11-18T23:10:03Z @AI(PRD-875-EXT TW-11, Trusted Types): one test, that a component writing no sink prints no module script (mutant X353 survived the M1 run without it).
+//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): the component's imports print first in the instance script through `module_item_printer::print_items`; a component with an import has a script in both projections.
 
 /// `component` as the text of a `.svelte` file, with its script in `projection`.
 pub fn print_component(
@@ -36,7 +43,18 @@ pub fn print_component(
     print_node(&mut markup, node, &mut served);
   }
   let with_prelude = std::cell::Cell::new(false);
-  let script = match component.script.is_empty() && served == 0 {
+  // The imports this projection prints: a type import is TypeScript only. Passing only these to the module printer
+  // means none is erased there, so it never adds `export {};`.
+  let imports: std::vec::Vec<crate::domain::ts_module::module_item::ModuleItem> = component
+    .imports
+    .iter()
+    .filter(|import| match import {
+      crate::domain::svelte::script_import::ScriptImport::Value { .. } => true,
+      crate::domain::svelte::script_import::ScriptImport::Type { .. } => projection.prints_types(),
+    })
+    .map(crate::domain::svelte::script_import::ScriptImport::module_item)
+    .collect();
+  let script = match component.imports.is_empty() && component.script.is_empty() && served == 0 {
     true => std::option::Option::None,
     false => std::option::Option::Some(
       crate::domain::ts_module::trusted_types_printer::print_with_trusted_types(
@@ -45,6 +63,11 @@ pub fn print_component(
         |writer, prelude| {
           with_prelude.set(prelude);
           writer.indent();
+          if !imports.is_empty() {
+            crate::domain::ts_module::module_item_printer::print_items(
+              writer, &imports, projection, false,
+            );
+          }
           if prelude {
             crate::domain::ts_module::stmt_printer::print_stmt(
               writer,
@@ -196,6 +219,7 @@ mod tests {
       std::result::Result::Err(refusal) => std::panic!("fixture name: {refusal}"),
     };
     let component = crate::domain::svelte::component::SvelteComponent {
+      imports: std::vec::Vec::new(),
       script: std::vec![crate::domain::ts_module::stmt::Stmt::Const {
         binding: crate::domain::ts_module::binding::Binding::untyped(name),
         init: crate::domain::ts_module::expr::Expr::number(1.0),
