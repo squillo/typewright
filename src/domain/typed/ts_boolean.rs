@@ -1,11 +1,12 @@
 //! `TsBoolean`: TypeScript's `boolean`, and the logical operators over it.
 //!
-//! `ts_type` is `None` until the model's `TsType::Boolean` is committed; see `ts_string`. `or` and
+//! `ts_type` is `boolean` (`TsType::Boolean`); see `ts_string` for why it once had none. `or` and
 //! `and` take and return booleans only, so `1 || 2` has no constructor.
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `or` and `and`.
 //! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): tests for and/or operators and nested grouping (and had none).
+//! - 2026-11-19T01:07:53Z @AI(PRD-875-EXT TW-11, record read, on Scott's word "Yes, spell all three"): `ts_type` is `Some(TsType::Boolean)`, the model's type being in HEAD; the test pins the spelling (it pinned `None`, as its justification said it would until this wiring).
 
 /// TypeScript's `boolean`.
 #[derive(Debug)]
@@ -15,7 +16,7 @@ impl crate::domain::typed::seal::Seal for TsBoolean {}
 
 impl crate::domain::typed::ty::Ty for TsBoolean {
   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::None
+    std::option::Option::Some(crate::domain::ts_module::types::TsType::Boolean)
   }
 }
 
@@ -54,12 +55,12 @@ impl<'s> crate::domain::typed::ex::Ex<'s, TsBoolean> {
 #[cfg(test)]
 mod tests {
   #[test]
-  fn a_boolean_has_no_spelling_until_the_model_commits_one() {
-    // Test: the marker reports no spelling.
-    // Justification: PENDING `TsType::Boolean` in HEAD (see `ts_string`); changes with that wiring.
+  fn a_boolean_is_spelled_boolean() {
+    // Test: the marker spells `boolean`.
+    // Justification: every annotation of a boolean (a parameter, a `let`, a record's values) is derived from here.
     std::assert_eq!(
       <super::TsBoolean as crate::domain::typed::ty::Ty>::ts_type(),
-      std::option::Option::None
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::Boolean)
     );
   }
 

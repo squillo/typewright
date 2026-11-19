@@ -29,6 +29,7 @@
 //! - 2026-10-23T15:44:22Z @AI(PRD-875-EXT P1): the fixture builder moved to `typewright::examples` (one program for the pins and the Boa vectors); the pinned bytes are unchanged.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): the typed array read is emitted to the corpus as `typed_index`, for the oracle. A read whose array or index holds a name out of scope is `OutOfScope`.
+//! - 2026-11-19T01:09:51Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): the typed record read is emitted to the corpus as `typed_record`, for the oracle. A record whose value, or a read whose record or key, holds a name out of scope is `OutOfScope`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -263,6 +264,55 @@ fn an_array_or_an_index_that_reads_a_name_out_of_scope_is_refused() {
 }
 
 #[test]
+fn a_record_value_or_a_record_read_that_reads_a_name_out_of_scope_is_refused() {
+  // Test: a record whose value is a constant from a closed `if` body is refused when it is declared; a read of a
+  // record declared in a closed `if` body, and a read at a key declared in one, are refused when the read is
+  // declared. Each refusal is `OutOfScope` naming `inner`.
+  // Justification: the record's values, the record and the key carry the names they read, so the declaration that
+  // holds them checks them. One that dropped them would print a read of a name that is not in scope there.
+  for escaped_as in ["value", "record", "key"] {
+    let built = script_of(|b| {
+      let yes = b.boolean(true);
+      let mut number = std::option::Option::None;
+      let mut record = std::option::Option::None;
+      let mut key = std::option::Option::None;
+      b.if_(&yes, |h| {
+        let one = h.number(1.0);
+        let a = h.string("a");
+        match escaped_as {
+          "value" => number = std::option::Option::Some(h.constant("inner", &one)?),
+          "record" => record = std::option::Option::Some(h.record("inner", &[("a", &one)])?),
+          _ => key = std::option::Option::Some(h.constant("inner", &a)?),
+        }
+        std::result::Result::Ok(())
+      })?;
+      if let std::option::Option::Some(inner) = number {
+        b.record("outer", &[("a", &inner)])?;
+        return std::result::Result::Ok(());
+      }
+      let two = b.number(2.0);
+      let outer = b.record("outer", &[("a", &two)])?;
+      let a = b.string("a");
+      let outer_key = b.constant("key", &a)?;
+      let read = match (&record, &key) {
+        (std::option::Option::Some(inner), _) => b.record_get(inner, &outer_key)?,
+        (_, std::option::Option::Some(inner)) => b.record_get(&outer, inner)?,
+        _ => return std::result::Result::Ok(()),
+      };
+      b.constant("read", &read)?;
+      std::result::Result::Ok(())
+    });
+    std::assert_eq!(
+      built,
+      std::result::Result::Err(typewright::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("inner"),
+      }),
+      "{escaped_as}"
+    );
+  }
+}
+
+#[test]
 fn a_constant_cannot_be_used_after_its_scope_closed() {
   // Test: a handle made inside an `if` body and used in the outer block is refused as `OutOfScope`.
   // Justification: the printed program would read a name that is not in scope there.
@@ -418,6 +468,41 @@ fn an_array_read_by_a_run_time_index_is_emitted_for_the_oracle()
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(artifact.js().contains("const item = items[index];"));
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_record_read_by_a_run_time_key_is_emitted_for_the_oracle()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a script that declares a record of two numbers, reads it at a declared string key through the own-property
+  // guard, guards the read with `guard_defined` and uses the value is emitted to the corpus as `typed_record`, and the
+  // pair on disk is the artifact's two projections.
+  // Justification: the oracle reads this pair with oxc and compares its digest with the model's, so the annotated
+  // record, the guard's call and the conditional read are checked by a parser that is not ours.
+  let program = script_of(|b| {
+    let one = b.number(1.0);
+    let two = b.number(2.0);
+    let scores = b.record("scores", &[("a", &one), ("b", &two)])?;
+    let a = b.string("a");
+    let key = b.constant("key", &a)?;
+    let read = b.record_get(&scores, &key)?;
+    let score = b.constant("score", &read)?;
+    let present = b.guard_defined(&score)?;
+    b.constant("copy", &present)?;
+    std::result::Result::Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&program);
+  let (typescript, javascript) = corpus::emit("typed_record", &program)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::assert!(
+    artifact
+      .ts()
+      .contains("const scores: Record< string, number> = { a: 1, b: 2 };")
+  );
+  std::assert!(artifact.js().contains(
+    "const score = Object.prototype.hasOwnProperty.call(scores, key) ? scores[key] : undefined;"
+  ));
   std::result::Result::Ok(())
 }
 

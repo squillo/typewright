@@ -8,6 +8,9 @@
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. The typed layer's refusals: an identifier
 //!   refusal, a re-declared name, an out-of-scope name and an unannotatable type.
+//! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's ruling "Annotated const"): `Print` (a print refusal,
+//!   carried through unchanged: a record's `__proto__` key) and `DuplicateKey` (a record key written twice),
+//!   appended LAST; the message test names the new candidate.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -44,6 +47,20 @@ pub enum BuildError {
     /// The binding that needed the annotation.
     ident: std::string::String,
   },
+  /// A value was refused when it was built for printing (a record key that is `__proto__`); carried through
+  /// unchanged.
+  #[error(transparent)]
+  Print(#[from] crate::error::print_error::PrintError),
+  /// A record's literal names one key twice. TypeScript refuses it (TS1117), and the later value would replace the
+  /// earlier one in silence.
+  #[error(
+    "the key {key:?} is written twice in one record: an object literal holds each key once; remove one of \
+     the two entries"
+  )]
+  DuplicateKey {
+    /// The key as given.
+    key: std::string::String,
+  },
 }
 
 #[cfg(test)]
@@ -55,6 +72,18 @@ mod tests {
     let refusal = crate::error::ident_error::IdentError::Empty;
     let built: super::BuildError = refusal.clone().into();
     std::assert_eq!(built, super::BuildError::Ident(refusal));
+  }
+
+  #[test]
+  fn a_print_refusal_is_carried_through_unchanged() {
+    // Test: `?` converts a `PrintError` into `BuildError::Print` holding the same value, and the message is the
+    // print refusal's own.
+    // Justification: a record's `__proto__` key is refused by the one key rule (`check_property_key`); the typed
+    // layer must not respell it.
+    let refusal = crate::error::print_error::PrintError::ProtoKey { entry: 1 };
+    let built: super::BuildError = refusal.clone().into();
+    std::assert_eq!(built.to_string(), refusal.to_string());
+    std::assert_eq!(built, super::BuildError::Print(refusal));
   }
 
   #[test]
@@ -70,6 +99,9 @@ mod tests {
       },
       super::BuildError::Unannotatable {
         ident: std::string::String::from("film"),
+      },
+      super::BuildError::DuplicateKey {
+        key: std::string::String::from("film"),
       },
     ] {
       std::assert!(refusal.to_string().contains("\"film\""), "{refusal}");

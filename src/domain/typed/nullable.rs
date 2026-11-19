@@ -10,6 +10,7 @@
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `is_null` and `strict_eq_value`.
 //! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): `strict_ne_value`, for the `play` listener's
 //!   `getAttribute(..) !== 'true'`.
+//! - 2026-11-19T01:07:53Z @AI(PRD-875-EXT TW-11, on Scott's word "Yes, spell all three"): the spelling test's unspelled example is `EventTarget`, `string` having a spelling now; it still expects `None`.
 
 /// `P | null`.
 #[derive(Debug)]
@@ -87,7 +88,7 @@ mod tests {
       ))
     );
     std::assert_eq!(
-      <super::Nullable<crate::domain::typed::ts_string::TsString> as crate::domain::typed::ty::Ty>::ts_type(),
+      <super::Nullable<crate::domain::typed::event_target::EventTarget> as crate::domain::typed::ty::Ty>::ts_type(),
       std::option::Option::None
     );
   }

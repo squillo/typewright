@@ -370,3 +370,19 @@ X366-the-defined-guard-returns-never	src/domain/typed/block.rs	    self.push_ear
 X367-the-array-drops-its-first-element	src/domain/typed/block.rs	    let items = std::iter::once(first).chain(rest.iter().copied());	    let items = rest.iter().copied();	1	-
 X368-an-array-keeps-no-reads	src/domain/typed/block.rs	      refs.extend(item.refs().iter().cloned());	      let _ = item.refs();	1	-
 X369-the-index-keeps-no-reads	src/domain/typed/ts_array.rs	      [self.refs(), index.refs()].concat(),	      self.refs().to_vec(),	1	-
+X370-an-unannotatable-record-names-another-binding	src/domain/typed/block.rs	          ident: std::string::String::from(name),	          ident: std::string::String::from("record"),	1	-
+X371-a-record-keeps-a-key-written-twice	src/domain/typed/block.rs	      if entries[..index].iter().any(|(earlier, _)| earlier == key) {	      if index > entries.len() {	1	-
+X372-a-record-holds-null-values	src/domain/typed/block.rs	      fields.push((*key, value.expr().clone()));	      fields.push((*key, crate::domain::ts_module::expr::Expr::null()));	1	-
+X373-a-record-keeps-no-reads	src/domain/typed/block.rs	      refs.extend(value.refs().iter().cloned());	      let _ = value.refs();	1	-
+X374-a-record-is-not-annotated	src/domain/typed/block.rs	    let binding = crate::domain::ts_module::binding::Binding::typed(ident.clone(), annotation);	    let binding = crate::domain::ts_module::binding::Binding::untyped(ident.clone()); let _ = annotation;	1	-
+X375-the-guard-tests-enumerability	src/domain/typed/block.rs	        crate::domain::ts_module::member_name::MemberName::new("hasOwnProperty")?,	        crate::domain::ts_module::member_name::MemberName::new("propertyIsEnumerable")?,	1	-
+X376-the-guard-tests-the-key-on-the-record-swapped	src/domain/typed/block.rs	      std::vec![record.expr().clone(), key.expr().clone()],	      std::vec![key.expr().clone(), record.expr().clone()],	1	-
+X377-the-record-read-has-a-fixed-key	src/domain/typed/block.rs	      crate::domain::ts_module::index_key::IndexKey::computed(key.expr().clone()),	      crate::domain::ts_module::index_key::IndexKey::position(0),	1	-
+X378-the-guard-falls-back-to-null	src/domain/typed/block.rs	        crate::domain::ts_module::expr::Expr::undefined(),	        crate::domain::ts_module::expr::Expr::null(),	1	-
+X379-the-record-read-keeps-no-record-reads	src/domain/typed/block.rs	    refs.extend(record.refs().iter().cloned());	    let _ = record.refs();	1	-
+X380-the-record-read-keeps-no-key-reads	src/domain/typed/block.rs	    refs.extend(key.refs().iter().cloned());	    let _ = key.refs();	2	-
+X381-object-is-not-ambient	src/domain/typed/scope.rs	    root.declare(ids[4], object.clone());	    let _ = &object;	1	-
+X382-a-record-spells-an-array	src/domain/typed/ts_record.rs	      .map(crate::domain::ts_module::types::TsType::record)	      .map(crate::domain::ts_module::types::TsType::array)	1	-
+X383-a-string-has-no-spelling	src/domain/typed/ts_string.rs	    std::option::Option::Some(crate::domain::ts_module::types::TsType::String)	    std::option::Option::None	1	-
+X384-a-number-has-no-spelling	src/domain/typed/ts_number.rs	    std::option::Option::Some(crate::domain::ts_module::types::TsType::Number)	    std::option::Option::None	1	-
+X385-a-boolean-has-no-spelling	src/domain/typed/ts_boolean.rs	    std::option::Option::Some(crate::domain::ts_module::types::TsType::Boolean)	    std::option::Option::None	1	-

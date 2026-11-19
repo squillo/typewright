@@ -21,6 +21,7 @@
 //!   value); plus `global_this` and `reflect_get` for `Reflect.get(globalThis, key)`.
 //! - 2026-11-06T01:05:04Z @AI(PRD-875-EXT D0): the `addEventListener` member name is the `host_member::ADD_EVENT_LISTENER` const, not a string literal.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): `array` (an array literal of one or more `T`) and `guard_defined` (`if (subject === undefined) { return; }`); two tests.
+//! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): `record` (`const name: Record<string, T> = { ... };`, the one annotated `const`; a `__proto__` key and a key written twice refused) and `record_get` (`Object.prototype.hasOwnProperty.call(r, k) ? r[k] : undefined`, `T | undefined`, r and k declared names); three tests.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::domain::typed::ty::Ty> {
@@ -266,6 +267,87 @@ impl<'s, 'b, R: crate::domain::typed::ty::Ty> Block<'s, 'b, R> {
       crate::domain::ts_module::expr::Expr::array(exprs),
       refs,
     )
+  }
+
+  /// `const name: Record<string, T> = { key: value, ... };`: declares a record of `T` holding `entries` in order, and
+  /// returns its handle. This is the one `const` the typed layer annotates (Scott's ruling "Annotated const"):
+  /// TypeScript infers a closed object type for the literal, which a run-time string key cannot read, so the
+  /// annotation, derived from the marker, says what the record is. A `__proto__` key is refused (it would set the
+  /// prototype, `Print`), and so is a key written twice (`DuplicateKey`).
+  pub fn record<T: crate::domain::typed::ty::Ty>(
+    &mut self,
+    name: &str,
+    entries: &[(&str, &crate::domain::typed::ex::Ex<'s, T>)],
+  ) -> std::result::Result<
+    crate::domain::typed::var::Var<'s, crate::domain::typed::ts_record::TsRecord<T>>,
+    crate::error::build_error::BuildError,
+  > {
+    let annotation =
+      <crate::domain::typed::ts_record::TsRecord<T> as crate::domain::typed::ty::Ty>::ts_type()
+        .ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
+          ident: std::string::String::from(name),
+        })?;
+    let mut fields = std::vec::Vec::with_capacity(entries.len());
+    let mut refs = std::vec::Vec::new();
+    for (index, (key, value)) in entries.iter().enumerate() {
+      if entries[..index].iter().any(|(earlier, _)| earlier == key) {
+        return std::result::Result::Err(crate::error::build_error::BuildError::DuplicateKey {
+          key: std::string::String::from(*key),
+        });
+      }
+      fields.push((*key, value.expr().clone()));
+      refs.extend(value.refs().iter().cloned());
+    }
+    let init = crate::domain::ts_module::expr::Expr::object(fields)?;
+    self.scope.check(&refs)?;
+    let (ident, id) = self.scope.declare(name)?;
+    let binding = crate::domain::ts_module::binding::Binding::typed(ident.clone(), annotation);
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Const { binding, init },
+      &refs,
+    )?;
+    std::result::Result::Ok(crate::domain::typed::var::Var::declared(ident, id))
+  }
+
+  /// `Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined`: the record's own value at `key`,
+  /// or `undefined` (Scott's ruling "Own-property guard"). A key the record does not hold as its OWN property,
+  /// `toString` or `__proto__` among them, reads `undefined`, never what the prototype holds. The record and the key
+  /// are declared names, so reading each twice has no effect.
+  pub fn record_get<T: crate::domain::typed::non_null::NonNull>(
+    &self,
+    record: &crate::domain::typed::var::Var<'s, crate::domain::typed::ts_record::TsRecord<T>>,
+    key: &crate::domain::typed::var::Var<'s, crate::domain::typed::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::domain::typed::ex::Ex<'s, crate::domain::typed::or_undefined::OrUndefined<T>>,
+    crate::error::build_error::BuildError,
+  > {
+    let object = self.scope.object_ref();
+    let has_own = crate::domain::ts_module::expr::Expr::method_call(
+      crate::domain::ts_module::expr::Expr::member(
+        crate::domain::ts_module::expr::Expr::member(
+          crate::domain::ts_module::expr::Expr::ident(object.name().clone()),
+          crate::domain::ts_module::member_name::MemberName::new("prototype")?,
+        ),
+        crate::domain::ts_module::member_name::MemberName::new("hasOwnProperty")?,
+      ),
+      crate::domain::ts_module::member_name::MemberName::new("call")?,
+      std::vec![record.expr().clone(), key.expr().clone()],
+    );
+    let read = crate::domain::ts_module::expr::Expr::index(
+      record.expr().clone(),
+      crate::domain::ts_module::index_key::IndexKey::computed(key.expr().clone()),
+    );
+    let mut refs = std::vec![object];
+    refs.extend(record.refs().iter().cloned());
+    refs.extend(key.refs().iter().cloned());
+    std::result::Result::Ok(crate::domain::typed::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::conditional(
+        has_own,
+        read,
+        crate::domain::ts_module::expr::Expr::undefined(),
+      ),
+      refs,
+    ))
   }
 
   /// `const name = init;`: declares `name` (refused when already visible) and returns its handle.
@@ -782,6 +864,147 @@ mod tests {
     std::assert_eq!(artifact.ts(), pinned);
     std::assert_eq!(artifact.js(), pinned);
     std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_record_read_by_a_run_time_key_reads_only_its_own_properties()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a record of two numbers, read at a declared string key through `record_get`, guarded with
+    // `guard_defined`, and the value declared again, prints the pinned script: the record's `const` is annotated
+    // `Record<string, number>` in the TypeScript projection only, and the read is the own-property guard.
+    // Justification: Scott's rulings "Own-property guard" and "Annotated const". Without the annotation TypeScript
+    // types the literal `{ a: number; b: number }`, which `scores[key]` cannot read with a `string`; without the guard
+    // the key `toString` would read the prototype's function as a `number`.
+    let module = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let one = b.number(1.0);
+        let two = b.number(2.0);
+        let scores = b.record("scores", &[("a", &one), ("b", &two)])?;
+        let a = b.string("a");
+        let key = b.constant("key", &a)?;
+        let read = b.record_get(&scores, &key)?;
+        let score = b.constant("score", &read)?;
+        let present = b.guard_defined(&score)?;
+        b.constant("copy", &present)?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    let body = "  const key = 'a';\n  const score = Object.prototype.hasOwnProperty.call(scores, key) ? scores[key] : undefined;\n  if (score === undefined) {\n    return;\n  }\n  const copy = score;\n})();\n";
+    std::assert_eq!(
+      artifact.ts(),
+      std::format!(
+        "(function () {{\n  const scores: Record< string, number> = {{ a: 1, b: 2 }};\n{body}"
+      )
+    );
+    std::assert_eq!(
+      artifact.js(),
+      std::format!("(function () {{\n  const scores = {{ a: 1, b: 2 }};\n{body}")
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_record_refuses_a_proto_key_a_key_written_twice_a_taken_name_and_an_unspelled_value() {
+    // Test: `record` refuses a `__proto__` key with the print refusal naming its entry, a key written twice naming
+    // the key, a name already declared, and a value whose type has no spelling (a function) as `Unannotatable`.
+    // Justification: a `__proto__` entry sets the prototype instead of holding a value; a repeated key is TS1117 and
+    // loses the first value; the annotation is the record's whole type, so a record that cannot be spelled cannot
+    // be declared.
+    let built = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let one = b.number(1.0);
+        std::assert_eq!(
+          b.record("scores", &[("a", &one), ("__proto__", &one)])
+            .err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::Print(
+            crate::error::print_error::PrintError::ProtoKey { entry: 1 }
+          ))
+        );
+        std::assert_eq!(
+          b.record("scores", &[("a", &one), ("b", &one), ("a", &one)])
+            .err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::DuplicateKey {
+            key: std::string::String::from("a"),
+          })
+        );
+        std::assert_eq!(
+          b.record("document", &[("a", &one)]).err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+            ident: std::string::String::from("document"),
+          })
+        );
+        let arrow = b.void_arrow(|_| std::result::Result::Ok(()))?;
+        std::assert_eq!(
+          b.record("handlers", &[("a", &arrow)]).err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::Unannotatable {
+            ident: std::string::String::from("handlers"),
+          })
+        );
+        b.record("scores", &[("a", &one), ("b", &one)])?;
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert!(built.is_ok(), "{built:?}");
+  }
+
+  #[test]
+  fn a_record_holds_its_entries_in_order_and_its_read_tests_the_record_and_the_key() {
+    // Test: `record("r", [("x", 1), ("y", 2), ("z", 3)])` declares the model's object `{ x: 1, y: 2, z: 3 }`, and
+    // `record_get(r, k)` is the conditional whose test passes `r` then `k` to `call`, whose read is `r[k]`, and whose
+    // other arm is `undefined`.
+    // Justification: an entry out of order or dropped is a different record; a guard that tested `k` then `r`, read
+    // another key, or fell back to anything but `undefined` would read a value the record does not own.
+    let built = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let x = b.number(1.0);
+        let y = b.number(2.0);
+        let z = b.number(3.0);
+        let r = b.record("r", &[("x", &x), ("y", &y), ("z", &z)])?;
+        let x_key = b.string("x");
+        let k = b.constant("k", &x_key)?;
+        let name = |text: &str| -> std::result::Result<
+          crate::domain::ts_module::expr::Expr,
+          crate::error::build_error::BuildError,
+        > {
+          std::result::Result::Ok(crate::domain::ts_module::expr::Expr::ident(
+            crate::domain::js_literal::js_ident::JsIdent::new(text)?,
+          ))
+        };
+        let member = |text: &str| crate::domain::ts_module::member_name::MemberName::new(text);
+        std::assert_eq!(
+          r.expr(),
+          &name("r")?,
+          "a record handle reads its declared name"
+        );
+        std::assert_eq!(
+          b.record_get(&r, &k)?.expr(),
+          &crate::domain::ts_module::expr::Expr::conditional(
+            crate::domain::ts_module::expr::Expr::method_call(
+              crate::domain::ts_module::expr::Expr::member(
+                crate::domain::ts_module::expr::Expr::member(name("Object")?, member("prototype")?),
+                member("hasOwnProperty")?,
+              ),
+              member("call")?,
+              std::vec![name("r")?, name("k")?],
+            ),
+            crate::domain::ts_module::expr::Expr::index(
+              name("r")?,
+              crate::domain::ts_module::index_key::IndexKey::computed(name("k")?),
+            ),
+            crate::domain::ts_module::expr::Expr::undefined(),
+          )
+        );
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert!(built.is_ok(), "{built:?}");
   }
 
   #[test]
