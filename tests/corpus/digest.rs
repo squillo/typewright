@@ -47,6 +47,7 @@
 //!           | (ty undefined) | (ty unknown) | (ty any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE)
 //!           | (ty fn (params (bind NAME TYPE)*) (returns TYPE)) | (ty object ((prop|opt) NAME TYPE)*)
 //!           | (ty nodelist (ty name NAME)) | (ty generic NAME TYPE+)
+//!           | (ty literal STR) | (ty literal true) | (ty literal false)   a string or a boolean literal type
 //! NUM      := NaN | 0x followed by the 16 hex digits of the f64's IEEE-754 bits (so 0 and -0 differ)
 //! STR      := " ... " where `"` and `\` are escaped with a backslash and every char below U+0020 or above
 //!             U+007E is written \u{hex} (lowercase hex, no padding)
@@ -110,6 +111,7 @@
 //! - 2026-11-18T19:53:23Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): a sink write's markup digests inside the wrapper's call (`sink_digest`; the assignment arm is `assign_digest`, shared); a program that writes a sink has the wrapper's `const` first in its IIFE or after its leading imports, and in the TypeScript reading the declaration before it, `(declare var BIND)` or `(declare global (var BIND))`. The prelude and the binding are spelled by hand (`trusted_types_prelude`, `trusted_types_bind`); `holds_sink` reads whether a digest holds a sink write.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` digests as oxc reads it, `(name undefined)`; a run-time key (`IndexKeyValue::Computed`) digests as its expression, `(index EXPR EXPR)`.
 //! - 2026-11-19T04:00:06Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `(export interface NAME ((prop|opt) NAME TYPE)*)` and `(export type NAME TYPE)`, in the TypeScript reading only; the JavaScript reading has no item for either.
+//! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `(ty literal STR)`, `(ty literal true)` and `(ty literal false)`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -1201,6 +1203,18 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
         out.push(')');
       }
       out.push(')');
+    }
+    typewright::domain::ts_module::types::TsType::StringLiteral(text) => {
+      out.push_str("(ty literal ");
+      out.push_str(&string(text));
+      out.push(')');
+    }
+    typewright::domain::ts_module::types::TsType::BooleanLiteral(value) => {
+      out.push_str(if *value {
+        "(ty literal true)"
+      } else {
+        "(ty literal false)"
+      });
     }
     typewright::domain::ts_module::types::TsType::Named(name) => {
       out.push_str(&std::format!("(ty name {})", name.ident()));

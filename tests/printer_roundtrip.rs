@@ -57,6 +57,7 @@
 //! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `destructurings_are_emitted_for_the_oracle`: byte pins and the corpus pair `destructuring`.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Reference::Name` holds a `Name`, so its three constructions here convert their `JsIdent` with `.into()`; `a_unicode_name_prints_its_text_where_it_is_declared_and_read` pins the bytes and writes the `unicode_names` pair.
 //! - 2026-11-19T04:02:31Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `type_declarations_are_emitted_for_the_oracle`: an exported interface and type alias, pinned in both projections and emitted to the corpus (`type_declarations`, `type_declarations_only`).
+//! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): `literal_types_are_emitted_for_the_oracle`: a closed refusal set and a tagged result, emitted to the corpus (`literal_types`).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -3458,6 +3459,81 @@ fn type_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
   );
   std::assert_eq!(artifact.js(), "export {};\n");
   corpus::emit("type_declarations_only", &only)?;
+  Ok(())
+}
+
+#[test]
+fn literal_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a module exporting a closed refusal set (a union of string literal types), a result as a tagged union
+  // (object types tagged `ok: true` and `ok: false`) and a string literal type holding a quote and `</script>`
+  // prints the pinned TypeScript, erases to `export {};` and is written to the corpus as `literal_types`.
+  // Justification: the Nimble lane's ports return `Result<Outcome, Refusal>` with a closed refusal enum, which
+  // TypeScript spells this way. oxc reads each literal back, so a printer that dropped a tag, wrote `true` as
+  // `boolean` or wrote the hazardous text raw gives a tree the digest tells apart.
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let type_name =
+    |text: &str| -> Result<typewright::domain::ts_module::type_name::TypeName, Failure> {
+      Ok(typewright::domain::ts_module::type_name::TypeName::new(
+        ident(text)?,
+      )?)
+    };
+  let literal =
+    |text: &str| typewright::domain::ts_module::types::TsType::StringLiteral(String::from(text));
+  let tagged = |ok: bool,
+                name: &str,
+                ty: typewright::domain::ts_module::types::TsType|
+   -> Result<typewright::domain::ts_module::types::TsType, Failure> {
+    Ok(typewright::domain::ts_module::types::TsType::object(vec![
+      typewright::domain::ts_module::type_member::TypeMember::required(
+        member("ok")?,
+        typewright::domain::ts_module::types::TsType::BooleanLiteral(ok),
+      ),
+      typewright::domain::ts_module::type_member::TypeMember::required(member(name)?, ty),
+    ]))
+  };
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![
+      Item::ExportTypeAlias(
+        typewright::domain::ts_module::type_alias_decl::TypeAliasDecl::new(
+          type_name("WorkflowRefusal")?,
+          typewright::domain::ts_module::types::TsType::union(literal("NotFound"), literal("Busy")),
+        ),
+      ),
+      Item::ExportTypeAlias(
+        typewright::domain::ts_module::type_alias_decl::TypeAliasDecl::new(
+          type_name("RunResult")?,
+          typewright::domain::ts_module::types::TsType::union(
+            tagged(
+              true,
+              "value",
+              typewright::domain::ts_module::types::TsType::String,
+            )?,
+            tagged(
+              false,
+              "refusal",
+              typewright::domain::ts_module::types::TsType::Named(type_name("WorkflowRefusal")?),
+            )?,
+          ),
+        ),
+      ),
+      Item::ExportTypeAlias(
+        typewright::domain::ts_module::type_alias_decl::TypeAliasDecl::new(
+          type_name("Hazard")?,
+          literal("it's </script>"),
+        ),
+      ),
+    ],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let ts = artifact.ts();
+  std::assert!(ts.starts_with(
+    "export type WorkflowRefusal = 'NotFound' | 'Busy';\nexport type RunResult = { ok: true; value: string } | { ok: false; refusal: WorkflowRefusal };\nexport type Hazard = '"
+  ), "{ts}");
+  std::assert!(!ts.contains("</script"), "{ts}");
+  std::assert_eq!(artifact.js(), "export {};\n");
+  corpus::emit("literal_types", &module)?;
   Ok(())
 }
 

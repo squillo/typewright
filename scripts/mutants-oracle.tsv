@@ -235,3 +235,5 @@ O230-a-declared-type-alias-is-read	oracle/src/digest.rs	        if alias.type_pa
 O231-an-interface-reads-as-a-type-alias	oracle/src/digest.rs	        out.push_str("(export interface ");	        out.push_str("(export type ");	1	-
 O232-an-interface-reads-no-members	oracle/src/digest.rs	        type_members(&interface.body.body, out);	        let _ = &interface.body.body;	1	-
 O233-a-type-alias-reads-no-type	oracle/src/digest.rs	        ty(&alias.type_annotation, out);	        let _ = &alias.type_annotation;	1	-
+O234-a-string-literal-type-reads-no-text	oracle/src/digest.rs	        out.push_str(&string_literal(text));	        let _ = text;	1	-
+O235-a-false-literal-type-reads-true	oracle/src/digest.rs	          "(ty literal false)"	          "(ty literal true)"	1	-

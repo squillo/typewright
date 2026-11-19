@@ -51,6 +51,7 @@
 //! - 2026-11-18T19:49:13Z @AI(PRD-875-EXT TW-11, Trusted Types): three ambient rows: `declare var` in a classic script, `declare global { var ... }` in a module, and an ambient var with no type (marked); each tamper is `var` made `let` or the type added.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): two rows: a computed member with a run-time key, `(index (name a) (name i))`, tampered to another key; and `undefined` read as a name, tampered to `null`. On Scott's permission ("Yes, each as it lands"), the marker row "a computed member" (`a[b]()`, `(unsupported expression)`) becomes "an optional computed member" (`a?.[b]()`, `(unsupported optional-index)`): the run-time key is in the grammar now, and the row keeps the family's still-unsupported link marked, as the optional-call row did.
 //! - 2026-11-19T04:14:24Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): eight module rows: an exported interface and an exported type alias, and six forms outside the grammar (`extends`, a type parameter on either, `declare` on either, a method signature).
+//! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): three rows: a string literal type, a boolean literal type, and a number literal type outside the grammar.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -663,6 +664,27 @@ fn rows() -> std::vec::Vec<Row> {
       "(let (bind u (ty object (prop a (ty string)) (opt b (ty number)))))",
       "b?:",
       "b:"
+    ),
+    ts(
+      "a string literal type",
+      "let u: 'a';",
+      "(let (bind u (ty literal \"a\")))",
+      "'a'",
+      "'b'"
+    ),
+    ts(
+      "a boolean literal type",
+      "let u: true;",
+      "(let (bind u (ty literal true)))",
+      "true",
+      "false"
+    ),
+    ts(
+      "a number literal type is outside the grammar",
+      "let u: 1;",
+      "(let (bind u (unsupported literal-type)))",
+      "1",
+      "'1'"
     ),
     ts(
       "a readonly member is outside the grammar",

@@ -24,6 +24,8 @@
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `any`, function types and object types; a function type is grouped as a union member and an array element; `print_group` writes every group.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf< T>`, with a byte pin.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): a named type prints its name, and a generic its name and its arguments `Name< A, B>`; a byte pin.
+//! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): a string literal type prints through the one string encoder (`'text'`), a boolean literal type as `true` or `false`.
+//! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): one test, `a_literal_type_prints_its_one_value_through_the_one_encoder`.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type(
@@ -132,6 +134,11 @@ pub(crate) fn print_type(
       writer.token(crate::domain::ts_module::token::Token::GreaterThan);
     }
     crate::domain::ts_module::types::TsType::Named(name) => writer.ident(name.ident()),
+    crate::domain::ts_module::types::TsType::StringLiteral(text) => writer.string_literal(text),
+    crate::domain::ts_module::types::TsType::BooleanLiteral(value) => writer.token(match value {
+      true => crate::domain::ts_module::token::Token::True,
+      false => crate::domain::ts_module::token::Token::False,
+    }),
     crate::domain::ts_module::types::TsType::Generic(generic) => {
       writer.ident(generic.name().ident());
       writer.token(crate::domain::ts_module::token::Token::LessThan);
@@ -190,6 +197,44 @@ mod tests {
     interface: crate::domain::ts_module::dom_interface::DomInterface,
   ) -> crate::domain::ts_module::types::TsType {
     crate::domain::ts_module::types::TsType::Dom(interface)
+  }
+
+  #[test]
+  fn a_literal_type_prints_its_one_value_through_the_one_encoder() {
+    // Test: the string literal type `NotFound` prints `'NotFound'`, one holding a quote and `</script>` prints the
+    // encoder's escapes, and the boolean literal types print `true` and `false`; a union of two string literals
+    // prints both, joined by `|`.
+    // Justification: a literal type is a value in a type position, so it carries the same hazards as a string
+    // literal and must go through the one encoder; a printer that wrote the text raw could end a script element.
+    let literal = |text: &str| {
+      crate::domain::ts_module::types::TsType::StringLiteral(std::string::String::from(text))
+    };
+    std::assert_eq!(typed(&literal("NotFound")), "'NotFound'");
+    let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    );
+    writer.string_literal("it's </script>");
+    std::assert_eq!(typed(&literal("it's </script>")), writer.finish());
+    std::assert!(!typed(&literal("it's </script>")).contains("</script"));
+    std::assert_eq!(
+      typed(&crate::domain::ts_module::types::TsType::BooleanLiteral(
+        true
+      )),
+      "true"
+    );
+    std::assert_eq!(
+      typed(&crate::domain::ts_module::types::TsType::BooleanLiteral(
+        false
+      )),
+      "false"
+    );
+    std::assert_eq!(
+      typed(&crate::domain::ts_module::types::TsType::union(
+        literal("NotFound"),
+        literal("Busy")
+      )),
+      "'NotFound' | 'Busy'"
+    );
   }
 
   #[test]

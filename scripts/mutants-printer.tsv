@@ -425,3 +425,5 @@ X421-an-interface-member-has-no-semicolon	src/domain/ts_module/interface_printer
 X422-an-empty-interface-opens-a-body	src/domain/ts_module/interface_printer.rs	  if declared.members().is_empty() {	  if false {	1	-
 X423-the-alias-has-no-equals	src/domain/ts_module/module_item_printer.rs	      writer.spaced(crate::domain::ts_module::token::Token::Assign);	      writer.space();	1	-
 X424-an-interface-is-spelled-type	src/domain/ts_module/token.rs	      Token::Interface => "interface",	      Token::Interface => "type",	1	-
+X425-a-string-literal-type-prints-no-text	src/domain/ts_module/type_printer.rs	    crate::domain::ts_module::types::TsType::StringLiteral(text) => writer.string_literal(text),	    crate::domain::ts_module::types::TsType::StringLiteral(_) => writer.string_literal(""),	1	-
+X426-a-false-literal-type-prints-true	src/domain/ts_module/type_printer.rs	      false => crate::domain::ts_module::token::Token::False,	      false => crate::domain::ts_module::token::Token::True,	1	-

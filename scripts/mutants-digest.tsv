@@ -52,3 +52,5 @@ D48-a-type-alias-is-read-in-javascript	tests/corpus/digest.rs	              | ty
 D49-an-interface-member-is-never-optional	tests/corpus/digest.rs	        out.push_str(if member.optional { " (opt " } else { " (prop " });	        out.push_str(" (prop ");	1	-
 D50-an-interface-digests-as-a-type-alias	tests/corpus/digest.rs	      out.push_str("(export interface ");	      out.push_str("(export type ");	1	-
 D51-a-type-alias-digests-its-name-only	tests/corpus/digest.rs	      ty(declared.aliased(), out);	      let _ = declared.aliased();	1	-
+D52-a-string-literal-type-digests-no-text	tests/corpus/digest.rs	      out.push_str(&string(text));	      out.push_str(&string(""));	2	-
+D53-a-false-literal-type-digests-true	tests/corpus/digest.rs	        "(ty literal false)"	        "(ty literal true)"	1	-

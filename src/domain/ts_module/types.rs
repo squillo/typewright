@@ -36,6 +36,7 @@
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `Any`, `FunctionOf` and `ObjectOf`, appended last, with `function` and `object`.
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf`, appended last, with `node_list`; the module paragraph no longer says there is no type-assertion node (`Expr::As` is one).
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral word")): `Named` and `Generic`, appended last; the CLOSED paragraph names the checked `TypeName` in place of "nothing is open-ended".
+//! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `StringLiteral` and `BooleanLiteral`, appended last.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -86,6 +87,11 @@ pub enum TsType {
   Named(crate::domain::ts_module::type_name::TypeName),
   /// `Name< A, B>`, a named type with type arguments (`generic_type::GenericType`, never empty).
   Generic(crate::domain::ts_module::generic_type::GenericType),
+  /// `'text'`, the type of exactly one string, printed by the one string encoder. A union of them is a closed set
+  /// of names (`'NotFound' | 'Busy'`). Appended last, as the one below.
+  StringLiteral(std::string::String),
+  /// `true` or `false`, the type of exactly one boolean: the tag of a tagged union (`{ ok: true; … }`).
+  BooleanLiteral(bool),
 }
 
 impl TsType {

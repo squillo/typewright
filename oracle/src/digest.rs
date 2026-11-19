@@ -46,6 +46,7 @@
 //! TYPE    := (ty name NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
 //!          | (ty undefined|unknown|any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE) | (ty nodelist TYPE)
 //!          | (ty generic NAME TYPE+)   any other name with type arguments, except Promise, Record, NodeListOf and Array
+//!          | (ty literal STR) | (ty literal true) | (ty literal false)   a string or a boolean literal type
 //!          | (ty fn (params (bind NAME TYPE)*) (returns TYPE)) | (ty object ((prop|opt) NAME TYPE)*)
 //! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
 //! ```
@@ -103,6 +104,7 @@
 //! - 2026-11-18T19:48:32Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "One ambient declaration" and "Module script, declare var"): the ambient forms the printer writes for `trustedTypes`: `declare var NAME: TYPE;` is `(declare var BIND)` and `declare global { var NAME: TYPE; }` is `(declare global (var BIND)*)` (`ambient_var`); any other ambient declaration is marked. A non-ambient declaration's digest is unchanged.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's permission "Yes, each as it lands"): a key computed at run time is in the grammar, `(index EXPR EXPR)`, for the typed layer's array read; it was `(unsupported expression)`. The marker row that pinned it moves to the optional index (`oracle/tests/digest.rs`).
 //! - 2026-11-19T04:00:06Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `(export interface NAME ((prop|opt) NAME TYPE)*)` and `(export type NAME TYPE)`; an interface with `extends`, a type parameter or `declare`, and a type alias with a type parameter or `declare`, are `(unsupported export-declaration)`. `type_members` is shared by the object type and the interface.
+//! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `(ty literal STR)`, `(ty literal true)` and `(ty literal false)`; any other literal type (a number, a template, a negative) is `(unsupported literal-type)`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1353,6 +1355,21 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
     oxc::ast::ast::TSType::TSAnyKeyword(_) => out.push_str("(ty any)"),
     oxc::ast::ast::TSType::TSFunctionType(function) => function_type(function, out),
     oxc::ast::ast::TSType::TSTypeLiteral(literal) => type_literal(literal, out),
+    oxc::ast::ast::TSType::TSLiteralType(literal) => match &literal.literal {
+      oxc::ast::ast::TSLiteral::StringLiteral(text) => {
+        out.push_str("(ty literal ");
+        out.push_str(&string_literal(text));
+        out.push(')');
+      }
+      oxc::ast::ast::TSLiteral::BooleanLiteral(value) => {
+        out.push_str(if value.value {
+          "(ty literal true)"
+        } else {
+          "(ty literal false)"
+        });
+      }
+      _ => out.push_str("(unsupported literal-type)"),
+    },
     oxc::ast::ast::TSType::TSArrayType(array) => {
       out.push_str("(ty array ");
       ty(&array.element_type, out);

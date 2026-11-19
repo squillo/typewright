@@ -42,6 +42,7 @@
 //! - 2026-11-18T20:20:09Z @AI(PRD-875-EXT TW-11, Trusted Types): a module that writes a sink digests its declaration and wrapper after its imports (`declare global` beside an import, `declare var` for a run alone), by hand.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` digests as `(name undefined)`. A typed array read digests its run-time key as `(index (name items) (name index))`.
 //! - 2026-11-19T04:02:31Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `an_interface_and_a_type_alias_digest_in_the_typescript_reading_only`, written by hand from the grammar.
+//! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): `a_literal_type_digests_as_its_one_value`, written by hand from the grammar.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1345,6 +1346,33 @@ fn an_interface_and_a_type_alias_digest_in_the_typescript_reading_only() -> Resu
     "(program (export interface Port (prop a (ty number)) (opt b (ty string))) (export type Id (ty boolean)) (iife))"
   );
   std::assert_eq!(of_items(items, false), "(program (iife))");
+  Ok(())
+}
+
+#[test]
+fn a_literal_type_digests_as_its_one_value() -> Result<(), Failure> {
+  // Test: a type alias of the union of the string literal type `a` and the boolean literal types `true` and
+  // `false`, in the TypeScript reading.
+  // Justification: written by hand from the grammar: `(ty literal STR)`, `(ty literal true)` and
+  // `(ty literal false)`, the union flattened.
+  let items = vec![
+    typewright::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(
+      typewright::domain::ts_module::type_alias_decl::TypeAliasDecl::new(
+        typewright::domain::ts_module::type_name::TypeName::new(id("Tag")?)?,
+        typewright::domain::ts_module::types::TsType::union(
+          typewright::domain::ts_module::types::TsType::union(
+            typewright::domain::ts_module::types::TsType::StringLiteral(String::from("a")),
+            typewright::domain::ts_module::types::TsType::BooleanLiteral(true),
+          ),
+          typewright::domain::ts_module::types::TsType::BooleanLiteral(false),
+        ),
+      ),
+    ),
+  ];
+  std::assert_eq!(
+    of_items(items, true),
+    "(program (export type Tag (ty union (ty literal \"a\") (ty literal true) (ty literal false))))"
+  );
   Ok(())
 }
 
