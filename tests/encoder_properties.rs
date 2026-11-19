@@ -28,6 +28,7 @@
 //! - 2026-11-15T00:30:00Z @AI(PRD-875-EXT TW-11 S1): the comment encoder's two properties (nothing raw; the
 //!   body decodes back to its input) and a 1 MiB input, with a decoder and a raw-text check written here.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -44,6 +45,11 @@ extern crate boa_ast as _;
 extern crate boa_interner as _;
 #[cfg(feature = "syntax")]
 extern crate boa_parser as _;
+// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
+#[cfg(feature = "serde-trace")]
+extern crate serde as _;
+#[cfg(feature = "serde-trace")]
+extern crate serde_reflection as _;
 
 /// Cases per property. Fixed, so every gate run is the same run.
 const CASES: u32 = 512;

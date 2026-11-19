@@ -36,6 +36,7 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-10-23T14:19:01Z @AI(PRD-875-EXT production readiness): a `type Fixture` alias for the fixture tuple (clippy::type_complexity); no test or pin changed.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -54,6 +55,11 @@ extern crate boa_ast as _;
 extern crate boa_interner as _;
 #[cfg(feature = "syntax")]
 extern crate boa_parser as _;
+// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
+#[cfg(feature = "serde-trace")]
+extern crate serde as _;
+#[cfg(feature = "serde-trace")]
+extern crate serde_reflection as _;
 
 /// A model value, or the identifier refusal that stopped it being built.
 type Built<T> = std::result::Result<T, typewright::error::ident_error::IdentError>;

@@ -14,6 +14,7 @@
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-18T19:57:45Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Always", whose card re-pinned this crate's sink pins): the one pin became two, `pinned_js` and `pinned_ts`: each write's markup through `typewright$html`, the wrapper first in the IIFE, and in the TypeScript the ambient declaration before it.
 //! - 2026-11-18T20:03:56Z @AI(PRD-875-EXT TW-11, Trusted Types): two module programs pinned by hand and emitted for the oracle: one with imports (`declare global`, the wrapper after the imports, the type import erased from JavaScript) and one of a run alone (`declare var`, as TypeScript reads such a file as a script).
+//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -32,6 +33,11 @@ extern crate boa_ast as _;
 extern crate boa_interner as _;
 #[cfg(feature = "syntax")]
 extern crate boa_parser as _;
+// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
+#[cfg(feature = "serde-trace")]
+extern crate serde as _;
+#[cfg(feature = "serde-trace")]
+extern crate serde_reflection as _;
 
 mod corpus;
 

@@ -10,6 +10,7 @@
 //! - 2026-10-26T10:30:00Z @AI(PRD-875-EXT P14 phase 2): the `mutate` gate's judge also runs `fixture_verdicts`.
 //! - 2026-10-28T00:10:00Z @AI(PRD-875-EXT P14 phase 3): the `reads` column; only the oracle has one (its two corpora, which its tests find through `TYPEWRIGHT_CORPUS` and `TYPEWRIGHT_HTML_CORPUS`).
 //! - 2026-10-28T16:20:00Z @AI(PRD-875-EXT P14 phase 4): the `mutate` gate's judge also runs `runner_fixture`, `runner_lanes` and `cli` (the runner's end-to-end tests; `mutate-all.sh` carries the same table, and `parity_gates` compares them).
+//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (the `syntax` gate does the same).
 
 /// The roots a harness-built judge compiles: the crate (the harness depends on it by path) and the harness.
 const HARNESS: &[&str] = &[".", "harness"];
@@ -64,6 +65,7 @@ pub const GATES: [crate::gate::Gate; 18] = [
     list: "mutants-printer.tsv",
     root: ".",
     flags: &[
+      "--all-features",
       "--lib",
       "--test",
       "erasure_projection",

@@ -1,0 +1,43 @@
+//! The Rust front end of the data model: a Rust type's own serde impl, traced, as declarations of
+//! `domain::data_model` (behind the `serde-trace` feature).
+//!
+//! Scott, 2026-11-19, on a card, "Trace its serde impl": the front end reads what serde itself does, through
+//! serde-reflection (MIT OR Apache-2.0), so a field's name, a rename and a variant's order come from the impl that
+//! writes the wire and cannot drift from it. The trace reads the type's `Deserialize`, so a traced type needs one.
+//!
+//! How a trace is used: `DataTrace::of::<Root>()`, then `.and::<E>()` for each enum the types hold (a struct's
+//! trace reaches one variant of an enum it holds; serde-reflection traces an enum in full only when it is traced
+//! itself), then `.decls()`. The declarations come in the order of their names.
+//!
+//! What a trace lowers to (the model's one TypeScript spelling is in `domain::data_model`):
+//!
+//! | serde form | Data model |
+//! |---|---|
+//! | `bool`, `String`, `u8` to `u64`, `i8` to `i64`, `f32`, `f64` | `DataType::Scalar` of the same width |
+//! | `Option<T>` | `DataType::Option` |
+//! | a sequence (`Vec<T>`, a set) | `DataType::List` |
+//! | a map keyed by strings | `DataType::Map` |
+//! | a struct or enum, by name | `DataType::Named` |
+//! | a struct with named fields | `DataShape::Record` |
+//! | a newtype struct | `DataShape::Alias` of what it wraps |
+//! | an enum, externally tagged | `DataShape::Enum`, variants in declaration order |
+//! | a unit, newtype or struct variant | `DataVariant::Unit`, `Newtype` or `Struct` |
+//!
+//! What is refused (`SerdeTraceError`), never guessed: `u128`, `i128`, `char`, bytes, `()`, a tuple, a fixed-length
+//! array, a map with another key, a unit or tuple struct, a tuple variant, and any name TypeScript cannot write;
+//! and, by the trace itself, untagged, internally tagged and adjacently tagged enums, `flatten`, an enum not traced
+//! in full, and two types of one name (two instances of one generic).
+//!
+//! NOT SEEN by a trace of `Deserialize`: `#[serde(skip_serializing_if = …)]`. A field the Serialize impl may omit is
+//! declared as always present. A type that omits fields on the wire is not described exactly.
+//!
+//! Revision History
+//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): NEW.
+
+pub mod data_trace;
+pub(crate) mod lower_container;
+pub(crate) mod lower_fields;
+pub(crate) mod lower_format;
+pub(crate) mod lower_variant;
+pub(crate) mod member_name_of;
+pub(crate) mod type_name_of;

@@ -16,6 +16,9 @@
 //!   (the entry above is superseded); RED returns this file to its withheld form.
 //! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, the data model, on Scott's ruling "One Rust-semantic core"): a sixth
 //!   area, `data_model_error`: why a declaration of the data model has no TypeScript spelling.
+//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): a seventh
+//!   area, `serde_trace_error`: why a Rust type traced through its serde impl has no declaration. Not behind the
+//!   `serde-trace` feature, so no area differs by feature.
 
 pub mod build_error;
 pub mod ident_error;
@@ -24,3 +27,5 @@ pub mod regex_error;
 pub mod vector_error;
 // PRD-875-EXT, the data model (2026-11-19), appended last.
 pub mod data_model_error;
+// PRD-875-EXT, the Rust front end (2026-11-19), appended last.
+pub mod serde_trace_error;

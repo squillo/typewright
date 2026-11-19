@@ -24,6 +24,7 @@
 //! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): `ts_map` declared, appended LAST.
 //! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `slot` declared, appended LAST.
 //! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's rulings "Typed key, no guard", "Object type" and "Read and write"): `keyed_record` and `record_key` declared, appended LAST.
+//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): `serde_trace` declared behind the `serde-trace` feature, appended LAST: a Rust type's serde impl, traced, as declarations of the data model.
 
 pub mod any_function;
 pub mod block;
@@ -73,3 +74,7 @@ pub mod slot;
 pub mod ts_array;
 pub mod ts_map;
 pub mod ts_record;
+
+// PRD-875-EXT, the Rust front end (2026-11-19), appended LAST, behind its feature.
+#[cfg(feature = "serde-trace")]
+pub mod serde_trace;

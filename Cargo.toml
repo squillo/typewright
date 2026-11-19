@@ -43,6 +43,9 @@ syntax = [
   "boa_parser/annex-b",
   "boa_ast/annex-b",
 ]
+# The Rust front end of the data model (`rust::serde_trace`), on Scott's ruling "Trace its serde impl"
+# (2026-11-19): serde-reflection traces a type's own serde impl. Off by default, so the default build gains nothing.
+serde-trace = ["dep:serde", "dep:serde-reflection"]
 
 [dependencies]
 hexser = "0.7.0"
@@ -57,6 +60,11 @@ unicode-normalization = { version = "0.1", default-features = false }
 boa_ast = { version = "0.22", optional = true }
 boa_interner = { version = "0.22", optional = true }
 boa_parser = { version = "0.22", optional = true }
+# The `serde-trace` feature. serde-reflection 0.7 (MIT OR Apache-2.0) without its default `json` feature, which
+# the trace does not use. serde is named because the trace's bound is `serde::de::DeserializeOwned`. Its `derive`
+# is for the tests' own types; serde-reflection enables it already, so it builds nothing more.
+serde = { version = "1", optional = true, features = ["derive"] }
+serde-reflection = { version = "0.7", optional = true, default-features = false }
 
 [dev-dependencies]
 proptest = "1"

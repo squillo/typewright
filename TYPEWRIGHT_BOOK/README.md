@@ -97,6 +97,8 @@ because the work is planned and not built: everything tracked as planned work.
 - [9. Mutation Gates and the Receipt](./2.%20Fundamentals/9.%20Mutation%20Gates%20and%20the%20Receipt.md)
 - [10. Writing a Test](./2.%20Fundamentals/10.%20Writing%20a%20Test.md)
 - [11. The Svelte Component Printer](./2.%20Fundamentals/11.%20The%20Svelte%20Component%20Printer.md)
+- [12. The Data Model](./2.%20Fundamentals/12.%20The%20Data%20Model.md)
+- [13. The Rust Front End](./2.%20Fundamentals/13.%20The%20Rust%20Front%20End.md)
 
 ### 3. Reference
 

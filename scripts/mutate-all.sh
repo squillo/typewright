@@ -27,6 +27,7 @@
 # gate's judge here and say so in the PRD; do not add an expected-survivor note to hide it.
 #
 # Revision History
+# - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (as the `syntax` gate's does); mutate/src/gates.rs carries the same row.
 # - 2026-10-26T05:50:00Z @AI(PRD-875-EXT P14 phase 1): the `mutate` gate (the orchestrator's own pure core, judged by its unit tests and the gate-table parity test; NOT by `parity_lists`, which reads live sources a concurrent gate may be editing, SQUILLO_BOOK ch15 §320).
 # - 2026-10-26T10:30:00Z @AI(PRD-875-EXT P14 phase 2): the `mutate` gate's judge also runs `fixture_verdicts` (the end-to-end test on a copy of the fixture), the only test that kills a mutant in `run_mutant` or `applied_edit`.
 # - 2026-10-28T16:20:00Z @AI(PRD-875-EXT P14 phase 4): the `mutate` gate's judge also runs `runner_fixture`, `runner_lanes` and `cli` (the Rust runner's end-to-end tests); `parity_gates` compares this table with the Rust one.
@@ -51,7 +52,7 @@ GATES='digest|mutants-digest.tsv|.|--test printer_digest|B
 host-core|mutants-host-core.tsv|.|--lib|B
 sink|mutants-sink.tsv|.|--lib --test html_sink --test printer_digest|B
 syntax|mutants-syntax.tsv|.|--all-features --lib --test printer_roundtrip --test typed_modules|B
-printer|mutants-printer.tsv|.|--lib --test erasure_projection --test typed_modules --test typed_script --test typed_primary_gate --test typed_listeners --test printer_digest --test encoder_properties --test html_sink --test printer_roundtrip|B
+printer|mutants-printer.tsv|.|--all-features --lib --test erasure_projection --test typed_modules --test typed_script --test typed_primary_gate --test typed_listeners --test printer_digest --test encoder_properties --test html_sink --test printer_roundtrip|B
 typed|mutants.tsv|harness|--lib --test suite|B
 harness|mutants-harness.tsv|harness|--lib --test suite|B
 host|mutants-host.tsv|harness|--lib --test suite|B
