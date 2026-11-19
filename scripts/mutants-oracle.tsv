@@ -227,3 +227,11 @@ O222-the-module-script-is-not-erased	oracle/src/check_svelte_corpus.rs	crate::ch
 O223-a-javascript-module-script-is-not-named	oracle/src/check_svelte_corpus.rs	"the JavaScript projection has a module script: only the TypeScript one declares types",	"x",	1	-
 O224-a-run-time-key-is-not-digested	oracle/src/digest.rs	  expr(&access.expression, out);	  out.push_str("(unsupported expression)");	1	-
 O225-an-instance-script-the-readers-end-apart-goes-to-oxc	oracle/src/read_component.rs	if text.chars().any(|ch| split.expression(ch).is_some()) {	if false {	2	-
+O226-an-interface-with-a-type-parameter-is-read	oracle/src/digest.rs	        if interface.type_parameters.is_none()	        if true	1	-
+O227-an-interface-that-extends-is-read	oracle/src/digest.rs	          && interface.extends.is_empty()	          && true	1	-
+O228-a-declared-interface-is-read	oracle/src/digest.rs	          && !interface.declare =>	          && true =>	1	-
+O229-a-type-alias-with-a-type-parameter-is-read	oracle/src/digest.rs	        if alias.type_parameters.is_none() && !alias.declare =>	        if !alias.declare =>	1	-
+O230-a-declared-type-alias-is-read	oracle/src/digest.rs	        if alias.type_parameters.is_none() && !alias.declare =>	        if alias.type_parameters.is_none() =>	1	-
+O231-an-interface-reads-as-a-type-alias	oracle/src/digest.rs	        out.push_str("(export interface ");	        out.push_str("(export type ");	1	-
+O232-an-interface-reads-no-members	oracle/src/digest.rs	        type_members(&interface.body.body, out);	        let _ = &interface.body.body;	1	-
+O233-a-type-alias-reads-no-type	oracle/src/digest.rs	        ty(&alias.type_annotation, out);	        let _ = &alias.type_annotation;	1	-

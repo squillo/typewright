@@ -25,6 +25,7 @@
 //! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
 //!           | (declare var BIND) | (declare global (var BIND)*)   TypeScript only: the ambient forms
 //!           | (import type STR (names (NAME NAME)*))   in the TypeScript reading only: the JavaScript erases it
+//!           | (export interface NAME ((prop|opt) NAME TYPE)*) | (export type NAME TYPE)   the same: TypeScript only
 //! FUNCTION := ([async] function NAME (params BIND*) BODY) | ([async] function NAME (params BIND*) (returns TYPE) BODY)
 //!             a STMT; as an ITEM it is (export function NAME ...), and a class (export class NAME ...)
 //! COMMENT  := (comment block|doc STR+)                         one STR per line, the text the MODEL holds
@@ -108,6 +109,7 @@
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the grammar says a NAME is written raw, a Unicode name included.
 //! - 2026-11-18T19:53:23Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): a sink write's markup digests inside the wrapper's call (`sink_digest`; the assignment arm is `assign_digest`, shared); a program that writes a sink has the wrapper's `const` first in its IIFE or after its leading imports, and in the TypeScript reading the declaration before it, `(declare var BIND)` or `(declare global (var BIND))`. The prelude and the binding are spelled by hand (`trusted_types_prelude`, `trusted_types_bind`); `holds_sink` reads whether a digest holds a sink write.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` digests as oxc reads it, `(name undefined)`; a run-time key (`IndexKeyValue::Computed`) digests as its expression, `(index EXPR EXPR)`.
+//! - 2026-11-19T04:00:06Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `(export interface NAME ((prop|opt) NAME TYPE)*)` and `(export type NAME TYPE)`, in the TypeScript reading only; the JavaScript reading has no item for either.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -115,12 +117,15 @@ pub fn digest(module: &typewright::domain::ts_module::module::TsModule, typed: b
   let mut out = String::from("(program");
   match module.items() {
     Some(items) => {
-      // A type import is erased from the JavaScript, so that reading has no item for it.
+      // A type import, an interface and a type alias are erased from the JavaScript, so that reading has no item
+      // for them.
       let read = |item: &&typewright::domain::ts_module::module_item::ModuleItem| {
         typed
           || !std::matches!(
             item,
             typewright::domain::ts_module::module_item::ModuleItem::ImportType { .. }
+              | typewright::domain::ts_module::module_item::ModuleItem::ExportInterface(_)
+              | typewright::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(_)
           )
       };
       let shown: Vec<&typewright::domain::ts_module::module_item::ModuleItem> =
@@ -318,6 +323,25 @@ fn item_digest(
       out.push_str("(import type ");
       out.push_str(&string(specifier));
       names_digest(names, out);
+      out.push(')');
+    }
+    typewright::domain::ts_module::module_item::ModuleItem::ExportInterface(declared) => {
+      out.push_str("(export interface ");
+      out.push_str(declared.name().ident().as_str());
+      for member in declared.members() {
+        out.push_str(if member.optional { " (opt " } else { " (prop " });
+        out.push_str(member.name.as_str());
+        out.push(' ');
+        ty(&member.ty, out);
+        out.push(')');
+      }
+      out.push(')');
+    }
+    typewright::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(declared) => {
+      out.push_str("(export type ");
+      out.push_str(declared.name().ident().as_str());
+      out.push(' ');
+      ty(declared.aliased(), out);
       out.push(')');
     }
   }

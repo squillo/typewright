@@ -56,6 +56,7 @@
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `TypeKeyword` (`type`), appended last; the test list holds it.
 //! - 2026-11-18T19:40:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "One ambient declaration"): `Var`, `Declare` and `Global` appended last, for the ambient declaration of `trustedTypes`; the test list holds them.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `UndefinedType` also spells the value `undefined` (`Literal::Undefined`); the token list keeps one token per spelling.
+//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `Interface` (`interface`), appended LAST, with its spelling and its place in the keyword list the token tests read.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -232,6 +233,8 @@ pub(crate) enum Token {
   Declare,
   /// `global`, in a module's `declare global { ... }`; TypeScript only. Appended last.
   Global,
+  /// `interface`, before an interface declaration (`interface_decl::InterfaceDecl`); TypeScript only. Appended last.
+  Interface,
 }
 
 impl Token {
@@ -322,6 +325,7 @@ impl Token {
       Token::Var => "var",
       Token::Declare => "declare",
       Token::Global => "global",
+      Token::Interface => "interface",
     }
   }
 }
@@ -329,7 +333,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 84] = [
+  const ALL: [super::Token; 85] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -414,6 +418,7 @@ mod tests {
     super::Token::Var,
     super::Token::Declare,
     super::Token::Global,
+    super::Token::Interface,
   ];
 
   #[test]

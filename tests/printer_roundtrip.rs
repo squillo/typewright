@@ -56,6 +56,7 @@
 //! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `type_imports_are_emitted_for_the_oracle`: byte pins and the corpus pairs `import_type` and `import_type_run`.
 //! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `destructurings_are_emitted_for_the_oracle`: byte pins and the corpus pair `destructuring`.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Reference::Name` holds a `Name`, so its three constructions here convert their `JsIdent` with `.into()`; `a_unicode_name_prints_its_text_where_it_is_declared_and_read` pins the bytes and writes the `unicode_names` pair.
+//! - 2026-11-19T04:02:31Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `type_declarations_are_emitted_for_the_oracle`: an exported interface and type alias, pinned in both projections and emitted to the corpus (`type_declarations`, `type_declarations_only`).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -3368,6 +3369,95 @@ fn type_imports_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  let p;\n})();\nexport {};\n"
   );
   corpus::emit("import_type_run", &run)?;
+  Ok(())
+}
+
+#[test]
+fn type_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a module exporting an interface (a function-typed member, an optional member, a generic member), a type
+  // alias and a constant annotated with the alias; and a module exporting only an empty interface and a type alias.
+  // Each prints the pinned bytes and is written to the corpus, as `type_declarations` and `type_declarations_only`.
+  // Justification: Scott's rulings "Both" (interface and type alias) and "Next, after keyed record". oxc reads both
+  // declarations back, so a printer that dropped a member, an `export` or a `?` gives a tree the digest tells apart;
+  // oxc's own strip drops both, and ends a file left with no import or export with `export {};`, which the erasure
+  // check compares with the printer's JavaScript.
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let type_name =
+    |text: &str| -> Result<typewright::domain::ts_module::type_name::TypeName, Failure> {
+      Ok(typewright::domain::ts_module::type_name::TypeName::new(
+        ident(text)?,
+      )?)
+    };
+  let port = typewright::domain::ts_module::interface_decl::InterfaceDecl::new(
+    type_name("WorkflowPort")?,
+    vec![
+      typewright::domain::ts_module::type_member::TypeMember::required(
+        member("run")?,
+        typewright::domain::ts_module::types::TsType::function(
+          vec![(
+            ident("workflow")?,
+            typewright::domain::ts_module::types::TsType::String,
+          )],
+          typewright::domain::ts_module::types::TsType::Void,
+        ),
+      ),
+      typewright::domain::ts_module::type_member::TypeMember::optional(
+        member("name")?,
+        typewright::domain::ts_module::types::TsType::String,
+      ),
+      typewright::domain::ts_module::type_member::TypeMember::required(
+        member("scores")?,
+        typewright::domain::ts_module::types::TsType::array(
+          typewright::domain::ts_module::types::TsType::Number,
+        ),
+      ),
+    ],
+  )?;
+  let id = typewright::domain::ts_module::type_alias_decl::TypeAliasDecl::new(
+    type_name("Id")?,
+    typewright::domain::ts_module::types::TsType::String,
+  );
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![
+      Item::ExportInterface(port),
+      Item::ExportTypeAlias(id.clone()),
+      Item::ExportConst {
+        binding: typewright::domain::ts_module::binding::Binding::typed(
+          ident("first")?,
+          typewright::domain::ts_module::types::TsType::Named(type_name("Id")?),
+        ),
+        init: Expr::string("a"),
+      },
+    ],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "export interface WorkflowPort {\n  run: (workflow: string) => void;\n  name?: string;\n  scores: number[];\n}\nexport type Id = string;\nexport const first: Id = 'a';\n"
+  );
+  std::assert_eq!(artifact.js(), "export const first = 'a';\n");
+  corpus::emit("type_declarations", &module)?;
+  let only = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    vec![
+      Item::ExportInterface(
+        typewright::domain::ts_module::interface_decl::InterfaceDecl::new(
+          type_name("Empty")?,
+          vec![],
+        )?,
+      ),
+      Item::ExportTypeAlias(id),
+    ],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&only);
+  std::assert_eq!(
+    artifact.ts(),
+    "export interface Empty {}\nexport type Id = string;\n"
+  );
+  std::assert_eq!(artifact.js(), "export {};\n");
+  corpus::emit("type_declarations_only", &only)?;
   Ok(())
 }
 

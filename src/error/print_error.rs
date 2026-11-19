@@ -22,6 +22,7 @@
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NotANode`, appended last, produced by `node_interface::NodeInterface::new`.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `ReservedTypeName` and `NoTypeArguments`, appended last, produced by `type_name::TypeName::new` and `generic_type::GenericType::new`.
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `NotAPattern`, `TrailingHole` and `DuplicateBinding`, appended last, produced by `destructuring::Destructuring::new`.
+//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `DuplicateTypeMember`, appended LAST: two members of an interface with one name.
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -152,6 +153,13 @@ pub enum PrintError {
   DuplicateBinding {
     /// The repeated name.
     name: crate::domain::js_literal::js_ident::JsIdent,
+  },
+  /// Two members of an interface with one name. TypeScript refuses the interface (a duplicate identifier,
+  /// TS2300). Returned only by `domain::ts_module::interface_decl::InterfaceDecl::new`. Appended last.
+  #[error("an interface has two members named `{name}`: rename one")]
+  DuplicateTypeMember {
+    /// The repeated name.
+    name: std::string::String,
   },
 }
 

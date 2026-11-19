@@ -47,3 +47,8 @@ D43-the-module-script-in-javascript	tests/corpus/component.rs	if sinks && typed 
 D44-markup-sinks-are-not-seen	tests/corpus/component.rs	let sinks = crate::digest::holds_sink(&markup) || crate::digest::holds_sink(&script);	let sinks = crate::digest::holds_sink(&script);	1	-
 D45-undefined-digests-as-null	tests/corpus/digest.rs	        out.push_str("(name undefined)")	        out.push_str("(null)")	1	-
 D46-a-run-time-key-digests-as-nothing	tests/corpus/digest.rs	      expr(key, typed, out);	      let _ = (key, typed);	1	-
+D47-an-interface-is-read-in-javascript	tests/corpus/digest.rs	              | typewright::domain::ts_module::module_item::ModuleItem::ExportInterface(_)	              | typewright::domain::ts_module::module_item::ModuleItem::ImportType { .. }	1	-
+D48-a-type-alias-is-read-in-javascript	tests/corpus/digest.rs	              | typewright::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(_)	              | typewright::domain::ts_module::module_item::ModuleItem::ImportType { .. }	1	-
+D49-an-interface-member-is-never-optional	tests/corpus/digest.rs	        out.push_str(if member.optional { " (opt " } else { " (prop " });	        out.push_str(" (prop ");	1	-
+D50-an-interface-digests-as-a-type-alias	tests/corpus/digest.rs	      out.push_str("(export interface ");	      out.push_str("(export type ");	1	-
+D51-a-type-alias-digests-its-name-only	tests/corpus/digest.rs	      ty(declared.aliased(), out);	      let _ = declared.aliased();	1	-

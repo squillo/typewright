@@ -41,6 +41,7 @@
 //! - 2026-11-18T20:05:46Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): two components pinned by hand and emitted for the oracle: one whose script writes a sink (`svelte_sink_script`), one whose markup alone does (`svelte_sink_markup`, a script holding the wrapper alone).
 //! - 2026-11-18T20:20:09Z @AI(PRD-875-EXT TW-11, Trusted Types): a module that writes a sink digests its declaration and wrapper after its imports (`declare global` beside an import, `declare var` for a run alone), by hand.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` digests as `(name undefined)`. A typed array read digests its run-time key as `(index (name items) (name index))`.
+//! - 2026-11-19T04:02:31Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `an_interface_and_a_type_alias_digest_in_the_typescript_reading_only`, written by hand from the grammar.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1298,6 +1299,50 @@ fn a_type_import_digests_in_the_typescript_reading_only() -> Result<(), Failure>
   std::assert_eq!(
     of_items(items.clone(), true),
     "(program (import type \"x\" (names (A A) (B C))) (iife))"
+  );
+  std::assert_eq!(of_items(items, false), "(program (iife))");
+  Ok(())
+}
+
+#[test]
+fn an_interface_and_a_type_alias_digest_in_the_typescript_reading_only() -> Result<(), Failure> {
+  // Test: a module of an exported interface (a required and an optional member) and an exported type alias, then
+  // a run, in both readings.
+  // Justification: written by hand from the grammar: `(export interface NAME ((prop|opt) NAME TYPE)*)` and
+  // `(export type NAME TYPE)` in the TypeScript reading; the JavaScript erases both, so its reading is the run
+  // alone (the trailing `export {};` the printer adds is read as nothing).
+  let name = |text: &str| -> Result<typewright::domain::ts_module::type_name::TypeName, Failure> {
+    Ok(typewright::domain::ts_module::type_name::TypeName::new(
+      id(text)?,
+    )?)
+  };
+  let items = vec![
+    typewright::domain::ts_module::module_item::ModuleItem::ExportInterface(
+      typewright::domain::ts_module::interface_decl::InterfaceDecl::new(
+        name("Port")?,
+        vec![
+          typewright::domain::ts_module::type_member::TypeMember::required(
+            typewright::domain::ts_module::member_name::MemberName::new("a")?,
+            typewright::domain::ts_module::types::TsType::Number,
+          ),
+          typewright::domain::ts_module::type_member::TypeMember::optional(
+            typewright::domain::ts_module::member_name::MemberName::new("b")?,
+            typewright::domain::ts_module::types::TsType::String,
+          ),
+        ],
+      )?,
+    ),
+    typewright::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(
+      typewright::domain::ts_module::type_alias_decl::TypeAliasDecl::new(
+        name("Id")?,
+        typewright::domain::ts_module::types::TsType::Boolean,
+      ),
+    ),
+    typewright::domain::ts_module::module_item::ModuleItem::Run(vec![]),
+  ];
+  std::assert_eq!(
+    of_items(items.clone(), true),
+    "(program (export interface Port (prop a (ty number)) (opt b (ty string))) (export type Id (ty boolean)) (iife))"
   );
   std::assert_eq!(of_items(items, false), "(program (iife))");
   Ok(())

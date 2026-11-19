@@ -50,6 +50,7 @@
 //! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the destructuring marker row changed on Scott's permission (2026-11-18, "Yes, each as it lands"): `const { a } = b;` is in the grammar; a destructured parameter, a computed key and a rest that is a pattern keep the family marked; three digest rows.
 //! - 2026-11-18T19:49:13Z @AI(PRD-875-EXT TW-11, Trusted Types): three ambient rows: `declare var` in a classic script, `declare global { var ... }` in a module, and an ambient var with no type (marked); each tamper is `var` made `let` or the type added.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): two rows: a computed member with a run-time key, `(index (name a) (name i))`, tampered to another key; and `undefined` read as a name, tampered to `null`. On Scott's permission ("Yes, each as it lands"), the marker row "a computed member" (`a[b]()`, `(unsupported expression)`) becomes "an optional computed member" (`a?.[b]()`, `(unsupported optional-index)`): the run-time key is in the grammar now, and the row keeps the family's still-unsupported link marked, as the optional-call row did.
+//! - 2026-11-19T04:14:24Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): eight module rows: an exported interface and an exported type alias, and six forms outside the grammar (`extends`, a type parameter on either, `declare` on either, a method signature).
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -875,6 +876,86 @@ fn rows() -> std::vec::Vec<Row> {
       "export {};",
       "export {};\nexport {};"
     ),
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "an exported interface with a required and an optional member",
+        "export interface P { a: string; b?: number; }",
+        "(export interface P (prop a (ty string)) (opt b (ty number)))",
+        "b?:",
+        "b:"
+      )
+    },
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "an exported type alias",
+        "export type I = string;",
+        "(export type I (ty string))",
+        "string;",
+        "number;"
+      )
+    },
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "an interface that extends another is outside the grammar",
+        "export interface P extends Q {}",
+        "(unsupported export-declaration)",
+        " extends Q",
+        ""
+      )
+    },
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "an interface with a type parameter is outside the grammar",
+        "export interface P<T> {}",
+        "(unsupported export-declaration)",
+        "<T>",
+        ""
+      )
+    },
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "a declared interface is outside the grammar",
+        "export declare interface P {}",
+        "(unsupported export-declaration)",
+        "declare ",
+        ""
+      )
+    },
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "a method signature in an interface is outside the grammar",
+        "export interface P { a(): void; }",
+        "(export interface P (unsupported type-member))",
+        "a(): void",
+        "a: () => void"
+      )
+    },
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "a type alias with a type parameter is outside the grammar",
+        "export type I<T> = T;",
+        "(unsupported export-declaration)",
+        "<T> = T",
+        " = string"
+      )
+    },
+    Row {
+      language: typewright_oracle::language::Language::TypeScript,
+      ..module(
+        "a declared type alias is outside the grammar",
+        "export declare type I = string;",
+        "(unsupported export-declaration)",
+        "declare ",
+        ""
+      )
+    },
     Row {
       language: typewright_oracle::language::Language::TypeScript,
       ..module(

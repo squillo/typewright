@@ -47,6 +47,7 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `type_name` and `generic_type` declared, appended last.
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `pattern`, `pattern_property`, `pattern_element`, `destructuring` and `pattern_printer` declared, appended last.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `trusted_types_declaration_printer`, `trusted_types_policy_type`, `trusted_types_prelude` and `trusted_types_printer` declared.
+//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `interface_decl`, `interface_printer` and `type_alias_decl`, appended LAST.
 
 pub mod decl;
 pub mod expr;
@@ -136,6 +137,8 @@ pub mod type_name;
 
 // PRD-875-EXT TW-11 L8: destructuring declarations, the pattern model and its printer.
 pub mod destructuring;
+pub mod interface_decl;
+pub(crate) mod interface_printer;
 pub mod pattern;
 pub mod pattern_element;
 pub(crate) mod pattern_printer;
@@ -144,3 +147,4 @@ pub(crate) mod trusted_types_declaration_printer;
 pub(crate) mod trusted_types_policy_type;
 pub(crate) mod trusted_types_prelude;
 pub(crate) mod trusted_types_printer;
+pub mod type_alias_decl;

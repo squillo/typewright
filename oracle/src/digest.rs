@@ -16,6 +16,8 @@
 //! Also an ITEM: (import STR (default NAME)) | (import STR (namespace NAME)) | (export default EXPR)
 //!          | (import type STR (names (NAME NAME)*))   a type import, also with (default NAME) or (namespace NAME);
 //!            a LAST `export {};` with no other import or export beside it is read as nothing
+//!          | (export interface NAME ((prop|opt) NAME TYPE)*) | (export type NAME TYPE)   TypeScript only; no
+//!            `extends`, no type parameter, no `declare`
 //! FUNCTION := ([async] function NAME (params BIND*) [(returns TYPE)] (body STMT*))   a STMT; as an ITEM, (export function NAME ...); a class likewise
 //! STMT    := (const BIND EXPR) | (let BIND [EXPR]) | (expr EXPR) | (return [EXPR]) | (block STMT*)
 //!          | (const (destructure PAT [TYPE]) EXPR) | (let (destructure PAT [TYPE]) EXPR)   a declaration only;
@@ -100,6 +102,7 @@
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `expression_digest`, the digest of ONE expression as a component's markup holds it (`read_component`); `string` is crate-visible so the component reader quotes text and attribute values in the same one quoting.
 //! - 2026-11-18T19:48:32Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "One ambient declaration" and "Module script, declare var"): the ambient forms the printer writes for `trustedTypes`: `declare var NAME: TYPE;` is `(declare var BIND)` and `declare global { var NAME: TYPE; }` is `(declare global (var BIND)*)` (`ambient_var`); any other ambient declaration is marked. A non-ambient declaration's digest is unchanged.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's permission "Yes, each as it lands"): a key computed at run time is in the grammar, `(index EXPR EXPR)`, for the typed layer's array read; it was `(unsupported expression)`. The marker row that pinned it moves to the optional index (`oracle/tests/digest.rs`).
+//! - 2026-11-19T04:00:06Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `(export interface NAME ((prop|opt) NAME TYPE)*)` and `(export type NAME TYPE)`; an interface with `extends`, a type parameter or `declare`, and a type alias with a type parameter or `declare`, are `(unsupported export-declaration)`. `type_members` is shared by the object type and the interface.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -369,6 +372,25 @@ fn item(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
         function_digest(function, "(export ", out);
       }
       oxc::ast::ast::Declaration::ClassDeclaration(class) => class_digest(class, "(export ", out),
+      oxc::ast::ast::Declaration::TSInterfaceDeclaration(interface)
+        if interface.type_parameters.is_none()
+          && interface.extends.is_empty()
+          && !interface.declare =>
+      {
+        out.push_str("(export interface ");
+        out.push_str(interface.id.name.as_str());
+        type_members(&interface.body.body, out);
+        out.push(')');
+      }
+      oxc::ast::ast::Declaration::TSTypeAliasDeclaration(alias)
+        if alias.type_parameters.is_none() && !alias.declare =>
+      {
+        out.push_str("(export type ");
+        out.push_str(alias.id.name.as_str());
+        out.push(' ');
+        ty(&alias.type_annotation, out);
+        out.push(')');
+      }
       _ => out.push_str("(unsupported export-declaration)"),
     },
     oxc::ast::ast::Statement::ExpressionStatement(expression) => {
@@ -1433,7 +1455,13 @@ fn function_type(function: &oxc::ast::ast::TSFunctionType, out: &mut Sink<'_>) {
 /// read, an annotation, no `readonly`, nothing computed. Any other member is `(unsupported type-member)`.
 fn type_literal(literal: &oxc::ast::ast::TSTypeLiteral, out: &mut Sink<'_>) {
   out.push_str("(ty object");
-  for member in &literal.members {
+  type_members(&literal.members, out);
+  out.push(')');
+}
+
+/// ` ((prop|opt) NAME TYPE)*`, the members of an object type or of an interface: plain property signatures only.
+fn type_members(members: &[oxc::ast::ast::TSSignature], out: &mut Sink<'_>) {
+  for member in members {
     out.push(' ');
     let oxc::ast::ast::TSSignature::TSPropertySignature(property) = member else {
       out.push_str("(unsupported type-member)");
@@ -1456,7 +1484,6 @@ fn type_literal(literal: &oxc::ast::ast::TSTypeLiteral, out: &mut Sink<'_>) {
       _ => out.push_str("(unsupported type-member)"),
     }
   }
-  out.push(')');
 }
 
 /// The non-union, non-parenthesised members of a type, left to right.

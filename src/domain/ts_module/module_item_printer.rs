@@ -11,7 +11,8 @@
 //!
 //! A type import (`import type { … } from 'specifier';`) prints in the TypeScript projection only. When the
 //! JavaScript projection erases it and no other import or export is left, the JavaScript ends with `export {};`,
-//! which is what TypeScript's emit and oxc's strip write, so the file stays a module.
+//! which is what TypeScript's emit and oxc's strip write, so the file stays a module. An exported interface
+//! (`interface_printer`) and an exported type alias (`export type Name = T;`) are erased the same way.
 //!
 //! Revision History
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW leaf: `print_items` and its private helpers.
@@ -22,6 +23,7 @@
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): the `ModuleItem::ExportClass` arm: `export ` then the class.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `ModuleItem::ImportType` prints `import type { … } from '…';` in TypeScript and is erased from JavaScript; a JavaScript left with no import or export ends with `export {};`. `is_shown` and `is_module_declaration` are exhaustive; two byte-pin tests.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): `print_items` takes `with_prelude`; when set, the Trusted Types declaration (TypeScript) and the module-private wrapper print after the imports. The declaration is `declare global` when the printed file is a module by its syntax (an import or an export is shown) and `declare var` when it is not: TypeScript reads such a file as a script, where `declare global` is refused (TS2669).
+//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `export interface` (by `interface_printer`) and `export type Name = T;`, in the TypeScript projection only; both are module declarations, so `is_shown` and `is_module_declaration` stay exhaustive.
 
 /// Writes `items`, one per line (`export {};` when there are none).
 pub(crate) fn print_items(
@@ -92,7 +94,9 @@ fn is_shown(
   projection: crate::domain::ts_module::projection::Projection,
 ) -> bool {
   match item {
-    crate::domain::ts_module::module_item::ModuleItem::ImportType { .. } => {
+    crate::domain::ts_module::module_item::ModuleItem::ImportType { .. }
+    | crate::domain::ts_module::module_item::ModuleItem::ExportInterface(_)
+    | crate::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(_) => {
       crate::domain::ts_module::projection::Projection::prints_types(projection)
     }
     crate::domain::ts_module::module_item::ModuleItem::Import { .. }
@@ -115,7 +119,9 @@ fn is_module_declaration(item: &crate::domain::ts_module::module_item::ModuleIte
     | crate::domain::ts_module::module_item::ModuleItem::ExportLet { .. }
     | crate::domain::ts_module::module_item::ModuleItem::ExportFunction(_)
     | crate::domain::ts_module::module_item::ModuleItem::ExportDefault(_)
-    | crate::domain::ts_module::module_item::ModuleItem::ExportClass(_) => true,
+    | crate::domain::ts_module::module_item::ModuleItem::ExportClass(_)
+    | crate::domain::ts_module::module_item::ModuleItem::ExportInterface(_)
+    | crate::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(_) => true,
     crate::domain::ts_module::module_item::ModuleItem::Run(_)
     | crate::domain::ts_module::module_item::ModuleItem::Comment(_) => false,
   }
@@ -187,6 +193,21 @@ fn print_item(
       print_names(writer, names);
       writer.spaced(crate::domain::ts_module::token::Token::From);
       writer.string_literal(specifier);
+      writer.token(crate::domain::ts_module::token::Token::Semicolon);
+    }
+    crate::domain::ts_module::module_item::ModuleItem::ExportInterface(declared) => {
+      writer.token(crate::domain::ts_module::token::Token::Export);
+      writer.space();
+      crate::domain::ts_module::interface_printer::print_interface(writer, declared);
+    }
+    crate::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(declared) => {
+      writer.token(crate::domain::ts_module::token::Token::Export);
+      writer.space();
+      writer.token(crate::domain::ts_module::token::Token::TypeKeyword);
+      writer.space();
+      writer.ident(declared.name().ident());
+      writer.spaced(crate::domain::ts_module::token::Token::Assign);
+      crate::domain::ts_module::type_printer::print_type(writer, declared.aliased());
       writer.token(crate::domain::ts_module::token::Token::Semicolon);
     }
   }

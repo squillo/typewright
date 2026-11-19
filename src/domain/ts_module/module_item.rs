@@ -15,6 +15,7 @@
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `ModuleItem::ExportDefault`, appended last.
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `ModuleItem::ExportClass`, appended last: `export class`.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `ModuleItem::ImportType`, appended last: `import type { … } from '…';`, erased whole in the JavaScript projection.
+//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `ExportInterface` and `ExportTypeAlias`, appended LAST: `export interface` and `export type`, TypeScript only, erased whole from the JavaScript.
 
 /// One top-level item of an ES module.
 #[derive(Debug, Clone, PartialEq)]
@@ -63,4 +64,11 @@ pub enum ModuleItem {
     /// The names, each imported under a local name.
     names: std::vec::Vec<crate::domain::ts_module::import_name::ImportName>,
   },
+  /// `export interface Name { … }` (`interface_decl::InterfaceDecl`). TypeScript only: the JavaScript projection
+  /// erases it whole, as `ImportType`, and ends with `export {};` when no other import or export is left. Appended
+  /// last.
+  ExportInterface(crate::domain::ts_module::interface_decl::InterfaceDecl),
+  /// `export type Name = T;` (`type_alias_decl::TypeAliasDecl`). TypeScript only, erased as `ExportInterface` is.
+  /// Appended last.
+  ExportTypeAlias(crate::domain::ts_module::type_alias_decl::TypeAliasDecl),
 }

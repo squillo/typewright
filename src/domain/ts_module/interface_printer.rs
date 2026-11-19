@@ -1,0 +1,40 @@
+//! An interface declaration printed: `interface Name {`, one member per line (`name: T;` or `name?: T;`), then
+//! `}`; `interface Name {}` when it has none.
+//!
+//! Part of THE ONE PRINTER (`printer`'s `//!` lists the parts). The member's type is the type printer's, so a
+//! `<` in it is spaced as every `<` is. The declaration prints in the TypeScript projection only; the module item
+//! printer leaves it out of the JavaScript.
+//!
+//! Revision History
+//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): NEW leaf.
+
+/// Writes `interface name { … }`, without a line break after the closing brace.
+pub(crate) fn print_interface(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  declared: &crate::domain::ts_module::interface_decl::InterfaceDecl,
+) {
+  writer.token(crate::domain::ts_module::token::Token::Interface);
+  writer.space();
+  writer.ident(declared.name().ident());
+  writer.space();
+  writer.token(crate::domain::ts_module::token::Token::OpenBrace);
+  if declared.members().is_empty() {
+    writer.token(crate::domain::ts_module::token::Token::CloseBrace);
+    return;
+  }
+  writer.newline();
+  writer.indent();
+  for member in declared.members() {
+    writer.member_name(&member.name);
+    if member.optional {
+      writer.token(crate::domain::ts_module::token::Token::Question);
+    }
+    writer.token(crate::domain::ts_module::token::Token::Colon);
+    writer.space();
+    crate::domain::ts_module::type_printer::print_type(writer, &member.ty);
+    writer.token(crate::domain::ts_module::token::Token::Semicolon);
+    writer.newline();
+  }
+  writer.dedent();
+  writer.token(crate::domain::ts_module::token::Token::CloseBrace);
+}

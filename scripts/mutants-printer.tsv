@@ -419,3 +419,9 @@ X415-set-key-keeps-no-value-reads	src/domain/typed/block.rs	      &[key.refs(), 
 X416-set-key-keeps-no-key-reads	src/domain/typed/block.rs	      &[key.refs(), value.refs()].concat(),	      value.refs(),	1	-
 X417-a-key-reads-a-fixed-key	src/domain/typed/record_key.rs	      crate::domain::ts_module::index_key::IndexKey::computed(self.key.clone()),	      crate::domain::ts_module::index_key::IndexKey::computed(crate::domain::ts_module::expr::Expr::string("a")),	1	-
 X418-a-keyed-read-keeps-no-reads	src/domain/typed/record_key.rs	      self.refs.clone(),	      std::vec::Vec::new(),	1	-
+X419-an-interface-keeps-a-duplicate-member	src/domain/ts_module/interface_decl.rs	        .any(|earlier| earlier.name == member.name)	        .any(|_| false)	1	-
+X420-an-interface-member-is-never-optional	src/domain/ts_module/interface_printer.rs	    if member.optional {	    if false {	1	-
+X421-an-interface-member-has-no-semicolon	src/domain/ts_module/interface_printer.rs	    writer.token(crate::domain::ts_module::token::Token::Semicolon);	    let _ = crate::domain::ts_module::token::Token::Semicolon;	1	-
+X422-an-empty-interface-opens-a-body	src/domain/ts_module/interface_printer.rs	  if declared.members().is_empty() {	  if false {	1	-
+X423-the-alias-has-no-equals	src/domain/ts_module/module_item_printer.rs	      writer.spaced(crate::domain::ts_module::token::Token::Assign);	      writer.space();	1	-
+X424-an-interface-is-spelled-type	src/domain/ts_module/token.rs	      Token::Interface => "interface",	      Token::Interface => "type",	1	-
