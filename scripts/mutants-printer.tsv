@@ -397,3 +397,12 @@ X393-a-map-is-not-annotated	src/domain/typed/block.rs	    let binding = crate::d
 X394-an-unannotatable-map-names-another-binding	src/domain/typed/block.rs	          ident: std::string::String::from(name),	          ident: std::string::String::from("map"),	2	-
 X395-map-is-not-ambient	src/domain/typed/scope.rs	    root.declare(ids[5], map.clone());	    let _ = &map;	1	-
 X396-the-map-constructs-an-object	src/domain/typed/block.rs	      crate::domain::ts_module::expr::Expr::ident(constructor.name().clone()),	      crate::domain::ts_module::expr::Expr::ident(crate::domain::js_literal::js_ident::JsIdent::new("Object")?),	1	-
+X397-the-slot-checks-finite-not-integer	src/domain/typed/block.rs	      crate::domain::ts_module::member_name::MemberName::new("isInteger")?,	      crate::domain::ts_module::member_name::MemberName::new("isFinite")?,	1	-
+X398-the-slot-refuses-the-first-element	src/domain/typed/block.rs	      crate::domain::ts_module::binary_op::BinaryOp::GreaterThanOrEqual,	      crate::domain::ts_module::binary_op::BinaryOp::GreaterThan,	1	-
+X399-the-slot-admits-the-length	src/domain/typed/block.rs	      crate::domain::ts_module::binary_op::BinaryOp::LessThan,	      crate::domain::ts_module::binary_op::BinaryOp::LessThanOrEqual,	1	-
+X400-the-slot-writes-a-fixed-index	src/domain/typed/block.rs	      crate::domain::ts_module::index_key::IndexKey::computed(index.expr().clone()),	      crate::domain::ts_module::index_key::IndexKey::computed(crate::domain::ts_module::expr::Expr::number(0.0)),	1	-
+X401-the-slot-check-keeps-no-reads	src/domain/typed/block.rs	    refs.extend(read);	    let _ = read;	1	-
+X402-the-slot-write-keeps-no-value-reads	src/domain/typed/block.rs	      &[slot.refs(), value.refs()].concat(),	      slot.refs(),	1	-
+X403-push-is-unshift	src/domain/typed/ts_array.rs	    self.call_method("push", std::vec![value.expr().clone()], value.refs())	    self.call_method("unshift", std::vec![value.expr().clone()], value.refs())	1	-
+X404-push-keeps-no-reads	src/domain/typed/ts_array.rs	    self.call_method("push", std::vec![value.expr().clone()], value.refs())	    self.call_method("push", std::vec![value.expr().clone()], &[])	1	-
+X405-number-is-not-ambient	src/domain/typed/scope.rs	    root.declare(ids[6], number.clone());	    let _ = &number;	1	-

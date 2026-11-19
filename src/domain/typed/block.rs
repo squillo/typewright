@@ -23,6 +23,7 @@
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): `array` (an array literal of one or more `T`) and `guard_defined` (`if (subject === undefined) { return; }`); two tests.
 //! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): `record` (`const name: Record<string, T> = { ... };`, the one annotated `const`; a `__proto__` key and a key written twice refused) and `record_get` (`Object.prototype.hasOwnProperty.call(r, k) ? r[k] : undefined`, `T | undefined`, r and k declared names); three tests.
 //! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): `map` (`const name: Map<string, T> = new Map();`); two tests.
+//! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `if_slot` (`if (Number.isInteger(i) && i >= 0 && i < a.length) { body }`, the body holding a `Slot`) and `set_slot` (`a[i] = v;`); one test (the slot's escape is a compile-fail case, `slot_escapes_the_check`).
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::domain::typed::ty::Ty> {
@@ -337,6 +338,89 @@ impl<'s, 'b, R: crate::domain::typed::ty::Ty> Block<'s, 'b, R> {
       &[constructor],
     )?;
     std::result::Result::Ok(crate::domain::typed::var::Var::declared(ident, id))
+  }
+
+  /// `if (Number.isInteger(index) && index >= 0 && index < array.length) { body }`: `body` gets the slot
+  /// `array[index]`, proved in bounds, in its own scope only (Scott's rulings "All three" and "Write only; reads
+  /// guarded"). The array and the index are declared names, because the check reads each of them again.
+  pub fn if_slot<T, F>(
+    &mut self,
+    array: &crate::domain::typed::var::Var<'s, crate::domain::typed::ts_array::TsArray<T>>,
+    index: &crate::domain::typed::var::Var<'s, crate::domain::typed::ts_number::TsNumber>,
+    body: F,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>
+  where
+    T: crate::domain::typed::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, R>,
+      &crate::domain::typed::slot::Slot<'s, T>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let number = self.scope.number_ref();
+    let integer = crate::domain::ts_module::expr::Expr::method_call(
+      crate::domain::ts_module::expr::Expr::ident(number.name().clone()),
+      crate::domain::ts_module::member_name::MemberName::new("isInteger")?,
+      std::vec![index.expr().clone()],
+    );
+    let non_negative = crate::domain::ts_module::expr::Expr::binary(
+      crate::domain::ts_module::binary_op::BinaryOp::GreaterThanOrEqual,
+      index.expr().clone(),
+      crate::domain::ts_module::expr::Expr::number(0.0),
+    );
+    let below_length = crate::domain::ts_module::expr::Expr::binary(
+      crate::domain::ts_module::binary_op::BinaryOp::LessThan,
+      index.expr().clone(),
+      crate::domain::ts_module::expr::Expr::member(
+        array.expr().clone(),
+        crate::domain::ts_module::member_name::MemberName::new("length")?,
+      ),
+    );
+    let test = crate::domain::ts_module::expr::Expr::binary(
+      crate::domain::ts_module::binary_op::BinaryOp::And,
+      crate::domain::ts_module::expr::Expr::binary(
+        crate::domain::ts_module::binary_op::BinaryOp::And,
+        integer,
+        non_negative,
+      ),
+      below_length,
+    );
+    let mut read = array.refs().to_vec();
+    read.extend(index.refs().iter().cloned());
+    let target = crate::domain::ts_module::reference::Reference::index(
+      array.expr().clone(),
+      crate::domain::ts_module::index_key::IndexKey::computed(index.expr().clone()),
+    );
+    let slot = crate::domain::typed::slot::Slot::proved(target, read.clone());
+    let (consequent, free) = self.framed(|me| {
+      let mut inner = me.child::<R>();
+      body(&mut inner, &slot)?;
+      std::result::Result::Ok(inner.stmts)
+    })?;
+    let mut refs = std::vec![number];
+    refs.extend(read);
+    refs.extend(free);
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::If {
+        test,
+        consequent,
+        alternate: std::option::Option::None,
+      },
+      &refs,
+    )
+  }
+
+  /// `array[index] = value;`, through a slot `if_slot` proved. The slot exists only inside that check's body.
+  pub fn set_slot<T: crate::domain::typed::ty::Ty>(
+    &mut self,
+    slot: &crate::domain::typed::slot::Slot<'s, T>,
+    value: &crate::domain::typed::ex::Ex<'s, T>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Expression(
+        crate::domain::ts_module::expr::Expr::assign(slot.target().clone(), value.expr().clone()),
+      ),
+      &[slot.refs(), value.refs()].concat(),
+    )
   }
 
   /// `Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined`: the record's own value at `key`,
@@ -1117,6 +1201,41 @@ mod tests {
       },
     );
     std::assert!(built.is_ok(), "{built:?}");
+  }
+
+  #[test]
+  fn an_array_is_written_only_through_a_checked_slot_and_grows_by_push()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: an array of two strings, written at a declared index through `if_slot` and `set_slot`, then grown with
+    // `push`, prints the pinned script, the same bytes in both projections.
+    // Justification: Scott's rulings "All three" and "Write only; reads guarded". The write sits inside the check
+    // that the index is an integer from 0 to below the length, so it cannot leave a hole or add a property; growth is
+    // `push` only.
+    let module = crate::domain::typed::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      |b| {
+        let a = b.string("a");
+        let second = b.string("b");
+        let list = b.array(&a, &[&second]);
+        let items = b.constant("items", &list)?;
+        let one = b.number(1.0);
+        let index = b.constant("index", &one)?;
+        b.if_slot(&items, &index, |inner, slot| {
+          let c = inner.string("c");
+          inner.set_slot(slot, &c)
+        })?;
+        let d = b.string("d");
+        b.run(&items.push(&d)?)?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    // The `<` comparison is in its own parentheses, as the printer writes every one (`BinaryOp::LessThan`).
+    let pinned = "(function () {\n  const items = ['a', 'b'];\n  const index = 1;\n  if (Number.isInteger(index) && index >= 0 && (index < items.length)) {\n    items[index] = 'c';\n  }\n  items.push('d');\n})();\n";
+    std::assert_eq!(artifact.ts(), pinned);
+    std::assert_eq!(artifact.js(), pinned);
+    std::result::Result::Ok(())
   }
 
   #[test]

@@ -1,0 +1,48 @@
+//! `Slot<'s, T>`: one element of an array, `a[i]`, proved in bounds by the printed check around it.
+//!
+//! Scott's write contract ("All three") sends an array write to a CHECKED SLOT only, and his ruling "Write only; reads
+//! guarded" says what a slot offers: the write. `Block::if_slot` prints `if (Number.isInteger(i) && i >= 0 && i <
+//! a.length) { ... }` and hands its body a slot; `Block::set_slot` writes `a[i] = v;` through it. An index that
+//! passed that check names an element the array already has, so a write can neither leave a hole nor add a property
+//! (`a[-1]`, `a[1.5]`, `a[a.length]`). The slot offers no read: TypeScript does not narrow `a[i]` by a bounds check,
+//! so a read stays `TsArray::index`, typed `T | undefined`, with its guard. Growth is `TsArray::push` only.
+//!
+//! The check's body gets the slot by reference only, for the length of the call, and a slot has no public
+//! constructor and no `Clone`, so no slot outlives the check that proved it (the compile-fail case
+//! `slot_escapes_the_check` pins this).
+//!
+//! Revision History
+//! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): NEW.
+
+/// The element `a[i]` of an array of `T`, inside the check that proved `i` in bounds.
+pub struct Slot<'s, T: crate::domain::typed::ty::Ty> {
+  target: crate::domain::ts_module::reference::Reference,
+  refs: std::vec::Vec<crate::domain::typed::decl_ref::DeclRef>,
+  brand: std::marker::PhantomData<fn(&'s ()) -> &'s ()>,
+  kind: std::marker::PhantomData<fn(T) -> T>,
+}
+
+impl<'s, T: crate::domain::typed::ty::Ty> Slot<'s, T> {
+  /// The slot `target`, reading `refs`; only `Block::if_slot` calls this, inside its check.
+  pub(crate) fn proved(
+    target: crate::domain::ts_module::reference::Reference,
+    refs: std::vec::Vec<crate::domain::typed::decl_ref::DeclRef>,
+  ) -> Slot<'s, T> {
+    Slot {
+      target,
+      refs,
+      brand: std::marker::PhantomData,
+      kind: std::marker::PhantomData,
+    }
+  }
+
+  /// The element, as an assignment target.
+  pub(crate) fn target(&self) -> &crate::domain::ts_module::reference::Reference {
+    &self.target
+  }
+
+  /// The declarations a write through the slot reads: the array's and the index's.
+  pub(crate) fn refs(&self) -> &[crate::domain::typed::decl_ref::DeclRef] {
+    &self.refs
+  }
+}

@@ -1,0 +1,9 @@
+error[E0521]: borrowed data escapes outside of closure
+  --> tests/ui/typed/slot_escapes_the_check.rs:17:9
+   |
+15 |       let mut kept = std::option::Option::None;
+   |           -------- `kept` declared here, outside of the closure body
+16 |       b.if_slot(&items, &index, |_, slot| {
+   |                                     ---- `slot` is a reference that is only valid in the closure body
+17 |         kept = std::option::Option::Some(slot);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `slot` escapes the closure body here

@@ -31,6 +31,7 @@
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): the typed array read is emitted to the corpus as `typed_index`, for the oracle. A read whose array or index holds a name out of scope is `OutOfScope`.
 //! - 2026-11-19T01:09:51Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): the typed record read is emitted to the corpus as `typed_record`, for the oracle. A record whose value, or a read whose record or key, holds a name out of scope is `OutOfScope`.
 //! - 2026-11-19T02:28:26Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): the typed map is emitted to the corpus as `typed_map`, for the oracle.
+//! - 2026-11-19T02:41:32Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): the checked slot and `push` are emitted to the corpus as `typed_slot`, for the oracle; a check, a slot write or a push that reads a name out of scope is `OutOfScope`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -352,6 +353,59 @@ fn a_map_write_or_read_that_reads_a_name_out_of_scope_is_refused() {
 }
 
 #[test]
+fn a_slot_check_write_or_push_that_reads_a_name_out_of_scope_is_refused() {
+  // Test: a checked slot over an array, or at an index, declared in a closed `if` body is refused when the check is
+  // built; a slot write of such a value, and a push of one, are refused when the statement is built. Each refusal is
+  // `OutOfScope` naming `inner`.
+  // Justification: the check, the write and the push each carry the names they read, so the statement that holds
+  // them checks them. One that dropped them would print a read of a name that is not in scope there.
+  for escaped_as in ["array", "index", "written", "pushed"] {
+    let built = script_of(|b| {
+      let yes = b.boolean(true);
+      let mut array = std::option::Option::None;
+      let mut text = std::option::Option::None;
+      let mut number = std::option::Option::None;
+      b.if_(&yes, |h| {
+        let a = h.string("a");
+        let zero = h.number(0.0);
+        match escaped_as {
+          "array" => array = std::option::Option::Some(h.constant("inner", &h.array(&a, &[]))?),
+          "index" => number = std::option::Option::Some(h.constant("inner", &zero)?),
+          _ => text = std::option::Option::Some(h.constant("inner", &a)?),
+        }
+        std::result::Result::Ok(())
+      })?;
+      let a = b.string("a");
+      let list = b.array(&a, &[]);
+      let items = b.constant("items", &list)?;
+      let zero = b.number(0.0);
+      let index = b.constant("index", &zero)?;
+      match (escaped_as, &array, &number, &text) {
+        ("array", std::option::Option::Some(inner), _, _) => {
+          b.if_slot(inner, &index, |_, _| std::result::Result::Ok(()))?
+        }
+        ("index", _, std::option::Option::Some(inner), _) => {
+          b.if_slot(&items, inner, |_, _| std::result::Result::Ok(()))?
+        }
+        ("written", _, _, std::option::Option::Some(inner)) => {
+          b.if_slot(&items, &index, |c, slot| c.set_slot(slot, inner))?
+        }
+        (_, _, _, std::option::Option::Some(inner)) => b.run(&items.push(inner)?)?,
+        _ => {}
+      }
+      std::result::Result::Ok(())
+    });
+    std::assert_eq!(
+      built,
+      std::result::Result::Err(typewright::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("inner"),
+      }),
+      "{escaped_as}"
+    );
+  }
+}
+
+#[test]
 fn a_constant_cannot_be_used_after_its_scope_closed() {
   // Test: a handle made inside an `if` body and used in the outer block is refused as `OutOfScope`.
   // Justification: the printed program would read a name that is not in scope there.
@@ -575,6 +629,36 @@ fn a_map_written_and_read_by_a_run_time_key_is_emitted_for_the_oracle()
       .contains("const scores: Map< string, number> = new Map();")
   );
   std::assert!(artifact.js().contains("const score = scores.get(key);"));
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_checked_slot_write_and_a_push_are_emitted_for_the_oracle()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a script that writes an array element through a checked slot and then pushes a value is emitted to the
+  // corpus as `typed_slot`, and the pair on disk is the artifact's two projections.
+  // Justification: the oracle reads this pair with oxc and compares its digest with the model's, so the bounds
+  // check, the element assignment and the push are checked by a parser that is not ours.
+  let program = script_of(|b| {
+    let a = b.string("a");
+    let second = b.string("b");
+    let list = b.array(&a, &[&second]);
+    let items = b.constant("items", &list)?;
+    let one = b.number(1.0);
+    let index = b.constant("index", &one)?;
+    b.if_slot(&items, &index, |inner, slot| {
+      let c = inner.string("c");
+      inner.set_slot(slot, &c)
+    })?;
+    let d = b.string("d");
+    b.run(&items.push(&d)?)?;
+    std::result::Result::Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&program);
+  let (typescript, javascript) = corpus::emit("typed_slot", &program)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::assert!(artifact.js().contains("    items[index] = 'c';"));
   std::result::Result::Ok(())
 }
 

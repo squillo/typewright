@@ -7,7 +7,8 @@
 //! Trusted Types" puts a run-time key in the typed layer. The read's type is `T | undefined` (`OrUndefined<T>`):
 //! the index may be past the end, negative or fractional, so the value may be absent, which is what TypeScript
 //! says under `noUncheckedIndexedAccess`. Using the element needs `Block::guard_defined` first. Writing through an
-//! index is not offered here; Scott ruled that an array write goes only to a checked slot.
+//! index is not offered here; Scott ruled that an array write goes only to a checked slot (`Block::if_slot`), and
+//! that an array grows by `push` only.
 //!
 //! The index reads an element only when `T` is never null (`NonNull`), so `T | null | undefined` has no spelling
 //! and a guard always gives back a plain `T`.
@@ -18,6 +19,7 @@
 //!
 //! Revision History
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): NEW.
+//! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `push`, the one way an array grows; a write to an element goes through a checked slot (`slot`).
 
 /// `T[]`.
 #[derive(Debug)]
@@ -29,6 +31,19 @@ impl<T: crate::domain::typed::ty::Ty> crate::domain::typed::ty::Ty for TsArray<T
   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
     <T as crate::domain::typed::ty::Ty>::ts_type()
       .map(crate::domain::ts_module::types::TsType::array)
+  }
+}
+
+impl<'s, T: crate::domain::typed::ty::Ty> crate::domain::typed::ex::Ex<'s, TsArray<T>> {
+  /// `self.push(value)`: appends `value` and gives the new length, the one way an array grows.
+  pub fn push(
+    &self,
+    value: &crate::domain::typed::ex::Ex<'s, T>,
+  ) -> std::result::Result<
+    crate::domain::typed::ex::Ex<'s, crate::domain::typed::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("push", std::vec![value.expr().clone()], value.refs())
   }
 }
 
