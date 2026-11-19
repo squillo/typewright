@@ -226,3 +226,4 @@ O221-a-module-script-in-javascript-is-read	oracle/src/read_component.rs	&& &*lan
 O222-the-module-script-is-not-erased	oracle/src/check_svelte_corpus.rs	crate::check_pair::check_pair(module, "", crate::source_kind::SourceKind::Module)	crate::check_pair::check_pair(module, module, crate::source_kind::SourceKind::Module)	1	-
 O223-a-javascript-module-script-is-not-named	oracle/src/check_svelte_corpus.rs	"the JavaScript projection has a module script: only the TypeScript one declares types",	"x",	1	-
 O224-a-run-time-key-is-not-digested	oracle/src/digest.rs	  expr(&access.expression, out);	  out.push_str("(unsupported expression)");	1	-
+O225-an-instance-script-the-readers-end-apart-goes-to-oxc	oracle/src/read_component.rs	if text.chars().any(|ch| split.expression(ch).is_some()) {	if false {	2	-

@@ -44,6 +44,7 @@
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
 //! - 2026-11-18T19:49:38Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Module script, declare var"): a first `<script module lang="ts">` is the module script, `(module ts PROGRAM)`, followed by exactly the layout newline (`module_script_of`, `is_text`); the instance script and the markup are read after it as before.
 //! - 2026-11-18T19:50:22Z @AI(PRD-875-EXT TW-11, Trusted Types): `ReadComponent::module`, the module script's text, for the erasure check.
+//! - 2026-11-19T03:01:13Z @AI(PRD-875-EXT TW-11, the M1 release gate on 26d5745): the double-escape control covers the module script too (O189, written for the instance script before the module branch was added above it, survived); one test changed, no expected value changed.
 
 /// What the reader found in one component.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -608,12 +609,26 @@ mod tests {
   fn a_script_html5ever_ends_elsewhere_than_the_splitter_is_refused_by_name() {
     // Test: in `<script><!--<script></script>{a}</script>`, the splitter stops at the first `</script` and splits
     // `{a}`, while html5ever (in the script's double-escaped state) reads on to the second; the reading refuses it as
-    // a component it cannot read, naming the disagreement, and not as a script that failed to parse.
+    // a component it cannot read, naming the disagreement, and not as a script that failed to parse. A module
+    // script, `<script module lang="ts">`, is refused the same way, naming the module script.
     // Justification: the two readers must agree where the script ends, or a brace of the program would be read as
-    // markup; the refusal says which, so the fix is aimed at the splitter and not at the printer's program.
+    // markup; the refusal says which, so the fix is aimed at the splitter and not at the printer's program. The
+    // module script is read by its own branch, before the instance script, so it needs its own control.
     match super::read_component("<script>\n<!--<script></script>{a}</script>\n\n") {
       std::result::Result::Err(crate::oracle_error::OracleError::Component { reason }) => {
         std::assert!(reason.contains("ends the script elsewhere"), "{reason}")
+      }
+      other => std::panic!("{other:?}"),
+    }
+    match super::read_component(
+      "<script module lang=\"ts\">\n<!--<script></script>{a}</script>\n\n",
+    ) {
+      std::result::Result::Err(crate::oracle_error::OracleError::Component { reason }) => {
+        std::assert!(
+          reason.contains("module script element's text")
+            && reason.contains("ends the script elsewhere"),
+          "{reason}"
+        )
       }
       other => std::panic!("{other:?}"),
     }
