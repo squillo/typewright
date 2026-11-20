@@ -24,13 +24,13 @@ A20-toggle-never-validates-its-token	harness/src/dom/class_list_toggle.rs	crate:
 A21-an-empty-set-always-skips-the-write	harness/src/dom/write_class_tokens.rs	if !present && tokens.is_empty() {	if tokens.is_empty() {	1	-
 A22-the-update-steps-always-write	harness/src/dom/write_class_tokens.rs	if !present && tokens.is_empty() {	if false {	1	-
 A23-a-missing-class-attribute-has-a-phantom-token	harness/src/dom/read_class_tokens.rs	text.as_deref().unwrap_or(""),	text.as_deref().unwrap_or("x"),	1	-
-A24-the-list-is-made-afresh-every-time	harness/src/dom/get_class_list.rs	crate::dom::hidden::get_object(&element, "__classList", context)	crate::dom::hidden::get_object(&element, "__classListX", context)	1	-
+A24-the-list-is-made-afresh-every-time	harness/src/dom/get_class_list.rs	crate::bind::hidden::get_object(&element, "__classList", context)	crate::bind::hidden::get_object(&element, "__classListX", context)	1	-
 A25-the-class-list-getter-skips-the-element-check	harness/src/dom/get_class_list.rs	crate::dom::attributes_of::attributes_of(&element, "classList", context)?;	let _ = &element;	1	-
 A26-class-name-reflects-the-wrong-attribute	harness/src/dom/reflected.rs	("className", "class")	("className", "klass")	1	-
 A27-id-reflects-the-wrong-attribute	harness/src/dom/reflected.rs	("id", "id")	("id", "ident")	1	-
 A28-a-missing-attribute-reads-as-null-text	harness/src/dom/reflected_getter.rs	value.unwrap_or_default().as_str(),	value.unwrap_or(std::string::String::from("null")).as_str(),	1	-
-A29-the-accessors-are-not-enumerable	harness/src/dom/define_accessor.rs	.enumerable(true)	.enumerable(false)	1	-
-A30-the-accessors-are-not-configurable	harness/src/dom/define_accessor.rs	.configurable(true);	.configurable(false);	1	-
+A29-the-accessors-are-not-enumerable	harness/src/bind/define_accessor.rs	.enumerable(true)	.enumerable(false)	1	-
+A30-the-accessors-are-not-configurable	harness/src/bind/define_accessor.rs	.configurable(true);	.configurable(false);	1	-
 A31-remove-attribute-matches-upper-case-names	harness/src/dom/remove_attribute.rs	.to_ascii_lowercase();	.to_ascii_uppercase();	1	-
 A32-remove-attribute-removes-nothing	harness/src/dom/remove_attribute.rs	attributes.delete_property_or_throw(boa_engine::JsString::from(name.as_str()), context)?;	attributes.get(boa_engine::JsString::from(name.as_str()), context)?;	1	-
 A33-has-attribute-matches-upper-case-names	harness/src/dom/has_attribute.rs	.to_ascii_lowercase();	.to_ascii_uppercase();	1	-

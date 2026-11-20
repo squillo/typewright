@@ -35,11 +35,11 @@ W31-the-pathname-is-empty	harness/src/host/location_part.rs	LocationPart::Pathna
 W32-the-origin-is-the-href	harness/src/host/location_part.rs	LocationPart::Origin => url.origin().ascii_serialization(),	LocationPart::Origin => std::string::String::from(url.as_str()),	1	-
 W33-a-foreign-receiver-is-accepted-with-another-message	harness/src/host/storage_holder.rs	.ok_or_else(|| crate::host::type_error::type_error("Illegal invocation"))	.ok_or_else(|| crate::host::type_error::type_error("bad receiver"))	1	-
 W34-the-registry-is-writable	harness/src/host/registry.rs	boa_engine::property::Attribute::empty(),	boa_engine::property::Attribute::WRITABLE,	1	-
-W35-location-is-never-installed	harness/src/host/install_host.rs	crate::host::install_location::install_location(&fixture.env, context)?;	();	1	-
-W36-cookies-are-never-installed	harness/src/host/install_host.rs	crate::host::install_cookies::install_cookies(&fixture.env, context)?;	();	1	-
-W38-a-bad-location-is-not-refused	harness/src/run_session.rs	if let std::result::Result::Err(error) = url::Url::parse(href) {	if let std::result::Result::Err(error) = url::Url::parse("https://valid.test/") {	1	-
-W39-the-outcome-host-is-the-seed	harness/src/run_session.rs	let host = crate::host::read_env::read_env(&session.host.env, &mut context)?;	let host = session.host.env.settled();	1	-
-W40-the-outcome-has-no-effects	harness/src/run_session.rs	outcome.effects = effects;	();	1	-
+W35-location-is-never-installed	harness/src/host/install_host.rs	crate::host::install_location::install_location(&fixture.env, document, context)?;	();	1	-
+W36-cookies-are-never-installed	harness/src/host/install_host.rs	crate::host::install_cookies::install_cookies(&fixture.env, document, context)?;	();	1	-
+W38-a-bad-location-is-not-refused	harness/src/run_in_world.rs	if let std::result::Result::Err(error) = url::Url::parse(href) {	if let std::result::Result::Err(error) = url::Url::parse("https://valid.test/") {	1	-
+W39-the-outcome-host-is-the-seed	harness/src/run_in_world.rs	crate::host::read_env::read_env(&session.host.env, document, &mut context)?	session.host.env.settled()	1	-
+W40-the-outcome-has-no-effects	harness/src/run_in_world.rs	outcome.effects = effects;	();	1	-
 W37-fetch-is-never-installed	harness/src/host/install_host.rs	crate::host::install_fetch::install_fetch(fixture, context)?;	();	1	-
 W41-publish-is-never-installed	harness/src/host/install_host.rs	crate::host::install_publish::install_publish(context)?;	();	1	-
 W42-publish-is-installed-before-fetch	harness/src/host/install_host.rs	crate::host::install_fetch::install_fetch(fixture, context)?;	crate::host::install_publish::install_publish(context)?; crate::host::install_fetch::install_fetch(fixture, context)?;	1	-

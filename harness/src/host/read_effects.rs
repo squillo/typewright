@@ -13,6 +13,7 @@
 //!   unknown kind.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
 //! - 2026-10-25T11:20:00Z @AI(PRD-875-EXT P1): a test of the navigation and sink row WIDTHS, short and long (the sink-host gate found `H24` and `H25` survived: only the fetch row's width was tested).
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The recorded effects, in the order they happened.
 pub fn read_effects(
@@ -158,7 +159,7 @@ mod tests {
     // three `FetchRequest` effects the core builds, in order.
     // Justification: the log's `body: Option<String>` distinguishes `None` from `Some("")`; a reader that
     // treated an empty cell as "no body" would make a vector's `Some("")` expectation unreachable.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     for (method, url, body) in [
       (Method::Post, "https://example.test/a", Some("{\"a\":1}")),
       (Method::Get, "https://example.test/b", None),
@@ -207,8 +208,8 @@ mod tests {
       ),
       (std::vec!["teleport", "x"], "unknown kind or width"),
     ] {
-      let mut world = crate::dom::test_world::world();
-      crate::dom::test_world::push_registry_row("effects", &cells, &mut world.context);
+      let mut world = crate::test_world::world();
+      crate::test_world::push_registry_row("effects", &cells, &mut world.context);
       let message = defect(super::read_effects(&mut world.context));
       std::assert!(message.contains(wanted), "{cells:?}: {message}");
     }
@@ -233,21 +234,21 @@ mod tests {
       std::vec!["html_sink", "innerHTML", ""],
       std::vec!["html_sink", "innerHTML", "", "<b>x</b>", "extra"],
     ] {
-      let mut world = crate::dom::test_world::world();
-      crate::dom::test_world::push_registry_row("effects", &cells, &mut world.context);
+      let mut world = crate::test_world::world();
+      crate::test_world::push_registry_row("effects", &cells, &mut world.context);
       let message = defect(super::read_effects(&mut world.context));
       std::assert!(
         message.contains("unknown kind or width"),
         "{cells:?}: {message}"
       );
     }
-    let mut world = crate::dom::test_world::world();
-    crate::dom::test_world::push_registry_row(
+    let mut world = crate::test_world::world();
+    crate::test_world::push_registry_row(
       "effects",
       &["navigation", "location.assign", "https://example.test/n"],
       &mut world.context,
     );
-    crate::dom::test_world::push_registry_row(
+    crate::test_world::push_registry_row(
       "effects",
       &["html_sink", "innerHTML", "", "<b>x</b>"],
       &mut world.context,

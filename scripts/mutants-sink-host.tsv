@@ -15,7 +15,7 @@ H12-afterend-needs-no-parent	harness/src/dom/insert_adjacent_html.rs	      | typ
 H13-beforebegin-needs-no-parent	harness/src/dom/insert_adjacent_html.rs	    typewright::domain::vectors::host::adjacent_position::AdjacentPosition::BeforeBegin	    typewright::domain::vectors::host::adjacent_position::AdjacentPosition::BeforeEnd	1	-
 H14-the-parent-check-is-inverted	harness/src/dom/insert_adjacent_html.rs	  if outside && !has_element_parent(&element, context) {	  if outside && has_element_parent(&element, context) {	1	-
 H15-the-parent-check-never-fires	harness/src/dom/insert_adjacent_html.rs	  if outside && !has_element_parent(&element, context) {	  if false && !has_element_parent(&element, context) {	1	-
-H16-a-document-parent-counts-as-an-element	harness/src/dom/insert_adjacent_html.rs	    .is_some_and(|parent| crate::dom::hidden::get_string(&parent, "__tag", context).is_some())	    .is_some()	1	-
+H16-a-document-parent-counts-as-an-element	harness/src/dom/insert_adjacent_html.rs	    .is_some_and(|parent| crate::bind::hidden::get_string(&parent, "__tag", context).is_some())	    .is_some()	1	-
 H17-insert-adjacent-records-the-inner-api	harness/src/dom/insert_adjacent_html.rs	    typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::InsertAdjacentHtml,	    typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::InnerHtml,	1	-
 H18-insert-adjacent-records-no-position	harness/src/dom/insert_adjacent_html.rs	    std::option::Option::Some(position),	    std::option::Option::None,	1	-
 H19-a-bad-position-is-a-type-error	harness/src/dom/insert_adjacent_html.rs	      boa_engine::JsError::from(boa_engine::JsNativeError::syntax().with_message(std::format!(	      boa_engine::JsError::from(boa_engine::JsNativeError::typ().with_message(std::format!(	1	-
@@ -34,10 +34,10 @@ H31-trusted-types-is-never-installed	harness/src/host/install_host.rs	  crate::h
 H32-any-policy-name-is-admitted	harness/src/host/create_policy.rs	  if name != listed {	  if false {	1	-
 H33-missing-options-are-not-an-object	harness/src/host/create_policy.rs	  let rule = if options.is_null_or_undefined() {	  let rule = if false {	1	-
 H34-a-rule-that-is-not-callable-is-kept	harness/src/host/create_policy.rs	  if !rule.is_undefined() && rule.as_callable().is_none() {	  if false {	1	-
-H35-the-factory-receiver-is-not-checked	harness/src/host/create_policy.rs	      if crate::dom::hidden::get(&factory, "__is_policy_factory", context)?.to_boolean() => {}	      if crate::dom::hidden::get(&factory, "__is_policy_factory", context).is_ok() => {}	1	-
+H35-the-factory-receiver-is-not-checked	harness/src/host/create_policy.rs	      if crate::bind::hidden::get(&factory, "__is_policy_factory", context)?.to_boolean() => {}	      if crate::bind::hidden::get(&factory, "__is_policy_factory", context).is_ok() => {}	1	-
 H36-the-factory-is-not-branded	harness/src/host/install_trusted_types.rs	    "__is_policy_factory",	    "__is_not_the_policy_factory",	1	-
-H37-the-policy-receiver-is-not-checked	harness/src/host/policy_create_html.rs	      if crate::dom::hidden::get(&policy, "__is_policy", context)?.to_boolean() =>	      if crate::dom::hidden::get(&policy, "__is_policy", context).is_ok() =>	1	-
-H38-the-policy-keeps-no-rule	harness/src/host/create_policy.rs	  crate::dom::hidden::set(&policy, "__create_html", rule, context)?;	  crate::dom::hidden::set(&policy, "__create_html", boa_engine::JsValue::undefined(), context)?;	1	-
+H37-the-policy-receiver-is-not-checked	harness/src/host/policy_create_html.rs	      if crate::bind::hidden::get(&policy, "__is_policy", context)?.to_boolean() =>	      if crate::bind::hidden::get(&policy, "__is_policy", context).is_ok() =>	1	-
+H38-the-policy-keeps-no-rule	harness/src/host/create_policy.rs	  crate::bind::hidden::set(&policy, "__create_html", rule, context)?;	  crate::bind::hidden::set(&policy, "__create_html", boa_engine::JsValue::undefined(), context)?;	1	-
 H39-further-arguments-are-dropped	harness/src/host/policy_create_html.rs	  call_arguments.extend(arguments.iter().skip(1).cloned());	  call_arguments.extend(arguments.iter().skip(arguments.len()).cloned());	1	-
 H40-a-null-result-is-the-text-null	harness/src/host/policy_create_html.rs	  let text = if value.is_null_or_undefined() {	  let text = if value.is_undefined() {	1	-
 H41-the-minted-text-is-lost	harness/src/host/policy_create_html.rs	      boa_engine::JsValue::from(text),	      boa_engine::JsValue::from(boa_engine::JsString::from("")),	1	-

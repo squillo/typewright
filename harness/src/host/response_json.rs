@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The native `Response.prototype.json`.
 pub fn response_json(
@@ -35,7 +36,7 @@ pub fn response_json(
 mod tests {
   fn response(
     body: &str,
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
   ) -> boa_engine::JsResult<boa_engine::JsValue> {
     crate::host::make_response::make_response(
       200,
@@ -51,10 +52,9 @@ mod tests {
     // Test: `{"answer":42}` fulfils with an object whose `answer` is 42.
     // Justification: this is the engine's own `JSON.parse`, so numbers, nesting and escapes behave as they
     // do for a page; the value arrives through a promise, as `json()` delivers it.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let this = response("{\"answer\":42}", &mut world)?;
-    let value =
-      crate::dom::test_world::fulfilled(super::response_json(&this, &[], &mut world.context));
+    let value = crate::test_world::fulfilled(super::response_json(&this, &[], &mut world.context));
     let answer = value
       .as_object()
       .map(|object| object.get(boa_engine::JsString::from("answer"), &mut world.context))
@@ -71,21 +71,21 @@ mod tests {
     // Test: an invalid body rejects with a `SyntaxError`; a second read rejects with a `TypeError`; a receiver
     // that is not a response rejects with "Illegal invocation"; the native itself returns `Ok` each time.
     // Justification: the shipped seams `.catch` a failed `json()`; a synchronous throw would skip that.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let bad = response("not json", &mut world)?;
-    let (kind, _) = crate::dom::test_world::rejection(
+    let (kind, _) = crate::test_world::rejection(
       super::response_json(&bad, &[], &mut world.context),
       &mut world.context,
     );
     std::assert_eq!(kind, "SyntaxError");
-    let (kind, message) = crate::dom::test_world::rejection(
+    let (kind, message) = crate::test_world::rejection(
       super::response_json(&bad, &[], &mut world.context),
       &mut world.context,
     );
     std::assert_eq!(kind, "TypeError");
     std::assert!(message.contains("already read"), "{message}");
     let foreign = boa_engine::JsValue::from(boa_engine::JsObject::with_null_proto());
-    let (kind, message) = crate::dom::test_world::rejection(
+    let (kind, message) = crate::test_world::rejection(
       super::response_json(&foreign, &[], &mut world.context),
       &mut world.context,
     );

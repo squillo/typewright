@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The recorded refusals, in order.
 pub fn read_refusals(
@@ -105,7 +106,7 @@ mod tests {
   }
 
   fn read(
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
   ) -> std::result::Result<std::vec::Vec<Refusal>, crate::harness_error::HarnessError> {
     super::read_refusals(&mut world.context)
   }
@@ -116,7 +117,7 @@ mod tests {
     // Test: a fresh host reads back an empty list.
     // Justification: the empty list is the answer for every session that never refused; it must not be an
     // error and must not invent a row.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     std::assert_eq!(read(&mut world)?, std::vec::Vec::<Refusal>::new());
     std::result::Result::Ok(())
   }
@@ -128,7 +129,7 @@ mod tests {
     // unimplemented host API and an unscripted POST read back as those four refusals, in that order.
     // Justification: the refusal list is part of a session's outcome; the core's variants carry exactly these
     // fields, and the order is the order the script asked for them.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     for cells in [
       ["unscripted_fetch", "GET", "https://example.test/a"].as_slice(),
       ["unknown_fetch_method", "patch", "https://example.test/b"].as_slice(),
@@ -139,7 +140,7 @@ mod tests {
       .as_slice(),
       ["unscripted_fetch", "POST", "https://example.test/c"].as_slice(),
     ] {
-      crate::dom::test_world::push_registry_row("refusals", cells, &mut world.context);
+      crate::test_world::push_registry_row("refusals", cells, &mut world.context);
     }
     std::assert_eq!(
       read(&mut world)?,
@@ -180,8 +181,8 @@ mod tests {
       std::vec!["unimplemented_host_api"],
       std::vec!["unimplemented_host_api", "a", "b"],
     ] {
-      let mut world = crate::dom::test_world::world();
-      crate::dom::test_world::push_registry_row("refusals", &cells, &mut world.context);
+      let mut world = crate::test_world::world();
+      crate::test_world::push_registry_row("refusals", &cells, &mut world.context);
       let message = defect(read(&mut world));
       std::assert!(
         message.contains("unknown kind or width"),
@@ -197,8 +198,8 @@ mod tests {
     // Test: `unscripted_fetch` with the method `BREW` fails the read, naming the method.
     // Justification: an UNSCRIPTED refusal is only ever recorded for a method that was already recognized, so
     // a row naming another is a corrupted registry, not a request the script made.
-    let mut world = crate::dom::test_world::world();
-    crate::dom::test_world::push_registry_row(
+    let mut world = crate::test_world::world();
+    crate::test_world::push_registry_row(
       "refusals",
       &["unscripted_fetch", "BREW", "https://example.test/a"],
       &mut world.context,

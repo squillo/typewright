@@ -18,6 +18,7 @@
 //!   check was dead (the first call refuses fewer than two), which made mutant `H10` equivalent. No behaviour
 //!   changed.
 //! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): the markup goes through `trusted_markup` before the position is checked, so an enforcing document records a minted text and refuses a string; two tests for it.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// The native `insertAdjacentHTML`.
 pub fn insert_adjacent_html(
@@ -25,7 +26,7 @@ pub fn insert_adjacent_html(
   arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
-  let element = crate::dom::this_object::this_object(this, "insertAdjacentHTML")?;
+  let element = crate::bind::this_object::this_object(this, "insertAdjacentHTML")?;
   crate::dom::attributes_of::attributes_of(&element, "insertAdjacentHTML", context)?;
   let position_text = crate::host::required_string::required_string(
     arguments,
@@ -78,8 +79,8 @@ pub fn insert_adjacent_html(
 
 /// Whether `element`'s parent is an element (not null, and not the document, which has no tag).
 fn has_element_parent(element: &boa_engine::JsObject, context: &mut boa_engine::Context) -> bool {
-  crate::dom::hidden::get_object(element, "__parent", context)
-    .is_some_and(|parent| crate::dom::hidden::get_string(&parent, "__tag", context).is_some())
+  crate::bind::hidden::get_object(element, "__parent", context)
+    .is_some_and(|parent| crate::bind::hidden::get_string(&parent, "__tag", context).is_some())
 }
 
 #[cfg(test)]
@@ -95,9 +96,9 @@ mod tests {
     // Justification: the DOM refuses any other word; the typed node cannot build one, so only a direct call
     // can pin it. A lenient match (trim, prefix) would accept a call a browser rejects.
     for bad in ["sideways", "", " afterend"] {
-      let mut world = crate::dom::test_world::world();
+      let mut world = crate::test_world::world();
       let this = boa_engine::JsValue::from(world.element.clone());
-      let (name, message) = crate::dom::test_world::refusal(
+      let (name, message) = crate::test_world::refusal(
         super::insert_adjacent_html(&this, &[text(bad), text("x")], &mut world.context),
         &mut world.context,
       );
@@ -122,9 +123,9 @@ mod tests {
     // Justification: WebIDL requires both; treating a missing markup as the string "undefined" would record
     // a write the page never made.
     for arguments in [std::vec![], std::vec![text("afterend")]] {
-      let mut world = crate::dom::test_world::world();
+      let mut world = crate::test_world::world();
       let this = boa_engine::JsValue::from(world.element.clone());
-      let (name, message) = crate::dom::test_world::refusal(
+      let (name, message) = crate::test_world::refusal(
         super::insert_adjacent_html(&this, &arguments, &mut world.context),
         &mut world.context,
       );
@@ -138,7 +139,7 @@ mod tests {
     // Test: `'BeforeEnd'` records the `BeforeEnd` position and the markup unchanged.
     // Justification: the standard matches the four words ASCII case-insensitively; the log holds the
     // normalized position, so a vector asserts one spelling.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let this = boa_engine::JsValue::from(world.element.clone());
     if let std::result::Result::Err(error) = super::insert_adjacent_html(
       &this,
@@ -170,7 +171,7 @@ mod tests {
     // throws, while the same call on the body (whose parent is `html`) records.
     // Justification: the DOM's rule is "parent is null or a Document"; the test element sits under the body,
     // so it cannot show the Document half of the rule, but the root can.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let document = match crate::dom::protos::entry("document", &mut world.context) {
       std::result::Result::Ok(document) => document,
       std::result::Result::Err(error) => std::panic!("document: {error:?}"),
@@ -185,7 +186,7 @@ mod tests {
       std::result::Result::Err(error) => std::panic!("{key}: {error:?}"),
     };
     let root = boa_engine::JsValue::from(read("documentElement", &mut world.context));
-    let (_, message) = crate::dom::test_world::refusal(
+    let (_, message) = crate::test_world::refusal(
       super::insert_adjacent_html(&root, &[text("beforebegin"), text("x")], &mut world.context),
       &mut world.context,
     );
@@ -202,9 +203,9 @@ mod tests {
     // Test: on a plain object the native throws a `TypeError` saying the receiver is not an element.
     // Justification: the method lives on the shared prototype, so a borrowed call on another object must
     // not reach the sink.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let plain = boa_engine::JsValue::from(boa_engine::JsObject::with_null_proto());
-    let (name, message) = crate::dom::test_world::refusal(
+    let (name, message) = crate::test_world::refusal(
       super::insert_adjacent_html(&plain, &[text("afterend"), text("x")], &mut world.context),
       &mut world.context,
     );
@@ -218,8 +219,8 @@ mod tests {
     // `TrustedHTML` minted from `<i>y</i>` records one write at `beforeend` of `<i>y</i>`.
     // Justification: that is the value the printed prelude passes when the page has `trustedTypes`; the effect must
     // be the text the policy minted, at the position given.
-    let mut world = crate::dom::test_world::enforcing_world();
-    let minted = crate::dom::test_world::trusted_html("<i>y</i>", &mut world.context)?;
+    let mut world = crate::test_world::enforcing_world();
+    let minted = crate::test_world::trusted_html("<i>y</i>", &mut world.context)?;
     let this = boa_engine::JsValue::from(world.element.clone());
     super::insert_adjacent_html(&this, &[text("beforeend"), minted], &mut world.context)?;
     match crate::host::read_effects::read_effects(&mut world.context) {
@@ -248,9 +249,9 @@ mod tests {
     // Trusted Types refusal and not the `SyntaxError`. A host that checked in the other order would report a
     // different failure than the page does.
     for position in ["beforeend", "sideways"] {
-      let mut world = crate::dom::test_world::enforcing_world();
+      let mut world = crate::test_world::enforcing_world();
       let this = boa_engine::JsValue::from(world.element.clone());
-      let (name, message) = crate::dom::test_world::refusal(
+      let (name, message) = crate::test_world::refusal(
         super::insert_adjacent_html(
           &this,
           &[text(position), text("<i>y</i>")],

@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// A detached copy of `node`.
 pub fn clone_tree(
@@ -16,7 +17,7 @@ pub fn clone_tree(
 ) -> boa_engine::JsResult<boa_engine::JsObject> {
   let copy = match crate::dom::node_kind::node_kind(node, context) {
     std::option::Option::Some(crate::dom::node_kind::NodeKind::Element) => {
-      let tag = crate::dom::hidden::get_string(node, "__tag", context).unwrap_or_default();
+      let tag = crate::bind::hidden::get_string(node, "__tag", context).unwrap_or_default();
       let copy = crate::dom::make_element::make_element(&tag, context)?;
       let from = crate::dom::attributes_of::attributes_of(node, "cloneNode", context)?;
       for key in from.own_property_keys(context)? {
@@ -32,7 +33,7 @@ pub fn clone_tree(
       copy
     }
     std::option::Option::Some(crate::dom::node_kind::NodeKind::Text) => {
-      let data = crate::dom::hidden::get_string(node, "__text", context).unwrap_or_default();
+      let data = crate::bind::hidden::get_string(node, "__text", context).unwrap_or_default();
       crate::dom::make_text::make_text(&data, context)?
     }
     std::option::Option::Some(crate::dom::node_kind::NodeKind::Fragment) => {
@@ -60,14 +61,14 @@ mod tests {
     // Test: cloning the document is refused with a message saying this kind of node cannot be cloned.
     // Justification: the document is the one object the host registers by name; a second copy would be a
     // document nothing refers to, and the registry would still answer for the first.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let document = match crate::dom::protos::entry("document", &mut world.context) {
       std::result::Result::Ok(document) => document,
       std::result::Result::Err(error) => std::panic!("document: {error:?}"),
     };
     let result =
       super::clone_tree(&document, true, &mut world.context).map(boa_engine::JsValue::from);
-    let (_, message) = crate::dom::test_world::refusal(result, &mut world.context);
+    let (_, message) = crate::test_world::refusal(result, &mut world.context);
     std::assert!(message.contains("cannot be cloned"), "{message}");
   }
 }

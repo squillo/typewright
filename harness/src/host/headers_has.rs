@@ -8,6 +8,7 @@
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): the brand is the hidden `__is_headers` slot (a `Response` holds a `__headers` slot of its own and used to pass); unit tests.
 //! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): answers from the headers the object holds, through the core's `ResponseHeaders`; a name that is not an HTTP token is a `TypeError` (DH-3).
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// The native `Headers.prototype.has`.
 pub fn headers_has(
@@ -18,7 +19,8 @@ pub fn headers_has(
   let object = this
     .as_object()
     .filter(|object| {
-      crate::dom::hidden::get(object, "__is_headers", context).is_ok_and(|value| value.to_boolean())
+      crate::bind::hidden::get(object, "__is_headers", context)
+        .is_ok_and(|value| value.to_boolean())
     })
     .ok_or_else(|| crate::host::type_error::type_error("Illegal invocation"))?;
   let asked =
@@ -28,7 +30,7 @@ pub fn headers_has(
     typewright::domain::vectors::host::header_name::HeaderName::new(&asked).map_err(|_| {
       crate::host::type_error::type_error("Failed to execute 'has' on 'Headers': Invalid name")
     })?;
-  let pairs = crate::dom::hidden::get(&object, "__pairs", context)?;
+  let pairs = crate::bind::hidden::get(&object, "__pairs", context)?;
   let headers = crate::host::header_pairs::from_value(&pairs, context)?;
   std::result::Result::Ok(boa_engine::JsValue::from(headers.has(&name)))
 }
@@ -45,7 +47,7 @@ mod tests {
     // Justification: Scott's ruling DH-3 (2026-11-01) and his per-edit word of 2026-11-15: a browser throws
     // here, so answering as if the header were merely absent would be a false green. The empty name was an
     // element of `every_name_is_absent_from_an_empty_headers` until D3.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let headers =
       boa_engine::JsValue::from(crate::host::make_headers::make_headers(&mut world.context)?);
     for argument in [string(""), string("a b")] {
@@ -68,7 +70,7 @@ mod tests {
   fn a_header_the_response_carries_is_found_whatever_the_case() -> boa_engine::JsResult<()> {
     // Test: on a `Headers` holding `X-Proof: abc`, a lookup in another case finds it and another name does not.
     // Justification: D3's point: a scripted response carries headers, and a browser matches names without case.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let held = typewright::domain::vectors::host::response_headers::ResponseHeaders::new(&[(
       "X-Proof", "abc",
     )])
@@ -90,7 +92,7 @@ mod tests {
     // `undefined` (looked up as the name "undefined").
     // Justification: this `Headers` holds none, so `false` is the true answer; the boolean (not
     // `null`, not `undefined`) is the standard's return type.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let headers =
       boa_engine::JsValue::from(crate::host::make_headers::make_headers(&mut world.context)?);
     for argument in [
@@ -108,10 +110,10 @@ mod tests {
   fn the_name_is_required() -> boa_engine::JsResult<()> {
     // Test: `has()` with no argument is a `TypeError` that names `has`, `Headers` and the missing argument.
     // Justification: the standard requires one argument; answering `false` would pass a seam that forgot it.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let headers =
       boa_engine::JsValue::from(crate::host::make_headers::make_headers(&mut world.context)?);
-    let (kind, message) = crate::dom::test_world::refusal(
+    let (kind, message) = crate::test_world::refusal(
       super::headers_has(&headers, &[], &mut world.context),
       &mut world.context,
     );
@@ -128,9 +130,9 @@ mod tests {
     // Test: `undefined`, a number, a plain object, `Headers.prototype` and a `Response` are each refused.
     // Justification: the same brand check as `get`; a `Response` has a `__headers` slot (the `Headers` it holds) and must
     // not pass for a `Headers`.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     for (label, receiver) in crate::host::test_receivers::not_a_headers(&mut world.context)? {
-      let (kind, message) = crate::dom::test_world::refusal(
+      let (kind, message) = crate::test_world::refusal(
         super::headers_has(&receiver, &[string("x")], &mut world.context),
         &mut world.context,
       );

@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The native `getElementById`.
 pub fn get_element_by_id(
@@ -15,7 +16,7 @@ pub fn get_element_by_id(
   arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
-  let receiver = crate::dom::this_object::this_object(
+  let receiver = crate::bind::this_object::this_object(
     this,
     typewright::domain::ts_module::host_member::GET_ELEMENT_BY_ID,
   )?;

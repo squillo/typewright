@@ -29,6 +29,7 @@
 //! - 2026-11-18T16:40:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's word "Yes, register Name"): `Name` registered, last.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T05:35:07Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Port + two adapters"): docs only. The shape names the crossing port and its two adapters; no registration changed.
+//! - 2026-11-20T14:59:24Z @AI(PRD-875-EXT TW-10 E4, the sibling session shape): `EnvironmentSession` registered, last, as its sibling `ScriptSession` is.
 
 hexser::hex_register_domain!(
   crate::domain::artifact::script_artifact::ScriptArtifact,
@@ -96,5 +97,9 @@ hexser::hex_register_domain!(
 );
 hexser::hex_register_domain!(
   crate::domain::js_literal::name::Name,
+  hexser::Role::ValueObject
+);
+hexser::hex_register_domain!(
+  crate::domain::vectors::environment_session::EnvironmentSession,
   hexser::Role::ValueObject
 );

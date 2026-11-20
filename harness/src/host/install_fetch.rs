@@ -10,6 +10,7 @@
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
 //! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
 //! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): each row's headers are stored as pairs in a second registry list, `fetch_row_headers`, in the rows' order; the row list keeps its four cells, so the test that pins it is unchanged.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// Installs fetch from `fixture`'s rows and location.
 pub fn install_fetch(
@@ -59,40 +60,40 @@ pub fn install_fetch(
     )),
     context,
   )?;
-  let response = crate::dom::install_interface::install_interface(
+  let response = crate::bind::install_interface::install_interface(
     "Response",
     std::option::Option::None,
     &registry,
     context,
   )?;
-  let headers = crate::dom::install_interface::install_interface(
+  let headers = crate::bind::install_interface::install_interface(
     "Headers",
     std::option::Option::None,
     &registry,
     context,
   )?;
-  crate::dom::define_method::define_method(
+  crate::bind::define_method::define_method(
     &response,
     "json",
     crate::host::response_json::response_json,
     0,
     context,
   )?;
-  crate::dom::define_method::define_method(
+  crate::bind::define_method::define_method(
     &response,
     "text",
     crate::host::response_text::response_text,
     0,
     context,
   )?;
-  crate::dom::define_method::define_method(
+  crate::bind::define_method::define_method(
     &headers,
     "get",
     crate::host::headers_get::headers_get,
     1,
     context,
   )?;
-  crate::dom::define_method::define_method(
+  crate::bind::define_method::define_method(
     &headers,
     "has",
     crate::host::headers_has::headers_has,
@@ -103,7 +104,7 @@ pub fn install_fetch(
     .iter()
     .enumerate()
   {
-    crate::dom::define_accessor::define_accessor(
+    crate::bind::define_accessor::define_accessor(
       &response,
       name,
       crate::host::response_getter::response_getter(index),
@@ -129,12 +130,12 @@ mod tests {
     // row per scripted row, in order.
     // Justification: `resolve_fetch_url` and `fetch_answer` read exactly these; a row stored in another
     // order, or with its fields shuffled, would be answered differently from what the vector scripted.
-    let mut world = crate::dom::test_world::world_serving(std::vec![
-      crate::dom::test_world::row(Method::Get, "https://example.test/a", 200, "one"),
-      crate::dom::test_world::row(Method::Post, "https://example.test/b", 201, ""),
+    let mut world = crate::test_world::world_serving(std::vec![
+      crate::test_world::row(Method::Get, "https://example.test/a", 200, "one"),
+      crate::test_world::row(Method::Post, "https://example.test/b", 201, ""),
     ]);
     std::assert_eq!(
-      crate::dom::test_world::registry_rows("fetch_rows", &mut world.context),
+      crate::test_world::registry_rows("fetch_rows", &mut world.context),
       std::vec![
         std::vec!["GET", "https://example.test/a", "200", "one"],
         std::vec!["POST", "https://example.test/b", "201", ""],
@@ -159,7 +160,7 @@ mod tests {
     // and `Headers.prototype` has `get` and `has`; every `Response` member is a getter with no setter.
     // Justification: these are the surfaces the shipped seams use; a member that was a plain writable
     // property would let a script overwrite `status` and make a later assertion pass for the wrong reason.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let global = world.context.global_object();
     let fetch = global.get(boa_engine::JsString::from("fetch"), &mut world.context)?;
     std::assert!(fetch.as_callable().is_some());
@@ -180,7 +181,7 @@ mod tests {
     }
     let response = crate::host::registry::entry("Response", &mut world.context)?;
     for name in crate::host::response_members::RESPONSE_MEMBERS {
-      let descriptor = crate::dom::test_world::descriptor(&response, name, &mut world.context)?
+      let descriptor = crate::test_world::descriptor(&response, name, &mut world.context)?
         .unwrap_or_else(|| std::panic!("Response.prototype has no `{name}`"));
       let getter = descriptor.get(boa_engine::JsString::from("get"), &mut world.context)?;
       let setter = descriptor.get(boa_engine::JsString::from("set"), &mut world.context)?;

@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// `headers` as an array of `[name, value]` arrays, in order.
 pub fn to_value(
@@ -76,7 +77,7 @@ mod tests {
     // Test: two headers written by `to_value` come back equal from `from_value`; `undefined` reads as none.
     // Justification: the registry and every `Headers` object hold this shape; a lost or reordered pair
     // would change what a script reads.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let headers = typewright::domain::vectors::host::response_headers::ResponseHeaders::new(&[
       ("X-Proof", "p"),
       ("Content-Length", "2"),
@@ -95,7 +96,7 @@ mod tests {
   fn a_value_the_core_would_refuse_is_refused_here_too() {
     // Test: a list holding `Set-Cookie`, a non-list, and a list of non-pairs are each a `TypeError`.
     // Justification: a tampered registry must not smuggle in a header the core's constructor refuses.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let string = |text: &str| boa_engine::JsValue::from(boa_engine::JsString::from(text));
     let pair = boa_engine::JsValue::from(boa_engine::object::builtins::JsArray::from_iter(
       [string("Set-Cookie"), string("a=b")],

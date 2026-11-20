@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// A promise holding `result`.
 pub fn to_promise(
@@ -30,13 +31,13 @@ mod tests {
   fn a_success_is_a_fulfilled_promise_holding_the_value() -> boa_engine::JsResult<()> {
     // Test: `Ok(42)` becomes an already-fulfilled promise of 42.
     // Justification: `fetch` and the body readers settle through this; the value must arrive unchanged.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let promise = super::to_promise(
       std::result::Result::Ok(boa_engine::JsValue::from(42)),
       &mut world.context,
     );
     std::assert_eq!(
-      crate::dom::test_world::fulfilled(promise).as_number(),
+      crate::test_world::fulfilled(promise).as_number(),
       std::option::Option::Some(42.0)
     );
     std::result::Result::Ok(())
@@ -49,12 +50,12 @@ mod tests {
     // function itself returns `Ok`.
     // Justification: `fetch` never throws synchronously; a failure is a rejection, so the seam's `.catch`
     // runs. A conversion that propagated the error would throw out of `fetch(...)` instead.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let promise = super::to_promise(
       std::result::Result::Err(crate::host::type_error::type_error("boom")),
       &mut world.context,
     );
-    let (kind, message) = crate::dom::test_world::rejection(promise, &mut world.context);
+    let (kind, message) = crate::test_world::rejection(promise, &mut world.context);
     std::assert_eq!((kind.as_str(), message.as_str()), ("TypeError", "boom"));
     std::result::Result::Ok(())
   }

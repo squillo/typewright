@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// An empty, detached fragment.
 pub fn make_fragment(
@@ -15,20 +16,20 @@ pub fn make_fragment(
   fragment.set_prototype(std::option::Option::Some(prototype));
   let children = boa_engine::object::builtins::JsArray::new(context)?;
   let listeners = boa_engine::object::builtins::JsArray::new(context)?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &fragment,
     "__kind",
     boa_engine::JsValue::from(boa_engine::JsString::from("fragment")),
     context,
   )?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &fragment,
     "__children",
     boa_engine::JsValue::from(children),
     context,
   )?;
-  crate::dom::hidden::set(&fragment, "__parent", boa_engine::JsValue::null(), context)?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(&fragment, "__parent", boa_engine::JsValue::null(), context)?;
+  crate::bind::hidden::set(
     &fragment,
     "__listeners",
     boa_engine::JsValue::from(listeners),

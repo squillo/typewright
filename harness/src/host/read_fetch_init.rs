@@ -10,6 +10,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The `(method, body)` the script gave, each `None` when it gave none.
 pub fn read_fetch_init(
@@ -84,7 +85,7 @@ mod tests {
     // Test: no second argument, `undefined`, `null`, `{}` and `{ method: undefined }` each give (None, None).
     // Justification: every one of these is "the defaults" in the standard (a GET with no body); a reader that
     // saw `null` as an object, or `undefined` as the method "undefined", would turn a plain GET into a refusal.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let url = string("/x");
     let empty = object(&[], &mut world.context);
     let undefined_method = object(
@@ -113,7 +114,7 @@ mod tests {
     // Justification: normalizing belongs to `FetchMethod::from_request` (one place), and what is a valid body
     // is the caller's call; this reader must not lose the difference between "" and none, nor coerce an object
     // into `[object Object]` before the caller can see it is not a string.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let url = string("/x");
     let post = object(
       &[("method", string("post")), ("body", string("{\"a\":1}"))],
@@ -164,9 +165,9 @@ mod tests {
     // Test: a string and a number as the second argument each throw a `TypeError` naming `RequestInit`.
     // Justification: the standard converts the second argument to a dictionary and refuses a primitive; a
     // reader that ignored it would send a request the script did not mean (and drop its `method`).
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     for init in [string("POST"), boa_engine::JsValue::from(1)] {
-      let (kind, message) = crate::dom::test_world::refusal(
+      let (kind, message) = crate::test_world::refusal(
         read(&[string("/x"), init], &mut world.context).map(|_| boa_engine::JsValue::undefined()),
         &mut world.context,
       );

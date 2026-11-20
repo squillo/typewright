@@ -5,13 +5,14 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:41:48Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The listeners of `node` (empty when it has none or is not an event target).
 pub fn listeners_of(
   node: &boa_engine::JsObject,
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<std::vec::Vec<crate::dom::listener::Listener>> {
-  let stored = match crate::dom::hidden::get_object(node, "__listeners", context) {
+  let stored = match crate::bind::hidden::get_object(node, "__listeners", context) {
     std::option::Option::Some(stored) => stored,
     std::option::Option::None => return std::result::Result::Ok(std::vec::Vec::new()),
   };

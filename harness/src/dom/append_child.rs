@@ -10,6 +10,7 @@
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): the body is `insert_node` (one validated insert for
 //!   `appendChild` and `insertBefore`), so a text node or a fragment can be appended. `parentNode` is no longer a
 //!   data property written here: it is an accessor on `Node.prototype` that reads the hidden parent.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The native `appendChild`.
 pub fn append_child(
@@ -17,7 +18,7 @@ pub fn append_child(
   arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
-  let parent = crate::dom::this_object::this_object(this, "appendChild")?;
+  let parent = crate::bind::this_object::this_object(this, "appendChild")?;
   let child = crate::dom::node_argument::node_argument(arguments, 0, "appendChild", context)?;
   crate::dom::insert_node::insert_node(
     &parent,

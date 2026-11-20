@@ -9,6 +9,7 @@
 //! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `JsArray::new` returns a `JsResult`.
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): no `parentNode` data property: it is an accessor on
 //!   `Node.prototype` that reads the hidden parent (a data property here would shadow it and go stale).
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// A detached element for `tag`.
 pub fn make_element(
@@ -30,31 +31,31 @@ pub fn make_element(
   let attributes = boa_engine::JsObject::with_null_proto();
   let children = boa_engine::object::builtins::JsArray::new(context)?;
   let listeners = boa_engine::object::builtins::JsArray::new(context)?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &element,
     "__tag",
     boa_engine::JsValue::from(boa_engine::JsString::from(lowered.as_str())),
     context,
   )?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &element,
     "__attrs",
     boa_engine::JsValue::from(attributes),
     context,
   )?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &element,
     "__children",
     boa_engine::JsValue::from(children),
     context,
   )?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &element,
     "__listeners",
     boa_engine::JsValue::from(listeners),
     context,
   )?;
-  crate::dom::hidden::set(&element, "__parent", boa_engine::JsValue::null(), context)?;
+  crate::bind::hidden::set(&element, "__parent", boa_engine::JsValue::null(), context)?;
   element.create_data_property_or_throw(
     boa_engine::JsString::from("tagName"),
     boa_engine::JsValue::from(boa_engine::JsString::from(

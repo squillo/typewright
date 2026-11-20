@@ -17,6 +17,7 @@
 //! Revision History
 //! - 2026-11-08T22:40:32Z @AI(PRD-875-EXT A2, lane H): NEW.
 //! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The native `publish`.
 pub fn publish(
@@ -47,7 +48,7 @@ mod tests {
     // Justification: a publish that wrote a fixed name, or a fixed value, or a copy of an object would
     // still publish "something"; two distinct names and values in one session, and an `equals` on the
     // object, are what tell the passed name and the passed value apart from any constant.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let object = boa_engine::JsObject::with_null_proto();
     let this = boa_engine::JsValue::undefined();
     super::publish(
@@ -89,7 +90,7 @@ mod tests {
     // Justification: the call is an expression statement in every printed script, so its value is never
     // read by a script today; returning the value or a boolean would be a second, unpinned contract that
     // a real-browser executor would have to match, so the answer is fixed at `undefined`.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     for value in [
       boa_engine::JsValue::from(5),
       boa_engine::JsValue::null(),
@@ -111,7 +112,7 @@ mod tests {
     // defines as non-writable is a `TypeError` carrying the engine's own message, and the old value stays.
     // Justification: a write the engine refuses must not look like a success (the harness's contract is
     // that every refusal is typed, never a pass), and the value that was there must still be there.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let global = world.context.global_object();
     global.define_property_or_throw(
       boa_engine::JsString::from("locked"),
@@ -123,7 +124,7 @@ mod tests {
       &mut world.context,
     )?;
     for name in ["window", "locked"] {
-      let (kind, message) = crate::dom::test_world::refusal(
+      let (kind, message) = crate::test_world::refusal(
         super::publish(
           &boa_engine::JsValue::undefined(),
           &[string(name), boa_engine::JsValue::from(2)],

@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The native setter of `Text.prototype.data`.
 pub fn set_data(
@@ -15,7 +16,7 @@ pub fn set_data(
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
   let text = this
     .as_object()
-    .filter(|object| crate::dom::hidden::get_string(object, "__text", context).is_some())
+    .filter(|object| crate::bind::hidden::get_string(object, "__text", context).is_some())
     .ok_or_else(|| crate::host::type_error::type_error("Illegal invocation"))?;
   let value = arguments
     .first()
@@ -26,7 +27,7 @@ pub fn set_data(
   } else {
     value.to_string(context)?.to_std_string_escaped()
   };
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &text,
     "__text",
     boa_engine::JsValue::from(boa_engine::JsString::from(data.as_str())),

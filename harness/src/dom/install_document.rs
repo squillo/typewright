@@ -13,6 +13,7 @@
 //!   browser does. Found by the mutation gate (D21): nothing could tell "the document is a parent" from
 //!   "the document is an element" while no element sat above the body.
 //! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `JsArray::new` returns a `JsResult`.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// Creates and registers the document.
 pub fn install_document(
@@ -31,13 +32,13 @@ pub fn install_document(
   document.set_prototype(std::option::Option::Some(prototype));
   let children = boa_engine::object::builtins::JsArray::new(context)?;
   let listeners = boa_engine::object::builtins::JsArray::new(context)?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &document,
     "__children",
     boa_engine::JsValue::from(children),
     context,
   )?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &document,
     "__listeners",
     boa_engine::JsValue::from(listeners),

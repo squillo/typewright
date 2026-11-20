@@ -12,6 +12,7 @@
 //! - 2026-11-18T23:12:58Z @AI(PRD-875-EXT lane H, hexser 0.6 to 0.7, on Scott's word "Yes, all ten in 1.1.70, in parallel"): the graph cell `the_architecture_graph_has_no_findings`, with an arm that shows the reader reports a dangling edge.
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Port + two adapters"): the cell `each_crossing_adapter_proves_the_crossing_port`, with an arm that shows the edge check can fail.
+//! - 2026-11-20T14:59:24Z @AI(PRD-875-EXT TW-10 E4, the sibling session shape): `EnvironmentSession` added, last, to the registered value objects.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -38,7 +39,7 @@ extern crate serde_reflection as _;
 type Failure = std::boxed::Box<dyn std::error::Error>;
 
 /// The value objects `src/hex_arch.rs` registers, by type name.
-const REGISTERED: [&str; 17] = [
+const REGISTERED: [&str; 18] = [
   "ScriptArtifact",
   "ScriptSession",
   "SessionOutcome",
@@ -56,6 +57,7 @@ const REGISTERED: [&str; 17] = [
   "Environment",
   "EnvironmentProfile",
   "Name",
+  "EnvironmentSession",
 ];
 
 /// The node hexser's inventory holds for a type of this crate named `type_name`, if any.

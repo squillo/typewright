@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// Inserts `node` at `index` among `parent`'s children.
 pub fn link_node(
@@ -17,7 +18,7 @@ pub fn link_node(
   let mut children = crate::dom::children_of::children_of(parent, context)?;
   children.insert(index.min(children.len()), node.clone());
   crate::dom::write_children::write_children(parent, &children, context)?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     node,
     "__parent",
     boa_engine::JsValue::from(parent.clone()),

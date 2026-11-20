@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T03:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// A storage area holding `seed`, whose prototype is `prototype`.
 pub fn make_storage(
@@ -26,7 +27,7 @@ pub fn make_storage(
     }
   }
   crate::host::write_entries::write_entries(&holder, &pairs, context)?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &target,
     "__state",
     boa_engine::JsValue::from(holder),

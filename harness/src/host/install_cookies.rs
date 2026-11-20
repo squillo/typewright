@@ -7,13 +7,14 @@
 //!
 //! Revision History
 //! - 2026-10-24T03:15:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:01:21Z @AI(PRD-875-EXT TW-10 E4, the per-environment world): the document is a parameter, the world's own (it was looked up in the DOM's registry), so the host names no DOM module.
 
-/// Installs the cookie jar seeded from `env` on the document.
+/// Installs the cookie jar seeded from `env` on `document`, the world's document.
 pub fn install_cookies(
   env: &typewright::domain::vectors::host::host_env::HostEnv,
+  document: &boa_engine::JsObject,
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<()> {
-  let document = crate::dom::protos::entry("document", context)?;
   let mut pairs: std::vec::Vec<(std::string::String, std::string::String)> = std::vec::Vec::new();
   for cookie in &env.cookies.cookies {
     match pairs.iter_mut().find(|(stored, _)| stored == cookie.name()) {
@@ -24,7 +25,7 @@ pub fn install_cookies(
       )),
     }
   }
-  crate::host::write_cookies::write_cookies(&document, &pairs, context)?;
+  crate::host::write_cookies::write_cookies(document, &pairs, context)?;
   let getter = boa_engine::object::FunctionObjectBuilder::new(
     context.realm(),
     boa_engine::NativeFunction::from_fn_ptr(crate::host::cookie_get::cookie_get),

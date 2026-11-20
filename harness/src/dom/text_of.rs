@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The concatenated text of `node` and everything below it.
 pub fn text_of(
@@ -17,7 +18,7 @@ pub fn text_of(
   let mut stack = std::vec![node.clone()];
   while let std::option::Option::Some(current) = stack.pop() {
     if let std::option::Option::Some(data) =
-      crate::dom::hidden::get_string(&current, "__text", context)
+      crate::bind::hidden::get_string(&current, "__text", context)
     {
       text.push_str(&data);
       continue;

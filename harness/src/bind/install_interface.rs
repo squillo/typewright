@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:38:18Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): moved here from `dom/` unchanged, into `crate::bind`: the DOM and the host state both bind with it, so the host binds into a world with no DOM without naming the DOM's module.
 
 /// Builds the interface `name` (extending `parent`, already installed) and returns its prototype.
 pub fn install_interface(
@@ -19,7 +20,7 @@ pub fn install_interface(
   }
   let constructor = boa_engine::object::FunctionObjectBuilder::new(
     context.realm(),
-    boa_engine::NativeFunction::from_fn_ptr(crate::dom::illegal_constructor::illegal_constructor),
+    boa_engine::NativeFunction::from_fn_ptr(crate::bind::illegal_constructor::illegal_constructor),
   )
   .name(boa_engine::JsString::from(name))
   .length(0)

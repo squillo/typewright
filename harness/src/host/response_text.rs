@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The native `Response.prototype.text`.
 pub fn response_text(
@@ -24,27 +25,26 @@ mod tests {
     // reject (the native returns `Ok`), the first with "already read" and the second with "Illegal invocation".
     // Justification: `text()` is the raw body, unparsed and unescaped, delivered through a promise; its
     // failures are rejections for the same reason `fetch`'s are.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let this = boa_engine::JsValue::from(crate::host::make_response::make_response(
       200,
       "a \"b\" ☃",
       "https://example.test/x",
       &mut world.context,
     )?);
-    let text =
-      crate::dom::test_world::fulfilled(super::response_text(&this, &[], &mut world.context));
+    let text = crate::test_world::fulfilled(super::response_text(&this, &[], &mut world.context));
     std::assert_eq!(
       text.as_string().map(|text| text.to_std_string_escaped()),
       std::option::Option::Some(std::string::String::from("a \"b\" ☃"))
     );
-    let (kind, message) = crate::dom::test_world::rejection(
+    let (kind, message) = crate::test_world::rejection(
       super::response_text(&this, &[], &mut world.context),
       &mut world.context,
     );
     std::assert_eq!(kind, "TypeError");
     std::assert!(message.contains("already read"), "{message}");
     let foreign = boa_engine::JsValue::from(boa_engine::JsObject::with_null_proto());
-    let (_, message) = crate::dom::test_world::rejection(
+    let (_, message) = crate::test_world::rejection(
       super::response_text(&foreign, &[], &mut world.context),
       &mut world.context,
     );

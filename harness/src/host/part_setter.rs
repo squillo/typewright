@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T03:30:00Z @AI(PRD-875-EXT P1): NEW (split out of the first draft's `part_accessor`).
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The setter for the part at `index` of `LocationPart::ALL`.
 pub fn part_setter(index: usize) -> boa_engine::NativeFunction {
@@ -19,7 +20,7 @@ pub fn part_setter(index: usize) -> boa_engine::NativeFunction {
           part.name()
         )));
       }
-      let target = crate::dom::arg_string::arg_string(arguments, 0, context)?;
+      let target = crate::bind::arg_string::arg_string(arguments, 0, context)?;
       crate::host::navigate::navigate(
         this,
         typewright::domain::vectors::host::navigation_api::NavigationApi::HrefSet,

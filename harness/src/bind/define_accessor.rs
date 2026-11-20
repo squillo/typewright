@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): moved here from `dom/` unchanged, into `crate::bind`: the DOM and the host state both bind with it, so the host binds into a world with no DOM without naming the DOM's module.
 
 /// Defines `name` on `target`; with no `setter` the property is read-only.
 pub fn define_accessor(

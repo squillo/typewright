@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The native `insertBefore`.
 pub fn insert_before(
@@ -15,7 +16,7 @@ pub fn insert_before(
   arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
-  let parent = crate::dom::this_object::this_object(this, "insertBefore")?;
+  let parent = crate::bind::this_object::this_object(this, "insertBefore")?;
   if arguments.len() < 2 {
     return std::result::Result::Err(crate::host::type_error::type_error(&std::format!(
       "Failed to execute 'insertBefore' on 'Node': 2 arguments required, but only {} present.",

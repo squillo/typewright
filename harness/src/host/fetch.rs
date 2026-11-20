@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The native `fetch`.
 pub fn fetch(
@@ -23,7 +24,7 @@ pub fn fetch(
 #[cfg(test)]
 mod tests {
   fn call(
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
     arguments: &[boa_engine::JsValue],
   ) -> boa_engine::JsResult<boa_engine::JsValue> {
     super::fetch(
@@ -43,14 +44,14 @@ mod tests {
     // an object whose prototype is `Response.prototype`.
     // Justification: this is the whole success path of the global: argument to URL to row to a `Response`
     // the script's `.then` receives.
-    let mut world = crate::dom::test_world::world_serving(std::vec![crate::dom::test_world::row(
+    let mut world = crate::test_world::world_serving(std::vec![crate::test_world::row(
       typewright::domain::vectors::host::fetch_method::FetchMethod::Get,
       "https://example.test/a",
       200,
       "ok",
     )]);
     let result = call(&mut world, &[string("/a")]);
-    let value = crate::dom::test_world::fulfilled(result);
+    let value = crate::test_world::fulfilled(result);
     let prototype = crate::host::registry::entry("Response", &mut world.context)?;
     std::assert!(
       value
@@ -67,7 +68,7 @@ mod tests {
     // promise (the native itself returns `Ok`), with the TypeError each names.
     // Justification: `fetch` reports every failure through the promise; a synchronous throw would skip the
     // seam's `.catch` and surface as an uncaught error from a call a browser makes safely.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let with_body = {
       let mut initializer = boa_engine::object::ObjectInitializer::new(&mut world.context);
       initializer.property(
@@ -84,7 +85,7 @@ mod tests {
       (std::vec![string("/x"), with_body], "cannot have body"),
     ] {
       let (kind, message) =
-        crate::dom::test_world::rejection(call(&mut world, &arguments), &mut world.context);
+        crate::test_world::rejection(call(&mut world, &arguments), &mut world.context);
       std::assert_eq!(kind, "TypeError", "{wanted}");
       std::assert!(message.contains(wanted), "{wanted}: {message}");
     }

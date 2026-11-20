@@ -12,6 +12,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T21:20:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// A new `NodeList` holding `items` in order.
 pub fn make_node_list(
@@ -41,7 +42,7 @@ pub fn make_node_list(
       .configurable(false),
     context,
   )?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &list,
     "__nodeList",
     boa_engine::JsValue::from(true),
@@ -53,7 +54,7 @@ pub fn make_node_list(
 #[cfg(test)]
 mod tests {
   fn items(
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
     count: usize,
   ) -> std::vec::Vec<boa_engine::JsObject> {
     (0..count)
@@ -122,7 +123,7 @@ mod tests {
     // `length` is non-writable and non-configurable (the indices enumerable, `length` not).
     // Justification: a NodeList has no indexed setter, so an assignment to `list[0]` must be refused, not
     // taken; and `length` must be a fixed number, not a property a script can grow.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let held = items(&mut world, 3);
     let list = match super::make_node_list(&held, &mut world.context) {
       std::result::Result::Ok(list) => list,
@@ -168,7 +169,7 @@ mod tests {
   fn an_empty_list_has_length_zero_and_the_node_list_prototype() {
     // Test: no items gives length 0 and a prototype that is `NodeList.prototype`.
     // Justification: the empty case is the one a seam tests with `if (!list.length)`.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let list = match super::make_node_list(&[], &mut world.context) {
       std::result::Result::Ok(list) => list,
       std::result::Result::Err(error) => std::panic!("make_node_list: {error:?}"),

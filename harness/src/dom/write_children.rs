@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// Makes `children` the child list of `parent`.
 pub fn write_children(
@@ -16,7 +17,7 @@ pub fn write_children(
     children.iter().cloned().map(boa_engine::JsValue::from),
     context,
   );
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     parent,
     "__children",
     boa_engine::JsValue::from(rebuilt),

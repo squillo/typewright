@@ -14,6 +14,7 @@
 //!
 //! Revision History
 //! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// The native `createHTML` of `TrustedTypePolicy.prototype`.
 pub fn policy_create_html(
@@ -23,7 +24,7 @@ pub fn policy_create_html(
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
   let policy = match this.as_object() {
     std::option::Option::Some(policy)
-      if crate::dom::hidden::get(&policy, "__is_policy", context)?.to_boolean() =>
+      if crate::bind::hidden::get(&policy, "__is_policy", context)?.to_boolean() =>
     {
       policy
     }
@@ -33,7 +34,7 @@ pub fn policy_create_html(
       ));
     }
   };
-  let rule = crate::dom::hidden::get(&policy, "__create_html", context)?;
+  let rule = crate::bind::hidden::get(&policy, "__create_html", context)?;
   let rule = rule.as_callable().ok_or_else(|| {
     crate::host::type_error::type_error("createHTML: the policy was made with no createHTML rule")
   })?;
@@ -75,9 +76,9 @@ mod tests {
   /// A policy of the enforcing world made with `rule` as its `createHTML` (`undefined` for none).
   fn policy(
     rule: boa_engine::JsValue,
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
   ) -> boa_engine::JsValue {
-    match crate::dom::test_world::policy_with(rule, &mut world.context) {
+    match crate::test_world::policy_with(rule, &mut world.context) {
       std::result::Result::Ok(policy) => policy,
       std::result::Result::Err(error) => std::panic!("policy: {error:?}"),
     }
@@ -86,7 +87,7 @@ mod tests {
   /// A native rule from a plain function of the arguments it is called with.
   fn rule(
     function: boa_engine::native_function::NativeFunctionPointer,
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
   ) -> boa_engine::JsValue {
     boa_engine::JsValue::from(
       boa_engine::object::FunctionObjectBuilder::new(
@@ -101,7 +102,7 @@ mod tests {
   /// The text `markup`'s sink would record.
   fn data(
     value: &boa_engine::JsValue,
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
   ) -> std::string::String {
     match crate::host::trusted_markup::trusted_markup(value, "innerHTML", &mut world.context) {
       std::result::Result::Ok(std::option::Option::Some(text)) => text,
@@ -134,7 +135,7 @@ mod tests {
         std::format!("[{input}]"),
       )))
     }
-    let mut world = crate::dom::test_world::enforcing_world();
+    let mut world = crate::test_world::enforcing_world();
     let bracket = rule(bracket, &mut world);
     let policy = policy(bracket, &mut world);
     let minted = super::policy_create_html(&policy, &[text("<b>")], &mut world.context)?;
@@ -165,7 +166,7 @@ mod tests {
         arguments.len().to_string(),
       )))
     }
-    let mut world = crate::dom::test_world::enforcing_world();
+    let mut world = crate::test_world::enforcing_world();
     let count = rule(count, &mut world);
     let policy = policy(count, &mut world);
     let minted = super::policy_create_html(
@@ -199,7 +200,7 @@ mod tests {
     ) -> boa_engine::JsResult<boa_engine::JsValue> {
       std::result::Result::Ok(boa_engine::JsValue::undefined())
     }
-    let mut world = crate::dom::test_world::enforcing_world();
+    let mut world = crate::test_world::enforcing_world();
     for function in [
       null as boa_engine::native_function::NativeFunctionPointer,
       undefined,
@@ -226,16 +227,16 @@ mod tests {
         boa_engine::JsNativeError::range().with_message("the rule refused"),
       ))
     }
-    let mut world = crate::dom::test_world::enforcing_world();
+    let mut world = crate::test_world::enforcing_world();
     let bare = policy(boa_engine::JsValue::undefined(), &mut world);
-    let (error, message) = crate::dom::test_world::refusal(
+    let (error, message) = crate::test_world::refusal(
       super::policy_create_html(&bare, &[text("x")], &mut world.context),
       &mut world.context,
     );
     std::assert_eq!(error, "TypeError");
     std::assert!(message.contains("no createHTML rule"), "{message}");
     let plain = boa_engine::JsValue::from(boa_engine::JsObject::with_null_proto());
-    let (error, message) = crate::dom::test_world::refusal(
+    let (error, message) = crate::test_world::refusal(
       super::policy_create_html(&plain, &[text("x")], &mut world.context),
       &mut world.context,
     );
@@ -243,7 +244,7 @@ mod tests {
     std::assert!(message.contains("TrustedTypePolicy"), "{message}");
     let throws = rule(throws, &mut world);
     let throwing = policy(throws, &mut world);
-    let (error, message) = crate::dom::test_world::refusal(
+    let (error, message) = crate::test_world::refusal(
       super::policy_create_html(&throwing, &[text("x")], &mut world.context),
       &mut world.context,
     );

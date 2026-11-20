@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The minted text `value` stands for at the sink `sink`, `None` when the host does not enforce, or the refusal.
 pub fn trusted_markup(
@@ -57,7 +58,7 @@ mod tests {
     // Test: in the default world (no Trusted Types), a string, `null` and a plain object each give `None`.
     // Justification: that host is every vector written before Trusted Types, and its sinks convert as they always
     // have; refusing there would fail every one of them.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     for value in [
       text("<b>x</b>"),
       boa_engine::JsValue::null(),
@@ -77,9 +78,9 @@ mod tests {
     // Test: two values minted through a policy, `<b>1</b>` then `<b>2</b>`, each give back their own text.
     // Justification: the lookup is by identity; a host that answered with the first row, or any row, would put
     // one policy result where another was written.
-    let mut world = crate::dom::test_world::enforcing_world();
-    let first = crate::dom::test_world::trusted_html("<b>1</b>", &mut world.context)?;
-    let second = crate::dom::test_world::trusted_html("<b>2</b>", &mut world.context)?;
+    let mut world = crate::test_world::enforcing_world();
+    let first = crate::test_world::trusted_html("<b>1</b>", &mut world.context)?;
+    let second = crate::test_world::trusted_html("<b>2</b>", &mut world.context)?;
     std::assert_eq!(
       super::trusted_markup(&second, "innerHTML", &mut world.context)?,
       std::option::Option::Some(std::string::String::from("<b>2</b>"))
@@ -98,8 +99,8 @@ mod tests {
     // `TrustedHTML.prototype` that no policy made are each a `TypeError` naming the sink and the requirement.
     // Justification: this is what `require-trusted-types-for 'script'` does in a browser. A look-alike passing
     // would mean a sink accepts markup no policy saw.
-    let mut world = crate::dom::test_world::enforcing_world();
-    let _minted = crate::dom::test_world::trusted_html("<b>x</b>", &mut world.context)?;
+    let mut world = crate::test_world::enforcing_world();
+    let _minted = crate::test_world::trusted_html("<b>x</b>", &mut world.context)?;
     let look_alike = boa_engine::JsObject::with_object_proto(world.context.intrinsics());
     look_alike.set_prototype(std::option::Option::Some(crate::host::registry::entry(
       "TrustedHTML",
@@ -117,7 +118,7 @@ mod tests {
           std::result::Result::Ok(found) => std::panic!("{value:?} was accepted as {found:?}"),
           std::result::Result::Err(error) => match error.into_opaque(&mut world.context) {
             std::result::Result::Ok(thrown) => {
-              crate::dom::test_world::describe(&thrown, &mut world.context)
+              crate::test_world::describe(&thrown, &mut world.context)
             }
             std::result::Result::Err(error) => std::panic!("the refusal is not a value: {error:?}"),
           },

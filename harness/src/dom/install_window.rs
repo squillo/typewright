@@ -13,6 +13,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T15:40:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// Makes the global object the window: an event target named `window` and `self`.
 pub fn install_window(
@@ -35,7 +36,7 @@ pub fn install_window(
     ));
   }
   let listeners = boa_engine::object::builtins::JsArray::new(context)?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &global,
     "__listeners",
     boa_engine::JsValue::from(listeners),

@@ -9,6 +9,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T21:20:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The members copied from `Array.prototype`, by name.
 const COPIED: [&str; 4] = ["forEach", "entries", "keys", "values"];
@@ -50,7 +51,7 @@ mod tests {
     // `slice`, `indexOf`, `push` or `join`.
     // Justification: copying (not rewriting) is what the standard says, and the absences are what keep a
     // NodeList from passing for an array.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let prototype = match crate::dom::protos::entry("NodeList", &mut world.context) {
       std::result::Result::Ok(prototype) => prototype,
       std::result::Result::Err(error) => std::panic!("NodeList.prototype: {error:?}"),

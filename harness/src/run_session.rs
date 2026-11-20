@@ -12,6 +12,11 @@
 //! reported in the outcome (`requested_specifiers`), and every one no stub was declared for is a
 //! recorded `Refusal`, so a refusal is part of what a vector must expect.
 //!
+//! A `ScriptSession` names no environment, so it runs in the world the harness has always built, which is the
+//! page's: the DOM and the whole host (`run_in_world` with `Environment::Page`). A failure is returned as the
+//! engine threw it, a name outside the page's profile included; a session that names its environment runs through
+//! `run_environment_session` instead (TW-10 E4).
+//!
 //! Revision History
 //! - 2026-10-23T15:02:48Z @AI(PRD-875-EXT P1): NEW. Classic scripts only; modules and host bindings follow.
 //! - 2026-10-23T19:40:00Z @AI(PRD-875-EXT P1): ES modules and stub modules are bound: the artifact runs
@@ -29,6 +34,9 @@
 //!   (`Unsupported`); `install_host` takes the whole fixture, the outcome's refusals gain the fetch refusals
 //!   (`read_refusals`), and its effects gain the recorded requests. Scott's per-edit permission covered the
 //!   one test that pinned the old refusal.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the per-environment world): the body moved to `run_in_world`,
+//!   which this calls with the page's environment, so the run is the one it was; the world is built by
+//!   `install_world`.
 
 /// Runs `session` to an outcome, or says why it cannot.
 pub fn run_session(
@@ -37,100 +45,8 @@ pub fn run_session(
   typewright::domain::vectors::session_outcome::SessionOutcome,
   crate::harness_error::HarnessError,
 > {
-  refuse_what_is_not_bound(session)?;
-  crate::check_stubs::check_stubs(&session.stub_modules)?;
-  let rejections = std::rc::Rc::new(crate::rejection_log::RejectionLog::default());
-  let loader = crate::stub_loader::StubLoader::new();
-  let clock = std::rc::Rc::new(boa_engine::context::time::FixedClock::from_millis(
-    crate::limits::CLOCK_START_MILLIS,
-  ));
-  let mut context =
-    crate::new_context::new_context(clock.clone(), rejections.clone(), loader.clone())?;
-  let log = crate::install_console::install_console(&mut context).map_err(|error| {
-    crate::harness_error::HarnessError::Context {
-      message: crate::describe_error::describe_error(&error, &mut context),
-    }
-  })?;
-  crate::dom::install_dom::install_dom(&mut context).map_err(|error| {
-    crate::harness_error::HarnessError::Context {
-      message: crate::describe_error::describe_error(&error, &mut context),
-    }
-  })?;
-  crate::host::install_host::install_host(&session.host, &mut context).map_err(|error| {
-    crate::harness_error::HarnessError::Context {
-      message: crate::describe_error::describe_error(&error, &mut context),
-    }
-  })?;
-  crate::register_stubs::register_stubs(&mut context, &loader, &session.stub_modules)?;
-  for (index, prelude) in session.preludes.iter().enumerate() {
-    let stage = std::format!("prelude {index}");
-    crate::eval_classic::eval_classic(&mut context, &stage, prelude.js())?;
-  }
-  match session.artifact.kind() {
-    typewright::domain::artifact::script_kind::ScriptKind::Classic => {
-      crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?
-    }
-    typewright::domain::artifact::script_kind::ScriptKind::Module => {
-      crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?
-    }
-  }
-  crate::drain_jobs::drain_jobs(&mut context, "jobs")?;
-  for (index, kickoff) in session.kickoffs.iter().enumerate() {
-    crate::kick_off::kick_off(&mut context, &clock, index, kickoff)?;
-  }
-  let values = session
-    .reads
-    .iter()
-    .map(|path| crate::read_one::read_one(&mut context, path))
-    .collect::<std::result::Result<std::vec::Vec<_>, _>>()?;
-  if let std::option::Option::Some(reason) = rejections.unhandled().into_iter().next() {
-    return std::result::Result::Err(crate::harness_error::HarnessError::ScriptFailed {
-      stage: std::string::String::from("jobs"),
-      message: std::format!("an unhandled promise rejection: {reason}"),
-    });
-  }
-  let console = crate::read_console::read_console(&log, &mut context).map_err(|error| {
-    crate::harness_error::HarnessError::ScriptFailed {
-      stage: std::string::String::from("console"),
-      message: crate::describe_error::describe_error(&error, &mut context),
-    }
-  })?;
-  let host = crate::host::read_env::read_env(&session.host.env, &mut context)?;
-  let effects = crate::host::read_effects::read_effects(&mut context)?;
-  let mut outcome = typewright::domain::vectors::session_outcome::SessionOutcome::empty(host);
-  outcome.effects = effects;
-  outcome.values = values;
-  outcome.console = console;
-  outcome.requested_specifiers = loader.requested();
-  outcome.refusals = loader.refusals();
-  // Fetch refusals follow the import refusals: an import is refused while the graph loads, before the script's own
-  // fetches run, so within each kind the order is the order it happened.
-  outcome
-    .refusals
-    .extend(crate::host::read_refusals::read_refusals(&mut context)?);
-  std::result::Result::Ok(outcome)
-}
-
-/// Refuses a session that declares what the harness has not bound or cannot start from: a prelude that
-/// is not classic, or a location that is not a URL.
-fn refuse_what_is_not_bound(
-  session: &typewright::domain::vectors::script_session::ScriptSession,
-) -> std::result::Result<(), crate::harness_error::HarnessError> {
-  let classic = typewright::domain::artifact::script_kind::ScriptKind::Classic;
-  if session
-    .preludes
-    .iter()
-    .any(|prelude| prelude.kind() != classic)
-  {
-    return std::result::Result::Err(crate::harness_error::HarnessError::Malformed {
-      reason: std::string::String::from("a prelude must be a classic script"),
-    });
-  }
-  let href = session.host.env.location.href();
-  if let std::result::Result::Err(error) = url::Url::parse(href) {
-    return std::result::Result::Err(crate::harness_error::HarnessError::Malformed {
-      reason: std::format!("the location `{href}` is not a URL: {error}"),
-    });
-  }
-  std::result::Result::Ok(())
+  crate::run_in_world::run_in_world(
+    session,
+    typewright::domain::environment::target_environment::Environment::Page,
+  )
 }

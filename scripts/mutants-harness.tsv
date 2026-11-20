@@ -1,8 +1,8 @@
 # mutants-harness.tsv: the mutation gate's list for the HARNESS and its DOM host (see mutate.sh; format as mutants.tsv).
 # H = harness (session, reads, console, rejections), D = the DOM host, S = the selector engine.
-H01-no-job-drain-after-load	harness/src/run_session.rs	crate::drain_jobs::drain_jobs(&mut context, "jobs")?;	();	1	-
-H02-prelude-never-runs	harness/src/run_session.rs	crate::eval_classic::eval_classic(&mut context, &stage, prelude.js())?;	let _ = (&stage, prelude);	1	-
-H04-rejections-unchecked	harness/src/run_session.rs	rejections.unhandled()	std::vec::Vec::<std::string::String>::new()	1	-
+H01-no-job-drain-after-load	harness/src/run_in_world.rs	crate::drain_jobs::drain_jobs(&mut context, "jobs")?;	();	1	-
+H02-prelude-never-runs	harness/src/run_in_world.rs	crate::eval_classic::eval_classic(&mut context, &stage, prelude.js())?;	let _ = (&stage, prelude);	1	-
+H04-rejections-unchecked	harness/src/run_in_world.rs	rejections.unhandled()	std::vec::Vec::<std::string::String>::new()	1	-
 H05-function-not-refused	harness/src/from_js.rs	if object.is_callable() {	if false {	1	-
 H06-cycle-unchecked	harness/src/from_js.rs	if stack.contains(object) {	if false {	1	-
 H07-rejection-never-recorded	harness/src/rejection_log.rs	self.pending.borrow_mut().push((promise.clone(), reason));	let _ = (promise, reason);	1	-
@@ -34,7 +34,7 @@ D17-play-leaves-paused	harness/src/dom/play.rs	boa_engine::JsValue::from(false),
 D18-pause-leaves-playing	harness/src/dom/pause.rs	boa_engine::JsValue::from(true),	boa_engine::JsValue::from(false),	1	-
 D19-event-bubbles-always	harness/src/dom/make_event.rs	boa_engine::JsValue::from(event.bubbles()),	boa_engine::JsValue::from(true),	1	-
 D20-event-has-no-target	harness/src/dom/make_event.rs	put("target", boa_engine::JsValue::from(target.clone()), context)?;	put("target", boa_engine::JsValue::null(), context)?;	1	-
-D21-document-counts-as-element	harness/src/dom/boa_node.rs	crate::dom::hidden::get_string(&parent, "__tag", cx).map(|_| BoaNode(parent))	std::option::Option::Some(BoaNode(parent))	1	-
+D21-document-counts-as-element	harness/src/dom/boa_node.rs	crate::bind::hidden::get_string(&parent, "__tag", cx).map(|_| BoaNode(parent))	std::option::Option::Some(BoaNode(parent))	1	-
 D22-query-selector-returns-last	harness/src/dom/query_selector.rs	for candidate in crate::dom::descendants::descendants(&root, context)? {	for candidate in crate::dom::descendants::descendants(&root, context)?.into_iter().rev() {	1	-
 S01-compounds-in-wrong-order	harness/src/selector_matches.rs	for needed in earlier.iter().rev() {	for needed in earlier.iter() {	1	-
 S02-attribute-value-by-prefix	harness/src/selector_matches.rs	(std::option::Option::Some(actual), std::option::Option::Some(wanted)) => actual == *wanted,	(std::option::Option::Some(actual), std::option::Option::Some(wanted)) => actual.starts_with(wanted.as_str()),	1	-
@@ -55,12 +55,12 @@ L10-pending-module-passes	harness/src/settle.rs	boa_engine::builtins::promise::P
 L11-classic-stub-allowed	harness/src/check_stubs.rs	if stub.source.kind() != module {	if false {	1	-
 L12-distinct-specifiers-are-duplicates	harness/src/check_stubs.rs	earlier.specifier == stub.specifier	earlier.specifier != stub.specifier	1	-
 L13-stubs-never-registered	harness/src/register_stubs.rs	loader.register(&stub.specifier, module);	let _ = (&stub.specifier, module);	1	-
-L14-requests-not-reported	harness/src/run_session.rs	outcome.requested_specifiers = loader.requested();	outcome.requested_specifiers = std::vec::Vec::new();	1	-
-L15-refusals-not-reported	harness/src/run_session.rs	outcome.refusals = loader.refusals();	outcome.refusals = std::vec::Vec::new();	1	-
-L16-stubs-not-checked	harness/src/run_session.rs	crate::check_stubs::check_stubs(&session.stub_modules)?;	();	1	-
-L17-stubs-not-parsed	harness/src/run_session.rs	crate::register_stubs::register_stubs(&mut context, &loader, &session.stub_modules)?;	();	1	-
-L18-module-run-as-classic	harness/src/run_session.rs	crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?	crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?	1	-
-L19-classic-run-as-module	harness/src/run_session.rs	crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?	crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?	1	-
+L14-requests-not-reported	harness/src/run_in_world.rs	outcome.requested_specifiers = loader.requested();	outcome.requested_specifiers = std::vec::Vec::new();	1	-
+L15-refusals-not-reported	harness/src/run_in_world.rs	outcome.refusals = loader.refusals();	outcome.refusals = std::vec::Vec::new();	1	-
+L16-stubs-not-checked	harness/src/run_in_world.rs	crate::check_stubs::check_stubs(&session.stub_modules)?;	();	1	-
+L17-stubs-not-parsed	harness/src/run_in_world.rs	crate::register_stubs::register_stubs(&mut context, &loader, &session.stub_modules)?;	();	1	-
+L18-module-run-as-classic	harness/src/run_in_world.rs	crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?	crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?	1	-
+L19-classic-run-as-module	harness/src/run_in_world.rs	crate::eval_classic::eval_classic(&mut context, "artifact", session.artifact.js())?	crate::eval_module::eval_module(&mut context, "artifact", session.artifact.js(), &loader)?	1	-
 L20-default-loader-reads-the-file-system	harness/src/new_context.rs	.module_loader(loader)	.module_loader(std::rc::Rc::new(boa_engine::module::SimpleModuleLoader::new(".").unwrap()))	1	-
 H18-the-depth-limit-is-never-enforced	harness/src/from_js.rs	if stack.len() >= MAX_DEPTH {	if false {	1	-
 H19-the-depth-limit-is-one-too-loose	harness/src/from_js.rs	stack.len() >= MAX_DEPTH	stack.len() > MAX_DEPTH	1	-
@@ -76,3 +76,20 @@ T01-the-shipped-open-read	src/examples/theme_hook.rs	  let closed = or(or(is(dar
 T02-system-is-not-a-theme	src/examples/theme_hook.rs	const THEMES: [&str; 3] = ["dark", "light", "system"];	const THEMES: [&str; 3] = ["dark", "light", "light"];	1	-
 T03-the-cookie-is-never-read	src/examples/theme_hook.rs	constant("theme", or(ident("newTheme")?, ident("cookieTheme")?))?,	constant("theme", ident("newTheme")?)?,	1	-
 T04-the-cookie-is-read-first	src/examples/theme_hook.rs	constant("theme", or(ident("newTheme")?, ident("cookieTheme")?))?,	constant("theme", or(ident("cookieTheme")?, ident("newTheme")?))?,	1	-
+# EW = the per-environment world and the typed run-time refusal (TW-10 E4).
+EW01-the-dom-goes-where-the-profile-lacks-it	harness/src/install_world.rs	  if !typewright::domain::environment::environment_profile::EnvironmentProfile::of(environment)	  if typewright::domain::environment::environment_profile::EnvironmentProfile::of(environment)	1	-
+EW02-a-windowless-world-has-no-host	harness/src/install_world.rs	    crate::host::install_host::install_host(fixture, std::option::Option::None, context)?;	    ();	1	-
+EW03-a-windowless-world-gets-storage	harness/src/host/install_host.rs	  crate::host::registry::install(context)?;	  crate::host::registry::install(context)?; crate::host::install_storage::install_storage(&fixture.env, context)?;	1	-
+EW04-the-document-loses-its-location	harness/src/host/install_location.rs	    document.create_data_property_or_throw(	    registry.create_data_property_or_throw(	1	-
+EW05-the-refusal-reads-the-profile-backwards	harness/src/outside_profile.rs	.filter(|capability| !profile.has(*capability))	.filter(|capability| profile.has(*capability))	1	-
+EW06-every-unbound-name-is-refused	harness/src/outside_profile.rs	.filter(|capability| !profile.has(*capability))	.filter(|_| true)	1	-
+EW07-the-engines-text-is-not-matched	harness/src/outside_profile.rs	"{}: {name} is not defined",	"{}: {name} is undefined",	1	-
+EW09-the-refusal-names-the-page	harness/src/outside_profile.rs	          environment,	          environment: typewright::domain::environment::target_environment::Environment::Page,	1	-
+EW10-the-refusal-names-the-dom	harness/src/outside_profile.rs	          capability,	          capability: typewright::domain::environment::capability::Capability::Dom,	1	-
+EW11-the-refusal-is-always-at-the-artifact	harness/src/outside_profile.rs	stage: stage.clone(),	stage: std::string::String::from("artifact"),	1	-
+EW12-a-windowless-world-may-seed-state	harness/src/run_in_world.rs	  if windowless && session.host.env != bare {	  if false && windowless && session.host.env != bare {	1	-
+EW13-a-window-may-not-seed-state	harness/src/run_in_world.rs	  if windowless && session.host.env != bare {	  if session.host.env != bare {	1	-
+EW14-the-run-is-not-classified	harness/src/run_environment_session.rs	.map_err(|failure| crate::outside_profile::outside_profile(failure, session.environment))	.map_err(|failure| failure)	1	-
+EW15-the-session-runs-in-the-page	harness/src/run_environment_session.rs	crate::run_in_world::run_in_world(&session.session, session.environment)	crate::run_in_world::run_in_world(&session.session, typewright::domain::environment::target_environment::Environment::Page)	1	-
+EW16-run-session-runs-in-a-worker	harness/src/run_session.rs	    typewright::domain::environment::target_environment::Environment::Page,	    typewright::domain::environment::target_environment::Environment::Worker,	1	-
+EW08-a-text-without-the-position-is-refused	harness/src/outside_profile.rs	.is_some_and(|position| position.starts_with(" ("))	.is_some_and(|position| position.starts_with(""))	1	-

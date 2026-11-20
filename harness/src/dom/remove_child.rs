@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// The native `removeChild`.
 pub fn remove_child(
@@ -14,12 +15,12 @@ pub fn remove_child(
   arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
-  let parent = crate::dom::this_object::this_object(this, "removeChild")?;
+  let parent = crate::bind::this_object::this_object(this, "removeChild")?;
   if crate::dom::node_kind::node_kind(&parent, context).is_none() {
     return std::result::Result::Err(crate::host::type_error::type_error("Illegal invocation"));
   }
   let child = crate::dom::node_argument::node_argument(arguments, 0, "removeChild", context)?;
-  if crate::dom::hidden::get_object(&child, "__parent", context).as_ref()
+  if crate::bind::hidden::get_object(&child, "__parent", context).as_ref()
     != std::option::Option::Some(&parent)
   {
     return std::result::Result::Err(crate::host::type_error::type_error(
@@ -39,10 +40,10 @@ mod tests {
     // Justification: the method lives on the shared prototype, so a borrowed call must be refused for what it
     // is; without the brand check the same call would fail later as "the node is not a child", which names
     // the wrong problem.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let plain = boa_engine::JsValue::from(boa_engine::JsObject::with_null_proto());
     let element = [boa_engine::JsValue::from(world.element.clone())];
-    let (name, message) = crate::dom::test_world::refusal(
+    let (name, message) = crate::test_world::refusal(
       super::remove_child(&plain, &element, &mut world.context),
       &mut world.context,
     );

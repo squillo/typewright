@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T03:15:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The cookies held on `document`.
 pub fn read_cookies(
@@ -9,7 +10,7 @@ pub fn read_cookies(
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<std::vec::Vec<(std::string::String, std::string::String)>> {
   let cookies = boa_engine::object::builtins::JsArray::from_object(
-    crate::dom::hidden::get(document, "__cookies", context)?
+    crate::bind::hidden::get(document, "__cookies", context)?
       .as_object()
       .ok_or_else(|| crate::host::type_error::type_error("the document has no cookie jar"))?,
   )?;

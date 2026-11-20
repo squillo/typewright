@@ -14,6 +14,7 @@
 //! Revision History
 //! - 2026-10-24T21:05:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): the value goes through `trusted_markup` first, so an enforcing document records a minted text and refuses a string; two tests for it.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// The native setter of `Element.prototype.innerHTML`.
 pub fn inner_html_set(
@@ -21,7 +22,7 @@ pub fn inner_html_set(
   arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
-  let element = crate::dom::this_object::this_object(this, "innerHTML")?;
+  let element = crate::bind::this_object::this_object(this, "innerHTML")?;
   crate::dom::attributes_of::attributes_of(&element, "innerHTML", context)?;
   let value = arguments
     .first()
@@ -45,7 +46,7 @@ pub fn inner_html_set(
 mod tests {
   /// The markup the effects log holds after `inner_html_set(value)` on the test element.
   fn recorded_for(value: boa_engine::JsValue) -> std::string::String {
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let this = boa_engine::JsValue::from(world.element.clone());
     if let std::result::Result::Err(error) =
       super::inner_html_set(&this, &[value], &mut world.context)
@@ -97,9 +98,9 @@ mod tests {
     // and the effects log stays empty.
     // Justification: the accessor is shared by every element through the prototype, so a plain object (or the
     // prototype itself) must not be allowed to write to the sink.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let plain = boa_engine::JsValue::from(boa_engine::JsObject::with_null_proto());
-    let (name, message) = crate::dom::test_world::refusal(
+    let (name, message) = crate::test_world::refusal(
       super::inner_html_set(
         &plain,
         &[boa_engine::JsValue::from(boa_engine::JsString::from("x"))],
@@ -121,8 +122,8 @@ mod tests {
     // exactly one `InnerHtml` write of `<b>x</b>`.
     // Justification: that is the value the printed prelude passes when the page has `trustedTypes`. The effect must
     // be the text the policy minted, not the object's string form.
-    let mut world = crate::dom::test_world::enforcing_world();
-    let minted = crate::dom::test_world::trusted_html("<b>x</b>", &mut world.context)?;
+    let mut world = crate::test_world::enforcing_world();
+    let minted = crate::test_world::trusted_html("<b>x</b>", &mut world.context)?;
     let this = boa_engine::JsValue::from(world.element.clone());
     super::inner_html_set(&this, &[minted], &mut world.context)?;
     match crate::host::read_effects::read_effects(&mut world.context) {
@@ -150,9 +151,9 @@ mod tests {
       boa_engine::JsValue::from(boa_engine::JsString::from("<b>x</b>")),
       boa_engine::JsValue::null(),
     ] {
-      let mut world = crate::dom::test_world::enforcing_world();
+      let mut world = crate::test_world::enforcing_world();
       let this = boa_engine::JsValue::from(world.element.clone());
-      let (name, message) = crate::dom::test_world::refusal(
+      let (name, message) = crate::test_world::refusal(
         super::inner_html_set(&this, std::slice::from_ref(&value), &mut world.context),
         &mut world.context,
       );

@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// A detached text node with `data`.
 pub fn make_text(
@@ -16,20 +17,20 @@ pub fn make_text(
   let text = boa_engine::JsObject::with_object_proto(context.intrinsics());
   text.set_prototype(std::option::Option::Some(prototype));
   let listeners = boa_engine::object::builtins::JsArray::new(context)?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &text,
     "__kind",
     boa_engine::JsValue::from(boa_engine::JsString::from("text")),
     context,
   )?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &text,
     "__text",
     boa_engine::JsValue::from(boa_engine::JsString::from(data)),
     context,
   )?;
-  crate::dom::hidden::set(&text, "__parent", boa_engine::JsValue::null(), context)?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(&text, "__parent", boa_engine::JsValue::null(), context)?;
+  crate::bind::hidden::set(
     &text,
     "__listeners",
     boa_engine::JsValue::from(listeners),

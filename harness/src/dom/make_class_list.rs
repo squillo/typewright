@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// A token list bound to `element`.
 pub fn make_class_list(
@@ -14,7 +15,7 @@ pub fn make_class_list(
   let prototype = crate::dom::protos::entry("DOMTokenList", context)?;
   let list = boa_engine::JsObject::with_object_proto(context.intrinsics());
   list.set_prototype(std::option::Option::Some(prototype));
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &list,
     "__element",
     boa_engine::JsValue::from(element.clone()),

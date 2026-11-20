@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T16:50:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The attribute table of `element`.
 pub fn attributes_of(
@@ -13,7 +14,7 @@ pub fn attributes_of(
   method: &str,
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsObject> {
-  crate::dom::hidden::get_object(element, "__attrs", context).ok_or_else(|| {
+  crate::bind::hidden::get_object(element, "__attrs", context).ok_or_else(|| {
     boa_engine::JsError::from(
       boa_engine::JsNativeError::typ()
         .with_message(std::format!("{method}: the receiver is not an element")),

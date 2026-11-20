@@ -19,6 +19,7 @@
 //!
 //! Revision History
 //! - 2026-11-08T22:39:59Z @AI(PRD-875-EXT A2, lane H): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The one identifier-valid spelling whose assignment re-points the global object's prototype.
 const PROTO: &str = "__proto__";
@@ -67,7 +68,7 @@ mod tests {
     context: &mut boa_engine::Context,
   ) -> (std::string::String, std::string::String) {
     let result = super::published_name(arguments, context).map(|text| string(&text));
-    crate::dom::test_world::refusal(result, context)
+    crate::test_world::refusal(result, context)
   }
 
   #[test]

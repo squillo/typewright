@@ -1,7 +1,7 @@
 //! The DOM host: a minimal DOM bound into Boa with its safe APIs (SQUILLO_BOOK ch15 §527).
 //!
 //! Elements are ordinary Boa objects with real prototype chains (so `instanceof` is genuine); their
-//! state is in non-enumerable own properties (`hidden`); every method is a plain native function acting
+//! state is in non-enumerable own properties (`crate::bind::hidden`); every method is a plain native function acting
 //! on `this`. No unsafe code, no lock, no state outside the engine heap. Selectors are the exact
 //! grammar of `crate::selector`; anything else is refused.
 //!
@@ -15,10 +15,10 @@
 //! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): `NodeList` declared: `make_node_list`, `node_list_item`, `install_node_list`, `query_selector_all`.
 //! - 2026-10-24T21:15:00Z @AI(PRD-875-EXT P1): the HTML sinks declared: `inner_html_set` and `inner_html_get`,
 //!   `outer_html_refuse`, `insert_adjacent_html`.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): `arg_string`, `define_accessor`, `define_method`, `hidden`, `illegal_constructor`, `install_interface` and `this_object` moved to `crate::bind`, and `test_world` to the crate root; the rest cites them there.
 
 pub mod add_event_listener;
 pub mod append_child;
-pub mod arg_string;
 pub mod attributes_of;
 pub mod boa_node;
 pub mod call_listeners;
@@ -37,8 +37,6 @@ pub mod contains;
 pub mod create_document_fragment;
 pub mod create_element;
 pub mod create_text_node;
-pub mod define_accessor;
-pub mod define_method;
 pub mod descendants;
 pub mod dispatch_event;
 pub mod edge_child_getter;
@@ -56,8 +54,6 @@ pub mod get_node_type;
 pub mod get_parent_node;
 pub mod get_text_content;
 pub mod has_attribute;
-pub mod hidden;
-pub mod illegal_constructor;
 pub mod inner_html_get;
 pub mod inner_html_set;
 pub mod insert_adjacent_html;
@@ -66,7 +62,6 @@ pub mod insert_node;
 pub mod install_accessors;
 pub mod install_document;
 pub mod install_dom;
-pub mod install_interface;
 pub mod install_methods;
 pub mod install_node_accessors;
 pub mod install_node_list;
@@ -110,10 +105,7 @@ pub mod set_data;
 pub mod set_text_content;
 pub mod sibling_getter;
 pub mod sibling_of;
-#[cfg(test)]
-pub(crate) mod test_world;
 pub mod text_of;
-pub mod this_object;
 pub mod unlink_node;
 pub mod write_attribute;
 pub mod write_children;

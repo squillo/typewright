@@ -9,6 +9,7 @@
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
 //! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): returns the matched `FetchRow` (the `(status, body)` tuple is gone) and reads the row's headers from the registry's `fetch_row_headers` list, by the row's index. The tests' helper maps the row back to `(status, body)`, so no expected value changed.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The row that answers `method` on `url`, if any does: one type crosses, with its status, body and headers.
 pub fn fetch_answer(
@@ -74,7 +75,7 @@ mod tests {
   type Method = typewright::domain::vectors::host::fetch_method::FetchMethod;
 
   fn answer(
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
     method: Method,
     url: &str,
   ) -> boa_engine::JsResult<std::option::Option<(u16, std::string::String)>> {
@@ -91,7 +92,7 @@ mod tests {
 
   /// A row holding `cells`, as the registry stores one.
   fn cells(
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
     cells: std::vec::Vec<boa_engine::JsValue>,
   ) -> boa_engine::JsValue {
     boa_engine::JsValue::from(boa_engine::object::builtins::JsArray::from_iter(
@@ -102,7 +103,7 @@ mod tests {
 
   /// Replaces the registry's rows with `rows`, as a corrupted registry would hold them.
   fn tamper(
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
     rows: std::vec::Vec<boa_engine::JsValue>,
   ) -> boa_engine::JsResult<()> {
     let list = boa_engine::object::builtins::JsArray::from_iter(rows, &mut world.context);
@@ -125,11 +126,11 @@ mod tests {
     // answer with their own status and body (`""` for the 204).
     // Justification: the rule is the core's "first row that matches"; the pair returned is what `fetch`
     // turns into a `Response`, so the status and the body must be the matched row's own.
-    let mut world = crate::dom::test_world::world_serving(std::vec![
-      crate::dom::test_world::row(Method::Get, "https://example.test/a", 200, "one"),
-      crate::dom::test_world::row(Method::Get, "https://example.test/a", 500, "dup"),
-      crate::dom::test_world::row(Method::Get, "https://example.test/e", 500, "boom ☃"),
-      crate::dom::test_world::row(Method::Get, "https://example.test/n", 204, ""),
+    let mut world = crate::test_world::world_serving(std::vec![
+      crate::test_world::row(Method::Get, "https://example.test/a", 200, "one"),
+      crate::test_world::row(Method::Get, "https://example.test/a", 500, "dup"),
+      crate::test_world::row(Method::Get, "https://example.test/e", 500, "boom ☃"),
+      crate::test_world::row(Method::Get, "https://example.test/n", 204, ""),
     ]);
     std::assert_eq!(
       answer(&mut world, Method::Get, "https://example.test/a")?,
@@ -152,7 +153,7 @@ mod tests {
     // different case in the path and a different host each answer nothing; no rows answers nothing.
     // Justification: there is no pattern, prefix or wildcard (the core's `FetchRow` contract), so a request
     // that differs in any byte is unscripted, and an empty script serves nothing.
-    let mut world = crate::dom::test_world::world_serving(std::vec![crate::dom::test_world::row(
+    let mut world = crate::test_world::world_serving(std::vec![crate::test_world::row(
       Method::Post,
       "https://example.test/a",
       201,
@@ -180,7 +181,7 @@ mod tests {
         "{url}"
       );
     }
-    let mut empty = crate::dom::test_world::world();
+    let mut empty = crate::test_world::world();
     std::assert_eq!(
       answer(&mut empty, Method::Get, "https://example.test/a")?,
       std::option::Option::None
@@ -240,7 +241,7 @@ mod tests {
         "is relative",
       ),
     ] {
-      let mut world = crate::dom::test_world::world();
+      let mut world = crate::test_world::world();
       // The first case is a row that is not an array at all; every other is an array of those cells.
       let row = if wanted == "a fetch row is not an array" {
         build[0].clone()
@@ -248,7 +249,7 @@ mod tests {
         cells(&mut world, build)
       };
       tamper(&mut world, std::vec![row])?;
-      let (kind, message) = crate::dom::test_world::refusal(
+      let (kind, message) = crate::test_world::refusal(
         answer(&mut world, Method::Get, url).map(|_| boa_engine::JsValue::undefined()),
         &mut world.context,
       );

@@ -20,6 +20,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// Inserts `node` into `parent` before `reference`; `method` names the caller in a message.
 pub fn insert_node(
@@ -76,10 +77,10 @@ pub fn insert_node(
         "a node cannot contain itself",
       ));
     }
-    cursor = crate::dom::hidden::get_object(&ancestor, "__parent", context);
+    cursor = crate::bind::hidden::get_object(&ancestor, "__parent", context);
   }
   if let std::option::Option::Some(known) = reference
-    && crate::dom::hidden::get_object(known, "__parent", context).as_ref()
+    && crate::bind::hidden::get_object(known, "__parent", context).as_ref()
       != std::option::Option::Some(parent)
   {
     return std::result::Result::Err(refuse(
@@ -124,7 +125,7 @@ mod tests {
     // object, and inserting a plain object into an element, are refused, and the element is left unchanged.
     // Justification: `node_argument` already filters non-nodes for the natives, so these two are reached only
     // through this function directly; it must hold the rules itself and not rely on its callers.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let element = world.element.clone();
     let document = match crate::dom::protos::entry("document", &mut world.context) {
       std::result::Result::Ok(document) => document,
@@ -132,9 +133,9 @@ mod tests {
     };
     let plain = boa_engine::JsObject::with_null_proto();
     let refused =
-      |result: boa_engine::JsResult<()>, world: &mut crate::dom::test_world::World| match result {
+      |result: boa_engine::JsResult<()>, world: &mut crate::test_world::World| match result {
         std::result::Result::Err(error) => {
-          crate::dom::test_world::refusal(std::result::Result::Err(error), &mut world.context)
+          crate::test_world::refusal(std::result::Result::Err(error), &mut world.context)
         }
         std::result::Result::Ok(()) => std::panic!("expected a refusal"),
       };

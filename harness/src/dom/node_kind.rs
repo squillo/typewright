@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// The kinds of node the host has.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,10 +27,10 @@ pub fn node_kind(
   node: &boa_engine::JsObject,
   context: &mut boa_engine::Context,
 ) -> std::option::Option<NodeKind> {
-  if crate::dom::hidden::get_string(node, "__tag", context).is_some() {
+  if crate::bind::hidden::get_string(node, "__tag", context).is_some() {
     return std::option::Option::Some(NodeKind::Element);
   }
-  match crate::dom::hidden::get_string(node, "__kind", context).as_deref() {
+  match crate::bind::hidden::get_string(node, "__kind", context).as_deref() {
     std::option::Option::Some("text") => return std::option::Option::Some(NodeKind::Text),
     std::option::Option::Some("fragment") => return std::option::Option::Some(NodeKind::Fragment),
     _ => {}
@@ -50,8 +51,8 @@ mod tests {
     // list, the prototype and the global object (the window) are not nodes.
     // Justification: every tree operation asks this first; a wrong answer would let a window, a NodeList or a
     // plain object be inserted into the tree, or refuse a real node.
-    let mut world = crate::dom::test_world::world();
-    let kind = |object: &boa_engine::JsObject, world: &mut crate::dom::test_world::World| {
+    let mut world = crate::test_world::world();
+    let kind = |object: &boa_engine::JsObject, world: &mut crate::test_world::World| {
       super::node_kind(object, &mut world.context)
     };
     let element = world.element.clone();

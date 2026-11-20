@@ -14,6 +14,7 @@
 //!
 //! Revision History
 //! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// The native `createPolicy` of the enforcing host's `trustedTypes`.
 pub fn create_policy(
@@ -23,7 +24,7 @@ pub fn create_policy(
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
   match this.as_object() {
     std::option::Option::Some(factory)
-      if crate::dom::hidden::get(&factory, "__is_policy_factory", context)?.to_boolean() => {}
+      if crate::bind::hidden::get(&factory, "__is_policy_factory", context)?.to_boolean() => {}
     _ => {
       return std::result::Result::Err(crate::host::type_error::type_error(
         "createPolicy: the receiver is not the TrustedTypePolicyFactory",
@@ -66,20 +67,20 @@ pub fn create_policy(
     "TrustedTypePolicy",
     context,
   )?));
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &policy,
     "__is_policy",
     boa_engine::JsValue::from(true),
     context,
   )?;
-  crate::dom::hidden::set(&policy, "__create_html", rule, context)?;
+  crate::bind::hidden::set(&policy, "__create_html", rule, context)?;
   std::result::Result::Ok(boa_engine::JsValue::from(policy))
 }
 
 #[cfg(test)]
 mod tests {
   /// The enforcing world's `trustedTypes`.
-  fn factory(world: &mut crate::dom::test_world::World) -> boa_engine::JsValue {
+  fn factory(world: &mut crate::test_world::World) -> boa_engine::JsValue {
     match world.context.global_object().get(
       boa_engine::JsString::from("trustedTypes"),
       &mut world.context,
@@ -92,7 +93,7 @@ mod tests {
   /// `{ createHTML: rule }`.
   fn options(
     rule: boa_engine::JsValue,
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
   ) -> boa_engine::JsValue {
     let options = boa_engine::JsObject::with_object_proto(world.context.intrinsics());
     if let std::result::Result::Err(error) = options.create_data_property_or_throw(
@@ -116,9 +117,9 @@ mod tests {
     // `TrustedTypePolicy` prototype and the policy brand.
     // Justification: the header says `'allow-duplicates'`, and every printed script holding a sink makes its own
     // policy, so a page with two such scripts asks twice; refusing the second would break the second script.
-    let mut world = crate::dom::test_world::enforcing_world();
+    let mut world = crate::test_world::enforcing_world();
     let factory = factory(&mut world);
-    let rule = crate::dom::test_world::identity_rule(&mut world.context);
+    let rule = crate::test_world::identity_rule(&mut world.context);
     let options = options(rule, &mut world);
     let first = super::create_policy(
       &factory,
@@ -141,7 +142,7 @@ mod tests {
           .is_some_and(|found| boa_engine::JsObject::equals(&found, &prototype))
       );
       std::assert!(
-        crate::dom::hidden::get(policy, "__is_policy", &mut world.context)?.to_boolean()
+        crate::bind::hidden::get(policy, "__is_policy", &mut world.context)?.to_boolean()
       );
     }
     std::result::Result::Ok(())
@@ -153,7 +154,7 @@ mod tests {
     // converts to `undefined`) are each refused with a `TypeError` that says the policy is disallowed.
     // Justification: the directive lists one name, and a browser matches it exactly; a host that trimmed, ignored
     // case or took a prefix would admit a policy the page's header refuses.
-    let mut world = crate::dom::test_world::enforcing_world();
+    let mut world = crate::test_world::enforcing_world();
     let factory = factory(&mut world);
     for name in [
       std::vec![text("")],
@@ -163,7 +164,7 @@ mod tests {
       std::vec![text("typewright2")],
       std::vec![],
     ] {
-      let (error, message) = crate::dom::test_world::refusal(
+      let (error, message) = crate::test_world::refusal(
         super::create_policy(&factory, &name, &mut world.context),
         &mut world.context,
       );
@@ -178,9 +179,9 @@ mod tests {
     // and missing or `null` options make a policy whose rule is `undefined`.
     // Justification: these are the dictionary rules a browser applies; a host that accepted a rule it cannot call
     // would fail later, at the sink, where the cause is harder to see.
-    let mut world = crate::dom::test_world::enforcing_world();
+    let mut world = crate::test_world::enforcing_world();
     let factory = factory(&mut world);
-    let (error, message) = crate::dom::test_world::refusal(
+    let (error, message) = crate::test_world::refusal(
       super::create_policy(
         &factory,
         &[text("typewright"), boa_engine::JsValue::from(5)],
@@ -191,7 +192,7 @@ mod tests {
     std::assert_eq!(error, "TypeError");
     std::assert!(message.contains("not an object"), "{message}");
     let not_callable = options(boa_engine::JsValue::from(5), &mut world);
-    let (error, message) = crate::dom::test_world::refusal(
+    let (error, message) = crate::test_world::refusal(
       super::create_policy(
         &factory,
         &[text("typewright"), not_callable],
@@ -210,7 +211,7 @@ mod tests {
         std::panic!("createPolicy returned a value that is not an object");
       };
       std::assert!(
-        crate::dom::hidden::get(&policy, "__create_html", &mut world.context)?.is_undefined()
+        crate::bind::hidden::get(&policy, "__create_html", &mut world.context)?.is_undefined()
       );
     }
     std::result::Result::Ok(())
@@ -221,9 +222,9 @@ mod tests {
     // Test: `createPolicy` called on a plain object is a `TypeError` naming the factory.
     // Justification: a browser's brand check refuses `createPolicy.call({}, …)`; a host that did not would pass a
     // call the page cannot make.
-    let mut world = crate::dom::test_world::enforcing_world();
+    let mut world = crate::test_world::enforcing_world();
     let plain = boa_engine::JsValue::from(boa_engine::JsObject::with_null_proto());
-    let (error, message) = crate::dom::test_world::refusal(
+    let (error, message) = crate::test_world::refusal(
       super::create_policy(&plain, &[text("typewright")], &mut world.context),
       &mut world.context,
     );

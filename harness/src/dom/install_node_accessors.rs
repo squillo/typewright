@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// Installs the node and text accessors.
 pub fn install_node_accessors(context: &mut boa_engine::Context) -> boa_engine::JsResult<()> {
@@ -39,7 +40,7 @@ pub fn install_node_accessors(context: &mut boa_engine::Context) -> boa_engine::
     ),
   ];
   for (name, getter) in read_only {
-    crate::dom::define_accessor::define_accessor(
+    crate::bind::define_accessor::define_accessor(
       &node,
       name,
       getter,
@@ -47,7 +48,7 @@ pub fn install_node_accessors(context: &mut boa_engine::Context) -> boa_engine::
       context,
     )?;
   }
-  crate::dom::define_accessor::define_accessor(
+  crate::bind::define_accessor::define_accessor(
     &node,
     "textContent",
     boa_engine::NativeFunction::from_fn_ptr(crate::dom::get_text_content::get_text_content),
@@ -57,7 +58,7 @@ pub fn install_node_accessors(context: &mut boa_engine::Context) -> boa_engine::
     context,
   )?;
   let text = crate::dom::protos::entry("Text", context)?;
-  crate::dom::define_accessor::define_accessor(
+  crate::bind::define_accessor::define_accessor(
     &text,
     "data",
     boa_engine::NativeFunction::from_fn_ptr(crate::dom::get_data::get_data),
@@ -77,7 +78,7 @@ mod tests {
     // on an ELEMENT (a node, but not a text node).
     // Justification: these are shared by every node through the prototype, so a borrowed call on another object
     // must be refused and not answered; the model cannot build a foreign receiver, so a direct call pins it.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let plain = boa_engine::JsValue::from(boa_engine::JsObject::with_null_proto());
     let node_natives: [(&str, boa_engine::NativeFunction); 9] = [
       (
@@ -116,7 +117,7 @@ mod tests {
     ];
     for (name, native) in node_natives {
       let result = native.call(&plain, &[], &mut world.context);
-      let (kind, message) = crate::dom::test_world::refusal(result, &mut world.context);
+      let (kind, message) = crate::test_world::refusal(result, &mut world.context);
       std::assert_eq!(kind, "TypeError", "{name}");
       std::assert!(message.contains("Illegal invocation"), "{name}: {message}");
     }
@@ -134,7 +135,7 @@ mod tests {
     for (name, native) in data_natives {
       for receiver in [&plain, &element] {
         let result = native.call(receiver, &[], &mut world.context);
-        let (kind, message) = crate::dom::test_world::refusal(result, &mut world.context);
+        let (kind, message) = crate::test_world::refusal(result, &mut world.context);
         std::assert_eq!(kind, "TypeError", "{name}");
         std::assert!(message.contains("Illegal invocation"), "{name}: {message}");
       }

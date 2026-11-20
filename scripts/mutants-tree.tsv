@@ -5,7 +5,7 @@ N01-a-text-node-is-not-recognised	harness/src/dom/node_kind.rs	    std::option::
 N02-a-fragment-is-not-recognised	harness/src/dom/node_kind.rs	    std::option::Option::Some("fragment") => return std::option::Option::Some(NodeKind::Fragment),	    std::option::Option::Some("fragmnt") => return std::option::Option::Some(NodeKind::Fragment),	1	-
 N03-the-document-is-not-recognised	harness/src/dom/node_kind.rs	    std::result::Result::Ok(document) if document == *node => {	    std::result::Result::Ok(document) if false && document == *node => {	1	-
 N04-unlink-keeps-only-the-node	harness/src/dom/unlink_node.rs	      .filter(|sibling| sibling != node)	      .filter(|sibling| sibling == node)	1	-
-N05-unlink-leaves-the-parent-set	harness/src/dom/unlink_node.rs	  crate::dom::hidden::set(node, "__parent", boa_engine::JsValue::null(), context)?;	  let _ = node;	1	-
+N05-unlink-leaves-the-parent-set	harness/src/dom/unlink_node.rs	  crate::bind::hidden::set(node, "__parent", boa_engine::JsValue::null(), context)?;	  let _ = node;	1	-
 N06-link-ignores-the-index	harness/src/dom/link_node.rs	  children.insert(index.min(children.len()), node.clone());	  children.push(node.clone());	1	-
 N07-link-forgets-the-new-parent	harness/src/dom/link_node.rs	    "__parent",	    "__parentX",	1	-
 N08-a-text-node-may-be-a-documents-child	harness/src/dom/insert_node.rs	  if kind == crate::dom::node_kind::NodeKind::Text	  if false && kind == crate::dom::node_kind::NodeKind::Text	1	-

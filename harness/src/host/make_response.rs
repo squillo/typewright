@@ -10,6 +10,7 @@
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
 //! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): `make_response_of` takes the response's headers; `make_response` is the same with none.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// A response with `status`, body `text` and request `url`.
 pub fn make_response(
@@ -40,21 +41,21 @@ pub fn make_response_of(
   response.set_prototype(std::option::Option::Some(prototype));
   let headers = crate::host::make_headers::make_headers_of(held, context)?;
   let string = |value: &str| boa_engine::JsValue::from(boa_engine::JsString::from(value));
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &response,
     "__status",
     boa_engine::JsValue::from(u32::from(status)),
     context,
   )?;
-  crate::dom::hidden::set(&response, "__body", string(text), context)?;
-  crate::dom::hidden::set(&response, "__url", string(url), context)?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(&response, "__body", string(text), context)?;
+  crate::bind::hidden::set(&response, "__url", string(url), context)?;
+  crate::bind::hidden::set(
     &response,
     "__used",
     boa_engine::JsValue::from(false),
     context,
   )?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &response,
     "__headers",
     boa_engine::JsValue::from(headers),
@@ -71,7 +72,7 @@ mod tests {
     // enumerable.
     // Justification: `instanceof Response` and the brand checks depend on the prototype; a slot that showed up
     // in `Object.keys` or a `for..in` would leak the host's bookkeeping into the page's own data.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let response = super::make_response(201, "b", "https://example.test/x", &mut world.context)?;
     let prototype = crate::host::registry::entry("Response", &mut world.context)?;
     std::assert!(
@@ -86,7 +87,7 @@ mod tests {
       );
     }
     std::assert_eq!(
-      crate::dom::test_world::enumerable_keys(&response, &mut world.context)?,
+      crate::test_world::enumerable_keys(&response, &mut world.context)?,
       std::vec::Vec::<std::string::String>::new()
     );
     std::result::Result::Ok(())

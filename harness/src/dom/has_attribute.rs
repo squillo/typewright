@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The native `hasAttribute`.
 pub fn has_attribute(
@@ -11,7 +12,7 @@ pub fn has_attribute(
   arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
-  let element = crate::dom::this_object::this_object(this, "hasAttribute")?;
+  let element = crate::bind::this_object::this_object(this, "hasAttribute")?;
   let name = crate::host::required_string::required_string(
     arguments,
     0,

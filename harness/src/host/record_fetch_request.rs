@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// Appends a fetch-request row to the effects log.
 pub fn record_fetch_request(
@@ -43,7 +44,7 @@ mod tests {
     // `[fetch_request, METHOD, url, 1|0, body]`, in order.
     // Justification: this is the layout `read_effects` decodes; the flag is what keeps "no body" apart from
     // "an empty body", which are different requests on the wire.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     super::record_fetch_request(
       Method::Post,
       "https://example.test/a",
@@ -63,7 +64,7 @@ mod tests {
       &mut world.context,
     )?;
     std::assert_eq!(
-      crate::dom::test_world::registry_rows("effects", &mut world.context),
+      crate::test_world::registry_rows("effects", &mut world.context),
       std::vec![
         std::vec!["fetch_request", "POST", "https://example.test/a", "1", "b"],
         std::vec!["fetch_request", "GET", "https://example.test/b", "0", ""],

@@ -13,6 +13,7 @@
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): returns the parsed `url::Url` (was its serialization) so the
 //!   caller can drop the fragment for `Response.url`; unit tests.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// The resolved URL for `input`.
 pub fn resolve_fetch_url(
@@ -43,7 +44,7 @@ mod tests {
   }
 
   fn resolve(
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
     input: &boa_engine::JsValue,
   ) -> boa_engine::JsResult<std::string::String> {
     super::resolve_fetch_url(input, &mut world.context)
@@ -58,7 +59,7 @@ mod tests {
     // kept, an upper-case host is lower-cased and an empty path becomes `/`.
     // Justification: this is the `FetchRow` URL contract (what `new Request(input).url` returns), the key the
     // core matches on; a join that treated the document as a directory would ask for `/app/page/data`.
-    let mut world = crate::dom::test_world::world_at("https://a.example/app/page?q=1#h");
+    let mut world = crate::test_world::world_at("https://a.example/app/page?q=1#h");
     for (input, expected) in [
       ("/v1/x", "https://a.example/v1/x"),
       ("data", "https://a.example/app/data"),
@@ -79,7 +80,7 @@ mod tests {
     // Test: `/x#frag` resolves with the fragment `frag`.
     // Justification: `Request.url` keeps the fragment and the caller derives `Response.url` (which does not)
     // from this value; stripping here would make the request's recorded URL lose what the script wrote.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let resolved = super::resolve_fetch_url(&string("/x#frag"), &mut world.context)?;
     std::assert_eq!(resolved.fragment(), std::option::Option::Some("frag"));
     std::result::Result::Ok(())
@@ -90,7 +91,7 @@ mod tests {
     // Test: the number `5` resolves as `5`, and `undefined` as `undefined`.
     // Justification: `fetch(5)` converts its argument with ToString before parsing, as the standard does; a
     // host that refused non-strings would reject a call a browser makes (to a URL that then fails to match).
-    let mut world = crate::dom::test_world::world_at("https://a.example/app/page");
+    let mut world = crate::test_world::world_at("https://a.example/app/page");
     std::assert_eq!(
       resolve(&mut world, &boa_engine::JsValue::from(5))?,
       "https://a.example/app/5"
@@ -108,9 +109,9 @@ mod tests {
     // and quotes the argument.
     // Justification: a URL that does not parse is the script's mistake, reported as a browser reports it,
     // never a host refusal and never a row.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     for input in ["http://", "http://exa mple.test/"] {
-      let (kind, message) = crate::dom::test_world::refusal(
+      let (kind, message) = crate::test_world::refusal(
         super::resolve_fetch_url(&string(input), &mut world.context)
           .map(|resolved| string(resolved.as_str())),
         &mut world.context,
@@ -129,13 +130,13 @@ mod tests {
     // document's location.
     // Justification: the base comes from the session's validated `HostLocation`; if the registry ever holds
     // something else the failure must say the DOCUMENT is wrong, not that the script's URL is.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     crate::host::registry::object(&mut world.context)?.create_data_property_or_throw(
       boa_engine::JsString::from("fetch_base"),
       string("not a url"),
       &mut world.context,
     )?;
-    let (kind, message) = crate::dom::test_world::refusal(
+    let (kind, message) = crate::test_world::refusal(
       super::resolve_fetch_url(&string("/x"), &mut world.context)
         .map(|resolved| string(resolved.as_str())),
       &mut world.context,

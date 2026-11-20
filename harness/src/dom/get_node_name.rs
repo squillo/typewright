@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The native getter of `Node.prototype.nodeName`.
 pub fn get_node_name(
@@ -12,7 +13,7 @@ pub fn get_node_name(
   let (node, kind) = crate::dom::node_receiver::node_receiver(this, context)?;
   let name = match kind {
     crate::dom::node_kind::NodeKind::Element => {
-      crate::dom::hidden::get_string(&node, "__tag", context)
+      crate::bind::hidden::get_string(&node, "__tag", context)
         .unwrap_or_default()
         .to_ascii_uppercase()
     }

@@ -12,6 +12,7 @@
 //! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. Session, outcome, vector and host data declared and filled.
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `json_member_order` declared.
 //! - 2026-11-12T17:27:30Z @AI(PRD-875-EXT TW-1 rung 6, Scott: "Yes, one full landing", 2026-11-12): the prose names the one Boa harness by its own name, `typewright-boa` (it said `squillo_tsgen_boa`, which is being removed); no code line changed.
+//! - 2026-11-20T14:00:43Z @AI(PRD-875-EXT TW-10 E4, the sibling session shape): `environment_session` declared.
 
 pub mod console_level;
 pub mod console_line;
@@ -28,3 +29,5 @@ pub mod script_session;
 pub mod script_source;
 pub mod session_outcome;
 pub mod stub_module;
+// TW-10 E4: a session and the environment it runs in, the sibling of `ScriptSession`.
+pub mod environment_session;

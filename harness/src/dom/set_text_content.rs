@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The native setter of `Node.prototype.textContent`.
 pub fn set_text_content(
@@ -28,7 +29,7 @@ pub fn set_text_content(
   match kind {
     crate::dom::node_kind::NodeKind::Document => {}
     crate::dom::node_kind::NodeKind::Text => {
-      crate::dom::hidden::set(
+      crate::bind::hidden::set(
         &node,
         "__text",
         boa_engine::JsValue::from(boa_engine::JsString::from(text.as_str())),

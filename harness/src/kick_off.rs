@@ -8,6 +8,7 @@
 //! - 2026-10-23T15:42:04Z @AI(PRD-875-EXT P1): `Dispatch` (the core's last-position variant) handled: the event is dispatched
 //!   at the node the path names.
 //! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): `AdvanceTime` handled (`host::advance_time`); the clock is a parameter.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// Runs `kickoff` (position `index`).
 pub fn kick_off(
@@ -69,7 +70,7 @@ fn dispatch_at(
   let node = crate::walk_path::walk_path(target, context)
     .ok()
     .and_then(|value| value.as_object())
-    .filter(|object| crate::dom::hidden::get_object(object, "__listeners", context).is_some())
+    .filter(|object| crate::bind::hidden::get_object(object, "__listeners", context).is_some())
     .ok_or_else(|| crate::harness_error::HarnessError::NotAnEventTarget {
       index,
       path: target.to_string(),

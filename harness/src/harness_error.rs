@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:00:30Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:03:28Z @AI(PRD-875-EXT TW-10 E4, the typed run-time refusal): `OutsideProfile`, LAST.
 
 /// A session that could not be run to an outcome.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -58,5 +59,14 @@ pub enum HarnessError {
   Unsupported {
     /// What was declared.
     what: std::string::String,
+  },
+  /// A script named a name outside its environment's profile (TW-10 E4): the audit's own refusal, read from the
+  /// run instead of left as the engine's raw `ReferenceError`. Only `run_environment_session` returns it.
+  #[error("{stage} failed: {refusal}")]
+  OutsideProfile {
+    /// Which step of the session failed (`prelude 0`, `artifact`, `jobs`, `kickoff 1`, ...).
+    stage: std::string::String,
+    /// The name, the capability it is filed under, and the environment that lacks it.
+    refusal: typewright::domain::environment::environment_refusal::EnvironmentRefusal,
   },
 }

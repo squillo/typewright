@@ -10,14 +10,15 @@
 //!
 //! Revision History
 //! - 2026-10-24T03:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The holder of the storage area `this`, or a `TypeError` when `this` is not a Storage object.
 pub fn storage_holder(
   this: &boa_engine::JsValue,
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsObject> {
-  let object = crate::dom::this_object::this_object(this, "Storage")?;
-  crate::dom::hidden::get(&object, "__state", context)?
+  let object = crate::bind::this_object::this_object(this, "Storage")?;
+  crate::bind::hidden::get(&object, "__state", context)?
     .as_object()
     .ok_or_else(|| crate::host::type_error::type_error("Illegal invocation"))
 }

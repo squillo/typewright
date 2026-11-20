@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T21:20:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// The native `NodeList.prototype.item`.
 pub fn node_list_item(
@@ -17,7 +18,7 @@ pub fn node_list_item(
   let list = this
     .as_object()
     .filter(|object| {
-      crate::dom::hidden::get(object, "__nodeList", context)
+      crate::bind::hidden::get(object, "__nodeList", context)
         .map(|value| value.to_boolean())
         .unwrap_or(false)
     })
@@ -53,9 +54,9 @@ mod tests {
     // required.
     // Justification: the method lives on the shared prototype, so a borrowed call must be refused; and a
     // missing index must not read as 0 (`undefined` converts to 0 in a lenient host).
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let plain = boa_engine::JsValue::from(boa_engine::JsObject::with_null_proto());
-    let (name, message) = crate::dom::test_world::refusal(
+    let (name, message) = crate::test_world::refusal(
       super::node_list_item(&plain, &[boa_engine::JsValue::from(0)], &mut world.context),
       &mut world.context,
     );
@@ -65,7 +66,7 @@ mod tests {
       std::result::Result::Ok(list) => boa_engine::JsValue::from(list),
       std::result::Result::Err(error) => std::panic!("list: {error:?}"),
     };
-    let (name, message) = crate::dom::test_world::refusal(
+    let (name, message) = crate::test_world::refusal(
       super::node_list_item(&list, &[], &mut world.context),
       &mut world.context,
     );

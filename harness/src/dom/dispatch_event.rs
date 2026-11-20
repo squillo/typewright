@@ -11,6 +11,7 @@
 //! - 2026-10-23T15:41:48Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T15:40:00Z @AI(PRD-875-EXT P1): the window is the last node of an attached tree's path (and a
 //!   dispatch at the document has it as its only ancestor).
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// Dispatches `event` at `target`.
 pub fn dispatch_event(
@@ -20,9 +21,9 @@ pub fn dispatch_event(
 ) -> boa_engine::JsResult<()> {
   let object = crate::dom::make_event::make_event(target, event, context)?;
   let mut ancestors = std::vec::Vec::new();
-  let mut cursor = crate::dom::hidden::get_object(target, "__parent", context);
+  let mut cursor = crate::bind::hidden::get_object(target, "__parent", context);
   while let std::option::Option::Some(node) = cursor {
-    cursor = crate::dom::hidden::get_object(&node, "__parent", context);
+    cursor = crate::bind::hidden::get_object(&node, "__parent", context);
     ancestors.push(node);
   }
   let document = crate::dom::protos::entry("document", context)?;

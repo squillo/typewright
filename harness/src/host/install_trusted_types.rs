@@ -16,6 +16,7 @@
 //!
 //! Revision History
 //! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// Installs `trustedTypes` when `fixture`'s document enforces Trusted Types.
 pub fn install_trusted_types(
@@ -42,7 +43,7 @@ pub fn install_trusted_types(
     context,
   )?;
   let policy = boa_engine::JsObject::with_object_proto(context.intrinsics());
-  crate::dom::define_method::define_method(
+  crate::bind::define_method::define_method(
     &policy,
     "createHTML",
     crate::host::policy_create_html::policy_create_html,
@@ -55,14 +56,14 @@ pub fn install_trusted_types(
     context,
   )?;
   let factory = boa_engine::JsObject::with_object_proto(context.intrinsics());
-  crate::dom::define_method::define_method(
+  crate::bind::define_method::define_method(
     &factory,
     "createPolicy",
     crate::host::create_policy::create_policy,
     1,
     context,
   )?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &factory,
     "__is_policy_factory",
     boa_engine::JsValue::from(true),
@@ -80,7 +81,7 @@ pub fn install_trusted_types(
 mod tests {
   /// The string keys of the global object's own properties, in creation order.
   fn global_keys(
-    world: &mut crate::dom::test_world::World,
+    world: &mut crate::test_world::World,
   ) -> boa_engine::JsResult<std::vec::Vec<std::string::String>> {
     let keys = world
       .context
@@ -105,7 +106,7 @@ mod tests {
     // `trusted_html` list.
     // Justification: the printed prelude tests `typeof trustedTypes === 'undefined'`; a global here would send every
     // existing vector down the enforcing path, and the list is how a sink decides to refuse a string.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     std::assert!(
       !global_keys(&mut world)?
         .iter()
@@ -131,7 +132,7 @@ mod tests {
     // Justification: installing it last keeps every other global where an empty host has it. A browser's
     // `createPolicy` declares one argument (the options are optional), and no page lists `trustedTypes` in
     // `Object.keys(globalThis)`.
-    let mut world = crate::dom::test_world::enforcing_world();
+    let mut world = crate::test_world::enforcing_world();
     std::assert_eq!(
       global_keys(&mut world)?
         .last()
@@ -140,7 +141,7 @@ mod tests {
     );
     let global = world.context.global_object();
     std::assert!(
-      !crate::dom::test_world::enumerable_keys(&global, &mut world.context)?
+      !crate::test_world::enumerable_keys(&global, &mut world.context)?
         .iter()
         .any(|key| key == "trustedTypes")
     );

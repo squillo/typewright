@@ -1,12 +1,13 @@
 //! `install_storage`: the `Storage` interface and the globals `localStorage` and `sessionStorage`.
 //!
-//! The interface is the DOM host's `install_interface` (a global constructor that throws when called, a
+//! The interface is the binding toolkit's `install_interface` (a global constructor that throws when called, a
 //! prototype, a registry entry), with `getItem`, `setItem`, `removeItem`, `clear` and `key` as methods and
 //! `length` as a getter. The two areas are made from the session's seeds (`make_storage`) and registered
 //! as writable, configurable globals.
 //!
 //! Revision History
 //! - 2026-10-24T03:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`), and the prose names it; no behaviour changed.
 
 /// Installs the Storage interface and both areas, seeded from `env`.
 pub fn install_storage(
@@ -14,41 +15,41 @@ pub fn install_storage(
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<()> {
   let registry = crate::host::registry::object(context)?;
-  let prototype = crate::dom::install_interface::install_interface(
+  let prototype = crate::bind::install_interface::install_interface(
     "Storage",
     std::option::Option::None,
     &registry,
     context,
   )?;
-  crate::dom::define_method::define_method(
+  crate::bind::define_method::define_method(
     &prototype,
     "getItem",
     crate::host::storage_get_item::storage_get_item,
     1,
     context,
   )?;
-  crate::dom::define_method::define_method(
+  crate::bind::define_method::define_method(
     &prototype,
     "setItem",
     crate::host::storage_set_item::storage_set_item,
     2,
     context,
   )?;
-  crate::dom::define_method::define_method(
+  crate::bind::define_method::define_method(
     &prototype,
     "removeItem",
     crate::host::storage_remove_item::storage_remove_item,
     1,
     context,
   )?;
-  crate::dom::define_method::define_method(
+  crate::bind::define_method::define_method(
     &prototype,
     "clear",
     crate::host::storage_clear::storage_clear,
     0,
     context,
   )?;
-  crate::dom::define_method::define_method(
+  crate::bind::define_method::define_method(
     &prototype,
     "key",
     crate::host::storage_key::storage_key,

@@ -10,6 +10,10 @@
 //! yet is a script `ReferenceError`, which is a failed run, so a green vector never claims what it did not
 //! run.
 //!
+//! A session that names its environment (`EnvironmentSession`) runs through
+//! [`run_environment_session::run_environment_session`] instead, in a world that holds only what the environment's
+//! profile has; a name outside the profile is refused with the audit's typed refusal (TW-10 E4).
+//!
 //! DEV-ONLY: it links a JavaScript engine, so nothing that ships may depend on it (§527).
 //!
 //! Revision History
@@ -17,6 +21,7 @@
 //! - 2026-10-23T19:30:00Z @AI(PRD-875-EXT P1): ES modules: `eval_module`, `parse_module` and
 //!   `stub_loader` (the loader every context now carries).
 //! - 2026-11-15T07:50:00Z @AI(PRD-875-EXT TW-12): `kit`, the public test kit, declared.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4): `bind` (the binding toolkit, out of `dom/`), `test_world` (out of `dom/`), `install_world`, `outside_profile`, `run_in_world` and `run_environment_session` declared; the prose names the second door.
 
 #![forbid(unsafe_code)]
 
@@ -50,3 +55,16 @@ pub mod stub_loader;
 pub mod to_js;
 pub mod vector_failure;
 pub mod walk_path;
+// TW-10 E4: the binding toolkit, moved out of `dom/` so the host state binds without naming the DOM.
+pub mod bind;
+// TW-10 E4: the test page world, moved out of `dom/`: the DOM's tests and the host's tests both run in it.
+#[cfg(test)]
+pub(crate) mod test_world;
+// TW-10 E4: an environment's world, built from its profile.
+pub mod install_world;
+// TW-10 E4: a failure on a name outside the profile, read as the audit's typed refusal.
+pub mod outside_profile;
+// TW-10 E4: the shared runner, in the world an environment names.
+pub(crate) mod run_in_world;
+// TW-10 E4: the door for a session that names its environment.
+pub mod run_environment_session;

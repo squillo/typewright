@@ -5,13 +5,14 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// Detaches `node`; returns its former parent.
 pub fn unlink_node(
   node: &boa_engine::JsObject,
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<std::option::Option<boa_engine::JsObject>> {
-  let parent = match crate::dom::hidden::get_object(node, "__parent", context) {
+  let parent = match crate::bind::hidden::get_object(node, "__parent", context) {
     std::option::Option::Some(parent) => parent,
     std::option::Option::None => return std::result::Result::Ok(std::option::Option::None),
   };
@@ -21,6 +22,6 @@ pub fn unlink_node(
       .filter(|sibling| sibling != node)
       .collect();
   crate::dom::write_children::write_children(&parent, &kept, context)?;
-  crate::dom::hidden::set(node, "__parent", boa_engine::JsValue::null(), context)?;
+  crate::bind::hidden::set(node, "__parent", boa_engine::JsValue::null(), context)?;
   std::result::Result::Ok(std::option::Option::Some(parent))
 }

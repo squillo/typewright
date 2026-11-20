@@ -14,6 +14,7 @@
 //!   methods, before the document is built.
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): `install_node_accessors` (the tree accessors) runs after `install_node_list`.
 //! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): `install_node_list` runs after the methods (it copies `Array.prototype` members onto `NodeList.prototype`).
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// Installs the DOM into `context`.
 pub fn install_dom(context: &mut boa_engine::Context) -> boa_engine::JsResult<()> {
@@ -32,7 +33,7 @@ pub fn install_dom(context: &mut boa_engine::Context) -> boa_engine::JsResult<()
         .find(|(known, _)| *known == wanted)
         .map(|(_, prototype)| prototype.clone())
     });
-    let prototype = crate::dom::install_interface::install_interface(
+    let prototype = crate::bind::install_interface::install_interface(
       name,
       parent_prototype.as_ref(),
       &registry,

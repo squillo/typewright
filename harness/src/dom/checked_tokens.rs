@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The tokens `arguments` name, or the first refusal.
 pub fn checked_tokens(
@@ -14,7 +15,7 @@ pub fn checked_tokens(
 ) -> boa_engine::JsResult<std::vec::Vec<std::string::String>> {
   let mut tokens = std::vec::Vec::with_capacity(arguments.len());
   for index in 0..arguments.len() {
-    tokens.push(crate::dom::arg_string::arg_string(
+    tokens.push(crate::bind::arg_string::arg_string(
       arguments, index, context,
     )?);
   }

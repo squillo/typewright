@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T15:36:36Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// An element of the DOM host.
 #[derive(Debug, Clone)]
@@ -15,7 +16,7 @@ impl crate::node_view::NodeView for BoaNode {
   type Cx = boa_engine::Context;
 
   fn tag(&self, cx: &mut boa_engine::Context) -> std::string::String {
-    crate::dom::hidden::get_string(&self.0, "__tag", cx).unwrap_or_default()
+    crate::bind::hidden::get_string(&self.0, "__tag", cx).unwrap_or_default()
   }
 
   fn attribute(
@@ -23,7 +24,7 @@ impl crate::node_view::NodeView for BoaNode {
     name: &str,
     cx: &mut boa_engine::Context,
   ) -> std::option::Option<std::string::String> {
-    let attributes = crate::dom::hidden::get_object(&self.0, "__attrs", cx)?;
+    let attributes = crate::bind::hidden::get_object(&self.0, "__attrs", cx)?;
     attributes
       .get(boa_engine::JsString::from(name), cx)
       .ok()
@@ -32,8 +33,8 @@ impl crate::node_view::NodeView for BoaNode {
   }
 
   fn parent(&self, cx: &mut boa_engine::Context) -> std::option::Option<BoaNode> {
-    let parent = crate::dom::hidden::get_object(&self.0, "__parent", cx)?;
+    let parent = crate::bind::hidden::get_object(&self.0, "__parent", cx)?;
     // The document is a parent but not an element: it carries no tag.
-    crate::dom::hidden::get_string(&parent, "__tag", cx).map(|_| BoaNode(parent))
+    crate::bind::hidden::get_string(&parent, "__tag", cx).map(|_| BoaNode(parent))
   }
 }

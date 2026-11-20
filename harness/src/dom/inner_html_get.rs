@@ -9,6 +9,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T21:05:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// The native getter of `Element.prototype.innerHTML`.
 pub fn inner_html_get(
@@ -16,7 +17,7 @@ pub fn inner_html_get(
   _arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
-  let element = crate::dom::this_object::this_object(this, "innerHTML")?;
+  let element = crate::bind::this_object::this_object(this, "innerHTML")?;
   crate::dom::attributes_of::attributes_of(&element, "innerHTML", context)?;
   std::result::Result::Err(crate::host::type_error::type_error(
     "innerHTML: reading an element's markup is not implemented by this host (a write is recorded, not parsed, so there is no tree to serialize); pass the markup as a TrustedHtml constant instead",
@@ -31,9 +32,9 @@ mod tests {
     // points at `TrustedHtml`.
     // Justification: the model cannot express a read of a sink (the name is refused), so this is the only
     // place the host's refusal can be tested; the message is what a person debugging a legacy seam reads.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let this = boa_engine::JsValue::from(world.element.clone());
-    let (name, message) = crate::dom::test_world::refusal(
+    let (name, message) = crate::test_world::refusal(
       super::inner_html_get(&this, &[], &mut world.context),
       &mut world.context,
     );
@@ -49,9 +50,9 @@ mod tests {
     // unimplemented.
     // Justification: the brand check comes first, as for every accessor of the prototype; otherwise a
     // misdirected call would be reported as a missing feature.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let plain = boa_engine::JsValue::from(boa_engine::JsObject::with_null_proto());
-    let (name, message) = crate::dom::test_world::refusal(
+    let (name, message) = crate::test_world::refusal(
       super::inner_html_get(&plain, &[], &mut world.context),
       &mut world.context,
     );

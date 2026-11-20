@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// The getter for row `index` of `RESPONSE_MEMBERS`.
 pub fn response_getter(index: usize) -> boa_engine::NativeFunction {
@@ -16,21 +17,21 @@ pub fn response_getter(index: usize) -> boa_engine::NativeFunction {
       let response = this
         .as_object()
         .filter(|object| {
-          crate::dom::hidden::get(object, "__status", context).is_ok_and(|value| value.is_number())
+          crate::bind::hidden::get(object, "__status", context).is_ok_and(|value| value.is_number())
         })
         .ok_or_else(|| crate::host::type_error::type_error("Illegal invocation"))?;
       let string = |value: &str| boa_engine::JsValue::from(boa_engine::JsString::from(value));
-      let status = crate::dom::hidden::get(&response, "__status", context)?.to_u32(context)?;
+      let status = crate::bind::hidden::get(&response, "__status", context)?.to_u32(context)?;
       std::result::Result::Ok(
         match crate::host::response_members::RESPONSE_MEMBERS[*index] {
           "ok" => boa_engine::JsValue::from((200..=299).contains(&status)),
           "status" => boa_engine::JsValue::from(status),
           "statusText" => string(""),
-          "url" => crate::dom::hidden::get(&response, "__url", context)?,
+          "url" => crate::bind::hidden::get(&response, "__url", context)?,
           "redirected" => boa_engine::JsValue::from(false),
           "type" => string("basic"),
-          "bodyUsed" => crate::dom::hidden::get(&response, "__used", context)?,
-          _ => crate::dom::hidden::get(&response, "__headers", context)?,
+          "bodyUsed" => crate::bind::hidden::get(&response, "__used", context)?,
+          _ => crate::bind::hidden::get(&response, "__headers", context)?,
         },
       )
     },
@@ -77,7 +78,7 @@ mod tests {
       (300, false),
       (404, false),
     ] {
-      let mut world = crate::dom::test_world::world();
+      let mut world = crate::test_world::world();
       let response =
         crate::host::make_response::make_response(status, "", URL, &mut world.context)?;
       let value = read(&response, "ok", &mut world.context)?;
@@ -97,7 +98,7 @@ mod tests {
     // false; once the hidden `__used` slot is true, `bodyUsed` reads true.
     // Justification: each member must read its OWN slot; two getters reading each other's slot would pass a
     // test that only checks one response.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let response = crate::host::make_response::make_response(404, "b", URL, &mut world.context)?;
     std::assert_eq!(
       read(&response, "status", &mut world.context)?.as_number(),
@@ -111,7 +112,7 @@ mod tests {
       read(&response, "bodyUsed", &mut world.context)?.as_boolean(),
       std::option::Option::Some(false)
     );
-    crate::dom::hidden::set(
+    crate::bind::hidden::set(
       &response,
       "__used",
       boa_engine::JsValue::from(true),
@@ -129,7 +130,7 @@ mod tests {
     // Test: `statusText` is `""`, `redirected` is false and `type` is `"basic"`.
     // Justification: a scripted row has no status text, never redirects and is same-origin by construction;
     // these are the true answers, and a getter that fell through to the headers arm would return an object.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let response = crate::host::make_response::make_response(200, "", URL, &mut world.context)?;
     std::assert_eq!(
       text(&read(&response, "statusText", &mut world.context)?),
@@ -153,7 +154,7 @@ mod tests {
     // response has a different one.
     // Justification: `headers` is `[SameObject]`, so a seam may stash it and compare; sharing one object
     // across responses would let a header set on one appear on another once headers are modelled.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let first = crate::host::make_response::make_response(200, "", URL, &mut world.context)?;
     let second = crate::host::make_response::make_response(200, "", URL, &mut world.context)?;
     let object = |value: boa_engine::JsValue| {
@@ -182,11 +183,11 @@ mod tests {
     // Justification: the getters live on a shared prototype, so a script can borrow one; without the brand
     // check the call would read a hidden slot the receiver does not have and answer `undefined`, passing a
     // `Headers` off as a response.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let receivers = crate::host::test_receivers::not_a_response(&mut world.context)?;
     for name in crate::host::response_members::RESPONSE_MEMBERS {
       for (label, receiver) in &receivers {
-        let (kind, message) = crate::dom::test_world::refusal(
+        let (kind, message) = crate::test_world::refusal(
           super::response_getter(index_of(name)).call(receiver, &[], &mut world.context),
           &mut world.context,
         );

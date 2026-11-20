@@ -9,6 +9,7 @@
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): the brand slot is `__is_headers` (was `__headers`, which a `Response` also uses); unit tests.
 //! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): `make_headers_of` holds a `ResponseHeaders` in the hidden `__pairs` slot; `make_headers` is the same with none.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
 
 /// A new `Headers` object holding no header.
 pub fn make_headers(
@@ -28,14 +29,14 @@ pub fn make_headers_of(
   let prototype = crate::host::registry::entry("Headers", context)?;
   let headers = boa_engine::JsObject::with_object_proto(context.intrinsics());
   headers.set_prototype(std::option::Option::Some(prototype));
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &headers,
     "__is_headers",
     boa_engine::JsValue::from(true),
     context,
   )?;
   let pairs = crate::host::header_pairs::to_value(held, context);
-  crate::dom::hidden::set(&headers, "__pairs", pairs, context)?;
+  crate::bind::hidden::set(&headers, "__pairs", pairs, context)?;
   std::result::Result::Ok(headers)
 }
 
@@ -48,7 +49,7 @@ mod tests {
     // objects.
     // Justification: `instanceof Headers` depends on the prototype, the methods' brand check on the slot, and
     // two responses must never share a headers object.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     let first = super::make_headers(&mut world.context)?;
     let second = super::make_headers(&mut world.context)?;
     let prototype = crate::host::registry::entry("Headers", &mut world.context)?;
@@ -58,9 +59,11 @@ mod tests {
         .is_some_and(|found| boa_engine::JsObject::equals(&found, &prototype))
     );
     std::assert!(!boa_engine::JsObject::equals(&first, &second));
-    std::assert!(crate::dom::hidden::get(&first, "__is_headers", &mut world.context)?.to_boolean());
+    std::assert!(
+      crate::bind::hidden::get(&first, "__is_headers", &mut world.context)?.to_boolean()
+    );
     std::assert_eq!(
-      crate::dom::test_world::enumerable_keys(&first, &mut world.context)?,
+      crate::test_world::enumerable_keys(&first, &mut world.context)?,
       std::vec::Vec::<std::string::String>::new()
     );
     std::result::Result::Ok(())

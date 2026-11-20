@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-11-15T08:10:00Z @AI(PRD-875-EXT TW-12): the brackets around SameObject are escaped; rustdoc read them as a link to an item that does not exist. Found by building the harness's docs with warnings denied, which `verify.sh` did only for the core.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// The native getter of `Element.prototype.classList`.
 pub fn get_class_list(
@@ -14,15 +15,15 @@ pub fn get_class_list(
   _arguments: &[boa_engine::JsValue],
   context: &mut boa_engine::Context,
 ) -> boa_engine::JsResult<boa_engine::JsValue> {
-  let element = crate::dom::this_object::this_object(this, "classList")?;
+  let element = crate::bind::this_object::this_object(this, "classList")?;
   crate::dom::attributes_of::attributes_of(&element, "classList", context)?;
   if let std::option::Option::Some(list) =
-    crate::dom::hidden::get_object(&element, "__classList", context)
+    crate::bind::hidden::get_object(&element, "__classList", context)
   {
     return std::result::Result::Ok(boa_engine::JsValue::from(list));
   }
   let list = crate::dom::make_class_list::make_class_list(&element, context)?;
-  crate::dom::hidden::set(
+  crate::bind::hidden::set(
     &element,
     "__classList",
     boa_engine::JsValue::from(list.clone()),

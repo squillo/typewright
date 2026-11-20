@@ -17,6 +17,7 @@
 //! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): `querySelectorAll` on `Element` and `Document`, and `NodeList.item` (3 rows).
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): `insertBefore`, `removeChild`, `cloneNode` on `Node`; `createTextNode`, `createDocumentFragment` on `Document` (5 rows).
 //! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 
 /// One row: the prototype, the method name, its length, its native body.
 type Row = (
@@ -213,7 +214,7 @@ pub fn install_methods(
             .with_message(std::format!("no prototype for {interface}")),
         )
       })?;
-    crate::dom::define_method::define_method(&prototype, name, function, length, context)?;
+    crate::bind::define_method::define_method(&prototype, name, function, length, context)?;
   }
   std::result::Result::Ok(())
 }

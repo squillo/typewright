@@ -14,6 +14,7 @@
 //!   lists as text; `row`, `world_serving(rows)` and `push_registry_row`; `enumerable_keys` and `descriptor`
 //!   (through the engine's own `Object` statics) for what a script can see of an object's properties.
 //! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types): `enforcing_world()`, a world whose document enforces Trusted Types; `identity_rule`, `policy_with` and `trusted_html` make a policy and mint through it, as the printed prelude does.
+//! - 2026-11-20T14:03:28Z @AI(PRD-875-EXT TW-10 E4, the per-environment world): moved here from `dom/`, since the DOM's tests and the host's both run in it; it is the page's world, built by `install_world` (it installed the DOM and the host itself).
 
 /// A context and the attached `div` its natives are called on.
 pub(crate) struct World {
@@ -122,12 +123,11 @@ pub(crate) fn world_with(
 ) -> World {
   let mut context = boa_engine::Context::default();
   let described = |error: boa_engine::JsError| std::panic!("test world: {error:?}");
-  if let std::result::Result::Err(error) = crate::dom::install_dom::install_dom(&mut context) {
-    described(error);
-  }
-  if let std::result::Result::Err(error) =
-    crate::host::install_host::install_host(&fixture, &mut context)
-  {
+  if let std::result::Result::Err(error) = crate::install_world::install_world(
+    typewright::domain::environment::target_environment::Environment::Page,
+    &fixture,
+    &mut context,
+  ) {
     described(error);
   }
   let element = match crate::dom::make_element::make_element("div", &mut context) {

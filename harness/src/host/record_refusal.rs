@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
+//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
 
 /// Appends `cells` (the kind, then its fields) to the refusal list.
 pub fn record_refusal(
@@ -35,11 +36,11 @@ mod tests {
     // same cells in the order recorded.
     // Justification: `read_refusals` trusts the cell order (kind, then fields); a recorder that reordered,
     // trimmed or dropped an empty cell would corrupt every refusal downstream.
-    let mut world = crate::dom::test_world::world();
+    let mut world = crate::test_world::world();
     super::record_refusal(&["unscripted_fetch", "GET", ""], &mut world.context)?;
     super::record_refusal(&["unimplemented_host_api", "café ☃"], &mut world.context)?;
     std::assert_eq!(
-      crate::dom::test_world::registry_rows("refusals", &mut world.context),
+      crate::test_world::registry_rows("refusals", &mut world.context),
       std::vec![
         std::vec!["unscripted_fetch", "GET", ""],
         std::vec!["unimplemented_host_api", "café ☃"],

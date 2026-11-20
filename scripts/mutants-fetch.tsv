@@ -22,19 +22,19 @@ FA02-the-body-is-dropped	harness/src/host/fetch_answer.rs	let body = text(3, con
 FA03-the-lookup-asks-for-another-url	harness/src/host/fetch_answer.rs	.answer(method, url)	.answer(method, "")	1	-
 FA04-the-answer-loses-its-body	harness/src/host/fetch_response.rs	row.body(),	"",	1	-
 FA05-the-row-method-is-read-from-the-url	harness/src/host/fetch_answer.rs	FetchMethod::from_request(&method_text)	FetchMethod::from_request(&row_url)	1	-
-TB01-a-body-can-be-read-twice	harness/src/host/take_body.rs	if crate::dom::hidden::get(&response, "__used", context)?.to_boolean() {	if false {	1	-
+TB01-a-body-can-be-read-twice	harness/src/host/take_body.rs	if crate::bind::hidden::get(&response, "__used", context)?.to_boolean() {	if false {	1	-
 TB02-reading-does-not-mark-the-body-used	harness/src/host/take_body.rs	boa_engine::JsValue::from(true),	boa_engine::JsValue::from(false),	1	-
 TB03-the-error-names-a-request	harness/src/host/take_body.rs	body stream already read	body stream already consumed	2	-
 TB04-any-object-passes-the-brand	harness/src/host/take_body.rs	.is_ok_and(|value| value.is_number())	.is_ok_and(|_| true)	1	-
-TB05-the-body-is-the-url	harness/src/host/take_body.rs	crate::dom::hidden::get(&response, "__body", context)?	crate::dom::hidden::get(&response, "__url", context)?	1	-
+TB05-the-body-is-the-url	harness/src/host/take_body.rs	crate::bind::hidden::get(&response, "__body", context)?	crate::bind::hidden::get(&response, "__url", context)?	1	-
 RG01-ok-includes-300	harness/src/host/response_getter.rs	(200..=299)	(200..=300)	1	-
 RG02-ok-excludes-200	harness/src/host/response_getter.rs	(200..=299)	(201..=299)	1	-
 RG03-the-status-text-is-a-space	harness/src/host/response_getter.rs	"statusText" => string(""),	"statusText" => string(" "),	1	-
 RG04-every-response-is-redirected	harness/src/host/response_getter.rs	"redirected" => boa_engine::JsValue::from(false),	"redirected" => boa_engine::JsValue::from(true),	1	-
 RG05-the-type-is-cors	harness/src/host/response_getter.rs	"type" => string("basic"),	"type" => string("cors"),	1	-
-RG06-the-url-is-the-body	harness/src/host/response_getter.rs	"url" => crate::dom::hidden::get(&response, "__url", context)?,	"url" => crate::dom::hidden::get(&response, "__body", context)?,	1	-
-RG07-body-used-reads-the-url	harness/src/host/response_getter.rs	"bodyUsed" => crate::dom::hidden::get(&response, "__used", context)?,	"bodyUsed" => crate::dom::hidden::get(&response, "__url", context)?,	1	-
-RG08-headers-reads-the-body	harness/src/host/response_getter.rs	_ => crate::dom::hidden::get(&response, "__headers", context)?,	_ => crate::dom::hidden::get(&response, "__body", context)?,	1	-
+RG06-the-url-is-the-body	harness/src/host/response_getter.rs	"url" => crate::bind::hidden::get(&response, "__url", context)?,	"url" => crate::bind::hidden::get(&response, "__body", context)?,	1	-
+RG07-body-used-reads-the-url	harness/src/host/response_getter.rs	"bodyUsed" => crate::bind::hidden::get(&response, "__used", context)?,	"bodyUsed" => crate::bind::hidden::get(&response, "__url", context)?,	1	-
+RG08-headers-reads-the-body	harness/src/host/response_getter.rs	_ => crate::bind::hidden::get(&response, "__headers", context)?,	_ => crate::bind::hidden::get(&response, "__body", context)?,	1	-
 RG09-the-status-is-off-by-one	harness/src/host/response_getter.rs	"status" => boa_engine::JsValue::from(status),	"status" => boa_engine::JsValue::from(status + 1),	1	-
 RG10-any-object-passes-the-brand	harness/src/host/response_getter.rs	.is_ok_and(|value| value.is_number())	.is_ok_and(|_| true)	1	-
 HG01-an-absent-header-is-undefined	harness/src/host/headers_get.rs	std::option::Option::None => boa_engine::JsValue::null(),	std::option::Option::None => boa_engine::JsValue::undefined(),	1	-
