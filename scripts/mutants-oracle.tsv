@@ -241,3 +241,15 @@ O236-the-marker-is-never-folded	oracle/src/check_instance_script.rs	const MODULE
 O237-the-marker-is-folded-only-after-an-export	oracle/src/check_instance_script.rs	    (false, std::option::Option::Some(program)) => std::string::String::from(program),	    (true, std::option::Option::Some(program)) => std::string::String::from(program),	1	-
 O238-every-instance-script-pair-agrees	oracle/src/check_instance_script.rs	  if erased == normalised {	  if true {	1	-
 O239-an-export-list-is-not-an-export	oracle/src/check_instance_script.rs	        | oxc::ast::ast::Statement::ExportNamedDeclaration(_)	        | oxc::ast::ast::Statement::EmptyStatement(_)	1	-
+O240-no-if-marker-is-read	oracle/src/read_component.rs	match (text.strip_prefix("#if "), text.strip_prefix(":else if ")) {	match (text.strip_prefix("#iff "), text.strip_prefix(":else if ")) {	1	-
+O241-no-else-if-marker-is-read	oracle/src/read_component.rs	match (text.strip_prefix("#if "), text.strip_prefix(":else if ")) {	match (text.strip_prefix("#if "), text.strip_prefix(":elseif ")) {	1	-
+O242-no-else-marker-is-read	oracle/src/read_component.rs	                _ if text == ":else" => Token::Else,	                _ if text == ":else " => Token::Else,	1	-
+O243-no-end-marker-is-read	oracle/src/read_component.rs	                _ if text == "/if" => Token::EndIf,	                _ if text == "/if " => Token::EndIf,	1	-
+O244-a-stray-marker-leaves-no-trace	oracle/src/read_component.rs	    out.push_str(" (expr (unsupported svelte-tag))");	    out.push_str("");	1	-
+O245-an-unclosed-if-leaves-no-trace	oracle/src/read_component.rs	        out.push_str(" (expr (unsupported svelte-tag))");	        out.push_str("");	1	-
+O246-a-sequence-runs-over-the-markers	oracle/src/read_component.rs	      Token::ElseIf(_) | Token::Else | Token::EndIf => break,	      Token::ElseIf(_) | Token::Else | Token::EndIf => {}	1	-
+O247-the-else-needs-no-end-marker	oracle/src/read_component.rs	        return std::result::Result::Ok(closes(tokens, at, out));	        return std::result::Result::Ok(true);	1	-
+O248-an-unclosed-if-is-a-block	oracle/src/read_component.rs	      _ => return std::result::Result::Ok(false),	      _ => return std::result::Result::Ok(true),	1	-
+O249-any-marker-closes-a-block	oracle/src/read_component.rs	  if !std::matches!(tokens.get(*at), std::option::Option::Some(Token::EndIf)) {	  if false {	1	-
+O250-a-block-is-read-again-after-it-closes	oracle/src/read_component.rs	          *at = after;	          *at += 1;	1	-
+O251-an-elements-children-are-not-read	oracle/src/read_component.rs	      siblings(&tokens(&children, split), split, language, out)?;	      siblings(&[], split, language, out)?;	1	-

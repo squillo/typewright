@@ -465,3 +465,15 @@ X461-a-value-import-is-dropped-from-javascript	src/domain/svelte/print_component
 X462-imports-alone-give-no-script	src/domain/svelte/print_component.rs	  let script = match component.imports.is_empty() && component.script.is_empty() && served == 0 {	  let script = match component.script.is_empty() && served == 0 {	1	-
 X463-imports-are-never-printed	src/domain/svelte/print_component.rs	          if !imports.is_empty() {	          if false {	1	-
 X464-a-type-import-names-nothing	src/domain/svelte/script_import.rs	          names: names.clone(),	          names: std::vec::Vec::new(),	1	-
+X465-the-first-branch-prints-as-an-else-if	src/domain/svelte/print_component.rs	      let mut opener = "{#if ";	      let mut opener = "{:else if ";	1	-
+X466-each-branch-opens-its-own-block	src/domain/svelte/print_component.rs	        opener = "{:else if ";	        opener = "{#if ";	1	-
+X467-the-else-marker-is-lost	src/domain/svelte/print_component.rs	        out.push_str("{:else}");	        out.push_str("");	1	-
+X468-a-block-is-never-closed	src/domain/svelte/print_component.rs	      out.push_str("{/if}");	      out.push_str("");	1	-
+X469-a-branch-prints-no-nodes	src/domain/svelte/print_component.rs	        for child in &branch.nodes {	        for child in &branch.nodes[..0] {	1	-
+X470-a-sink-in-a-condition-is-not-counted	src/domain/svelte/print_component.rs	        out.push_str(&expression_text(&branch.condition, served));	        out.push_str(&expression_text(&branch.condition, &mut 0));	1	-
+X471-a-sink-in-a-branch-is-not-counted	src/domain/svelte/print_component.rs	          print_node(out, child, served);	          print_node(out, child, &mut 0);	1	-
+X472-a-sink-in-the-else-is-not-counted	src/domain/svelte/print_component.rs	          print_node(out, child, served);	          print_node(out, child, &mut 0);	2	-
+X473-a-text-only-element-takes-a-block	src/domain/svelte/element.rs	        crate::domain::svelte::node::Node::If(_) => std::option::Option::Some(	        crate::domain::svelte::node::Node::If(_) if false => std::option::Option::Some(	1	-
+X474-the-placement-walk-stops-at-a-block	src/domain/svelte/element.rs	          let below = misplaced(container, nodes, path);	          let below = misplaced(container, &[], path);	1	-
+X475-the-placement-walk-skips-the-else	src/domain/svelte/element.rs	          .chain(block.otherwise.as_deref());	          .chain(std::option::Option::None);	1	-
+X476-the-placement-walk-skips-the-else-ifs	src/domain/svelte/element.rs	          .chain(&block.else_ifs)	          .chain(&block.else_ifs[..0])	1	-

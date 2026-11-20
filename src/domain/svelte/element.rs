@@ -13,6 +13,9 @@
 //! - 2026-11-18T18:05:00Z @AI(PRD-875-EXT TW-11, the Svelte content model, on Scott's ruling "Refuse both, Svelte's
 //!   rules"): `new` refuses an element inside `textarea` or `title` (`ElementInTextOnlyElement`) and an element
 //!   where the parser would repair the nesting (`InvalidPlacement`).
+//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `textarea` and `title` refuse
+//!   an `{#if}` block (`BlockInTextOnlyElement`); the placement walk reads through a block's branches as if the block
+//!   were not there, since the server render prints the branch's markup in place.
 
 /// One element.
 #[derive(Debug, Clone, PartialEq)]
@@ -72,19 +75,22 @@ impl Element {
       );
     }
     if std::matches!(tag.as_str(), "textarea" | "title") {
-      let element_child = children.iter().find_map(|node| match node {
-        crate::domain::svelte::node::Node::Element(child) => {
-          std::option::Option::Some(child.tag.as_str())
-        }
-        _ => std::option::Option::None,
-      });
-      if let std::option::Option::Some(child) = element_child {
-        return std::result::Result::Err(
+      let refusal = children.iter().find_map(|node| match node {
+        crate::domain::svelte::node::Node::Element(child) => std::option::Option::Some(
           crate::domain::svelte::svelte_error::SvelteError::ElementInTextOnlyElement {
             tag: std::string::String::from(tag.as_str()),
-            child: std::string::String::from(child),
+            child: std::string::String::from(child.tag.as_str()),
           },
-        );
+        ),
+        crate::domain::svelte::node::Node::If(_) => std::option::Option::Some(
+          crate::domain::svelte::svelte_error::SvelteError::BlockInTextOnlyElement {
+            tag: std::string::String::from(tag.as_str()),
+          },
+        ),
+        _ => std::option::Option::None,
+      });
+      if let std::option::Option::Some(refusal) = refusal {
+        return std::result::Result::Err(refusal);
       }
     }
     if let std::option::Option::Some(refusal) =
@@ -116,28 +122,45 @@ impl Element {
 }
 
 /// The first element in `children`, or below them, that may not stand inside `container`; `path` holds the
-/// elements from `container`'s child down to the parent of `children`.
+/// elements from `container`'s child down to the parent of `children`. A block adds nothing to `path`: its
+/// branches' nodes are read as children of the block's parent.
 fn misplaced<'a>(
   container: &str,
   children: &'a [crate::domain::svelte::node::Node],
   path: &mut std::vec::Vec<&'a str>,
 ) -> std::option::Option<crate::domain::svelte::svelte_error::SvelteError> {
   for node in children {
-    if let crate::domain::svelte::node::Node::Element(element) = node {
-      let tag = element.tag.as_str();
-      let mut ancestors: std::vec::Vec<&str> = path.iter().rev().copied().collect();
-      ancestors.push(container);
-      if let std::option::Option::Some(refusal) =
-        crate::domain::svelte::placement_refusal::placement_refusal(tag, &ancestors)
-      {
-        return std::option::Option::Some(refusal);
+    match node {
+      crate::domain::svelte::node::Node::Element(element) => {
+        let tag = element.tag.as_str();
+        let mut ancestors: std::vec::Vec<&str> = path.iter().rev().copied().collect();
+        ancestors.push(container);
+        if let std::option::Option::Some(refusal) =
+          crate::domain::svelte::placement_refusal::placement_refusal(tag, &ancestors)
+        {
+          return std::option::Option::Some(refusal);
+        }
+        path.push(tag);
+        let below = misplaced(container, &element.children, path);
+        path.pop();
+        if below.is_some() {
+          return below;
+        }
       }
-      path.push(tag);
-      let below = misplaced(container, &element.children, path);
-      path.pop();
-      if below.is_some() {
-        return below;
+      crate::domain::svelte::node::Node::If(block) => {
+        let branches = std::iter::once(&block.first)
+          .chain(&block.else_ifs)
+          .map(|branch| branch.nodes.as_slice())
+          .chain(block.otherwise.as_deref());
+        for nodes in branches {
+          let below = misplaced(container, nodes, path);
+          if below.is_some() {
+            return below;
+          }
+        }
       }
+      crate::domain::svelte::node::Node::Text(_)
+      | crate::domain::svelte::node::Node::Expression(_) => {}
     }
   }
   std::option::Option::None
@@ -309,6 +332,137 @@ mod tests {
         }
       ),
       "a `dl` in one sibling's subtree does not reset the rule for the next sibling's"
+    );
+  }
+
+  /// `{#if a}first{:else if b}second{:else}otherwise{/if}`, the `{:else}` only when `otherwise` is given.
+  fn block(
+    first: std::vec::Vec<crate::domain::svelte::node::Node>,
+    second: std::vec::Vec<crate::domain::svelte::node::Node>,
+    otherwise: std::option::Option<std::vec::Vec<crate::domain::svelte::node::Node>>,
+  ) -> crate::domain::svelte::node::Node {
+    let branch = |nodes| crate::domain::svelte::if_branch::IfBranch {
+      condition: crate::domain::ts_module::expr::Expr::boolean(true),
+      nodes,
+    };
+    crate::domain::svelte::node::Node::If(crate::domain::svelte::if_block::IfBlock {
+      first: branch(first),
+      else_ifs: std::vec![branch(second)],
+      otherwise,
+    })
+  }
+
+  #[test]
+  fn a_text_only_element_refuses_a_block() {
+    // Test: `textarea` and `title` holding text then an `{#if}` block, even one holding only text, are
+    // `BlockInTextOnlyElement` naming the tag; a `div` holding the same block builds.
+    // Justification: Svelte reads a `textarea`'s content as text with `{expr}` tags and refuses a block there
+    // (`block_invalid_placement`); a browser reads either element's content as text, so the block's markers would be
+    // characters and the tree would not be the model's.
+    for name in ["textarea", "title"] {
+      std::assert_eq!(
+        super::Element::new(
+          tag(name),
+          std::vec![],
+          std::vec![
+            text("a"),
+            block(std::vec![text("b")], std::vec![], std::option::Option::None)
+          ]
+        ),
+        std::result::Result::Err(
+          crate::domain::svelte::svelte_error::SvelteError::BlockInTextOnlyElement {
+            tag: std::string::String::from(name),
+          }
+        )
+      );
+    }
+    std::assert!(
+      super::Element::new(
+        tag("div"),
+        std::vec![],
+        std::vec![block(
+          std::vec![text("b")],
+          std::vec![],
+          std::option::Option::None
+        )]
+      )
+      .is_ok()
+    );
+  }
+
+  #[test]
+  fn a_block_is_transparent_to_the_placement_rules() {
+    // Test: a `p` holding a block with a `div` in its first branch, in its `{:else if}` branch, in its `{:else}`, in a
+    // block nested in a branch, and in a branch inside a `span` the `p` holds, is each `InvalidPlacement` naming the
+    // `div` and the `p`; a `p` holding a block of `span`s builds; a `dt` holding a block whose branch holds a `dl`
+    // that holds a `dd` builds, the `dl` resetting the rule as it does outside a block.
+    // Justification: Svelte's server render prints a branch's markup where the block stands, so the browser closes
+    // the `p` before the `div` whichever branch is shown; a walk that stopped at a block would let that tree through.
+    let refused = std::result::Result::Err(
+      crate::domain::svelte::svelte_error::SvelteError::InvalidPlacement {
+        child: std::string::String::from("div"),
+        container: std::string::String::from("p"),
+      },
+    );
+    let div = || built("div", std::vec![]);
+    let span = || built("span", std::vec![]);
+    let holders = [
+      block(std::vec![div()], std::vec![], std::option::Option::None),
+      block(
+        std::vec![span()],
+        std::vec![div()],
+        std::option::Option::None,
+      ),
+      block(
+        std::vec![span()],
+        std::vec![span()],
+        std::option::Option::Some(std::vec![div()]),
+      ),
+      block(
+        std::vec![block(
+          std::vec![],
+          std::vec![div()],
+          std::option::Option::None
+        )],
+        std::vec![],
+        std::option::Option::None,
+      ),
+      built(
+        "span",
+        std::vec![block(
+          std::vec![div()],
+          std::vec![],
+          std::option::Option::None
+        )],
+      ),
+    ];
+    for holder in holders {
+      std::assert_eq!(
+        super::Element::new(tag("p"), std::vec![], std::vec![holder.clone()]),
+        refused,
+        "{holder:?}"
+      );
+    }
+    std::assert!(
+      super::Element::new(
+        tag("p"),
+        std::vec![],
+        std::vec![block(
+          std::vec![span()],
+          std::vec![span()],
+          std::option::Option::Some(std::vec![span()])
+        )]
+      )
+      .is_ok()
+    );
+    let dl = built("dl", std::vec![built("dd", std::vec![])]);
+    std::assert!(
+      super::Element::new(
+        tag("dt"),
+        std::vec![],
+        std::vec![block(std::vec![dl], std::vec![], std::option::Option::None)]
+      )
+      .is_ok()
     );
   }
 }

@@ -46,6 +46,7 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): every component built here gains `imports: vec![]`; two tests pin a component's imports, in both projections with hand-written digests, and write `svelte_imports` and `svelte_type_import` for the oracle. No expected value changed.
+//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `if_branch` and one test pinning an `{#if}` block (`{:else if}`, `{:else}`, a nested block) in both projections with hand-written digests, written as `svelte_if_blocks` for the oracle; one test that a sink written in a block's condition or branch is served by the component's wrapper, written as `svelte_sink_block_condition` and `svelte_sink_block_branch`. No expected value changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2206,5 +2207,212 @@ fn a_component_whose_only_import_is_a_type_has_an_empty_script_in_javascript() -
     "(component (script js (program)) (markup (element p (attrs) (text \"x\"))))"
   );
   component::emit("svelte_type_import", &built)?;
+  Ok(())
+}
+
+/// `{#if condition}nodes` or `{:else if condition}nodes`.
+fn if_branch(condition: Expr, nodes: Vec<Node>) -> typewright::domain::svelte::if_branch::IfBranch {
+  typewright::domain::svelte::if_branch::IfBranch { condition, nodes }
+}
+
+#[test]
+fn an_if_block_prints_its_branches_in_place_and_is_written_for_the_oracle() -> Result<(), Failure> {
+  // Test: a `header` holding text, an `{#if}` block and text prints the block in place with no whitespace added:
+  // `{#if page.route.id === '/'}` holding an `h1`, `{:else if …}` whose condition is the hostile label holding an
+  // expression, and `{:else}` holding text and a nested block with one empty branch. The markup is the same in both
+  // projections; both digest as written here by hand, and are written to the corpus as `svelte_if_blocks`.
+  // Justification: Nimble's Layout-by-route chooses its markup by route. The conditions are the one expression
+  // printer's, so a quote or brace in one cannot end the block, and the oracle reads the markers in the printer's
+  // order among one element's children: a lost marker, a branch printed out of order or text merged across a block
+  // differs here or there.
+  let block = Node::If(typewright::domain::svelte::if_block::IfBlock {
+    first: if_branch(
+      Expr::binary(
+        typewright::domain::ts_module::binary_op::BinaryOp::StrictEquals,
+        member(member(name("page")?, "route")?, "id")?,
+        Expr::string("/"),
+      ),
+      vec![element("h1", vec![], vec![Node::Text("Home".to_string())])?],
+    ),
+    else_ifs: vec![if_branch(
+      Expr::string(HOSTILE),
+      vec![Node::Expression(name("x")?)],
+    )],
+    otherwise: Some(vec![
+      Node::Text("Other".to_string()),
+      Node::If(typewright::domain::svelte::if_block::IfBlock {
+        first: if_branch(name("y")?, vec![]),
+        else_ifs: vec![],
+        otherwise: None,
+      }),
+    ]),
+  });
+  let built = Component {
+    script: vec![],
+    markup: vec![element(
+      "header",
+      vec![],
+      vec![
+        Node::Text("a".to_string()),
+        block,
+        Node::Text("b".to_string()),
+      ],
+    )?],
+    imports: vec![import_named("$app/state", &["page"])?],
+  };
+  let markup = "<header>a{#if page.route.id === '/'}<h1>Home</h1>{:else if '\\u003c/script><img src=x onerror=alert(1)>\" onclick=\"x {@html y}'}{x}{:else}Other{#if y}{/if}{/if}b</header>\n";
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::TypeScript
+    ),
+    [
+      "<script lang=\"ts\">\n  import { page } from '$app/state';\n</script>\n",
+      markup
+    ]
+    .concat()
+  );
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::JavaScript
+    ),
+    [
+      "<script>\n  import { page } from '$app/state';\n</script>\n",
+      markup
+    ]
+    .concat()
+  );
+  let h = HOSTILE_STR;
+  let tree = std::format!(
+    " (markup (element header (attrs) (text \"a\") (if (branch (binary eq (member (member (name page) route) id) (str \"/\")) (element h1 (attrs) (text \"Home\"))) (branch (str {h}) (expr (name x))) (else (text \"Other\") (if (branch (name y))))) (text \"b\"))))"
+  );
+  std::assert_eq!(
+    component::digest(&built, true),
+    [
+      "(component (script ts (program (import \"$app/state\" (names (page page)))))",
+      &tree
+    ]
+    .concat()
+  );
+  std::assert_eq!(
+    component::digest(&built, false),
+    [
+      "(component (script js (program (import \"$app/state\" (names (page page)))))",
+      &tree
+    ]
+    .concat()
+  );
+  component::emit("svelte_if_blocks", &built)?;
+  Ok(())
+}
+
+#[test]
+fn a_sink_written_in_a_block_is_served_by_the_components_one_wrapper() -> Result<(), Failure> {
+  // Test: three components with no statements, each writing a sink in one place of an `{#if}` block (an arrow as
+  // the `{#if}` condition, an arrow in an `{:else if}` branch, an arrow in the `{:else}`), each print an instance
+  // script holding the wrapper alone and, in TypeScript, the module script before it, with the block in place. The
+  // first two digest as written here by hand and are written to the corpus as `svelte_sink_block_condition` and
+  // `svelte_sink_block_branch`.
+  // Justification: Scott's ruling "One wrapper per component" (2026-11-18): a sink written anywhere in the markup is
+  // served by the script's wrapper, and a block's conditions and branches are markup; a printer that did not count
+  // them would print a call to a wrapper no script declares.
+  let arrow = || -> Result<Expr, Failure> { Ok(Expr::arrow(vec![], None, vec![write_p()?])) };
+  let block = |first, else_ifs, otherwise| {
+    Node::If(typewright::domain::svelte::if_block::IfBlock {
+      first,
+      else_ifs,
+      otherwise,
+    })
+  };
+  let written = "() => {\n  document.write(typewright$html('<p>w</p>'));\n}";
+  let in_condition = Component {
+    imports: vec![],
+    script: vec![],
+    markup: vec![block(if_branch(arrow()?, vec![]), vec![], None)],
+  };
+  let in_branch = Component {
+    imports: vec![],
+    script: vec![],
+    markup: vec![block(
+      if_branch(name("a")?, vec![]),
+      vec![if_branch(name("b")?, vec![Node::Expression(arrow()?)])],
+      None,
+    )],
+  };
+  let in_otherwise = Component {
+    imports: vec![],
+    script: vec![],
+    markup: vec![block(
+      if_branch(name("a")?, vec![]),
+      vec![],
+      Some(vec![Node::Expression(arrow()?)]),
+    )],
+  };
+  let cases = [
+    (&in_condition, std::format!("{{#if {written}}}{{/if}}\n")),
+    (
+      &in_branch,
+      std::format!("{{#if a}}{{:else if b}}{{{written}}}{{/if}}\n"),
+    ),
+    (
+      &in_otherwise,
+      std::format!("{{#if a}}{{:else}}{{{written}}}{{/if}}\n"),
+    ),
+  ];
+  for (built, markup) in cases {
+    std::assert_eq!(
+      typewright::domain::svelte::print_component::print_component(
+        built,
+        typewright::domain::ts_module::projection::Projection::TypeScript
+      ),
+      [
+        MODULE_SCRIPT,
+        "<script lang=\"ts\">\n",
+        script_prelude(true),
+        "</script>\n",
+        &markup
+      ]
+      .concat()
+    );
+    std::assert_eq!(
+      typewright::domain::svelte::print_component::print_component(
+        built,
+        typewright::domain::ts_module::projection::Projection::JavaScript
+      ),
+      ["<script>\n", script_prelude(false), "</script>\n", &markup].concat()
+    );
+  }
+  let written_digest = std::format!("(arrow (params) (body {WRITE_P}))");
+  let trees = [
+    (
+      "svelte_sink_block_condition",
+      &in_condition,
+      std::format!(" (markup (if (branch {written_digest}))))"),
+    ),
+    (
+      "svelte_sink_block_branch",
+      &in_branch,
+      std::format!(" (markup (if (branch (name a)) (branch (name b) (expr {written_digest})))))"),
+    ),
+  ];
+  for (corpus_name, built, tree) in trees {
+    std::assert_eq!(
+      component::digest(built, true),
+      std::format!(
+        "(component (module ts (program (declare var {}))) (script ts (program {})){tree}",
+        digest::trusted_types_bind(),
+        digest::trusted_types_prelude(true)
+      )
+    );
+    std::assert_eq!(
+      component::digest(built, false),
+      std::format!(
+        "(component (script js (program {})){tree}",
+        digest::trusted_types_prelude(false)
+      )
+    );
+    component::emit(corpus_name, built)?;
+  }
   Ok(())
 }

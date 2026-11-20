@@ -10,9 +10,13 @@
 //! MODULE    := (module ts (program (declare var BIND)))      the Trusted Types declaration, TypeScript only
 //! SCRIPT    := (script ts PROGRAM) | (script js PROGRAM)   PROGRAM := (program IMPORT* STMT*), in order
 //! IMPORT    := the program digest's (import …) or (import type …); a type import in the ts reading only
-//! NODE      := (element TAG (attrs ATTR*) NODE*) | (text STR) | (expr EXPR)
+//! NODE      := (element TAG (attrs ATTR*) NODE*) | (text STR) | (expr EXPR) | (if BRANCH+ [ELSE])
 //! ATTR      := (attr NAME STR) | (attr-expr NAME EXPR)
+//! BRANCH    := (branch EXPR NODE*)   the `{#if}` and each `{:else if}`, in order
+//! ELSE      := (else NODE*)
 //! ```
+//!
+//! A block ends the text run before it, and each branch's nodes are a run of their own.
 //!
 //! The script is `ts` in the TypeScript reading and `js` in the JavaScript one, with types only in the first; markup
 //! expressions are always read without types, since the printer writes them in the JavaScript projection.
@@ -33,6 +37,7 @@
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
 //! - 2026-11-18T19:54:06Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): a component that writes a sink, in its script or its markup, digests with the wrapper first in its script and, typed, the module script declaring `trustedTypes`.
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): a component's imports, first in its script before the wrapper and the statements, each as the program digest spells a module's import; a type import in the TypeScript reading only. A component with an import has a script in both readings. SCRIPT's grammar gains IMPORT.
+//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): an `{#if}` block digests as `(if BRANCH+ [ELSE])`; NODE's grammar gains it.
 
 /// The digest of `component` as the TypeScript projection reads (`typed`) or the JavaScript one reads (`!typed`).
 pub fn digest(
@@ -138,6 +143,22 @@ fn nodes(list: &[typewright::domain::svelte::node::Node], out: &mut String) {
       typewright::domain::svelte::node::Node::Element(element) => {
         flush(&mut run, out);
         element_digest(element, out);
+      }
+      typewright::domain::svelte::node::Node::If(block) => {
+        flush(&mut run, out);
+        out.push_str(" (if");
+        for branch in std::iter::once(&block.first).chain(&block.else_ifs) {
+          out.push_str(" (branch ");
+          crate::digest::expr(&branch.condition, false, out);
+          nodes(&branch.nodes, out);
+          out.push(')');
+        }
+        if let Some(otherwise) = &block.otherwise {
+          out.push_str(" (else");
+          nodes(otherwise, out);
+          out.push(')');
+        }
+        out.push(')');
       }
     }
   }

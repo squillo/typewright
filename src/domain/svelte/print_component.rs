@@ -25,12 +25,17 @@
 //! component whose only imports are type imports prints an empty `<script>` in JavaScript: the two projections have
 //! a script or neither does, as the oracle reads them, and the script is the TypeScript with its types erased.
 //!
+//! BLOCKS (2026-11-19). An `{#if}` block prints as `{#if A}…{:else if B}…{:else}…{/if}`, each condition by the one
+//! expression printer in the JavaScript projection, as a markup expression is, and each branch's nodes in place, with
+//! no whitespace added. A sink written in a condition or a branch counts toward the component's wrapper.
+//!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): the instance script prints through `trusted_types_printer`.
 //! - 2026-11-18T19:51:14Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): the markup is printed first with the wrapper in scope, counting its sink writes; the instance script carries the prelude when it or the markup writes a sink (alone, when the component has no statements); the TypeScript declaration moves to a module script before it.
 //! - 2026-11-18T23:10:03Z @AI(PRD-875-EXT TW-11, Trusted Types): one test, that a component writing no sink prints no module script (mutant X353 survived the M1 run without it).
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): the component's imports print first in the instance script through `module_item_printer::print_items`; a component with an import has a script in both projections.
+//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `print_node` prints an `{#if}` block, its `{:else if}` branches and its `{:else}`.
 
 /// `component` as the text of a `.svelte` file, with its script in `projection`.
 pub fn print_component(
@@ -165,6 +170,25 @@ fn print_node(
       out.push_str("</");
       out.push_str(element.tag().as_str());
       out.push('>');
+    }
+    crate::domain::svelte::node::Node::If(block) => {
+      let mut opener = "{#if ";
+      for branch in std::iter::once(&block.first).chain(&block.else_ifs) {
+        out.push_str(opener);
+        out.push_str(&expression_text(&branch.condition, served));
+        out.push('}');
+        for child in &branch.nodes {
+          print_node(out, child, served);
+        }
+        opener = "{:else if ";
+      }
+      if let std::option::Option::Some(nodes) = &block.otherwise {
+        out.push_str("{:else}");
+        for child in nodes {
+          print_node(out, child, served);
+        }
+      }
+      out.push_str("{/if}");
     }
   }
 }

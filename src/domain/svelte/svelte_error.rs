@@ -5,6 +5,8 @@
 //! - 2026-11-18T18:05:00Z @AI(PRD-875-EXT TW-11, the Svelte content model, on Scott's ruling "Refuse both, Svelte's
 //!   rules"): `ElementInTextOnlyElement` and `InvalidPlacement` appended, last; `ReservedAttributeName`'s message
 //!   names the URL-list attributes reserved by 8e7fc67.
+//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `BlockInTextOnlyElement`,
+//!   appended last.
 
 /// A refusal from the Svelte model's constructors. Every one names its candidate.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -96,5 +98,13 @@ pub enum SvelteError {
     child: std::string::String,
     /// The parent or ancestor whose rule refuses it.
     container: std::string::String,
+  },
+  /// A text-only element was given a block (Svelte's `block_invalid_placement`). Appended last.
+  #[error(
+    "element `{tag}` holds text and expressions only: Svelte reads its content as text with `{{expr}}` tags and refuses an `{{#if}}` block there"
+  )]
+  BlockInTextOnlyElement {
+    /// The text-only element's tag.
+    tag: std::string::String,
   },
 }

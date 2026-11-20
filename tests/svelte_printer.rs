@@ -14,6 +14,7 @@
 //!   lists"): `every_single_url_attribute_prints_its_checked_value_and_none_is_plain_text`.
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): the component built here gains `imports: Vec::new()`. No expected value changed.
+//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `Node::If` read into the variant match of `there_is_no_node_that_prints_raw_html` (a block prints `{#if`, `{:else`, `{/if}` and never `@`; its own cell is in `printer_digest`). No expected value changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -286,7 +287,7 @@ fn there_is_no_node_that_prints_raw_html() -> Result<(), Failure> {
   ];
   for node in &nodes {
     match node {
-      Node::Element(_) | Node::Text(_) | Node::Expression(_) => {}
+      Node::Element(_) | Node::Text(_) | Node::Expression(_) | Node::If(_) => {}
     }
   }
   let file = printed(vec![], nodes, JS);

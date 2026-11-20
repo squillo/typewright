@@ -14,8 +14,10 @@
 //! COMPONENT := (component [MODULE] [SCRIPT] (markup NODE*))
 //! MODULE    := (module ts PROGRAM)   a `<script module lang="ts">` read as a TypeScript module
 //! SCRIPT    := (script ts PROGRAM) | (script js PROGRAM)   the script read as a module; `ts` when it is lang="ts"
-//! NODE      := (element TAG (attrs ATTR*) NODE*) | (text STR) | (expr EXPR)
+//! NODE      := (element TAG (attrs ATTR*) NODE*) | (text STR) | (expr EXPR) | (if BRANCH+ [ELSE])
 //! ATTR      := (attr NAME STR) | (attr-expr NAME EXPR)
+//! BRANCH    := (branch EXPR NODE*)   the `{#if}` and each `{:else if}`, in order
+//! ELSE      := (else NODE*)
 //! ```
 //!
 //! READING. A script element that is the first node and has exactly the attributes `module` and `lang="ts"`, in
@@ -26,6 +28,14 @@
 //! element and the newline that ends the file are layout, not text, and a component without them is refused.
 //! Text is html5ever's text, entities decoded, and adjacent text is one node; an expression in text splits it. An
 //! attribute whose whole value is one expression written `name={...}` is `attr-expr`; any other value is `attr`.
+//!
+//! BLOCKS. In text, a `{...}` in exactly the printer's form is a block marker: `{#if ` and a condition, `{:else if `
+//! and a condition, `{:else}`, `{/if}`. A block is read among the children of ONE element (or the top level): its
+//! markers must stand in the printer's order there, `{#if}`, any `{:else if}`, at most one `{:else}`, then `{/if}`,
+//! so a block whose markup the HTML parser moved across an element boundary does not read as a block. A block ends
+//! the text run before it, and each branch's nodes are a run of their own. A marker that is not part of a block in
+//! that order (an `{#if}` never closed, an `{:else}` or `{/if}` with no `{#if}`, an `{:else if}` after the `{:else}`)
+//! reads as `(expr (unsupported svelte-tag))` where it stands, and what follows is read as if it were not there.
 //!
 //! NOT CLAIMED. Svelte collapses whitespace between nodes and trims it at the start and end of an element, and
 //! this reading keeps html5ever's text as it is, so the two agree only where the model's text has no whitespace
@@ -38,13 +48,15 @@
 //! (`raw-element`, with a `template`), an element outside the HTML namespace (`foreign-element`), an HTML comment
 //! (`html-comment`), any other node (`html-node`), an attribute name that is namespaced or holds an expression
 //! (`attribute-name`), an expression anywhere in a value but the whole of it (`attribute-value`), and a Svelte tag
-//! or block (`{#...}`, `{@...}`, `{:...}`, `{/...}`: `svelte-tag`).
+//! or block marker outside the reading of BLOCKS above (`{#...}`, `{@...}`, `{:...}`, `{/...}`: `svelte-tag`),
+//! in an attribute always.
 //!
 //! Revision History
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
 //! - 2026-11-18T19:49:38Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Module script, declare var"): a first `<script module lang="ts">` is the module script, `(module ts PROGRAM)`, followed by exactly the layout newline (`module_script_of`, `is_text`); the instance script and the markup are read after it as before.
 //! - 2026-11-18T19:50:22Z @AI(PRD-875-EXT TW-11, Trusted Types): `ReadComponent::module`, the module script's text, for the erasure check.
 //! - 2026-11-19T03:01:13Z @AI(PRD-875-EXT TW-11, the M1 release gate on 26d5745): the double-escape control covers the module script too (O189, written for the instance script before the module branch was added above it, survived); one test changed, no expected value changed.
+//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): an `{#if}` block's markers in the printer's form, among one element's children, read as `(if BRANCH+ [ELSE])` (`piece`, `tokens`, `siblings`, `sequence`, `if_block`, `branch`, `closes`); two tests; a marker outside that order reads as the Svelte-tag marker where it stands. `text_digest` is folded into `tokens`.
 
 /// What the reader found in one component.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -149,22 +161,27 @@ pub fn read_component(
     _ => layout(nodes, false)?,
   };
   read.digest.push_str(" (markup");
-  for piece in &markup {
-    match piece {
-      Piece::Text(text) => text_digest(text, &split, language, &mut read.digest)?,
-      Piece::Node(node) => node_digest(node, &split, language, &mut read.digest)?,
-    }
-  }
+  siblings(&tokens(&markup, &split), &split, language, &mut read.digest)?;
   read.digest.push_str("))");
   std::result::Result::Ok(read)
 }
 
-/// A top-level node of the markup, with a text node's layout newlines already taken off.
+/// A node of a list of siblings; at the top level, with a text node's layout newlines already taken off.
 enum Piece {
   /// A text node's text.
   Text(std::string::String),
   /// Any other node.
   Node(markup5ever_rcdom::Handle),
+}
+
+/// `node` as a piece: a text node's text, or the node.
+fn piece(node: &markup5ever_rcdom::Handle) -> Piece {
+  match &node.data {
+    markup5ever_rcdom::NodeData::Text { contents } => {
+      Piece::Text(std::string::String::from(&**contents.borrow()))
+    }
+    _ => Piece::Node(node.clone()),
+  }
 }
 
 /// A refusal naming why.
@@ -260,15 +277,7 @@ fn layout(
   nodes: &[markup5ever_rcdom::Handle],
   after_script: bool,
 ) -> std::result::Result<std::vec::Vec<Piece>, crate::oracle_error::OracleError> {
-  let mut pieces: std::vec::Vec<Piece> = nodes
-    .iter()
-    .map(|node| match &node.data {
-      markup5ever_rcdom::NodeData::Text { contents } => {
-        Piece::Text(std::string::String::from(&**contents.borrow()))
-      }
-      _ => Piece::Node(node.clone()),
-    })
-    .collect();
+  let mut pieces: std::vec::Vec<Piece> = nodes.iter().map(piece).collect();
   if after_script {
     match pieces.first_mut() {
       std::option::Option::Some(Piece::Text(text)) if text.starts_with('\n') => {
@@ -294,27 +303,173 @@ fn layout(
   std::result::Result::Ok(pieces)
 }
 
-/// ` (text STR)` and ` (expr EXPR)` for `text`, split at each placeholder; an empty run of text writes nothing.
-fn text_digest(
-  text: &str,
+/// One unit of a list of sibling nodes, with each text taken apart at its placeholders.
+enum Token<'a> {
+  /// A character of text.
+  Char(char),
+  /// A `{...}` that is not a block marker.
+  Expression(&'a crate::markup_expression::MarkupExpression),
+  /// `{#if condition}`.
+  If(&'a str),
+  /// `{:else if condition}`.
+  ElseIf(&'a str),
+  /// `{:else}`.
+  Else,
+  /// `{/if}`.
+  EndIf,
+  /// Any node but text.
+  Node(&'a markup5ever_rcdom::Handle),
+}
+
+/// The tokens of `pieces`, in order: each text's characters and placeholders, and each other node.
+fn tokens<'a>(
+  pieces: &'a [Piece],
+  split: &'a crate::split_markup::SplitMarkup,
+) -> std::vec::Vec<Token<'a>> {
+  let mut out = std::vec::Vec::new();
+  for piece in pieces {
+    match piece {
+      Piece::Text(text) => {
+        for ch in text.chars() {
+          out.push(match split.expression(ch) {
+            std::option::Option::None => Token::Char(ch),
+            std::option::Option::Some(found) => {
+              let text = found.text.as_str();
+              match (text.strip_prefix("#if "), text.strip_prefix(":else if ")) {
+                (std::option::Option::Some(condition), _) => Token::If(condition),
+                (_, std::option::Option::Some(condition)) => Token::ElseIf(condition),
+                _ if text == ":else" => Token::Else,
+                _ if text == "/if" => Token::EndIf,
+                _ => Token::Expression(found),
+              }
+            }
+          });
+        }
+      }
+      Piece::Node(node) => out.push(Token::Node(node)),
+    }
+  }
+  out
+}
+
+/// ` NODE` for each of `tokens`, the children of one element or the top level; a marker no block takes reads as the
+/// Svelte-tag marker where it stands.
+fn siblings(
+  tokens: &[Token],
+  split: &crate::split_markup::SplitMarkup,
+  language: crate::language::Language,
+  out: &mut std::string::String,
+) -> std::result::Result<(), crate::oracle_error::OracleError> {
+  let mut at = 0;
+  loop {
+    sequence(tokens, &mut at, split, language, out)?;
+    if at == tokens.len() {
+      return std::result::Result::Ok(());
+    }
+    out.push_str(" (expr (unsupported svelte-tag))");
+    at += 1;
+  }
+}
+
+/// ` NODE` for each token from `*at`, adjacent text as one, up to the end or to a marker that does not open a block,
+/// which is left at `*at` for the caller.
+fn sequence(
+  tokens: &[Token],
+  at: &mut usize,
   split: &crate::split_markup::SplitMarkup,
   language: crate::language::Language,
   out: &mut std::string::String,
 ) -> std::result::Result<(), crate::oracle_error::OracleError> {
   let mut run = std::string::String::new();
-  for ch in text.chars() {
-    match split.expression(ch) {
-      std::option::Option::Some(found) => {
+  while let std::option::Option::Some(token) = tokens.get(*at) {
+    match token {
+      Token::Char(ch) => run.push(*ch),
+      Token::Expression(found) => {
         flush(&mut run, out);
         out.push_str(" (expr ");
         expression(found, language, out)?;
         out.push(')');
       }
-      std::option::Option::None => run.push(ch),
+      Token::Node(node) => {
+        flush(&mut run, out);
+        node_digest(node, split, language, out)?;
+      }
+      Token::If(condition) => {
+        flush(&mut run, out);
+        let mut block = std::string::String::new();
+        let mut after = *at + 1;
+        if if_block(condition, tokens, &mut after, split, language, &mut block)? {
+          out.push_str(&block);
+          *at = after;
+          continue;
+        }
+        out.push_str(" (expr (unsupported svelte-tag))");
+      }
+      Token::ElseIf(_) | Token::Else | Token::EndIf => break,
     }
+    *at += 1;
   }
   flush(&mut run, out);
   std::result::Result::Ok(())
+}
+
+/// ` (if BRANCH+ [ELSE])` for the block whose `{#if condition}` stands just before `*at`, leaving `*at` after its
+/// `{/if}`; `false` when the markers after it do not close it in the printer's order.
+fn if_block(
+  condition: &str,
+  tokens: &[Token],
+  at: &mut usize,
+  split: &crate::split_markup::SplitMarkup,
+  language: crate::language::Language,
+  out: &mut std::string::String,
+) -> std::result::Result<bool, crate::oracle_error::OracleError> {
+  out.push_str(" (if");
+  branch(condition, tokens, at, split, language, out)?;
+  loop {
+    match tokens.get(*at) {
+      std::option::Option::Some(Token::ElseIf(condition)) => {
+        *at += 1;
+        branch(condition, tokens, at, split, language, out)?;
+      }
+      std::option::Option::Some(Token::Else) => {
+        *at += 1;
+        out.push_str(" (else");
+        sequence(tokens, at, split, language, out)?;
+        out.push(')');
+        return std::result::Result::Ok(closes(tokens, at, out));
+      }
+      std::option::Option::Some(Token::EndIf) => {
+        return std::result::Result::Ok(closes(tokens, at, out));
+      }
+      _ => return std::result::Result::Ok(false),
+    }
+  }
+}
+
+/// ` (branch EXPR NODE*)` for `condition` and the nodes from `*at` to the next marker that does not open a block.
+fn branch(
+  condition: &str,
+  tokens: &[Token],
+  at: &mut usize,
+  split: &crate::split_markup::SplitMarkup,
+  language: crate::language::Language,
+  out: &mut std::string::String,
+) -> std::result::Result<(), crate::oracle_error::OracleError> {
+  out.push_str(" (branch ");
+  out.push_str(&crate::digest::expression_digest(condition, language)?);
+  sequence(tokens, at, split, language, out)?;
+  out.push(')');
+  std::result::Result::Ok(())
+}
+
+/// Whether `{/if}` stands at `*at`; when it does, the block is closed in `out` and `*at` moves past it.
+fn closes(tokens: &[Token], at: &mut usize, out: &mut std::string::String) -> bool {
+  if !std::matches!(tokens.get(*at), std::option::Option::Some(Token::EndIf)) {
+    return false;
+  }
+  *at += 1;
+  out.push(')');
+  true
 }
 
 /// ` (text STR)` for the run so far, when it is not empty; the run is emptied.
@@ -342,7 +497,7 @@ fn expression(
   std::result::Result::Ok(())
 }
 
-/// The digest of one node below the top level.
+/// The digest of one node that is not text.
 fn node_digest(
   node: &markup5ever_rcdom::Handle,
   split: &crate::split_markup::SplitMarkup,
@@ -350,9 +505,6 @@ fn node_digest(
   out: &mut std::string::String,
 ) -> std::result::Result<(), crate::oracle_error::OracleError> {
   match &node.data {
-    markup5ever_rcdom::NodeData::Text { contents } => {
-      text_digest(&contents.borrow(), split, language, out)
-    }
     markup5ever_rcdom::NodeData::Element {
       name,
       attrs,
@@ -374,9 +526,8 @@ fn node_digest(
         attribute_digest(attribute, split, language, out)?;
       }
       out.push(')');
-      for child in node.children.borrow().iter() {
-        node_digest(child, split, language, out)?;
-      }
+      let children: std::vec::Vec<Piece> = node.children.borrow().iter().map(piece).collect();
+      siblings(&tokens(&children, split), split, language, out)?;
       out.push(')');
       std::result::Result::Ok(())
     }
@@ -603,6 +754,59 @@ mod tests {
       digest("<p><div></div></p>\n"),
       "(component (markup (element p (attrs)) (element div (attrs)) (element p (attrs))))"
     );
+  }
+
+  #[test]
+  fn a_block_reads_as_its_branches_in_order_among_one_elements_children() {
+    // Test: text, an `{#if}` block with an `{:else if}` and an `{:else}`, then text, read as the text, the block
+    // with each branch's condition and nodes (a text, an expression, a void element) and the text after; blocks
+    // nested in a branch inside an element read nested; an empty branch reads as its condition alone.
+    // Justification: the positive control of the block reading: the printer writes a block in exactly these
+    // markers, and a reader that read them as expressions, or lost a branch, could not produce these digests.
+    std::assert_eq!(
+      digest("t{#if a}x{:else if b}{c}{:else}<br>{/if}u\n"),
+      "(component (markup (text \"t\") (if (branch (name a) (text \"x\")) (branch (name b) (expr (name c))) (else (element br (attrs)))) (text \"u\")))"
+    );
+    std::assert_eq!(
+      digest("<p>{#if a}{#if b}x{/if}{/if}</p>\n"),
+      "(component (markup (element p (attrs) (if (branch (name a) (if (branch (name b) (text \"x\"))))))))"
+    );
+  }
+
+  #[test]
+  fn a_marker_outside_the_printers_order_reads_as_the_svelte_tag_marker_where_it_stands() {
+    // Test: an `{#if}` never closed; a `{/if}` and an `{:else}` with no `{#if}`; an `{:else if}` after the
+    // `{:else}`; a second `{:else}`; a block whose `{/if}` the HTML parser read outside the element its `{#if}` is
+    // in; and a marker written with a space the printer never writes: each marker no block takes reads as
+    // `(expr (unsupported svelte-tag))` where it stands, and the rest is read as if it were not there.
+    // Justification: a block is read only in the printer's order and among one element's children, so a printer
+    // that lost a marker, wrote them out of order, or let the parser move markup across a block's boundary differs
+    // from the model in the digest, with the reason in it.
+    let tag = "(expr (unsupported svelte-tag))";
+    let cases = [
+      ("{#if a}x\n", std::format!("{tag} (text \"x\")")),
+      ("x{/if}{:else}\n", std::format!("(text \"x\") {tag} {tag}")),
+      (
+        "{#if a}{:else}{:else if b}{/if}\n",
+        std::format!("{tag} {tag} {tag} {tag}"),
+      ),
+      (
+        "{#if a}{:else}{:else}{/if}\n",
+        std::format!("{tag} {tag} {tag} {tag}"),
+      ),
+      (
+        "<p>{#if a}</p>{/if}\n",
+        std::format!("(element p (attrs) {tag}) {tag}"),
+      ),
+      ("{ #if a}{/if}\n", std::format!("{tag} {tag}")),
+    ];
+    for (source, markup) in cases {
+      std::assert_eq!(
+        digest(source),
+        std::format!("(component (markup {markup}))"),
+        "{source:?}"
+      );
+    }
   }
 
   #[test]
