@@ -20,6 +20,7 @@
 //! - 2026-10-24T23:40:00Z @AI(PRD-875-EXT P1): `host_fetch` added (15 modules).
 //! - 2026-11-05T14:54:08Z @AI(PRD-875-EXT D0): `end_to_end` and `examples_tour` added; the doc no longer writes a count of the test functions (it names how to list them).
 //! - 2026-11-08T22:37:52Z @AI(PRD-875-EXT A2, lane C): `host_publish` added (the `publish` host capability tests).
+//! - 2026-11-20T01:15:46Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145): `theme_hook` added (the generated SvelteKit theme hook, run with a request double).
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -45,4 +46,5 @@ mod host_window;
 mod modules;
 mod reads_and_limits;
 mod session;
+mod theme_hook;
 mod vectors;

@@ -72,3 +72,7 @@ H68-assert-fails-ignores-the-stage	harness/src/kit/assert_fails.rs	if found == s
 H69-assert-fails-ignores-the-message	harness/src/kit/assert_fails.rs	if found == stage && message.contains(fragment)	if found == stage	1	-
 H70-assert-pins-accepts-other-bytes	harness/src/kit/assert_pins.rs	if printed != pinned {	if false {	1	-
 H71-set-global-skips-the-name-check	harness/src/kit/set_global.rs	let _ = typewright::domain::js_literal::js_ident::JsIdent::new(name)?;	let _ = name;	1	-
+T01-the-shipped-open-read	src/examples/theme_hook.rs	  let closed = or(or(is(dark)?, is(light)?), is(system)?);	  let closed = ident("theme")?;	1	-
+T02-system-is-not-a-theme	src/examples/theme_hook.rs	const THEMES: [&str; 3] = ["dark", "light", "system"];	const THEMES: [&str; 3] = ["dark", "light", "light"];	1	-
+T03-the-cookie-is-never-read	src/examples/theme_hook.rs	constant("theme", or(ident("newTheme")?, ident("cookieTheme")?))?,	constant("theme", ident("newTheme")?)?,	1	-
+T04-the-cookie-is-read-first	src/examples/theme_hook.rs	constant("theme", or(ident("newTheme")?, ident("cookieTheme")?))?,	constant("theme", or(ident("cookieTheme")?, ident("newTheme")?))?,	1	-
