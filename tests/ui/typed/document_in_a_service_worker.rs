@@ -1,0 +1,18 @@
+//! Test: a service worker's script cannot read `document`.
+//! Justification: an extension's service worker has no DOM, so `document` there is a `ReferenceError` at run
+//! time; `Script::service_worker_iife` fixes the place `InServiceWorker`, which does not have `Dom`, and
+//! `Block::document` asks for it (TW-10 E3).
+
+fn main() {
+  let _ = typewright::rust::script::Script::service_worker_iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    |b| {
+      let _ = b.document();
+      std::result::Result::Ok(())
+    },
+  );
+}
+
+// Revision History
+// - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): NEW.

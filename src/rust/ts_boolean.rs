@@ -8,6 +8,7 @@
 //! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): tests for and/or operators and nested grouping (and had none).
 //! - 2026-11-19T01:07:53Z @AI(PRD-875-EXT TW-11, record read, on Scott's word "Yes, spell all three"): `ts_type` is `Some(TsType::Boolean)`, the model's type being in HEAD; the test pins the spelling (it pinned `None`, as its justification said it would until this wiring).
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): the test helper names its block's place, `InPage` (test only).
 
 /// TypeScript's `boolean`.
 #[derive(Debug)]
@@ -68,7 +69,12 @@ mod tests {
   /// A script that binds `build`'s two operands and prints its JavaScript.
   fn printed(
     build: impl for<'s> FnOnce(
-      &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid>,
+      &mut crate::rust::block::Block<
+        's,
+        '_,
+        crate::rust::ts_void::TsVoid,
+        crate::rust::in_page::InPage,
+      >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   ) -> std::result::Result<std::string::String, crate::error::build_error::BuildError> {
     let module = crate::rust::script::Script::iife(

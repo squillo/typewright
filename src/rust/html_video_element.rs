@@ -10,6 +10,7 @@
 //! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): `Extends<HtmlElement>`, so a video has `focus` and
 //!   every `Element` member through the generic member impls.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): the two setters take a block at any place (a video element already came through the DOM).
 
 /// The DOM's `HTMLVideoElement`.
 #[derive(Debug)]
@@ -63,18 +64,18 @@ impl<'s> crate::rust::ex::Ex<'s, HtmlVideoElement> {
   }
 
   /// `self.muted = value;`.
-  pub fn set_muted<R: crate::rust::ty::Ty>(
+  pub fn set_muted<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
     &self,
-    block: &mut crate::rust::block::Block<'s, '_, R>,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "muted", value)
   }
 
   /// `self.currentTime = value;`.
-  pub fn set_current_time<R: crate::rust::ty::Ty>(
+  pub fn set_current_time<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
     &self,
-    block: &mut crate::rust::block::Block<'s, '_, R>,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "currentTime", value)

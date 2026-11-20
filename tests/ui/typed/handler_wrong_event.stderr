@@ -11,9 +11,9 @@ error[E0631]: type mismatch in closure arguments
 20 | |         >| std::result::Result::Ok(()),
    | |__________- found signature defined here
    |
-   = note: expected closure signature `for<'a, 'b, 'c> fn(&'a mut typewright::rust::block::Block<'_, 'b, TsVoid>, &'c Var<'_, typewright::rust::mouse_event::MouseEvent>) -> _`
-              found closure signature `fn(&mut typewright::rust::block::Block<'_, '_, TsVoid>, &Var<'_, typewright::rust::element::Element>) -> _`
-note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R>::add_event_listener`
+   = note: expected closure signature `for<'a, 'b, 'c> fn(&'a mut typewright::rust::block::Block<'_, 'b, TsVoid, InPage>, &'c Var<'_, typewright::rust::mouse_event::MouseEvent>) -> _`
+              found closure signature `fn(&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>, &Var<'_, typewright::rust::element::Element>) -> _`
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::add_event_listener`
   --> src/rust/block.rs
    |
    |     pub fn add_event_listener<E, F>(
@@ -21,7 +21,7 @@ note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R>::add_e
 ...
    |       F: FnOnce(
    |  ________^
-   | |       &mut Block<'s, '_, crate::rust::ts_void::TsVoid>,
+   | |       &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
    | |       &crate::rust::var::Var<'s, E::Event>,
    | |     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
-   | |_______________________________________________________________________^ required by this bound in `Block::<'s, 'b, R>::add_event_listener`
+   | |_______________________________________________________________________^ required by this bound in `Block::<'s, 'b, R, At>::add_event_listener`

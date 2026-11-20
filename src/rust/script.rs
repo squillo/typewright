@@ -5,10 +5,16 @@
 //! brand, so nothing it builds can be carried out of it or into another script: a handle from one
 //! script is a compile error in another.
 //!
+//! Each constructor fixes where the script runs (TW-10 E3, the plan's "distinct constructors per environment"):
+//! `iife` builds for a page (`InPage`), `content_script_iife` for a content script, `service_worker_iife` for an
+//! extension's service worker and `worker_iife` for a plain worker. Every block of the script carries that place,
+//! so a builder that needs a capability the place lacks (`Block::document` outside the DOM) does not compile.
+//!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `iife`.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `iife` builds for `InPage` (its output unchanged); `content_script_iife`, `service_worker_iife` and `worker_iife`, each fixing its place; one private builder behind the four; tests.
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -47,7 +53,143 @@ impl Script {
   >
   where
     F: for<'s> FnOnce(
-      &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid>,
+      &mut crate::rust::block::Block<
+        's,
+        '_,
+        crate::rust::ts_void::TsVoid,
+        crate::rust::in_page::InPage,
+      >,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    Script::built(kind, style, build)
+  }
+
+  /// The house IIFE around the statements `build` writes, for an extension's content script: the page's DOM, in
+  /// an isolated world.
+  ///
+  /// ```
+  /// let module = typewright::rust::script::Script::content_script_iife(
+  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  ///   |block| {
+  ///     let document = block.document();
+  ///     block.constant("root", &document)?;
+  ///     std::result::Result::Ok(())
+  ///   },
+  /// )?;
+  /// let artifact = typewright::domain::compile_native::compile_native(&module);
+  /// std::assert_eq!(artifact.js(), "(function () {\n  const root = document;\n})();\n");
+  /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
+  /// ```
+  pub fn content_script_iife<F>(
+    kind: crate::domain::artifact::script_kind::ScriptKind,
+    style: crate::domain::ts_module::print_style::PrintStyle,
+    build: F,
+  ) -> std::result::Result<
+    crate::domain::ts_module::module::TsModule,
+    crate::error::build_error::BuildError,
+  >
+  where
+    F: for<'s> FnOnce(
+      &mut crate::rust::block::Block<
+        's,
+        '_,
+        crate::rust::ts_void::TsVoid,
+        crate::rust::in_content_script::InContentScript,
+      >,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    Script::built(kind, style, build)
+  }
+
+  /// The house IIFE around the statements `build` writes, for an extension's service worker: no DOM, so its
+  /// blocks have no `document` and no `instanceof` check of a DOM class.
+  ///
+  /// ```
+  /// let module = typewright::rust::script::Script::service_worker_iife(
+  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  ///   |block| {
+  ///     let scope = block.global_this();
+  ///     block.constant("scope", &scope)?;
+  ///     std::result::Result::Ok(())
+  ///   },
+  /// )?;
+  /// let artifact = typewright::domain::compile_native::compile_native(&module);
+  /// std::assert_eq!(artifact.js(), "(function () {\n  const scope = globalThis;\n})();\n");
+  /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
+  /// ```
+  pub fn service_worker_iife<F>(
+    kind: crate::domain::artifact::script_kind::ScriptKind,
+    style: crate::domain::ts_module::print_style::PrintStyle,
+    build: F,
+  ) -> std::result::Result<
+    crate::domain::ts_module::module::TsModule,
+    crate::error::build_error::BuildError,
+  >
+  where
+    F: for<'s> FnOnce(
+      &mut crate::rust::block::Block<
+        's,
+        '_,
+        crate::rust::ts_void::TsVoid,
+        crate::rust::in_service_worker::InServiceWorker,
+      >,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    Script::built(kind, style, build)
+  }
+
+  /// The house IIFE around the statements `build` writes, for a plain worker: no DOM and no extension API.
+  ///
+  /// ```
+  /// let module = typewright::rust::script::Script::worker_iife(
+  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  ///   |block| {
+  ///     let ready = block.boolean(true);
+  ///     block.constant("ready", &ready)?;
+  ///     std::result::Result::Ok(())
+  ///   },
+  /// )?;
+  /// let artifact = typewright::domain::compile_native::compile_native(&module);
+  /// std::assert_eq!(artifact.js(), "(function () {\n  const ready = true;\n})();\n");
+  /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
+  /// ```
+  pub fn worker_iife<F>(
+    kind: crate::domain::artifact::script_kind::ScriptKind,
+    style: crate::domain::ts_module::print_style::PrintStyle,
+    build: F,
+  ) -> std::result::Result<
+    crate::domain::ts_module::module::TsModule,
+    crate::error::build_error::BuildError,
+  >
+  where
+    F: for<'s> FnOnce(
+      &mut crate::rust::block::Block<
+        's,
+        '_,
+        crate::rust::ts_void::TsVoid,
+        crate::rust::in_worker::InWorker,
+      >,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    Script::built(kind, style, build)
+  }
+
+  /// The one builder behind the four constructors: the root block at `At`, then the house IIFE around it.
+  fn built<At, F>(
+    kind: crate::domain::artifact::script_kind::ScriptKind,
+    style: crate::domain::ts_module::print_style::PrintStyle,
+    build: F,
+  ) -> std::result::Result<
+    crate::domain::ts_module::module::TsModule,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::place::Place,
+    F: for<'s> FnOnce(
+      &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
     let mut scope = crate::rust::scope::Scope::new()?;
@@ -58,5 +200,68 @@ impl Script {
       style,
       root.into_stmts(),
     ))
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  type Environment = crate::domain::environment::target_environment::Environment;
+  type Built = std::result::Result<
+    crate::domain::ts_module::module::TsModule,
+    crate::error::build_error::BuildError,
+  >;
+
+  /// The audit of `module` in `environment`, through the Chromium adapter.
+  fn audited(
+    module: &crate::domain::ts_module::module::TsModule,
+    environment: Environment,
+  ) -> bool {
+    crate::domain::environment::audit::audit(
+      module,
+      environment,
+      &crate::adapters::chromium_scripting::ChromiumScripting,
+    )
+    .is_ok()
+  }
+
+  #[test]
+  fn each_constructor_builds_a_script_the_audit_admits_where_it_runs()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a page script and a content script that read `document` pass the audit for a page and a content
+    // script and fail it for a service worker and a worker; a service worker script and a worker script that
+    // read `globalThis` pass it in all four.
+    // Justification: the typestate (Rust says it) and the capability audit (a walk of the finished module) are
+    // two guards of one rule; a constructor whose place had the DOM while its environment did not would build a
+    // script the audit refuses. The DOM-free scripts compile only because their places lack `document`.
+    let kind = crate::domain::artifact::script_kind::ScriptKind::Classic;
+    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let page: Built = super::Script::iife(kind, style, |block| {
+      let document = block.document();
+      block.constant("root", &document).map(|_| ())
+    });
+    let content: Built = super::Script::content_script_iife(kind, style, |block| {
+      let document = block.document();
+      block.constant("root", &document).map(|_| ())
+    });
+    let worker: Built = super::Script::service_worker_iife(kind, style, |block| {
+      let scope = block.global_this();
+      block.constant("scope", &scope).map(|_| ())
+    });
+    let plain: Built = super::Script::worker_iife(kind, style, |block| {
+      let scope = block.global_this();
+      block.constant("scope", &scope).map(|_| ())
+    });
+    for dom in [page?, content?] {
+      std::assert!(audited(&dom, Environment::Page));
+      std::assert!(audited(&dom, Environment::ContentScript));
+      std::assert!(!audited(&dom, Environment::ServiceWorker));
+      std::assert!(!audited(&dom, Environment::Worker));
+    }
+    for free in [worker?, plain?] {
+      for environment in Environment::ALL {
+        std::assert!(audited(&free, environment), "{environment}");
+      }
+    }
+    std::result::Result::Ok(())
   }
 }

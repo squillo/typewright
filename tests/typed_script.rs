@@ -35,6 +35,7 @@
 //! - 2026-11-19T03:18:19Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's rulings "Typed key, no guard", "Object type" and "Read and write"): the keyed record is emitted to the corpus as `typed_keyed_record`, for the oracle; a keyed record's value, a key's record, a choice's test or a written value that reads a name out of scope is `OutOfScope`.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `script_of` names its block's place, `InPage`, which `Script::iife` builds; no expectation changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -115,7 +116,12 @@ fn click_script_of(kind: typewright::domain::artifact::script_kind::ScriptKind) 
 fn script_of<F>(build: F) -> Built
 where
   F: for<'s> FnOnce(
-    &mut typewright::rust::block::Block<'s, '_, typewright::rust::ts_void::TsVoid>,
+    &mut typewright::rust::block::Block<
+      's,
+      '_,
+      typewright::rust::ts_void::TsVoid,
+      typewright::rust::in_page::InPage,
+    >,
   ) -> std::result::Result<(), typewright::error::build_error::BuildError>,
 {
   typewright::rust::script::Script::iife(

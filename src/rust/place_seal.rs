@@ -1,0 +1,10 @@
+//! The seal behind the place markers: a type this crate did not mint cannot be a place a typed script runs in.
+//!
+//! `Place` has this trait as a supertrait and its module is `pub(crate)`, as `seal` is for the type markers. It
+//! is a seal of its own, so the place markers never join the implementor list a type marker's diagnostic prints.
+//!
+//! Revision History
+//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate, per the ENV-BIFURCATION plan §3.1 guard 1): NEW.
+
+/// Implemented only by this crate's place markers.
+pub trait PlaceSeal {}

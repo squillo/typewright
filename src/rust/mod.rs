@@ -25,6 +25,7 @@
 //! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `slot` declared, appended LAST.
 //! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's rulings "Typed key, no guard", "Object type" and "Read and write"): `keyed_record` and `record_key` declared, appended LAST.
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): `serde_trace` declared behind the `serde-trace` feature, appended LAST: a Rust type's serde impl, traced, as declarations of the data model.
+//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `place`, `place_seal`, `has`, `dom` and the four place markers declared, appended LAST: a typed script's environment as a type.
 
 pub mod any_function;
 pub mod block;
@@ -78,3 +79,13 @@ pub mod ts_record;
 // PRD-875-EXT, the Rust front end (2026-11-19), appended LAST, behind its feature.
 #[cfg(feature = "serde-trace")]
 pub mod serde_trace;
+
+// PRD-875-EXT TW-10 E3 (2026-11-20), the typed environment typestate, appended LAST.
+pub mod dom;
+pub mod has;
+pub mod in_content_script;
+pub mod in_page;
+pub mod in_service_worker;
+pub mod in_worker;
+pub mod place;
+pub(crate) mod place_seal;

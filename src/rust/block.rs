@@ -7,6 +7,12 @@
 //! type; the early-return guards exist only in a `void` block, so `return;` can never contradict a
 //! signature.
 //!
+//! The type `At` is where the script runs (TW-10 E3): every block of a script carries the place its `Script`
+//! constructor fixed, and `document` exists only where `At: Has<Dom>`. Every DOM value the typed layer can hold
+//! (an element, an event, a node list) is reached from `document`, so that one bound keeps the DOM out of a
+//! service worker's or a worker's script: a compile error, not a `ReferenceError` at run time. A builder that
+//! yields a DOM value without `document` must ask `Has<Dom>` itself.
+//!
 //! Narrowing is a statement, not a cast: `guard_instance_of` and `guard_not_null` push the
 //! `if (...) { return; }` TypeScript itself narrows on, and hand back a NEW handle of the narrowed
 //! type. That handle is valid only in the block that proved it, so it cannot outlive the proof.
@@ -26,21 +32,24 @@
 //! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `if_slot` (`if (Number.isInteger(i) && i >= 0 && i < a.length) { body }`, the body holding a `Slot`) and `set_slot` (`a[i] = v;`); one test (the slot's escape is a compile-fail case, `slot_escapes_the_check`).
 //! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three", "Typed key, no guard", "Object type" and "Read and write"): `keyed_record` (`const name: { a: T; b: T } = { a: …, b: … };`, returning a `KeyedRecord`) and `set_key` (`record[key] = value;`, no run-time check).
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `Block` gains its place `At: Place`, appended last with the field `place`; every nested block keeps it; `document` asks `At: Has<Dom>`.
 
 /// The statements of one function body.
-pub struct Block<'s, 'b, R: crate::rust::ty::Ty> {
+pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
   scope: &'b mut crate::rust::scope::Scope<'s>,
   stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
   ret: std::marker::PhantomData<fn(R) -> R>,
+  place: std::marker::PhantomData<fn(At) -> At>,
 }
 
-impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
+impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b, R, At> {
   /// The root block of a script.
-  pub(crate) fn root(scope: &'b mut crate::rust::scope::Scope<'s>) -> Block<'s, 'b, R> {
+  pub(crate) fn root(scope: &'b mut crate::rust::scope::Scope<'s>) -> Block<'s, 'b, R, At> {
     Block {
       scope,
       stmts: std::vec::Vec::new(),
       ret: std::marker::PhantomData,
+      place: std::marker::PhantomData,
     }
   }
 
@@ -49,8 +58,11 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
     self.stmts
   }
 
-  /// The ambient `document`.
-  pub fn document(&self) -> crate::rust::var::Var<'s, crate::rust::document::Document> {
+  /// The ambient `document`, in a place that has the DOM.
+  pub fn document(&self) -> crate::rust::var::Var<'s, crate::rust::document::Document>
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
     self.scope.document()
   }
 
@@ -92,7 +104,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
     P: crate::rust::non_null::NonNull,
     C: crate::rust::instance_class::InstanceClass + crate::rust::extends::Extends<P>,
     F: FnOnce(
-      &mut Block<'s, '_, R>,
+      &mut Block<'s, '_, R, At>,
       &crate::rust::var::Var<'s, C>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
@@ -131,7 +143,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
   ) -> std::result::Result<(), crate::error::build_error::BuildError>
   where
     F: FnOnce(
-      &mut Block<'s, '_, R>,
+      &mut Block<'s, '_, R, At>,
       &crate::rust::var::Var<'s, crate::rust::any_function::AnyFunction>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
@@ -336,7 +348,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
   where
     T: crate::rust::ty::Ty,
     F: FnOnce(
-      &mut Block<'s, '_, R>,
+      &mut Block<'s, '_, R, At>,
       &crate::rust::slot::Slot<'s, T>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
@@ -554,7 +566,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
   ) -> std::result::Result<(), crate::error::build_error::BuildError>
   where
     F: FnOnce(
-      &mut Block<'s, '_, R>,
+      &mut Block<'s, '_, R, At>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
     self.scope.check(test.refs())?;
@@ -581,7 +593,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
   >
   where
     F: FnOnce(
-      &mut Block<'s, '_, crate::rust::ts_void::TsVoid>,
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
     let (stmts, free) = self.nested::<crate::rust::ts_void::TsVoid, F>(body)?;
@@ -609,7 +621,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
   where
     E: crate::rust::event_key::EventKey,
     F: FnOnce(
-      &mut Block<'s, '_, crate::rust::ts_void::TsVoid>,
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
       &crate::rust::var::Var<'s, E::Event>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
@@ -674,11 +686,12 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
   }
 
   /// A new, empty block over the same scope, for a nested body.
-  fn child<Q: crate::rust::ty::Ty>(&mut self) -> Block<'s, '_, Q> {
+  fn child<Q: crate::rust::ty::Ty>(&mut self) -> Block<'s, '_, Q, At> {
     Block {
       scope: &mut *self.scope,
       stmts: std::vec::Vec::new(),
       ret: std::marker::PhantomData,
+      place: std::marker::PhantomData,
     }
   }
 
@@ -693,7 +706,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
   >
   where
     F: FnOnce(
-      &mut Block<'s, 'b, R>,
+      &mut Block<'s, 'b, R, At>,
     ) -> std::result::Result<T, crate::error::build_error::BuildError>,
   {
     self.scope.push_frame();
@@ -717,7 +730,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
   where
     Q: crate::rust::ty::Ty,
     F: FnOnce(
-      &mut Block<'s, '_, Q>,
+      &mut Block<'s, '_, Q, At>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
     self.framed(|me| {
@@ -743,7 +756,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
   where
     E: crate::rust::event_key::EventKey,
     F: FnOnce(
-      &mut Block<'s, '_, crate::rust::ts_void::TsVoid>,
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
       &crate::rust::var::Var<'s, E::Event>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
@@ -761,7 +774,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty> Block<'s, 'b, R> {
   }
 }
 
-impl<'s, 'b> Block<'s, 'b, crate::rust::ts_void::TsVoid> {
+impl<'s, 'b, At: crate::rust::place::Place> Block<'s, 'b, crate::rust::ts_void::TsVoid, At> {
   /// `return;`.
   pub fn bail(&mut self) -> std::result::Result<(), crate::error::build_error::BuildError> {
     self.push(
