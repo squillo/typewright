@@ -253,3 +253,14 @@ O248-an-unclosed-if-is-a-block	oracle/src/read_component.rs	      _ => return st
 O249-any-marker-closes-a-block	oracle/src/read_component.rs	  if !std::matches!(tokens.get(*at), std::option::Option::Some(Token::EndIf)) {	  if false {	1	-
 O250-a-block-is-read-again-after-it-closes	oracle/src/read_component.rs	          *at = after;	          *at += 1;	1	-
 O251-an-elements-children-are-not-read	oracle/src/read_component.rs	      siblings(&tokens(&children, split), split, language, out)?;	      siblings(&[], split, language, out)?;	1	-
+O252-a-component-tag-is-left-as-markup	oracle/src/split_markup.rs	      b'<' if bytes.get(at + 1).is_some_and(u8::is_ascii_uppercase) => {	      b'<' if false => {	1	-
+O253-a-tag-name-runs-past-a-slash	oracle/src/split_markup.rs	    .position(|byte| byte.is_ascii_whitespace() || std::matches!(byte, b'/' | b'>'))	    .position(|byte| byte.is_ascii_whitespace())	1	-
+O254-any-three-bytes-close-a-component-tag	oracle/src/split_markup.rs	    std::option::Option::Some(b" />") => std::result::Result::Ok(end),	    std::option::Option::Some(_) => std::result::Result::Ok(end),	1	-
+O255-a-component-is-not-marked	oracle/src/split_markup.rs	            component: true,	            component: false,	1	-
+O256-a-component-name-keeps-its-angle	oracle/src/split_markup.rs	            text: std::string::String::from(&source[at + 1..end]),	            text: std::string::String::from(&source[at..end]),	2	-
+O257-the-tag-close-is-copied-as-markup	oracle/src/split_markup.rs	        at = end + " />".len();	        at = end + 1;	1	-
+O258-a-component-reads-as-an-expression	oracle/src/read_component.rs	            std::option::Option::Some(found) if found.component => Token::Component(&found.text),	            std::option::Option::Some(found) if false => Token::Component(&found.text),	1	-
+O259-a-render-reads-as-a-svelte-tag	oracle/src/read_component.rs	                _ if text.starts_with("@render ") => Token::Render(&text["@render ".len()..]),	                _ if false => Token::Render(&text["@render ".len()..]),	1	-
+O260-a-component-reads-as-an-element	oracle/src/read_component.rs	        out.push_str(" (component-tag ");	        out.push_str(" (element ");	1	-
+O261-a-render-reads-as-an-expression	oracle/src/read_component.rs	        out.push_str(" (render ");	        out.push_str(" (expr ");	1	-
+O262-a-component-does-not-end-the-text	oracle/src/read_component.rs	        flush(&mut run, out);	        {}	4	-

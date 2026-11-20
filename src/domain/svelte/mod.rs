@@ -14,9 +14,11 @@
 //! value imports print in both projections, type imports in the TypeScript one only.
 //!
 //! Markup may hold an `{#if}` block (`if_block`, `if_branch`), with `{:else if}` branches and an `{:else}`; a block
-//! is transparent to the element rules, and no block stands in `textarea` or `title`.
+//! is transparent to the element rules, and no block stands in `textarea` or `title`. It may hold a child component
+//! with no props (`component_tag`, `<Name />`) and a render tag (`render_tag`, `{@render snippet()}`); neither stands
+//! in `textarea` or `title`, and the element rules do not read through a component.
 //!
-//! NOT BUILT in this slice: components (capitalised tags), directives (`bind:`, `use:`, `class:`), the other
+//! NOT BUILT in this slice: component props and children, directives (`bind:`, `use:`, `class:`), the other
 //! blocks (`{#each}`, `{#await}`, `{#key}`, `{#snippet}`), spreads, a URL computed at run time, `srcdoc`, and the
 //! elements whose content is not ordinary text (`script`, `style`, `svg`, `math` and the raw-text elements).
 //!
@@ -25,6 +27,7 @@
 //! - 2026-11-18T18:05:00Z @AI(PRD-875-EXT TW-11, the Svelte content model): `placement_refusal` declared.
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): `script_import` declared, appended last.
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `if_branch` and `if_block` declared, appended last.
+//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `component_tag` and `render_tag` declared, appended last.
 
 pub mod attribute;
 pub mod attribute_name;
@@ -46,3 +49,7 @@ pub mod script_import;
 // PRD-875-EXT, Svelte blocks (2026-11-19), appended last.
 pub mod if_block;
 pub mod if_branch;
+
+// PRD-875-EXT, Svelte component and render tags (2026-11-20), appended last.
+pub mod component_tag;
+pub mod render_tag;

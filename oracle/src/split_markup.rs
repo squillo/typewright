@@ -10,16 +10,26 @@
 //! (`'` or `"`, which may not run past its line), a template literal (with `${...}` nested to any depth) or a
 //! comment is not one. A regular-expression literal is NOT read: the model has none, so a `/` is a division. The
 //! `<script` element is copied untouched through the first `</script` (ASCII case ignored): its text is
-//! JavaScript, not markup. Refused, each by name, rather than guessed:
+//! JavaScript, not markup.
+//!
+//! A COMPONENT TAG is taken out too, whole, since html5ever would read `<Header />` as an element named `header`:
+//! a `<` followed by an ASCII capital letter starts one (the markup encoder writes every `<` of text and attribute
+//! values as `&lt;`, so a bare one is a tag), its name runs to the first whitespace, `/` or `>`, as Svelte reads a
+//! tag name, and the printer's form `<Name />` must follow exactly. Its placeholder's expression is the name, marked
+//! as a component.
+//!
+//! Refused, each by name, rather than guessed:
 //!
 //! - a source that already holds a private-use character, which a placeholder could not be told apart from;
 //! - a `}` that closes nothing: the generator's markup encoder writes every brace of text as `&#123;` or
 //!   `&#125;`, so a bare one means text reached the markup unencoded;
 //! - an expression, string, template literal, comment or script element that is not closed;
+//! - a component tag in any form but `<Name />` (props, children, no space before `/>`);
 //! - more expressions than there are placeholders (6400).
 //!
 //! Revision History
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
+//! - 2026-11-20T03:16:00Z @AI(PRD-875-EXT, Svelte component tags for Nimble's Layout-by-route): a component tag, `<Name />`, is taken out whole as a placeholder marked `component` (`component_end`); any other form is refused. The placeholder's character is found by `placeholder`, for both. Two tests.
 
 /// The first placeholder character.
 const FIRST: u32 = 0xE000;
@@ -74,21 +84,30 @@ pub fn split_markup(
     match bytes[at] {
       b'{' => {
         let end = code_end(bytes, at + 1)?;
-        let placeholder = u32::try_from(split.expressions.len())
-          .ok()
-          .and_then(|index| FIRST.checked_add(index))
-          .filter(|code| *code <= LAST)
-          .and_then(char::from_u32)
-          .ok_or_else(|| refuse("more expressions than there are placeholders"))?;
         split.markup.push_str(&source[copied..at]);
-        split.markup.push(placeholder);
+        split.markup.push(placeholder(split.expressions.len())?);
         split
           .expressions
           .push(crate::markup_expression::MarkupExpression {
             text: std::string::String::from(&source[at + 1..end]),
             follows_equals: at > 0 && bytes[at - 1] == b'=',
+            component: false,
           });
         at = end + 1;
+        copied = at;
+      }
+      b'<' if bytes.get(at + 1).is_some_and(u8::is_ascii_uppercase) => {
+        let end = component_end(bytes, at + 1)?;
+        split.markup.push_str(&source[copied..at]);
+        split.markup.push(placeholder(split.expressions.len())?);
+        split
+          .expressions
+          .push(crate::markup_expression::MarkupExpression {
+            text: std::string::String::from(&source[at + 1..end]),
+            follows_equals: false,
+            component: true,
+          });
+        at = end + " />".len();
         copied = at;
       }
       b'}' => {
@@ -101,6 +120,34 @@ pub fn split_markup(
   }
   split.markup.push_str(&source[copied..]);
   std::result::Result::Ok(split)
+}
+
+/// The placeholder for the expression at `index`, or a refusal when there are more than placeholders.
+fn placeholder(index: usize) -> std::result::Result<char, crate::oracle_error::OracleError> {
+  u32::try_from(index)
+    .ok()
+    .and_then(|index| FIRST.checked_add(index))
+    .filter(|code| *code <= LAST)
+    .and_then(char::from_u32)
+    .ok_or_else(|| refuse("more expressions than there are placeholders"))
+}
+
+/// The index where the name of the component tag whose name starts at `from` ends: at the first whitespace, `/` or
+/// `>`; refused unless ` />` follows it.
+fn component_end(
+  bytes: &[u8],
+  from: usize,
+) -> std::result::Result<usize, crate::oracle_error::OracleError> {
+  let end = bytes[from..]
+    .iter()
+    .position(|byte| byte.is_ascii_whitespace() || std::matches!(byte, b'/' | b'>'))
+    .map_or(bytes.len(), |offset| from + offset);
+  match bytes.get(end..end + " />".len()) {
+    std::option::Option::Some(b" />") => std::result::Result::Ok(end),
+    _ => std::result::Result::Err(refuse(
+      "a component tag is not in the printer's form `<Name />`",
+    )),
+  }
 }
 
 /// A refusal naming why.
@@ -301,6 +348,59 @@ mod tests {
             "{source:?}: {refusal}"
           )
         }
+        std::result::Result::Ok(split) => std::panic!("{source:?} split as {split:?}"),
+      }
+    }
+  }
+
+  #[test]
+  fn a_component_tag_in_the_printers_form_is_one_placeholder_naming_it() {
+    // Test: `<Header />` and `<Fill_HOME_HEADER />` among an element, text and an expression are each replaced by
+    // the next placeholder, whose expression is the name marked as a component and not following an equals sign; the
+    // expression between them is not a component; a lowercase tag is markup, untouched.
+    // Justification: html5ever reads a capitalised tag as an element with its name lowercased, so a component left in
+    // the markup would read as `(element header ...)`; the mark is what lets the reader tell `<Header />` from
+    // `{Header}`.
+    let found = split("<p><Header />{a}<Fill_HOME_HEADER />x</p><header></header>");
+    std::assert_eq!(
+      found.markup,
+      "<p>\u{E000}\u{E001}\u{E002}x</p><header></header>"
+    );
+    std::assert_eq!(texts(&found), std::vec!["Header", "a", "Fill_HOME_HEADER"]);
+    let marks: std::vec::Vec<(bool, bool)> = found
+      .expressions
+      .iter()
+      .map(|e| (e.component, e.follows_equals))
+      .collect();
+    std::assert_eq!(
+      marks,
+      std::vec![(true, false), (false, false), (true, false)]
+    );
+  }
+
+  #[test]
+  fn a_component_tag_in_any_other_form_is_refused_by_name() {
+    // Test: a component tag with no space before `/>`, with two spaces, with a prop, opened and closed, opened and
+    // never closed, cut off at the end of the source, and ended by `/` or `>` before a ` />` are each refused as not
+    // in the printer's form; the name ends where Svelte ends a tag name.
+    // Justification: the printer writes a component only as `<Name />`; any other form is outside the subset the
+    // reader can digest, and a splitter that guessed at its end would hand html5ever the rest as markup.
+    for source in [
+      "<Header/>",
+      "<Header  />",
+      "<Header a=\"b\" />",
+      "<Header></Header>",
+      "<Header>",
+      "<Header",
+      "<Header /",
+      "<Header/> />",
+      "<Header> />",
+    ] {
+      match super::split_markup(source) {
+        std::result::Result::Err(refusal) => std::assert!(
+          refusal.to_string().contains("component tag"),
+          "{source:?}: {refusal}"
+        ),
         std::result::Result::Ok(split) => std::panic!("{source:?} split as {split:?}"),
       }
     }

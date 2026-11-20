@@ -15,6 +15,7 @@
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): the component built here gains `imports: Vec::new()`. No expected value changed.
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `Node::If` read into the variant match of `there_is_no_node_that_prints_raw_html` (a block prints `{#if`, `{:else`, `{/if}` and never `@`; its own cell is in `printer_digest`). No expected value changed.
+//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `Node::Component` and `Node::Render` read into the same match. A render tag prints `{@render`, which is not `{@html`: it renders a snippet built from the model, never a string as markup. The nodes this test prints are unchanged, so its `@` check still holds for them. No expected value changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -279,7 +280,7 @@ fn there_is_no_node_that_prints_raw_html() -> Result<(), Failure> {
   // Test: every `Node` variant is matched here by name, so adding one breaks this test until it is read; and
   // an expression node whose value is markup text prints as a JavaScript string inside `{ }`, never as `{@html`.
   // Justification: security's fourth cell. Svelte inserts `{expr}` as text; only `{@html expr}` inserts markup,
-  // and the printer has no path that writes `@`.
+  // and the printer writes `@` only in a render tag's `{@render`, which renders a snippet, never a string.
   let nodes = vec![
     Node::Text("<b>x</b>".to_string()),
     Node::Expression(Expr::string("<b>x</b>")),
@@ -287,7 +288,12 @@ fn there_is_no_node_that_prints_raw_html() -> Result<(), Failure> {
   ];
   for node in &nodes {
     match node {
-      Node::Element(_) | Node::Text(_) | Node::Expression(_) | Node::If(_) => {}
+      Node::Element(_)
+      | Node::Text(_)
+      | Node::Expression(_)
+      | Node::If(_)
+      | Node::Component(_)
+      | Node::Render(_) => {}
     }
   }
   let file = printed(vec![], nodes, JS);

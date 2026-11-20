@@ -16,6 +16,9 @@
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `textarea` and `title` refuse
 //!   an `{#if}` block (`BlockInTextOnlyElement`); the placement walk reads through a block's branches as if the block
 //!   were not there, since the server render prints the branch's markup in place.
+//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `textarea` and `title`
+//!   refuse a component tag and a render tag (`TagInTextOnlyElement`); the placement walk does not read through either.
+//!   One test: `a_text_only_element_refuses_a_component_or_render_tag_that_any_other_element_holds`.
 
 /// One element.
 #[derive(Debug, Clone, PartialEq)]
@@ -84,6 +87,12 @@ impl Element {
         ),
         crate::domain::svelte::node::Node::If(_) => std::option::Option::Some(
           crate::domain::svelte::svelte_error::SvelteError::BlockInTextOnlyElement {
+            tag: std::string::String::from(tag.as_str()),
+          },
+        ),
+        crate::domain::svelte::node::Node::Component(_)
+        | crate::domain::svelte::node::Node::Render(_) => std::option::Option::Some(
+          crate::domain::svelte::svelte_error::SvelteError::TagInTextOnlyElement {
             tag: std::string::String::from(tag.as_str()),
           },
         ),
@@ -160,7 +169,9 @@ fn misplaced<'a>(
         }
       }
       crate::domain::svelte::node::Node::Text(_)
-      | crate::domain::svelte::node::Node::Expression(_) => {}
+      | crate::domain::svelte::node::Node::Expression(_)
+      | crate::domain::svelte::node::Node::Component(_)
+      | crate::domain::svelte::node::Node::Render(_) => {}
     }
   }
   std::option::Option::None
@@ -464,5 +475,63 @@ mod tests {
       )
       .is_ok()
     );
+  }
+
+  /// `<Header />`.
+  fn component() -> crate::domain::svelte::node::Node {
+    crate::domain::svelte::node::Node::Component(
+      crate::domain::svelte::component_tag::ComponentTag::new(
+        crate::domain::js_literal::js_ident::JsIdent::new("Header").expect("a name"),
+      )
+      .expect("a capitalised name"),
+    )
+  }
+
+  /// `{@render children()}`.
+  fn render() -> crate::domain::svelte::node::Node {
+    crate::domain::svelte::node::Node::Render(
+      crate::domain::svelte::render_tag::RenderTag::new(
+        crate::domain::ts_module::expr::Expr::call(
+          crate::domain::ts_module::expr::Expr::ident(
+            crate::domain::js_literal::js_ident::JsIdent::new("children").expect("a name"),
+          ),
+          std::vec![],
+        ),
+      )
+      .expect("a call"),
+    )
+  }
+
+  #[test]
+  fn a_text_only_element_refuses_a_component_or_render_tag_that_any_other_element_holds() {
+    // Test: `textarea` and `title` holding text then a component tag, or text then a render tag, are each
+    // `TagInTextOnlyElement` naming the tag; a `div` and a `p` holding text, both tags and a `span` build.
+    // Justification: Svelte refuses either tag in an element whose content is text (`tag_invalid_placement`), and a
+    // browser would read the printed `<Header />` or `{@render children()}` there as characters; outside those
+    // elements a tag is not an element, so no placement rule reads it, and what the component renders is not known.
+    for name in ["textarea", "title"] {
+      for node in [component(), render()] {
+        std::assert_eq!(
+          super::Element::new(tag(name), std::vec![], std::vec![text("a"), node.clone()]),
+          std::result::Result::Err(
+            crate::domain::svelte::svelte_error::SvelteError::TagInTextOnlyElement {
+              tag: std::string::String::from(name),
+            }
+          ),
+          "{node:?}"
+        );
+      }
+    }
+    for name in ["div", "p"] {
+      std::assert!(
+        super::Element::new(
+          tag(name),
+          std::vec![],
+          std::vec![text("a"), component(), render(), built("span", std::vec![])]
+        )
+        .is_ok(),
+        "{name}"
+      );
+    }
   }
 }

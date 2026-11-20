@@ -15,6 +15,7 @@
 //! MODULE    := (module ts PROGRAM)   a `<script module lang="ts">` read as a TypeScript module
 //! SCRIPT    := (script ts PROGRAM) | (script js PROGRAM)   the script read as a module; `ts` when it is lang="ts"
 //! NODE      := (element TAG (attrs ATTR*) NODE*) | (text STR) | (expr EXPR) | (if BRANCH+ [ELSE])
+//!            | (component-tag NAME) | (render EXPR)
 //! ATTR      := (attr NAME STR) | (attr-expr NAME EXPR)
 //! BRANCH    := (branch EXPR NODE*)   the `{#if}` and each `{:else if}`, in order
 //! ELSE      := (else NODE*)
@@ -37,6 +38,9 @@
 //! that order (an `{#if}` never closed, an `{:else}` or `{/if}` with no `{#if}`, an `{:else if}` after the `{:else}`)
 //! reads as `(expr (unsupported svelte-tag))` where it stands, and what follows is read as if it were not there.
 //!
+//! TAGS. A component tag the splitter took out (`<Name />`) reads as `(component-tag NAME)`, and a `{...}` in text
+//! that begins `@render ` as `(render EXPR)`, the rest read as an expression; each ends the text run before it.
+//!
 //! NOT CLAIMED. Svelte collapses whitespace between nodes and trims it at the start and end of an element, and
 //! this reading keeps html5ever's text as it is, so the two agree only where the model's text has no whitespace
 //! Svelte would change. Svelte refuses some nestings html5ever repairs (a block inside a `p`); here the repaired
@@ -48,8 +52,8 @@
 //! (`raw-element`, with a `template`), an element outside the HTML namespace (`foreign-element`), an HTML comment
 //! (`html-comment`), any other node (`html-node`), an attribute name that is namespaced or holds an expression
 //! (`attribute-name`), an expression anywhere in a value but the whole of it (`attribute-value`), and a Svelte tag
-//! or block marker outside the reading of BLOCKS above (`{#...}`, `{@...}`, `{:...}`, `{/...}`: `svelte-tag`),
-//! in an attribute always.
+//! or block marker outside the reading of BLOCKS and TAGS above (`{#...}`, `{@...}`, `{:...}`, `{/...}`:
+//! `svelte-tag`), in an attribute always.
 //!
 //! Revision History
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
@@ -57,6 +61,7 @@
 //! - 2026-11-18T19:50:22Z @AI(PRD-875-EXT TW-11, Trusted Types): `ReadComponent::module`, the module script's text, for the erasure check.
 //! - 2026-11-19T03:01:13Z @AI(PRD-875-EXT TW-11, the M1 release gate on 26d5745): the double-escape control covers the module script too (O189, written for the instance script before the module branch was added above it, survived); one test changed, no expected value changed.
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): an `{#if}` block's markers in the printer's form, among one element's children, read as `(if BRANCH+ [ELSE])` (`piece`, `tokens`, `siblings`, `sequence`, `if_block`, `branch`, `closes`); two tests; a marker outside that order reads as the Svelte-tag marker where it stands. `text_digest` is folded into `tokens`.
+//! - 2026-11-20T03:16:00Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): a component tag the splitter took out reads as `(component-tag NAME)` and `{@render call}` as `(render EXPR)` (`Token::Component`, `Token::Render`, appended last); one test.
 
 /// What the reader found in one component.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -319,6 +324,10 @@ enum Token<'a> {
   EndIf,
   /// Any node but text.
   Node(&'a markup5ever_rcdom::Handle),
+  /// `<Name />`, the name. Appended last.
+  Component(&'a str),
+  /// `{@render call}`, the call. Appended last.
+  Render(&'a str),
 }
 
 /// The tokens of `pieces`, in order: each text's characters and placeholders, and each other node.
@@ -333,6 +342,7 @@ fn tokens<'a>(
         for ch in text.chars() {
           out.push(match split.expression(ch) {
             std::option::Option::None => Token::Char(ch),
+            std::option::Option::Some(found) if found.component => Token::Component(&found.text),
             std::option::Option::Some(found) => {
               let text = found.text.as_str();
               match (text.strip_prefix("#if "), text.strip_prefix(":else if ")) {
@@ -340,6 +350,7 @@ fn tokens<'a>(
                 (_, std::option::Option::Some(condition)) => Token::ElseIf(condition),
                 _ if text == ":else" => Token::Else,
                 _ if text == "/if" => Token::EndIf,
+                _ if text.starts_with("@render ") => Token::Render(&text["@render ".len()..]),
                 _ => Token::Expression(found),
               }
             }
@@ -406,6 +417,18 @@ fn sequence(
         out.push_str(" (expr (unsupported svelte-tag))");
       }
       Token::ElseIf(_) | Token::Else | Token::EndIf => break,
+      Token::Component(name) => {
+        flush(&mut run, out);
+        out.push_str(" (component-tag ");
+        out.push_str(name);
+        out.push(')');
+      }
+      Token::Render(call) => {
+        flush(&mut run, out);
+        out.push_str(" (render ");
+        out.push_str(&crate::digest::expression_digest(call, language)?);
+        out.push(')');
+      }
     }
     *at += 1;
   }
@@ -856,5 +879,23 @@ mod tests {
       std::result::Result::Err(crate::oracle_error::OracleError::Parse { .. }) => {}
       other => std::panic!("{other:?}"),
     }
+  }
+
+  #[test]
+  fn a_component_tag_and_a_render_tag_read_in_place_among_text_and_elements() {
+    // Test: text, a component tag, text, a render tag with an argument, and an element holding a render tag of an
+    // optional call then a component tag, read in that order, each tag ending the text run before it; `{@html x}`
+    // and a render tag with no space after `@render` read as the Svelte-tag marker.
+    // Justification: the positive control of the tag reading: the printer writes a child component only as
+    // `<Name />` and a render tag only as `{@render call}`, and a reader that read the first as an element or the
+    // second as an expression could not produce these digests; `{@html}` is never a render.
+    std::assert_eq!(
+      digest("a<Header />b{@render children(c)}<p>{@render d?.()}<Fill_X /></p>\n"),
+      "(component (markup (text \"a\") (component-tag Header) (text \"b\") (render (call (name children) (name c))) (element p (attrs) (render (chain (optcall (name d)))) (component-tag Fill_X))))"
+    );
+    std::assert_eq!(
+      digest("{@html x}{@render(y)}\n"),
+      "(component (markup (expr (unsupported svelte-tag)) (expr (unsupported svelte-tag))))"
+    );
   }
 }

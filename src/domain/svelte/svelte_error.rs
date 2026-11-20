@@ -7,8 +7,12 @@
 //!   names the URL-list attributes reserved by 8e7fc67.
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `BlockInTextOnlyElement`,
 //!   appended last.
+//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `InvalidComponentName`,
+//!   `RenderOfNonCall`, `SpreadInRender` and `TagInTextOnlyElement`, appended last. The enum's doc says the render tag's two do not name
+//!   their candidate.
 
-/// A refusal from the Svelte model's constructors. Every one names its candidate.
+/// A refusal from the Svelte model's constructors. Every one names its candidate, but a render tag's two, whose
+/// candidate is an expression the message describes.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
 pub enum SvelteError {
   /// A tag name is not a lowercase HTML element name.
@@ -104,6 +108,32 @@ pub enum SvelteError {
     "element `{tag}` holds text and expressions only: Svelte reads its content as text with `{{expr}}` tags and refuses an `{{#if}}` block there"
   )]
   BlockInTextOnlyElement {
+    /// The text-only element's tag.
+    tag: std::string::String,
+  },
+  /// A component tag's name does not begin with an ASCII capital letter, so Svelte would read it as an element.
+  /// Appended last.
+  #[error(
+    "component name {name:?} does not begin with an ASCII capital letter: Svelte reads a lowercase tag as an element"
+  )]
+  InvalidComponentName {
+    /// The name as given.
+    name: std::string::String,
+  },
+  /// A render tag's expression is not a call (Svelte's `render_tag_invalid_expression`). Appended last.
+  #[error(
+    "a render tag renders a call, `{{@render snippet()}}` or `{{@render snippet?.()}}`, and nothing else"
+  )]
+  RenderOfNonCall,
+  /// A render tag's call spreads an argument (Svelte's `render_tag_invalid_spread_argument`). Appended last.
+  #[error("a render tag's call cannot spread an argument")]
+  SpreadInRender,
+  /// A text-only element was given a component tag or a render tag (Svelte's `tag_invalid_placement`). Appended
+  /// last.
+  #[error(
+    "element `{tag}` holds text and expressions only: Svelte reads its content as text with `{{expr}}` tags and refuses a component or `{{@render}}` tag there"
+  )]
+  TagInTextOnlyElement {
     /// The text-only element's tag.
     tag: std::string::String,
   },

@@ -477,3 +477,14 @@ X473-a-text-only-element-takes-a-block	src/domain/svelte/element.rs	        crat
 X474-the-placement-walk-stops-at-a-block	src/domain/svelte/element.rs	          let below = misplaced(container, nodes, path);	          let below = misplaced(container, &[], path);	1	-
 X475-the-placement-walk-skips-the-else	src/domain/svelte/element.rs	          .chain(block.otherwise.as_deref());	          .chain(std::option::Option::None);	1	-
 X476-the-placement-walk-skips-the-else-ifs	src/domain/svelte/element.rs	          .chain(&block.else_ifs)	          .chain(&block.else_ifs[..0])	1	-
+X477-a-component-tag-is-left-open	src/domain/svelte/print_component.rs	      out.push_str(" />");	      out.push_str(">");	1	-
+X478-a-component-tag-prints-lowercase	src/domain/svelte/print_component.rs	      out.push_str(component.name().as_str());	      out.push_str(&component.name().as_str().to_lowercase());	1	-
+X479-a-render-tag-prints-as-an-expression	src/domain/svelte/print_component.rs	      out.push_str("{@render ");	      out.push_str("{");	1	-
+X480-a-tag-in-a-text-only-element-is-named-a-block	src/domain/svelte/element.rs	          crate::domain::svelte::svelte_error::SvelteError::TagInTextOnlyElement {	          crate::domain::svelte::svelte_error::SvelteError::BlockInTextOnlyElement {	1	-
+X481-a-text-only-element-takes-a-component	src/domain/svelte/element.rs	        crate::domain::svelte::node::Node::Component(_)	        crate::domain::svelte::node::Node::Expression(crate::domain::ts_module::expr::Expr::This)	1	-
+X482-a-text-only-element-takes-a-render	src/domain/svelte/element.rs	        | crate::domain::svelte::node::Node::Render(_) => std::option::Option::Some(	        | crate::domain::svelte::node::Node::Expression(crate::domain::ts_module::expr::Expr::This) => std::option::Option::Some(	1	-
+X483-a-lowercase-name-is-a-component	src/domain/svelte/component_tag.rs	      .starts_with(|first: char| first.is_ascii_uppercase())	      .starts_with(|first: char| first.is_alphabetic())	1	-
+X484-an-underscore-led-name-is-a-component	src/domain/svelte/component_tag.rs	      .starts_with(|first: char| first.is_ascii_uppercase())	      .starts_with(|first: char| first.is_ascii_uppercase() || first == '_')	1	-
+X485-a-plain-call-is-not-rendered	src/domain/svelte/render_tag.rs	      crate::domain::ts_module::expr::Expr::Call { args, .. }	      crate::domain::ts_module::expr::Expr::Construct { args, .. }	1	-
+X486-an-optional-call-is-not-rendered	src/domain/svelte/render_tag.rs	      | crate::domain::ts_module::expr::Expr::OptionalCall { args, .. } => args,	      | crate::domain::ts_module::expr::Expr::Construct { args, .. } => args,	1	-
+X487-a-render-refuses-values-not-spreads	src/domain/svelte/render_tag.rs	      .any(|arg| std::matches!(arg, crate::domain::ts_module::argument::Argument::Spread(_)))	      .any(|arg| std::matches!(arg, crate::domain::ts_module::argument::Argument::Value(_)))	1	-

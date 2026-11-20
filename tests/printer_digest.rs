@@ -47,6 +47,7 @@
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): every component built here gains `imports: vec![]`; two tests pin a component's imports, in both projections with hand-written digests, and write `svelte_imports` and `svelte_type_import` for the oracle. No expected value changed.
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `if_branch` and one test pinning an `{#if}` block (`{:else if}`, `{:else}`, a nested block) in both projections with hand-written digests, written as `svelte_if_blocks` for the oracle; one test that a sink written in a block's condition or branch is served by the component's wrapper, written as `svelte_sink_block_condition` and `svelte_sink_block_branch`. No expected value changed.
+//! - 2026-11-20T03:16:00Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): one test pins Nimble's Layout, `$props()` destructured to its typed `children`, then `<Fill_HOME_HEADER />{@render children()}`, in both projections with hand-written digests, and writes `svelte_layout` for the oracle. No expected value changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2414,5 +2415,101 @@ fn a_sink_written_in_a_block_is_served_by_the_components_one_wrapper() -> Result
     );
     component::emit(corpus_name, built)?;
   }
+  Ok(())
+}
+
+#[test]
+fn a_layout_takes_its_children_from_props_and_renders_them_after_a_child_component()
+-> Result<(), Failure> {
+  // Test: Nimble's Layout: the type `Snippet` and a sibling component imported, `let { children }: { children:
+  // Snippet } = $props();`, then markup of the component tag `<Fill_HOME_HEADER />` and `{@render children()}`. The
+  // JavaScript drops the type import and the annotation; the markup is the same in both. Both digest as written here
+  // by hand, and are written to the corpus as `svelte_layout`.
+  // Justification: Svelte 5 hands a layout its page as the `children` snippet from `$props()`, and the layout
+  // renders it with `{@render}`; a component tag printed as an element, a render printed as an expression, or the
+  // props read with the annotation left in the JavaScript differs here or in the oracle.
+  type Pattern = typewright::domain::ts_module::pattern::Pattern;
+  let snippet = Ty::Named(typewright::domain::ts_module::type_name::TypeName::new(
+    id("Snippet")?,
+  )?);
+  let built = Component {
+    script: vec![Stmt::LetPattern {
+      pattern: typewright::domain::ts_module::destructuring::Destructuring::new(Pattern::Object {
+        properties: vec![
+          typewright::domain::ts_module::pattern_property::PatternProperty {
+            key: typewright::domain::ts_module::member_name::MemberName::new("children")?,
+            value: Pattern::Name(id("children")?),
+            default: None,
+          },
+        ],
+        rest: None,
+      })?,
+      annotation: Some(Ty::object(vec![
+        typewright::domain::ts_module::type_member::TypeMember::required(
+          typewright::domain::ts_module::member_name::MemberName::new("children")?,
+          snippet,
+        ),
+      ])),
+      init: Expr::call(name("$props")?, vec![]),
+    }],
+    markup: vec![
+      Node::Component(
+        typewright::domain::svelte::component_tag::ComponentTag::new(id("Fill_HOME_HEADER")?)?,
+      ),
+      Node::Render(typewright::domain::svelte::render_tag::RenderTag::new(
+        Expr::call(name("children")?, vec![]),
+      )?),
+    ],
+    imports: vec![
+      import_snippet()?,
+      typewright::domain::svelte::script_import::ScriptImport::Value {
+        specifier: "./Fill_HOME_HEADER.svelte".to_string(),
+        clause: typewright::domain::ts_module::import_clause::ImportClause::Default(id(
+          "Fill_HOME_HEADER",
+        )?),
+      },
+    ],
+  };
+  let markup = "<Fill_HOME_HEADER />{@render children()}\n";
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::TypeScript
+    ),
+    [
+      "<script lang=\"ts\">\n  import type { Snippet } from 'svelte';\n  import Fill_HOME_HEADER from './Fill_HOME_HEADER.svelte';\n  let { children }: { children: Snippet } = $props();\n</script>\n",
+      markup
+    ]
+    .concat()
+  );
+  std::assert_eq!(
+    typewright::domain::svelte::print_component::print_component(
+      &built,
+      typewright::domain::ts_module::projection::Projection::JavaScript
+    ),
+    [
+      "<script>\n  import Fill_HOME_HEADER from './Fill_HOME_HEADER.svelte';\n  let { children } = $props();\n</script>\n",
+      markup
+    ]
+    .concat()
+  );
+  let tree = " (markup (component-tag Fill_HOME_HEADER) (render (call (name children)))))";
+  std::assert_eq!(
+    component::digest(&built, true),
+    [
+      "(component (script ts (program (import type \"svelte\" (names (Snippet Snippet))) (import \"./Fill_HOME_HEADER.svelte\" (default Fill_HOME_HEADER)) (let (destructure (object (prop children (bind children))) (ty object (prop children (ty name Snippet)))) (call (name $props)))))",
+      tree
+    ]
+    .concat()
+  );
+  std::assert_eq!(
+    component::digest(&built, false),
+    [
+      "(component (script js (program (import \"./Fill_HOME_HEADER.svelte\" (default Fill_HOME_HEADER)) (let (destructure (object (prop children (bind children)))) (call (name $props)))))",
+      tree
+    ]
+    .concat()
+  );
+  component::emit("svelte_layout", &built)?;
   Ok(())
 }

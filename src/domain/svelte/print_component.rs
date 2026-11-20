@@ -29,6 +29,9 @@
 //! expression printer in the JavaScript projection, as a markup expression is, and each branch's nodes in place, with
 //! no whitespace added. A sink written in a condition or a branch counts toward the component's wrapper.
 //!
+//! A child component prints self-closed, `<Name />`, and a render tag as `{@render call}`, the call printed as a
+//! markup expression is (2026-11-20).
+//!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): the instance script prints through `trusted_types_printer`.
@@ -36,6 +39,7 @@
 //! - 2026-11-18T23:10:03Z @AI(PRD-875-EXT TW-11, Trusted Types): one test, that a component writing no sink prints no module script (mutant X353 survived the M1 run without it).
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): the component's imports print first in the instance script through `module_item_printer::print_items`; a component with an import has a script in both projections.
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `print_node` prints an `{#if}` block, its `{:else if}` branches and its `{:else}`.
+//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `print_node` prints a component tag as `<Name />` and a render tag as `{@render call}`.
 
 /// `component` as the text of a `.svelte` file, with its script in `projection`.
 pub fn print_component(
@@ -189,6 +193,16 @@ fn print_node(
         }
       }
       out.push_str("{/if}");
+    }
+    crate::domain::svelte::node::Node::Component(component) => {
+      out.push('<');
+      out.push_str(component.name().as_str());
+      out.push_str(" />");
+    }
+    crate::domain::svelte::node::Node::Render(render) => {
+      out.push_str("{@render ");
+      out.push_str(&expression_text(render.call(), served));
+      out.push('}');
     }
   }
 }
