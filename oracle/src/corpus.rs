@@ -13,6 +13,7 @@
 //!   `check_digest` runs after `check_pair`.
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): a pair may carry a `.shipped` marker listing reserved names; such a pair is refused when either projection names one (`reserved_names`). A marker with no pair, or listing nothing, is refused.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): the listing also takes the printed Svelte components (`<name>.ts.svelte`, `<name>.js.svelte`) and their model digests (`<name>.svelte-digest`), which `check_svelte_corpus` checks; `list` and `Listing` are crate-visible for it. `check_corpus` reads pairs only, as before.
+//! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): a pair may carry a `.environment` marker naming the environment it runs in, for a type checker to choose its library; a marker with no pair, or not exactly one non-blank line, is refused. No type verdict is run.
 
 /// A refusal about one path.
 fn refuse(path: &std::path::Path, reason: &str) -> crate::oracle_error::OracleError {
@@ -36,10 +37,12 @@ pub(crate) struct Listing {
   pub(crate) components: std::vec::Vec<std::path::PathBuf>,
   /// The `.svelte-digest` files: one component's model digests.
   pub(crate) component_digests: std::vec::Vec<std::path::PathBuf>,
+  /// The `.environment` markers: a pair that has one names the environment it runs in.
+  pub(crate) environments: std::vec::Vec<std::path::PathBuf>,
 }
 
-/// The `.ts`, `.js`, `.digest`, `.shipped`, `.svelte` and `.svelte-digest` files of the directory, each sorted. Any
-/// other entry is refused.
+/// The `.ts`, `.js`, `.digest`, `.shipped`, `.svelte`, `.svelte-digest` and `.environment` files of the directory,
+/// each sorted. Any other entry is refused.
 pub(crate) fn list(
   directory: &std::path::Path,
 ) -> std::result::Result<Listing, crate::oracle_error::OracleError> {
@@ -51,6 +54,7 @@ pub(crate) fn list(
     shipped: std::vec::Vec::new(),
     components: std::vec::Vec::new(),
     component_digests: std::vec::Vec::new(),
+    environments: std::vec::Vec::new(),
   };
   for entry in entries {
     let path = entry.map_err(|e| refuse(directory, &e.to_string()))?.path();
@@ -61,10 +65,11 @@ pub(crate) fn list(
       std::option::Option::Some("shipped") => listing.shipped.push(path),
       std::option::Option::Some("svelte") => listing.components.push(path),
       std::option::Option::Some("svelte-digest") => listing.component_digests.push(path),
+      std::option::Option::Some("environment") => listing.environments.push(path),
       _ => {
         return std::result::Result::Err(refuse(
           &path,
-          "not a .ts, .js, .digest, .shipped, .svelte or .svelte-digest corpus file",
+          "not a .ts, .js, .digest, .shipped, .svelte, .svelte-digest or .environment corpus file",
         ));
       }
     }
@@ -74,6 +79,7 @@ pub(crate) fn list(
   listing.digests.sort();
   listing.components.sort();
   listing.component_digests.sort();
+  listing.environments.sort();
   std::result::Result::Ok(listing)
 }
 
@@ -151,6 +157,7 @@ pub fn check_corpus(
     javascript,
     digests,
     shipped,
+    environments,
     ..
   } = list(directory)?;
   if typescript.is_empty() && javascript.is_empty() && digests.is_empty() {
@@ -171,6 +178,21 @@ pub fn check_corpus(
   for path in &shipped {
     if !typescript.contains(&path.with_extension("ts")) {
       return std::result::Result::Err(refuse(path, "a .shipped with no .ts beside it"));
+    }
+  }
+  // A label is read by a type checker to choose the environment's library, so it must name one environment and
+  // belong to a pair. Which names exist is the generator's; the oracle does not spell them a second time.
+  for path in &environments {
+    if !typescript.contains(&path.with_extension("ts")) {
+      return std::result::Result::Err(refuse(path, "a .environment with no .ts beside it"));
+    }
+    let label = std::fs::read_to_string(path).map_err(|e| refuse(path, &e.to_string()))?;
+    let lines: std::vec::Vec<&str> = label.lines().collect();
+    if !std::matches!(lines.as_slice(), [name] if !name.trim().is_empty()) {
+      return std::result::Result::Err(refuse(
+        path,
+        "a .environment marker names one environment, on one line",
+      ));
     }
   }
   for path in &typescript {

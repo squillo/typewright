@@ -36,6 +36,7 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `script_of` names its block's place, `InPage`, which `Script::iife` builds; no expectation changed.
+//! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): a script of each environment, built by its own constructor, is emitted through the audited writer with its `.environment` label; a script its environment refuses writes nothing; a pair written again with no environment loses its label. No existing test or pin changed.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -61,6 +62,10 @@ extern crate serde as _;
 extern crate serde_reflection as _;
 
 mod corpus;
+// The labelled corpus writer (TW-10 E6), included by this target only: its specimens are the ones that name their
+// environment, through the constructor that builds them.
+#[path = "corpus/environment.rs"]
+mod corpus_environment;
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -782,5 +787,143 @@ fn the_module_kind_prints_the_same_bytes_and_is_emitted_for_a_strict_parse()
   let (typescript, javascript) = corpus::emit("click", &program)?;
   std::assert!(typescript.ends_with("click.module.ts"));
   std::assert!(javascript.ends_with("click.module.js"));
+  std::result::Result::Ok(())
+}
+
+/// A page script and a content script that read the document, and a service worker and a worker that do not:
+/// each built by its own environment's constructor, with the environment it was built for.
+fn a_script_of_each_environment() -> std::result::Result<
+  std::vec::Vec<(
+    &'static str,
+    typewright::domain::ts_module::module::TsModule,
+    typewright::domain::environment::target_environment::Environment,
+  )>,
+  typewright::error::build_error::BuildError,
+> {
+  let classic = typewright::domain::artifact::script_kind::ScriptKind::Classic;
+  let style = typewright::domain::ts_module::print_style::PrintStyle::HouseClassic;
+  let page = typewright::rust::script::Script::iife(classic, style, |b| {
+    let selector = b.string("[data-role=\"media\"]");
+    let media = b.constant("MEDIA", &selector)?;
+    let found = b.document().query_selector(&media)?;
+    b.constant("found", &found)?;
+    std::result::Result::Ok(())
+  })?;
+  let content_script =
+    typewright::rust::script::Script::content_script_iife(classic, style, |b| {
+      let selector = b.string("[data-role=\"media\"]");
+      let media = b.constant("MEDIA", &selector)?;
+      let found = b.document().query_selector(&media)?;
+      b.constant("found", &found)?;
+      std::result::Result::Ok(())
+    })?;
+  let service_worker =
+    typewright::rust::script::Script::service_worker_iife(classic, style, |b| {
+      let ready = b.boolean(true);
+      b.constant("ready", &ready)?;
+      std::result::Result::Ok(())
+    })?;
+  let worker = typewright::rust::script::Script::worker_iife(classic, style, |b| {
+    let ready = b.boolean(true);
+    b.constant("ready", &ready)?;
+    std::result::Result::Ok(())
+  })?;
+  std::result::Result::Ok(std::vec![
+    (
+      "typed_page",
+      page,
+      typewright::domain::environment::target_environment::Environment::Page,
+    ),
+    (
+      "typed_content_script",
+      content_script,
+      typewright::domain::environment::target_environment::Environment::ContentScript,
+    ),
+    (
+      "typed_service_worker",
+      service_worker,
+      typewright::domain::environment::target_environment::Environment::ServiceWorker,
+    ),
+    (
+      "typed_worker",
+      worker,
+      typewright::domain::environment::target_environment::Environment::Worker,
+    ),
+  ])
+}
+
+#[test]
+fn a_script_of_each_environment_is_emitted_with_its_environment_label()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a script of each of the four environments, built by that environment's constructor and written through
+  // the audited writer, is on disk as the artifact's two projections with a `.environment` marker holding the
+  // environment's name and a line break: `page`, `content-script`, `service-worker`, `worker`.
+  // Justification: the label is what a type checker reads to choose the environment's library (a service worker
+  // has `lib.webworker`, not `lib.dom`), so its bytes are pinned here; the oracle reads the same pairs.
+  let port = typewright::adapters::chromium_scripting::ChromiumScripting;
+  let mut labels = std::vec::Vec::new();
+  for (name, module, environment) in a_script_of_each_environment()? {
+    let artifact = typewright::domain::compile_native::compile_native(&module);
+    let (typescript, javascript) =
+      corpus_environment::emit_for_environment(name, &module, environment, &port)?;
+    std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
+    std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+    labels.push(std::fs::read_to_string(
+      typescript.with_extension("environment"),
+    )?);
+  }
+  std::assert_eq!(
+    labels,
+    ["page\n", "content-script\n", "service-worker\n", "worker\n"]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_script_its_environment_refuses_is_not_written()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: the page script, which reads `document`, written through the audited writer for a service worker, is the
+  // audit's refusal (`Global`, the DOM, `document`), and no file of its name is on disk.
+  // Justification: a label says the pair passed its environment's audit; a writer that labelled a refused module
+  // would hand a type checker a program the environment cannot run. This is the writer's must-fail arm.
+  let port = typewright::adapters::chromium_scripting::ChromiumScripting;
+  let (_, page, _) = a_script_of_each_environment()?.swap_remove(0);
+  let worker = typewright::domain::environment::target_environment::Environment::ServiceWorker;
+  let refused = corpus_environment::emit_for_environment("typed_refused", &page, worker, &port)
+    .err()
+    .ok_or("the page script was written for a service worker")?;
+  std::assert_eq!(
+    refused
+      .downcast_ref::<typewright::domain::environment::environment_refusal::EnvironmentRefusal>(),
+    std::option::Option::Some(
+      &typewright::domain::environment::environment_refusal::EnvironmentRefusal::Global {
+        environment: worker,
+        capability: typewright::domain::environment::capability::Capability::Dom,
+        name: std::string::String::from("document"),
+      }
+    )
+  );
+  for extension in ["ts", "js", "digest", "shipped", "environment"] {
+    let path = corpus::directory().join(["typed_refused.classic.", extension].concat());
+    std::assert!(!path.exists(), "{}", path.display());
+  }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_pair_written_again_with_no_environment_loses_its_label()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a worker script written through the audited writer has a `.environment` marker, and the same name written
+  // again by `emit`, which names no environment, has none.
+  // Justification: the corpus directory outlives a run, so a label an earlier run wrote would otherwise stay on a
+  // pair that no longer names its environment, and a type checker would choose a library for it.
+  let port = typewright::adapters::chromium_scripting::ChromiumScripting;
+  let (_, worker, environment) = a_script_of_each_environment()?.swap_remove(3);
+  let (labelled, _) =
+    corpus_environment::emit_for_environment("typed_relabelled", &worker, environment, &port)?;
+  std::assert!(labelled.with_extension("environment").is_file());
+  let (unlabelled, _) = corpus::emit("typed_relabelled", &worker)?;
+  std::assert_eq!(unlabelled, labelled);
+  std::assert!(!unlabelled.with_extension("environment").exists());
   std::result::Result::Ok(())
 }

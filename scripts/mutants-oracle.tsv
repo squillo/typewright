@@ -264,3 +264,8 @@ O259-a-render-reads-as-a-svelte-tag	oracle/src/read_component.rs	               
 O260-a-component-reads-as-an-element	oracle/src/read_component.rs	        out.push_str(" (component-tag ");	        out.push_str(" (element ");	1	-
 O261-a-render-reads-as-an-expression	oracle/src/read_component.rs	        out.push_str(" (render ");	        out.push_str(" (expr ");	1	-
 O262-a-component-does-not-end-the-text	oracle/src/read_component.rs	        flush(&mut run, out);	        {}	4	-
+O263-an-environment-label-is-refused-by-the-listing	oracle/src/corpus.rs	std::option::Option::Some("environment") => listing.environments.push(path),	std::option::Option::Some("environment-x") => listing.environments.push(path),	1	-
+O264-a-label-with-no-pair-is-accepted	oracle/src/corpus.rs	if !typescript.contains(&path.with_extension("ts")) {	if false {	4	-
+O265-a-malformed-label-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [name] if !name.trim().is_empty()) {	if false {	1	-
+O266-a-blank-label-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [name] if !name.trim().is_empty()) {	if !std::matches!(lines.as_slice(), [_]) {	1	-
+O267-a-label-of-two-lines-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [name] if !name.trim().is_empty()) {	if !std::matches!(lines.as_slice(), [name, ..] if !name.trim().is_empty()) {	1	-

@@ -52,6 +52,7 @@
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): two rows: a computed member with a run-time key, `(index (name a) (name i))`, tampered to another key; and `undefined` read as a name, tampered to `null`. On Scott's permission ("Yes, each as it lands"), the marker row "a computed member" (`a[b]()`, `(unsupported expression)`) becomes "an optional computed member" (`a?.[b]()`, `(unsupported optional-index)`): the run-time key is in the grammar now, and the row keeps the family's still-unsupported link marked, as the optional-call row did.
 //! - 2026-11-19T04:14:24Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): eight module rows: an exported interface and an exported type alias, and six forms outside the grammar (`extends`, a type parameter on either, `declare` on either, a method signature).
 //! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): three rows: a string literal type, a boolean literal type, and a number literal type outside the grammar.
+//! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): two tests for the `.environment` marker: a labelled pair passes, and a marker with no pair, an empty one, a blank one and one naming two lines are refused.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -2073,6 +2074,71 @@ fn a_marker_that_checks_nothing_or_marks_no_pair_is_refused()
   match refusal(&directory)? {
     typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
       std::assert!(file.ends_with("gone.classic.shipped"), "{file}");
+      std::assert!(reason.contains("no .ts"), "{reason}");
+    }
+    other => std::panic!("expected Corpus, got {other:?}"),
+  }
+  std::result::Result::Ok(())
+}
+
+/// A scratch corpus holding the one pair `a.classic` of `PROGRAM`, with a `.environment` marker holding `label`.
+fn labelled_corpus(
+  name: &str,
+  label: &str,
+) -> std::result::Result<std::path::PathBuf, std::string::String> {
+  let directory = shipped_corpus(name, PROGRAM, DIGEST, std::option::Option::None)?;
+  std::fs::write(directory.join("a.classic.environment"), label).map_err(|e| e.to_string())?;
+  std::result::Result::Ok(directory)
+}
+
+#[test]
+fn a_pair_labelled_with_its_environment_passes() -> std::result::Result<(), std::string::String> {
+  // Test: a pair with a `.environment` marker naming `service-worker` on one line passes, with or without the
+  // line break, and counts as one pair.
+  // Justification: the label is data for a type checker; the oracle reads it only to refuse a malformed one, so a
+  // well-formed label must never turn a passing pair red.
+  for (name, label) in [
+    ("labelled", "service-worker\n"),
+    ("labelled-no-break", "service-worker"),
+  ] {
+    let verdict = typewright_oracle::corpus::check_corpus(&labelled_corpus(name, label)?);
+    std::assert!(
+      std::matches!(verdict, std::result::Result::Ok(1)),
+      "{name}: {verdict:?}"
+    );
+  }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_label_that_names_no_environment_two_or_no_pair_is_refused()
+-> std::result::Result<(), std::string::String> {
+  // Test: an empty `.environment` marker, one holding a blank line, and one holding two lines are each a `Corpus`
+  // refusal naming the marker; so is a marker with no `.ts` beside it.
+  // Justification: a type checker chooses a library from the label, so a label that names nothing, or two
+  // things, or a pair that is not there, would choose for a program nobody can say runs there.
+  for (name, label) in [
+    ("label-empty", ""),
+    ("label-blank", " \n"),
+    ("label-two", "page\nworker\n"),
+  ] {
+    match refusal(&labelled_corpus(name, label)?)? {
+      typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
+        std::assert!(file.ends_with("a.classic.environment"), "{name}: {file}");
+        std::assert!(
+          reason.contains("one environment, on one line"),
+          "{name}: {reason}"
+        );
+      }
+      other => std::panic!("{name}: expected Corpus, got {other:?}"),
+    }
+  }
+  let directory = labelled_corpus("label-orphan", "page\n")?;
+  std::fs::write(directory.join("gone.classic.environment"), "page\n")
+    .map_err(|e| e.to_string())?;
+  match refusal(&directory)? {
+    typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
+      std::assert!(file.ends_with("gone.classic.environment"), "{file}");
       std::assert!(reason.contains("no .ts"), "{reason}");
     }
     other => std::panic!("expected Corpus, got {other:?}"),

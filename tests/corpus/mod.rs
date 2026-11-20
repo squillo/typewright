@@ -21,6 +21,7 @@
 //!   also writes the `.digest` file; `digest` is the model-side structural digest. The five call sites
 //!   pass the module they already built; the bytes written to `.ts` and `.js` are unchanged.
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `emit` writes a `.shipped` marker beside every pair, holding `PUBLISH_GLOBAL`: the one spelling, passed to the oracle as data.
+//! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6): `emit` removes an earlier `.environment` marker of the same name, so a pair written with no environment never keeps a label (`environment.rs` writes the label).
 
 pub mod digest;
 
@@ -78,5 +79,13 @@ pub fn emit(
     ]
     .concat(),
   )?;
+  // A pair names its environment only when `environment::emit_for_environment` writes it; this one names none, so
+  // a label an earlier run left under the same name is removed.
+  match std::fs::remove_file(typescript.with_extension("environment")) {
+    std::result::Result::Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+      return std::result::Result::Err(error);
+    }
+    _ => {}
+  }
   std::result::Result::Ok((typescript, javascript))
 }
