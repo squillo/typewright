@@ -1,9 +1,11 @@
 //! The hexagonal shape, proven: the domain value objects are in hexser's graph, and no file of the core
 //! constructs an adapter (SQUILLO_BOOK ch15 §527 "Hexagonal shape").
 //!
-//! PRESENCE-ONLY. Each registered name is asked for and must be found as a Domain value object; nothing is
-//! counted, so another crate's registrations in the same inventory, or a later registration here, cannot
-//! turn this red or green by accident. Each check has an arm that shows it can fail.
+//! PRESENCE-ONLY. Each registered name is asked for and must be found as a Domain value object, and no edge is
+//! asserted between them. The one count (the tripwire M4) is over this crate's own modules: the value objects
+//! hexser holds from `typewright::` are exactly the listed ones, so a registration deleted, or added without
+//! being listed, reds it, while another crate's registrations in the same inventory cannot. Each check has an
+//! arm that shows it can fail.
 //!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-2/§527 hexagonal shape): NEW.
@@ -13,6 +15,7 @@
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Port + two adapters"): the cell `each_crossing_adapter_proves_the_crossing_port`, with an arm that shows the edge check can fail.
 //! - 2026-11-20T14:59:24Z @AI(PRD-875-EXT TW-10 E4, the sibling session shape): `EnvironmentSession` added, last, to the registered value objects.
+//! - 2026-11-20T15:16:13Z @AI(PRD-875-EXT TW-10 E5, the tripwire M4): the count cell `the_value_objects_hexser_holds_from_this_crate_are_exactly_the_listed_ones`, with an arm that shows one listed name missing reds it; the header says what is counted.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -243,4 +246,38 @@ fn each_crossing_adapter_proves_the_crossing_port() {
     typewright::adapters::chromium_scripting::ChromiumScripting,
     typewright::domain::ts_module::module::TsModule,
   >(&graph));
+}
+
+/// The type names of the Domain value objects hexser's inventory holds from a module of this crate that `listed`
+/// does not name.
+fn unlisted_value_objects(listed: &[&str]) -> std::collections::BTreeSet<&'static str> {
+  hexser::registry::inventory_integration::iter_components()
+    .map(|entry| entry.node_info())
+    .filter(|info| info.module_path.starts_with("typewright::"))
+    .filter(|info| info.layer == hexser::Layer::Domain && info.role == hexser::Role::ValueObject)
+    .map(|info| info.type_name)
+    .filter(|name| !listed.contains(name))
+    .collect()
+}
+
+#[test]
+fn the_value_objects_hexser_holds_from_this_crate_are_exactly_the_listed_ones() {
+  // Test: every Domain value object hexser's inventory holds from a module of this crate is named in
+  // `REGISTERED` (the presence cell above proves the converse); and the same reading against `REGISTERED` without
+  // its last name reports that one name.
+  // Justification: the tripwire M4 (the ENV-BIFURCATION plan's §10.2) counts the nodes: with presence alone, a
+  // value object registered and never listed would pass unseen, and a registration deleted with its list entry
+  // would too. Reading only this crate's modules keeps another crate's registrations out. The last assertion is
+  // the must-fail arm, the plan's "delete one registration and the walker reds".
+  std::assert_eq!(
+    unlisted_value_objects(&REGISTERED),
+    std::collections::BTreeSet::new()
+  );
+  let (last, rest) = REGISTERED
+    .split_last()
+    .expect("REGISTERED names at least one value object");
+  std::assert_eq!(
+    unlisted_value_objects(rest),
+    std::collections::BTreeSet::from([*last])
+  );
 }
