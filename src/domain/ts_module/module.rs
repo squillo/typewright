@@ -1,7 +1,7 @@
 //! `TsModule`: the typed program a seam builds and `compile_native` projects to a `ScriptArtifact`.
 //!
 //! The program IS this value (plan D4; Scott's R-Q). It carries how the script is loaded
-//! (`ScriptKind`), the house print style, and its body in order. A module has two forms. The house
+//! (`ScriptKind`), the print style, and its body in order. A module has two forms. The house
 //! IIFE, built by `TsModule::iife`, is printed `(function () {` … `})();` in both projections and
 //! for both kinds: a `return` in the body is valid (it is a SyntaxError at the top level of a
 //! classic script and of an ES module alike), every `const` and `let` stays out of the page's shared
@@ -21,6 +21,7 @@
 //!   (a LAST-POSITION field; `iife` leaves it `None`, so no existing program changes).
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TsModule` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the accessors are at every vocabulary, for the generic printer; `house_iife` (crate-private) builds the IIFE form at any vocabulary, and `iife`, its Page door, calls it.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// A typed program: its kind, its print style and its statements.
 #[derive(Debug, Clone, PartialEq)]
@@ -29,7 +30,7 @@ pub struct TsModule<
 > {
   /// Classic script or ES module.
   kind: crate::domain::artifact::script_kind::ScriptKind,
-  /// The house style the printer formats with.
+  /// The print style the printer formats with.
   style: crate::domain::ts_module::print_style::PrintStyle,
   /// The statements of the house IIFE form, in order (empty for the ES module form).
   body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
@@ -43,7 +44,7 @@ impl TsModule {
   /// ```
   /// let module = typewright::domain::ts_module::module::TsModule::iife(
   ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
   ///   std::vec![],
   /// );
   /// let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -62,7 +63,7 @@ impl TsModule {
   ///
   /// ```
   /// let module = typewright::domain::ts_module::module::TsModule::module(
-  ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
   ///   std::vec![],
   /// );
   /// let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -113,7 +114,7 @@ impl<V: crate::domain::ts_module::vocabulary::Vocabulary> TsModule<V> {
     self.kind
   }
 
-  /// The house style the printer formats with.
+  /// The print style the printer formats with.
   pub fn style(&self) -> crate::domain::ts_module::print_style::PrintStyle {
     self.style
   }

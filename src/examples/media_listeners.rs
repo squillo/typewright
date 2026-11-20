@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-10-23T15:44:08Z @AI(PRD-875-EXT P1): NEW. Moved verbatim from `tests/typed_listeners.rs`.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Two generic media listeners (`ended` and `play`), built ONLY through the typed layer.
 ///
@@ -19,7 +20,7 @@ pub fn media_listeners() -> std::result::Result<
 > {
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
-    crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     |b| {
       let area = b.string("[data-role=\"area\"]");
       let area = b.constant("AREA", &area)?;

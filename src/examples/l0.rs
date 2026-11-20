@@ -41,6 +41,7 @@
 //! - 2026-11-05T15:06:34Z @AI(PRD-875-EXT D0): `or` (`||`) joins `eq` and `plus`; the end-to-end S1 matrix needed it and had built it privately.
 //! - 2026-11-06T01:05:36Z @AI(PRD-875-EXT D0): data contracts. `listen::<E>` registers a listener by event TYPE (name from `EventKey::NAME`, member from `host_member`), `Click` aliases the click key, and `getElementById` reads its const; no event or host-member name is a string literal in this kit outside its tests.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Any build-time refusal: a name the model refuses, or a value the model will not build.
 pub type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -168,10 +169,10 @@ pub fn listen<E: crate::rust::event_key::EventKey>(
   std::result::Result::Ok(run(register))
 }
 
-/// A classic script of `body`, printed in the house style inside the house IIFE. Infallible.
+/// A classic script of `body`, printed in the `SingleQuote` style inside the house IIFE. Infallible.
 pub fn page(body: std::vec::Vec<Stmt>) -> crate::domain::ts_module::module::TsModule {
   let kind = crate::domain::artifact::script_kind::ScriptKind::Classic;
-  let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+  let style = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
   crate::domain::ts_module::module::TsModule::iife(kind, style, body)
 }
 

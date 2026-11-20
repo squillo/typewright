@@ -25,6 +25,7 @@
 //! Revision History
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): NEW, with its test.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the four functions the printer and the audit read a host position through, appended last (`interface_text`, `node_interface_text`, `sink_expr`, `sink_target`); `Bare` answers each with no arm; one test prints a `Bare` module through `compile_native`.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// The types a host vocabulary puts in the body model's host-specific positions.
 pub trait Vocabulary: std::fmt::Debug + Clone + Copy + PartialEq + Eq + std::hash::Hash {
@@ -156,7 +157,7 @@ mod tests {
     };
     let module = crate::domain::ts_module::module::TsModule::house_iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       std::vec![
         call(
           "start",

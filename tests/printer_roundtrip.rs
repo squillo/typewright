@@ -61,6 +61,7 @@
 //! - 2026-11-19T13:58:00Z @AI(PRD-875-EXT, the data model, on Scott's rulings "One Rust-semantic core" and "{ Ok: T } | { Err: E }"): `the_data_model_is_emitted_for_the_oracle`: every row of the one mapping, pinned byte for byte and emitted to the corpus (`data_model`).
 //! - 2026-11-19T15:33:03Z @AI(PRD-875-EXT, the data model's struct variants, for the Rust front end on Scott's ruling "Trace its serde impl"): `a_struct_variant_is_emitted_for_the_oracle`: pinned byte for byte and emitted to the corpus (`data_model_struct_variant`).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -704,7 +705,7 @@ fn build(spec: &Prog) -> Result<typewright::domain::ts_module::module::TsModule,
   Ok(match spec {
     Prog::Iife(body) => typewright::domain::ts_module::module::TsModule::iife(
       typewright::domain::artifact::script_kind::ScriptKind::Classic,
-      typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
       build_body(body, &mut namer)?,
     ),
     Prog::Module(items) => {
@@ -722,7 +723,7 @@ fn build(spec: &Prog) -> Result<typewright::domain::ts_module::module::TsModule,
         built.push(item);
       }
       typewright::domain::ts_module::module::TsModule::module(
-        typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+        typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
         built,
       )
     }
@@ -1011,7 +1012,7 @@ fn conditional_shapes_are_emitted_to_the_corpus_for_the_oracle() -> Result<(), F
   .collect();
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     values.into_iter().map(Stmt::Expression).collect(),
   );
   std::assert_eq!(
@@ -1084,9 +1085,9 @@ fn greater_than_shapes() -> Result<Vec<Expr>, Failure> {
 }
 
 #[test]
-fn construct_array_and_greater_than_are_emitted_under_house_double_for_the_oracle()
+fn construct_array_and_greater_than_are_emitted_under_double_quote_for_the_oracle()
 -> Result<(), Failure> {
-  // Test: a classic script under `PrintStyle::HouseDouble` holding the construct shapes (every callee grouping),
+  // Test: a classic script under `PrintStyle::DoubleQuote` holding the construct shapes (every callee grouping),
   // the array shapes and the `>` shapes, plus a `const` that holds all three, is built, printed twice (the prints
   // are equal), contains the double-quoted string and none single-quoted, and is written to the corpus as `w6model`.
   // Justification: the three W6 model nodes and the new style reach the oracle by hand, so oxc's parse of the
@@ -1114,7 +1115,7 @@ fn construct_array_and_greater_than_are_emitted_under_house_double_for_the_oracl
   });
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseDouble,
+    typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -1570,14 +1571,14 @@ fn build_wide_st(spec: &Ws, namer: &mut Namer) -> Result<Stmt, Failure> {
   })
 }
 
-/// The program a wide spec names: a house IIFE under `HouseClassic`, like the first family's (a failure then
-/// names a new form, never a new quote; `w6model` pins `HouseDouble` by hand and the encoder's own properties
+/// The program a wide spec names: a house IIFE under `SingleQuote`, like the first family's (a failure then
+/// names a new form, never a new quote; `w6model` pins `DoubleQuote` by hand and the encoder's own properties
 /// pin its quote against hazard strings).
 fn build_wide(body: &[Ws]) -> Result<typewright::domain::ts_module::module::TsModule, Failure> {
   let mut namer = Namer { next: 0 };
   Ok(typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     build_wide_body(body, &mut namer)?,
   ))
 }
@@ -1594,7 +1595,7 @@ fn wide_programs_are_emitted_to_the_corpus_for_the_oracle() -> Result<(), Failur
   // callee group (`new (f())()`, `new (a.b())()`), an array operand or object that lost its place (`[a].b`,
   // `[a]()`), a `>` that bound the wrong way against `instanceof`, `+`, `===` or a negative literal, or a `new`
   // inside a call, member, operator, conditional or arrow body fails on a program nobody wrote by hand. The
-  // style is `HouseClassic`, the first family's, so a failure names a new form and not a new quote. The names
+  // style is `SingleQuote`, the first family's, so a failure names a new form and not a new quote. The names
   // start `w6g`, which no other pair here does (`p` and three digits, `cond`, `w6model`, the examples and the
   // typed targets' own stems).
   let emitted = std::cell::Cell::new(0_u32);
@@ -1852,7 +1853,7 @@ fn arithmetic_is_emitted_for_the_oracle() -> Result<(), Failure> {
     .collect();
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -1911,7 +1912,7 @@ fn comments_are_emitted_for_the_oracle() -> Result<(), Failure> {
   let last = next()?;
   let classic = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body.clone(),
   );
   let artifact = typewright::domain::compile_native::compile_native(&classic);
@@ -1920,7 +1921,7 @@ fn comments_are_emitted_for_the_oracle() -> Result<(), Failure> {
   std::assert_eq!(artifact.js(), pinned);
   corpus::emit("comment", &classic)?;
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![Item::Comment(last), Item::Run(body)],
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -1989,7 +1990,7 @@ fn comparisons_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     shapes.into_iter().map(Stmt::Expression).collect(),
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2062,7 +2063,7 @@ fn function_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let classic = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&classic);
@@ -2076,7 +2077,7 @@ fn function_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
   );
   corpus::emit("function", &classic)?;
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![Item::ExportFunction(adder("sum")?)],
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2125,7 +2126,7 @@ fn async_and_await_are_emitted_for_the_oracle() -> Result<(), Failure> {
   );
   let classic = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
       Stmt::Function(load),
       Stmt::Expression(Expr::call(name("run")?, vec![runner])),
@@ -2142,7 +2143,7 @@ fn async_and_await_are_emitted_for_the_oracle() -> Result<(), Failure> {
   );
   corpus::emit("async", &classic)?;
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![Item::ExportFunction(adder("sum")?.asynchronous())],
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2168,7 +2169,7 @@ fn a_json_value_is_emitted_for_the_oracle() -> Result<(), Failure> {
   let built = typewright::domain::ts_module::json_expr::json_expr(&value)?;
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![Stmt::Expression(Expr::call(name("use")?, vec![built]))],
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2210,7 +2211,7 @@ fn default_exports_and_the_import_forms_are_emitted_for_the_oracle() -> Result<(
     ))))],
   );
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
       import("./respond", Clause::Default(id("respond")?)),
       import("./tools", Clause::Namespace(id("tools")?)),
@@ -2228,7 +2229,7 @@ fn default_exports_and_the_import_forms_are_emitted_for_the_oracle() -> Result<(
   );
   corpus::emit("default_module", &module)?;
   let named = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
       Item::ExportConst {
         binding: typewright::domain::ts_module::binding::Binding::untyped(id("worker")?),
@@ -2266,7 +2267,7 @@ fn templates_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     shapes
       .into_iter()
       .map(|shape| Ok(Stmt::Expression(Expr::call(name("use")?, vec![shape]))))
@@ -2300,7 +2301,7 @@ fn coalesce_is_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     shapes.into_iter().map(Stmt::Expression).collect(),
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2348,7 +2349,7 @@ fn optional_chains_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     shapes.into_iter().map(Stmt::Expression).collect(),
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2413,7 +2414,7 @@ fn throw_try_and_the_loops_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2457,7 +2458,7 @@ fn the_container_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2508,7 +2509,7 @@ fn computed_members_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     shapes.into_iter().map(Stmt::Expression).collect(),
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2555,7 +2556,7 @@ fn negation_power_and_in_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     shapes.into_iter().map(Stmt::Expression).collect(),
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2624,7 +2625,7 @@ fn a_switch_is_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2697,7 +2698,7 @@ fn any_function_and_object_types_are_emitted_for_the_oracle() -> Result<(), Fail
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2771,7 +2772,7 @@ fn assertions_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2950,7 +2951,7 @@ fn classes_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -2998,7 +2999,7 @@ fn node_list_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -3065,7 +3066,7 @@ fn named_and_generic_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -3123,7 +3124,7 @@ fn an_exported_class_is_emitted_for_the_oracle() -> Result<(), Failure> {
     vec![],
   )?;
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![Item::ExportClass(counter), Item::ExportClass(empty)],
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -3273,7 +3274,7 @@ fn destructurings_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -3316,7 +3317,7 @@ fn type_imports_are_emitted_for_the_oracle() -> Result<(), Failure> {
     ))
   };
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
       Item::ImportType {
         specifier: String::from("./geometry"),
@@ -3356,7 +3357,7 @@ fn type_imports_are_emitted_for_the_oracle() -> Result<(), Failure> {
   );
   corpus::emit("import_type", &module)?;
   let run = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
       Item::ImportType {
         specifier: String::from("./geometry"),
@@ -3428,7 +3429,7 @@ fn type_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
     typewright::domain::ts_module::types::TsType::String,
   );
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
       Item::ExportInterface(port),
       Item::ExportTypeAlias(id.clone()),
@@ -3449,7 +3450,7 @@ fn type_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
   std::assert_eq!(artifact.js(), "export const first = 'a';\n");
   corpus::emit("type_declarations", &module)?;
   let only = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
       Item::ExportInterface(
         typewright::domain::ts_module::interface_decl::InterfaceDecl::new(
@@ -3501,7 +3502,7 @@ fn literal_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
     ]))
   };
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
       Item::ExportTypeAlias(
         typewright::domain::ts_module::type_alias_decl::TypeAliasDecl::new(
@@ -3618,7 +3619,7 @@ fn the_data_model_is_emitted_for_the_oracle() -> Result<(), Failure> {
     items.push(decl.module_item()?);
   }
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     items,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -3674,7 +3675,7 @@ fn a_struct_variant_is_emitted_for_the_oracle() -> Result<(), Failure> {
     ]),
   );
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![refusal.module_item()?],
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -3718,7 +3719,7 @@ fn optional_calls_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     shapes.into_iter().map(Stmt::Expression).collect(),
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -3766,7 +3767,7 @@ fn spreads_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     shapes.into_iter().map(Stmt::Expression).collect(),
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -3823,7 +3824,7 @@ fn a_unicode_name_prints_its_text_where_it_is_declared_and_read() -> Result<(), 
   ];
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   let artifact = typewright::domain::compile_native::compile_native(&module);

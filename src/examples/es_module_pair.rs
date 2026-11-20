@@ -9,6 +9,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T19:05:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// The specifier the consumer imports its values from, exactly as it writes it.
 pub const VALUES_SPECIFIER: &str = "./values.js";
@@ -51,7 +52,7 @@ pub fn values() -> std::result::Result<
     )
   };
   std::result::Result::Ok(crate::domain::ts_module::module::TsModule::module(
-    crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     std::vec![
       export("answer", crate::domain::ts_module::expr::Expr::number(42.0))?,
       export(
@@ -68,7 +69,7 @@ pub fn effects() -> std::result::Result<
   crate::error::build_error::BuildError,
 > {
   std::result::Result::Ok(crate::domain::ts_module::module::TsModule::module(
-    crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     std::vec![crate::domain::ts_module::module_item::ModuleItem::Run(
       std::vec![publish(
         "effect",
@@ -93,7 +94,7 @@ pub fn consumer() -> std::result::Result<
     )
   };
   std::result::Result::Ok(crate::domain::ts_module::module::TsModule::module(
-    crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     std::vec![
       crate::domain::ts_module::module_item::ModuleItem::Import {
         specifier: std::string::String::from(VALUES_SPECIFIER),

@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): NEW.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// The Rust types traced so far, read from their `Deserialize` impls.
 ///
@@ -122,7 +123,7 @@ mod tests {
       .map(crate::domain::data_model::data_decl::DataDecl::module_item)
       .collect::<std::result::Result<std::vec::Vec<_>, _>>()?;
     let module = crate::domain::ts_module::module::TsModule::module(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       items,
     );
     std::result::Result::Ok(std::string::String::from(

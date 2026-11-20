@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-15T07:30:00Z @AI(PRD-875-EXT TW-12): NEW.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Passes when `module` prints `typescript` and `javascript` byte for byte, and prints the same bytes when
 /// compiled a second time. The first difference fails with the projection named and both texts, so a pin
@@ -39,7 +40,7 @@ mod tests {
     // Justification: a byte pin is the printer's contract; the helper must fail on any difference and say
     // which of the two texts moved.
     let module = typewright::domain::ts_module::module::TsModule::module(
-      typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
       std::vec![],
     );
     let pass = super::assert_pins(&module, "export {};\n", "export {};\n");

@@ -35,6 +35,7 @@
 //! Revision History
 //! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW, with its tests.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `audit` and its walk take a module in any vocabulary, `V` inferred from the module; an interface is named by `Vocabulary::interface_text` and `node_interface_text`, and a sink's target is `Vocabulary::sink_target`'s; no answer changes.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -42,7 +43,7 @@
 /// ```
 /// let module = typewright::domain::ts_module::module::TsModule::iife(
 ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
 ///   std::vec![typewright::domain::ts_module::stmt::Stmt::Expression(
 ///     typewright::domain::ts_module::expr::Expr::ident(
 ///       typewright::domain::js_literal::js_ident::JsIdent::new("document")?,
@@ -909,7 +910,7 @@ mod tests {
     super::audit(
       &crate::domain::ts_module::module::TsModule::iife(
         crate::domain::artifact::script_kind::ScriptKind::Classic,
-        crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
         body,
       ),
       environment,
@@ -1122,7 +1123,7 @@ mod tests {
       OK
     );
     let imported = crate::domain::ts_module::module::TsModule::module(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       std::vec![
         crate::domain::ts_module::module_item::ModuleItem::Run(std::vec![read_it()]),
         crate::domain::ts_module::module_item::ModuleItem::Import {
@@ -1221,7 +1222,7 @@ mod tests {
       super::audit(
         &crate::domain::ts_module::module::TsModule::iife(
           crate::domain::artifact::script_kind::ScriptKind::Classic,
-          crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+          crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
           to_page,
         ),
         worker,

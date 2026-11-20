@@ -6,7 +6,7 @@
 //! uses; then the markup, with NO whitespace added between nodes (whitespace in markup is text); then one
 //! newline. Text and text attributes go through `encode_markup`; `{expr}`, a computed attribute and a
 //! handler are printed by the one expression printer in the JavaScript projection, so no type annotation
-//! reaches markup. The house style is `HouseClassic` (single-quoted strings), which cannot collide with the
+//! reaches markup. The print style is `SingleQuote` (single-quoted strings), which cannot collide with the
 //! double quotes of an attribute.
 //!
 //! TRUSTED TYPES (Scott's rulings "Always", "Module script, declare var" and "One wrapper per component",
@@ -40,6 +40,7 @@
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): the component's imports print first in the instance script through `module_item_printer::print_items`; a component with an import has a script in both projections.
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `print_node` prints an `{#if}` block, its `{:else if}` branches and its `{:else}`.
 //! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `print_node` prints a component tag as `<Name />` and a render tag as `{@render call}`.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// `component` as the text of a `.svelte` file, with its script in `projection`.
 pub fn print_component(
@@ -67,7 +68,7 @@ pub fn print_component(
     true => std::option::Option::None,
     false => std::option::Option::Some(
       crate::domain::ts_module::trusted_types_printer::print_with_trusted_types(
-        crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
         served,
         |writer, prelude| {
           with_prelude.set(prelude);
@@ -99,7 +100,7 @@ pub fn print_component(
   {
     out.push_str("<script module lang=\"ts\">\n");
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     writer.indent();
     crate::domain::ts_module::trusted_types_declaration_printer::print_trusted_types_declaration(
@@ -130,7 +131,7 @@ fn expression_text(
   served: &mut usize,
 ) -> std::string::String {
   let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-    crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
   );
   writer.declare_wrapper();
   crate::domain::ts_module::expr_printer::print_expr(

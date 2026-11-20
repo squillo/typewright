@@ -13,6 +13,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T14:27:01Z @AI(PRD-875-EXT TW-10 E4, the per-environment world and the typed run-time refusal): NEW.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 type Failure = crate::common::Failure;
 type Stmt = crate::common::Stmt;
@@ -117,7 +118,7 @@ fn each_environment_refuses_a_name_outside_its_profile_as_the_audit_refuses_it()
     let body = std::vec![crate::common::run(crate::common::name(name)?)];
     let module = typewright::domain::ts_module::module::TsModule::iife(
       typewright::domain::artifact::script_kind::ScriptKind::Classic,
-      typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
       body.clone(),
     );
     let audited = typewright::domain::compile_for_environment::compile_for_environment(

@@ -35,6 +35,7 @@
 //!   closure-held" and "Reserve the name"): NEW.
 //! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types): one test pinning the prelude in both projections.
 //! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types): the policy name is `TrustedTypesHost::POLICY`, the one spelling the harness's enforcing host admits; it prints `typewright` as before, so no pin changed.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// `const typewright$html = ...;`, the script's Trusted Types wrapper.
 pub(crate) fn trusted_types_prelude() -> crate::domain::ts_module::stmt::Stmt {
@@ -124,7 +125,7 @@ mod tests {
   /// The prelude printed alone in `projection`.
   fn printed(projection: crate::domain::ts_module::projection::Projection) -> std::string::String {
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     writer.declare_wrapper();
     crate::domain::ts_module::stmt_printer::print_stmt(

@@ -43,6 +43,7 @@
 //! - 2026-11-05T15:06:34Z @AI(PRD-875-EXT D0): the private `||` builder is the kit's `or`; no model operator is named in this file any more.
 //! - 2026-11-05T15:40:31Z @AI(PRD-875-EXT D0): de-duplication (wave 5). The private `row`, `entry`, `advance`, `click`, `generated`, `burst`, `autosave_vector` and `theme_vector` are gone: the one `common::round_trip` (`found`, `storage_entry`, `advance`, `click_at`, `source_of`, `expecting`, `clock_stamp`) and `common::example_pages` (`autosave_burst`, `clicks_then_probe`, `autosave_vector`, `theme_vector`) serve this file and `examples_tour`; each reload chain builds its program once and passes it to the shared vector builders. No assertion, expected value, vector label, test name, kickoff or order of kickoffs changed.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Any test failure: a model refusal, a harness refusal, or a message of this module.
 type Failure = crate::common::Failure;
@@ -571,7 +572,7 @@ fn media_muter(
 ) -> std::result::Result<Module, typewright::error::build_error::BuildError> {
   typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     |b| {
       let selector = b.string("[data-role=\"media\"] video");
       let media = b.constant("MEDIA", &selector)?;

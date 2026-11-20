@@ -28,6 +28,7 @@
 //! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): a string literal type prints through the one string encoder (`'text'`), a boolean literal type as `true` or `false`.
 //! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): one test, `a_literal_type_prints_its_one_value_through_the_one_encoder`.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_type` writes a type in any vocabulary; `TsType::Dom` and `TsType::NodeListOf` are spelled by `Vocabulary::interface_text` and `node_interface_text`; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -190,7 +191,7 @@ mod tests {
   /// `ty` printed alone.
   fn typed(ty: &crate::domain::ts_module::types::TsType) -> std::string::String {
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     super::print_type(&mut writer, ty);
     writer.finish()
@@ -215,7 +216,7 @@ mod tests {
     };
     std::assert_eq!(typed(&literal("NotFound")), "'NotFound'");
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     writer.string_literal("it's </script>");
     std::assert_eq!(typed(&literal("it's </script>")), writer.finish());

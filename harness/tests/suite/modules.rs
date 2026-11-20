@@ -10,6 +10,7 @@
 //! - 2026-10-23T19:50:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `a_default_export_is_read_by_a_default_import_and_through_the_namespace`.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 // The crate's dependencies this target does not exercise; the house marker keeps
 // `unused_crate_dependencies` quiet.
@@ -124,7 +125,7 @@ fn module_of(
   items: std::vec::Vec<typewright::domain::ts_module::module_item::ModuleItem>,
 ) -> typewright::domain::ts_module::module::TsModule {
   typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     items,
   )
 }
@@ -483,7 +484,7 @@ fn a_default_export_is_read_by_a_default_import_and_through_the_namespace()
   // a named one would bind `undefined`; a namespace that printed as a default would have no `extra`.
   type Item = typewright::domain::ts_module::module_item::ModuleItem;
   type Clause = typewright::domain::ts_module::import_clause::ImportClause;
-  let style = typewright::domain::ts_module::print_style::PrintStyle::HouseClassic;
+  let style = typewright::domain::ts_module::print_style::PrintStyle::SingleQuote;
   let provider = typewright::domain::ts_module::module::TsModule::module(
     style,
     std::vec![

@@ -37,6 +37,7 @@
 //! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the four template writers (`template_start`, `template_hole`, `template_resume`, `template_end`) and one boundary rule: a word character before a backtick is spaced, so a template is never tagged.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `name`, which writes a `js_literal::name::Name` (a binding's or a read's) as its text.
 //! - 2026-11-18T19:40:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `declare_wrapper`, `wrapper_in_scope`, `note_sink` and `sinks_printed`, the state the Trusted Types prelude needs; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// The printer's output buffer and position.
 #[derive(Debug)]
@@ -286,7 +287,7 @@ mod tests {
   /// What a writer holds after writing `pieces` in order on one line, with no explicit space.
   fn glued(pieces: &[&'static str]) -> std::string::String {
     let mut writer =
-      super::ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::HouseClassic);
+      super::ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::SingleQuote);
     for piece in pieces.iter().copied() {
       writer.fixed(piece);
     }
@@ -341,7 +342,7 @@ mod tests {
     // Justification: the printer writes explicit spaces around binary operators; the rule must
     // compose with them without moving a byte.
     let mut writer =
-      super::ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::HouseClassic);
+      super::ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::SingleQuote);
     writer.fixed("a");
     writer.space();
     writer.fixed("-");
@@ -358,7 +359,7 @@ mod tests {
     // an explicit one, and none before a token that starts a line.
     // Justification: ten infix sites (operators, `=`, `=>`, `?`, `:`, `else`, `|`, `from`, `as`) take their
     // spacing from this one method, so the rule that none is doubled and none leads a line is pinned once.
-    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let style = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
     let mut writer = super::ScriptWriter::new(style);
     writer.fixed("a");
     writer.spaced(crate::domain::ts_module::token::Token::Question);
@@ -378,7 +379,7 @@ mod tests {
     // Test: after a newline at level two the next piece is indented twice; a space requested at a
     // line start or after a space is not written; dedent below zero stays at zero.
     // Justification: the byte pins depend on the indent being the writer's depth and nothing else.
-    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let style = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
     let mut writer = super::ScriptWriter::new(style);
     writer.space();
     writer.fixed("a");
@@ -404,7 +405,7 @@ mod tests {
     // indent and `)` at the end.
     // Justification: the wrap is spliced into the buffer, so a mark taken before the indent was written
     // would put the parenthesis in front of the indentation.
-    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let style = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
     let mut writer = super::ScriptWriter::new(style);
     writer.indent();
     writer.indent();
@@ -421,7 +422,7 @@ mod tests {
   fn a_wrap_touches_only_what_was_written_since_its_mark() {
     // Test: text written before the mark, on an earlier line, is left exactly as it was.
     // Justification: `parenthesize_since` must splice at the mark and nowhere else.
-    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let style = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
     let mut writer = super::ScriptWriter::new(style);
     writer.fixed("pre");
     writer.newline();
@@ -438,7 +439,7 @@ mod tests {
   fn a_mark_in_the_middle_of_a_line_writes_nothing() {
     // Test: with a line already started, `mark` returns the current length and changes nothing.
     // Justification: only an owed indent is written by `mark`; it must not add a space or a character.
-    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let style = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
     let mut writer = super::ScriptWriter::new(style);
     writer.fixed("a");
     std::assert_eq!(writer.mark(), 1);
@@ -450,7 +451,7 @@ mod tests {
     // Test: hazards, the style's own quote, a backslash, a newline and the line separators come out
     // as the one encoder writes them, single-quoted.
     // Justification: the writer must never escape on its own (one encoder, plan D5).
-    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let style = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
     let value = "it's \\ </script> <!-- \u{2028}\u{2029}\n";
     let mut writer = super::ScriptWriter::new(style);
     writer.string_literal(value);
@@ -485,7 +486,7 @@ mod tests {
     ];
     for (value, expected) in cases {
       let mut writer =
-        super::ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::HouseClassic);
+        super::ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::SingleQuote);
       writer.number(value);
       std::assert_eq!(writer.finish(), expected, "{value:?}");
     }

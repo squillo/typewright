@@ -13,6 +13,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T01:15:46Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145 "TypeWright prints fix now"): NEW.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 type Failure = crate::common::Failure;
 
@@ -36,12 +37,12 @@ fn source(
   )
 }
 
-/// A module of `items`, in the house style.
+/// A module of `items`, in the `SingleQuote` style.
 fn module_of(
   items: std::vec::Vec<typewright::domain::ts_module::module_item::ModuleItem>,
 ) -> typewright::domain::ts_module::module::TsModule {
   typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     items,
   )
 }

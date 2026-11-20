@@ -11,6 +11,7 @@
 //! Revision History
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "One ambient declaration"): NEW.
 //! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types): one test pinning the printed type.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// `{ createHTML: (html: string) => string }`.
 pub(crate) fn trusted_types_policy_type() -> crate::domain::ts_module::types::TsType {
@@ -36,7 +37,7 @@ mod tests {
     // Justification: the book states this shape as the one place where the printed types differ from run time;
     // the declaration and the prelude both print it, so a change here changes every script that writes a sink.
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     crate::domain::ts_module::type_printer::print_type(
       &mut writer,

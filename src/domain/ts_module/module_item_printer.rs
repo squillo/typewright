@@ -25,6 +25,7 @@
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): `print_items` takes `with_prelude`; when set, the Trusted Types declaration (TypeScript) and the module-private wrapper print after the imports. The declaration is `declare global` when the printed file is a module by its syntax (an import or an export is shown) and `declare var` when it is not: TypeScript reads such a file as a script, where `declare global` is refused (TS2669).
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `export interface` (by `interface_printer`) and `export type Name = T;`, in the TypeScript projection only; both are module declarations, so `is_shown` and `is_module_declaration` stay exhaustive.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the items print in any vocabulary; a `Run` is an IIFE with no lead, and the module's wrapper still prints as a statement of its own after the imports; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Writes `items`, one per line (`export {};` when there are none).
 pub(crate) fn print_items<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -317,7 +318,7 @@ mod tests {
     projection: crate::domain::ts_module::projection::Projection,
   ) -> std::string::String {
     let module = crate::domain::ts_module::module::TsModule::module(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       items,
     );
     crate::domain::ts_module::printer::print_module(&module, projection)

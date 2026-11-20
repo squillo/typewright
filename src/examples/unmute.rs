@@ -23,6 +23,7 @@
 //! - 2026-11-05T14:25:33Z @AI(PRD-875-EXT D0): NEW. The README quick start: the one typed example, with a
 //!   doctest that builds and erases it and a `compile_fail,E0308` doctest that makes typing level 1 visible.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// A page autoplays a muted hero video, and the visitor's first click must switch the sound on without
 /// throwing when the page has no `video` or the match is not a video.
@@ -63,7 +64,7 @@
 /// ```compile_fail,E0308
 /// let _ = typewright::rust::script::Script::iife(
 ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
 ///   |b| {
 ///     let text = b.string("a");
 ///     let number = b.number(1.0);
@@ -80,7 +81,7 @@ pub fn unmute(
 > {
   crate::rust::script::Script::iife(
     kind,
-    crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     |b| {
       let document = b.document();
       b.add_event_listener(

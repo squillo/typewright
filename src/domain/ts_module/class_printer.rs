@@ -15,6 +15,7 @@
 //! Revision History
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): NEW.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_class` writes a class in any vocabulary; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Writes `declared` at the writer's position; it does not end the line.
 pub(crate) fn print_class<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -149,7 +150,7 @@ mod tests {
     projection: crate::domain::ts_module::projection::Projection,
   ) -> std::string::String {
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     super::print_class(&mut writer, declared, projection);
     writer.finish()

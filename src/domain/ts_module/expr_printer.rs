@@ -77,6 +77,7 @@
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): the `Crossing` arm prints its value alone; every check of a child's shape (a number callee or object, `mixes_coalesce`, `in_optional_chain`, `reaches_a_call`) reads it through `Expr::bare`, so a mark never changes grouping.
 //! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2): one test, a crossing mark printing its value alone with every grouping unchanged.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): every printer here takes an expression in any vocabulary; `Expr::DomClass` is spelled by `Vocabulary::interface_text` (`Page`'s is `DomInterface::text`); no printed byte changes. One test names its type `<TsType>::Dom(video)`, so it is `Page` (a `DomInterface` alone cannot tell the generic `print_type` its vocabulary); no expected value changed.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -714,7 +715,7 @@ mod tests {
     projection: crate::domain::ts_module::projection::Projection,
   ) -> std::string::String {
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     super::print_expr(&mut writer, expr, projection);
     writer.finish()
@@ -927,7 +928,7 @@ mod tests {
       "media instanceof HTMLVideoElement",
     );
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     crate::domain::ts_module::type_printer::print_type(
       &mut writer,
@@ -2057,14 +2058,14 @@ mod tests {
   }
 
   #[test]
-  fn house_double_quotes_a_string_double_and_escapes_its_own_quote() {
-    // Test: under `HouseDouble` a string is `"x"`, a string holding a double quote escapes it and one holding a
+  fn double_quote_quotes_a_string_double_and_escapes_its_own_quote() {
+    // Test: under `DoubleQuote` a string is `"x"`, a string holding a double quote escapes it and one holding a
     // single quote leaves it raw, strings inside a construct and an array are double-quoted, and an object key
-    // that needs quoting is double-quoted; under `HouseClassic` the same strings are single-quoted.
+    // that needs quoting is double-quoted; under `SingleQuote` the same strings are single-quoted.
     // Justification: the style reaches every string literal through the writer's one quote, so each place a
     // string can sit (a literal, an argument, an item, a key) must print in it, and the old style must not move.
-    let double = crate::domain::ts_module::print_style::PrintStyle::HouseDouble;
-    let classic = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let double = crate::domain::ts_module::print_style::PrintStyle::DoubleQuote;
+    let classic = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
     let js = crate::domain::ts_module::projection::Projection::JavaScript;
     let text = |value: &str| crate::domain::ts_module::expr::Expr::string(value);
     std::assert_eq!(printed_in(&text("x"), js, double), "\"x\"");

@@ -10,6 +10,7 @@
 //! Revision History
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): NEW.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_pattern` and `print_default` take a pattern in any vocabulary; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Writes `pattern`.
 pub(crate) fn print_pattern<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -126,7 +127,7 @@ mod tests {
 
   fn printed(pattern: &Pattern) -> std::string::String {
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     super::print_pattern(
       &mut writer,

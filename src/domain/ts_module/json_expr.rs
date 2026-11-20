@@ -16,6 +16,7 @@
 //!
 //! Revision History
 //! - 2026-11-15T04:40:00Z @AI(PRD-875-EXT TW-11 S1, L13): NEW.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// The deepest nesting the converter walks; a scalar at the top is depth zero.
 pub const JSON_DEPTH_LIMIT: usize = 64;
@@ -112,7 +113,7 @@ mod tests {
     };
     let module = crate::domain::ts_module::module::TsModule::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       std::vec![crate::domain::ts_module::stmt::Stmt::Return(
         std::option::Option::Some(built)
       )],

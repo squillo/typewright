@@ -12,7 +12,7 @@
 //! 2026-10-15: it separates `<` from a following `!`, and `--` from a following `>`), so the rule
 //! holds for every byte any of them writes.
 //!
-//! Layout (`PrintStyle::HouseClassic`): one statement per line at the block's indent; a block is `{`,
+//! Layout (`PrintStyle::SingleQuote`): one statement per line at the block's indent; a block is `{`,
 //! its statements one level deeper, then `}` at the opening line's indent, or `{}` when empty;
 //! `else` follows the closing brace on the same line; every statement except a block and an `if`
 //! ends with `;` (no reliance on ASI), and a `return`'s value starts on the `return` line (a line
@@ -36,6 +36,7 @@
 //!   (`module_item_printer::print_items`). The layout paragraph names both.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `print_module` prints through `trusted_types_printer`: a script holding a sink write begins with the ambient declaration (TypeScript) and, first in its IIFE, the wrapper; a script with none is unchanged.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_module` prints a module in any vocabulary; the wrapper leads the IIFE's body (`print_iife`'s `lead`) instead of being copied into a Page body; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Prints `module` in `projection`: for the house IIFE form the IIFE around its body, then one
 /// newline; for the ES module form its items, one per line.
@@ -100,7 +101,7 @@ mod tests {
     // Test: an empty module prints `(function () {})();` and a one-statement module indents its
     // body once, for both kinds and both projections.
     // Justification: the wrapper is the printer's, the same for every kind and projection.
-    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let style = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
     for kind in [
       crate::domain::artifact::script_kind::ScriptKind::Classic,
       crate::domain::artifact::script_kind::ScriptKind::Module,

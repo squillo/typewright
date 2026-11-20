@@ -13,7 +13,7 @@
 //!
 //! BASE INDENT is in LEVELS, not spaces: the style decides what one level is
 //! (`PrintStyle::indent_unit`), so a fragment moves between styles without a caller recounting
-//! spaces. Under `HouseDouble` (a two-space level) a four-space placement is `base_indent` 2.
+//! spaces. Under `DoubleQuote` (a two-space level) a four-space placement is `base_indent` 2.
 //!
 //! PROJECTION is the caller's, as for every print entry (`compile_native`): a fragment spliced into
 //! a JavaScript template is printed in `Projection::JavaScript`.
@@ -23,6 +23,7 @@
 //!   function (`print_fragment`). UNCOMPILED.
 //! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Always"): one test: a sink write in a fragment prints as a block declaring its own wrapper.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_fragment` prints a fragment in any vocabulary, `V` inferred from the fragment, so every caller compiles unchanged; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Prints `fragment` at `base_indent` levels in `style` and `projection`: its statements one per
 /// line, no wrapper, no trailing line break (the module documentation).
@@ -80,12 +81,12 @@ mod tests {
 
   #[test]
   fn an_attribution_return_prints_as_the_hand_text_bytes() {
-    // Test: `return "<wire>";` and `return null;` at base indent 2 in `HouseDouble` are four spaces,
+    // Test: `return "<wire>";` and `return null;` at base indent 2 in `DoubleQuote` are four spaces,
     // the statement, and no line break: 20 bytes for `chrome`, 16 for the decode-only `null`.
     // Justification: these are the bytes of the STC lane's write-once hello-browser goldens
     // (`hello_browser_attribution.fixed.*`), which the consumer asserts on its side; this pins the
     // printer's half so a drift is found here first.
-    let style = crate::domain::ts_module::print_style::PrintStyle::HouseDouble;
+    let style = crate::domain::ts_module::print_style::PrintStyle::DoubleQuote;
     let chrome = printed(
       std::vec![ret(crate::domain::ts_module::expr::Expr::string("chrome"))],
       2,
@@ -119,7 +120,7 @@ mod tests {
       super::print_fragment(
         &fragment,
         1,
-        crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
         crate::domain::ts_module::projection::Projection::JavaScript,
       ),
       "  {\n    const typewright$html = ((policy) => {\n      return (html) => {\n        return policy === null ? html : policy.createHTML(html);\n      };\n    })(typeof trustedTypes === 'undefined' ? null : trustedTypes.createPolicy('typewright', { createHTML: (html) => {\n      return html;\n    } }));\n    document.write(typewright$html('<p>w</p>'));\n  }"
@@ -132,7 +133,7 @@ mod tests {
     // trailing break; an empty fragment prints "" at any base indent.
     // Justification: the template owns the line break after its placeholder; a trailing `\n` would
     // double it, and a stray indent on an empty fragment would leave whitespace in the template.
-    let style = crate::domain::ts_module::print_style::PrintStyle::HouseDouble;
+    let style = crate::domain::ts_module::print_style::PrintStyle::DoubleQuote;
     let two = printed(
       std::vec![
         call_stmt("start"),
@@ -147,13 +148,13 @@ mod tests {
 
   #[test]
   fn the_style_decides_the_quote_and_the_level_and_the_caller_decides_the_depth() {
-    // Test: the same fragment is single-quoted under `HouseClassic` and double-quoted under
-    // `HouseDouble`; base indent 0 starts at column zero and 1 starts one level in.
+    // Test: the same fragment is single-quoted under `SingleQuote` and double-quoted under
+    // `DoubleQuote`; base indent 0 starts at column zero and 1 starts one level in.
     // Justification: base indent is levels and the style owns what a level is; both styles are
     // two-space today, so the depth cases are what keep "levels, not spaces" from being a comment.
     let body = || std::vec![ret(crate::domain::ts_module::expr::Expr::string("edge"))];
-    let classic = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
-    let double = crate::domain::ts_module::print_style::PrintStyle::HouseDouble;
+    let classic = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
+    let double = crate::domain::ts_module::print_style::PrintStyle::DoubleQuote;
     std::assert_eq!(printed(body(), 1, classic), "  return 'edge';");
     std::assert_eq!(printed(body(), 0, double), "return \"edge\";");
   }
@@ -167,7 +168,7 @@ mod tests {
     let block = crate::domain::ts_module::stmt::Stmt::Block(std::vec![ret(
       crate::domain::ts_module::expr::Expr::null(),
     )]);
-    let style = crate::domain::ts_module::print_style::PrintStyle::HouseDouble;
+    let style = crate::domain::ts_module::print_style::PrintStyle::DoubleQuote;
     std::assert_eq!(
       printed(std::vec![block], 1, style),
       "  {\n    return null;\n  }"

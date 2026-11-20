@@ -48,6 +48,7 @@
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): every component built here gains `imports: vec![]`; two tests pin a component's imports, in both projections with hand-written digests, and write `svelte_imports` and `svelte_type_import` for the oracle. No expected value changed.
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `if_branch` and one test pinning an `{#if}` block (`{:else if}`, `{:else}`, a nested block) in both projections with hand-written digests, written as `svelte_if_blocks` for the oracle; one test that a sink written in a block's condition or branch is served by the component's wrapper, written as `svelte_sink_block_condition` and `svelte_sink_block_branch`. No expected value changed.
 //! - 2026-11-20T03:16:00Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): one test pins Nimble's Layout, `$props()` destructured to its typed `children`, then `<Fill_HOME_HEADER />{@render children()}`, in both projections with hand-written digests, and writes `svelte_layout` for the oracle. No expected value changed.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -123,7 +124,7 @@ fn typed(text: &str, ty: Ty) -> Result<typewright::domain::ts_module::binding::B
 fn of_body(body: Vec<Stmt>, typed: bool) -> String {
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   digest::digest(&module, typed)
@@ -135,7 +136,7 @@ fn of_items(
   typed: bool,
 ) -> String {
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     items,
   );
   digest::digest(&module, typed)
@@ -154,7 +155,7 @@ fn a_run_time_key_digests_as_its_expression() -> Result<(), Failure> {
   // digest; the oracle compares the same form, read from oxc's parse of the printed `items[index]`.
   let module = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     |b| {
       let one = b.number(1.0);
       let list = b.array(&one, &[]);
@@ -806,7 +807,7 @@ fn a_default_export_and_the_import_forms_digest_with_their_own_words() -> Result
   let of_items = |items: Vec<Item>| {
     digest::digest(
       &typewright::domain::ts_module::module::TsModule::module(
-        typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+        typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
         items,
       ),
       false,
@@ -841,7 +842,7 @@ fn an_exported_function_declaration_digests_as_an_export() -> Result<(), Failure
   let of_item = |item: Item| {
     digest::digest(
       &typewright::domain::ts_module::module::TsModule::module(
-        typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+        typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
         vec![item],
       ),
       false,

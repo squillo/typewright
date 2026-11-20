@@ -7,7 +7,7 @@
 //! JavaScript moves onto the typed statements the one printer already prints, with the bytes unchanged.
 //!
 //! The base indent is NOT part of the value. Where a fragment lands is the placement's fact, so the same
-//! fragment prints at any depth and in either house style (`fragment_printer::print_fragment`). The plan's
+//! fragment prints at any depth and in either print style (`fragment_printer::print_fragment`). The plan's
 //! M1B sketch also named `context_params` (parameters the surrounding function supplies); the request that
 //! minted this type needs none, so none is minted (SQUILLO_BOOK ch15 §128, no speculative surface). The
 //! field is private, so a later one is a LAST-POSITION addition that moves no caller.
@@ -19,6 +19,7 @@
 //!   listed it as a field; a value reused at two depths would otherwise need two copies). UNCOMPILED.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Fragment` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `stmts` is at every vocabulary, for the generic `print_fragment`; `new` stays Page's.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): the doc names the print style by its new name (`PrintStyle::SingleQuote`, `PrintStyle::DoubleQuote`); docs only.
 
 /// A statement sequence, printed at a placeholder inside a hand function (the module documentation).
 #[derive(Debug, Clone, PartialEq)]

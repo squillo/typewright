@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-11-15T01:55:00Z @AI(PRD-875-EXT TW-11 S1, L11): NEW.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Writes `comment` at the writer's position; it does not end the last line.
 pub(crate) fn print_comment(
@@ -44,7 +45,7 @@ mod tests {
     depth: usize,
   ) -> std::string::String {
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     for _ in 0..depth {
       writer.indent();

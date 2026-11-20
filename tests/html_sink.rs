@@ -15,6 +15,7 @@
 //! - 2026-11-18T19:57:45Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Always", whose card re-pinned this crate's sink pins): the one pin became two, `pinned_js` and `pinned_ts`: each write's markup through `typewright$html`, the wrapper first in the IIFE, and in the TypeScript the ambient declaration before it.
 //! - 2026-11-18T20:03:56Z @AI(PRD-875-EXT TW-11, Trusted Types): two module programs pinned by hand and emitted for the oracle: one with imports (`declare global`, the wrapper after the imports, the type import erased from JavaScript) and one of a run alone (`declare var`, as TypeScript reads such a file as a script).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -125,7 +126,7 @@ fn module() -> Result<typewright::domain::ts_module::module::TsModule, Failure> 
   ];
   Ok(typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   ))
 }
@@ -192,7 +193,7 @@ fn a_module_that_writes_a_sink_declares_the_global_and_its_wrapper_after_its_imp
   // file is by its syntax; the wrapper goes after the imports because an import must stay first in the reading
   // order a reader expects, and the type import, erased from JavaScript, must not leave the wrapper misplaced.
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
       typewright::domain::ts_module::module_item::ModuleItem::Import {
         specifier: String::from("x"),
@@ -231,7 +232,7 @@ fn a_module_with_no_import_or_export_declares_the_global_as_a_script_does() -> R
   // (TS2669), so the classic form is the one that type-checks; the file is still loaded as a module, where
   // `trustedTypes` is the browser's global all the same.
   let module = typewright::domain::ts_module::module::TsModule::module(
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![run_write()?],
   );
   let ts = ["declare var ", DECLARED, "\n", module_prelude(true), RUN].concat();

@@ -33,6 +33,7 @@
 //!   narrowing instead). The unit tests here use one small typed module. Code unchanged.
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `compile_native` compiles a module in any vocabulary, `V` inferred from the module, so every caller compiles unchanged; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Compiles `module` to its artifact: its kind, its TypeScript projection and its JavaScript
 /// projection, both printed by the one printer from the same typed value.
@@ -41,7 +42,7 @@
 /// let ready = typewright::domain::js_literal::js_ident::JsIdent::new("ready")?;
 /// let module = typewright::domain::ts_module::module::TsModule::iife(
 ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
 ///   std::vec![typewright::domain::ts_module::stmt::Stmt::Let {
 ///     binding: typewright::domain::ts_module::binding::Binding::typed(
 ///       ready,
@@ -111,7 +112,7 @@ mod tests {
     let close = crate::domain::ts_module::expr::Expr::arrow(std::vec![], returns, std::vec![]);
     crate::domain::ts_module::module::TsModule::iife(
       kind,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       std::vec![
         crate::domain::ts_module::stmt::Stmt::Let {
           binding: opened,
@@ -187,7 +188,7 @@ mod tests {
       crate::domain::ts_module::expr::Expr::string("</SCRIPT><!--<script>\u{2028}\u{2029}");
     let module = crate::domain::ts_module::module::TsModule::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       std::vec![crate::domain::ts_module::stmt::Stmt::Const {
         binding: crate::domain::ts_module::binding::Binding::untyped(ident("MARKUP")),
         init: markup,

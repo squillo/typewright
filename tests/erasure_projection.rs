@@ -37,6 +37,7 @@
 //! - 2026-10-23T14:19:01Z @AI(PRD-875-EXT production readiness): a `type Fixture` alias for the fixture tuple (clippy::type_complexity); no test or pin changed.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -420,7 +421,7 @@ fn panel(typed: bool) -> Built<typewright::domain::ts_module::module::TsModule> 
   let click = handler(mouse, panel_body()?, typed)?;
   std::result::Result::Ok(typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     std::vec![
       constant(
         "SELECTOR",
@@ -531,7 +532,7 @@ fn media(typed: bool) -> Built<typewright::domain::ts_module::module::TsModule> 
   let ended = handler(event, ended_body()?, typed)?;
   std::result::Result::Ok(typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     std::vec![
       constant("OPEN", selector("[data-n=\"OPEN\"]"))?,
       constant("CLOSE", selector("[data-n=\"CLOSE\"]"))?,

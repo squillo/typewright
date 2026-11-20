@@ -18,6 +18,7 @@
 //! Revision History
 //! - 2026-10-23T20:50:00Z @AI(PRD-875-EXT P4): NEW, replacing the W0-A placeholder. The three dependency
 //!   markers the placeholder held are deleted: this file is the change that first names each crate.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Parses `source` under the grammar `kind` selects and says whether it parsed.
 pub fn check(
@@ -61,7 +62,7 @@ mod tests {
     items: std::vec::Vec<crate::domain::ts_module::module_item::ModuleItem>,
   ) -> std::string::String {
     let module = crate::domain::ts_module::module::TsModule::module(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       items,
     );
     std::string::String::from(crate::domain::compile_native::compile_native(&module).js())

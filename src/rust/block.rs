@@ -33,6 +33,7 @@
 //! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three", "Typed key, no guard", "Object type" and "Read and write"): `keyed_record` (`const name: { a: T; b: T } = { a: …, b: … };`, returning a `KeyedRecord`) and `set_key` (`record[key] = value;`, no run-time check).
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `Block` gains its place `At: Place`, appended last with the field `place`; every nested block keeps it; `document` asks `At: Has<Dom>`.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -919,7 +920,7 @@ mod tests {
     // cannot spell must force a model addition instead of printing an unannotated parameter.
     let built = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let document = b.document();
         b.add_event_listener(&document, Unspelled, "event", true, |_h, _event| {
@@ -942,7 +943,7 @@ mod tests {
     // Justification: `framed` pops the frame before it propagates the error.
     let built = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let yes = b.boolean(true);
         let first = b.if_(&yes, |h| {
@@ -969,7 +970,7 @@ mod tests {
     // derived from `TsVoid`.
     let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let swallow = b.void_arrow(|_| std::result::Result::Ok(()))?;
         b.constant("swallow", &swallow)?;
@@ -997,7 +998,7 @@ mod tests {
     // read is `items[index]`, evaluated once into a name, and the guard returns before any use.
     let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let a = b.string("a");
         let second = b.string("b");
@@ -1030,7 +1031,7 @@ mod tests {
     // the key `toString` would read the prototype's function as a `number`.
     let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let one = b.number(1.0);
         let two = b.number(2.0);
@@ -1068,7 +1069,7 @@ mod tests {
     // be declared.
     let built = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let one = b.number(1.0);
         std::assert_eq!(
@@ -1114,7 +1115,7 @@ mod tests {
     // another key, or fell back to anything but `undefined` would read a value the record does not own.
     let built = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let x = b.number(1.0);
         let y = b.number(2.0);
@@ -1171,7 +1172,7 @@ mod tests {
     // `T | undefined` and is guarded. Without the annotation `new Map()` would be `Map<any, any>`.
     let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let scores = b.map::<crate::rust::ts_number::TsNumber>("scores")?;
         let a = b.string("a");
@@ -1210,7 +1211,7 @@ mod tests {
     // the map's whole type, so a map that cannot be spelled cannot be declared.
     let built = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         std::assert_eq!(
           b.map::<crate::rust::ts_number::TsNumber>("Map").err(),
@@ -1248,7 +1249,7 @@ mod tests {
     // `push` only.
     let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let a = b.string("a");
         let second = b.string("b");
@@ -1284,7 +1285,7 @@ mod tests {
     // value from the start, so the write and the read are both safe by their types.
     let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let one = b.number(1.0);
         let two = b.number(2.0);
@@ -1323,7 +1324,7 @@ mod tests {
     // are a record's, and the object type spells each key as a member name.
     let built = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let one = b.number(1.0);
         std::assert_eq!(
@@ -1383,7 +1384,7 @@ mod tests {
     // last, or dropped one, would build a different array than the one written.
     let built = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let x = b.number(1.0);
         let y = b.number(2.0);

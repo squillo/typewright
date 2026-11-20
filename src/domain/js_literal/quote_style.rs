@@ -2,7 +2,7 @@
 //!
 //! The quote is a typed choice, never a character a caller passes, so a literal cannot be opened with
 //! one quote and escaped for another. `Double` output for a hazard-free string is byte-identical to
-//! `serde_json::to_string`; `Single` is the house classic-script style; `Template` additionally escapes
+//! `serde_json::to_string`; `Single` is the quote of the `SingleQuote` print style; `Template` additionally escapes
 //! `` ` `` and `${` so the literal never interpolates.
 //!
 //! A template literal is an expression, never a property name: an object literal's key is an
@@ -14,6 +14,7 @@
 //! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. Three styles; `quote_char` and `all`.
 //! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `for_property_key` (a `Template` key prints
 //!   as `Double`, because a template literal is never a property name).
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): the doc names the print style by its new name (`PrintStyle::SingleQuote`, `PrintStyle::DoubleQuote`); docs only.
 
 /// The quote a string literal is printed with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

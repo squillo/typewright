@@ -11,6 +11,7 @@
 //!   per-interface members live beside each interface marker.
 //! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): tests for strict_eq/strict_ne and Debug (strict_eq had none).
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// An expression of TypeScript type `T`.
 pub struct Ex<'s, T: crate::rust::ty::Ty> {
@@ -125,7 +126,7 @@ mod tests {
     // operator, and the guards TypeScript narrows on are written with them.
     let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let one = b.number(1.0);
         let two = b.number(2.0);
@@ -149,7 +150,7 @@ mod tests {
     // leave them with a handle they cannot identify.
     crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let one = b.number(1.0);
         let shown = std::format!("{one:?}");

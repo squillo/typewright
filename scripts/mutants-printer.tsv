@@ -52,8 +52,8 @@ X48-a-construct-callee-is-never-grouped	src/domain/ts_module/expr_printer.rs	con
 X49-an-array-drops-its-items	src/domain/ts_module/expr_printer.rs	print_list(writer, items, projection, print_argument);	();	1	-
 X50-an-array-opens-with-the-close-bracket	src/domain/ts_module/expr_printer.rs	Token::OpenBracket);	Token::CloseBracket);	1	-
 X51-a-construct-prints-an-open-paren-for-new	src/domain/ts_module/expr_printer.rs	Token::New);	Token::OpenParen);	1	-
-X52-house-double-quotes-single	src/domain/ts_module/print_style.rs	PrintStyle::HouseDouble => crate::domain::js_literal::quote_style::QuoteStyle::Double,	PrintStyle::HouseDouble => crate::domain::js_literal::quote_style::QuoteStyle::Single,	1	-
-X53-house-double-indents-four	src/domain/ts_module/print_style.rs	PrintStyle::HouseDouble => "  ",	PrintStyle::HouseDouble => "    ",	1	-
+X52-double-quote-quotes-single	src/domain/ts_module/print_style.rs	PrintStyle::DoubleQuote => crate::domain::js_literal::quote_style::QuoteStyle::Double,	PrintStyle::DoubleQuote => crate::domain::js_literal::quote_style::QuoteStyle::Single,	1	-
+X53-double-quote-indents-four	src/domain/ts_module/print_style.rs	PrintStyle::DoubleQuote => "  ",	PrintStyle::DoubleQuote => "    ",	1	-
 X54-greater-than-prints-the-plus-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::GreaterThan	crate::domain::ts_module::token::Token::Plus	1	-
 X55-the-digest-word-for-greater-than	tests/corpus/digest.rs	BinaryOp::GreaterThan => "gt"	BinaryOp::GreaterThan => "ge"	1	-
 X56-subtract-prints-the-plus-token	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::token::Token::Minus	crate::domain::ts_module::token::Token::Plus	1	-

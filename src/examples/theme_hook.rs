@@ -15,6 +15,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T00:53:31Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145 "TypeWright prints fix now"): NEW.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// The only themes the hook applies.
 const THEMES: [&str; 3] = ["dark", "light", "system"];
@@ -149,7 +150,7 @@ pub fn hooks_server() -> std::result::Result<
     )
   };
   std::result::Result::Ok(crate::domain::ts_module::module::TsModule::module(
-    crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     std::vec![
       crate::domain::ts_module::module_item::ModuleItem::Import {
         specifier: std::string::String::from("@sveltejs/kit/hooks"),

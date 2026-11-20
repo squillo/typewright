@@ -15,6 +15,7 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `iife` builds for `InPage` (its output unchanged); `content_script_iife`, `service_worker_iife` and `worker_iife`, each fixing its place; one private builder behind the four; tests.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -26,7 +27,7 @@ impl Script {
   /// ```
   /// let module = typewright::rust::script::Script::iife(
   ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
   ///   |block| {
   ///     let selector = block.string("[data-role=\"media\"]");
   ///     let media = block.constant("MEDIA", &selector)?;
@@ -70,7 +71,7 @@ impl Script {
   /// ```
   /// let module = typewright::rust::script::Script::content_script_iife(
   ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
   ///   |block| {
   ///     let document = block.document();
   ///     block.constant("root", &document)?;
@@ -108,7 +109,7 @@ impl Script {
   /// ```
   /// let module = typewright::rust::script::Script::service_worker_iife(
   ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
   ///   |block| {
   ///     let scope = block.global_this();
   ///     block.constant("scope", &scope)?;
@@ -145,7 +146,7 @@ impl Script {
   /// ```
   /// let module = typewright::rust::script::Script::worker_iife(
   ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
   ///   |block| {
   ///     let ready = block.boolean(true);
   ///     block.constant("ready", &ready)?;
@@ -234,7 +235,7 @@ mod tests {
     // two guards of one rule; a constructor whose place had the DOM while its environment did not would build a
     // script the audit refuses. The DOM-free scripts compile only because their places lack `document`.
     let kind = crate::domain::artifact::script_kind::ScriptKind::Classic;
-    let style = crate::domain::ts_module::print_style::PrintStyle::HouseClassic;
+    let style = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
     let page: Built = super::Script::iife(kind, style, |block| {
       let document = block.document();
       block.constant("root", &document).map(|_| ())

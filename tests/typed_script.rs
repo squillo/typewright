@@ -37,6 +37,7 @@
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `script_of` names its block's place, `InPage`, which `Script::iife` builds; no expectation changed.
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): a script of each environment, built by its own constructor, is emitted through the audited writer with its `.environment` label; a script its environment refuses writes nothing; a pair written again with no environment loses its label. No existing test or pin changed.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -131,7 +132,7 @@ where
 {
   typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     build,
   )
 }
@@ -801,7 +802,7 @@ fn a_script_of_each_environment() -> std::result::Result<
   typewright::error::build_error::BuildError,
 > {
   let classic = typewright::domain::artifact::script_kind::ScriptKind::Classic;
-  let style = typewright::domain::ts_module::print_style::PrintStyle::HouseClassic;
+  let style = typewright::domain::ts_module::print_style::PrintStyle::SingleQuote;
   let page = typewright::rust::script::Script::iife(classic, style, |b| {
     let selector = b.string("[data-role=\"media\"]");
     let media = b.constant("MEDIA", &selector)?;

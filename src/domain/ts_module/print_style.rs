@@ -1,4 +1,4 @@
-//! `PrintStyle`: the closed set of house print styles the one printer knows (first member `HouseClassic`).
+//! `PrintStyle`: the closed set of print styles the one printer knows (first member `SingleQuote`).
 //!
 //! A style decides only formatting the model leaves open: the quote every string literal is printed
 //! in and what one indent level is. It never decides a node: `const` and `let` (and M1A's `var`) are
@@ -8,11 +8,11 @@
 //! line and an empty block prints `{}`.
 //!
 //! PLAN DEVIATION, flagged for the plan owner on the W1b card: plan M1A defines
-//! `PrintStyle::HouseClassic` as "`var`, single quotes, 2-space indent", and plan W1B-MODEL pairs
+//! `PrintStyle::HouseClassic` (named `SingleQuote` since 2026-11-20) as "`var`, single quotes, 2-space indent", and plan W1B-MODEL pairs
 //! `let`/`const` with a later `PrintStyle::Modern`. Here the style is formatting-only and the
 //! declaration keyword is the model's (`Stmt::Const`, `Stmt::Let`; M1A's `var` is a later
-//! variant), so `HouseClassic` prints whichever keyword the caller built. The first generated seam
-//! uses `const` under `HouseClassic`. Until the plan's M1A line is amended, read this paragraph as
+//! variant), so `SingleQuote` prints whichever keyword the caller built. The first generated seam
+//! uses `const` under `SingleQuote`. Until the plan's M1A line is amended, read this paragraph as
 //! the code's actual contract.
 //!
 //! Revision History
@@ -25,34 +25,35 @@
 //!   "HouseClassic (`var`…)" line is recorded above; code unchanged.
 //! - 2026-11-08T20:50:58Z @AI(PRD-875-EXT W6 landing lane E): `HouseDouble` appended LAST (double-quoted string literals, a two-space indent); `quote_style` and
 //!   `indent_unit` gain its arm; `HouseClassic` is unchanged, byte for byte.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
 
-/// A house print style.
+/// A print style.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PrintStyle {
-  /// The house classic-script style: single-quoted string literals and a two-space indent (the
+  /// The single-quote style: single-quoted string literals and a two-space indent (the
   /// spelling the hand-written realizer seams use, so a seam can move onto the generator with zero
   /// byte movement in its literals and indentation).
-  HouseClassic,
-  /// The house double-quote style: double-quoted string literals and a two-space indent (the spelling of a
+  SingleQuote,
+  /// The double-quote style: double-quoted string literals and a two-space indent (the spelling of a
   /// consumer whose hand-written scripts quote with `"`, so it can move onto the generator with zero byte
-  /// movement in its literals). Only the quote differs from `HouseClassic`.
-  HouseDouble,
+  /// movement in its literals). Only the quote differs from `SingleQuote`.
+  DoubleQuote,
 }
 
 impl PrintStyle {
   /// The quote every string literal is printed in.
   pub const fn quote_style(self) -> crate::domain::js_literal::quote_style::QuoteStyle {
     match self {
-      PrintStyle::HouseClassic => crate::domain::js_literal::quote_style::QuoteStyle::Single,
-      PrintStyle::HouseDouble => crate::domain::js_literal::quote_style::QuoteStyle::Double,
+      PrintStyle::SingleQuote => crate::domain::js_literal::quote_style::QuoteStyle::Single,
+      PrintStyle::DoubleQuote => crate::domain::js_literal::quote_style::QuoteStyle::Double,
     }
   }
 
   /// The text of one indent level.
   pub const fn indent_unit(self) -> &'static str {
     match self {
-      PrintStyle::HouseClassic => "  ",
-      PrintStyle::HouseDouble => "  ",
+      PrintStyle::SingleQuote => "  ",
+      PrintStyle::DoubleQuote => "  ",
     }
   }
 }
@@ -60,10 +61,10 @@ impl PrintStyle {
 #[cfg(test)]
 mod tests {
   #[test]
-  fn house_classic_is_single_quotes_and_two_spaces() {
+  fn single_quote_is_single_quotes_and_two_spaces() {
     // Test: the style's two choices.
     // Justification: every byte pin the printer's tests hold reads these two values.
-    let style = super::PrintStyle::HouseClassic;
+    let style = super::PrintStyle::SingleQuote;
     std::assert_eq!(
       super::PrintStyle::quote_style(style),
       crate::domain::js_literal::quote_style::QuoteStyle::Single
@@ -72,27 +73,27 @@ mod tests {
   }
 
   #[test]
-  fn house_double_is_double_quotes_and_two_spaces() {
-    // Test: `HouseDouble`'s two choices, and that it is a different style from `HouseClassic` only in the quote.
-    // Justification: a consumer of the double-quote house style reads these two values through the writer, so a
+  fn double_quote_is_double_quotes_and_two_spaces() {
+    // Test: `DoubleQuote`'s two choices, and that it is a different style from `SingleQuote` only in the quote.
+    // Justification: a consumer of the double-quote style reads these two values through the writer, so a
     // style that drifted to single quotes or a tab would move every byte of its scripts.
-    let style = super::PrintStyle::HouseDouble;
+    let style = super::PrintStyle::DoubleQuote;
     std::assert_eq!(
       super::PrintStyle::quote_style(style),
       crate::domain::js_literal::quote_style::QuoteStyle::Double
     );
     std::assert_eq!(super::PrintStyle::indent_unit(style).as_bytes(), b"  ");
-    std::assert_ne!(style, super::PrintStyle::HouseClassic);
+    std::assert_ne!(style, super::PrintStyle::SingleQuote);
     std::assert_eq!(
       super::PrintStyle::indent_unit(style),
-      super::PrintStyle::indent_unit(super::PrintStyle::HouseClassic)
+      super::PrintStyle::indent_unit(super::PrintStyle::SingleQuote)
     );
   }
 
   #[test]
-  fn a_module_under_house_double_quotes_with_double_and_indents_two_spaces() {
-    // Test: the one-statement house IIFE `show('x')` prints `show("x");` two spaces in under `HouseDouble`, in both
-    // projections, and prints `show('x');` under `HouseClassic`.
+  fn a_module_under_double_quote_quotes_with_double_and_indents_two_spaces() {
+    // Test: the one-statement house IIFE `show('x')` prints `show("x");` two spaces in under `DoubleQuote`, in both
+    // projections, and prints `show('x');` under `SingleQuote`.
     // Justification: the style reaches the bytes only through the writer's quote and indent unit; this pins both
     // ends at the module level, byte for byte, so the new style cannot change the old one.
     let name = match crate::domain::js_literal::js_ident::JsIdent::new("show") {
@@ -110,12 +111,12 @@ mod tests {
     let kind = crate::domain::artifact::script_kind::ScriptKind::Classic;
     let double = crate::domain::ts_module::module::TsModule::iife(
       kind,
-      super::PrintStyle::HouseDouble,
+      super::PrintStyle::DoubleQuote,
       body(),
     );
     let classic = crate::domain::ts_module::module::TsModule::iife(
       kind,
-      super::PrintStyle::HouseClassic,
+      super::PrintStyle::SingleQuote,
       body(),
     );
     for projection in [

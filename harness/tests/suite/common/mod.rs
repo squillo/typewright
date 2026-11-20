@@ -18,6 +18,7 @@
 //! - 2026-11-09T01:52:51Z @AI(PRD-875-EXT A2 verify M2, applied by the orchestrator): the `publish_call` doc no longer says the oracle's emitted-tree scan already shares the spelling (step E, an owned deferral, is not built).
 //! - 2026-11-15T07:55:00Z @AI(PRD-875-EXT TW-12): `session`, `values`, `failure_of`, `set_global`, `publish_call`, `caught` and `refusal` forward to the public kit (`typewright_boa::kit`), which is now the one home of that logic; their signatures and every call site are unchanged.
 //! - 2026-11-15T08:40:00Z @AI(PRD-875-EXT TW-12): eleven more helpers forward to the kit (`call_method`, `instance_of`, `listener_of`, `node`, `attach`, `nest`, `on_page`, `element`, `dispatch`, `log_label`, `listen`); signatures and call sites unchanged.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 // This module is compiled separately into every test target, and each target uses only some of the helpers:
 // an unused one is expected here, so this is the one place `dead_code` is allowed.
@@ -67,7 +68,7 @@ pub fn script(
 ) -> typewright::domain::vectors::script_source::ScriptSource {
   let module = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
   typewright::domain::vectors::script_source::ScriptSource::Generated(

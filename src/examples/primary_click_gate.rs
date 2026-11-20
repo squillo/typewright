@@ -10,6 +10,7 @@
 //! - 2026-10-23T15:55:51Z @AI(PRD-875-EXT P1): NEW. Added when the mutation gate showed that no other example reached
 //!   `Ex::and` or `Ex::strict_eq`: a mutant of either survived every vector.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// A click handler: on a primary-button click whose target contains the `[data-role="media"] video`,
 /// that video is muted. Any other button, a target that does not contain it, or no such video does nothing.
@@ -21,7 +22,7 @@ pub fn primary_click_gate(
 > {
   crate::rust::script::Script::iife(
     kind,
-    crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     |b| {
       let media_selector = b.string("[data-role=\"media\"] video");
       let media = b.constant("MEDIA", &media_selector)?;

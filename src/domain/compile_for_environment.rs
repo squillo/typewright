@@ -10,6 +10,7 @@
 //! Revision History
 //! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW, with its tests.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `compile_for_environment` takes a module in any vocabulary, `V` inferred from the module; no answer changes.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Compiles `module` for `environment`: the audit first, then the artifact `compile_native` builds. `port`
 /// answers which host call hands code between environments.
@@ -17,7 +18,7 @@
 /// ```
 /// let module = typewright::domain::ts_module::module::TsModule::iife(
 ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
 ///   std::vec![typewright::domain::ts_module::stmt::Stmt::Expression(
 ///     typewright::domain::ts_module::expr::Expr::ident(
 ///       typewright::domain::js_literal::js_ident::JsIdent::new("document")?,
@@ -72,7 +73,7 @@ mod tests {
   ) -> crate::domain::ts_module::module::TsModule {
     crate::domain::ts_module::module::TsModule::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       std::vec![statement],
     )
   }

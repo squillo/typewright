@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-11-15T07:30:00Z @AI(PRD-875-EXT TW-12): NEW.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// One run's inputs, still being described.
 #[derive(Debug, Clone)]
@@ -33,7 +34,7 @@ impl SessionBuilder {
   pub fn classic(body: std::vec::Vec<typewright::domain::ts_module::stmt::Stmt>) -> SessionBuilder {
     SessionBuilder::module(&typewright::domain::ts_module::module::TsModule::iife(
       typewright::domain::artifact::script_kind::ScriptKind::Classic,
-      typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
       body,
     ))
   }
@@ -153,7 +154,7 @@ fn printed(
 mod tests {
   fn empty_module() -> typewright::domain::ts_module::module::TsModule {
     typewright::domain::ts_module::module::TsModule::module(
-      typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
       std::vec![],
     )
   }

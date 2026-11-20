@@ -13,6 +13,7 @@
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW leaf, one item per file:
 //!   `print_block` moved here from `printer.rs`, code unchanged.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_block` prints a body in any vocabulary, through `print_led_block`, which a Page statement may lead; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 
 /// Writes a block: `{}` when empty, otherwise each statement on its own line one level deeper.
 pub(crate) fn print_block<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -58,7 +59,7 @@ mod tests {
     projection: crate::domain::ts_module::projection::Projection,
   ) -> std::string::String {
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
-      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     super::print_block(&mut writer, stmts, projection);
     writer.finish()
