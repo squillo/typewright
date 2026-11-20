@@ -21,14 +21,17 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the module paragraph points at the destructuring declarations in place of "destructuring patterns are not modelled"; docs only.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the name is a `js_literal::name::Name` (`Ascii` or `Unicode`); `typed` and `untyped` take any `Into<Name>`, so a `JsIdent` still builds one; `name()` returns the `Name`.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Binding` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// A declared name and its optional type annotation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct Binding {
+pub struct Binding<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The bound name, already checked.
   name: crate::domain::js_literal::name::Name,
   /// The type annotation, printed only in the TypeScript projection.
-  annotation: std::option::Option<crate::domain::ts_module::types::TsType>,
+  annotation: std::option::Option<crate::domain::ts_module::types::TsType<V>>,
 }
 
 impl Binding {

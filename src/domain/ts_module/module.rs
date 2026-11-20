@@ -19,18 +19,21 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): the ES module form: `TsModule::module` and `items`
 //!   (a LAST-POSITION field; `iife` leaves it `None`, so no existing program changes).
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TsModule` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// A typed program: its kind, its print style and its statements.
 #[derive(Debug, Clone, PartialEq)]
-pub struct TsModule {
+pub struct TsModule<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// Classic script or ES module.
   kind: crate::domain::artifact::script_kind::ScriptKind,
   /// The house style the printer formats with.
   style: crate::domain::ts_module::print_style::PrintStyle,
   /// The statements of the house IIFE form, in order (empty for the ES module form).
-  body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
   /// The items of the ES module form, in order; `None` for the house IIFE form.
-  items: std::option::Option<std::vec::Vec<crate::domain::ts_module::module_item::ModuleItem>>,
+  items: std::option::Option<std::vec::Vec<crate::domain::ts_module::module_item::ModuleItem<V>>>,
 }
 
 impl TsModule {

@@ -14,18 +14,21 @@
 //! Revision History
 //! - 2026-11-15T03:20:00Z @AI(PRD-875-EXT TW-11 S1, L1): NEW.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `is_async` and `asynchronous()`: `async function`.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `FunctionDecl` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// One function declaration.
 #[derive(Debug, Clone, PartialEq)]
-pub struct FunctionDecl {
+pub struct FunctionDecl<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The declared name.
   pub name: crate::domain::js_literal::js_ident::JsIdent,
   /// The parameters, in order.
-  pub params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+  pub params: std::vec::Vec<crate::domain::ts_module::binding::Binding<V>>,
   /// The return annotation, if any; printed in the TypeScript projection only.
-  pub returns: std::option::Option<crate::domain::ts_module::types::TsType>,
+  pub returns: std::option::Option<crate::domain::ts_module::types::TsType<V>>,
   /// The body, in order; empty prints `{}`.
-  pub body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  pub body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
   /// Whether it is `async function`: its body may `await` and a call returns a promise.
   pub is_async: bool,
 }

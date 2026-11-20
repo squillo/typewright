@@ -14,14 +14,17 @@
 //! Revision History
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): NEW leaf, the entry of M1A's
 //!   object-literal node (the request init and the JSON body the second generated seam sends).
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `ObjectEntry` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// One checked `key: value` entry of an object literal.
 #[derive(Debug, Clone, PartialEq)]
-pub struct ObjectEntry {
+pub struct ObjectEntry<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The key text, already checked (never `__proto__`).
   key: std::string::String,
   /// The value.
-  value: crate::domain::ts_module::expr::Expr,
+  value: crate::domain::ts_module::expr::Expr<V>,
 }
 
 impl ObjectEntry {

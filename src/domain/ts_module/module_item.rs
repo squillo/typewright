@@ -16,10 +16,13 @@
 //! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `ModuleItem::ExportClass`, appended last: `export class`.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `ModuleItem::ImportType`, appended last: `import type { … } from '…';`, erased whole in the JavaScript projection.
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `ExportInterface` and `ExportTypeAlias`, appended LAST: `export interface` and `export type`, TypeScript only, erased whole from the JavaScript.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `ModuleItem` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// One top-level item of an ES module.
 #[derive(Debug, Clone, PartialEq)]
-pub enum ModuleItem {
+pub enum ModuleItem<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// `import 'specifier';` or `import { … } from 'specifier';`.
   Import {
     /// The specifier, printed as a string literal by the one encoder (any text is a valid one).
@@ -30,29 +33,29 @@ pub enum ModuleItem {
   /// `export const binding = init;`.
   ExportConst {
     /// The exported name and its annotation.
-    binding: crate::domain::ts_module::binding::Binding,
+    binding: crate::domain::ts_module::binding::Binding<V>,
     /// The initializer (a `const` always has one).
-    init: crate::domain::ts_module::expr::Expr,
+    init: crate::domain::ts_module::expr::Expr<V>,
   },
   /// `export let binding;` or `export let binding = init;`.
   ExportLet {
     /// The exported name and its annotation.
-    binding: crate::domain::ts_module::binding::Binding,
+    binding: crate::domain::ts_module::binding::Binding<V>,
     /// The initializer, if any.
-    init: std::option::Option<crate::domain::ts_module::expr::Expr>,
+    init: std::option::Option<crate::domain::ts_module::expr::Expr<V>>,
   },
   /// The house IIFE of these statements, `(function () { … })();`.
-  Run(std::vec::Vec<crate::domain::ts_module::stmt::Stmt>),
+  Run(std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>),
   /// A block comment or a JSDoc comment between items (`comment::Comment`). Appended last (TW-11 L11).
   Comment(crate::domain::ts_module::comment::Comment),
   /// `export function name(params) { body }`. Appended last (TW-11 L1).
-  ExportFunction(crate::domain::ts_module::function_decl::FunctionDecl),
+  ExportFunction(crate::domain::ts_module::function_decl::FunctionDecl<V>),
   /// `export default value;`: the module's default export, any expression. Appended last (TW-11 L9). A module
   /// may hold one; the model does not check that, and a second is an early syntax error the oracle's parse
   /// reports.
-  ExportDefault(crate::domain::ts_module::expr::Expr),
+  ExportDefault(crate::domain::ts_module::expr::Expr<V>),
   /// `export class Name { … }` (`class_decl::ClassDecl`, checked when built). Appended last (TW-11 L8).
-  ExportClass(crate::domain::ts_module::class_decl::ClassDecl),
+  ExportClass(crate::domain::ts_module::class_decl::ClassDecl<V>),
   /// `import type { A, B as C } from 'specifier';`: names a module exports, used here only as types
   /// (`types::TsType::Named`). The TypeScript projection prints it; the JavaScript projection erases it whole, as
   /// TypeScript does, since a type import loads nothing. When that erasure leaves no import or export, the
@@ -67,8 +70,8 @@ pub enum ModuleItem {
   /// `export interface Name { … }` (`interface_decl::InterfaceDecl`). TypeScript only: the JavaScript projection
   /// erases it whole, as `ImportType`, and ends with `export {};` when no other import or export is left. Appended
   /// last.
-  ExportInterface(crate::domain::ts_module::interface_decl::InterfaceDecl),
+  ExportInterface(crate::domain::ts_module::interface_decl::InterfaceDecl<V>),
   /// `export type Name = T;` (`type_alias_decl::TypeAliasDecl`). TypeScript only, erased as `ExportInterface` is.
   /// Appended last.
-  ExportTypeAlias(crate::domain::ts_module::type_alias_decl::TypeAliasDecl),
+  ExportTypeAlias(crate::domain::ts_module::type_alias_decl::TypeAliasDecl<V>),
 }

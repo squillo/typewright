@@ -25,58 +25,61 @@
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `Switch`, appended last.
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Class`, appended last.
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `ConstPattern` and `LetPattern`, appended last.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Stmt` gains the vocabulary parameter `V` (default `Page`); `HtmlSink` holds `V::HtmlSink`, and every carried model type is at `V`.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
-pub enum Stmt {
+pub enum Stmt<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// `const binding = init;`
   Const {
     /// The declared name and its annotation.
-    binding: crate::domain::ts_module::binding::Binding,
+    binding: crate::domain::ts_module::binding::Binding<V>,
     /// The initializer (a `const` always has one).
-    init: crate::domain::ts_module::expr::Expr,
+    init: crate::domain::ts_module::expr::Expr<V>,
   },
   /// `let binding;` or `let binding = init;`
   Let {
     /// The declared name and its annotation.
-    binding: crate::domain::ts_module::binding::Binding,
+    binding: crate::domain::ts_module::binding::Binding<V>,
     /// The initializer, if any.
-    init: std::option::Option<crate::domain::ts_module::expr::Expr>,
+    init: std::option::Option<crate::domain::ts_module::expr::Expr<V>>,
   },
   /// `expr;` (a bare string literal is printed in parentheses, so it is never a directive such as
   /// `'use strict'`).
-  Expression(crate::domain::ts_module::expr::Expr),
+  Expression(crate::domain::ts_module::expr::Expr<V>),
   /// `if (test) { consequent }` with an optional `else { alternate }`.
   If {
     /// The condition.
-    test: crate::domain::ts_module::expr::Expr,
+    test: crate::domain::ts_module::expr::Expr<V>,
     /// The statements run when the condition holds.
-    consequent: std::vec::Vec<Stmt>,
+    consequent: std::vec::Vec<Stmt<V>>,
     /// The statements run otherwise; `None` prints no `else`, `Some(empty)` prints `else {}`.
-    alternate: std::option::Option<std::vec::Vec<Stmt>>,
+    alternate: std::option::Option<std::vec::Vec<Stmt<V>>>,
   },
   /// `return;` or `return value;` (the value always starts on the `return` line).
-  Return(std::option::Option<crate::domain::ts_module::expr::Expr>),
+  Return(std::option::Option<crate::domain::ts_module::expr::Expr<V>>),
   /// `{ statements }`.
-  Block(std::vec::Vec<Stmt>),
+  Block(std::vec::Vec<Stmt<V>>),
   /// A write through an HTML-parsing DOM API (`innerHTML`, `outerHTML`, `insertAdjacentHTML`,
   /// `document.write`). It prints as the ordinary assignment or call, but the model keeps the fact that it
   /// is a sink write and that its markup is a `TrustedHtml`; this is the only way to write one.
-  HtmlSink(crate::domain::ts_module::html_sink::HtmlSinkWrite),
+  HtmlSink(V::HtmlSink),
   /// A block comment or a JSDoc comment on its own line or lines (`comment::Comment`); every line is
   /// printed through the one comment encoder. Appended last (TW-11 L11).
   Comment(crate::domain::ts_module::comment::Comment),
   /// A function declaration, `function name(params) { body }` (`function_decl::FunctionDecl`); hoisted,
   /// unlike an arrow bound with `const`. Appended last (TW-11 L1).
-  Function(crate::domain::ts_module::function_decl::FunctionDecl),
+  Function(crate::domain::ts_module::function_decl::FunctionDecl<V>),
   /// `throw value;`. Appended last (TW-11 L7), as the five below.
-  Throw(crate::domain::ts_module::expr::Expr),
+  Throw(crate::domain::ts_module::expr::Expr<V>),
   /// `try { block }` followed by a `catch`, a `finally` or both (`try_rest::TryRest`).
   Try {
     /// The guarded statements.
-    block: std::vec::Vec<Stmt>,
+    block: std::vec::Vec<Stmt<V>>,
     /// The `catch`, the `finally`, or both.
-    rest: crate::domain::ts_module::try_rest::TryRest,
+    rest: crate::domain::ts_module::try_rest::TryRest<V>,
   },
   /// `for (const item of iterable) { body }`. The binding is always `const` and carries no annotation: TypeScript
   /// allows none there.
@@ -84,16 +87,16 @@ pub enum Stmt {
     /// The name bound to each value.
     item: crate::domain::js_literal::js_ident::JsIdent,
     /// The iterable.
-    iterable: crate::domain::ts_module::expr::Expr,
+    iterable: crate::domain::ts_module::expr::Expr<V>,
     /// The loop body.
-    body: std::vec::Vec<Stmt>,
+    body: std::vec::Vec<Stmt<V>>,
   },
   /// `while (test) { body }`.
   While {
     /// The condition, tested before each pass.
-    test: crate::domain::ts_module::expr::Expr,
+    test: crate::domain::ts_module::expr::Expr<V>,
     /// The loop body.
-    body: std::vec::Vec<Stmt>,
+    body: std::vec::Vec<Stmt<V>>,
   },
   /// `break;` (unlabelled). The model does not check that it stands inside a loop; outside one the printed
   /// text is a SyntaxError, which the oracle's parse reports.
@@ -105,34 +108,34 @@ pub enum Stmt {
   /// (TW-11 L7).
   Switch {
     /// The value each case's test is compared with, by `===`.
-    discriminant: crate::domain::ts_module::expr::Expr,
+    discriminant: crate::domain::ts_module::expr::Expr<V>,
     /// The cases, in order.
-    cases: std::vec::Vec<crate::domain::ts_module::switch_case::SwitchCase>,
+    cases: std::vec::Vec<crate::domain::ts_module::switch_case::SwitchCase<V>>,
     /// The statements of `default:`; `None` prints no `default`.
-    default: std::option::Option<std::vec::Vec<Stmt>>,
+    default: std::option::Option<std::vec::Vec<Stmt<V>>>,
   },
   /// `class Name[ extends Base] { … }` (`class_decl::ClassDecl`, checked when built). A declaration ends at its
   /// closing brace: it takes no semicolon. Appended last (TW-11 L8).
-  Class(crate::domain::ts_module::class_decl::ClassDecl),
+  Class(crate::domain::ts_module::class_decl::ClassDecl<V>),
   /// `const { a, b: c } = init;` or `const [a, , b] = init;`: a destructuring declaration
   /// (`destructuring::Destructuring`, checked when built), with an optional annotation for the whole pattern
   /// (`const { a }: T = init;`), erased from the JavaScript as every annotation is. Appended last (TW-11 L8), as the
   /// one below.
   ConstPattern {
     /// The pattern bound.
-    pattern: crate::domain::ts_module::destructuring::Destructuring,
+    pattern: crate::domain::ts_module::destructuring::Destructuring<V>,
     /// The type of the whole value, printed only in the TypeScript projection.
-    annotation: std::option::Option<crate::domain::ts_module::types::TsType>,
+    annotation: std::option::Option<crate::domain::ts_module::types::TsType<V>>,
     /// The value destructured.
-    init: crate::domain::ts_module::expr::Expr,
+    init: crate::domain::ts_module::expr::Expr<V>,
   },
   /// `let { a } = init;`: as `ConstPattern`, bound by `let`. A destructuring `let` always has an initializer.
   LetPattern {
     /// The pattern bound.
-    pattern: crate::domain::ts_module::destructuring::Destructuring,
+    pattern: crate::domain::ts_module::destructuring::Destructuring<V>,
     /// The type of the whole value, printed only in the TypeScript projection.
-    annotation: std::option::Option<crate::domain::ts_module::types::TsType>,
+    annotation: std::option::Option<crate::domain::ts_module::types::TsType<V>>,
     /// The value destructured.
-    init: crate::domain::ts_module::expr::Expr,
+    init: crate::domain::ts_module::expr::Expr<V>,
   },
 }

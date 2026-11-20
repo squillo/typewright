@@ -5,14 +5,17 @@
 //!
 //! Revision History
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): NEW.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TypeMember` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// One property of an object type (`TsType::ObjectOf`).
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct TypeMember {
+pub struct TypeMember<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The property's name.
   pub name: crate::domain::ts_module::member_name::MemberName,
   /// The property's type.
-  pub ty: crate::domain::ts_module::types::TsType,
+  pub ty: crate::domain::ts_module::types::TsType<V>,
   /// Whether the property may be absent: `name?: T`.
   pub optional: bool,
 }

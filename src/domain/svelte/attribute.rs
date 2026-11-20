@@ -3,10 +3,13 @@
 //!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Attribute` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// One attribute.
 #[derive(Debug, Clone, PartialEq)]
-pub enum Attribute {
+pub enum Attribute<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// `name="value"`: caller text, printed through the markup encoder inside double quotes.
   Text {
     /// The attribute's name.
@@ -19,7 +22,7 @@ pub enum Attribute {
     /// The attribute's name.
     name: crate::domain::svelte::attribute_name::AttributeName,
     /// The expression.
-    value: crate::domain::ts_module::expr::Expr,
+    value: crate::domain::ts_module::expr::Expr<V>,
   },
   /// `href="..."` and the other URL-bearing attributes: only a checked `UrlValue`.
   Url {
@@ -33,7 +36,7 @@ pub enum Attribute {
     /// The event.
     event: crate::domain::svelte::event_name::EventName,
     /// The function the event calls: a name in scope or a member of one.
-    handler: crate::domain::ts_module::reference::Reference,
+    handler: crate::domain::ts_module::reference::Reference<V>,
   },
 }
 

@@ -8,12 +8,15 @@
 //!
 //! Revision History
 //! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): NEW.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `SwitchCase` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// One `case test: { body }` of a `switch`.
 #[derive(Debug, Clone, PartialEq)]
-pub struct SwitchCase {
+pub struct SwitchCase<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The value compared with the discriminant by `===`.
-  pub test: crate::domain::ts_module::expr::Expr,
+  pub test: crate::domain::ts_module::expr::Expr<V>,
   /// The statements run from this case on, until a `break`.
-  pub body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  pub body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
 }

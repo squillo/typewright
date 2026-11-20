@@ -14,12 +14,15 @@
 //!
 //! Revision History
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): NEW.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `InterfaceDecl` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// `interface name { members }`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct InterfaceDecl {
+pub struct InterfaceDecl<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   name: crate::domain::ts_module::type_name::TypeName,
-  members: std::vec::Vec<crate::domain::ts_module::type_member::TypeMember>,
+  members: std::vec::Vec<crate::domain::ts_module::type_member::TypeMember<V>>,
 }
 
 impl InterfaceDecl {

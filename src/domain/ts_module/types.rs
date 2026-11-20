@@ -37,18 +37,21 @@
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf`, appended last, with `node_list`; the module paragraph no longer says there is no type-assertion node (`Expr::As` is one).
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral word")): `Named` and `Generic`, appended last; the CLOSED paragraph names the checked `TypeName` in place of "nothing is open-ended".
 //! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `StringLiteral` and `BooleanLiteral`, appended last.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TsType` gains the vocabulary parameter `V` (default `Page`); `Dom` holds `V::Interface` and `NodeListOf` holds `V::NodeInterface`, and every carried model type is at `V`.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum TsType {
+pub enum TsType<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// A DOM interface (`Element`, `HTMLVideoElement`, …), spelled by `DomInterface::text`.
-  Dom(crate::domain::ts_module::dom_interface::DomInterface),
+  Dom(V::Interface),
   /// `void` (a function that returns nothing).
   Void,
   /// `null`.
   Null,
   /// `left | right`.
-  Union(std::boxed::Box<TsType>, std::boxed::Box<TsType>),
+  Union(std::boxed::Box<TsType<V>>, std::boxed::Box<TsType<V>>),
   /// `string`.
   String,
   /// `number`.
@@ -60,11 +63,11 @@ pub enum TsType {
   /// `unknown`: a value that must be narrowed before it is used.
   Unknown,
   /// `T[]`. An element that is a union prints in parentheses, `(A | B)[]`.
-  ArrayOf(std::boxed::Box<TsType>),
+  ArrayOf(std::boxed::Box<TsType<V>>),
   /// `Promise<T>`, the type an async function returns.
-  PromiseOf(std::boxed::Box<TsType>),
+  PromiseOf(std::boxed::Box<TsType<V>>),
   /// `Record<string, T>`: an object read by string keys, every value a `T`.
-  RecordOf(std::boxed::Box<TsType>),
+  RecordOf(std::boxed::Box<TsType<V>>),
   /// `any`: a value TypeScript does not check. Appended last (TW-11 L10), as the two below.
   Any,
   /// `(name: T, …) => R`, the type of a function. Every parameter is named and annotated, as a function type
@@ -72,21 +75,21 @@ pub enum TsType {
   /// member (`(() => void) | null`), as an array element and as a return annotation.
   FunctionOf {
     /// The parameters, each a name and its type.
-    params: std::vec::Vec<(crate::domain::js_literal::js_ident::JsIdent, TsType)>,
+    params: std::vec::Vec<(crate::domain::js_literal::js_ident::JsIdent, TsType<V>)>,
     /// What the function returns.
-    returns: std::boxed::Box<TsType>,
+    returns: std::boxed::Box<TsType<V>>,
   },
   /// `{ name: T; other?: U }`, an object type (`type_member::TypeMember`); `{}` when it has no member.
-  ObjectOf(std::vec::Vec<crate::domain::ts_module::type_member::TypeMember>),
+  ObjectOf(std::vec::Vec<crate::domain::ts_module::type_member::TypeMember<V>>),
   /// `NodeListOf<T>`, what `querySelectorAll` returns, holding a node interface (`node_interface::NodeInterface`,
   /// which cannot be an event or a response). Appended last (TW-11 L10).
-  NodeListOf(crate::domain::ts_module::node_interface::NodeInterface),
+  NodeListOf(V::NodeInterface),
   /// A type the model has no variant for, by its name (`Point`, `HTMLDivElement`): an interface or a type alias the
   /// reader declares. The name is a `TypeName`, which refuses a spelling another variant prints. Appended last
   /// (TW-11 L10), as the one below.
   Named(crate::domain::ts_module::type_name::TypeName),
   /// `Name< A, B>`, a named type with type arguments (`generic_type::GenericType`, never empty).
-  Generic(crate::domain::ts_module::generic_type::GenericType),
+  Generic(crate::domain::ts_module::generic_type::GenericType<V>),
   /// `'text'`, the type of exactly one string, printed by the one string encoder. A union of them is a closed set
   /// of names (`'NotFound' | 'Busy'`). Appended last, as the one below.
   StringLiteral(std::string::String),

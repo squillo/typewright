@@ -16,20 +16,24 @@
 //!
 //! Revision History
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): NEW.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `ClassDecl` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// A checked class declaration.
 #[derive(Debug, Clone, PartialEq)]
-pub struct ClassDecl {
+pub struct ClassDecl<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The class's name.
   name: crate::domain::js_literal::js_ident::JsIdent,
   /// The class it extends, if any.
-  extends: std::option::Option<crate::domain::ts_module::expr::Expr>,
+  extends: std::option::Option<crate::domain::ts_module::expr::Expr<V>>,
   /// The fields, printed first.
-  fields: std::vec::Vec<crate::domain::ts_module::class_field::ClassField>,
+  fields: std::vec::Vec<crate::domain::ts_module::class_field::ClassField<V>>,
   /// The constructor, printed after the fields.
-  constructor: std::option::Option<crate::domain::ts_module::class_constructor::ClassConstructor>,
+  constructor:
+    std::option::Option<crate::domain::ts_module::class_constructor::ClassConstructor<V>>,
   /// The methods, printed last.
-  methods: std::vec::Vec<crate::domain::ts_module::class_method::ClassMethod>,
+  methods: std::vec::Vec<crate::domain::ts_module::class_method::ClassMethod<V>>,
 }
 
 impl ClassDecl {

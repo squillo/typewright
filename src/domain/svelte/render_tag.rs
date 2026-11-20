@@ -7,12 +7,15 @@
 //!
 //! Revision History
 //! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte render tags for Nimble's Layout-by-route): NEW, with its test.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `RenderTag` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// `{@render call}`.
 #[derive(Debug, Clone, PartialEq)]
-pub struct RenderTag {
+pub struct RenderTag<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The call rendered.
-  call: crate::domain::ts_module::expr::Expr,
+  call: crate::domain::ts_module::expr::Expr<V>,
 }
 
 impl RenderTag {

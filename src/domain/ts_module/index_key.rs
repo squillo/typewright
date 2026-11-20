@@ -18,35 +18,42 @@
 //! Revision History
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): NEW. `IndexKey::string`, `IndexKey::position`, `value`.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): the crate-private `IndexKey::computed` and `IndexKeyValue::Computed`, appended last; `Eq` and `Hash` dropped (an expression has neither; nothing relied on them); one test.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `IndexKey`, its private `Key` and `IndexKeyValue` gain the vocabulary parameter `V` (default `Page`); a run-time key is an `Expr<V>`.
 
 /// The key of `object[key]`: a checked literal, or a run-time key the typed layer built.
 #[derive(Debug, Clone, PartialEq)]
-pub struct IndexKey {
+pub struct IndexKey<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The key, as built.
-  key: Key,
+  key: Key<V>,
 }
 
 /// The kinds of key, private so a string key is only ever built through the check, and a run-time key only by
 /// the typed layer.
 #[derive(Debug, Clone, PartialEq)]
-enum Key {
+enum Key<V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page>
+{
   /// A string that is not an IdentifierName.
   String(std::string::String),
   /// A non-negative integer.
   Position(u32),
   /// An expression evaluated at run time; built only by `IndexKey::computed`.
-  Computed(std::boxed::Box<crate::domain::ts_module::expr::Expr>),
+  Computed(std::boxed::Box<crate::domain::ts_module::expr::Expr<V>>),
 }
 
 /// A key as the printer and the digest read it.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum IndexKeyValue<'a> {
+pub enum IndexKeyValue<
+  'a,
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// A string key, printed as a string literal.
   String(&'a str),
   /// An integer key, printed in decimal.
   Position(u32),
   /// A run-time key, printed as its expression. Appended last (TW-11, typed index).
-  Computed(&'a crate::domain::ts_module::expr::Expr),
+  Computed(&'a crate::domain::ts_module::expr::Expr<V>),
 }
 
 impl IndexKey {

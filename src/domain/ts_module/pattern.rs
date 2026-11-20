@@ -9,24 +9,28 @@
 //!
 //! Revision History
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): NEW.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Pattern` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// One place of a destructuring declaration.
 #[derive(Debug, Clone, PartialEq)]
-pub enum Pattern {
+pub enum Pattern<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// A name, bound to the value read at this place.
   Name(crate::domain::js_literal::js_ident::JsIdent),
   /// `{ a, b: c, d = 1, ...rest }`.
   Object {
     /// The properties read, in order.
-    properties: std::vec::Vec<crate::domain::ts_module::pattern_property::PatternProperty>,
+    properties: std::vec::Vec<crate::domain::ts_module::pattern_property::PatternProperty<V>>,
     /// `...rest`: a new object of the properties not named; `None` prints no rest.
     rest: std::option::Option<crate::domain::js_literal::js_ident::JsIdent>,
   },
   /// `[a, , b = 1, ...rest]`.
   Array {
     /// The elements, in order; `None` is a hole, which skips one value.
-    elements:
-      std::vec::Vec<std::option::Option<crate::domain::ts_module::pattern_element::PatternElement>>,
+    elements: std::vec::Vec<
+      std::option::Option<crate::domain::ts_module::pattern_element::PatternElement<V>>,
+    >,
     /// `...rest`: a new array of the values left; `None` prints no rest.
     rest: std::option::Option<crate::domain::js_literal::js_ident::JsIdent>,
   },

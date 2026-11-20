@@ -20,25 +20,28 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `Reference::Index`, appended last, with `index`.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Name` holds a `js_literal::name::Name` (`Ascii` or `Unicode`); `Reference::name` takes any `Into<Name>`.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Reference` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// A readable and assignable place.
 #[derive(Debug, Clone, PartialEq)]
-pub enum Reference {
+pub enum Reference<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// A name in scope (a binding, or a global such as `document`).
   Name(crate::domain::js_literal::name::Name),
   /// `object.property`.
   Member {
     /// The object whose property is referenced.
-    object: std::boxed::Box<crate::domain::ts_module::expr::Expr>,
+    object: std::boxed::Box<crate::domain::ts_module::expr::Expr<V>>,
     /// The property's name.
     property: crate::domain::ts_module::member_name::MemberName,
   },
   /// `object[key]`, the key a literal (`index_key::IndexKey`). Appended last (TW-11 L4).
   Index {
     /// The object whose property is referenced.
-    object: std::boxed::Box<crate::domain::ts_module::expr::Expr>,
+    object: std::boxed::Box<crate::domain::ts_module::expr::Expr<V>>,
     /// The property's key.
-    key: crate::domain::ts_module::index_key::IndexKey,
+    key: crate::domain::ts_module::index_key::IndexKey<V>,
   },
 }
 

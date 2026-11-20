@@ -16,12 +16,15 @@
 //!
 //! Revision History
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): NEW.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Destructuring` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// A pattern a destructuring declaration may bind.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Destructuring {
+pub struct Destructuring<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The pattern, already checked: an object or an array pattern.
-  pattern: crate::domain::ts_module::pattern::Pattern,
+  pattern: crate::domain::ts_module::pattern::Pattern<V>,
 }
 
 impl Destructuring {

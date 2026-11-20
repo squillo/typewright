@@ -50,97 +50,100 @@
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread; Scott's ruling 2026-11-18 "Argument lists hold Argument"): `Call`, `Construct`, `OptionalCall` and `Array` hold `Argument`s; `call`, `construct`, `optional_call` and `array` still take `Vec<Expr>` (each a value); `call_with`, `construct_with`, `optional_call_with` and `array_with` take `Argument`s. Three in-file tests that spell the nodes directly wrap each item in `Argument::Value`; the programs they expect are unchanged.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Expr::ident` takes any `Into<Name>`, so a read of a `UnicodeIdent` binding is built as one of a `JsIdent`.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `Expr::undefined`; the module doc no longer lists computed access as missing.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Expr` gains the vocabulary parameter `V` (default `Page`); `DomClass` holds `V::Interface`, and every carried model type is at `V`.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
-pub enum Expr {
+pub enum Expr<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// A literal value.
   Literal(crate::domain::ts_module::literal::Literal),
   /// A read of a name or a member.
-  Reference(crate::domain::ts_module::reference::Reference),
+  Reference(crate::domain::ts_module::reference::Reference<V>),
   /// `callee(arg, arg)`.
   Call {
     /// What is called; a member reference makes this a method call.
-    callee: std::boxed::Box<Expr>,
+    callee: std::boxed::Box<Expr<V>>,
     /// The arguments, in order; a spread passes each value of an iterable.
-    args: std::vec::Vec<crate::domain::ts_module::argument::Argument>,
+    args: std::vec::Vec<crate::domain::ts_module::argument::Argument<V>>,
   },
   /// `(param, param): returns => { body }`; the annotations print in the TypeScript projection only.
   Arrow {
     /// The parameters, in order.
-    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding<V>>,
     /// The return annotation, if any.
-    returns: std::option::Option<crate::domain::ts_module::types::TsType>,
+    returns: std::option::Option<crate::domain::ts_module::types::TsType<V>>,
     /// The block body, in order; empty prints `{}`.
-    body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+    body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
   },
   /// `target = value`.
   Assign {
     /// The place written.
-    target: crate::domain::ts_module::reference::Reference,
+    target: crate::domain::ts_module::reference::Reference<V>,
     /// The value written.
-    value: std::boxed::Box<Expr>,
+    value: std::boxed::Box<Expr<V>>,
   },
   /// A prefix operator applied to an operand.
   Unary {
     /// The operator.
     op: crate::domain::ts_module::unary_op::UnaryOp,
     /// The operand.
-    operand: std::boxed::Box<Expr>,
+    operand: std::boxed::Box<Expr<V>>,
   },
   /// An infix operator applied to two operands.
   Binary {
     /// The operator.
     op: crate::domain::ts_module::binary_op::BinaryOp,
     /// The left operand.
-    left: std::boxed::Box<Expr>,
+    left: std::boxed::Box<Expr<V>>,
     /// The right operand.
-    right: std::boxed::Box<Expr>,
+    right: std::boxed::Box<Expr<V>>,
   },
   /// A read of a DOM interface's global class (`HTMLVideoElement`), the right operand of an
   /// `instanceof` test; spelled by `DomInterface::text`, the table the type printer reads too.
-  DomClass(crate::domain::ts_module::dom_interface::DomInterface),
+  DomClass(V::Interface),
   /// `{ key: value, … }`, the entries in order (`{}` when empty). A primary; as a statement head
   /// the printer parenthesizes it so it is never read as a block.
-  Object(std::vec::Vec<crate::domain::ts_module::object_entry::ObjectEntry>),
+  Object(std::vec::Vec<crate::domain::ts_module::object_entry::ObjectEntry<V>>),
   /// `test ? consequent : alternate`. The test is grouped when it binds as loosely as a conditional (a
   /// conditional, an assignment or an arrow); the branches are assignment-level in the grammar, so the
   /// printer never groups them.
   Conditional {
     /// The condition.
-    test: std::boxed::Box<Expr>,
+    test: std::boxed::Box<Expr<V>>,
     /// The value when the condition holds.
-    consequent: std::boxed::Box<Expr>,
+    consequent: std::boxed::Box<Expr<V>>,
     /// The value otherwise.
-    alternate: std::boxed::Box<Expr>,
+    alternate: std::boxed::Box<Expr<V>>,
   },
   /// `new callee(arg, arg)`. The fields are `Call`'s, name for name and type for type. The printer groups a callee
   /// that is a call, or reaches one through member accesses, because `new` binds tighter than a call:
   /// `new (f())()` is the construct of a call's result, while `new f()()` would be a call of a construct.
   Construct {
     /// What is constructed; a name or a member path prints `new Foo()` and `new a.b.C()`.
-    callee: std::boxed::Box<Expr>,
+    callee: std::boxed::Box<Expr<V>>,
     /// The arguments, in order; a spread passes each value of an iterable.
-    args: std::vec::Vec<crate::domain::ts_module::argument::Argument>,
+    args: std::vec::Vec<crate::domain::ts_module::argument::Argument<V>>,
   },
   /// `[item, item]`, the items in order (`[]` when empty). A primary; an item is a value or a spread, each an
   /// assignment-level expression, so the printer never groups one.
-  Array(std::vec::Vec<crate::domain::ts_module::argument::Argument>),
+  Array(std::vec::Vec<crate::domain::ts_module::argument::Argument<V>>),
   /// `async (param, param): returns => { body }`: an arrow whose body may `await` and whose call returns a
   /// promise. A sibling of `Arrow`, appended last (TW-11 L2), so an existing arrow's shape and bytes are
   /// untouched.
   AsyncArrow {
     /// The parameters, in order.
-    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding<V>>,
     /// The return annotation, if any.
-    returns: std::option::Option<crate::domain::ts_module::types::TsType>,
+    returns: std::option::Option<crate::domain::ts_module::types::TsType<V>>,
     /// The block body, in order; empty prints `{}`.
-    body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+    body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
   },
   /// `await operand`: a prefix operator that binds like `typeof`. Appended last (TW-11 L2). The model does
   /// not check that it stands inside an async body or at the top level of a module; anywhere else the
   /// printed text is a syntax error, which the oracle's parse and the engine both report.
-  Await(std::boxed::Box<Expr>),
+  Await(std::boxed::Box<Expr<V>>),
   /// A template literal with at least one hole: `` `head${first}after_first${..}..` ``. Appended last (TW-11 L3).
   /// Every text part is printed by the one string encoder in its `Template` style. A template with NO hole is
   /// not representable: it is a string, and `Expr::string` is the one way to write one.
@@ -148,11 +151,11 @@ pub enum Expr {
     /// The text before the first hole.
     head: std::string::String,
     /// The first hole's expression.
-    first: std::boxed::Box<Expr>,
+    first: std::boxed::Box<Expr<V>>,
     /// The text after the first hole.
     after_first: std::string::String,
     /// Each later hole and the text after it, in order.
-    rest: std::vec::Vec<(Expr, std::string::String)>,
+    rest: std::vec::Vec<(Expr<V>, std::string::String)>,
   },
   /// `object?.property`: the property when `object` is neither `null` nor `undefined`, else `undefined`.
   /// Appended last (TW-11 L5). It is a link of an optional CHAIN, as `OptionalCall` is: a member access or a call
@@ -160,7 +163,7 @@ pub enum Expr {
   /// cannot be assigned to. The property is a `MemberName`, so an HTML sink name is refused here too.
   OptionalMember {
     /// The object, which may be nullish.
-    object: std::boxed::Box<Expr>,
+    object: std::boxed::Box<Expr<V>>,
     /// The property's name.
     property: crate::domain::ts_module::member_name::MemberName,
   },
@@ -170,9 +173,9 @@ pub enum Expr {
   /// optional chain: `(a?.b as T).c` reads `c` of the chain's result, in both projections.
   As {
     /// The value asserted.
-    value: std::boxed::Box<Expr>,
+    value: std::boxed::Box<Expr<V>>,
     /// The type it is asserted to have.
-    ty: crate::domain::ts_module::types::TsType,
+    ty: crate::domain::ts_module::types::TsType<V>,
   },
   /// `this`. Appended last (TW-11 L8). The model does not check where it stands: at a module's top level it is
   /// `undefined`, inside an arrow it is the enclosing function's, and in a derived class's `super(…)` arguments
@@ -186,9 +189,9 @@ pub enum Expr {
   /// `a.b?.()` calls `b` with `a` as `this`, as `a.b()` does.
   OptionalCall {
     /// What is called, which may be nullish; a member reference makes this a method call.
-    callee: std::boxed::Box<Expr>,
+    callee: std::boxed::Box<Expr<V>>,
     /// The arguments, in order; evaluated only when the callee is called.
-    args: std::vec::Vec<crate::domain::ts_module::argument::Argument>,
+    args: std::vec::Vec<crate::domain::ts_module::argument::Argument<V>>,
   },
 }
 

@@ -3,27 +3,32 @@
 //!
 //! Revision History
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): NEW.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `CatchClause` and `TryRest` gain the vocabulary parameter `V` (default `Page`); the statements they carry are at `V`.
 
 /// The `catch` clause of a `try`: its optional parameter and its body.
 #[derive(Debug, Clone, PartialEq)]
-pub struct CatchClause {
+pub struct CatchClause<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The name the thrown value is bound to; `None` prints `catch { … }`.
   pub param: std::option::Option<crate::domain::js_literal::js_ident::JsIdent>,
   /// The statements run when the block throws.
-  pub body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  pub body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
 }
 
 /// What follows the block of a `try`.
 #[derive(Debug, Clone, PartialEq)]
-pub enum TryRest {
+pub enum TryRest<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// `catch (param) { … }`.
-  Catch(CatchClause),
+  Catch(CatchClause<V>),
   /// `finally { … }`.
-  Finally(std::vec::Vec<crate::domain::ts_module::stmt::Stmt>),
+  Finally(std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>),
   /// `catch (param) { … } finally { … }`.
   CatchFinally(
     CatchClause,
-    std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+    std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
   ),
 }
 

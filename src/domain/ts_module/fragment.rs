@@ -17,12 +17,15 @@
 //! - 2026-11-09T21:08:36Z @AI(PRD-875-EXT /loop, the STC lane's request for EB-4 Firefox): FILLED. `Fragment` (an ordered
 //!   `Vec<Stmt>`), `new`, `stmts`. `base_indent` is a print argument, not a field (the placeholder text
 //!   listed it as a field; a value reused at two depths would otherwise need two copies). UNCOMPILED.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Fragment` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// A statement sequence, printed at a placeholder inside a hand function (the module documentation).
 #[derive(Debug, Clone, PartialEq)]
-pub struct Fragment {
+pub struct Fragment<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The statements, in source order.
-  stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+  stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
 }
 
 impl Fragment {

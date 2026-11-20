@@ -19,16 +19,19 @@
 //! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `textarea` and `title`
 //!   refuse a component tag and a render tag (`TagInTextOnlyElement`); the placement walk does not read through either.
 //!   One test: `a_text_only_element_refuses_a_component_or_render_tag_that_any_other_element_holds`.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Element` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// One element.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Element {
+pub struct Element<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// The tag.
   tag: crate::domain::svelte::tag_name::TagName,
   /// The attributes, in order.
-  attributes: std::vec::Vec<crate::domain::svelte::attribute::Attribute>,
+  attributes: std::vec::Vec<crate::domain::svelte::attribute::Attribute<V>>,
   /// The children, in order.
-  children: std::vec::Vec<crate::domain::svelte::node::Node>,
+  children: std::vec::Vec<crate::domain::svelte::node::Node<V>>,
 }
 
 impl Element {

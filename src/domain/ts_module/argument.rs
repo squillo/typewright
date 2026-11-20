@@ -8,14 +8,17 @@
 //!
 //! Revision History
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): NEW.
+//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Argument` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 
 /// One item of an argument list or an array literal.
 #[derive(Debug, Clone, PartialEq)]
-pub enum Argument {
+pub enum Argument<
+  V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
+> {
   /// A value, passed or held as it is.
-  Value(crate::domain::ts_module::expr::Expr),
+  Value(crate::domain::ts_module::expr::Expr<V>),
   /// `...iterable`: each value the iterable yields, in order.
-  Spread(crate::domain::ts_module::expr::Expr),
+  Spread(crate::domain::ts_module::expr::Expr<V>),
 }
 
 #[cfg(test)]
