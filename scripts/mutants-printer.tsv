@@ -546,4 +546,4 @@ X542-a-page-node-list-is-spelled-empty	src/domain/ts_module/page.rs	crate::domai
 X543-a-page-sink-prints-its-markup-unwrapped	src/domain/ts_module/page.rs	write.with_markup(markup)	write.as_untyped_expr()	1	-
 X544-a-page-sink-has-no-target	src/domain/ts_module/page.rs	std::option::Option::Some(target)	std::option::Option::None	1	-
 X545-a-led-block-drops-its-lead	src/domain/ts_module/block_printer.rs	crate::domain::ts_module::stmt_printer::print_stmt(writer, first, projection);	();	1	-
-X546-a-catch-and-finally-drops-its-catch	src/domain/ts_module/stmt_printer.rs	print_catch(writer, clause, projection);	();	2	-
+X546-a-catch-and-finally-drops-its-catch	src/domain/ts_module/try_rest.rs	TryRest::Catch(clause) | TryRest::CatchFinally(clause, _) => {	TryRest::CatchFinally(_, _) => std::option::Option::None, TryRest::Catch(clause) => {	1	-

@@ -50,6 +50,7 @@
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Stmt::CrossingFunction` prints as `Stmt::Function` does; the directive check reads a statement's expression through `Expr::bare`, so a marked string is grouped as a bare one is.
 //! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2): one test, a crossing function printing as its declaration and a marked string grouped as a bare one.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): every printer here takes a statement in any vocabulary; `Stmt::HtmlSink` prints `Vocabulary::sink_expr` with its markup through `html_sink::wrapped_markup`, and where no wrapper is in scope, a block the wrapper leads (`block_printer::print_led_block`); a `try`'s rest is read by variant, its `catch` by `print_catch`, because `TryRest::CatchFinally` holds a `Page` clause in every vocabulary; no printed byte changes.
+//! - 2026-11-20T18:07:51Z @AI(PRD-875-EXT TW-10 E8, on Scott's ruling "Fix it now"): `TryRest::CatchFinally` holds a `CatchClause<V>`, so a `try`'s rest is read through `TryRest::catch` and `TryRest::finally` again and `print_catch` is folded back into the `Try` arm; no printed byte changes.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -126,21 +127,17 @@ pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       writer.token(crate::domain::ts_module::token::Token::Try);
       writer.space();
       crate::domain::ts_module::block_printer::print_block(writer, block, projection);
-      // Read by variant, not through `TryRest::catch`: a `CatchFinally` clause is at `Page` in every vocabulary.
-      let finally = match rest {
-        crate::domain::ts_module::try_rest::TryRest::Catch(clause) => {
-          print_catch(writer, clause, projection);
-          std::option::Option::None
+      if let std::option::Option::Some(clause) = rest.catch() {
+        writer.spaced(crate::domain::ts_module::token::Token::Catch);
+        if let std::option::Option::Some(param) = &clause.param {
+          writer.token(crate::domain::ts_module::token::Token::OpenParen);
+          writer.ident(param);
+          writer.token(crate::domain::ts_module::token::Token::CloseParen);
+          writer.space();
         }
-        crate::domain::ts_module::try_rest::TryRest::Finally(body) => {
-          std::option::Option::Some(body)
-        }
-        crate::domain::ts_module::try_rest::TryRest::CatchFinally(clause, body) => {
-          print_catch(writer, clause, projection);
-          std::option::Option::Some(body)
-        }
-      };
-      if let std::option::Option::Some(body) = finally {
+        crate::domain::ts_module::block_printer::print_block(writer, &clause.body, projection);
+      }
+      if let std::option::Option::Some(body) = rest.finally() {
         writer.spaced(crate::domain::ts_module::token::Token::Finally);
         crate::domain::ts_module::block_printer::print_block(writer, body, projection);
       }
@@ -218,23 +215,6 @@ pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       )
     }
   }
-}
-
-/// Writes ` catch (param) { … }`, or ` catch { … }` with no parameter. The clause's vocabulary `C` is its own: a
-/// `TryRest::CatchFinally` holds a clause at the default, `Page`, whatever the `try`'s vocabulary.
-fn print_catch<C: crate::domain::ts_module::vocabulary::Vocabulary>(
-  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  clause: &crate::domain::ts_module::try_rest::CatchClause<C>,
-  projection: crate::domain::ts_module::projection::Projection,
-) {
-  writer.spaced(crate::domain::ts_module::token::Token::Catch);
-  if let std::option::Option::Some(param) = &clause.param {
-    writer.token(crate::domain::ts_module::token::Token::OpenParen);
-    writer.ident(param);
-    writer.token(crate::domain::ts_module::token::Token::CloseParen);
-    writer.space();
-  }
-  crate::domain::ts_module::block_printer::print_block(writer, &clause.body, projection);
 }
 
 /// Writes `keyword pattern[: Type] = init;`, the annotation in the TypeScript projection only.

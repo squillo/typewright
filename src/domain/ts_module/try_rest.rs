@@ -4,6 +4,7 @@
 //! Revision History
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): NEW.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `CatchClause` and `TryRest` gain the vocabulary parameter `V` (default `Page`); the statements they carry are at `V`.
+//! - 2026-11-20T18:07:51Z @AI(PRD-875-EXT TW-10 E8, on Scott's ruling "Fix it now"): `TryRest::CatchFinally` holds a `CatchClause<V>`, as `Catch` does, where it held a `Page` clause in every vocabulary; the accessors are generic over `V`, and the test's clause and its finally-only rest are annotated at the default.
 
 /// The `catch` clause of a `try`: its optional parameter and its body.
 #[derive(Debug, Clone, PartialEq)]
@@ -27,14 +28,14 @@ pub enum TryRest<
   Finally(std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>),
   /// `catch (param) { … } finally { … }`.
   CatchFinally(
-    CatchClause,
+    CatchClause<V>,
     std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
   ),
 }
 
-impl TryRest {
+impl<V: crate::domain::ts_module::vocabulary::Vocabulary> TryRest<V> {
   /// The catch clause, if there is one.
-  pub fn catch(&self) -> std::option::Option<&CatchClause> {
+  pub fn catch(&self) -> std::option::Option<&CatchClause<V>> {
     match self {
       TryRest::Catch(clause) | TryRest::CatchFinally(clause, _) => {
         std::option::Option::Some(clause)
@@ -44,7 +45,7 @@ impl TryRest {
   }
 
   /// The `finally` body, if there is one.
-  pub fn finally(&self) -> std::option::Option<&[crate::domain::ts_module::stmt::Stmt]> {
+  pub fn finally(&self) -> std::option::Option<&[crate::domain::ts_module::stmt::Stmt<V>]> {
     match self {
       TryRest::Finally(body) | TryRest::CatchFinally(_, body) => std::option::Option::Some(body),
       TryRest::Catch(_) => std::option::Option::None,
@@ -58,13 +59,13 @@ mod tests {
   fn each_case_has_exactly_the_parts_it_names() {
     // Test: `Catch` has a clause and no finally, `Finally` the reverse, `CatchFinally` both.
     // Justification: the printer and the digest read a `try` through these two accessors only.
-    let clause = super::CatchClause {
+    let clause: super::CatchClause = super::CatchClause {
       param: std::option::Option::None,
       body: std::vec![],
     };
     let only_catch = super::TryRest::Catch(clause.clone());
     std::assert!(only_catch.catch().is_some() && only_catch.finally().is_none());
-    let only_finally = super::TryRest::Finally(std::vec![]);
+    let only_finally: super::TryRest = super::TryRest::Finally(std::vec![]);
     std::assert!(only_finally.catch().is_none() && only_finally.finally().is_some());
     let both = super::TryRest::CatchFinally(clause, std::vec![]);
     std::assert!(both.catch().is_some() && both.finally().is_some());
