@@ -17,6 +17,7 @@
 //! Revision History
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): NEW.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Destructuring` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `pattern` is at every vocabulary, for the generic printer and audit; `new` stays Page's.
 
 /// A pattern a destructuring declaration may bind.
 #[derive(Debug, Clone, PartialEq)]
@@ -55,9 +56,11 @@ impl Destructuring {
     check(&pattern, &mut names)?;
     std::result::Result::Ok(Destructuring { pattern })
   }
+}
 
+impl<V: crate::domain::ts_module::vocabulary::Vocabulary> Destructuring<V> {
   /// The pattern.
-  pub fn pattern(&self) -> &crate::domain::ts_module::pattern::Pattern {
+  pub fn pattern(&self) -> &crate::domain::ts_module::pattern::Pattern<V> {
     &self.pattern
   }
 }

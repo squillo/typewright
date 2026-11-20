@@ -5,7 +5,9 @@
 //! §120; plan D11). Its parts, one item per file: this file (`print_module`, the house IIFE),
 //! `block_printer` (blocks), `stmt_printer` (statements), `binding_printer` (declared names),
 //! `expr_printer` (expressions), `type_printer` (types), `annotation_printer` (the erasable
-//! `: Type` slot); the fixed spellings come from `token`, `dom_interface` and `print_style`. All of
+//! `: Type` slot); the fixed spellings come from `token`, the vocabulary (`dom_interface` for `Page`) and
+//! `print_style`. It prints a module in any vocabulary (`vocabulary`), reading a host position only through
+//! the vocabulary's own functions, so a vocabulary defined outside the core prints here too. All of
 //! them write through the one writer, which owns plan D5's token-boundary rule (CORRECTED
 //! 2026-10-15: it separates `<` from a following `!`, and `--` from a following `>`), so the rule
 //! holds for every byte any of them writes.
@@ -33,11 +35,12 @@
 //!   house IIFE (now `iife_printer::print_iife`, bytes unchanged) or the ES module's items
 //!   (`module_item_printer::print_items`). The layout paragraph names both.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `print_module` prints through `trusted_types_printer`: a script holding a sink write begins with the ambient declaration (TypeScript) and, first in its IIFE, the wrapper; a script with none is unchanged.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_module` prints a module in any vocabulary; the wrapper leads the IIFE's body (`print_iife`'s `lead`) instead of being copied into a Page body; no printed byte changes.
 
 /// Prints `module` in `projection`: for the house IIFE form the IIFE around its body, then one
 /// newline; for the ES module form its items, one per line.
-pub(crate) fn print_module(
-  module: &crate::domain::ts_module::module::TsModule,
+pub(crate) fn print_module<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  module: &crate::domain::ts_module::module::TsModule<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) -> std::string::String {
   crate::domain::ts_module::trusted_types_printer::print_with_trusted_types(
@@ -57,12 +60,20 @@ pub(crate) fn print_module(
           crate::domain::ts_module::trusted_types_declaration_printer::print_trusted_types_declaration(
             writer, projection, false,
           );
-          let mut body =
-            std::vec![crate::domain::ts_module::trusted_types_prelude::trusted_types_prelude()];
-          body.extend_from_slice(module.body());
-          crate::domain::ts_module::iife_printer::print_iife(writer, &body, projection);
+          let prelude = crate::domain::ts_module::trusted_types_prelude::trusted_types_prelude();
+          crate::domain::ts_module::iife_printer::print_iife(
+            writer,
+            std::option::Option::Some(&prelude),
+            module.body(),
+            projection,
+          );
         } else {
-          crate::domain::ts_module::iife_printer::print_iife(writer, module.body(), projection);
+          crate::domain::ts_module::iife_printer::print_iife(
+            writer,
+            std::option::Option::None,
+            module.body(),
+            projection,
+          );
         }
         writer.newline();
       }

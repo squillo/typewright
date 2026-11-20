@@ -18,6 +18,7 @@
 //!   `Vec<Stmt>`), `new`, `stmts`. `base_indent` is a print argument, not a field (the placeholder text
 //!   listed it as a field; a value reused at two depths would otherwise need two copies). UNCOMPILED.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Fragment` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `stmts` is at every vocabulary, for the generic `print_fragment`; `new` stays Page's.
 
 /// A statement sequence, printed at a placeholder inside a hand function (the module documentation).
 #[derive(Debug, Clone, PartialEq)]
@@ -33,9 +34,11 @@ impl Fragment {
   pub fn new(stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>) -> Fragment {
     Fragment { stmts }
   }
+}
 
+impl<V: crate::domain::ts_module::vocabulary::Vocabulary> Fragment<V> {
   /// The statements, in source order.
-  pub fn stmts(&self) -> &[crate::domain::ts_module::stmt::Stmt] {
+  pub fn stmts(&self) -> &[crate::domain::ts_module::stmt::Stmt<V>] {
     &self.stmts
   }
 }

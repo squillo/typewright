@@ -10,6 +10,7 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral
 //!   word")): NEW.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `GenericType` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `name` and `arguments` are at every vocabulary, for the generic printer and audit; `new` stays Page's.
 
 /// A named type with at least one type argument.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -50,14 +51,16 @@ impl GenericType {
       false => std::result::Result::Ok(GenericType { name, arguments }),
     }
   }
+}
 
+impl<V: crate::domain::ts_module::vocabulary::Vocabulary> GenericType<V> {
   /// The type's name.
   pub fn name(&self) -> &crate::domain::ts_module::type_name::TypeName {
     &self.name
   }
 
   /// The type arguments, in order; never empty.
-  pub fn arguments(&self) -> &[crate::domain::ts_module::types::TsType] {
+  pub fn arguments(&self) -> &[crate::domain::ts_module::types::TsType<V>] {
     &self.arguments
   }
 }

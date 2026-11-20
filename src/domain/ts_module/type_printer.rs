@@ -1,8 +1,9 @@
 //! The ONE TypeScript type-syntax printer: a `TsType` in, its type syntax through the writer.
 //!
 //! Part of THE ONE PRINTER (`printer`'s `//!` lists the parts). `print_type` is the only place a type
-//! is spelled: a DOM interface by `dom_interface::DomInterface::text` (the table the `instanceof`
-//! class read prints from too), `void` and `null` by the token table. The erasable `: Type` slot is
+//! is spelled: a host interface by the vocabulary's `interface_text` (for `Page`,
+//! `dom_interface::DomInterface::text`, the table the `instanceof` class read prints from too), `void`
+//! and `null` by the token table. The erasable `: Type` slot is
 //! `annotation_printer`'s, which calls this. UCE-JOINT question 7: the nlang_x engine's TypeScript
 //! target prints type SYNTAX through this printer once M1B opens it to that caller.
 //!
@@ -26,16 +27,17 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): a named type prints its name, and a generic its name and its arguments `Name< A, B>`; a byte pin.
 //! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): a string literal type prints through the one string encoder (`'text'`), a boolean literal type as `true` or `false`.
 //! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): one test, `a_literal_type_prints_its_one_value_through_the_one_encoder`.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_type` writes a type in any vocabulary; `TsType::Dom` and `TsType::NodeListOf` are spelled by `Vocabulary::interface_text` and `node_interface_text`; no printed byte changes.
 
 /// Writes `ty`'s TypeScript syntax.
-pub(crate) fn print_type(
+pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  ty: &crate::domain::ts_module::types::TsType,
+  ty: &crate::domain::ts_module::types::TsType<V>,
 ) {
   match ty {
-    crate::domain::ts_module::types::TsType::Dom(interface) => writer.fixed(
-      crate::domain::ts_module::dom_interface::DomInterface::text(*interface),
-    ),
+    crate::domain::ts_module::types::TsType::Dom(interface) => {
+      writer.fixed(V::interface_text(interface))
+    }
     crate::domain::ts_module::types::TsType::Void => {
       writer.token(crate::domain::ts_module::token::Token::Void)
     }
@@ -128,9 +130,7 @@ pub(crate) fn print_type(
     crate::domain::ts_module::types::TsType::NodeListOf(of) => {
       writer.token(crate::domain::ts_module::token::Token::NodeListOfType);
       writer.token(crate::domain::ts_module::token::Token::LessThan);
-      writer.fixed(crate::domain::ts_module::dom_interface::DomInterface::text(
-        of.interface(),
-      ));
+      writer.fixed(V::node_interface_text(of));
       writer.token(crate::domain::ts_module::token::Token::GreaterThan);
     }
     crate::domain::ts_module::types::TsType::Named(name) => writer.ident(name.ident()),
@@ -154,9 +154,9 @@ pub(crate) fn print_type(
 }
 
 /// Writes `ty`, in parentheses when `grouped`.
-fn print_group(
+fn print_group<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  ty: &crate::domain::ts_module::types::TsType,
+  ty: &crate::domain::ts_module::types::TsType<V>,
   grouped: bool,
 ) {
   if grouped {
@@ -169,7 +169,9 @@ fn print_group(
 }
 
 /// Whether `ty` is a function type, which needs a group in a union and before `[]`.
-fn is_function(ty: &crate::domain::ts_module::types::TsType) -> bool {
+fn is_function<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  ty: &crate::domain::ts_module::types::TsType<V>,
+) -> bool {
   std::matches!(
     ty,
     crate::domain::ts_module::types::TsType::FunctionOf { .. }
@@ -177,7 +179,9 @@ fn is_function(ty: &crate::domain::ts_module::types::TsType) -> bool {
 }
 
 /// Whether `ty` is a union, the one type that needs a group before `[]`.
-fn is_union(ty: &crate::domain::ts_module::types::TsType) -> bool {
+fn is_union<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  ty: &crate::domain::ts_module::types::TsType<V>,
+) -> bool {
   std::matches!(ty, crate::domain::ts_module::types::TsType::Union(_, _))
 }
 

@@ -52,6 +52,7 @@
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `Expr::undefined`; the module doc no longer lists computed access as missing.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Expr` gains the vocabulary parameter `V` (default `Page`); `DomClass` holds `V::Interface`, and every carried model type is at `V`.
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Crossing { environment, value }`, appended last, its builder `Expr::crossing`, and `bare`, the expression with its marks taken off, which the printer reads a child's shape through.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `bare` is at every vocabulary, in its own impl block, for the generic printer; the builders stay Page's.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -102,7 +103,8 @@ pub enum Expr<
     right: std::boxed::Box<Expr<V>>,
   },
   /// A read of a DOM interface's global class (`HTMLVideoElement`), the right operand of an
-  /// `instanceof` test; spelled by `DomInterface::text`, the table the type printer reads too.
+  /// `instanceof` test; spelled by the vocabulary's `interface_text` (`Page`'s is `DomInterface::text`), as
+  /// the type printer spells it too.
   DomClass(V::Interface),
   /// `{ key: value, … }`, the entries in order (`{}` when empty). A primary; as a statement head
   /// the printer parenthesizes it so it is never read as a block.
@@ -227,15 +229,6 @@ impl Expr {
     Expr::Crossing {
       environment,
       value: std::boxed::Box::new(value),
-    }
-  }
-
-  /// `self` with every `Crossing` mark taken off: the expression that is printed. The printer reads a child's
-  /// shape through this, so a mark never changes how its value is grouped.
-  pub(crate) fn bare(&self) -> &Expr {
-    match self {
-      Expr::Crossing { value, .. } => value.bare(),
-      other => other,
     }
   }
 
@@ -645,6 +638,17 @@ impl Expr {
           rest,
         }
       }
+      other => other,
+    }
+  }
+}
+
+impl<V: crate::domain::ts_module::vocabulary::Vocabulary> Expr<V> {
+  /// `self` with every `Crossing` mark taken off: the expression that is printed. The printer reads a child's
+  /// shape through this, so a mark never changes how its value is grouped.
+  pub(crate) fn bare(&self) -> &Expr<V> {
+    match self {
+      Expr::Crossing { value, .. } => value.bare(),
       other => other,
     }
   }

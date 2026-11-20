@@ -76,11 +76,12 @@
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` prints through the one token of that spelling; a run-time key (`IndexKeyValue::Computed`) prints as its expression inside the brackets; one byte-pin test.
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): the `Crossing` arm prints its value alone; every check of a child's shape (a number callee or object, `mixes_coalesce`, `in_optional_chain`, `reaches_a_call`) reads it through `Expr::bare`, so a mark never changes grouping.
 //! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2): one test, a crossing mark printing its value alone with every grouping unchanged.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): every printer here takes an expression in any vocabulary; `Expr::DomClass` is spelled by `Vocabulary::interface_text` (`Page`'s is `DomInterface::text`); no printed byte changes. One test names its type `<TsType>::Dom(video)`, so it is `Page` (a `DomInterface` alone cannot tell the generic `print_type` its vocabulary); no expected value changed.
 
 /// Writes `expr` in `projection`.
-pub(crate) fn print_expr(
+pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  expr: &crate::domain::ts_module::expr::Expr,
+  expr: &crate::domain::ts_module::expr::Expr<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   match expr {
@@ -137,9 +138,9 @@ pub(crate) fn print_expr(
     crate::domain::ts_module::expr::Expr::Binary { op, left, right } => {
       print_binary(writer, *op, left, right, projection)
     }
-    crate::domain::ts_module::expr::Expr::DomClass(interface) => writer.fixed(
-      crate::domain::ts_module::dom_interface::DomInterface::text(*interface),
-    ),
+    crate::domain::ts_module::expr::Expr::DomClass(interface) => {
+      writer.fixed(V::interface_text(interface))
+    }
     crate::domain::ts_module::expr::Expr::Object(entries) => {
       print_object_literal(writer, entries.as_slice(), projection)
     }
@@ -225,9 +226,9 @@ pub(crate) fn print_expr(
 
 /// Writes `{ key: value, … }` (`{}` when empty): one space inside each brace, entries joined by the
 /// one list separator, a key bare when it is a member name and a string literal otherwise.
-fn print_object_literal(
+fn print_object_literal<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  entries: &[crate::domain::ts_module::object_entry::ObjectEntry],
+  entries: &[crate::domain::ts_module::object_entry::ObjectEntry<V>],
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::OpenBrace);
@@ -254,11 +255,11 @@ fn print_object_literal(
 
 /// Writes an arrow function: its parameters, its return annotation (TypeScript only), `=>` and its
 /// block body.
-fn print_arrow(
+fn print_arrow<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  params: &[crate::domain::ts_module::binding::Binding],
-  returns: std::option::Option<&crate::domain::ts_module::types::TsType>,
-  body: &[crate::domain::ts_module::stmt::Stmt],
+  params: &[crate::domain::ts_module::binding::Binding<V>],
+  returns: std::option::Option<&crate::domain::ts_module::types::TsType<V>>,
+  body: &[crate::domain::ts_module::stmt::Stmt<V>],
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   print_signature(writer, params, returns, projection);
@@ -268,10 +269,10 @@ fn print_arrow(
 
 /// Writes `(params)` and, in the TypeScript projection, the return annotation: the part an arrow and a
 /// function declaration share.
-pub(crate) fn print_signature(
+pub(crate) fn print_signature<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  params: &[crate::domain::ts_module::binding::Binding],
-  returns: std::option::Option<&crate::domain::ts_module::types::TsType>,
+  params: &[crate::domain::ts_module::binding::Binding<V>],
+  returns: std::option::Option<&crate::domain::ts_module::types::TsType<V>>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::OpenParen);
@@ -313,9 +314,9 @@ fn print_literal(
 }
 
 /// Writes a name or `object.property`.
-fn print_reference(
+fn print_reference<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  reference: &crate::domain::ts_module::reference::Reference,
+  reference: &crate::domain::ts_module::reference::Reference<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   match reference {
@@ -334,9 +335,9 @@ fn print_reference(
 
 /// Writes `[key]`: a string key through the one encoder, an integer key in decimal, a run-time key as its
 /// expression (the brackets delimit it, so it is never grouped).
-fn print_key(
+fn print_key<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  key: &crate::domain::ts_module::index_key::IndexKey,
+  key: &crate::domain::ts_module::index_key::IndexKey<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::OpenBracket);
@@ -354,9 +355,9 @@ fn print_key(
 
 /// Writes a member object or a callee, parenthesized when it binds more loosely than a call or is
 /// a number literal.
-fn print_object(
+fn print_object<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  object: &crate::domain::ts_module::expr::Expr,
+  object: &crate::domain::ts_module::expr::Expr<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   let loose = crate::domain::ts_module::precedence::Precedence::of(object)
@@ -371,10 +372,10 @@ fn print_object(
 }
 
 /// Writes a prefix operator and its operand.
-fn print_unary(
+fn print_unary<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
   op: crate::domain::ts_module::unary_op::UnaryOp,
-  operand: &crate::domain::ts_module::expr::Expr,
+  operand: &crate::domain::ts_module::expr::Expr<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   match op {
@@ -450,9 +451,9 @@ fn binary_token(
 }
 
 /// Whether `operand` under `op` puts `??` directly beside `&&` or `||`, which the grammar forbids bare.
-fn mixes_coalesce(
+fn mixes_coalesce<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   op: crate::domain::ts_module::binary_op::BinaryOp,
-  operand: &crate::domain::ts_module::expr::Expr,
+  operand: &crate::domain::ts_module::expr::Expr<V>,
 ) -> bool {
   type Op = crate::domain::ts_module::binary_op::BinaryOp;
   let crate::domain::ts_module::expr::Expr::Binary { op: inner, .. } = operand.bare() else {
@@ -465,11 +466,11 @@ fn mixes_coalesce(
 }
 
 /// Writes `left op right`, each operand parenthesized as the operator's precedence requires.
-fn print_binary(
+fn print_binary<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
   op: crate::domain::ts_module::binary_op::BinaryOp,
-  left: &crate::domain::ts_module::expr::Expr,
-  right: &crate::domain::ts_module::expr::Expr,
+  left: &crate::domain::ts_module::expr::Expr<V>,
+  right: &crate::domain::ts_module::expr::Expr<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   let level = crate::domain::ts_module::precedence::Precedence::of_binary(op);
@@ -493,11 +494,11 @@ fn print_binary(
 
 /// Writes `test ? consequent : alternate`. The grammar's test is a short-circuit expression, so a conditional, an
 /// assignment or an arrow there is grouped; the two branches are assignment-level, so neither ever is.
-fn print_conditional(
+fn print_conditional<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  test: &crate::domain::ts_module::expr::Expr,
-  consequent: &crate::domain::ts_module::expr::Expr,
-  alternate: &crate::domain::ts_module::expr::Expr,
+  test: &crate::domain::ts_module::expr::Expr<V>,
+  consequent: &crate::domain::ts_module::expr::Expr<V>,
+  alternate: &crate::domain::ts_module::expr::Expr<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   let loose = crate::domain::ts_module::precedence::Precedence::of(test)
@@ -511,10 +512,10 @@ fn print_conditional(
 
 /// Writes `new callee(args)`: the keyword and one space, the callee (grouped when
 /// `construct_callee_is_grouped` says so), then the arguments as a call writes them.
-fn print_construct(
+fn print_construct<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  callee: &crate::domain::ts_module::expr::Expr,
-  args: &[crate::domain::ts_module::argument::Argument],
+  callee: &crate::domain::ts_module::expr::Expr<V>,
+  args: &[crate::domain::ts_module::argument::Argument<V>],
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::New);
@@ -534,7 +535,9 @@ fn print_construct(
 /// number literal (the rule every callee follows, `print_object`), or when it reaches a CALL through member
 /// accesses. `new` takes a member expression, never a call: `new f()()` is `(new f())()` and `new f().x` is
 /// `(new f()).x`, so the callee `f()` or `f().x` must be grouped to stay the callee.
-fn construct_callee_is_grouped(callee: &crate::domain::ts_module::expr::Expr) -> bool {
+fn construct_callee_is_grouped<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  callee: &crate::domain::ts_module::expr::Expr<V>,
+) -> bool {
   let loose = crate::domain::ts_module::precedence::Precedence::of(callee)
     < crate::domain::ts_module::precedence::Precedence::Call;
   let number = std::matches!(
@@ -549,7 +552,9 @@ fn construct_callee_is_grouped(callee: &crate::domain::ts_module::expr::Expr) ->
 
 /// Whether `expr` is an optional link (`?.b` or `?.()`), or a member access or call whose object or callee
 /// (recursively) is one.
-fn in_optional_chain(expr: &crate::domain::ts_module::expr::Expr) -> bool {
+fn in_optional_chain<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  expr: &crate::domain::ts_module::expr::Expr<V>,
+) -> bool {
   match expr.bare() {
     crate::domain::ts_module::expr::Expr::OptionalMember { .. } => true,
     crate::domain::ts_module::expr::Expr::Reference(
@@ -566,7 +571,9 @@ fn in_optional_chain(expr: &crate::domain::ts_module::expr::Expr) -> bool {
 
 /// Whether `expr` is a call, or a member access whose object (recursively) is one: the shapes a printed callee
 /// can start with a call and so let a following `new` stop short.
-fn reaches_a_call(expr: &crate::domain::ts_module::expr::Expr) -> bool {
+fn reaches_a_call<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  expr: &crate::domain::ts_module::expr::Expr<V>,
+) -> bool {
   match expr.bare() {
     crate::domain::ts_module::expr::Expr::Call { .. } => true,
     crate::domain::ts_module::expr::Expr::Reference(
@@ -581,9 +588,9 @@ fn reaches_a_call(expr: &crate::domain::ts_module::expr::Expr) -> bool {
 
 /// Writes `[item, item]` (`[]` when empty): the items in order, the one list separator between them, each at
 /// assignment level so none is grouped.
-fn print_array(
+fn print_array<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  items: &[crate::domain::ts_module::argument::Argument],
+  items: &[crate::domain::ts_module::argument::Argument<V>],
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::OpenBracket);
@@ -593,9 +600,9 @@ fn print_array(
 
 /// Writes one argument or array item: a value as it is, a spread as `...` and its operand. The operand is an
 /// assignment-level expression in the grammar and the model has no comma node, so it is never grouped.
-fn print_argument(
+fn print_argument<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  argument: &crate::domain::ts_module::argument::Argument,
+  argument: &crate::domain::ts_module::argument::Argument<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   match argument {
@@ -610,9 +617,9 @@ fn print_argument(
 }
 
 /// Writes `expr`, inside parentheses when `wrap` holds.
-fn print_wrapped(
+fn print_wrapped<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  expr: &crate::domain::ts_module::expr::Expr,
+  expr: &crate::domain::ts_module::expr::Expr<V>,
   wrap: bool,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
@@ -924,7 +931,7 @@ mod tests {
     );
     crate::domain::ts_module::type_printer::print_type(
       &mut writer,
-      &crate::domain::ts_module::types::TsType::Dom(video),
+      &<crate::domain::ts_module::types::TsType>::Dom(video),
     );
     let typescript = crate::domain::ts_module::projection::Projection::TypeScript;
     std::assert_eq!(printed(&class(video), typescript), writer.finish());

@@ -15,6 +15,7 @@
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): NEW leaf, the entry of M1A's
 //!   object-literal node (the request init and the JSON body the second generated seam sends).
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `ObjectEntry` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `key` and `value` are at every vocabulary, for the generic printer and audit; `checked` stays Page's.
 
 /// One checked `key: value` entry of an object literal.
 #[derive(Debug, Clone, PartialEq)]
@@ -36,14 +37,16 @@ impl ObjectEntry {
       value,
     }
   }
+}
 
+impl<V: crate::domain::ts_module::vocabulary::Vocabulary> ObjectEntry<V> {
   /// The key text.
   pub fn key(&self) -> &str {
     &self.key
   }
 
   /// The value.
-  pub fn value(&self) -> &crate::domain::ts_module::expr::Expr {
+  pub fn value(&self) -> &crate::domain::ts_module::expr::Expr<V> {
     &self.value
   }
 }

@@ -19,6 +19,7 @@
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): NEW. `IndexKey::string`, `IndexKey::position`, `value`.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): the crate-private `IndexKey::computed` and `IndexKeyValue::Computed`, appended last; `Eq` and `Hash` dropped (an expression has neither; nothing relied on them); one test.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `IndexKey`, its private `Key` and `IndexKeyValue` gain the vocabulary parameter `V` (default `Page`); a run-time key is an `Expr<V>`.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `value` is at every vocabulary, for the generic printer and audit; the builders stay Page's.
 
 /// The key of `object[key]`: a checked literal, or a run-time key the typed layer built.
 #[derive(Debug, Clone, PartialEq)]
@@ -93,9 +94,11 @@ impl IndexKey {
       key: Key::Computed(std::boxed::Box::new(key)),
     }
   }
+}
 
+impl<V: crate::domain::ts_module::vocabulary::Vocabulary> IndexKey<V> {
   /// The key.
-  pub fn value(&self) -> IndexKeyValue<'_> {
+  pub fn value(&self) -> IndexKeyValue<'_, V> {
     match &self.key {
       Key::String(text) => IndexKeyValue::String(text),
       Key::Position(position) => IndexKeyValue::Position(*position),

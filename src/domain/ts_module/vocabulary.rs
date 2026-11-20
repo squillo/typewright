@@ -7,9 +7,16 @@
 //! (`TsType::NodeListOf`), and the write through an HTML-parsing sink (`Stmt::HtmlSink`).
 //!
 //! Every model type defaults its parameter to `Page`, the browser page's vocabulary (`page`). So `Expr` written
-//! alone is `Expr<Page>`, and every existing constructor, printer and consumer is the Page model, unchanged (Scott's
+//! alone is `Expr<Page>`, and every existing constructor and consumer is the Page model, unchanged (Scott's
 //! ruling "Generic now, Page in core", 2026-11-18). A vocabulary with no DOM sets those positions to an uninhabited
 //! type, so a DOM read or an HTML sink write cannot be built in it.
+//!
+//! The vocabulary also answers what the one printer and the capability audit read in those positions: how an
+//! interface is spelled, the expression a sink write prints as, and the element it writes through. So the printer,
+//! `compile_native` and the audit are generic over it, and a vocabulary defined outside the core (a later
+//! `typewright-dom`) prints through the core's one printer. `Page` answers with the code that printed it before.
+//! The Trusted Types wrapper a sink's markup passes through is the core's (`html_sink::wrapped_markup`): a
+//! vocabulary is handed it, and cannot spell it.
 //!
 //! A vocabulary is a marker, and it is bounded by what the model derives: the model's `Debug`, `Clone`,
 //! `PartialEq`, `Eq` and `Hash` impls are bounded on the parameter itself, and a borrowed key view is `Copy`.
@@ -17,6 +24,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): NEW, with its test.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the four functions the printer and the audit read a host position through, appended last (`interface_text`, `node_interface_text`, `sink_expr`, `sink_target`); `Bare` answers each with no arm; one test prints a `Bare` module through `compile_native`.
 
 /// The types a host vocabulary puts in the body model's host-specific positions.
 pub trait Vocabulary: std::fmt::Debug + Clone + Copy + PartialEq + Eq + std::hash::Hash {
@@ -26,6 +34,22 @@ pub trait Vocabulary: std::fmt::Debug + Clone + Copy + PartialEq + Eq + std::has
   type NodeInterface: std::fmt::Debug + Clone + PartialEq + Eq + std::hash::Hash;
   /// One write through an HTML-parsing sink (`Stmt::HtmlSink`).
   type HtmlSink: std::fmt::Debug + Clone + PartialEq;
+  /// How `interface` is spelled, as a type and as the class an `instanceof` read names.
+  fn interface_text(interface: &Self::Interface) -> &'static str;
+  /// How the interface `node` stands for is spelled, the `T` of `NodeListOf<T>`.
+  fn node_interface_text(node: &Self::NodeInterface) -> &'static str;
+  /// The ordinary expression `write` prints as, its markup spelled by `markup`. The printer passes the call of
+  /// the script's Trusted Types wrapper (`html_sink::wrapped_markup`), a name only the core can spell.
+  fn sink_expr(
+    write: &Self::HtmlSink,
+    markup: impl Fn(
+      &crate::domain::ts_module::html_sink::TrustedHtml,
+    ) -> crate::domain::ts_module::expr::Expr<Self>,
+  ) -> crate::domain::ts_module::expr::Expr<Self>;
+  /// The element `write` writes through, which the capability audit reads; `None` for a write with none.
+  fn sink_target(
+    write: &Self::HtmlSink,
+  ) -> std::option::Option<&crate::domain::ts_module::expr::Expr<Self>>;
 }
 
 #[cfg(test)]
@@ -38,6 +62,29 @@ mod tests {
     type Interface = std::convert::Infallible;
     type NodeInterface = std::convert::Infallible;
     type HtmlSink = std::convert::Infallible;
+
+    fn interface_text(interface: &std::convert::Infallible) -> &'static str {
+      match *interface {}
+    }
+
+    fn node_interface_text(node: &std::convert::Infallible) -> &'static str {
+      match *node {}
+    }
+
+    fn sink_expr(
+      write: &std::convert::Infallible,
+      _markup: impl Fn(
+        &crate::domain::ts_module::html_sink::TrustedHtml,
+      ) -> crate::domain::ts_module::expr::Expr<Bare>,
+    ) -> crate::domain::ts_module::expr::Expr<Bare> {
+      match *write {}
+    }
+
+    fn sink_target(
+      write: &std::convert::Infallible,
+    ) -> std::option::Option<&crate::domain::ts_module::expr::Expr<Bare>> {
+      match *write {}
+    }
   }
 
   /// Whether `expr` is a host class read; its payload in `Bare` is uninhabited, so the arm cannot be reached.
@@ -81,5 +128,65 @@ mod tests {
     std::assert_eq!(strings.clone(), strings);
     std::assert_ne!(strings, crate::domain::ts_module::types::TsType::String);
     std::assert!(!reads_a_host_class(&awaited));
+  }
+
+  #[test]
+  fn a_module_in_a_vocabulary_with_no_dom_prints_through_the_one_printer() {
+    // Test: a `Bare` house IIFE holding `start(1);`, `(ready as boolean[]);` and a `for`..`of` loop compiles
+    // through `compile_native` to its TypeScript and its JavaScript, byte for byte: the assertion's type is in the
+    // TypeScript only, and the artifact keeps the module's kind.
+    // Justification: the printer is generic over the vocabulary (TW-10 E8 stage 2), so a vocabulary that is not
+    // `Page` prints through the core's one printer and its two projections, with no second printer; that is what
+    // lets a vocabulary defined outside the core be printed by it (Scott's ruling "Generic now, Page in core").
+    type Expr = crate::domain::ts_module::expr::Expr<Bare>;
+    type Stmt = crate::domain::ts_module::stmt::Stmt<Bare>;
+    let ident = |text: &str| {
+      crate::domain::js_literal::js_ident::JsIdent::new(text).expect("a test name is an identifier")
+    };
+    let name = |text: &str| -> Expr {
+      Expr::Reference(crate::domain::ts_module::reference::Reference::Name(
+        ident(text).into(),
+      ))
+    };
+    let call = |callee: &str, arg: Expr| {
+      Stmt::Expression(Expr::Call {
+        callee: std::boxed::Box::new(name(callee)),
+        args: std::vec![crate::domain::ts_module::argument::Argument::Value(arg)],
+      })
+    };
+    let module = crate::domain::ts_module::module::TsModule::house_iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      std::vec![
+        call(
+          "start",
+          Expr::Literal(crate::domain::ts_module::literal::Literal::Number(1.0))
+        ),
+        Stmt::Expression(Expr::As {
+          value: std::boxed::Box::new(name("ready")),
+          ty: crate::domain::ts_module::types::TsType::ArrayOf(std::boxed::Box::new(
+            crate::domain::ts_module::types::TsType::Boolean,
+          )),
+        }),
+        Stmt::ForOf {
+          item: ident("item"),
+          iterable: name("items"),
+          body: std::vec![call("show", name("item"))],
+        },
+      ],
+    );
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    std::assert_eq!(
+      artifact.ts(),
+      "(function () {\n  start(1);\n  (ready as boolean[]);\n  for (const item of items) {\n    show(item);\n  }\n})();\n"
+    );
+    std::assert_eq!(
+      artifact.js(),
+      "(function () {\n  start(1);\n  (ready);\n  for (const item of items) {\n    show(item);\n  }\n})();\n"
+    );
+    std::assert_eq!(
+      artifact.kind(),
+      crate::domain::artifact::script_kind::ScriptKind::Classic
+    );
   }
 }

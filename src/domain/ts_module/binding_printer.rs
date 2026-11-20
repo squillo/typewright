@@ -8,11 +8,12 @@
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW leaf, one item per file:
 //!   `print_binding` moved here from `printer.rs`, code unchanged.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the name is written by `ScriptWriter::name` (a `Name`, ASCII or Unicode).
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_binding` writes a binding in any vocabulary; no printed byte changes.
 
 /// Writes a binding: its name, then its annotation in the TypeScript projection.
-pub(crate) fn print_binding(
+pub(crate) fn print_binding<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  binding: &crate::domain::ts_module::binding::Binding,
+  binding: &crate::domain::ts_module::binding::Binding<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.name(binding.name());

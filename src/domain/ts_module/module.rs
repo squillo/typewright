@@ -20,6 +20,7 @@
 //! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): the ES module form: `TsModule::module` and `items`
 //!   (a LAST-POSITION field; `iife` leaves it `None`, so no existing program changes).
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TsModule` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the accessors are at every vocabulary, for the generic printer; `house_iife` (crate-private) builds the IIFE form at any vocabulary, and `iife`, its Page door, calls it.
 
 /// A typed program: its kind, its print style and its statements.
 #[derive(Debug, Clone, PartialEq)]
@@ -53,12 +54,7 @@ impl TsModule {
     style: crate::domain::ts_module::print_style::PrintStyle,
     body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
   ) -> TsModule {
-    TsModule {
-      kind,
-      style,
-      body,
-      items: std::option::Option::None,
-    }
+    TsModule::house_iife(kind, style, body)
   }
 
   /// An ES module of `items`, printed in `style` with no wrapper (an empty module prints
@@ -87,9 +83,28 @@ impl TsModule {
       items: std::option::Option::Some(items),
     }
   }
+}
+
+impl<V: crate::domain::ts_module::vocabulary::Vocabulary> TsModule<V> {
+  /// A program of `body`, loaded as `kind`, printed in `style` inside the house IIFE, in any vocabulary. `iife`
+  /// is its public door, which keeps a caller's program in `Page`.
+  pub(crate) fn house_iife(
+    kind: crate::domain::artifact::script_kind::ScriptKind,
+    style: crate::domain::ts_module::print_style::PrintStyle,
+    body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
+  ) -> TsModule<V> {
+    TsModule {
+      kind,
+      style,
+      body,
+      items: std::option::Option::None,
+    }
+  }
 
   /// The items of the ES module form; `None` for the house IIFE form.
-  pub fn items(&self) -> std::option::Option<&[crate::domain::ts_module::module_item::ModuleItem]> {
+  pub fn items(
+    &self,
+  ) -> std::option::Option<&[crate::domain::ts_module::module_item::ModuleItem<V>]> {
     self.items.as_deref()
   }
 
@@ -104,7 +119,7 @@ impl TsModule {
   }
 
   /// The statements of the house IIFE form, in order (empty for the ES module form, see `items`).
-  pub fn body(&self) -> &[crate::domain::ts_module::stmt::Stmt] {
+  pub fn body(&self) -> &[crate::domain::ts_module::stmt::Stmt<V>] {
     &self.body
   }
 }

@@ -49,11 +49,12 @@
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `Stmt::HtmlSink` prints `HtmlSinkWrite::as_printed_expr`, its markup through the script's Trusted Types wrapper; where no wrapper is declared at the script's top (a fragment, a markup expression) the write is a block that declares its own. The sink byte pins are re-pinned on Scott's card text ("This crate's sink pins are re-pinned in that commit").
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Stmt::CrossingFunction` prints as `Stmt::Function` does; the directive check reads a statement's expression through `Expr::bare`, so a marked string is grouped as a bare one is.
 //! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2): one test, a crossing function printing as its declaration and a marked string grouped as a bare one.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): every printer here takes a statement in any vocabulary; `Stmt::HtmlSink` prints `Vocabulary::sink_expr` with its markup through `html_sink::wrapped_markup`, and where no wrapper is in scope, a block the wrapper leads (`block_printer::print_led_block`); a `try`'s rest is read by variant, its `catch` by `print_catch`, because `TryRest::CatchFinally` holds a `Page` clause in every vocabulary; no printed byte changes.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
-pub(crate) fn print_stmt(
+pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  stmt: &crate::domain::ts_module::stmt::Stmt,
+  stmt: &crate::domain::ts_module::stmt::Stmt<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   match stmt {
@@ -87,15 +88,20 @@ pub(crate) fn print_stmt(
     }
     crate::domain::ts_module::stmt::Stmt::HtmlSink(write) => {
       writer.note_sink();
+      let printed = V::sink_expr(
+        write,
+        crate::domain::ts_module::html_sink::wrapped_markup::<V>,
+      );
       if writer.wrapper_in_scope() {
-        print_expression_stmt(writer, &write.as_printed_expr(), projection)
+        print_expression_stmt(writer, &printed, projection)
       } else {
-        print_stmt(
+        // The wrapper is built in `Page` whatever the write's vocabulary: it holds no host position.
+        crate::domain::ts_module::block_printer::print_led_block(
           writer,
-          &crate::domain::ts_module::stmt::Stmt::Block(std::vec![
-            crate::domain::ts_module::trusted_types_prelude::trusted_types_prelude(),
-            crate::domain::ts_module::stmt::Stmt::Expression(write.as_printed_expr()),
-          ]),
+          std::option::Option::Some(
+            &crate::domain::ts_module::trusted_types_prelude::trusted_types_prelude(),
+          ),
+          &[crate::domain::ts_module::stmt::Stmt::Expression(printed)],
           projection,
         )
       }
@@ -120,17 +126,21 @@ pub(crate) fn print_stmt(
       writer.token(crate::domain::ts_module::token::Token::Try);
       writer.space();
       crate::domain::ts_module::block_printer::print_block(writer, block, projection);
-      if let std::option::Option::Some(clause) = rest.catch() {
-        writer.spaced(crate::domain::ts_module::token::Token::Catch);
-        if let std::option::Option::Some(param) = &clause.param {
-          writer.token(crate::domain::ts_module::token::Token::OpenParen);
-          writer.ident(param);
-          writer.token(crate::domain::ts_module::token::Token::CloseParen);
-          writer.space();
+      // Read by variant, not through `TryRest::catch`: a `CatchFinally` clause is at `Page` in every vocabulary.
+      let finally = match rest {
+        crate::domain::ts_module::try_rest::TryRest::Catch(clause) => {
+          print_catch(writer, clause, projection);
+          std::option::Option::None
         }
-        crate::domain::ts_module::block_printer::print_block(writer, &clause.body, projection);
-      }
-      if let std::option::Option::Some(body) = rest.finally() {
+        crate::domain::ts_module::try_rest::TryRest::Finally(body) => {
+          std::option::Option::Some(body)
+        }
+        crate::domain::ts_module::try_rest::TryRest::CatchFinally(clause, body) => {
+          print_catch(writer, clause, projection);
+          std::option::Option::Some(body)
+        }
+      };
+      if let std::option::Option::Some(body) = finally {
         writer.spaced(crate::domain::ts_module::token::Token::Finally);
         crate::domain::ts_module::block_printer::print_block(writer, body, projection);
       }
@@ -210,13 +220,30 @@ pub(crate) fn print_stmt(
   }
 }
 
+/// Writes ` catch (param) { … }`, or ` catch { … }` with no parameter. The clause's vocabulary `C` is its own: a
+/// `TryRest::CatchFinally` holds a clause at the default, `Page`, whatever the `try`'s vocabulary.
+fn print_catch<C: crate::domain::ts_module::vocabulary::Vocabulary>(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  clause: &crate::domain::ts_module::try_rest::CatchClause<C>,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  writer.spaced(crate::domain::ts_module::token::Token::Catch);
+  if let std::option::Option::Some(param) = &clause.param {
+    writer.token(crate::domain::ts_module::token::Token::OpenParen);
+    writer.ident(param);
+    writer.token(crate::domain::ts_module::token::Token::CloseParen);
+    writer.space();
+  }
+  crate::domain::ts_module::block_printer::print_block(writer, &clause.body, projection);
+}
+
 /// Writes `keyword pattern[: Type] = init;`, the annotation in the TypeScript projection only.
-fn print_pattern_declaration(
+fn print_pattern_declaration<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
   keyword: crate::domain::ts_module::token::Token,
-  pattern: &crate::domain::ts_module::destructuring::Destructuring,
-  annotation: std::option::Option<&crate::domain::ts_module::types::TsType>,
-  init: &crate::domain::ts_module::expr::Expr,
+  pattern: &crate::domain::ts_module::destructuring::Destructuring<V>,
+  annotation: std::option::Option<&crate::domain::ts_module::types::TsType<V>>,
+  init: &crate::domain::ts_module::expr::Expr<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(keyword);
@@ -229,11 +256,11 @@ fn print_pattern_declaration(
 }
 
 /// Writes `keyword binding;` or `keyword binding = init;`.
-pub(crate) fn print_declaration(
+pub(crate) fn print_declaration<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
   keyword: crate::domain::ts_module::token::Token,
-  binding: &crate::domain::ts_module::binding::Binding,
-  init: std::option::Option<&crate::domain::ts_module::expr::Expr>,
+  binding: &crate::domain::ts_module::binding::Binding<V>,
+  init: std::option::Option<&crate::domain::ts_module::expr::Expr<V>>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(keyword);
@@ -248,9 +275,9 @@ pub(crate) fn print_declaration(
 
 /// Writes `expr;`, grouping a bare string literal so the statement is never a directive prologue
 /// (the module documentation explains why no other statement head needs a guard).
-fn print_expression_stmt(
+fn print_expression_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  expr: &crate::domain::ts_module::expr::Expr,
+  expr: &crate::domain::ts_module::expr::Expr<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   let directive_like = std::matches!(
@@ -275,11 +302,11 @@ fn print_expression_stmt(
 }
 
 /// Writes `if (test) { … }`, then ` else { … }` when there is an alternate.
-fn print_if(
+fn print_if<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  test: &crate::domain::ts_module::expr::Expr,
-  consequent: &[crate::domain::ts_module::stmt::Stmt],
-  alternate: std::option::Option<&[crate::domain::ts_module::stmt::Stmt]>,
+  test: &crate::domain::ts_module::expr::Expr<V>,
+  consequent: &[crate::domain::ts_module::stmt::Stmt<V>],
+  alternate: std::option::Option<&[crate::domain::ts_module::stmt::Stmt<V>]>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::If);
@@ -297,11 +324,11 @@ fn print_if(
 
 /// Writes `switch (discriminant) {`, one `case test: { … }` line per case, then `default: { … }` when there
 /// is one, and `}`. A `switch` with neither prints `switch (discriminant) {}`.
-fn print_switch(
+fn print_switch<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  discriminant: &crate::domain::ts_module::expr::Expr,
-  cases: &[crate::domain::ts_module::switch_case::SwitchCase],
-  default: std::option::Option<&[crate::domain::ts_module::stmt::Stmt]>,
+  discriminant: &crate::domain::ts_module::expr::Expr<V>,
+  cases: &[crate::domain::ts_module::switch_case::SwitchCase<V>],
+  default: std::option::Option<&[crate::domain::ts_module::stmt::Stmt<V>]>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::Switch);

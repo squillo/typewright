@@ -8,11 +8,12 @@
 //! Revision History
 //! - 2026-11-15T03:20:00Z @AI(PRD-875-EXT TW-11 S1, L1): NEW.
 //! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `async ` before `function` for an async declaration.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_function_decl` writes a declaration in any vocabulary; no printed byte changes.
 
 /// Writes `declared` at the writer's position; it does not end the line.
-pub(crate) fn print_function_decl(
+pub(crate) fn print_function_decl<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  declared: &crate::domain::ts_module::function_decl::FunctionDecl,
+  declared: &crate::domain::ts_module::function_decl::FunctionDecl<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   if declared.is_async {

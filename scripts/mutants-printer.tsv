@@ -107,7 +107,7 @@ X103-the-comparisons-bind-as-additive	src/domain/ts_module/precedence.rs	BinaryO
 X104-a-declaration-loses-its-name	src/domain/ts_module/function_decl_printer.rs	writer.ident(&declared.name);	let _ = &declared.name;	1	-
 X105-a-declaration-opens-with-another-keyword	src/domain/ts_module/function_decl_printer.rs	writer.token(crate::domain::ts_module::token::Token::Function);	writer.token(crate::domain::ts_module::token::Token::Const);	1	-
 X106-a-declaration-loses-its-return-annotation	src/domain/ts_module/function_decl_printer.rs	declared.returns.as_ref(),	std::option::Option::None,	1	-
-X107-a-declaration-loses-its-body	src/domain/ts_module/function_decl_printer.rs	print_block(writer, &declared.body, projection);	print_block(writer, &[], projection);	1	-
+X107-a-declaration-loses-its-body	src/domain/ts_module/function_decl_printer.rs	print_block(writer, &declared.body, projection);	print_block(writer, &declared.body[..0], projection);	1	-
 X108-an-exported-declaration-loses-export	src/domain/ts_module/module_item_printer.rs	writer.token(crate::domain::ts_module::token::Token::Export);	let _ = projection;	4	-
 X109-the-digest-word-for-a-declaration	tests/corpus/digest.rs	out.push_str("function ");	out.push_str("func ");	1	-
 X110-an-exported-declaration-digests-as-a-statement	tests/corpus/digest.rs	function_digest("(export ", declared, typed, out);	function_digest("(", declared, typed, out);	1	-
@@ -200,7 +200,7 @@ X196-a-minus-on-a-negative-number-folds-in-the-digest	tests/corpus/digest.rs	&& 
 X197-a-minus-on-nan-folds-in-the-digest	tests/corpus/digest.rs	&& !number.is_nan()	&& true	1	-
 X198-a-case-prints-as-a-default	src/domain/ts_module/stmt_printer.rs	writer.token(crate::domain::ts_module::token::Token::Case);	writer.token(crate::domain::ts_module::token::Token::Default);	1	-
 X199-an-empty-switch-opens-a-line	src/domain/ts_module/stmt_printer.rs	if cases.is_empty() && default.is_none() {	if false {	1	-
-X200-a-case-drops-its-body	src/domain/ts_module/stmt_printer.rs	crate::domain::ts_module::block_printer::print_block(writer, &case.body, projection);	crate::domain::ts_module::block_printer::print_block(writer, &[], projection);	1	-
+X200-a-case-drops-its-body	src/domain/ts_module/stmt_printer.rs	crate::domain::ts_module::block_printer::print_block(writer, &case.body, projection);	crate::domain::ts_module::block_printer::print_block(writer, &case.body[..0], projection);	1	-
 X201-the-switch-keyword-is-misspelt	src/domain/ts_module/token.rs	Token::Switch => "switch",	Token::Switch => "select",	1	-
 X202-the-case-keyword-is-misspelt	src/domain/ts_module/token.rs	Token::Case => "case",	Token::Case => "when",	1	-
 X203-the-digest-word-for-a-case	tests/corpus/digest.rs	out.push_str(" (case ");	out.push_str(" (default ");	1	-
@@ -334,7 +334,7 @@ X330-the-wrapper-is-always-in-scope	src/domain/ts_module/script_writer.rs	self.w
 X331-the-count-reads-zero	src/domain/ts_module/script_writer.rs	self.sinks_printed	0	2	-
 X332-a-sink-goes-unnoted	src/domain/ts_module/stmt_printer.rs	writer.note_sink();	writer.sinks_printed();	1	-
 X333-the-block-form-where-the-wrapper-is-in-scope	src/domain/ts_module/stmt_printer.rs	if writer.wrapper_in_scope() {	if !writer.wrapper_in_scope() {	1	-
-X334-the-printed-sink-drops-its-markup	src/domain/ts_module/html_sink.rs	std::vec![crate::domain::ts_module::expr::Expr::string(html.as_str())],	std::vec![crate::domain::ts_module::expr::Expr::string("")],	1	-
+X334-the-printed-sink-drops-its-markup	src/domain/ts_module/html_sink.rs	let markup = std::string::String::from(html.as_str());	let markup = std::string::String::new();	1	-
 X335-served-sinks-are-ignored	src/domain/ts_module/trusted_types_printer.rs	if probe.sinks_printed() + served == 0 {	if probe.sinks_printed() + served * 0 == 0 {	1	-
 X336-the-second-pass-has-no-prelude	src/domain/ts_module/trusted_types_printer.rs	print(&mut writer, true);	print(&mut writer, false);	1	-
 X337-the-second-pass-has-no-wrapper	src/domain/ts_module/trusted_types_printer.rs	writer.declare_wrapper();	writer.sinks_printed();	1	-
@@ -507,13 +507,13 @@ X503-a-function-leaks-its-parameters	src/domain/environment/audit.rs	bound.trunc
 X504-parameters-bind-nothing	src/domain/environment/audit.rs	.map(|param| std::string::String::from(param.name().as_str())),	.map(|_| std::string::String::new()),	1	-
 X505-a-for-of-item-binds-nothing	src/domain/environment/audit.rs	bound.push(std::string::String::from(item.as_str()));	();	1	-
 X506-a-catch-parameter-binds-nothing	src/domain/environment/audit.rs	.map(|param| std::string::String::from(param.as_str())),	.map(|_| std::string::String::new()),	1	-
-X507-a-dom-class-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, interface.text())	std::result::Result::Ok(())	1	-
-X508-a-dom-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, interface.text())	std::result::Result::Ok(())	2	-
-X509-a-node-list-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, node.interface().text())	std::result::Result::Ok(())	1	-
+X507-a-dom-class-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, V::interface_text(interface))	std::result::Result::Ok(())	1	-
+X508-a-dom-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, V::interface_text(interface))	std::result::Result::Ok(())	2	-
+X509-a-node-list-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, V::node_interface_text(node))	std::result::Result::Ok(())	1	-
 X510-a-union-skips-its-left	src/domain/environment/audit.rs	ty(left, environment)?;	();	1	-
 X511-a-host-type-is-read-without-a-dom	src/domain/environment/audit.rs	if profile_has(	if true || profile_has(	2	-
 X512-a-sink-is-written-without-a-dom	src/domain/environment/audit.rs	if !profile_has(	if false && !profile_has(	1	-
-X513-a-sink-target-is-not-read	src/domain/environment/audit.rs	} => expr(target, environment, port, bound),	} => std::result::Result::Ok(()),	1	-
+X513-a-sink-target-is-not-read	src/domain/environment/audit.rs	std::option::Option::Some(target) => expr(target, environment, port, bound),	std::option::Option::Some(_) => std::result::Result::Ok(()),	1	-
 X514-an-unhanded-crossing-is-allowed	src/domain/environment/audit.rs	std::option::Option::None => std::result::Result::Err(Refusal::Crossing { from, to }),	std::option::Option::None => std::result::Result::Ok(()),	1	-
 X515-a-crossing-function-is-not-checked	src/domain/environment/audit.rs	crossing(environment, *target, port)?;	();	1	-
 X516-a-crossing-function-runs-where-it-is-declared	src/domain/environment/audit.rs	function_decl(function, *target, port, &mut std::vec::Vec::new())	function_decl(function, environment, port, &mut std::vec::Vec::new())	1	-
@@ -541,3 +541,9 @@ X537-a-marked-chain-is-no-chain	src/domain/ts_module/expr_printer.rs	match expr.
 X538-a-marked-call-reaches-no-call	src/domain/ts_module/expr_printer.rs	match expr.bare() {	match expr {	2	-
 X539-a-marked-string-is-a-directive	src/domain/ts_module/stmt_printer.rs	    expr.bare(),	    expr,	1	-
 X540-a-mark-binds-tightest	src/domain/ts_module/precedence.rs	crate::domain::ts_module::expr::Expr::Crossing { value, .. } => Precedence::of(value),	crate::domain::ts_module::expr::Expr::Crossing { .. } => Precedence::Primary,	1	-
+X541-a-page-interface-is-spelled-empty	src/domain/ts_module/page.rs	crate::domain::ts_module::dom_interface::DomInterface::text(*interface)	""	1	-
+X542-a-page-node-list-is-spelled-empty	src/domain/ts_module/page.rs	crate::domain::ts_module::dom_interface::DomInterface::text(node.interface())	""	1	-
+X543-a-page-sink-prints-its-markup-unwrapped	src/domain/ts_module/page.rs	write.with_markup(markup)	write.as_untyped_expr()	1	-
+X544-a-page-sink-has-no-target	src/domain/ts_module/page.rs	std::option::Option::Some(target)	std::option::Option::None	1	-
+X545-a-led-block-drops-its-lead	src/domain/ts_module/block_printer.rs	crate::domain::ts_module::stmt_printer::print_stmt(writer, first, projection);	();	1	-
+X546-a-catch-and-finally-drops-its-catch	src/domain/ts_module/stmt_printer.rs	print_catch(writer, clause, projection);	();	2	-

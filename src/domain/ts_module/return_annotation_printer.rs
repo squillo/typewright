@@ -7,12 +7,13 @@
 //!
 //! Revision History
 //! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): NEW leaf.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_return_annotation` writes a type in any vocabulary; no printed byte changes.
 
 /// Writes `: returns` (a function type in parentheses) in the TypeScript projection; nothing in the
 /// JavaScript projection or when there is no return type.
-pub(crate) fn print_return_annotation(
+pub(crate) fn print_return_annotation<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  returns: std::option::Option<&crate::domain::ts_module::types::TsType>,
+  returns: std::option::Option<&crate::domain::ts_module::types::TsType<V>>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   if !crate::domain::ts_module::projection::Projection::prints_types(projection) {

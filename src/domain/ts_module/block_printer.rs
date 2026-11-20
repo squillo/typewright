@@ -5,23 +5,43 @@
 //! (`stmt_printer`), so a body prints one way wherever it appears. Each statement is
 //! `stmt_printer::print_stmt`'s; this function owns the braces, the line breaks and the indent.
 //!
+//! A block may be LED by one statement in `Page` before its own: the script's Trusted Types wrapper
+//! (`trusted_types_prelude`), which a house IIFE and a sink write with no wrapper in scope open with. The
+//! wrapper holds no host position, so it is built once, in `Page`, and leads a body in any vocabulary.
+//!
 //! Revision History
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW leaf, one item per file:
 //!   `print_block` moved here from `printer.rs`, code unchanged.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_block` prints a body in any vocabulary, through `print_led_block`, which a Page statement may lead; no printed byte changes.
 
 /// Writes a block: `{}` when empty, otherwise each statement on its own line one level deeper.
-pub(crate) fn print_block(
+pub(crate) fn print_block<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  stmts: &[crate::domain::ts_module::stmt::Stmt],
+  stmts: &[crate::domain::ts_module::stmt::Stmt<V>],
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  print_led_block(writer, std::option::Option::None, stmts, projection)
+}
+
+/// Writes a block as `print_block` does, with `lead`, when there is one, on its first line: a block with a lead
+/// is never empty.
+pub(crate) fn print_led_block<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  lead: std::option::Option<&crate::domain::ts_module::stmt::Stmt>,
+  stmts: &[crate::domain::ts_module::stmt::Stmt<V>],
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::OpenBrace);
-  if stmts.is_empty() {
+  if lead.is_none() && stmts.is_empty() {
     writer.token(crate::domain::ts_module::token::Token::CloseBrace);
     return;
   }
   writer.newline();
   writer.indent();
+  if let std::option::Option::Some(first) = lead {
+    crate::domain::ts_module::stmt_printer::print_stmt(writer, first, projection);
+    writer.newline();
+  }
   for stmt in stmts {
     crate::domain::ts_module::stmt_printer::print_stmt(writer, stmt, projection);
     writer.newline();

@@ -44,6 +44,7 @@
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `Expr::OptionalCall` is `Call`, as the optional link is.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` is a primary.
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Expr::Crossing` binds as its value does.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `Precedence::of` takes an expression in any vocabulary; no level changes.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -76,7 +77,9 @@ pub(crate) enum Precedence {
 
 impl Precedence {
   /// The binding strength of `expr` as the printer writes it.
-  pub(crate) fn of(expr: &crate::domain::ts_module::expr::Expr) -> Precedence {
+  pub(crate) fn of<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+    expr: &crate::domain::ts_module::expr::Expr<V>,
+  ) -> Precedence {
     match expr {
       crate::domain::ts_module::expr::Expr::Literal(literal) => Precedence::of_literal(literal),
       crate::domain::ts_module::expr::Expr::Reference(

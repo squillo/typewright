@@ -8,11 +8,12 @@
 //! Revision History
 //! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW leaf, one item per file:
 //!   `print_annotation` and its test moved here from `type_printer.rs`, code unchanged.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_annotation` writes a type in any vocabulary; no printed byte changes.
 
 /// Writes `: Type` for a present annotation in the TypeScript projection, and nothing otherwise.
-pub(crate) fn print_annotation(
+pub(crate) fn print_annotation<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  annotation: std::option::Option<&crate::domain::ts_module::types::TsType>,
+  annotation: std::option::Option<&crate::domain::ts_module::types::TsType<V>>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   if !crate::domain::ts_module::projection::Projection::prints_types(projection) {

@@ -17,6 +17,7 @@
 //! Revision History
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): NEW.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `ClassDecl` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the five accessors are at every vocabulary, for the generic printer and audit; `new` stays Page's.
 
 /// A checked class declaration.
 #[derive(Debug, Clone, PartialEq)]
@@ -108,31 +109,33 @@ impl ClassDecl {
       methods,
     })
   }
+}
 
+impl<V: crate::domain::ts_module::vocabulary::Vocabulary> ClassDecl<V> {
   /// The class's name.
   pub fn name(&self) -> &crate::domain::js_literal::js_ident::JsIdent {
     &self.name
   }
 
   /// The class it extends, if any.
-  pub fn extends(&self) -> std::option::Option<&crate::domain::ts_module::expr::Expr> {
+  pub fn extends(&self) -> std::option::Option<&crate::domain::ts_module::expr::Expr<V>> {
     self.extends.as_ref()
   }
 
   /// The fields, in print order.
-  pub fn fields(&self) -> &[crate::domain::ts_module::class_field::ClassField] {
+  pub fn fields(&self) -> &[crate::domain::ts_module::class_field::ClassField<V>] {
     &self.fields
   }
 
   /// The constructor, if any.
   pub fn constructor(
     &self,
-  ) -> std::option::Option<&crate::domain::ts_module::class_constructor::ClassConstructor> {
+  ) -> std::option::Option<&crate::domain::ts_module::class_constructor::ClassConstructor<V>> {
     self.constructor.as_ref()
   }
 
   /// The methods, in print order.
-  pub fn methods(&self) -> &[crate::domain::ts_module::class_method::ClassMethod] {
+  pub fn methods(&self) -> &[crate::domain::ts_module::class_method::ClassMethod<V>] {
     &self.methods
   }
 }

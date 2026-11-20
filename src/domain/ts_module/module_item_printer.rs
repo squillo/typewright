@@ -24,15 +24,16 @@
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `ModuleItem::ImportType` prints `import type { … } from '…';` in TypeScript and is erased from JavaScript; a JavaScript left with no import or export ends with `export {};`. `is_shown` and `is_module_declaration` are exhaustive; two byte-pin tests.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): `print_items` takes `with_prelude`; when set, the Trusted Types declaration (TypeScript) and the module-private wrapper print after the imports. The declaration is `declare global` when the printed file is a module by its syntax (an import or an export is shown) and `declare var` when it is not: TypeScript reads such a file as a script, where `declare global` is refused (TS2669).
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `export interface` (by `interface_printer`) and `export type Name = T;`, in the TypeScript projection only; both are module declarations, so `is_shown` and `is_module_declaration` stay exhaustive.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the items print in any vocabulary; a `Run` is an IIFE with no lead, and the module's wrapper still prints as a statement of its own after the imports; no printed byte changes.
 
 /// Writes `items`, one per line (`export {};` when there are none).
-pub(crate) fn print_items(
+pub(crate) fn print_items<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  items: &[crate::domain::ts_module::module_item::ModuleItem],
+  items: &[crate::domain::ts_module::module_item::ModuleItem<V>],
   projection: crate::domain::ts_module::projection::Projection,
   with_prelude: bool,
 ) {
-  let shown: std::vec::Vec<&crate::domain::ts_module::module_item::ModuleItem> = items
+  let shown: std::vec::Vec<&crate::domain::ts_module::module_item::ModuleItem<V>> = items
     .iter()
     .filter(|item| is_shown(item, projection))
     .collect();
@@ -89,8 +90,8 @@ fn print_prelude(
 
 /// Whether `item` prints in `projection`: a type import is erased from the JavaScript, and every other item
 /// prints in both.
-fn is_shown(
-  item: &crate::domain::ts_module::module_item::ModuleItem,
+fn is_shown<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  item: &crate::domain::ts_module::module_item::ModuleItem<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) -> bool {
   match item {
@@ -111,7 +112,9 @@ fn is_shown(
 }
 
 /// Whether `item` is an import or an export, which makes a file a module.
-fn is_module_declaration(item: &crate::domain::ts_module::module_item::ModuleItem) -> bool {
+fn is_module_declaration<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  item: &crate::domain::ts_module::module_item::ModuleItem<V>,
+) -> bool {
   match item {
     crate::domain::ts_module::module_item::ModuleItem::Import { .. }
     | crate::domain::ts_module::module_item::ModuleItem::ImportType { .. }
@@ -128,9 +131,9 @@ fn is_module_declaration(item: &crate::domain::ts_module::module_item::ModuleIte
 }
 
 /// Writes one item, without its line break.
-fn print_item(
+fn print_item<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  item: &crate::domain::ts_module::module_item::ModuleItem,
+  item: &crate::domain::ts_module::module_item::ModuleItem<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   match item {
@@ -160,7 +163,12 @@ fn print_item(
       );
     }
     crate::domain::ts_module::module_item::ModuleItem::Run(body) => {
-      crate::domain::ts_module::iife_printer::print_iife(writer, body, projection)
+      crate::domain::ts_module::iife_printer::print_iife(
+        writer,
+        std::option::Option::None,
+        body,
+        projection,
+      )
     }
     crate::domain::ts_module::module_item::ModuleItem::Comment(comment) => {
       crate::domain::ts_module::comment_printer::print_comment(writer, comment)

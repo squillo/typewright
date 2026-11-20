@@ -7,11 +7,12 @@
 //!
 //! Revision History
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): NEW leaf.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_interface` writes an interface in any vocabulary; no printed byte changes.
 
 /// Writes `interface name { … }`, without a line break after the closing brace.
-pub(crate) fn print_interface(
+pub(crate) fn print_interface<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  declared: &crate::domain::ts_module::interface_decl::InterfaceDecl,
+  declared: &crate::domain::ts_module::interface_decl::InterfaceDecl<V>,
 ) {
   writer.token(crate::domain::ts_module::token::Token::Interface);
   writer.space();

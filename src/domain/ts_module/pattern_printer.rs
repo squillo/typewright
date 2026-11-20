@@ -9,11 +9,12 @@
 //!
 //! Revision History
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): NEW.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_pattern` and `print_default` take a pattern in any vocabulary; no printed byte changes.
 
 /// Writes `pattern`.
-pub(crate) fn print_pattern(
+pub(crate) fn print_pattern<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  pattern: &crate::domain::ts_module::pattern::Pattern,
+  pattern: &crate::domain::ts_module::pattern::Pattern<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   match pattern {
@@ -63,9 +64,9 @@ pub(crate) fn print_pattern(
 }
 
 /// Writes ` = default` when there is one.
-fn print_default(
+fn print_default<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  default: std::option::Option<&crate::domain::ts_module::expr::Expr>,
+  default: std::option::Option<&crate::domain::ts_module::expr::Expr<V>>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   if let std::option::Option::Some(value) = default {

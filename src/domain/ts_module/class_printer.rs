@@ -14,11 +14,12 @@
 //!
 //! Revision History
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): NEW.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_class` writes a class in any vocabulary; no printed byte changes.
 
 /// Writes `declared` at the writer's position; it does not end the line.
-pub(crate) fn print_class(
+pub(crate) fn print_class<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  declared: &crate::domain::ts_module::class_decl::ClassDecl,
+  declared: &crate::domain::ts_module::class_decl::ClassDecl<V>,
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::Class);

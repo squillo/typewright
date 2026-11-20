@@ -15,6 +15,7 @@
 //! Revision History
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): NEW.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `InterfaceDecl` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `name` and `members` are at every vocabulary, for the generic printer and audit; `new` stays Page's.
 
 /// `interface name { members }`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -45,14 +46,16 @@ impl InterfaceDecl {
     }
     std::result::Result::Ok(InterfaceDecl { name, members })
   }
+}
 
+impl<V: crate::domain::ts_module::vocabulary::Vocabulary> InterfaceDecl<V> {
   /// The declared name.
   pub fn name(&self) -> &crate::domain::ts_module::type_name::TypeName {
     &self.name
   }
 
   /// The members, in order.
-  pub fn members(&self) -> &[crate::domain::ts_module::type_member::TypeMember] {
+  pub fn members(&self) -> &[crate::domain::ts_module::type_member::TypeMember<V>] {
     &self.members
   }
 }

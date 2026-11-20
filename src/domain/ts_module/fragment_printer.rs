@@ -22,11 +22,12 @@
 //! - 2026-11-09T21:09:07Z @AI(PRD-875-EXT /loop, the STC lane's request for EB-4 Firefox): NEW leaf, one public
 //!   function (`print_fragment`). UNCOMPILED.
 //! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Always"): one test: a sink write in a fragment prints as a block declaring its own wrapper.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_fragment` prints a fragment in any vocabulary, `V` inferred from the fragment, so every caller compiles unchanged; no printed byte changes.
 
 /// Prints `fragment` at `base_indent` levels in `style` and `projection`: its statements one per
 /// line, no wrapper, no trailing line break (the module documentation).
-pub fn print_fragment(
-  fragment: &crate::domain::ts_module::fragment::Fragment,
+pub fn print_fragment<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  fragment: &crate::domain::ts_module::fragment::Fragment<V>,
   base_indent: usize,
   style: crate::domain::ts_module::print_style::PrintStyle,
   projection: crate::domain::ts_module::projection::Projection,

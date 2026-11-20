@@ -22,6 +22,7 @@
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the module paragraph points at the destructuring declarations in place of "destructuring patterns are not modelled"; docs only.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the name is a `js_literal::name::Name` (`Ascii` or `Unicode`); `typed` and `untyped` take any `Into<Name>`, so a `JsIdent` still builds one; `name()` returns the `Name`.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Binding` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `name` and `annotation` are at every vocabulary, for the generic printer and audit; the builders stay Page's.
 
 /// A declared name and its optional type annotation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -65,14 +66,16 @@ impl Binding {
       annotation: std::option::Option::None,
     }
   }
+}
 
+impl<V: crate::domain::ts_module::vocabulary::Vocabulary> Binding<V> {
   /// The bound name.
   pub fn name(&self) -> &crate::domain::js_literal::name::Name {
     &self.name
   }
 
   /// The type annotation, if any.
-  pub fn annotation(&self) -> std::option::Option<&crate::domain::ts_module::types::TsType> {
+  pub fn annotation(&self) -> std::option::Option<&crate::domain::ts_module::types::TsType<V>> {
     self.annotation.as_ref()
   }
 }

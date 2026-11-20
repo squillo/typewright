@@ -39,6 +39,7 @@
 //!   the two script constants of the "kept verbatim" test moved to the refused test, and the variant's
 //!   assertions changed shape (their `script` offsets keep their values).
 //! - 2026-11-18T19:42:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Reserve the name"): `as_printed_expr` (crate-private), the write with its markup passed through the Trusted Types wrapper; it and `as_untyped_expr` share one builder.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `as_printed_expr` gives way to `wrapped_markup`, the wrapper's call at any vocabulary, which the generic printer hands `Vocabulary::sink_expr`; `with_markup` is crate-visible, as `Page`'s answer to it. The printed bytes are unchanged.
 
 /// Markup a sink may be given: an emit-time constant with no `<script` start, or escaped text.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -161,29 +162,14 @@ impl HtmlSinkWrite {
 
   /// The ordinary expression this write is, with its markup as a plain string: an assignment for `innerHTML`
   /// and `outerHTML`, a method call for `insertAdjacentHTML` and `document.write`. Its member names bypass the
-  /// `MemberName` refusal, which is the one place a sink name is allowed. The printer prints
-  /// `as_printed_expr`, which is this with the markup handed through the Trusted Types wrapper.
+  /// `MemberName` refusal, which is the one place a sink name is allowed. The printer prints this with the
+  /// markup handed through the Trusted Types wrapper instead (`wrapped_markup`, through `Vocabulary::sink_expr`).
   pub fn as_untyped_expr(&self) -> crate::domain::ts_module::expr::Expr {
     self.with_markup(|html| crate::domain::ts_module::expr::Expr::string(html.as_str()))
   }
 
-  /// What the printer prints: `as_untyped_expr` with the markup passed through the Trusted Types wrapper,
-  /// `typewright$html('<b>x</b>')`, so the sink receives trusted HTML wherever the browser enforces it (Scott's
-  /// ruling "Always"). Crate-private: the expression holds the wrapper's reserved name
-  /// (`trusted_html_wrapper`), and no public function may return a value that does.
-  pub(crate) fn as_printed_expr(&self) -> crate::domain::ts_module::expr::Expr {
-    self.with_markup(|html| {
-      crate::domain::ts_module::expr::Expr::call(
-        crate::domain::ts_module::expr::Expr::ident(
-          crate::domain::js_literal::js_ident::JsIdent::trusted_html_wrapper(),
-        ),
-        std::vec![crate::domain::ts_module::expr::Expr::string(html.as_str())],
-      )
-    })
-  }
-
-  /// The write as an expression, its markup spelled by `markup`.
-  fn with_markup(
+  /// The write as an expression, its markup spelled by `markup`: `Page`'s answer to `Vocabulary::sink_expr`.
+  pub(crate) fn with_markup(
     &self,
     markup: impl Fn(&TrustedHtml) -> crate::domain::ts_module::expr::Expr,
   ) -> crate::domain::ts_module::expr::Expr {
@@ -228,6 +214,28 @@ impl HtmlSinkWrite {
       | HtmlSinkWrite::InsertAdjacentHtml { html, .. }
       | HtmlSinkWrite::DocumentWrite { html } => html,
     }
+  }
+}
+
+/// What the printer hands a sink write for its markup: the markup passed through the script's Trusted Types
+/// wrapper, `typewright$html('<b>x</b>')`, so the sink receives trusted HTML wherever the browser enforces it
+/// (Scott's ruling "Always"). Built from the variants, so it is at any vocabulary. Crate-private: the expression
+/// holds the wrapper's reserved name (`trusted_html_wrapper`), and no public function may return a value that does.
+pub(crate) fn wrapped_markup<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  html: &TrustedHtml,
+) -> crate::domain::ts_module::expr::Expr<V> {
+  let markup = std::string::String::from(html.as_str());
+  crate::domain::ts_module::expr::Expr::Call {
+    callee: std::boxed::Box::new(crate::domain::ts_module::expr::Expr::Reference(
+      crate::domain::ts_module::reference::Reference::Name(
+        crate::domain::js_literal::js_ident::JsIdent::trusted_html_wrapper().into(),
+      ),
+    )),
+    args: std::vec![crate::domain::ts_module::argument::Argument::Value(
+      crate::domain::ts_module::expr::Expr::Literal(
+        crate::domain::ts_module::literal::Literal::String(markup),
+      ),
+    )],
   }
 }
 

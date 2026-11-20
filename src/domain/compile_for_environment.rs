@@ -9,6 +9,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW, with its tests.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `compile_for_environment` takes a module in any vocabulary, `V` inferred from the module; no answer changes.
 
 /// Compiles `module` for `environment`: the audit first, then the artifact `compile_native` builds. `port`
 /// answers which host call hands code between environments.
@@ -48,8 +49,11 @@
 /// );
 /// # std::result::Result::<(), std::boxed::Box<dyn std::error::Error>>::Ok(())
 /// ```
-pub fn compile_for_environment<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  module: &crate::domain::ts_module::module::TsModule,
+pub fn compile_for_environment<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  module: &crate::domain::ts_module::module::TsModule<V>,
   environment: crate::domain::environment::target_environment::Environment,
   port: &P,
 ) -> std::result::Result<

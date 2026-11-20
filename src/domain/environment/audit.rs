@@ -13,6 +13,10 @@
 //! - where the environment has no DOM, a DOM interface (`Expr::DomClass`, `TsType::Dom`, `TsType::NodeListOf`)
 //!   is refused (`HostType`), and so is an HTML sink write (`HtmlSink`).
 //!
+//! The module may be in any vocabulary: the name a refusal gives an interface, and the element a sink write
+//! writes through (audited as any expression), are the vocabulary's answers (`Vocabulary::interface_text`,
+//! `node_interface_text`, `sink_target`).
+//!
 //! Scope: a name declared anywhere in an enclosing block or function is bound there (the temporal dead zone is
 //! not the audit's concern), so `const document = 1; document` reads the program's own `document`. Imports and a
 //! module's exported declarations bind at module scope.
@@ -30,6 +34,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW, with its tests.
+//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `audit` and its walk take a module in any vocabulary, `V` inferred from the module; an interface is named by `Vocabulary::interface_text` and `node_interface_text`, and a sink's target is `Vocabulary::sink_target`'s; no answer changes.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -51,8 +56,11 @@
 /// std::assert!(typewright::domain::environment::audit::audit(&module, page, &port).is_ok());
 /// # std::result::Result::<(), std::boxed::Box<dyn std::error::Error>>::Ok(())
 /// ```
-pub fn audit<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  module: &crate::domain::ts_module::module::TsModule,
+pub fn audit<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  module: &crate::domain::ts_module::module::TsModule<V>,
   environment: crate::domain::environment::target_environment::Environment,
   port: &P,
 ) -> std::result::Result<(), crate::domain::environment::environment_refusal::EnvironmentRefusal> {
@@ -79,8 +87,8 @@ type Environment = crate::domain::environment::target_environment::Environment;
 type Audited = std::result::Result<(), Refusal>;
 
 /// The names `item` binds at module scope.
-fn item_names(
-  item: &crate::domain::ts_module::module_item::ModuleItem,
+fn item_names<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  item: &crate::domain::ts_module::module_item::ModuleItem<V>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) {
   match item {
@@ -118,8 +126,11 @@ fn item_names(
 }
 
 /// One module item, its names already bound.
-fn module_item<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  item: &crate::domain::ts_module::module_item::ModuleItem,
+fn module_item<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  item: &crate::domain::ts_module::module_item::ModuleItem<V>,
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -161,8 +172,8 @@ fn module_item<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
 }
 
 /// The names the statements of one block bind in it.
-fn declared(
-  stmts: &[crate::domain::ts_module::stmt::Stmt],
+fn declared<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  stmts: &[crate::domain::ts_module::stmt::Stmt<V>],
   bound: &mut std::vec::Vec<std::string::String>,
 ) {
   for one in stmts {
@@ -200,8 +211,8 @@ fn declared(
 }
 
 /// The names `pattern` binds.
-fn pattern_names(
-  pattern: &crate::domain::ts_module::pattern::Pattern,
+fn pattern_names<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  pattern: &crate::domain::ts_module::pattern::Pattern<V>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) {
   match pattern {
@@ -232,8 +243,11 @@ fn pattern_names(
 }
 
 /// The defaults a pattern holds, in source order.
-fn pattern_defaults<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  pattern: &crate::domain::ts_module::pattern::Pattern,
+fn pattern_defaults<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  pattern: &crate::domain::ts_module::pattern::Pattern<V>,
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -262,8 +276,11 @@ fn pattern_defaults<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
 }
 
 /// A block: its own declarations are bound while it is walked, and only then.
-fn block<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  stmts: &[crate::domain::ts_module::stmt::Stmt],
+fn block<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  stmts: &[crate::domain::ts_module::stmt::Stmt<V>],
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -278,10 +295,13 @@ fn block<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
 }
 
 /// A function's parameters and body, the parameters bound in it.
-fn function_body<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  params: &[crate::domain::ts_module::binding::Binding],
-  returns: std::option::Option<&crate::domain::ts_module::types::TsType>,
-  body: &[crate::domain::ts_module::stmt::Stmt],
+fn function_body<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  params: &[crate::domain::ts_module::binding::Binding<V>],
+  returns: std::option::Option<&crate::domain::ts_module::types::TsType<V>>,
+  body: &[crate::domain::ts_module::stmt::Stmt<V>],
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -304,8 +324,11 @@ fn function_body<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
 }
 
 /// A function declaration.
-fn function_decl<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  function: &crate::domain::ts_module::function_decl::FunctionDecl,
+fn function_decl<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  function: &crate::domain::ts_module::function_decl::FunctionDecl<V>,
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -321,8 +344,11 @@ fn function_decl<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
 }
 
 /// A class declaration: what it extends, its fields, its constructor and its methods.
-fn class_decl<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  class: &crate::domain::ts_module::class_decl::ClassDecl,
+fn class_decl<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  class: &crate::domain::ts_module::class_decl::ClassDecl<V>,
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -381,8 +407,11 @@ fn crossing<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
 }
 
 /// One statement, the names of its block already bound.
-fn stmt<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  one: &crate::domain::ts_module::stmt::Stmt,
+fn stmt<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  one: &crate::domain::ts_module::stmt::Stmt<V>,
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -422,15 +451,9 @@ fn stmt<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
       ) {
         return std::result::Result::Err(Refusal::HtmlSink { environment });
       }
-      match sink {
-        crate::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml { target, .. }
-        | crate::domain::ts_module::html_sink::HtmlSinkWrite::OuterHtml { target, .. }
-        | crate::domain::ts_module::html_sink::HtmlSinkWrite::InsertAdjacentHtml {
-          target, ..
-        } => expr(target, environment, port, bound),
-        crate::domain::ts_module::html_sink::HtmlSinkWrite::DocumentWrite { .. } => {
-          std::result::Result::Ok(())
-        }
+      match V::sink_target(sink) {
+        std::option::Option::Some(target) => expr(target, environment, port, bound),
+        std::option::Option::None => std::result::Result::Ok(()),
       }
     }
     crate::domain::ts_module::stmt::Stmt::Comment(_)
@@ -533,8 +556,11 @@ fn stmt<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
 }
 
 /// A `catch` clause: its parameter is bound in its body.
-fn catch<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  clause: &crate::domain::ts_module::try_rest::CatchClause,
+fn catch<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  clause: &crate::domain::ts_module::try_rest::CatchClause<V>,
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -552,8 +578,11 @@ fn catch<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
 }
 
 /// One expression.
-fn expr<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  value: &crate::domain::ts_module::expr::Expr,
+fn expr<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  value: &crate::domain::ts_module::expr::Expr<V>,
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -595,7 +624,7 @@ fn expr<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
       expr(right, environment, port, bound)
     }
     crate::domain::ts_module::expr::Expr::DomClass(interface) => {
-      host_type(environment, interface.text())
+      host_type(environment, V::interface_text(interface))
     }
     crate::domain::ts_module::expr::Expr::Object(entries) => entries
       .iter()
@@ -633,8 +662,11 @@ fn expr<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
 }
 
 /// Each argument's value, in order.
-fn arguments<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  args: &[crate::domain::ts_module::argument::Argument],
+fn arguments<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  args: &[crate::domain::ts_module::argument::Argument<V>],
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -648,8 +680,11 @@ fn arguments<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
 }
 
 /// A read or a write target; `true` when it is a chain rooted at a free name the capability table knows.
-fn reference<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  target: &crate::domain::ts_module::reference::Reference,
+fn reference<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  target: &crate::domain::ts_module::reference::Reference<V>,
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -698,8 +733,11 @@ fn reference<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
 }
 
 /// An expression a member is read from; `true` when it is a chain rooted at a free name the table knows.
-fn access<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
-  value: &crate::domain::ts_module::expr::Expr,
+fn access<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  value: &crate::domain::ts_module::expr::Expr<V>,
   environment: Environment,
   port: &P,
   bound: &mut std::vec::Vec<std::string::String>,
@@ -734,8 +772,8 @@ fn member(spelled: &str, environment: Environment) -> Audited {
 }
 
 /// A binding's annotation, when it has one.
-fn binding_type(
-  binding: &crate::domain::ts_module::binding::Binding,
+fn binding_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  binding: &crate::domain::ts_module::binding::Binding<V>,
   environment: Environment,
 ) -> Audited {
   binding
@@ -745,13 +783,16 @@ fn binding_type(
 }
 
 /// One type: a DOM interface in it is refused where there is no DOM.
-fn ty(declared: &crate::domain::ts_module::types::TsType, environment: Environment) -> Audited {
+fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  declared: &crate::domain::ts_module::types::TsType<V>,
+  environment: Environment,
+) -> Audited {
   match declared {
     crate::domain::ts_module::types::TsType::Dom(interface) => {
-      host_type(environment, interface.text())
+      host_type(environment, V::interface_text(interface))
     }
     crate::domain::ts_module::types::TsType::NodeListOf(node) => {
-      host_type(environment, node.interface().text())
+      host_type(environment, V::node_interface_text(node))
     }
     crate::domain::ts_module::types::TsType::Union(left, right) => {
       ty(left, environment)?;
