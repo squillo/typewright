@@ -6,8 +6,9 @@
 //!
 //! - Typed layer: `click_handler`, `media_listeners` and `primary_click_gate` are built ONLY
 //!   through `rust`.
-//! - Model form: `es_module_pair` is built from the model's `ModuleItem` forms, because the typed
-//!   layer does not cover ES module structure yet.
+//! - Model form: `es_module_pair` and `theme_hook` are built from the model's `ModuleItem` forms, because
+//!   the typed layer does not cover ES module structure yet. `theme_hook` is a SvelteKit server hook that
+//!   applies a theme from a query parameter or a cookie only when it is `dark`, `light` or `system`.
 //! - Practical applications: eight small programs, each named for the problem it solves. They are
 //!   built from the shared kit `l0` (the body model's builders, with the constructs slated for
 //!   removal kept in one place), and `unmute` is the only typed one. The other seven are L0
@@ -32,6 +33,7 @@
 //! - 2026-11-05T14:30:44Z @AI(PRD-875-EXT D0): `l0` and the eight practical applications declared
 //!   LAST-POSITION; the intro now names three kinds of example instead of four.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T00:53:31Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145 "TypeWright prints fix now"): `theme_hook` declared, appended last, a second model-form example.
 
 pub mod click_handler;
 pub mod media_listeners;
@@ -54,3 +56,6 @@ pub mod disclosure;
 
 pub mod autosave;
 pub mod load_more;
+
+// PRD-875-EXT, the closed theme read (2026-11-20), appended last.
+pub mod theme_hook;

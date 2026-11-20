@@ -9,6 +9,7 @@
 //! - 2026-10-23T19:12:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T00:53:31Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145 "TypeWright prints fix now"): `typewright::examples::theme_hook` pinned in both projections and written to the corpus as the module pair `theme_hook`.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -133,5 +134,35 @@ fn the_modules_are_emitted_as_module_pairs_with_the_generators_own_bytes()
     std::assert_eq!(std::fs::read_to_string(typescript)?, program.artifact.ts());
     std::assert_eq!(std::fs::read_to_string(javascript)?, program.artifact.js());
   }
+  std::result::Result::Ok(())
+}
+
+/// `hooks.server.ts` in TypeScript, byte for byte.
+const THEME_HOOK_TS: &str = "import { sequence } from '@sveltejs/kit/hooks';\nimport type { Handle } from '@sveltejs/kit';\nexport const handle: Handle = sequence(async (input) => {\n  const newTheme = input.event.url.searchParams.get('theme');\n  const cookieTheme = input.event.cookies.get('colortheme');\n  const theme = newTheme || cookieTheme;\n  if (theme === 'dark' || theme === 'light' || theme === 'system') {\n    return await input.resolve(input.event, { transformPageChunk: (chunk) => {\n      return chunk.html.replace('data-theme=\"\"', `data-theme=\"${theme}\"`);\n    } });\n  }\n  return await input.resolve(input.event);\n});\n";
+/// `hooks.server.ts` in JavaScript, byte for byte: the type import and the annotation erased.
+const THEME_HOOK_JS: &str = "import { sequence } from '@sveltejs/kit/hooks';\nexport const handle = sequence(async (input) => {\n  const newTheme = input.event.url.searchParams.get('theme');\n  const cookieTheme = input.event.cookies.get('colortheme');\n  const theme = newTheme || cookieTheme;\n  if (theme === 'dark' || theme === 'light' || theme === 'system') {\n    return await input.resolve(input.event, { transformPageChunk: (chunk) => {\n      return chunk.html.replace('data-theme=\"\"', `data-theme=\"${theme}\"`);\n    } });\n  }\n  return await input.resolve(input.event);\n});\n";
+
+#[test]
+fn the_theme_hook_applies_only_the_three_themes_and_is_written_for_the_oracle()
+-> std::result::Result<(), Failure> {
+  // Test: the SvelteKit hook prints exactly the pinned text in each projection: the theme is read from the query,
+  // then the cookie, and written into `data-theme` only inside `if (theme === 'dark' || theme === 'light' ||
+  // theme === 'system')`; any other value resolves the page untouched. The pair is written to the corpus as the
+  // module pair `theme_hook`, holding the artifact's own bytes.
+  // Justification: Scott's ruling Q145 (2026-11-20) and the closed read of the Nimble runtime chapter (§9.2,
+  // NORMATIVE): the shipped hook wrote a raw query or cookie value into an attribute by string replacement, an
+  // attribute-injection sink. The closed read is the fix, so its exact bytes are pinned, and the oracle parses both
+  // projections and checks the JavaScript is the TypeScript with its types erased.
+  let module = typewright::examples::theme_hook::hooks_server()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), THEME_HOOK_TS);
+  std::assert_eq!(artifact.js(), THEME_HOOK_JS);
+  std::assert_eq!(
+    artifact.kind(),
+    typewright::domain::artifact::script_kind::ScriptKind::Module
+  );
+  let (typescript, javascript) = corpus::emit("theme_hook", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, THEME_HOOK_TS);
+  std::assert_eq!(std::fs::read_to_string(javascript)?, THEME_HOOK_JS);
   std::result::Result::Ok(())
 }
