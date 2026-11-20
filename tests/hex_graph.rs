@@ -11,6 +11,7 @@
 //!   presence list (16 to 17); no entry changed.
 //! - 2026-11-18T23:12:58Z @AI(PRD-875-EXT lane H, hexser 0.6 to 0.7, on Scott's word "Yes, all ten in 1.1.70, in parallel"): the graph cell `the_architecture_graph_has_no_findings`, with an arm that shows the reader reports a dangling edge.
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Port + two adapters"): the cell `each_crossing_adapter_proves_the_crossing_port`, with an arm that shows the edge check can fail.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -196,4 +197,48 @@ fn the_architecture_graph_has_no_findings() {
       relationship: hexser::Relationship::Depends,
     }]
   );
+}
+
+#[test]
+fn each_crossing_adapter_proves_the_crossing_port() {
+  // Test: `CrossingPortNode` answers as a Port-layer OutputPort node and `ChromiumScripting` and
+  // `WebExtensionScripting` as Adapter-layer nodes, each of the three is in hexser's inventory, and the graph
+  // hexser builds holds an `Implements` edge from each adapter onto the port; no adapter has one onto a node it
+  // does not implement.
+  // Justification: Scott's ruling "Port + two adapters" puts the vendor spelling of `executeScript` behind a
+  // port; `implements(...)` compiles only when the adapter implements `CrossingPort`, and this cell proves the
+  // edge reached the graph. A derive names its node by the full type path, so each is asked for itself rather
+  // than looked up by a short name. The last assertion is the must-fail arm.
+  let in_inventory = |info: &hexser::registry::NodeInfo| {
+    hexser::registry::inventory_integration::iter_components()
+      .any(|entry| entry.node_info().type_name == info.type_name)
+  };
+  let port =
+    <typewright::ports::crossing_port_node::CrossingPortNode as hexser::registry::Registrable>::node_info();
+  std::assert_eq!(port.layer, hexser::Layer::Port);
+  std::assert_eq!(port.role, hexser::Role::OutputPort);
+  std::assert!(
+    in_inventory(&port),
+    "the crossing port is not in hexser's inventory"
+  );
+  for adapter in [
+    <typewright::adapters::chromium_scripting::ChromiumScripting as hexser::registry::Registrable>::node_info(),
+    <typewright::adapters::web_extension_scripting::WebExtensionScripting as hexser::registry::Registrable>::node_info(),
+  ] {
+    std::assert_eq!(adapter.layer, hexser::Layer::Adapter, "{}", adapter.type_name);
+    std::assert!(in_inventory(&adapter), "{} is not in hexser's inventory", adapter.type_name);
+  }
+  let graph = hexser::registry::ComponentRegistry::build_graph();
+  std::assert!(hexser::templates::implements_edge_exists::<
+    typewright::adapters::chromium_scripting::ChromiumScripting,
+    typewright::ports::crossing_port_node::CrossingPortNode,
+  >(&graph));
+  std::assert!(hexser::templates::implements_edge_exists::<
+    typewright::adapters::web_extension_scripting::WebExtensionScripting,
+    typewright::ports::crossing_port_node::CrossingPortNode,
+  >(&graph));
+  std::assert!(!hexser::templates::implements_edge_exists::<
+    typewright::adapters::chromium_scripting::ChromiumScripting,
+    typewright::domain::ts_module::module::TsModule,
+  >(&graph));
 }

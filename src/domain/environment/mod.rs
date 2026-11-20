@@ -13,8 +13,13 @@
 //!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-10 E1): NEW.
+//! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `environment_refusal` and `audit`, appended last.
 
 pub mod capability;
 pub mod capability_members;
 pub mod environment_profile;
 pub mod target_environment;
+
+// PRD-875-EXT TW-10 E2, the capability audit (2026-11-20), appended last.
+pub mod audit;
+pub mod environment_refusal;

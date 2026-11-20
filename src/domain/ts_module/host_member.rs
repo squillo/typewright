@@ -16,6 +16,7 @@
 //! - 2026-11-08T20:48:07Z @AI(PRD-875-EXT W6 landing lane A): 85 new member consts (90 in all) in six groups: page and elements, window/CSS/observers, geometry and animation, chrome extension, language built-ins, array methods. Shared spellings are one const each; `eval` is withheld; tests pin every spelling, the model's acceptance, the identifier subset, uniqueness, group coverage and the HTML sink list.
 //! - 2026-11-08T22:55:00Z @AI(PRD-875-EXT W6 addendum to 207189): 4 member consts appended LAST (`getOwnPropertyDescriptor`, `value`, `WeakMap`, `getPrototypeOf`), 94 in all, into the language built-ins group; `WeakMap` joins the identifier subset (15). One const per spelling: none of the four existed.
 //! - 2026-11-09T01:26:41Z @AI(PRD-875-EXT W6 verify L3): comment only. A section comment before the four consts appended LAST says they are language built-ins (the test group that lists them), not array methods.
+//! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `BROWSER`, the WebExtensions namespace, appended LAST (95 in all), in the extension group beside `CHROME`.
 
 /// `target.addEventListener(event, listener, capture)`: registers a listener on an event target.
 pub const ADD_EVENT_LISTENER: &str = "addEventListener";
@@ -320,6 +321,10 @@ pub const WEAK_MAP: &str = "WeakMap";
 /// `Reflect.getPrototypeOf(target)`: reads an object's prototype.
 pub const REFLECT_GET_PROTOTYPE_OF: &str = "getPrototypeOf";
 
+/// The global `browser`: the WebExtensions API namespace (Firefox, Safari) inside a browser extension, where a
+/// Chromium browser spells it `chrome`. Appended last.
+pub const BROWSER: &str = "browser";
+
 #[cfg(test)]
 mod tests {
   type Outcome = std::result::Result<(), std::boxed::Box<dyn std::error::Error>>;
@@ -424,10 +429,11 @@ mod tests {
     ]
   }
 
-  /// The `chrome.scripting` and `chrome.runtime` members.
+  /// The `chrome.scripting` and `chrome.runtime` members, and the `browser` namespace.
   fn chrome_extension() -> Pairs {
     &[
       (super::CHROME, "chrome"),
+      (super::BROWSER, "browser"),
       (super::EXECUTE_SCRIPT, "executeScript"),
       (super::SCRIPTING, "scripting"),
       (super::INJECTION_ARGS, "args"),
@@ -515,7 +521,7 @@ mod tests {
 
   #[test]
   fn each_new_member_is_spelled_as_the_platform_spells_it() {
-    // Test: each of the 89 added consts equals the spelling written beside it, character for
+    // Test: each of the 90 added consts equals the spelling written beside it, character for
     // character, in the DOM, `chrome`, geometry and language groups.
     // Justification: a wrong letter prints a page that calls a member that does not exist, and the
     // pair in the group names which const is wrong; no other test says so.
@@ -528,7 +534,7 @@ mod tests {
 
   #[test]
   fn every_spelling_is_a_name_the_model_accepts() -> Outcome {
-    // Test: the model takes all 94 spellings as member names, the reserved word `delete` included.
+    // Test: the model takes all 95 spellings as member names, the reserved word `delete` included.
     // Justification: the consts are the only place the spellings live, so each must build; a
     // spelling that is an HTML sink name would be refused here too.
     for name in every_spelling() {
@@ -539,12 +545,13 @@ mod tests {
 
   #[test]
   fn every_global_member_is_also_an_identifier_and_delete_is_only_a_member() -> Outcome {
-    // Test: the 15 members that are also JavaScript identifiers pass the identifier check, and the
+    // Test: the 16 members that are also JavaScript identifiers pass the identifier check, and the
     // reserved word `delete` does not.
-    // Justification: these 15 are read as plain globals, so each must be a valid binding name; the
+    // Justification: these 16 are read as plain globals, so each must be a valid binding name; the
     // `delete` row pins why `MAP_DELETE` is left out of the loop (a member name only).
     for name in [
       super::CHROME,
+      super::BROWSER,
       super::DOCUMENT,
       super::GLOBAL_THIS,
       super::JSON,

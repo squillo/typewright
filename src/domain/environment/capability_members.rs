@@ -10,6 +10,7 @@
 //!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-10 E1): NEW.
+//! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `BROWSER` joins ExtensionRuntime, beside `CHROME`.
 
 /// The host member names `capability` covers, in a fixed order.
 pub const fn capability_members(
@@ -115,6 +116,7 @@ pub const fn capability_members(
       crate::domain::ts_module::host_member::CHROME,
       crate::domain::ts_module::host_member::DOCUMENT_ID,
       crate::domain::ts_module::host_member::PORT_SENDER,
+      crate::domain::ts_module::host_member::BROWSER,
     ],
     crate::domain::environment::capability::Capability::ExtensionScripting => &[
       crate::domain::ts_module::host_member::SCRIPTING,

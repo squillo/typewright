@@ -1,9 +1,12 @@
 //! The crate's hexser registration: the domain value objects, as nodes of the hexagonal graph.
 //!
-//! The generator's hexagonal shape (SQUILLO_BOOK ch15 §527 "Hexagonal shape") is: everything in this crate is
-//! DOMAIN; there is one port, `ScriptExecutorPort`, reserved and not minted (`ports`); the adapters (the Boa
-//! executor, the QA executors) live in other crates and depend on this one, never the reverse; and only
-//! composition roots (tests, QA bins) construct an adapter.
+//! The generator's hexagonal shape (SQUILLO_BOOK ch15 §527 "Hexagonal shape") is: the model, the printers and
+//! the capability audit are DOMAIN; the one port, `CrossingPort` (`ports::crossing_port`, TW-10 E2), answers
+//! which host call hands code between environments, and its two adapters (`adapters`) are vendor data that
+//! depend on the core, never the reverse; `ScriptExecutorPort` is reserved and not minted (`ports`); the
+//! executors (the Boa executor, the QA executors) live in other crates and depend on this one, never the
+//! reverse; and only composition roots (tests, QA bins, a consumer's) construct an adapter. The port and its
+//! adapters register themselves through hexser's derives in their own files (`HexPort`, `HexAdapter`).
 //!
 //! This file registers the domain half through hexser's EXPORTED macro, `hexser::hex_register_domain!(T,
 //! Role)`, which implements `hexser::registry::Registrable` for the type and submits it to hexser's inventory.
@@ -25,6 +28,7 @@
 //!   registered through `hexser::hex_register_domain!`; the doc states the shape and what is left out.
 //! - 2026-11-18T16:40:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's word "Yes, register Name"): `Name` registered, last.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T05:35:07Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Port + two adapters"): docs only. The shape names the crossing port and its two adapters; no registration changed.
 
 hexser::hex_register_domain!(
   crate::domain::artifact::script_artifact::ScriptArtifact,

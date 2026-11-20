@@ -110,6 +110,7 @@
 //! - 2026-11-08T21:58:36Z @AI(PRD-875-EXT W6 landing): docs only. The typed-layer sentence names the `transitionend` and
 //!   `transitioncancel` event keys the W6 landing added.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `adapters`, appended last.
 
 #![forbid(unsafe_code)]
 
@@ -121,3 +122,5 @@ pub mod hex_arch;
 pub mod ports;
 // PRD-875-EXT (2026-11-19, Scott's rulings "Move and re-pin" and "Move now, first"), appended last: the typed layer.
 pub mod rust;
+// PRD-875-EXT TW-10 E2 (2026-11-20, Scott's ruling "Port + two adapters"), appended last: the vendor adapters.
+pub mod adapters;

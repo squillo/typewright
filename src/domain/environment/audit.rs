@@ -1,0 +1,1320 @@
+//! `audit`: whether a finished program can run in the environment it is built for (TW-10 E2).
+//!
+//! The audit walks a `TsModule` in source order and answers with the FIRST `EnvironmentRefusal`, or `Ok`. It
+//! judges by ROOT AND CHAIN (Scott's ruling "Root and chain", 2026-11-20):
+//!
+//! - a FREE name, one the program does not bind, whose spelling the capability table (`capability_members`)
+//!   files under a capability the environment lacks, is refused (`Global`): `document` in a service worker;
+//! - along a chain of member reads rooted at a free name the table knows, each member spelling is judged the
+//!   same way (`Member`): `chrome.scripting` needs ExtensionScripting, and `globalThis.document` needs the DOM.
+//!   A string or a position key keeps the chain; a chain ends at a call, a computed key, or any other
+//!   expression. A member read on anything else is never judged, so `response.body` stays legal wherever
+//!   `response` came from;
+//! - where the environment has no DOM, a DOM interface (`Expr::DomClass`, `TsType::Dom`, `TsType::NodeListOf`)
+//!   is refused (`HostType`), and so is an HTML sink write (`HtmlSink`).
+//!
+//! Scope: a name declared anywhere in an enclosing block or function is bound there (the temporal dead zone is
+//! not the audit's concern), so `const document = 1; document` reads the program's own `document`. Imports and a
+//! module's exported declarations bind at module scope.
+//!
+//! CROSSINGS (Scott's rulings "Typed crossing marker" and "Stmt marker too"): `Expr::Crossing` and
+//! `Stmt::CrossingFunction` mark code that runs in another environment, such as the function an extension's
+//! service worker hands to `executeScript`. A crossing is allowed only where the crossing port names a host call
+//! that hands code from the current environment to the marked one (`Crossing` otherwise), and what it marks is
+//! audited against the marked environment in a FRESH scope: the browser serializes the function and runs it
+//! there, so it does not close over the names around it. A crossing function's own name is bound where it is
+//! declared, as any declaration's is. Which host call does the handing is the vendor's business, so it is asked
+//! of the port (`ports::crossing_port`), never spelled here.
+//!
+//! NOT JUDGED: a member read through a computed key on a host global, and what a value is at run time.
+//!
+//! Revision History
+//! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW, with its tests.
+
+/// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
+/// crossings a host call makes; the consumer's composition root chooses it.
+///
+/// ```
+/// let module = typewright::domain::ts_module::module::TsModule::iife(
+///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+///   typewright::domain::ts_module::print_style::PrintStyle::HouseClassic,
+///   std::vec![typewright::domain::ts_module::stmt::Stmt::Expression(
+///     typewright::domain::ts_module::expr::Expr::ident(
+///       typewright::domain::js_literal::js_ident::JsIdent::new("document")?,
+///     ),
+///   )],
+/// );
+/// let worker = typewright::domain::environment::target_environment::Environment::ServiceWorker;
+/// let port = typewright::adapters::chromium_scripting::ChromiumScripting;
+/// std::assert!(typewright::domain::environment::audit::audit(&module, worker, &port).is_err());
+/// let page = typewright::domain::environment::target_environment::Environment::Page;
+/// std::assert!(typewright::domain::environment::audit::audit(&module, page, &port).is_ok());
+/// # std::result::Result::<(), std::boxed::Box<dyn std::error::Error>>::Ok(())
+/// ```
+pub fn audit<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  module: &crate::domain::ts_module::module::TsModule,
+  environment: crate::domain::environment::target_environment::Environment,
+  port: &P,
+) -> std::result::Result<(), crate::domain::environment::environment_refusal::EnvironmentRefusal> {
+  let mut bound = std::vec::Vec::new();
+  match module.items() {
+    std::option::Option::Some(items) => {
+      for item in items {
+        item_names(item, &mut bound);
+      }
+      for item in items {
+        module_item(item, environment, port, &mut bound)?;
+      }
+      std::result::Result::Ok(())
+    }
+    std::option::Option::None => block(module.body(), environment, port, &mut bound),
+  }
+}
+
+/// The refusal type, named once.
+type Refusal = crate::domain::environment::environment_refusal::EnvironmentRefusal;
+/// The environment type, named once.
+type Environment = crate::domain::environment::target_environment::Environment;
+/// The audit's answer for one part.
+type Audited = std::result::Result<(), Refusal>;
+
+/// The names `item` binds at module scope.
+fn item_names(
+  item: &crate::domain::ts_module::module_item::ModuleItem,
+  bound: &mut std::vec::Vec<std::string::String>,
+) {
+  match item {
+    crate::domain::ts_module::module_item::ModuleItem::Import { clause, .. } => match clause {
+      crate::domain::ts_module::import_clause::ImportClause::SideEffect => {}
+      crate::domain::ts_module::import_clause::ImportClause::Named(names) => {
+        bound.extend(
+          names
+            .iter()
+            .map(|name| std::string::String::from(name.local().as_str())),
+        );
+      }
+      crate::domain::ts_module::import_clause::ImportClause::Default(local)
+      | crate::domain::ts_module::import_clause::ImportClause::Namespace(local) => {
+        bound.push(std::string::String::from(local.as_str()));
+      }
+    },
+    crate::domain::ts_module::module_item::ModuleItem::ExportConst { binding, .. }
+    | crate::domain::ts_module::module_item::ModuleItem::ExportLet { binding, .. } => {
+      bound.push(std::string::String::from(binding.name().as_str()));
+    }
+    crate::domain::ts_module::module_item::ModuleItem::Run(stmts) => declared(stmts, bound),
+    crate::domain::ts_module::module_item::ModuleItem::ExportFunction(function) => {
+      bound.push(std::string::String::from(function.name.as_str()));
+    }
+    crate::domain::ts_module::module_item::ModuleItem::ExportClass(class) => {
+      bound.push(std::string::String::from(class.name().as_str()));
+    }
+    crate::domain::ts_module::module_item::ModuleItem::Comment(_)
+    | crate::domain::ts_module::module_item::ModuleItem::ExportDefault(_)
+    | crate::domain::ts_module::module_item::ModuleItem::ImportType { .. }
+    | crate::domain::ts_module::module_item::ModuleItem::ExportInterface(_)
+    | crate::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(_) => {}
+  }
+}
+
+/// One module item, its names already bound.
+fn module_item<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  item: &crate::domain::ts_module::module_item::ModuleItem,
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> Audited {
+  match item {
+    crate::domain::ts_module::module_item::ModuleItem::Import { .. }
+    | crate::domain::ts_module::module_item::ModuleItem::ImportType { .. }
+    | crate::domain::ts_module::module_item::ModuleItem::Comment(_) => std::result::Result::Ok(()),
+    crate::domain::ts_module::module_item::ModuleItem::ExportConst { binding, init } => {
+      binding_type(binding, environment)?;
+      expr(init, environment, port, bound)
+    }
+    crate::domain::ts_module::module_item::ModuleItem::ExportLet { binding, init } => {
+      binding_type(binding, environment)?;
+      init
+        .iter()
+        .try_for_each(|value| expr(value, environment, port, bound))
+    }
+    crate::domain::ts_module::module_item::ModuleItem::Run(stmts) => stmts
+      .iter()
+      .try_for_each(|one| stmt(one, environment, port, bound)),
+    crate::domain::ts_module::module_item::ModuleItem::ExportFunction(function) => {
+      function_decl(function, environment, port, bound)
+    }
+    crate::domain::ts_module::module_item::ModuleItem::ExportDefault(value) => {
+      expr(value, environment, port, bound)
+    }
+    crate::domain::ts_module::module_item::ModuleItem::ExportClass(class) => {
+      class_decl(class, environment, port, bound)
+    }
+    crate::domain::ts_module::module_item::ModuleItem::ExportInterface(interface) => interface
+      .members()
+      .iter()
+      .try_for_each(|member| ty(&member.ty, environment)),
+    crate::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(alias) => {
+      ty(alias.aliased(), environment)
+    }
+  }
+}
+
+/// The names the statements of one block bind in it.
+fn declared(
+  stmts: &[crate::domain::ts_module::stmt::Stmt],
+  bound: &mut std::vec::Vec<std::string::String>,
+) {
+  for one in stmts {
+    match one {
+      crate::domain::ts_module::stmt::Stmt::Const { binding, .. }
+      | crate::domain::ts_module::stmt::Stmt::Let { binding, .. } => {
+        bound.push(std::string::String::from(binding.name().as_str()));
+      }
+      crate::domain::ts_module::stmt::Stmt::Function(function)
+      | crate::domain::ts_module::stmt::Stmt::CrossingFunction { function, .. } => {
+        bound.push(std::string::String::from(function.name.as_str()));
+      }
+      crate::domain::ts_module::stmt::Stmt::Class(class) => {
+        bound.push(std::string::String::from(class.name().as_str()));
+      }
+      crate::domain::ts_module::stmt::Stmt::ConstPattern { pattern, .. }
+      | crate::domain::ts_module::stmt::Stmt::LetPattern { pattern, .. } => {
+        pattern_names(pattern.pattern(), bound);
+      }
+      crate::domain::ts_module::stmt::Stmt::Expression(_)
+      | crate::domain::ts_module::stmt::Stmt::If { .. }
+      | crate::domain::ts_module::stmt::Stmt::Return(_)
+      | crate::domain::ts_module::stmt::Stmt::Block(_)
+      | crate::domain::ts_module::stmt::Stmt::HtmlSink(_)
+      | crate::domain::ts_module::stmt::Stmt::Comment(_)
+      | crate::domain::ts_module::stmt::Stmt::Throw(_)
+      | crate::domain::ts_module::stmt::Stmt::Try { .. }
+      | crate::domain::ts_module::stmt::Stmt::ForOf { .. }
+      | crate::domain::ts_module::stmt::Stmt::While { .. }
+      | crate::domain::ts_module::stmt::Stmt::Break
+      | crate::domain::ts_module::stmt::Stmt::Continue
+      | crate::domain::ts_module::stmt::Stmt::Switch { .. } => {}
+    }
+  }
+}
+
+/// The names `pattern` binds.
+fn pattern_names(
+  pattern: &crate::domain::ts_module::pattern::Pattern,
+  bound: &mut std::vec::Vec<std::string::String>,
+) {
+  match pattern {
+    crate::domain::ts_module::pattern::Pattern::Name(name) => {
+      bound.push(std::string::String::from(name.as_str()));
+    }
+    crate::domain::ts_module::pattern::Pattern::Object { properties, rest } => {
+      for property in properties {
+        pattern_names(&property.value, bound);
+      }
+      bound.extend(
+        rest
+          .iter()
+          .map(|name| std::string::String::from(name.as_str())),
+      );
+    }
+    crate::domain::ts_module::pattern::Pattern::Array { elements, rest } => {
+      for element in elements.iter().flatten() {
+        pattern_names(&element.value, bound);
+      }
+      bound.extend(
+        rest
+          .iter()
+          .map(|name| std::string::String::from(name.as_str())),
+      );
+    }
+  }
+}
+
+/// The defaults a pattern holds, in source order.
+fn pattern_defaults<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  pattern: &crate::domain::ts_module::pattern::Pattern,
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> Audited {
+  match pattern {
+    crate::domain::ts_module::pattern::Pattern::Name(_) => std::result::Result::Ok(()),
+    crate::domain::ts_module::pattern::Pattern::Object { properties, .. } => {
+      properties.iter().try_for_each(|property| {
+        pattern_defaults(&property.value, environment, port, bound)?;
+        property
+          .default
+          .iter()
+          .try_for_each(|value| expr(value, environment, port, bound))
+      })
+    }
+    crate::domain::ts_module::pattern::Pattern::Array { elements, .. } => {
+      elements.iter().flatten().try_for_each(|element| {
+        pattern_defaults(&element.value, environment, port, bound)?;
+        element
+          .default
+          .iter()
+          .try_for_each(|value| expr(value, environment, port, bound))
+      })
+    }
+  }
+}
+
+/// A block: its own declarations are bound while it is walked, and only then.
+fn block<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  stmts: &[crate::domain::ts_module::stmt::Stmt],
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> Audited {
+  let outer = bound.len();
+  declared(stmts, bound);
+  let answer = stmts
+    .iter()
+    .try_for_each(|one| stmt(one, environment, port, bound));
+  bound.truncate(outer);
+  answer
+}
+
+/// A function's parameters and body, the parameters bound in it.
+fn function_body<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  params: &[crate::domain::ts_module::binding::Binding],
+  returns: std::option::Option<&crate::domain::ts_module::types::TsType>,
+  body: &[crate::domain::ts_module::stmt::Stmt],
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> Audited {
+  for param in params {
+    binding_type(param, environment)?;
+  }
+  returns
+    .iter()
+    .try_for_each(|returned| ty(returned, environment))?;
+  let outer = bound.len();
+  bound.extend(
+    params
+      .iter()
+      .map(|param| std::string::String::from(param.name().as_str())),
+  );
+  let answer = block(body, environment, port, bound);
+  bound.truncate(outer);
+  answer
+}
+
+/// A function declaration.
+fn function_decl<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  function: &crate::domain::ts_module::function_decl::FunctionDecl,
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> Audited {
+  function_body(
+    &function.params,
+    function.returns.as_ref(),
+    &function.body,
+    environment,
+    port,
+    bound,
+  )
+}
+
+/// A class declaration: what it extends, its fields, its constructor and its methods.
+fn class_decl<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  class: &crate::domain::ts_module::class_decl::ClassDecl,
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> Audited {
+  class
+    .extends()
+    .iter()
+    .try_for_each(|base| expr(base, environment, port, bound))?;
+  for field in class.fields() {
+    field
+      .ty
+      .iter()
+      .try_for_each(|declared| ty(declared, environment))?;
+    field
+      .init
+      .iter()
+      .try_for_each(|value| expr(value, environment, port, bound))?;
+  }
+  if let std::option::Option::Some(constructor) = class.constructor() {
+    if let std::option::Option::Some(args) = &constructor.super_args {
+      args
+        .iter()
+        .try_for_each(|value| expr(value, environment, port, bound))?;
+    }
+    function_body(
+      &constructor.params,
+      std::option::Option::None,
+      &constructor.body,
+      environment,
+      port,
+      bound,
+    )?;
+  }
+  class.methods().iter().try_for_each(|method| {
+    function_body(
+      &method.params,
+      method.returns.as_ref(),
+      &method.body,
+      environment,
+      port,
+      bound,
+    )
+  })
+}
+
+/// Whether the crossing port names a host call that hands code from `from` to `to`.
+fn crossing<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  from: Environment,
+  to: Environment,
+  port: &P,
+) -> Audited {
+  match port.hands(from, to) {
+    std::option::Option::Some(_) => std::result::Result::Ok(()),
+    std::option::Option::None => std::result::Result::Err(Refusal::Crossing { from, to }),
+  }
+}
+
+/// One statement, the names of its block already bound.
+fn stmt<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  one: &crate::domain::ts_module::stmt::Stmt,
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> Audited {
+  match one {
+    crate::domain::ts_module::stmt::Stmt::Const { binding, init } => {
+      binding_type(binding, environment)?;
+      expr(init, environment, port, bound)
+    }
+    crate::domain::ts_module::stmt::Stmt::Let { binding, init } => {
+      binding_type(binding, environment)?;
+      init
+        .iter()
+        .try_for_each(|value| expr(value, environment, port, bound))
+    }
+    crate::domain::ts_module::stmt::Stmt::Expression(value)
+    | crate::domain::ts_module::stmt::Stmt::Throw(value) => expr(value, environment, port, bound),
+    crate::domain::ts_module::stmt::Stmt::If {
+      test,
+      consequent,
+      alternate,
+    } => {
+      expr(test, environment, port, bound)?;
+      block(consequent, environment, port, bound)?;
+      alternate
+        .iter()
+        .try_for_each(|otherwise| block(otherwise, environment, port, bound))
+    }
+    crate::domain::ts_module::stmt::Stmt::Return(value) => value
+      .iter()
+      .try_for_each(|returned| expr(returned, environment, port, bound)),
+    crate::domain::ts_module::stmt::Stmt::Block(stmts) => block(stmts, environment, port, bound),
+    crate::domain::ts_module::stmt::Stmt::HtmlSink(sink) => {
+      if !profile_has(
+        environment,
+        crate::domain::environment::capability::Capability::Dom,
+      ) {
+        return std::result::Result::Err(Refusal::HtmlSink { environment });
+      }
+      match sink {
+        crate::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml { target, .. }
+        | crate::domain::ts_module::html_sink::HtmlSinkWrite::OuterHtml { target, .. }
+        | crate::domain::ts_module::html_sink::HtmlSinkWrite::InsertAdjacentHtml {
+          target, ..
+        } => expr(target, environment, port, bound),
+        crate::domain::ts_module::html_sink::HtmlSinkWrite::DocumentWrite { .. } => {
+          std::result::Result::Ok(())
+        }
+      }
+    }
+    crate::domain::ts_module::stmt::Stmt::Comment(_)
+    | crate::domain::ts_module::stmt::Stmt::Break
+    | crate::domain::ts_module::stmt::Stmt::Continue => std::result::Result::Ok(()),
+    crate::domain::ts_module::stmt::Stmt::Function(function) => {
+      function_decl(function, environment, port, bound)
+    }
+    crate::domain::ts_module::stmt::Stmt::Try { block: tried, rest } => {
+      block(tried, environment, port, bound)?;
+      match rest {
+        crate::domain::ts_module::try_rest::TryRest::Catch(clause) => {
+          catch(clause, environment, port, bound)
+        }
+        crate::domain::ts_module::try_rest::TryRest::Finally(finally) => {
+          block(finally, environment, port, bound)
+        }
+        crate::domain::ts_module::try_rest::TryRest::CatchFinally(clause, finally) => {
+          catch(clause, environment, port, bound)?;
+          block(finally, environment, port, bound)
+        }
+      }
+    }
+    crate::domain::ts_module::stmt::Stmt::ForOf {
+      item,
+      iterable,
+      body,
+    } => {
+      expr(iterable, environment, port, bound)?;
+      let outer = bound.len();
+      bound.push(std::string::String::from(item.as_str()));
+      let answer = block(body, environment, port, bound);
+      bound.truncate(outer);
+      answer
+    }
+    crate::domain::ts_module::stmt::Stmt::While { test, body } => {
+      expr(test, environment, port, bound)?;
+      block(body, environment, port, bound)
+    }
+    crate::domain::ts_module::stmt::Stmt::Switch {
+      discriminant,
+      cases,
+      default,
+    } => {
+      expr(discriminant, environment, port, bound)?;
+      // Every case of a `switch` shares the one block the braces make.
+      let outer = bound.len();
+      for case in cases {
+        declared(&case.body, bound);
+      }
+      if let std::option::Option::Some(otherwise) = default {
+        declared(otherwise, bound);
+      }
+      let answer = cases
+        .iter()
+        .try_for_each(|case| {
+          expr(&case.test, environment, port, bound)?;
+          case
+            .body
+            .iter()
+            .try_for_each(|inner| stmt(inner, environment, port, bound))
+        })
+        .and_then(|()| {
+          default.iter().try_for_each(|otherwise| {
+            otherwise
+              .iter()
+              .try_for_each(|inner| stmt(inner, environment, port, bound))
+          })
+        });
+      bound.truncate(outer);
+      answer
+    }
+    crate::domain::ts_module::stmt::Stmt::Class(class) => {
+      class_decl(class, environment, port, bound)
+    }
+    crate::domain::ts_module::stmt::Stmt::ConstPattern {
+      pattern,
+      annotation,
+      init,
+    }
+    | crate::domain::ts_module::stmt::Stmt::LetPattern {
+      pattern,
+      annotation,
+      init,
+    } => {
+      pattern_defaults(pattern.pattern(), environment, port, bound)?;
+      annotation
+        .iter()
+        .try_for_each(|declared| ty(declared, environment))?;
+      expr(init, environment, port, bound)
+    }
+    crate::domain::ts_module::stmt::Stmt::CrossingFunction {
+      environment: target,
+      function,
+    } => {
+      crossing(environment, *target, port)?;
+      function_decl(function, *target, port, &mut std::vec::Vec::new())
+    }
+  }
+}
+
+/// A `catch` clause: its parameter is bound in its body.
+fn catch<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  clause: &crate::domain::ts_module::try_rest::CatchClause,
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> Audited {
+  let outer = bound.len();
+  bound.extend(
+    clause
+      .param
+      .iter()
+      .map(|param| std::string::String::from(param.as_str())),
+  );
+  let answer = block(&clause.body, environment, port, bound);
+  bound.truncate(outer);
+  answer
+}
+
+/// One expression.
+fn expr<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  value: &crate::domain::ts_module::expr::Expr,
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> Audited {
+  match value {
+    crate::domain::ts_module::expr::Expr::Literal(_)
+    | crate::domain::ts_module::expr::Expr::This => std::result::Result::Ok(()),
+    crate::domain::ts_module::expr::Expr::Reference(_)
+    | crate::domain::ts_module::expr::Expr::OptionalMember { .. } => {
+      access(value, environment, port, bound).map(|_| ())
+    }
+    crate::domain::ts_module::expr::Expr::Call { callee, args }
+    | crate::domain::ts_module::expr::Expr::Construct { callee, args }
+    | crate::domain::ts_module::expr::Expr::OptionalCall { callee, args } => {
+      expr(callee, environment, port, bound)?;
+      arguments(args, environment, port, bound)
+    }
+    crate::domain::ts_module::expr::Expr::Array(args) => arguments(args, environment, port, bound),
+    crate::domain::ts_module::expr::Expr::Arrow {
+      params,
+      returns,
+      body,
+    }
+    | crate::domain::ts_module::expr::Expr::AsyncArrow {
+      params,
+      returns,
+      body,
+    } => function_body(params, returns.as_ref(), body, environment, port, bound),
+    crate::domain::ts_module::expr::Expr::Assign { target, value } => {
+      reference(target, environment, port, bound)?;
+      expr(value, environment, port, bound)
+    }
+    crate::domain::ts_module::expr::Expr::Unary { operand, .. }
+    | crate::domain::ts_module::expr::Expr::Await(operand) => {
+      expr(operand, environment, port, bound)
+    }
+    crate::domain::ts_module::expr::Expr::Binary { left, right, .. } => {
+      expr(left, environment, port, bound)?;
+      expr(right, environment, port, bound)
+    }
+    crate::domain::ts_module::expr::Expr::DomClass(interface) => {
+      host_type(environment, interface.text())
+    }
+    crate::domain::ts_module::expr::Expr::Object(entries) => entries
+      .iter()
+      .try_for_each(|entry| expr(entry.value(), environment, port, bound)),
+    crate::domain::ts_module::expr::Expr::Conditional {
+      test,
+      consequent,
+      alternate,
+    } => {
+      expr(test, environment, port, bound)?;
+      expr(consequent, environment, port, bound)?;
+      expr(alternate, environment, port, bound)
+    }
+    crate::domain::ts_module::expr::Expr::Template { first, rest, .. } => {
+      expr(first, environment, port, bound)?;
+      rest
+        .iter()
+        .try_for_each(|(hole, _)| expr(hole, environment, port, bound))
+    }
+    crate::domain::ts_module::expr::Expr::As {
+      value,
+      ty: declared,
+    } => {
+      expr(value, environment, port, bound)?;
+      ty(declared, environment)
+    }
+    crate::domain::ts_module::expr::Expr::Crossing {
+      environment: target,
+      value,
+    } => {
+      crossing(environment, *target, port)?;
+      expr(value, *target, port, &mut std::vec::Vec::new())
+    }
+  }
+}
+
+/// Each argument's value, in order.
+fn arguments<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  args: &[crate::domain::ts_module::argument::Argument],
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> Audited {
+  args.iter().try_for_each(|arg| match arg {
+    crate::domain::ts_module::argument::Argument::Value(value)
+    | crate::domain::ts_module::argument::Argument::Spread(value) => {
+      expr(value, environment, port, bound)
+    }
+  })
+}
+
+/// A read or a write target; `true` when it is a chain rooted at a free name the capability table knows.
+fn reference<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  target: &crate::domain::ts_module::reference::Reference,
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> std::result::Result<bool, Refusal> {
+  match target {
+    crate::domain::ts_module::reference::Reference::Name(name) => {
+      let spelled = name.as_str();
+      if bound.iter().any(|own| own == spelled) {
+        return std::result::Result::Ok(false);
+      }
+      match crate::domain::environment::capability_members::capability_of(spelled) {
+        std::option::Option::None => std::result::Result::Ok(false),
+        std::option::Option::Some(capability) if profile_has(environment, capability) => {
+          std::result::Result::Ok(true)
+        }
+        std::option::Option::Some(capability) => std::result::Result::Err(Refusal::Global {
+          environment,
+          capability,
+          name: std::string::String::from(spelled),
+        }),
+      }
+    }
+    crate::domain::ts_module::reference::Reference::Member { object, property } => {
+      let rooted = access(object, environment, port, bound)?;
+      if rooted {
+        member(property.as_str(), environment)?;
+      }
+      std::result::Result::Ok(rooted)
+    }
+    crate::domain::ts_module::reference::Reference::Index { object, key } => {
+      let rooted = access(object, environment, port, bound)?;
+      match key.value() {
+        // A string key is never a spelling the table holds (`IndexKey` refuses a key a `.` could spell), so
+        // neither it nor a position is judged; both keep the chain.
+        crate::domain::ts_module::index_key::IndexKeyValue::String(_)
+        | crate::domain::ts_module::index_key::IndexKeyValue::Position(_) => {
+          std::result::Result::Ok(rooted)
+        }
+        crate::domain::ts_module::index_key::IndexKeyValue::Computed(computed) => {
+          expr(computed, environment, port, bound)?;
+          std::result::Result::Ok(false)
+        }
+      }
+    }
+  }
+}
+
+/// An expression a member is read from; `true` when it is a chain rooted at a free name the table knows.
+fn access<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
+  value: &crate::domain::ts_module::expr::Expr,
+  environment: Environment,
+  port: &P,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> std::result::Result<bool, Refusal> {
+  match value {
+    crate::domain::ts_module::expr::Expr::Reference(target) => {
+      reference(target, environment, port, bound)
+    }
+    crate::domain::ts_module::expr::Expr::OptionalMember { object, property } => {
+      let rooted = access(object, environment, port, bound)?;
+      if rooted {
+        member(property.as_str(), environment)?;
+      }
+      std::result::Result::Ok(rooted)
+    }
+    other => expr(other, environment, port, bound).map(|()| false),
+  }
+}
+
+/// A member spelling read along a chain rooted at a host global.
+fn member(spelled: &str, environment: Environment) -> Audited {
+  match crate::domain::environment::capability_members::capability_of(spelled) {
+    std::option::Option::Some(capability) if !profile_has(environment, capability) => {
+      std::result::Result::Err(Refusal::Member {
+        environment,
+        capability,
+        name: std::string::String::from(spelled),
+      })
+    }
+    _ => std::result::Result::Ok(()),
+  }
+}
+
+/// A binding's annotation, when it has one.
+fn binding_type(
+  binding: &crate::domain::ts_module::binding::Binding,
+  environment: Environment,
+) -> Audited {
+  binding
+    .annotation()
+    .iter()
+    .try_for_each(|declared| ty(declared, environment))
+}
+
+/// One type: a DOM interface in it is refused where there is no DOM.
+fn ty(declared: &crate::domain::ts_module::types::TsType, environment: Environment) -> Audited {
+  match declared {
+    crate::domain::ts_module::types::TsType::Dom(interface) => {
+      host_type(environment, interface.text())
+    }
+    crate::domain::ts_module::types::TsType::NodeListOf(node) => {
+      host_type(environment, node.interface().text())
+    }
+    crate::domain::ts_module::types::TsType::Union(left, right) => {
+      ty(left, environment)?;
+      ty(right, environment)
+    }
+    crate::domain::ts_module::types::TsType::ArrayOf(inner)
+    | crate::domain::ts_module::types::TsType::PromiseOf(inner)
+    | crate::domain::ts_module::types::TsType::RecordOf(inner) => ty(inner, environment),
+    crate::domain::ts_module::types::TsType::FunctionOf { params, returns } => {
+      params
+        .iter()
+        .try_for_each(|(_, param)| ty(param, environment))?;
+      ty(returns, environment)
+    }
+    crate::domain::ts_module::types::TsType::ObjectOf(members) => members
+      .iter()
+      .try_for_each(|member| ty(&member.ty, environment)),
+    crate::domain::ts_module::types::TsType::Generic(generic) => generic
+      .arguments()
+      .iter()
+      .try_for_each(|argument| ty(argument, environment)),
+    crate::domain::ts_module::types::TsType::Void
+    | crate::domain::ts_module::types::TsType::Null
+    | crate::domain::ts_module::types::TsType::String
+    | crate::domain::ts_module::types::TsType::Number
+    | crate::domain::ts_module::types::TsType::Boolean
+    | crate::domain::ts_module::types::TsType::Undefined
+    | crate::domain::ts_module::types::TsType::Unknown
+    | crate::domain::ts_module::types::TsType::Any
+    | crate::domain::ts_module::types::TsType::Named(_)
+    | crate::domain::ts_module::types::TsType::StringLiteral(_)
+    | crate::domain::ts_module::types::TsType::BooleanLiteral(_) => std::result::Result::Ok(()),
+  }
+}
+
+/// A DOM interface named where `environment` may or may not have the DOM.
+fn host_type(environment: Environment, interface: &str) -> Audited {
+  if profile_has(
+    environment,
+    crate::domain::environment::capability::Capability::Dom,
+  ) {
+    return std::result::Result::Ok(());
+  }
+  std::result::Result::Err(Refusal::HostType {
+    environment,
+    interface: std::string::String::from(interface),
+  })
+}
+
+/// Whether `environment`'s profile has `capability`.
+fn profile_has(
+  environment: Environment,
+  capability: crate::domain::environment::capability::Capability,
+) -> bool {
+  crate::domain::environment::environment_profile::EnvironmentProfile::of(environment)
+    .has(capability)
+}
+
+#[cfg(test)]
+mod tests {
+  type Environment = crate::domain::environment::target_environment::Environment;
+  type Capability = crate::domain::environment::capability::Capability;
+  type Refusal = crate::domain::environment::environment_refusal::EnvironmentRefusal;
+  type Expr = crate::domain::ts_module::expr::Expr;
+  type Stmt = crate::domain::ts_module::stmt::Stmt;
+
+  /// A checked identifier.
+  fn name(spelled: &str) -> crate::domain::js_literal::js_ident::JsIdent {
+    crate::domain::js_literal::js_ident::JsIdent::new(spelled)
+      .expect("a test name is an identifier")
+  }
+
+  /// `spelled` as a name read.
+  fn free(spelled: &str) -> Expr {
+    Expr::ident(name(spelled))
+  }
+
+  /// `object.spelled`.
+  fn member(object: Expr, spelled: &str) -> Expr {
+    Expr::member(
+      object,
+      crate::domain::ts_module::member_name::MemberName::new(spelled)
+        .expect("a test member is a name"),
+    )
+  }
+
+  /// `const spelled = 1;`.
+  fn constant(spelled: &str) -> Stmt {
+    Stmt::Const {
+      binding: crate::domain::ts_module::binding::Binding::untyped(name(spelled)),
+      init: Expr::number(1.0),
+    }
+  }
+
+  /// `function spelled(params) { body }`.
+  fn function(
+    spelled: &str,
+    params: &[&str],
+    body: std::vec::Vec<Stmt>,
+  ) -> crate::domain::ts_module::function_decl::FunctionDecl {
+    crate::domain::ts_module::function_decl::FunctionDecl::new(
+      name(spelled),
+      params
+        .iter()
+        .map(|param| crate::domain::ts_module::binding::Binding::untyped(name(param)))
+        .collect(),
+      std::option::Option::None,
+      body,
+    )
+  }
+
+  /// The audit of a classic script of `body` in `environment`, through the Chromium adapter.
+  fn audited(body: std::vec::Vec<Stmt>, environment: Environment) -> super::Audited {
+    super::audit(
+      &crate::domain::ts_module::module::TsModule::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+        body,
+      ),
+      environment,
+      &crate::adapters::chromium_scripting::ChromiumScripting,
+    )
+  }
+
+  /// The audit of the one expression statement `value`.
+  fn read(value: Expr, environment: Environment) -> super::Audited {
+    audited(std::vec![Stmt::Expression(value)], environment)
+  }
+
+  /// A `Global` refusal.
+  fn global(environment: Environment, capability: Capability, spelled: &str) -> super::Audited {
+    std::result::Result::Err(Refusal::Global {
+      environment,
+      capability,
+      name: std::string::String::from(spelled),
+    })
+  }
+
+  /// A `Member` refusal.
+  fn refused_member(
+    environment: Environment,
+    capability: Capability,
+    spelled: &str,
+  ) -> super::Audited {
+    std::result::Result::Err(Refusal::Member {
+      environment,
+      capability,
+      name: std::string::String::from(spelled),
+    })
+  }
+
+  /// A `HostType` refusal.
+  fn host_type(environment: Environment, interface: &str) -> super::Audited {
+    std::result::Result::Err(Refusal::HostType {
+      environment,
+      interface: std::string::String::from(interface),
+    })
+  }
+
+  const OK: super::Audited = std::result::Result::Ok(());
+
+  #[test]
+  fn a_free_host_global_is_refused_outside_its_profile_and_read_inside_it() {
+    // Test: `document.body` is refused in a service worker and a worker, naming `document` and the DOM, and is
+    // read in a page and a content script; `chrome` is refused in a page and a worker and read in a content
+    // script and a service worker; a name the table does not hold is read anywhere.
+    // Justification: the free name is the first thing the browser resolves, so it is what the audit judges
+    // first (Scott's ruling "Root and chain"); each of the four profiles is visited so a profile that lent a
+    // capability it lacks is caught.
+    let body = || member(free("document"), "body");
+    std::assert_eq!(
+      read(body(), Environment::ServiceWorker),
+      global(Environment::ServiceWorker, Capability::Dom, "document")
+    );
+    std::assert_eq!(
+      read(body(), Environment::Worker),
+      global(Environment::Worker, Capability::Dom, "document")
+    );
+    std::assert_eq!(read(body(), Environment::Page), OK);
+    std::assert_eq!(read(body(), Environment::ContentScript), OK);
+    std::assert_eq!(
+      read(free("chrome"), Environment::Page),
+      global(Environment::Page, Capability::ExtensionRuntime, "chrome")
+    );
+    std::assert_eq!(
+      read(free("browser"), Environment::Worker),
+      global(Environment::Worker, Capability::ExtensionRuntime, "browser")
+    );
+    std::assert_eq!(read(free("chrome"), Environment::ContentScript), OK);
+    std::assert_eq!(read(free("browser"), Environment::ServiceWorker), OK);
+    std::assert_eq!(read(free("response"), Environment::Worker), OK);
+  }
+
+  #[test]
+  fn a_member_is_judged_along_a_chain_rooted_at_a_host_global_and_nowhere_else() {
+    // Test: in a content script `chrome.scripting` is refused as a member, and in a service worker
+    // `chrome.scripting.executeScript()` is read; `globalThis.document`, `globalThis?.document` and
+    // `globalThis[0].document` are refused in a service worker; `response.body`, `globalThis.fetch().body`
+    // and `globalThis[key].document` are read there.
+    // Justification: a host global's members are the host's, so a chain from one is judged spelling by
+    // spelling; a member of anything else (a local, a call's result, a computed key's read) is the program's
+    // own value and `body` on it is not the DOM's.
+    let scripting = || member(free("chrome"), "scripting");
+    std::assert_eq!(
+      read(scripting(), Environment::ContentScript),
+      refused_member(
+        Environment::ContentScript,
+        Capability::ExtensionScripting,
+        "scripting"
+      )
+    );
+    std::assert_eq!(
+      read(
+        Expr::call(member(scripting(), "executeScript"), std::vec::Vec::new()),
+        Environment::ServiceWorker
+      ),
+      OK
+    );
+    let worker = Environment::ServiceWorker;
+    let no_dom = refused_member(worker, Capability::Dom, "document");
+    std::assert_eq!(read(member(free("globalThis"), "document"), worker), no_dom);
+    std::assert_eq!(
+      read(
+        Expr::optional_member(
+          free("globalThis"),
+          crate::domain::ts_module::member_name::MemberName::new("document").expect("a member"),
+        ),
+        worker
+      ),
+      no_dom
+    );
+    let first = Expr::index(
+      free("globalThis"),
+      crate::domain::ts_module::index_key::IndexKey::position(0),
+    );
+    std::assert_eq!(read(member(first, "document"), worker), no_dom);
+    std::assert_eq!(read(member(free("response"), "body"), worker), OK);
+    let fetched = Expr::call(member(free("globalThis"), "fetch"), std::vec::Vec::new());
+    std::assert_eq!(read(member(fetched, "body"), worker), OK);
+    let computed = Expr::index(
+      free("globalThis"),
+      crate::domain::ts_module::index_key::IndexKey::computed(free("key")),
+    );
+    std::assert_eq!(read(member(computed, "document"), worker), OK);
+    let keyed = Expr::index(
+      free("globalThis"),
+      crate::domain::ts_module::index_key::IndexKey::computed(free("document")),
+    );
+    std::assert_eq!(
+      read(keyed, worker),
+      global(worker, Capability::Dom, "document"),
+      "a computed key is itself read"
+    );
+  }
+
+  #[test]
+  fn a_name_the_program_binds_is_its_own_where_it_is_bound_and_only_there() {
+    // Test: in a service worker, `document` read after `const document = 1`, inside a function whose
+    // parameter is `document`, in a `for (const document of ...)` body and in a `catch (document)` body is the
+    // program's own; read after a block that bound it, or after a function that took it as a parameter, it is
+    // the host's and refused. A module's imports bind at module scope.
+    // Justification: a scope-blind audit would refuse `const document = 1; document` and admit the read after
+    // a block, so each binding form is pinned both ways.
+    let worker = Environment::ServiceWorker;
+    let refused = global(worker, Capability::Dom, "document");
+    let read_it = || Stmt::Expression(free("document"));
+    std::assert_eq!(
+      audited(std::vec![constant("document"), read_it()], worker),
+      OK
+    );
+    std::assert_eq!(
+      audited(std::vec![read_it(), constant("document")], worker),
+      OK
+    );
+    std::assert_eq!(
+      audited(
+        std::vec![Stmt::Block(std::vec![constant("document")]), read_it()],
+        worker
+      ),
+      refused
+    );
+    std::assert_eq!(
+      audited(
+        std::vec![Stmt::Function(function(
+          "draw",
+          &["document"],
+          std::vec![read_it()]
+        ))],
+        worker
+      ),
+      OK
+    );
+    std::assert_eq!(
+      audited(
+        std::vec![
+          Stmt::Function(function("draw", &["document"], std::vec::Vec::new())),
+          read_it()
+        ],
+        worker
+      ),
+      refused
+    );
+    std::assert_eq!(
+      audited(
+        std::vec![Stmt::ForOf {
+          item: name("document"),
+          iterable: Expr::array(std::vec::Vec::new()),
+          body: std::vec![read_it()],
+        }],
+        worker
+      ),
+      OK
+    );
+    std::assert_eq!(
+      audited(
+        std::vec![Stmt::Try {
+          block: std::vec::Vec::new(),
+          rest: crate::domain::ts_module::try_rest::TryRest::Catch(
+            crate::domain::ts_module::try_rest::CatchClause {
+              param: std::option::Option::Some(name("document")),
+              body: std::vec![read_it()],
+            }
+          ),
+        }],
+        worker
+      ),
+      OK
+    );
+    let imported = crate::domain::ts_module::module::TsModule::module(
+      crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+      std::vec![
+        crate::domain::ts_module::module_item::ModuleItem::Run(std::vec![read_it()]),
+        crate::domain::ts_module::module_item::ModuleItem::Import {
+          specifier: std::string::String::from("./dom.js"),
+          clause: crate::domain::ts_module::import_clause::ImportClause::Default(name("document")),
+        },
+      ],
+    );
+    let port = crate::adapters::chromium_scripting::ChromiumScripting;
+    std::assert_eq!(super::audit(&imported, worker, &port), OK);
+  }
+
+  #[test]
+  fn a_dom_interface_and_an_html_sink_write_are_refused_where_there_is_no_dom() {
+    // Test: in a service worker an `instanceof Element` check, a binding typed `Element | null`, a
+    // `NodeListOf<Element>` type and an `innerHTML` write are each refused, naming the interface or the sink;
+    // in a page all four are read, and the sink's target is still audited there.
+    // Justification: a DOM interface is a host global by another road (`Element` is undefined in a worker),
+    // and a sink write needs a document to write into.
+    let element = crate::domain::ts_module::dom_interface::DomInterface::Element;
+    let typed = |ty: crate::domain::ts_module::types::TsType| Stmt::Let {
+      binding: crate::domain::ts_module::binding::Binding::typed(name("found"), ty),
+      init: std::option::Option::None,
+    };
+    let nodes = crate::domain::ts_module::types::TsType::node_list(
+      crate::domain::ts_module::node_interface::NodeInterface::new(element).expect("a node"),
+    );
+    let sink = |target: Expr| {
+      Stmt::HtmlSink(
+        crate::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml {
+          target,
+          html: crate::domain::ts_module::html_sink::TrustedHtml::text("hi"),
+        },
+      )
+    };
+    let worker = Environment::ServiceWorker;
+    std::assert_eq!(
+      read(Expr::dom_class(element), worker),
+      host_type(worker, "Element")
+    );
+    std::assert_eq!(
+      audited(
+        std::vec![typed(
+          crate::domain::ts_module::types::TsType::Dom(element).or_null()
+        )],
+        worker
+      ),
+      host_type(worker, "Element")
+    );
+    std::assert_eq!(
+      audited(std::vec![typed(nodes.clone())], worker),
+      host_type(worker, "Element")
+    );
+    std::assert_eq!(
+      audited(std::vec![sink(free("panel"))], worker),
+      std::result::Result::Err(Refusal::HtmlSink {
+        environment: worker
+      })
+    );
+    let page = Environment::Page;
+    std::assert_eq!(read(Expr::dom_class(element), page), OK);
+    std::assert_eq!(
+      audited(
+        std::vec![typed(crate::domain::ts_module::types::TsType::Dom(element))],
+        page
+      ),
+      OK
+    );
+    std::assert_eq!(audited(std::vec![typed(nodes)], page), OK);
+    std::assert_eq!(
+      audited(std::vec![sink(member(free("document"), "body"))], page),
+      OK
+    );
+    std::assert_eq!(
+      audited(std::vec![sink(free("chrome"))], page),
+      global(page, Capability::ExtensionRuntime, "chrome")
+    );
+  }
+
+  #[test]
+  fn a_crossing_is_allowed_only_where_the_port_hands_code_and_is_audited_where_it_lands() {
+    // Test: from a service worker, a crossing to a page holding `document.body` is allowed by both adapters;
+    // a crossing to a content script holding `chrome.scripting` is refused as the content script's member; a
+    // crossing from a page to a page, or from a service worker to a worker, is refused as a crossing; and a
+    // name the worker binds is free again inside the crossing.
+    // Justification: `executeScript` serializes the function and runs it in the tab, so its body is judged
+    // there, without the worker's scope; a crossing no host call makes would launder DOM code into a worker.
+    let worker = Environment::ServiceWorker;
+    let page = Environment::Page;
+    let to_page = std::vec![Stmt::Expression(Expr::crossing(
+      page,
+      member(free("document"), "body")
+    ))];
+    std::assert_eq!(audited(to_page.clone(), worker), OK);
+    std::assert_eq!(
+      super::audit(
+        &crate::domain::ts_module::module::TsModule::iife(
+          crate::domain::artifact::script_kind::ScriptKind::Classic,
+          crate::domain::ts_module::print_style::PrintStyle::HouseClassic,
+          to_page,
+        ),
+        worker,
+        &crate::adapters::web_extension_scripting::WebExtensionScripting,
+      ),
+      OK
+    );
+    std::assert_eq!(
+      read(
+        Expr::crossing(
+          Environment::ContentScript,
+          member(free("chrome"), "scripting")
+        ),
+        worker
+      ),
+      refused_member(
+        Environment::ContentScript,
+        Capability::ExtensionScripting,
+        "scripting"
+      )
+    );
+    std::assert_eq!(
+      read(Expr::crossing(page, free("x")), page),
+      std::result::Result::Err(Refusal::Crossing {
+        from: page,
+        to: page
+      })
+    );
+    std::assert_eq!(
+      read(Expr::crossing(Environment::Worker, free("x")), worker),
+      std::result::Result::Err(Refusal::Crossing {
+        from: worker,
+        to: Environment::Worker
+      })
+    );
+    std::assert_eq!(
+      audited(
+        std::vec![
+          constant("chrome"),
+          Stmt::Expression(Expr::crossing(page, free("chrome")))
+        ],
+        worker
+      ),
+      global(page, Capability::ExtensionRuntime, "chrome")
+    );
+  }
+
+  #[test]
+  fn a_crossing_function_is_bound_where_it_is_declared_and_its_body_is_audited_where_it_lands() {
+    // Test: in a service worker, a crossing function into a page whose body reads `document.body` is allowed;
+    // its name is bound for the worker (one named `document` makes `document` the program's own); its
+    // parameters are bound in its body; a name the worker binds is free in its body; from a page it is refused
+    // as a crossing.
+    // Justification: ext_core declares `function overlay() {...}` and hands `overlay` to `executeScript`, so
+    // the declaration is the crossing (Scott's ruling "Stmt marker too").
+    let worker = Environment::ServiceWorker;
+    let page = Environment::Page;
+    let crossing = |params: &[&str], body: std::vec::Vec<Stmt>| Stmt::CrossingFunction {
+      environment: page,
+      function: function("overlay", params, body),
+    };
+    let reads_body = || std::vec![Stmt::Expression(member(free("document"), "body"))];
+    std::assert_eq!(
+      audited(
+        std::vec![
+          Stmt::Expression(free("overlay")),
+          crossing(&[], reads_body())
+        ],
+        worker
+      ),
+      OK
+    );
+    std::assert_eq!(
+      audited(
+        std::vec![crossing(
+          &["chrome"],
+          std::vec![Stmt::Expression(free("chrome"))]
+        )],
+        worker
+      ),
+      OK
+    );
+    std::assert_eq!(
+      audited(
+        std::vec![
+          constant("chrome"),
+          crossing(&[], std::vec![Stmt::Expression(free("chrome"))])
+        ],
+        worker
+      ),
+      global(page, Capability::ExtensionRuntime, "chrome")
+    );
+    std::assert_eq!(
+      audited(
+        std::vec![
+          Stmt::Expression(free("document")),
+          Stmt::CrossingFunction {
+            environment: page,
+            function: function("document", &[], std::vec::Vec::new()),
+          }
+        ],
+        worker
+      ),
+      OK
+    );
+    std::assert_eq!(
+      audited(std::vec![crossing(&[], reads_body())], page),
+      std::result::Result::Err(Refusal::Crossing {
+        from: page,
+        to: page
+      })
+    );
+  }
+
+  #[test]
+  fn the_first_refusal_in_source_order_is_the_answer() {
+    // Test: a service worker script that checks `instanceof Element` and then reads `document` is refused for
+    // the interface; with the two statements swapped, for the global.
+    // Justification: the refusal names the first thing to fix, and a walk out of source order would name a
+    // later one.
+    let worker = Environment::ServiceWorker;
+    let check = || {
+      Stmt::Expression(Expr::dom_class(
+        crate::domain::ts_module::dom_interface::DomInterface::Element,
+      ))
+    };
+    let global_read = || Stmt::Expression(free("document"));
+    std::assert_eq!(
+      audited(std::vec![check(), global_read()], worker),
+      host_type(worker, "Element")
+    );
+    std::assert_eq!(
+      audited(std::vec![global_read(), check()], worker),
+      global(worker, Capability::Dom, "document")
+    );
+  }
+}

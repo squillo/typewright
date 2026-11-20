@@ -47,6 +47,8 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the `Stmt::Class` arm, printed by `class_printer`.
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `ConstPattern` and `LetPattern` print `keyword pattern[: Type] = init;` through `pattern_printer` and the one annotation slot.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `Stmt::HtmlSink` prints `HtmlSinkWrite::as_printed_expr`, its markup through the script's Trusted Types wrapper; where no wrapper is declared at the script's top (a fragment, a markup expression) the write is a block that declares its own. The sink byte pins are re-pinned on Scott's card text ("This crate's sink pins are re-pinned in that commit").
+//! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Stmt::CrossingFunction` prints as `Stmt::Function` does; the directive check reads a statement's expression through `Expr::bare`, so a marked string is grouped as a bare one is.
+//! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2): one test, a crossing function printing as its declaration and a marked string grouped as a bare one.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt(
@@ -101,11 +103,13 @@ pub(crate) fn print_stmt(
     crate::domain::ts_module::stmt::Stmt::Comment(comment) => {
       crate::domain::ts_module::comment_printer::print_comment(writer, comment)
     }
-    crate::domain::ts_module::stmt::Stmt::Function(declared) => {
-      crate::domain::ts_module::function_decl_printer::print_function_decl(
-        writer, declared, projection,
-      )
-    }
+    // A crossing function prints as the declaration alone: the mark changes no byte.
+    crate::domain::ts_module::stmt::Stmt::Function(declared)
+    | crate::domain::ts_module::stmt::Stmt::CrossingFunction {
+      function: declared, ..
+    } => crate::domain::ts_module::function_decl_printer::print_function_decl(
+      writer, declared, projection,
+    ),
     crate::domain::ts_module::stmt::Stmt::Throw(value) => {
       writer.token(crate::domain::ts_module::token::Token::Throw);
       writer.space();
@@ -250,7 +254,7 @@ fn print_expression_stmt(
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   let directive_like = std::matches!(
-    expr,
+    expr.bare(),
     crate::domain::ts_module::expr::Expr::Literal(
       crate::domain::ts_module::literal::Literal::String(_)
     )
@@ -1087,5 +1091,45 @@ mod tests {
       default: std::option::Option::None,
     };
     pins(&empty, "switch (mode) {}", "switch (mode) {}");
+  }
+  #[test]
+  fn a_crossing_function_prints_as_its_declaration_and_a_marked_string_is_still_grouped() {
+    // Test: a crossing function with a typed parameter prints byte for byte as the same `Stmt::Function`, in
+    // both projections; a marked string statement prints `('use strict');` as the bare one does.
+    // Justification: the marks are for the capability audit only (Scott's rulings "Typed crossing marker" and
+    // "Stmt marker too"); a directive check that saw the mark would print `'use strict';`, a directive that
+    // changes how the whole function body runs.
+    let declared = crate::domain::ts_module::function_decl::FunctionDecl::new(
+      ident("overlay"),
+      std::vec![crate::domain::ts_module::binding::Binding::typed(
+        ident("host"),
+        dom(crate::domain::ts_module::dom_interface::DomInterface::Element),
+      )],
+      std::option::Option::None,
+      std::vec![call_stmt("paint")],
+    );
+    let crossing = crate::domain::ts_module::stmt::Stmt::CrossingFunction {
+      environment: crate::domain::environment::target_environment::Environment::Page,
+      function: declared.clone(),
+    };
+    let plain = crate::domain::ts_module::stmt::Stmt::Function(declared);
+    for projection in [
+      crate::domain::ts_module::projection::Projection::TypeScript,
+      crate::domain::ts_module::projection::Projection::JavaScript,
+    ] {
+      std::assert_eq!(printed(&crossing, projection), printed(&plain, projection));
+    }
+    pins(
+      &crossing,
+      "function overlay(host: Element) {\n  paint();\n}",
+      "function overlay(host) {\n  paint();\n}",
+    );
+    let marked = crate::domain::ts_module::stmt::Stmt::Expression(
+      crate::domain::ts_module::expr::Expr::crossing(
+        crate::domain::environment::target_environment::Environment::Page,
+        crate::domain::ts_module::expr::Expr::string("use strict"),
+      ),
+    );
+    pins(&marked, "('use strict');", "('use strict');");
   }
 }

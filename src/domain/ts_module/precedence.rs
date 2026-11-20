@@ -43,6 +43,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Expr::This` is `Primary`; the module paragraph that said there is no `as` node now says how `Expr::As` binds.
 //! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `Expr::OptionalCall` is `Call`, as the optional link is.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` is a primary.
+//! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Expr::Crossing` binds as its value does.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -111,6 +112,8 @@ impl Precedence {
       crate::domain::ts_module::expr::Expr::As { .. } => Precedence::Primary,
       crate::domain::ts_module::expr::Expr::This => Precedence::Primary,
       crate::domain::ts_module::expr::Expr::OptionalCall { .. } => Precedence::Call,
+      // The mark prints nothing, so it binds as its value does.
+      crate::domain::ts_module::expr::Expr::Crossing { value, .. } => Precedence::of(value),
     }
   }
 

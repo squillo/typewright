@@ -74,6 +74,8 @@
 //! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): a call's, a `new`'s, an optional call's and an array's items print through `print_argument` (`...` before a spread, never grouped); one byte-pin test.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): a `Reference::Name` is written by `ScriptWriter::name`.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` prints through the one token of that spelling; a run-time key (`IndexKeyValue::Computed`) prints as its expression inside the brackets; one byte-pin test.
+//! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): the `Crossing` arm prints its value alone; every check of a child's shape (a number callee or object, `mixes_coalesce`, `in_optional_chain`, `reaches_a_call`) reads it through `Expr::bare`, so a mark never changes grouping.
+//! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2): one test, a crossing mark printing its value alone with every grouping unchanged.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr(
@@ -213,6 +215,10 @@ pub(crate) fn print_expr(
       writer.token(crate::domain::ts_module::token::Token::OpenParen);
       print_list(writer, args.as_slice(), projection, print_argument);
       writer.token(crate::domain::ts_module::token::Token::CloseParen);
+    }
+    // The mark prints nothing: its value prints as if it stood here alone.
+    crate::domain::ts_module::expr::Expr::Crossing { value, .. } => {
+      print_expr(writer, value, projection)
     }
   }
 }
@@ -356,7 +362,7 @@ fn print_object(
   let loose = crate::domain::ts_module::precedence::Precedence::of(object)
     < crate::domain::ts_module::precedence::Precedence::Call;
   let number = std::matches!(
-    object,
+    object.bare(),
     crate::domain::ts_module::expr::Expr::Literal(
       crate::domain::ts_module::literal::Literal::Number(_)
     )
@@ -449,7 +455,7 @@ fn mixes_coalesce(
   operand: &crate::domain::ts_module::expr::Expr,
 ) -> bool {
   type Op = crate::domain::ts_module::binary_op::BinaryOp;
-  let crate::domain::ts_module::expr::Expr::Binary { op: inner, .. } = operand else {
+  let crate::domain::ts_module::expr::Expr::Binary { op: inner, .. } = operand.bare() else {
     return false;
   };
   std::matches!(
@@ -532,7 +538,7 @@ fn construct_callee_is_grouped(callee: &crate::domain::ts_module::expr::Expr) ->
   let loose = crate::domain::ts_module::precedence::Precedence::of(callee)
     < crate::domain::ts_module::precedence::Precedence::Call;
   let number = std::matches!(
-    callee,
+    callee.bare(),
     crate::domain::ts_module::expr::Expr::Literal(
       crate::domain::ts_module::literal::Literal::Number(_)
     )
@@ -544,7 +550,7 @@ fn construct_callee_is_grouped(callee: &crate::domain::ts_module::expr::Expr) ->
 /// Whether `expr` is an optional link (`?.b` or `?.()`), or a member access or call whose object or callee
 /// (recursively) is one.
 fn in_optional_chain(expr: &crate::domain::ts_module::expr::Expr) -> bool {
-  match expr {
+  match expr.bare() {
     crate::domain::ts_module::expr::Expr::OptionalMember { .. } => true,
     crate::domain::ts_module::expr::Expr::Reference(
       crate::domain::ts_module::reference::Reference::Member { object, .. },
@@ -561,7 +567,7 @@ fn in_optional_chain(expr: &crate::domain::ts_module::expr::Expr) -> bool {
 /// Whether `expr` is a call, or a member access whose object (recursively) is one: the shapes a printed callee
 /// can start with a call and so let a following `new` stop short.
 fn reaches_a_call(expr: &crate::domain::ts_module::expr::Expr) -> bool {
-  match expr {
+  match expr.bare() {
     crate::domain::ts_module::expr::Expr::Call { .. } => true,
     crate::domain::ts_module::expr::Expr::Reference(
       crate::domain::ts_module::reference::Reference::Member { object, .. },
@@ -2324,5 +2330,106 @@ mod tests {
       "a[i] === undefined",
       "a[i] === undefined",
     );
+  }
+
+  #[test]
+  fn a_crossing_mark_prints_its_value_alone_and_changes_no_grouping() {
+    // Test: each of eight expressions prints byte for byte as its unmarked twin in both projections: a marked
+    // arrow; `new (f())()` with the call marked; `(1).toString` with the number marked; `a ?? (b || c)` with
+    // the `||` marked; `new (a?.b)()` with the chain marked; `new (1)()` with the number marked;
+    // `a * (b + c)` with the sum marked; and a mark inside a mark.
+    // Justification: the marker is for the capability audit only (Scott's ruling "Typed crossing marker"), so
+    // a grouping check that saw the mark instead of its value would print a different program: `new f()()`,
+    // `1.toString`, `a ?? b || c` (a SyntaxError), `new a?.b()` (a SyntaxError) or `a * b + c`.
+    type Expr = crate::domain::ts_module::expr::Expr;
+    type Op = crate::domain::ts_module::binary_op::BinaryOp;
+    /// A read of `text`.
+    fn read(text: &str) -> Expr {
+      Expr::ident(crate::domain::js_literal::js_ident::JsIdent::new(text).expect("a fixture name"))
+    }
+    /// The member name `text`.
+    fn member(text: &str) -> crate::domain::ts_module::member_name::MemberName {
+      crate::domain::ts_module::member_name::MemberName::new(text).expect("a fixture member")
+    }
+    let none = std::vec::Vec::new;
+    /// One expression built around a marking function: the identity, or a crossing mark.
+    type Shape = fn(&dyn Fn(Expr) -> Expr) -> Expr;
+    let shapes: [Shape; 8] = [
+      |mark| {
+        mark(Expr::arrow(
+          std::vec::Vec::new(),
+          std::option::Option::None,
+          std::vec::Vec::new(),
+        ))
+      },
+      |mark| {
+        Expr::construct(
+          mark(Expr::call(read("f"), std::vec::Vec::new())),
+          std::vec::Vec::new(),
+        )
+      },
+      |mark| Expr::member(mark(Expr::number(1.0)), member("toString")),
+      |mark| {
+        Expr::binary(
+          Op::Coalesce,
+          read("a"),
+          mark(Expr::binary(Op::Or, read("b"), read("c"))),
+        )
+      },
+      |mark| {
+        Expr::construct(
+          mark(Expr::optional_member(read("a"), member("b"))),
+          std::vec::Vec::new(),
+        )
+      },
+      |mark| Expr::construct(mark(Expr::number(1.0)), std::vec::Vec::new()),
+      |mark| {
+        Expr::binary(
+          Op::Multiply,
+          read("a"),
+          mark(Expr::binary(Op::Add, read("b"), read("c"))),
+        )
+      },
+      |mark| mark(mark(read("x"))),
+    ];
+    let page = crate::domain::environment::target_environment::Environment::Page;
+    for shape in shapes {
+      let unmarked = shape(&|value| value);
+      let marked = shape(&|value| Expr::crossing(page, value));
+      std::assert_ne!(marked, unmarked);
+      for projection in [
+        crate::domain::ts_module::projection::Projection::TypeScript,
+        crate::domain::ts_module::projection::Projection::JavaScript,
+      ] {
+        std::assert_eq!(
+          printed(&marked, projection),
+          printed(&unmarked, projection),
+          "{unmarked:?}"
+        );
+      }
+    }
+    let grouped = Expr::construct(Expr::crossing(page, Expr::call(read("f"), none())), none());
+    pins(&grouped, "new (f())()", "new (f())()");
+    let number = Expr::member(Expr::crossing(page, Expr::number(1.0)), member("toString"));
+    pins(&number, "(1).toString", "(1).toString");
+    let mixed = Expr::binary(
+      Op::Coalesce,
+      read("a"),
+      Expr::crossing(page, Expr::binary(Op::Or, read("b"), read("c"))),
+    );
+    pins(&mixed, "a ?? (b || c)", "a ?? (b || c)");
+    let chain = Expr::construct(
+      Expr::crossing(page, Expr::optional_member(read("a"), member("b"))),
+      none(),
+    );
+    pins(&chain, "new (a?.b)()", "new (a?.b)()");
+    let numbered = Expr::construct(Expr::crossing(page, Expr::number(1.0)), none());
+    pins(&numbered, "new (1)()", "new (1)()");
+    let product = Expr::binary(
+      Op::Multiply,
+      read("a"),
+      Expr::crossing(page, Expr::binary(Op::Add, read("b"), read("c"))),
+    );
+    pins(&product, "a * (b + c)", "a * (b + c)");
   }
 }

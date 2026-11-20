@@ -1,0 +1,118 @@
+//! `EnvironmentRefusal`: why a program cannot run in the environment it was audited for.
+//!
+//! The audit (`audit::audit`) answers with the FIRST of these in source order. Each names what was refused,
+//! the environment, and the capability that environment lacks, in plain words.
+//!
+//! Revision History
+//! - 2026-11-20T04:37:25Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW.
+
+/// A refusal from the environment audit.
+#[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
+pub enum EnvironmentRefusal {
+  /// The program reads a host global the environment does not have.
+  #[error(
+    "the global {name:?} is refused in a {environment}: it belongs to the {capability} capability, which a {environment} does not have"
+  )]
+  Global {
+    /// Where the program was audited to run.
+    environment: crate::domain::environment::target_environment::Environment,
+    /// The capability the global belongs to.
+    capability: crate::domain::environment::capability::Capability,
+    /// The global as the program spells it.
+    name: std::string::String,
+  },
+  /// The program reaches, from a host global, a member the environment does not have.
+  #[error(
+    "the member {name:?} is refused in a {environment}: it belongs to the {capability} capability, which a {environment} does not have"
+  )]
+  Member {
+    /// Where the program was audited to run.
+    environment: crate::domain::environment::target_environment::Environment,
+    /// The capability the member belongs to.
+    capability: crate::domain::environment::capability::Capability,
+    /// The member as the program spells it.
+    name: std::string::String,
+  },
+  /// The program names a DOM interface (a check, a type, a node list) where there is no DOM.
+  #[error(
+    "the DOM interface {interface:?} is refused in a {environment}: a {environment} has no DOM"
+  )]
+  HostType {
+    /// Where the program was audited to run.
+    environment: crate::domain::environment::target_environment::Environment,
+    /// The interface as the program spells it.
+    interface: std::string::String,
+  },
+  /// The program writes HTML into a document where there is no DOM.
+  #[error(
+    "an HTML sink write is refused in a {environment}: a {environment} has no DOM to write into"
+  )]
+  HtmlSink {
+    /// Where the program was audited to run.
+    environment: crate::domain::environment::target_environment::Environment,
+  },
+  /// The program hands code from one environment to another, and no host call does that.
+  #[error(
+    "a crossing from a {from} to a {to} is refused: the crossing port names no host call that hands code from a {from} to a {to}"
+  )]
+  Crossing {
+    /// Where the crossing is written.
+    from: crate::domain::environment::target_environment::Environment,
+    /// Where the crossed code runs.
+    to: crate::domain::environment::target_environment::Environment,
+  },
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn each_refusal_names_what_was_refused_and_why() {
+    // Test: each variant's message names the environment and the refused thing, and the capability or the
+    // missing DOM or host call that is the reason.
+    // Justification: a refusal is read by a person deciding what to change; a message without the reason
+    // would send them to the audit's source.
+    type Environment = crate::domain::environment::target_environment::Environment;
+    type Capability = crate::domain::environment::capability::Capability;
+    std::assert_eq!(
+      super::EnvironmentRefusal::Global {
+        environment: Environment::ServiceWorker,
+        capability: Capability::Dom,
+        name: std::string::String::from("document"),
+      }
+      .to_string(),
+      "the global \"document\" is refused in a service-worker: it belongs to the dom capability, which a service-worker does not have"
+    );
+    std::assert_eq!(
+      super::EnvironmentRefusal::Member {
+        environment: Environment::ContentScript,
+        capability: Capability::ExtensionScripting,
+        name: std::string::String::from("scripting"),
+      }
+      .to_string(),
+      "the member \"scripting\" is refused in a content-script: it belongs to the extension-scripting capability, which a content-script does not have"
+    );
+    std::assert_eq!(
+      super::EnvironmentRefusal::HostType {
+        environment: Environment::Worker,
+        interface: std::string::String::from("HTMLElement"),
+      }
+      .to_string(),
+      "the DOM interface \"HTMLElement\" is refused in a worker: a worker has no DOM"
+    );
+    std::assert_eq!(
+      super::EnvironmentRefusal::HtmlSink {
+        environment: Environment::ServiceWorker,
+      }
+      .to_string(),
+      "an HTML sink write is refused in a service-worker: a service-worker has no DOM to write into"
+    );
+    std::assert_eq!(
+      super::EnvironmentRefusal::Crossing {
+        from: Environment::Page,
+        to: Environment::Page,
+      }
+      .to_string(),
+      "a crossing from a page to a page is refused: the crossing port names no host call that hands code from a page to a page"
+    );
+  }
+}

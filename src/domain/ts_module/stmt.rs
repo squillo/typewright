@@ -26,6 +26,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Class`, appended last.
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `ConstPattern` and `LetPattern`, appended last.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Stmt` gains the vocabulary parameter `V` (default `Page`); `HtmlSink` holds `V::HtmlSink`, and every carried model type is at `V`.
+//! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `CrossingFunction { environment, function }`, appended last.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -137,5 +138,16 @@ pub enum Stmt<
     annotation: std::option::Option<crate::domain::ts_module::types::TsType<V>>,
     /// The value destructured.
     init: crate::domain::ts_module::expr::Expr<V>,
+  },
+  /// `function name(…) { … }`, as `Function` prints it, marked as running in `environment` rather than in the
+  /// program's own: a declared function a host call hands to another environment (`Expr::Crossing` is the same
+  /// mark on an expression). It prints exactly as `Function(function)` does, so the marker changes no byte; its
+  /// name is bound where it is declared, and the capability audit reads its body against `environment`'s profile,
+  /// in a scope of its own. Appended last (TW-10 E2, Scott's ruling "Stmt marker too").
+  CrossingFunction {
+    /// Where the function runs.
+    environment: crate::domain::environment::target_environment::Environment,
+    /// The declaration.
+    function: crate::domain::ts_module::function_decl::FunctionDecl<V>,
   },
 }

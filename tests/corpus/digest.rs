@@ -113,6 +113,7 @@
 //! - 2026-11-19T04:00:06Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `(export interface NAME ((prop|opt) NAME TYPE)*)` and `(export type NAME TYPE)`, in the TypeScript reading only; the JavaScript reading has no item for either.
 //! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `(ty literal STR)`, `(ty literal true)` and `(ty literal false)`.
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): `item_digest` is public, so the component digest spells a component's imports as a module's.
+//! - 2026-11-20T04:37:25Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): a crossing digests as its value and a crossing function as its declaration, the bytes the printer writes for each; `in_optional_chain` reads through a crossing.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -432,6 +433,10 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
     typewright::domain::ts_module::stmt::Stmt::Function(declared) => {
       function_digest("(", declared, typed, out);
     }
+    // A crossing function prints as its declaration alone, so it digests as the declaration.
+    typewright::domain::ts_module::stmt::Stmt::CrossingFunction {
+      function: declared, ..
+    } => function_digest("(", declared, typed, out),
     typewright::domain::ts_module::stmt::Stmt::Throw(value) => {
       out.push_str("(throw ");
       expr(value, typed, out);
@@ -782,6 +787,7 @@ fn in_optional_chain(value: &typewright::domain::ts_module::expr::Expr) -> bool 
     ) => in_optional_chain(object),
     typewright::domain::ts_module::expr::Expr::Call { callee, .. } => in_optional_chain(callee),
     typewright::domain::ts_module::expr::Expr::OptionalCall { .. } => true,
+    typewright::domain::ts_module::expr::Expr::Crossing { value, .. } => in_optional_chain(value),
     _ => false,
   }
 }
@@ -988,6 +994,8 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       }
       out.push(')');
     }
+    // A crossing prints as its value alone, so it digests as the value.
+    typewright::domain::ts_module::expr::Expr::Crossing { value, .. } => node(value, typed, out),
   }
 }
 

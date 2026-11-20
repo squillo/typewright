@@ -488,3 +488,56 @@ X484-an-underscore-led-name-is-a-component	src/domain/svelte/component_tag.rs	  
 X485-a-plain-call-is-not-rendered	src/domain/svelte/render_tag.rs	      crate::domain::ts_module::expr::Expr::Call { args, .. }	      crate::domain::ts_module::expr::Expr::Construct { args, .. }	1	-
 X486-an-optional-call-is-not-rendered	src/domain/svelte/render_tag.rs	      | crate::domain::ts_module::expr::Expr::OptionalCall { args, .. } => args,	      | crate::domain::ts_module::expr::Expr::Construct { args, .. } => args,	1	-
 X487-a-render-refuses-values-not-spreads	src/domain/svelte/render_tag.rs	      .any(|arg| std::matches!(arg, crate::domain::ts_module::argument::Argument::Spread(_)))	      .any(|arg| std::matches!(arg, crate::domain::ts_module::argument::Argument::Value(_)))	1	-
+X488-a-bound-name-is-still-the-hosts	src/domain/environment/audit.rs	if bound.iter().any(|own| own == spelled) {	if false {	1	-
+X489-a-free-global-is-never-refused	src/domain/environment/audit.rs	 if profile_has(environment, capability) => {	 if true => {	1	-
+X490-a-chain-member-is-never-refused	src/domain/environment/audit.rs	 if !profile_has(environment, capability) => {	 if false => {	1	-
+X491-a-member-chain-is-judged-off-the-host	src/domain/environment/audit.rs	if rooted {	if !rooted {	1	-
+X492-an-optional-chain-is-judged-off-the-host	src/domain/environment/audit.rs	if rooted {	if !rooted {	2	-
+X493-a-position-key-ends-the-chain	src/domain/environment/audit.rs	std::result::Result::Ok(rooted)	std::result::Result::Ok(false)	2	-
+X494-a-computed-key-keeps-the-chain	src/domain/environment/audit.rs	std::result::Result::Ok(false)	std::result::Result::Ok(rooted)	3	-
+X495-a-computed-key-is-not-read	src/domain/environment/audit.rs	expr(computed, environment, port, bound)?;	();	1	-
+X496-a-call-continues-the-chain	src/domain/environment/audit.rs	.map(|()| false)	.map(|()| true)	1	-
+X497-a-block-binds-nothing	src/domain/environment/audit.rs	declared(stmts, bound);	();	1	-
+X498-a-const-binds-nothing	src/domain/environment/audit.rs	bound.push(std::string::String::from(binding.name().as_str()));	();	2	-
+X499-a-function-name-binds-nothing	src/domain/environment/audit.rs	bound.push(std::string::String::from(function.name.as_str()));	();	2	-
+X500-a-default-import-binds-nothing	src/domain/environment/audit.rs	bound.push(std::string::String::from(local.as_str()));	();	1	-
+X501-module-names-bind-nothing	src/domain/environment/audit.rs	item_names(item, &mut bound);	();	1	-
+X502-a-block-leaks-its-names	src/domain/environment/audit.rs	bound.truncate(outer);	();	1	-
+X503-a-function-leaks-its-parameters	src/domain/environment/audit.rs	bound.truncate(outer);	();	2	-
+X504-parameters-bind-nothing	src/domain/environment/audit.rs	.map(|param| std::string::String::from(param.name().as_str())),	.map(|_| std::string::String::new()),	1	-
+X505-a-for-of-item-binds-nothing	src/domain/environment/audit.rs	bound.push(std::string::String::from(item.as_str()));	();	1	-
+X506-a-catch-parameter-binds-nothing	src/domain/environment/audit.rs	.map(|param| std::string::String::from(param.as_str())),	.map(|_| std::string::String::new()),	1	-
+X507-a-dom-class-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, interface.text())	std::result::Result::Ok(())	1	-
+X508-a-dom-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, interface.text())	std::result::Result::Ok(())	2	-
+X509-a-node-list-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, node.interface().text())	std::result::Result::Ok(())	1	-
+X510-a-union-skips-its-left	src/domain/environment/audit.rs	ty(left, environment)?;	();	1	-
+X511-a-host-type-is-read-without-a-dom	src/domain/environment/audit.rs	if profile_has(	if true || profile_has(	2	-
+X512-a-sink-is-written-without-a-dom	src/domain/environment/audit.rs	if !profile_has(	if false && !profile_has(	1	-
+X513-a-sink-target-is-not-read	src/domain/environment/audit.rs	} => expr(target, environment, port, bound),	} => std::result::Result::Ok(()),	1	-
+X514-an-unhanded-crossing-is-allowed	src/domain/environment/audit.rs	std::option::Option::None => std::result::Result::Err(Refusal::Crossing { from, to }),	std::option::Option::None => std::result::Result::Ok(()),	1	-
+X515-a-crossing-function-is-not-checked	src/domain/environment/audit.rs	crossing(environment, *target, port)?;	();	1	-
+X516-a-crossing-function-runs-where-it-is-declared	src/domain/environment/audit.rs	function_decl(function, *target, port, &mut std::vec::Vec::new())	function_decl(function, environment, port, &mut std::vec::Vec::new())	1	-
+X517-a-crossing-function-keeps-the-outer-scope	src/domain/environment/audit.rs	function_decl(function, *target, port, &mut std::vec::Vec::new())	function_decl(function, *target, port, bound)	1	-
+X518-a-crossing-is-not-checked	src/domain/environment/audit.rs	crossing(environment, *target, port)?;	();	2	-
+X519-a-crossing-runs-where-it-is-written	src/domain/environment/audit.rs	expr(value, *target, port, &mut std::vec::Vec::new())	expr(value, environment, port, &mut std::vec::Vec::new())	1	-
+X520-a-crossing-keeps-the-outer-scope	src/domain/environment/audit.rs	expr(value, *target, port, &mut std::vec::Vec::new())	expr(value, *target, port, bound)	1	-
+X521-the-door-skips-the-audit	src/domain/compile_for_environment.rs	crate::domain::environment::audit::audit(module, environment, port)?;	let _ = (environment, port);	1	-
+X522-chromium-hands-from-a-page	src/adapters/chromium_scripting.rs	crate::domain::environment::target_environment::Environment::ServiceWorker,	crate::domain::environment::target_environment::Environment::Page,	1	-
+X523-chromium-hands-to-a-worker	src/adapters/chromium_scripting.rs	| crate::domain::environment::target_environment::Environment::Page,	| crate::domain::environment::target_environment::Environment::Worker,	1	-
+X524-chromium-skips-the-content-script	src/adapters/chromium_scripting.rs	crate::domain::environment::target_environment::Environment::ContentScript	crate::domain::environment::target_environment::Environment::Worker	1	-
+X525-chromium-hands-nothing	src/adapters/chromium_scripting.rs	) => std::option::Option::Some(&EXECUTE_SCRIPT),	) => std::option::Option::None,	1	-
+X526-chromium-spells-browser	src/adapters/chromium_scripting.rs	crate::domain::ts_module::host_member::CHROME,	crate::domain::ts_module::host_member::BROWSER,	1	-
+X527-webext-hands-from-a-page	src/adapters/web_extension_scripting.rs	crate::domain::environment::target_environment::Environment::ServiceWorker,	crate::domain::environment::target_environment::Environment::Page,	1	-
+X528-webext-hands-to-a-worker	src/adapters/web_extension_scripting.rs	| crate::domain::environment::target_environment::Environment::Page,	| crate::domain::environment::target_environment::Environment::Worker,	1	-
+X529-webext-skips-the-content-script	src/adapters/web_extension_scripting.rs	crate::domain::environment::target_environment::Environment::ContentScript	crate::domain::environment::target_environment::Environment::Worker	1	-
+X530-webext-hands-nothing	src/adapters/web_extension_scripting.rs	) => std::option::Option::Some(&EXECUTE_SCRIPT),	) => std::option::Option::None,	1	-
+X531-webext-spells-chrome	src/adapters/web_extension_scripting.rs	crate::domain::ts_module::host_member::BROWSER,	crate::domain::ts_module::host_member::CHROME,	1	-
+X532-browser-misspelled	src/domain/ts_module/host_member.rs	pub const BROWSER: &str = "browser";	pub const BROWSER: &str = "browsers";	1	-
+X533-browser-is-no-extension-global	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::BROWSER,	      // no BROWSER	1	-
+X534-a-marked-number-object-is-bare	src/domain/ts_module/expr_printer.rs	    object.bare(),	    object,	1	-
+X535-a-marked-coalesce-operand-is-bare	src/domain/ts_module/expr_printer.rs	= operand.bare() else {	= operand else {	1	-
+X536-a-marked-number-callee-is-bare	src/domain/ts_module/expr_printer.rs	    callee.bare(),	    callee,	1	-
+X537-a-marked-chain-is-no-chain	src/domain/ts_module/expr_printer.rs	match expr.bare() {	match expr {	1	-
+X538-a-marked-call-reaches-no-call	src/domain/ts_module/expr_printer.rs	match expr.bare() {	match expr {	2	-
+X539-a-marked-string-is-a-directive	src/domain/ts_module/stmt_printer.rs	    expr.bare(),	    expr,	1	-
+X540-a-mark-binds-tightest	src/domain/ts_module/precedence.rs	crate::domain::ts_module::expr::Expr::Crossing { value, .. } => Precedence::of(value),	crate::domain::ts_module::expr::Expr::Crossing { .. } => Precedence::Primary,	1	-

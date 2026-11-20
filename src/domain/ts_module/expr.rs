@@ -51,6 +51,7 @@
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Expr::ident` takes any `Into<Name>`, so a read of a `UnicodeIdent` binding is built as one of a `JsIdent`.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `Expr::undefined`; the module doc no longer lists computed access as missing.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Expr` gains the vocabulary parameter `V` (default `Page`); `DomClass` holds `V::Interface`, and every carried model type is at `V`.
+//! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Crossing { environment, value }`, appended last, its builder `Expr::crossing`, and `bare`, the expression with its marks taken off, which the printer reads a child's shape through.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -193,9 +194,51 @@ pub enum Expr<
     /// The arguments, in order; evaluated only when the callee is called.
     args: std::vec::Vec<crate::domain::ts_module::argument::Argument<V>>,
   },
+  /// `value`, marked as running in `environment` rather than in the program's own: a function a host call hands
+  /// to another environment, such as the `func` an extension's service worker gives `executeScript`, which the
+  /// browser serializes and runs in the page. It prints as `value` alone, so the marker changes no byte; the
+  /// capability audit (`domain::environment::audit`) reads `value` against `environment`'s profile, in a scope of
+  /// its own. Appended last (TW-10 E2, Scott's ruling "Typed crossing marker").
+  Crossing {
+    /// Where `value` runs.
+    environment: crate::domain::environment::target_environment::Environment,
+    /// What runs there.
+    value: std::boxed::Box<Expr<V>>,
+  },
 }
 
 impl Expr {
+  /// `value`, marked as running in `environment` (`Expr::Crossing`); it prints as `value` alone.
+  ///
+  /// ```
+  /// let marked = typewright::domain::ts_module::expr::Expr::crossing(
+  ///   typewright::domain::environment::target_environment::Environment::Page,
+  ///   typewright::domain::ts_module::expr::Expr::number(1.0),
+  /// );
+  /// std::assert!(std::matches!(
+  ///   marked,
+  ///   typewright::domain::ts_module::expr::Expr::Crossing { .. }
+  /// ));
+  /// ```
+  pub fn crossing(
+    environment: crate::domain::environment::target_environment::Environment,
+    value: Expr,
+  ) -> Expr {
+    Expr::Crossing {
+      environment,
+      value: std::boxed::Box::new(value),
+    }
+  }
+
+  /// `self` with every `Crossing` mark taken off: the expression that is printed. The printer reads a child's
+  /// shape through this, so a mark never changes how its value is grouped.
+  pub(crate) fn bare(&self) -> &Expr {
+    match self {
+      Expr::Crossing { value, .. } => value.bare(),
+      other => other,
+    }
+  }
+
   /// A read of a name in scope.
   pub fn ident(name: impl std::convert::Into<crate::domain::js_literal::name::Name>) -> Expr {
     Expr::Reference(crate::domain::ts_module::reference::Reference::Name(
