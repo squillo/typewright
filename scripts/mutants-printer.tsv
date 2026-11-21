@@ -547,3 +547,12 @@ X543-a-page-sink-prints-its-markup-unwrapped	src/domain/ts_module/page.rs	write.
 X544-a-page-sink-has-no-target	src/domain/ts_module/page.rs	std::option::Option::Some(target)	std::option::Option::None	1	-
 X545-a-led-block-drops-its-lead	src/domain/ts_module/block_printer.rs	crate::domain::ts_module::stmt_printer::print_stmt(writer, first, projection);	();	1	-
 X546-a-catch-and-finally-drops-its-catch	src/domain/ts_module/try_rest.rs	TryRest::Catch(clause) | TryRest::CatchFinally(clause, _) => {	TryRest::CatchFinally(_, _) => std::option::Option::None, TryRest::Catch(clause) => {	1	-
+X547-a-lib-class-is-spelled-empty	src/domain/ts_module/dom_interface.rs	DomInterface::Lib(class) => crate::domain::ts_module::lib_class::LibClass::text(class),	DomInterface::Lib(_) => "",	1	-
+X548-every-lib-class-is-a-node	src/domain/ts_module/dom_interface.rs	DomInterface::Lib(class) => crate::domain::ts_module::lib_class::LibClass::is_node(class),	DomInterface::Lib(_) => true,	1	-
+X549-no-lib-class-is-a-node	src/domain/ts_module/dom_interface.rs	DomInterface::Lib(class) => crate::domain::ts_module::lib_class::LibClass::is_node(class),	DomInterface::Lib(_) => false,	1	-
+X550-a-lib-class-is-a-type-name	src/domain/ts_module/type_name.rs	.any(|class| class.text() == text)	.any(|class| class.text() == "")	1	-
+X551-a-lib-type-is-a-type-name	src/domain/ts_module/type_name.rs	.any(|lib| lib.text() == text)	.any(|lib| lib.text() == "")	1	-
+X552-a-lib-generic-is-a-type-name	src/domain/ts_module/type_name.rs	.any(|generic| generic.text() == text)	.any(|generic| generic.text() == "")	1	-
+X553-a-page-lib-type-is-spelled-empty	src/domain/ts_module/page.rs	crate::domain::ts_module::lib_type::LibType::text(*ty)	""	1	-
+X554-a-lib-type-prints-empty	src/domain/ts_module/type_printer.rs	TsType::Lib(lib) => writer.fixed(V::lib_type_text(lib)),	TsType::Lib(_) => writer.fixed(""),	1	-
+X555-a-lib-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, V::lib_type_text(lib))	std::result::Result::Ok(())	1	-

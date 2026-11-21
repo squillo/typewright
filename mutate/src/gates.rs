@@ -12,6 +12,7 @@
 //! - 2026-10-28T16:20:00Z @AI(PRD-875-EXT P14 phase 4): the `mutate` gate's judge also runs `runner_fixture`, `runner_lanes` and `cli` (the runner's end-to-end tests; `mutate-all.sh` carries the same table, and `parity_gates` compares them).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (the `syntax` gate does the same).
 //! - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate (19 gates), appended LAST so no existing index moves: lane B (its tests read the crate's `src/rust` and `DomInterface` table, which lane-B mutants edit), compiling `.` and `dom-gen` for that reason.
+//! - 2026-11-21T01:28:29Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`, the freshness test of the generated lib tables (`mutate-all.sh` carries the same row).
 
 /// The roots a harness-built judge compiles: the crate (the harness depends on it by path) and the harness.
 const HARNESS: &[&str] = &[".", "harness"];
@@ -236,6 +237,8 @@ pub const GATES: [crate::gate::Gate; 19] = [
       "model",
       "--test",
       "vendored",
+      "--test",
+      "fresh",
     ],
     lane: crate::lane::Lane::B,
     compiles: &[".", "dom-gen"],

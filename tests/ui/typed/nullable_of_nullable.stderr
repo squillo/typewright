@@ -13,13 +13,13 @@ error[E0277]: the trait bound `Nullable<typewright::rust::element::Element>: typ
    |
    = help: the following other types implement trait `typewright::rust::non_null::NonNull`:
              AnyFunction
-             Document
-             EventTarget
              Fn0<R>
              GlobalThis
              Promise<T>
              TsBoolean
              TsNumber
+             TsString
+             typewright::rust::document::Document
            and $N others
    = note: required for `Nullable<Nullable<typewright::rust::element::Element>>` to implement `Ty`
 note: required by a bound in `Ex`

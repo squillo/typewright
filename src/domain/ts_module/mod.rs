@@ -49,6 +49,7 @@
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `trusted_types_declaration_printer`, `trusted_types_policy_type`, `trusted_types_prelude` and `trusted_types_printer` declared.
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `interface_decl`, `interface_printer` and `type_alias_decl`, appended LAST.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `vocabulary` and `page` declared, appended last.
+//! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `lib_class`, `lib_generic` and `lib_type`, the generated tables of lib.dom names, appended last.
 
 pub mod decl;
 pub mod expr;
@@ -153,3 +154,8 @@ pub mod type_alias_decl;
 // PRD-875-EXT TW-10 E8, the vocabulary parameter (2026-11-20), appended last.
 pub mod page;
 pub mod vocabulary;
+
+// PRD-875-EXT TW-7 step (b), the generated lib tables (Scott's ruling "Two tables", 2026-11-21), appended last.
+pub mod lib_class;
+pub mod lib_generic;
+pub mod lib_type;

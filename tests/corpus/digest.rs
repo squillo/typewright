@@ -114,6 +114,7 @@
 //! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `(ty literal STR)`, `(ty literal true)` and `(ty literal false)`.
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): `item_digest` is public, so the component digest spells a component's imports as a module's.
 //! - 2026-11-20T04:37:25Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): a crossing digests as its value and a crossing function as its declaration, the bytes the printer writes for each; `in_optional_chain` reads through a crossing.
+//! - 2026-11-21T01:14:44Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` type is `(ty name …)`, the digest of any named type the oracle reads (as `Dom`'s).
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -1172,6 +1173,9 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
   match annotation {
     typewright::domain::ts_module::types::TsType::Dom(interface) => {
       out.push_str(&std::format!("(ty name {})", interface.text()));
+    }
+    typewright::domain::ts_module::types::TsType::Lib(lib) => {
+      out.push_str(&std::format!("(ty name {})", lib.text()));
     }
     typewright::domain::ts_module::types::TsType::Void => out.push_str("(ty void)"),
     typewright::domain::ts_module::types::TsType::Null => out.push_str("(ty null)"),

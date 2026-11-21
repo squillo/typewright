@@ -10,8 +10,8 @@
 //!   A string or a position key keeps the chain; a chain ends at a call, a computed key, or any other
 //!   expression. A member read on anything else is never judged, so `response.body` stays legal wherever
 //!   `response` came from;
-//! - where the environment has no DOM, a DOM interface (`Expr::DomClass`, `TsType::Dom`, `TsType::NodeListOf`)
-//!   is refused (`HostType`), and so is an HTML sink write (`HtmlSink`).
+//! - where the environment has no DOM, a DOM interface (`Expr::DomClass`, `TsType::Dom`, `TsType::NodeListOf`,
+//!   `TsType::Lib`) is refused (`HostType`), and so is an HTML sink write (`HtmlSink`).
 //!
 //! The module may be in any vocabulary: the name a refusal gives an interface, and the element a sink write
 //! writes through (audited as any expression), are the vocabulary's answers (`Vocabulary::interface_text`,
@@ -36,6 +36,7 @@
 //! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW, with its tests.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `audit` and its walk take a module in any vocabulary, `V` inferred from the module; an interface is named by `Vocabulary::interface_text` and `node_interface_text`, and a sink's target is `Vocabulary::sink_target`'s; no answer changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-21T01:12:27Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` name is judged by `host_type`, as a `TsType::Dom` one is: refused where the environment has no DOM, read where it has one.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -792,6 +793,9 @@ fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     crate::domain::ts_module::types::TsType::Dom(interface) => {
       host_type(environment, V::interface_text(interface))
     }
+    crate::domain::ts_module::types::TsType::Lib(lib) => {
+      host_type(environment, V::lib_type_text(lib))
+    }
     crate::domain::ts_module::types::TsType::NodeListOf(node) => {
       host_type(environment, V::node_interface_text(node))
     }
@@ -1201,6 +1205,38 @@ mod tests {
       audited(std::vec![sink(free("chrome"))], page),
       global(page, Capability::ExtensionRuntime, "chrome")
     );
+  }
+
+  #[test]
+  fn a_lib_class_and_a_lib_type_are_refused_where_there_is_no_dom() {
+    // Test: in a service worker, `instanceof HTMLDivElement` (a `DomInterface::Lib` class) and a binding typed
+    // `ParentNode` (a `TsType::Lib`) are refused, naming each; in a page both are read.
+    // Justification: the generated names are DOM names like the hand ones, so a document-free environment refuses
+    // them the same way; an arm that let `TsType::Lib` through would put a DOM type in a worker's script.
+    let class = crate::domain::ts_module::dom_interface::DomInterface::Lib(
+      crate::domain::ts_module::lib_class::LibClass::HtmlDivElement,
+    );
+    let parent = Stmt::Let {
+      binding: crate::domain::ts_module::binding::Binding::typed(
+        name("found"),
+        crate::domain::ts_module::types::TsType::Lib(
+          crate::domain::ts_module::lib_type::LibType::ParentNode,
+        ),
+      ),
+      init: std::option::Option::None,
+    };
+    let worker = Environment::ServiceWorker;
+    std::assert_eq!(
+      read(Expr::dom_class(class), worker),
+      host_type(worker, "HTMLDivElement")
+    );
+    std::assert_eq!(
+      audited(std::vec![parent.clone()], worker),
+      host_type(worker, "ParentNode")
+    );
+    let page = Environment::Page;
+    std::assert_eq!(read(Expr::dom_class(class), page), OK);
+    std::assert_eq!(audited(std::vec![parent], page), OK);
   }
 
   #[test]

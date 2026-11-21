@@ -29,6 +29,7 @@
 //! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): one test, `a_literal_type_prints_its_one_value_through_the_one_encoder`.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_type` writes a type in any vocabulary; `TsType::Dom` and `TsType::NodeListOf` are spelled by `Vocabulary::interface_text` and `node_interface_text`; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-21T01:12:27Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `TsType::Lib` prints the vocabulary's `lib_type_text` through the writer's closed-table `fixed`, as `Dom` does; no existing byte changes.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -39,6 +40,7 @@ pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     crate::domain::ts_module::types::TsType::Dom(interface) => {
       writer.fixed(V::interface_text(interface))
     }
+    crate::domain::ts_module::types::TsType::Lib(lib) => writer.fixed(V::lib_type_text(lib)),
     crate::domain::ts_module::types::TsType::Void => {
       writer.token(crate::domain::ts_module::token::Token::Void)
     }
@@ -483,5 +485,26 @@ mod tests {
     for (ty, expected) in cases {
       std::assert_eq!(typed(&ty), expected, "{ty:?}");
     }
+  }
+
+  #[test]
+  fn a_lib_name_prints_its_spelling_from_its_table() {
+    // Test: `Dom(Lib(HtmlDivElement))` prints `HTMLDivElement`, `Lib(ParentNode)` prints `ParentNode`, and
+    // `Lib(ParentNode) | null` prints `ParentNode | null`.
+    // Justification: a lib name reaches the text only through its generated table's `text`, by the writer's closed
+    // `fixed`; another spelling would name a type the file does not declare.
+    std::assert_eq!(
+      typed(&crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::Lib(
+          crate::domain::ts_module::lib_class::LibClass::HtmlDivElement
+        )
+      )),
+      "HTMLDivElement"
+    );
+    let parent = crate::domain::ts_module::types::TsType::Lib(
+      crate::domain::ts_module::lib_type::LibType::ParentNode,
+    );
+    std::assert_eq!(typed(&parent), "ParentNode");
+    std::assert_eq!(typed(&parent.or_null()), "ParentNode | null");
   }
 }

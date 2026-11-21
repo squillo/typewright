@@ -14,6 +14,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): only a unit variant of `DomInterface` is a hand interface; `Lib(LibClass)` holds the generated table.
 
 fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
   block.items.iter().filter_map(|item| match item {
@@ -73,6 +74,7 @@ pub fn read_hand_surface(
             enumeration
               .variants
               .iter()
+              .filter(|variant| std::matches!(variant.fields, syn::Fields::Unit))
               .map(|variant| (variant.ident.to_string(), file.clone())),
           );
           continue;
@@ -512,6 +514,37 @@ mod tests {
         std::result::Result::Err(error) => std::assert!(error.starts_with(expected), "{error}"),
         std::result::Result::Ok(surface) => std::panic!("{expected}: read {surface:?}"),
       }
+    }
+  }
+
+  #[test]
+  fn a_variant_holding_a_generated_table_is_not_a_hand_interface() {
+    // Test: a table whose enum also has `Lib(LibClass)`, answered in `text` and `is_node` by `Lib(class) => …` arms,
+    // reads as the two unit variants only.
+    // Justification: the generated names are checked by the freshness test; read as hand interfaces they would each
+    // need a literal arm, and the agreement check would refuse the real table.
+    let table = TABLE
+      .replace("{ Element, Event }", "{ Element, Event, Lib(LibClass) }")
+      .replace(
+        "DomInterface::Event => \"Event\" }",
+        "DomInterface::Event => \"Event\", DomInterface::Lib(class) => class.text() }",
+      )
+      .replace(
+        "DomInterface::Event => false }",
+        "DomInterface::Event => false, DomInterface::Lib(class) => class.is_node() }",
+      );
+    std::assert!(table.contains("Lib(class) => class.text()"), "{table}");
+    std::assert!(table.contains("Lib(class) => class.is_node()"), "{table}");
+    match read(&[("d.rs", &table)]) {
+      std::result::Result::Ok(surface) => std::assert_eq!(
+        surface
+          .dom_interfaces
+          .iter()
+          .map(|interface| interface.variant.as_str())
+          .collect::<std::vec::Vec<_>>(),
+        ["Element", "Event"]
+      ),
+      std::result::Result::Err(error) => std::panic!("{error}"),
     }
   }
 }

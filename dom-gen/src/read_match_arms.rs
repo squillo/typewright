@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): an arm whose pattern binds a variant's field (`DomInterface::Lib(class) => …`) is skipped: that variant holds a generated table, which `tests/fresh.rs` checks.
 
 /// Each variant named in `function`'s trailing `match` with its arm's literal, or nothing if the body is not such a
 /// match or an arm is not variant paths to a literal `value` reads.
@@ -22,6 +23,9 @@ where
   };
   let mut table = std::collections::BTreeMap::new();
   for arm in &matched.arms {
+    if std::matches!(arm.pat, syn::Pat::TupleStruct(_)) {
+      continue;
+    }
     let syn::Expr::Lit(literal) = arm.body.as_ref() else {
       return std::option::Option::None;
     };
@@ -83,5 +87,21 @@ mod tests {
     ] {
       std::assert_eq!(flags(refused), std::option::Option::None, "{refused}");
     }
+  }
+
+  #[test]
+  fn an_arm_over_a_variant_with_a_field_is_skipped() {
+    // Test: `D::A => true, D::Lib(class) => class.flag(), D::B => false` maps A to true and B to false, and has no
+    // entry for `Lib`.
+    // Justification: `DomInterface::Lib` holds the generated `LibClass` and answers through it; the hand table is the
+    // unit variants, and refusing the whole fn because of the delegating arm would stop the agreement check.
+    let table = flags("match self { D::A => true, D::Lib(class) => class.flag(), D::B => false }");
+    let expected: std::collections::BTreeMap<std::string::String, bool> = [
+      (std::string::String::from("A"), true),
+      (std::string::String::from("B"), false),
+    ]
+    .into_iter()
+    .collect();
+    std::assert_eq!(table, std::option::Option::Some(expected));
   }
 }

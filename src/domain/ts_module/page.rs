@@ -12,6 +12,7 @@
 //! Revision History
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): NEW.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `Page` answers the four reads the printer and the audit make through the vocabulary, by the Page-only code that made them before.
+//! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Page` answers `LibType` with the generated `lib_type::LibType`, spelled by its `text`.
 
 /// The browser page's vocabulary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -56,5 +57,11 @@ impl crate::domain::ts_module::vocabulary::Vocabulary for Page {
         std::option::Option::None
       }
     }
+  }
+
+  type LibType = crate::domain::ts_module::lib_type::LibType;
+
+  fn lib_type_text(ty: &crate::domain::ts_module::lib_type::LibType) -> &'static str {
+    crate::domain::ts_module::lib_type::LibType::text(*ty)
   }
 }

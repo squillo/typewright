@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the generator of the two lib tables, appended last.
 
 #![forbid(unsafe_code)]
 
@@ -101,3 +102,13 @@ pub mod vendor_directory;
 pub mod vendored_file;
 pub mod vendored_files;
 pub mod worker_shared;
+
+// TW-7 step (b): the generator of `LibClass` and `LibType` (Scott's ruling "Two tables"), appended last.
+pub mod build_lib_tables;
+pub mod declared_lib_names;
+pub mod generated_files;
+pub mod lib_entry;
+pub mod lib_name_order;
+pub mod lib_tables;
+pub mod render_lib_enum;
+pub mod render_lib_names;

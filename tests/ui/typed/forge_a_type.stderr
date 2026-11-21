@@ -12,12 +12,12 @@ help: the trait `rust::seal::Seal` is not implemented for `Lie`
   = help: the following other types implement trait `rust::seal::Seal`:
             AnyFunction
             Click
-            Document
             Ended
-            EventTarget
             Fn0<R>
             GlobalThis
             Nullable<P>
+            OrUndefined<P>
+            Play
           and $N others
 note: required by a bound in `Ty`
  --> src/rust/ty.rs

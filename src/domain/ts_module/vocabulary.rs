@@ -26,6 +26,7 @@
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): NEW, with its test.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the four functions the printer and the audit read a host position through, appended last (`interface_text`, `node_interface_text`, `sink_expr`, `sink_target`); `Bare` answers each with no arm; one test prints a `Bare` module through `compile_native`.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `LibType` and `lib_type_text`, appended last: the type-only lib names `TsType::Lib` holds; `Bare`'s is uninhabited.
 
 /// The types a host vocabulary puts in the body model's host-specific positions.
 pub trait Vocabulary: std::fmt::Debug + Clone + Copy + PartialEq + Eq + std::hash::Hash {
@@ -51,6 +52,10 @@ pub trait Vocabulary: std::fmt::Debug + Clone + Copy + PartialEq + Eq + std::has
   fn sink_target(
     write: &Self::HtmlSink,
   ) -> std::option::Option<&crate::domain::ts_module::expr::Expr<Self>>;
+  /// A host type name with no class an `instanceof` could read (`TsType::Lib`).
+  type LibType: std::fmt::Debug + Clone + PartialEq + Eq + std::hash::Hash;
+  /// How the type `ty` is spelled.
+  fn lib_type_text(ty: &Self::LibType) -> &'static str;
 }
 
 #[cfg(test)]
@@ -85,6 +90,12 @@ mod tests {
       write: &std::convert::Infallible,
     ) -> std::option::Option<&crate::domain::ts_module::expr::Expr<Bare>> {
       match *write {}
+    }
+
+    type LibType = std::convert::Infallible;
+
+    fn lib_type_text(ty: &std::convert::Infallible) -> &'static str {
+      match *ty {}
     }
   }
 

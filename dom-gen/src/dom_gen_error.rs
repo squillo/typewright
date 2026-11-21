@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Order`, appended last: the lib-name order ledger refuses a name.
 
 /// A refusal from dom-gen.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -72,6 +73,12 @@ pub enum DomGenError {
   /// The deviation ledger does not parse, or an entry is malformed.
   #[error("the deviation ledger: {reason}")]
   Ledger {
+    /// What is wrong with it.
+    reason: std::string::String,
+  },
+  /// The lib-name order ledger (`dom-gen/lib-names.txt`) names something the model does not, or names it twice.
+  #[error("the lib-name order: {reason}")]
+  Order {
     /// What is wrong with it.
     reason: std::string::String,
   },

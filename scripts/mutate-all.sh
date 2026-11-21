@@ -27,7 +27,13 @@
 # survivors is at least as strong as the full-suite run was. If a narrowed gate shows a survivor, widen THAT
 # gate's judge here and say so in the PRD; do not add an expected-survivor note to hide it.
 #
+# GENERATED FILES carry no mutants: src/domain/ts_module/lib_class.rs, lib_type.rs and lib_generic.rs, and
+# dom-gen/lib-names.txt, are written by dom-gen, and its freshness test (dom-gen/tests/fresh.rs, in the dom-gen gate's
+# judge) fails on any byte that differs from what the generator writes, so every edit to them is killed by
+# construction. Their generator's code is mutated instead (mutants-dom-gen.tsv).
+#
 # Revision History
+# - 2026-11-21T01:28:29Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`; the GENERATED FILES paragraph says why the generated lib tables carry no mutants. mutate/src/gates.rs carries the same row.
 # - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate, LAST in the table (mutate/src/gates.rs carries the same row, appended there too). Lane B: it edits only dom-gen/src, but its agreement test reads the crate's src/rust and DomInterface table, which lane-B mutants edit.
 # - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (as the `syntax` gate's does); mutate/src/gates.rs carries the same row.
 # - 2026-10-26T05:50:00Z @AI(PRD-875-EXT P14 phase 1): the `mutate` gate (the orchestrator's own pure core, judged by its unit tests and the gate-table parity test; NOT by `parity_lists`, which reads live sources a concurrent gate may be editing, SQUILLO_BOOK ch15 §320).
@@ -68,7 +74,7 @@ tree|mutants-tree.tsv|harness|--lib --test suite|B
 fetch|mutants-fetch.tsv|harness|--lib --test suite|B
 mutate|mutants-mutate.tsv|mutate|--lib --test parity_gates --test fixture_verdicts --test runner_fixture --test runner_lanes --test cli|B
 oracle|mutants-oracle.tsv|oracle||A
-dom-gen|mutants-dom-gen.tsv|dom-gen|--lib --test agreement --test model --test vendored|B'
+dom-gen|mutants-dom-gen.tsv|dom-gen|--lib --test agreement --test model --test vendored --test fresh|B'
 only=""
 list=0
 preflight=0

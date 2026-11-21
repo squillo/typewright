@@ -1,5 +1,5 @@
 //! `TypeName`: the name of a type the model has no variant for, such as an interface or a type alias the script's
-//! reader declares (`Point`, `HTMLDivElement`), printed bare (`TsType::Named`) or with type arguments
+//! reader declares (`Point`, `Account`), printed bare (`TsType::Named`) or with type arguments
 //! (`generic_type::GenericType`).
 //!
 //! Built only by `TypeName::new`, which takes a checked `JsIdent` and refuses a name some other variant already
@@ -12,6 +12,10 @@
 //! - a type operator (`keyof`, `readonly`, `unique`, `infer`), which TypeScript reads as the start of another
 //!   type;
 //! - a DOM interface's spelling (`DomInterface::ALL`), which is `TsType::Dom`'s;
+//! - every other type name of lib.dom.d.ts (`lib_class::LibClass::ALL`, `lib_type::LibType::ALL` and
+//!   `lib_generic::LibGeneric::ALL`), which is `TsType::Dom(DomInterface::Lib(..))`'s or `TsType::Lib`'s, or (for a
+//!   name that needs a type argument) a later generic variant's (Scott's ruling "Refuse every lib name": a script's
+//!   own `interface Text {}` would silently merge with the DOM's);
 //! - `Promise`, `Record`, `NodeListOf` and `Array`, the generics the model spells with their own variants
 //!   (`Array` as `T[]`).
 //!
@@ -20,6 +24,7 @@
 //! Revision History
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral
 //!   word")): NEW.
+//! - 2026-11-21T01:16:04Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `new` also refuses every name of the three generated lib tables (`LibClass::ALL`, `LibType::ALL`, `LibGeneric::ALL`); the one pinned expected value Scott's ruling permits changes: `HTMLDivElement` moves from the accepted test to a refused one.
 
 /// The words a type name may not be, other than DOM spellings: the predefined type keywords and the type
 /// operators `JsIdent` accepts, and the generics the model spells with their own variants.
@@ -65,7 +70,16 @@ impl TypeName {
     let text = name.as_str();
     let dom = crate::domain::ts_module::dom_interface::DomInterface::ALL
       .iter()
-      .any(|interface| interface.text() == text);
+      .any(|interface| interface.text() == text)
+      || crate::domain::ts_module::lib_class::LibClass::ALL
+        .iter()
+        .any(|class| class.text() == text)
+      || crate::domain::ts_module::lib_type::LibType::ALL
+        .iter()
+        .any(|lib| lib.text() == text)
+      || crate::domain::ts_module::lib_generic::LibGeneric::ALL
+        .iter()
+        .any(|generic| generic.text() == text);
     match dom || RESERVED.contains(&text) {
       true => {
         std::result::Result::Err(crate::error::print_error::PrintError::ReservedTypeName { name })
@@ -88,17 +102,11 @@ mod tests {
 
   #[test]
   fn a_name_no_other_variant_spells_is_kept_as_given() {
-    // Test: `Point`, `HTMLDivElement`, `Map`, `ReadonlyArray`, `Elements` and `promise` are built and keep their text.
-    // Justification: only the reserved spellings are refused; a DOM interface the model has no variant for, a
-    // longer name that starts with a reserved one, and a reserved word in another case are all ordinary names.
-    for text in [
-      "Point",
-      "HTMLDivElement",
-      "Map",
-      "ReadonlyArray",
-      "Elements",
-      "promise",
-    ] {
+    // Test: `Point`, `Map`, `ReadonlyArray`, `Elements` and `promise` are built and keep their text.
+    // Justification: only the reserved spellings are refused; a name of the language's own library (not lib.dom's),
+    // a longer name that starts with a reserved one, and a reserved word in another case are all ordinary names.
+    // (`HTMLDivElement` was accepted here until Scott's ruling "Refuse every lib name"; it is refused below.)
+    for text in ["Point", "Map", "ReadonlyArray", "Elements", "promise"] {
       let built = super::TypeName::new(ident(text));
       std::assert_eq!(
         built.as_ref().map(|name| name.ident().as_str()),
@@ -157,5 +165,50 @@ mod tests {
     }
     .to_string();
     std::assert!(message.contains("`Promise`"), "{message}");
+  }
+
+  #[test]
+  fn every_lib_dom_name_is_refused_whichever_table_holds_it() {
+    // Test: the classes `HTMLDivElement`, `Node`, `File` and `Text` (in `LibClass`) and the types `ParentNode`,
+    // `RequestInit` and `BufferSource` (in `LibType`), and the generics `HTMLCollectionOf` and
+    // `ReadableStreamReadResult` (in `LibGeneric`), are refused with `ReservedTypeName`, and so is every name of the
+    // three generated tables.
+    // Justification: Scott's ruling "Refuse every lib name": one spelling per type, so a lib name prints only from its
+    // own variant, and a script's own declaration of one can never merge with the DOM's.
+    for text in [
+      "HTMLDivElement",
+      "Node",
+      "File",
+      "Text",
+      "ParentNode",
+      "RequestInit",
+      "BufferSource",
+      "HTMLCollectionOf",
+      "ReadableStreamReadResult",
+    ] {
+      std::assert_eq!(
+        super::TypeName::new(ident(text)),
+        std::result::Result::Err(crate::error::print_error::PrintError::ReservedTypeName {
+          name: ident(text)
+        }),
+        "{text}"
+      );
+    }
+    for text in crate::domain::ts_module::lib_class::LibClass::ALL
+      .iter()
+      .map(|class| class.text())
+      .chain(
+        crate::domain::ts_module::lib_type::LibType::ALL
+          .iter()
+          .map(|lib| lib.text()),
+      )
+      .chain(
+        crate::domain::ts_module::lib_generic::LibGeneric::ALL
+          .iter()
+          .map(|generic| generic.text()),
+      )
+    {
+      std::assert!(super::TypeName::new(ident(text)).is_err(), "{text}");
+    }
   }
 }

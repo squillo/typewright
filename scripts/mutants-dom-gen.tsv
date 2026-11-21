@@ -410,3 +410,42 @@ DG402-the-string-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::String =>
 DG403-the-number-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::Number => "number",	Keyword::Number => "numbers",	1	-
 DG404-the-boolean-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::Boolean => "boolean",	Keyword::Boolean => "booleans",	1	-
 DG405-the-bigint-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::BigInt => "bigint",	Keyword::BigInt => "bigints",	1	-
+DG406-a-comment-line-is-a-name	dom-gen/src/lib_name_order.rs	.filter(|line| !line.is_empty() && !line.starts_with('#'))	.filter(|line| !line.is_empty())	1	-
+DG407-a-blank-line-is-a-name	dom-gen/src/lib_name_order.rs	.filter(|line| !line.is_empty() && !line.starts_with('#'))	.filter(|line| !line.starts_with('#'))	1	-
+DG408-a-ledger-line-is-not-trimmed	dom-gen/src/lib_name_order.rs	.map(str::trim)	.map(|line| line)	1	-
+DG409-a-stale-ledger-name-is-kept	dom-gen/src/lib_name_order.rs	if !declared.iter().any(|known| known == name) {	if false {	1	-
+DG410-a-name-listed-twice-is-kept	dom-gen/src/lib_name_order.rs	if order.iter().any(|listed| listed == name) {	if false {	1	-
+DG411-a-new-name-is-not-appended	dom-gen/src/lib_name_order.rs	if !order.contains(name) {	if false {	1	-
+DG412-a-listed-name-is-appended-again	dom-gen/src/lib_name_order.rs	if !order.contains(name) {	if true {	1	-
+DG413-a-reopened-interface-sits-at-its-last-line	dom-gen/src/declared_lib_names.rs	.copied().min()	.copied().max()	1	-
+DG414-an-alias-sits-at-line-0	dom-gen/src/declared_lib_names.rs	.map(|(name, alias)| (alias.line, name))	.map(|(name, _alias)| (0, name))	1	-
+DG415-a-hand-name-is-generated	dom-gen/src/declared_lib_names.rs	.filter(|(_, name)| !hand.contains(*name))	.filter(|_| true)	1	-
+DG416-the-declared-names-are-not-sorted	dom-gen/src/declared_lib_names.rs	declared.sort();	declared.dedup();	1	-
+DG417-a-ledger-name-has-no-newline	dom-gen/src/render_lib_names.rs	text.push('\n');	text.push(' ');	1	-
+DG418-a-ledger-name-is-not-written	dom-gen/src/render_lib_names.rs	text.push_str(name);	text.push_str("");	1	-
+DG419-no-name-is-a-class	dom-gen/src/build_lib_tables.rs	let is_class = dom.constructors.contains_key(name);	let is_class = false;	1	-
+DG420-a-class-is-in-the-worker-by-type-name	dom-gen/src/build_lib_tables.rs	worker.constructors.contains_key(name)	worker.interfaces.contains_key(name)	1	-
+DG421-a-worker-alias-is-missed	dom-gen/src/build_lib_tables.rs	worker.interfaces.contains_key(name) || worker.type_aliases.contains_key(name)	worker.interfaces.contains_key(name)	1	-
+DG422-a-worker-interface-is-missed	dom-gen/src/build_lib_tables.rs	worker.interfaces.contains_key(name) || worker.type_aliases.contains_key(name)	worker.type_aliases.contains_key(name)	1	-
+DG423-node-itself-is-not-a-node	dom-gen/src/build_lib_tables.rs	is_node: name == "Node"	is_node: name == "Nodes"	1	-
+DG424-a-descendant-of-node-is-not-a-node	dom-gen/src/build_lib_tables.rs	.any(|ancestor| ancestor == "Node")	.any(|ancestor| ancestor == "Nodes")	1	-
+DG425-a-defaulted-parameter-needs-an-argument	dom-gen/src/build_lib_tables.rs	.any(|parameter| parameter.default.is_none())	.any(|parameter| parameter.default.is_some())	1	-
+DG426-an-aliass-parameters-are-ignored	dom-gen/src/build_lib_tables.rs	.map(|alias| &alias.type_parameters),	.filter(|_| false).map(|alias| &alias.type_parameters),	1	-
+DG427-a-generic-is-not-set-apart	dom-gen/src/build_lib_tables.rs	if needs_arguments {	if false {	1	-
+DG428-classes-and-types-are-swapped	dom-gen/src/build_lib_tables.rs	} else if is_class {	} else if !is_class {	1	-
+DG429-hand-names-are-read-as-variants	dom-gen/src/generated_files.rs	.map(|interface| interface.text)	.map(|interface| interface.variant)	1	-
+DG430-the-class-file-holds-the-types	dom-gen/src/generated_files.rs	&tables.classes,	&tables.types,	1	-
+DG431-the-type-file-has-is-node	dom-gen/src/generated_files.rs	LIB_TYPE_DOC, &tables.types, true, false)	LIB_TYPE_DOC, &tables.types, true, true)	1	-
+DG432-the-generic-file-holds-the-types	dom-gen/src/generated_files.rs	&tables.generics,	&tables.types,	1	-
+DG433-the-width-is-101	dom-gen/src/render_lib_enum.rs	const WIDTH: usize = 100;	const WIDTH: usize = 101;	1	-
+DG434-an-or-arm-of-100-columns-splits	dom-gen/src/render_lib_enum.rs	if line.len() <= WIDTH {	if line.len() < WIDTH {	1	-
+DG435-a-text-arm-of-100-columns-is-a-block	dom-gen/src/render_lib_enum.rs	if line.len() <= WIDTH {	if line.len() < WIDTH {	2	-
+DG436-the-first-alternative-is-led-by-a-bar	dom-gen/src/render_lib_enum.rs	if index == 0 { "      " } else { "      | " }	if index == 1 { "      " } else { "      | " }	1	-
+DG437-every-alternative-carries-the-answer	dom-gen/src/render_lib_enum.rs	if index + 1 == alternatives.len() {	if true {	1	-
+DG438-a-fact-arm-answers-the-other-side	dom-gen/src/render_lib_enum.rs	.filter(|entry| fact(entry) == answer)	.filter(|entry| fact(entry) != answer)	1	-
+DG439-an-empty-side-gets-an-arm	dom-gen/src/render_lib_enum.rs	if !variants.is_empty() {	if true {	1	-
+DG440-in-worker-is-never-written	dom-gen/src/render_lib_enum.rs	if with_in_worker {	if false {	1	-
+DG441-is-node-is-never-written	dom-gen/src/render_lib_enum.rs	if with_is_node {	if false {	1	-
+DG442-all-has-one-more-slot	dom-gen/src/render_lib_enum.rs	entries.len()	entries.len() + 1	1	-
+DG443-a-delegating-arm-is-read	dom-gen/src/read_match_arms.rs	if std::matches!(arm.pat, syn::Pat::TupleStruct(_)) {	if false {	1	-
+DG444-a-variant-with-a-field-is-a-hand-interface	dom-gen/src/read_hand_surface.rs	.filter(|variant| std::matches!(variant.fields, syn::Fields::Unit))	.filter(|_| true)	1	-

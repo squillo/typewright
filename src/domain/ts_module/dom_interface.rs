@@ -23,6 +23,7 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `is_node`, which `NodeInterface` asks.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `ALL`, every interface in declaration order, read by `type_name::TypeName::new`; a test pins it to the test module's own list.
+//! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Lib(LibClass)`, appended last: a lib.dom name with a global class, from the generated table, answered in `text` and `is_node` by that table; `ALL` stays the ten hand variants.
 
 /// A DOM interface a generated script names as a type or reads as a class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -47,11 +48,16 @@ pub enum DomInterface {
   KeyboardEvent,
   /// `Response` (what `fetch` resolves to; WHATWG Fetch, a global class like the DOM's).
   Response,
+  /// Any other lib.dom name with a global class, from the generated `lib_class::LibClass` (Scott's ruling "Two
+  /// tables"): a type and the class an `instanceof` reads, like every variant above. A lib name with no class is
+  /// `types::TsType::Lib`, never this.
+  Lib(crate::domain::ts_module::lib_class::LibClass),
 }
 
 impl DomInterface {
-  /// Every interface, in declaration order: what `type_name::TypeName::new` reads to refuse a DOM spelling, so a
-  /// named type never prints the text of a `TsType::Dom`.
+  /// Every hand-spelled interface, in declaration order (every variant but `Lib`): what `type_name::TypeName::new`
+  /// reads, with the two generated tables' `ALL`, to refuse a lib spelling, so a named type never prints the text of
+  /// a `TsType::Dom` or a `TsType::Lib`.
   pub const ALL: [DomInterface; 10] = [
     DomInterface::Element,
     DomInterface::HtmlElement,
@@ -87,6 +93,7 @@ impl DomInterface {
       DomInterface::HtmlButtonElement => "HTMLButtonElement",
       DomInterface::KeyboardEvent => "KeyboardEvent",
       DomInterface::Response => "Response",
+      DomInterface::Lib(class) => crate::domain::ts_module::lib_class::LibClass::text(class),
     }
   }
 
@@ -104,6 +111,7 @@ impl DomInterface {
       | DomInterface::MouseEvent
       | DomInterface::KeyboardEvent
       | DomInterface::Response => false,
+      DomInterface::Lib(class) => crate::domain::ts_module::lib_class::LibClass::is_node(class),
     }
   }
 }
@@ -173,5 +181,82 @@ mod tests {
     for (interface, expected) in ALL.iter().zip(spelled.iter()) {
       std::assert_eq!(super::DomInterface::text(*interface), *expected);
     }
+  }
+
+  #[test]
+  fn a_lib_class_is_spelled_and_classified_by_its_generated_table() {
+    // Test: `Lib(HtmlDivElement)` spells `HTMLDivElement` and is a node, `Lib(File)` spells `File` and is not, and
+    // `instanceof` of each prints that spelling in both projections.
+    // Justification: a `Lib` class is printed as a type and read as a global class, both from `text`; `is_node`
+    // decides whether a `NodeListOf` may hold it, so a wrong answer would type a list of non-nodes.
+    let div =
+      super::DomInterface::Lib(crate::domain::ts_module::lib_class::LibClass::HtmlDivElement);
+    let file = super::DomInterface::Lib(crate::domain::ts_module::lib_class::LibClass::File);
+    std::assert_eq!((div.text(), div.is_node()), ("HTMLDivElement", true));
+    std::assert_eq!((file.text(), file.is_node()), ("File", false));
+    let name = match crate::domain::js_literal::js_ident::JsIdent::new("x") {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name: {refusal}"),
+    };
+    let module = crate::domain::ts_module::module::TsModule::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      std::vec![crate::domain::ts_module::stmt::Stmt::Expression(
+        crate::domain::ts_module::expr::Expr::binary(
+          crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+          crate::domain::ts_module::expr::Expr::ident(name),
+          crate::domain::ts_module::expr::Expr::dom_class(div),
+        ),
+      )],
+    );
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    for text in [artifact.ts(), artifact.js()] {
+      std::assert_eq!(
+        text,
+        "(function () {\n  x instanceof HTMLDivElement;\n})();\n"
+      );
+    }
+  }
+
+  #[test]
+  fn every_generated_spelling_is_a_plain_global_read_in_exactly_one_table() {
+    // Test: every spelling of `LibClass`, `LibType` and `LibGeneric` is accepted by `JsIdent`, and the hand variants'
+    // ten spellings and the three tables' spellings are all distinct (10 + 682 + 1,079 + 24 = 1,795, every type name
+    // of lib.dom.d.ts). The worker facts hold for known names: the `Request` class and the `RequestInit` type are in
+    // lib.webworker.d.ts, the `HTMLDivElement` class and the `ParentNode` type are not.
+    // Justification: Scott's ruling "Two tables" gives each name one tree; a spelling in two tables would print one
+    // text for two values, and one that is not a plain name could not be read as a global. `in_worker` is carried for
+    // the audit's later change, so its answers must already be the file's.
+    let mut seen = std::collections::BTreeSet::new();
+    let spellings = ALL
+      .iter()
+      .map(|interface| super::DomInterface::text(*interface))
+      .chain(
+        crate::domain::ts_module::lib_class::LibClass::ALL
+          .iter()
+          .map(|class| class.text()),
+      )
+      .chain(
+        crate::domain::ts_module::lib_type::LibType::ALL
+          .iter()
+          .map(|lib| lib.text()),
+      )
+      .chain(
+        crate::domain::ts_module::lib_generic::LibGeneric::ALL
+          .iter()
+          .map(|generic| generic.text()),
+      );
+    for text in spellings {
+      std::assert!(
+        crate::domain::js_literal::js_ident::JsIdent::new(text).is_ok(),
+        "{text}"
+      );
+      std::assert!(seen.insert(text), "{text} is spelled twice");
+    }
+    std::assert_eq!(seen.len(), 1795);
+    std::assert!(crate::domain::ts_module::lib_class::LibClass::Request.in_worker());
+    std::assert!(!crate::domain::ts_module::lib_class::LibClass::HtmlDivElement.in_worker());
+    std::assert!(crate::domain::ts_module::lib_type::LibType::RequestInit.in_worker());
+    std::assert!(!crate::domain::ts_module::lib_type::LibType::ParentNode.in_worker());
   }
 }

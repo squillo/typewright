@@ -38,6 +38,7 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral word")): `Named` and `Generic`, appended last; the CLOSED paragraph names the checked `TypeName` in place of "nothing is open-ended".
 //! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `StringLiteral` and `BooleanLiteral`, appended last.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TsType` gains the vocabulary parameter `V` (default `Page`); `Dom` holds `V::Interface` and `NodeListOf` holds `V::NodeInterface`, and every carried model type is at `V`.
+//! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Lib(V::LibType)`, appended last: a lib.dom type name with no global class (Scott's ruling "Two tables"), spelled by the vocabulary's `lib_type_text`.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -95,6 +96,10 @@ pub enum TsType<
   StringLiteral(std::string::String),
   /// `true` or `false`, the type of exactly one boolean: the tag of a tagged union (`{ ok: true; … }`).
   BooleanLiteral(bool),
+  /// A lib.dom type name with no global class (`ParentNode`, `RequestInit`, `BufferSource`, …), spelled by the
+  /// vocabulary's `lib_type_text` (`Page`'s is the generated `lib_type::LibType`). A type only: a name with a class is
+  /// `Dom(DomInterface::Lib(..))`, so no name has two trees (Scott's ruling "Two tables").
+  Lib(V::LibType),
 }
 
 impl TsType {
