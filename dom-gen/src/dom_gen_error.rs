@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Order`, appended last: the lib-name order ledger refuses a name.
+//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): `Areas` and `Format`, appended last: the area table refuses, and rustfmt over the generated Rust fails.
 
 /// A refusal from dom-gen.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -80,6 +81,19 @@ pub enum DomGenError {
   #[error("the lib-name order: {reason}")]
   Order {
     /// What is wrong with it.
+    reason: std::string::String,
+  },
+  /// The area table (`dom-gen/areas.toml`) does not parse, is stale, leaves a marker with no area, or makes the
+  /// areas' features depend on each other in a cycle.
+  #[error("the area table: {reason}")]
+  Areas {
+    /// What is wrong with it.
+    reason: std::string::String,
+  },
+  /// rustfmt could not be run over the generated Rust, or refused it.
+  #[error("formatting the generated Rust: {reason}")]
+  Format {
+    /// What went wrong.
     reason: std::string::String,
   },
 }

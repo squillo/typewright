@@ -1,36 +1,77 @@
 //! The freshness test: every generated file in the crate is byte for byte what dom-gen writes.
 //!
-//! It regenerates in memory from the vendored, pinned inputs and the crate's own hand table, and compares each
-//! file. A stale file is fixed by running `cargo run --locked` in `dom-gen/`, never by editing it.
+//! It regenerates in memory from the vendored, pinned inputs, the area table and the crate's own hand source, and
+//! compares each file. A file below `src/rust/dom/` that dom-gen does not write is refused, and the crate's `dom-*`
+//! features must be the ones the areas need. A stale file is fixed by running `cargo run --locked` in `dom-gen/`,
+//! never by editing it.
 //!
 //! Revision History
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
+//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the area files, a file left behind below `src/rust/dom/`, and the `dom-*` features.
 
 extern crate oxc as _;
 extern crate serde as _;
 extern crate sha2 as _;
 extern crate syn as _;
 extern crate thiserror as _;
-extern crate toml as _;
 
 #[test]
 fn every_generated_file_is_what_the_generator_writes() {
-  // Test: the ledger, `lib_class.rs`, `lib_type.rs` and `lib_generic.rs` under the crate root equal what `generated_files` returns.
-  // Justification: the tables are the core's spelling of every lib.dom type name; a hand edit, or a table left behind
-  // after the vendored file or the hand `DomInterface` changed, would print a name the file does not declare or miss
-  // one it does.
+  // Test: the ledger, the three lib tables, `src/rust/dom.rs` and every area and marker file under the crate root
+  // equal what `generated_files` returns; no other file is below `src/rust/dom/`; and the `dom-*` features of the
+  // crate's `Cargo.toml` are exactly `Generated::features`.
+  // Justification: the tables and markers are the core's spelling of every lib.dom type name; a hand edit, a file
+  // left behind after the vendored file, the area table or the hand source changed, or a feature that does not turn
+  // on an ancestor's area would print a name the file does not declare or fail to build with one area on.
   let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-  match typewright_dom_gen::generated_files::generated_files(&root) {
-    std::result::Result::Ok(files) => {
-      std::assert_eq!(files.len(), 4);
-      for (path, text) in files {
-        let checked_in = std::fs::read_to_string(root.join(&path)).unwrap_or_default();
-        std::assert!(
-          checked_in == text,
-          "{path} is stale: run `cargo run --locked` in dom-gen/ and check the result in"
-        );
-      }
-    }
+  let generated = match typewright_dom_gen::generated_files::generated_files(&root) {
+    std::result::Result::Ok(generated) => generated,
     std::result::Result::Err(error) => std::panic!("{error}"),
+  };
+  std::assert!(generated.files.len() > 5);
+  for (path, text) in &generated.files {
+    let checked_in = std::fs::read_to_string(root.join(path)).unwrap_or_default();
+    std::assert!(
+      checked_in == *text,
+      "{path} is stale: run `cargo run --locked` in dom-gen/ and check the result in"
+    );
   }
+  for path in typewright_dom_gen::files_under::files_under(&root, "src/rust/dom") {
+    std::assert!(
+      generated.files.iter().any(|(written, _)| *written == path),
+      "{path} is no longer generated: delete it"
+    );
+  }
+  let manifest: toml::Table = match std::fs::read_to_string(root.join("Cargo.toml"))
+    .map_err(|error| error.to_string())
+    .and_then(|text| toml::from_str(&text).map_err(|error| error.to_string()))
+  {
+    std::result::Result::Ok(manifest) => manifest,
+    std::result::Result::Err(error) => std::panic!("Cargo.toml: {error}"),
+  };
+  let declared: std::collections::BTreeMap<
+    std::string::String,
+    std::collections::BTreeSet<std::string::String>,
+  > = manifest
+    .get("features")
+    .and_then(toml::Value::as_table)
+    .into_iter()
+    .flatten()
+    .filter(|(feature, _)| feature.starts_with("dom-"))
+    .map(|(feature, needs)| {
+      let needs = needs
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(toml::Value::as_str)
+        .map(std::string::String::from)
+        .collect();
+      (feature.clone(), needs)
+    })
+    .collect();
+  std::assert!(
+    declared == generated.features,
+    "the dom-* features of Cargo.toml are not the areas' (run `cargo run --locked` in dom-gen/ for the list): {declared:?} against {:?}",
+    generated.features
+  );
 }

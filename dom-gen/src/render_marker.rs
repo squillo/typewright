@@ -1,0 +1,110 @@
+//! `render_marker`: the Rust items of one generated marker, before rustfmt.
+//!
+//! A marker is an uninhabited enum with the typed layer's marker impls: `Seal`, `Ty` (spelling the lib name
+//! through its table), `NonNull`, one `Extends` per ancestor that has a marker, and `InstanceClass` when the name
+//! has a class. rustfmt lays the text out, so the renderer does not track widths. The items go in the marker's own
+//! file after `render_marker_doc`, or in its area's module file when the two would share a name.
+//!
+//! Revision History
+//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
+
+/// The items of the marker `rust` for the lib name `lib`, spelt by `spelling`, extending each of the marker paths
+/// `extends` in order.
+pub fn render_marker(
+  lib: &str,
+  rust: &str,
+  spelling: &crate::marker_spelling::MarkerSpelling,
+  extends: &[std::string::String],
+) -> std::string::String {
+  let interface = |variant: &str| {
+    std::format!("crate::domain::ts_module::dom_interface::DomInterface::{variant}")
+  };
+  let (ts_type, class) = match spelling {
+    crate::marker_spelling::MarkerSpelling::Hand(variant) => (
+      std::format!(
+        "crate::domain::ts_module::types::TsType::Dom({})",
+        interface(variant)
+      ),
+      std::option::Option::Some(interface(variant)),
+    ),
+    crate::marker_spelling::MarkerSpelling::Class(variant) => {
+      let lib_class = interface(&std::format!(
+        "Lib(crate::domain::ts_module::lib_class::LibClass::{variant})"
+      ));
+      (
+        std::format!("crate::domain::ts_module::types::TsType::Dom({lib_class})"),
+        std::option::Option::Some(lib_class),
+      )
+    }
+    crate::marker_spelling::MarkerSpelling::Type(variant) => (
+      std::format!(
+        "crate::domain::ts_module::types::TsType::Lib(crate::domain::ts_module::lib_type::LibType::{variant})"
+      ),
+      std::option::Option::None,
+    ),
+  };
+  let mut text = std::format!(
+    "/// The DOM's `{lib}`.\n#[derive(Debug)]\npub enum {rust} {{}}\n\nimpl crate::rust::seal::Seal for {rust} {{}}\n\nimpl crate::rust::ty::Ty for {rust} {{\n  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {{\n    std::option::Option::Some({ts_type})\n  }}\n}}\n\nimpl crate::rust::non_null::NonNull for {rust} {{}}\n"
+  );
+  for parent in extends {
+    text.push_str(&std::format!(
+      "\nimpl crate::rust::extends::Extends<{parent}> for {rust} {{}}\n"
+    ));
+  }
+  if let std::option::Option::Some(class) = class {
+    text.push_str(&std::format!(
+      "\nimpl crate::rust::instance_class::InstanceClass for {rust} {{\n  fn class_read() -> crate::domain::ts_module::expr::Expr {{\n    crate::domain::ts_module::expr::Expr::dom_class({class})\n  }}\n}}\n"
+    ));
+  }
+  text
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn a_lib_class_marker_spells_its_class_and_extends_each_parent() {
+    // Test: a `LibClass` marker with two parents is the enum, `Seal`, `Ty` through `DomInterface::Lib`, `NonNull`,
+    // one `Extends` per parent in order, and `InstanceClass` reading the same table entry.
+    // Justification: this is the whole of a generated marker; a missing `Extends` loses a subtype the file states,
+    // and a class read of another entry would print `instanceof` of the wrong class.
+    let text = super::render_marker(
+      "HTMLDivElement",
+      "HtmlDivElement",
+      &crate::marker_spelling::MarkerSpelling::Class(std::string::String::from("HtmlDivElement")),
+      &[
+        std::string::String::from("crate::rust::html_element::HtmlElement"),
+        std::string::String::from("crate::rust::dom::core::node::Node"),
+      ],
+    );
+    std::assert_eq!(
+      text,
+      "/// The DOM's `HTMLDivElement`.\n#[derive(Debug)]\npub enum HtmlDivElement {}\n\nimpl crate::rust::seal::Seal for HtmlDivElement {}\n\nimpl crate::rust::ty::Ty for HtmlDivElement {\n  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {\n    std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(crate::domain::ts_module::dom_interface::DomInterface::Lib(crate::domain::ts_module::lib_class::LibClass::HtmlDivElement)))\n  }\n}\n\nimpl crate::rust::non_null::NonNull for HtmlDivElement {}\n\nimpl crate::rust::extends::Extends<crate::rust::html_element::HtmlElement> for HtmlDivElement {}\n\nimpl crate::rust::extends::Extends<crate::rust::dom::core::node::Node> for HtmlDivElement {}\n\nimpl crate::rust::instance_class::InstanceClass for HtmlDivElement {\n  fn class_read() -> crate::domain::ts_module::expr::Expr {\n    crate::domain::ts_module::expr::Expr::dom_class(crate::domain::ts_module::dom_interface::DomInterface::Lib(crate::domain::ts_module::lib_class::LibClass::HtmlDivElement))\n  }\n}\n"
+    );
+  }
+
+  #[test]
+  fn a_hand_spelled_marker_reads_its_hand_variant_and_a_lib_type_has_no_class() {
+    // Test: a `Hand` marker spells and reads `DomInterface::HtmlFormElement`; a `Type` marker with no parent spells
+    // `TsType::Lib(LibType::ParentNode)` and has neither an `Extends` nor an `InstanceClass` impl.
+    // Justification: a hand-spelled name must print through the one hand table, and `instanceof ParentNode` is a
+    // ReferenceError, so a class-less name may have no class read to build one from.
+    let form = super::render_marker(
+      "HTMLFormElement",
+      "HtmlFormElement",
+      &crate::marker_spelling::MarkerSpelling::Hand(std::string::String::from("HtmlFormElement")),
+      &[],
+    );
+    std::assert!(form.contains("std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(crate::domain::ts_module::dom_interface::DomInterface::HtmlFormElement))\n"));
+    std::assert!(form.contains("crate::domain::ts_module::expr::Expr::dom_class(crate::domain::ts_module::dom_interface::DomInterface::HtmlFormElement)\n"));
+    let parent = super::render_marker(
+      "ParentNode",
+      "ParentNode",
+      &crate::marker_spelling::MarkerSpelling::Type(std::string::String::from("ParentNode")),
+      &[],
+    );
+    std::assert!(parent.contains("std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(crate::domain::ts_module::lib_type::LibType::ParentNode))\n"));
+    std::assert!(!parent.contains("Extends"));
+    std::assert!(!parent.contains("InstanceClass"));
+    std::assert!(parent.ends_with("impl crate::rust::non_null::NonNull for ParentNode {}\n"));
+  }
+}

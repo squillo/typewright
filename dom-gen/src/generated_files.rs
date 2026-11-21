@@ -1,14 +1,20 @@
 //! `generated_files`: every file dom-gen writes into the crate, as (crate-relative path, text).
 //!
-//! The lib-name order ledger, then the three tables (`LibClass`, `LibType` and `LibGeneric`). The vendored files are read through
-//! their pins, and the ten hand names come from the crate's own `DomInterface`, so a name is never generated twice.
-//! The bin writes these files; `tests/fresh.rs` compares them with the checked-in ones.
+//! The area files (`src/rust/dom.rs`, each area's module and each generated marker, placed by `dom-gen/areas.toml`),
+//! the lib-name order ledger and the three tables (`LibClass`, `LibType` and `LibGeneric`). The vendored
+//! files are read through their pins, and the ten hand names and the hand markers come from the crate's own source,
+//! so a name is never generated twice. The bin writes these files; `tests/fresh.rs` compares them with the
+//! checked-in ones, and the crate's `dom-*` features with `Generated::features`.
 //!
 //! Revision History
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
+//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): returns `Generated`, the area files after the tables, with the `dom-*` features.
 
 /// The ledger's path, relative to the crate root.
 const LEDGER: &str = "dom-gen/lib-names.txt";
+
+/// The area table's path, relative to the crate root.
+const AREAS: &str = "dom-gen/areas.toml";
 
 /// The module documentation of `lib_class.rs`, ending with the enum's own line.
 const LIB_CLASS_DOC: &str = "//! `LibClass`: every type name of lib.dom.d.ts that has a global class, apart from the ten `DomInterface` names\n\
@@ -62,10 +68,7 @@ const LIB_GENERIC_DOC: &str = "//! `LibGeneric`: every type name of lib.dom.d.ts
 /// The files generated for the crate checked out at `crate_root`.
 pub fn generated_files(
   crate_root: &std::path::Path,
-) -> std::result::Result<
-  std::vec::Vec<(std::string::String, std::string::String)>,
-  crate::dom_gen_error::DomGenError,
-> {
+) -> std::result::Result<crate::generated::Generated, crate::dom_gen_error::DomGenError> {
   let vendor = crate_root
     .join("dom-gen")
     .join(crate::vendor_directory::VENDOR_DIRECTORY);
@@ -76,14 +79,15 @@ pub fn generated_files(
   let worker = crate::parse_declarations::parse_declarations(
     &crate::read_vendored::read_vendored(&vendor, &crate::vendored_files::VENDORED_FILES[1])?,
   )?;
-  let hand: std::collections::BTreeSet<std::string::String> =
-    crate::read_hand_surface::read_hand_surface(
-      &crate::read_hand_sources::read_hand_sources(crate_root)?,
-      &crate::lib_names::lib_names(&dom)?,
-    )?
+  let lib_names = crate::lib_names::lib_names(&dom)?;
+  let surface = crate::read_hand_surface::read_hand_surface(
+    &crate::read_hand_sources::read_hand_sources(crate_root)?,
+    &lib_names,
+  )?;
+  let hand: std::collections::BTreeSet<std::string::String> = surface
     .dom_interfaces
-    .into_iter()
-    .map(|interface| interface.text)
+    .iter()
+    .map(|interface| interface.text.clone())
     .collect();
   let existing = std::fs::read_to_string(crate_root.join(LEDGER)).map_err(|error| {
     crate::dom_gen_error::DomGenError::Order {
@@ -95,7 +99,23 @@ pub fn generated_files(
     &crate::declared_lib_names::declared_lib_names(&dom, &hand),
   )?;
   let tables = crate::build_lib_tables::build_lib_tables(&dom, &worker, &order)?;
-  std::result::Result::Ok(std::vec![
+  let areas = std::fs::read_to_string(crate_root.join(AREAS)).map_err(|error| {
+    crate::dom_gen_error::DomGenError::Areas {
+      reason: std::format!("{AREAS} is unreadable: {error}"),
+    }
+  })?;
+  let rust_names: std::collections::BTreeMap<std::string::String, std::string::String> = lib_names
+    .into_iter()
+    .map(|(rust, lib)| (lib, rust))
+    .collect();
+  let mut generated = crate::area_files::area_files(
+    crate_root,
+    &dom,
+    &surface,
+    &rust_names,
+    &crate::read_area_table::read_area_table(&areas)?,
+  )?;
+  let tables = std::vec![
     (
       std::string::String::from(LEDGER),
       crate::render_lib_names::render_lib_names(&order),
@@ -124,5 +144,7 @@ pub fn generated_files(
         false,
       ),
     ),
-  ])
+  ];
+  generated.files.extend(tables);
+  std::result::Result::Ok(generated)
 }

@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the generator of the two lib tables, appended last.
+//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the areas and the generated markers, appended last.
 
 #![forbid(unsafe_code)]
 
@@ -112,3 +113,23 @@ pub mod lib_name_order;
 pub mod lib_tables;
 pub mod render_lib_enum;
 pub mod render_lib_names;
+
+// TW-7 (c)-1: the areas and the generated markers (Scott's rulings "Whole file, by area" and "Markers first"),
+// appended last.
+pub mod area_dependencies;
+pub mod area_files;
+pub mod area_module;
+pub mod area_rule;
+pub mod area_table;
+pub mod assign_areas;
+pub mod files_under;
+pub mod format_rust;
+pub mod generated;
+pub mod hand_marker_path;
+pub mod marker_names;
+pub mod marker_spelling;
+pub mod read_area_table;
+pub mod render_area_module;
+pub mod render_dom_module;
+pub mod render_marker;
+pub mod render_marker_doc;

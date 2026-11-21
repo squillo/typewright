@@ -1,0 +1,155 @@
+# The areas of lib.dom.d.ts (TW-7 plan §1, on Scott's ruling "Whole file, by area"). dom-gen reads this table.
+#
+# Each area is a cargo feature, `dom-<name>`, and a module, `crate::rust::dom::<name with _ for ->`. The FIRST area
+# is the core every other area depends on. A generated marker's area is found by the first of these rules that
+# places it:
+#   1. `names`: the name is listed under the area (each name once);
+#   2. `prefixes`: the first area, in table order, with a prefix the name starts with;
+#   3. `roots`: the first area with a root among the name's proper ancestors;
+#   4. a supertype or mixin goes with its subtypes when they all agree, and to the first area otherwise (a hand
+#      marker counts as the first area's);
+#   5. anything left is an error: list it under an area.
+# A listed name that is not a generated marker, and a prefix or root that places nothing, is an error, so the
+# table cannot go stale. Feature edges come from `extends` only, and a cycle is an error.
+#
+# Revision History
+# - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
+
+[[area]]
+name = "core"
+names = ["Node", "CharacterData", "Text", "Comment", "CDATASection", "ProcessingInstruction", "Attr", "DocumentType",
+  "DocumentFragment", "ShadowRoot", "NodeList", "NamedNodeMap", "HTMLCollection", "HTMLCollectionBase", "DOMTokenList",
+  "DOMStringList", "DOMStringMap", "DOMImplementation", "DOMException", "Range", "AbstractRange", "StaticRange",
+  "NodeIterator", "TreeWalker", "MutationObserver", "MutationRecord", "AbortController", "AbortSignal", "CustomEvent",
+  "ParentNode", "ChildNode", "NonDocumentTypeChildNode", "NonElementParentNode", "DocumentOrShadowRoot", "Slottable",
+  "ARIAMixin", "GlobalEventHandlers", "Selection", "EventListenerObject", "TextDecoder", "TextEncoder",
+  "TextDecoderCommon", "TextEncoderCommon", "ErrorEvent", "PromiseRejectionEvent", "ImportMeta", "Console",
+  "DOMMatrix", "DOMMatrixReadOnly", "DOMPoint", "DOMPointReadOnly", "DOMQuad", "DOMRect", "DOMRectList",
+  "DOMRectReadOnly", "ClientRect", "CaretPosition", "XPathEvaluatorBase", "Animatable", "ElementCSSInlineStyle",
+  "HTMLOrSVGElement", "FontFaceSource", "LinkStyle", "AnimationFrameProvider", "WindowEventHandlers"]
+
+[[area]]
+name = "ui-events"
+roots = ["UIEvent"]
+names = ["UIEvent", "Touch", "TouchList", "DataTransfer", "DataTransferItem", "DataTransferItemList", "EventCounts"]
+
+[[area]]
+name = "html"
+prefixes = ["HTML"]
+names = ["ElementContentEditable", "ElementInternals", "CustomElementRegistry", "CustomStateSet", "ValidityState",
+  "FormData", "FormDataEvent", "SubmitEvent", "ToggleEvent", "CommandEvent", "RadioNodeList", "PopoverTargetAttributes",
+  "DOMParser", "Sanitizer", "ContentVisibilityAutoStateChangeEvent", "CustomElementConstructor"]
+
+[[area]]
+name = "svg"
+prefixes = ["SVG"]
+
+[[area]]
+name = "mathml"
+prefixes = ["MathML"]
+
+[[area]]
+name = "animation"
+prefixes = ["Animation", "Keyframe"]
+names = ["DocumentTimeline", "ScrollTimeline", "ViewTimeline", "TransitionEvent", "ViewTransition",
+  "ViewTransitionTypeSet"]
+
+[[area]]
+name = "css"
+prefixes = ["CSS", "StyleSheet", "StylePropertyMap", "Font", "MediaQueryList", "MediaList"]
+names = ["Highlight", "HighlightRegistry"]
+
+[[area]]
+name = "window"
+prefixes = ["Window", "Navigation", "Navigator", "Screen", "PictureInPicture", "Page"]
+names = ["Window", "History", "Location", "BarProp", "External", "Plugin", "PluginArray", "MimeType", "MimeTypeArray",
+  "VisualViewport", "PopStateEvent", "HashChangeEvent", "BeforeUnloadEvent", "NavigateEvent", "UserActivation",
+  "Clipboard", "ClipboardEvent", "ClipboardItem", "IdleDeadline", "Scheduler", "TaskController", "TaskSignal",
+  "TaskPriorityChangeEvent", "Permissions", "PermissionStatus", "Geolocation", "GeolocationCoordinates",
+  "GeolocationPosition", "GeolocationPositionError", "WakeLock", "WakeLockSentinel", "FragmentDirective",
+  "Lock", "LockManager"]
+
+[[area]]
+name = "streams"
+prefixes = ["Readable", "Writable", "Transform"]
+names = ["ByteLengthQueuingStrategy", "CountQueuingStrategy", "CompressionStream", "DecompressionStream",
+  "GenericTransformStream", "TextDecoderStream", "TextEncoderStream"]
+
+[[area]]
+name = "net"
+prefixes = ["WebSocket", "WebTransport", "EventSource", "URL"]
+names = ["Request", "Response", "Headers", "Body", "CloseEvent", "ProgressEvent", "XMLHttpRequest",
+  "XMLHttpRequestEventTarget", "XMLHttpRequestUpload", "Cache", "CacheStorage", "CookieStore", "CookieStoreManager",
+  "CookieChangeEvent", "SecurityPolicyViolationEvent", "ReportingObserver"]
+
+[[area]]
+name = "files-storage"
+prefixes = ["File", "Blob", "Storage"]
+
+[[area]]
+name = "indexeddb"
+prefixes = ["IDB"]
+
+[[area]]
+name = "crypto"
+prefixes = ["Crypto", "Subtle"]
+
+[[area]]
+name = "canvas"
+prefixes = ["Canvas", "OffscreenCanvas", "Path2D", "ImageBitmap", "ImageData", "TextMetrics"]
+
+[[area]]
+name = "webgl"
+prefixes = ["WebGL", "WEBGL_", "EXT_", "OES_", "OVR_", "KHR_", "ANGLE_"]
+
+[[area]]
+name = "webgpu"
+prefixes = ["GPU", "WGSL"]
+
+[[area]]
+name = "media"
+prefixes = ["Media", "SourceBuffer", "RemotePlayback", "Image", "Speech", "TextTrack"]
+names = ["OverconstrainedError", "CanvasCaptureMediaStreamTrack", "InputDeviceInfo", "TimeRanges", "TrackEvent",
+  "VTTCue", "VTTRegion"]
+
+[[area]]
+name = "webaudio"
+prefixes = ["Audio"]
+roots = ["AudioNode"]
+names = ["BaseAudioContext", "OfflineAudioContext", "OfflineAudioCompletionEvent", "PeriodicWave",
+  "MediaElementAudioSourceNode", "MediaStreamAudioDestinationNode", "MediaStreamAudioSourceNode"]
+
+[[area]]
+name = "webcodecs"
+prefixes = ["Encoded", "Video"]
+names = ["AudioData", "AudioDecoder", "AudioEncoder"]
+
+[[area]]
+name = "webrtc"
+prefixes = ["RTC"]
+
+[[area]]
+name = "workers-messaging"
+prefixes = ["Worker", "SharedWorker", "Message", "Broadcast", "Service", "Push", "Notification", "Worklet"]
+names = ["AbstractWorker"]
+
+[[area]]
+name = "observers"
+prefixes = ["IntersectionObserver", "ResizeObserver"]
+
+[[area]]
+name = "performance"
+prefixes = ["Performance"]
+names = ["LargestContentfulPaint", "PaintTimingMixin"]
+
+[[area]]
+name = "credentials-payments"
+prefixes = ["Credential", "PublicKeyCredential", "Authenticator", "Payment", "DigitalCredential"]
+
+[[area]]
+name = "devices"
+prefixes = ["Gamepad", "Device", "MIDI"]
+
+[[area]]
+name = "xml-xpath"
+prefixes = ["XPath", "XML", "XSLT"]

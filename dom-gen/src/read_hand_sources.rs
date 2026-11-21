@@ -2,10 +2,15 @@
 //!
 //! Every `.rs` file under `src/rust` (the markers, their members, the event keys and `Block`), and
 //! `src/domain/ts_module/dom_interface.rs` (the core's spelling table), each as its crate-relative path and text,
-//! sorted by path.
+//! sorted by path. dom-gen's own output below `src/rust` (`dom.rs` and the `dom/` tree of generated markers) is not
+//! hand source, so it is skipped: read back, a generated marker would pass for a hand one.
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): skips the generated `src/rust/dom.rs` and `src/rust/dom/`.
+
+/// dom-gen's own output below `src/rust`, which is not hand source.
+const GENERATED: [&str; 2] = ["src/rust/dom", "src/rust/dom.rs"];
 
 fn walk(
   root: &std::path::Path,
@@ -22,6 +27,9 @@ fn walk(
     let entry = entry.map_err(|error| refused(std::format!("unreadable: {error}")))?;
     let name = entry.file_name().to_string_lossy().into_owned();
     let path = std::format!("{relative}/{name}");
+    if GENERATED.contains(&path.as_str()) {
+      continue;
+    }
     if entry.path().is_dir() {
       walk(root, &path, found)?;
     } else if name.ends_with(".rs") {
@@ -102,5 +110,39 @@ mod tests {
     std::assert!(
       std::matches!(super::read_hand_sources(&root), std::result::Result::Err(crate::dom_gen_error::DomGenError::HandSource { file, .. }) if file == "src/rust")
     );
+  }
+
+  #[test]
+  fn the_generated_dom_module_and_tree_are_not_hand_source() {
+    // Test: in a scratch crate with `src/rust/dom.rs`, `src/rust/dom/core/node.rs`, `src/rust/dome.rs` and the table,
+    // only the table and `dome.rs` are read.
+    // Justification: on the second run the generated `Node` would be read as a hand marker, and its lib name then
+    // left out of the markers it was generated as; only the generated paths themselves are skipped, not a hand file
+    // whose name merely starts with `dom`.
+    let root = std::env::temp_dir().join("typewright-dom-gen-read-hand-sources-generated");
+    let _ = std::fs::remove_dir_all(&root);
+    for (path, text) in [
+      ("src/rust/dom.rs", "g"),
+      ("src/rust/dom/core/node.rs", "n"),
+      ("src/rust/dome.rs", "h"),
+      ("src/domain/ts_module/dom_interface.rs", "d"),
+    ] {
+      std::assert!(std::fs::create_dir_all(root.join(path).parent().unwrap_or(&root)).is_ok());
+      std::assert!(std::fs::write(root.join(path), text).is_ok());
+    }
+    std::assert_eq!(
+      super::read_hand_sources(&root),
+      std::result::Result::Ok(std::vec![
+        (
+          std::string::String::from("src/domain/ts_module/dom_interface.rs"),
+          std::string::String::from("d")
+        ),
+        (
+          std::string::String::from("src/rust/dome.rs"),
+          std::string::String::from("h")
+        ),
+      ])
+    );
+    std::assert!(std::fs::remove_dir_all(&root).is_ok());
   }
 }

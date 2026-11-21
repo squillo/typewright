@@ -1,0 +1,51 @@
+error[E0277]: the trait bound `typewright::rust::dom::core::parent_node::ParentNode: InstanceClass` is not satisfied
+  --> tests/ui/dom/class_less_instanceof.rs:15:40
+   |
+15 |       let _ = b.guard_instance_of::<_, typewright::rust::dom::core::parent_node::ParentNode>(&maybe);
+   |                 -----------------      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `InstanceClass` is not implemented for `typewright::rust::dom::core::parent_node::ParentNode`
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `InstanceClass`:
+             typewright::rust::dom::animation::Animation
+             typewright::rust::dom::animation::animation_effect::AnimationEffect
+             typewright::rust::dom::animation::animation_event::AnimationEvent
+             typewright::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent
+             typewright::rust::dom::animation::animation_timeline::AnimationTimeline
+             typewright::rust::dom::animation::document_timeline::DocumentTimeline
+             typewright::rust::dom::animation::keyframe_effect::KeyframeEffect
+             typewright::rust::dom::animation::scroll_timeline::ScrollTimeline
+           and $N others
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, TsVoid, At>::guard_instance_of`
+  --> src/rust/block.rs
+   |
+   |   pub fn guard_instance_of<P, C>(
+   |          ----------------- required by a bound in this associated function
+...
+   |     C: crate::rust::instance_class::InstanceClass + crate::rust::extends::Extends<P>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, TsVoid, At>::guard_instance_of`
+
+error[E0277]: the trait bound `typewright::rust::dom::core::parent_node::ParentNode: Extends<typewright::rust::element::Element>` is not satisfied
+  --> tests/ui/dom/class_less_instanceof.rs:15:40
+   |
+15 |       let _ = b.guard_instance_of::<_, typewright::rust::dom::core::parent_node::ParentNode>(&maybe);
+   |                 -----------------      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Extends<typewright::rust::element::Element>` is not implemented for `typewright::rust::dom::core::parent_node::ParentNode`
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+help: `typewright::rust::dom::core::parent_node::ParentNode` implements trait `Extends<P>`
+  --> src/rust/dom/core/parent_node.rs
+   |
+   | impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node> for ParentNode {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Extends<typewright::rust::dom::core::node::Node>`
+   |
+   | impl crate::rust::extends::Extends<crate::rust::event_target::EventTarget> for ParentNode {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Extends<typewright::rust::event_target::EventTarget>`
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, TsVoid, At>::guard_instance_of`
+  --> src/rust/block.rs
+   |
+   |   pub fn guard_instance_of<P, C>(
+   |          ----------------- required by a bound in this associated function
+...
+   |     C: crate::rust::instance_class::InstanceClass + crate::rust::extends::Extends<P>,
+   |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, TsVoid, At>::guard_instance_of`

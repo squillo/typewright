@@ -1,0 +1,23 @@
+error[E0277]: the trait bound `typewright::rust::dom::core::text::Text: Extends<typewright::rust::element::Element>` is not satisfied
+  --> tests/ui/dom/text_is_not_an_element.rs:14:40
+   |
+14 |       let _ = b.guard_instance_of::<_, typewright::rust::dom::core::text::Text>(&maybe);
+   |                 -----------------      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Extends<typewright::rust::element::Element>` is not implemented for `typewright::rust::dom::core::text::Text`
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+   = help: `typewright::rust::dom::core::text::Text` implements trait `Extends<P>`:
+             Extends<typewright::rust::dom::core::character_data::CharacterData>
+             Extends<typewright::rust::dom::core::child_node::ChildNode>
+             Extends<typewright::rust::dom::core::node::Node>
+             Extends<typewright::rust::dom::core::non_document_type_child_node::NonDocumentTypeChildNode>
+             Extends<typewright::rust::dom::core::slottable::Slottable>
+             Extends<typewright::rust::event_target::EventTarget>
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, TsVoid, At>::guard_instance_of`
+  --> src/rust/block.rs
+   |
+   |   pub fn guard_instance_of<P, C>(
+   |          ----------------- required by a bound in this associated function
+...
+   |     C: crate::rust::instance_class::InstanceClass + crate::rust::extends::Extends<P>,
+   |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, TsVoid, At>::guard_instance_of`

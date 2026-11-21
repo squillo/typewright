@@ -21,6 +21,7 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the generated markers' cases under `tests/ui/dom/`, run with `dom-all` on.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -51,4 +52,8 @@ fn ill_typed_scripts_do_not_compile() {
   // Justification: see the module docs.
   let cases = trybuild::TestCases::new();
   cases.compile_fail("tests/ui/typed/*.rs");
+  // The generated markers' cases name generated paths, so they run only with every area on: no pin depends on
+  // which areas are.
+  #[cfg(feature = "dom-all")]
+  cases.compile_fail("tests/ui/dom/*.rs");
 }

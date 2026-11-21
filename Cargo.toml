@@ -46,6 +46,64 @@ syntax = [
 # The Rust front end of the data model (`rust::serde_trace`), on Scott's ruling "Trace its serde impl"
 # (2026-11-19): serde-reflection traces a type's own serde impl. Off by default, so the default build gains nothing.
 serde-trace = ["dep:serde", "dep:serde-reflection"]
+# The generated areas of lib.dom.d.ts (TW-7, on Scott's rulings "Whole file, by area" and "Markers first"), one
+# feature per area of dom-gen/areas.toml, in its order. No area is on by default. Each turns on the core and the
+# area of every type its markers extend; `dom-all` turns on every area. dom-gen's freshness test checks this list
+# against the area table, and `cargo run --locked` in dom-gen/ prints it.
+dom-core = []
+dom-ui-events = ["dom-core"]
+dom-html = ["dom-core"]
+dom-svg = ["dom-core"]
+dom-mathml = ["dom-core"]
+dom-animation = ["dom-core"]
+dom-css = ["dom-animation", "dom-core"]
+dom-window = ["dom-core"]
+dom-streams = ["dom-core"]
+dom-net = ["dom-core"]
+dom-files-storage = ["dom-core", "dom-streams"]
+dom-indexeddb = ["dom-core"]
+dom-crypto = ["dom-core"]
+dom-canvas = ["dom-core"]
+dom-webgl = ["dom-core"]
+dom-webgpu = ["dom-core"]
+dom-media = ["dom-core"]
+dom-webaudio = ["dom-core", "dom-workers-messaging"]
+dom-webcodecs = ["dom-core"]
+dom-webrtc = ["dom-core"]
+dom-workers-messaging = ["dom-core"]
+dom-observers = ["dom-core"]
+dom-performance = ["dom-core"]
+dom-credentials-payments = ["dom-core"]
+dom-devices = ["dom-core"]
+dom-xml-xpath = ["dom-core"]
+dom-all = [
+  "dom-animation",
+  "dom-canvas",
+  "dom-core",
+  "dom-credentials-payments",
+  "dom-crypto",
+  "dom-css",
+  "dom-devices",
+  "dom-files-storage",
+  "dom-html",
+  "dom-indexeddb",
+  "dom-mathml",
+  "dom-media",
+  "dom-net",
+  "dom-observers",
+  "dom-performance",
+  "dom-streams",
+  "dom-svg",
+  "dom-ui-events",
+  "dom-webaudio",
+  "dom-webcodecs",
+  "dom-webgl",
+  "dom-webgpu",
+  "dom-webrtc",
+  "dom-window",
+  "dom-workers-messaging",
+  "dom-xml-xpath",
+]
 
 [dependencies]
 hexser = "0.7.0"

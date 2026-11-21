@@ -433,7 +433,7 @@ DG425-a-defaulted-parameter-needs-an-argument	dom-gen/src/build_lib_tables.rs	.a
 DG426-an-aliass-parameters-are-ignored	dom-gen/src/build_lib_tables.rs	.map(|alias| &alias.type_parameters),	.filter(|_| false).map(|alias| &alias.type_parameters),	1	-
 DG427-a-generic-is-not-set-apart	dom-gen/src/build_lib_tables.rs	if needs_arguments {	if false {	1	-
 DG428-classes-and-types-are-swapped	dom-gen/src/build_lib_tables.rs	} else if is_class {	} else if !is_class {	1	-
-DG429-hand-names-are-read-as-variants	dom-gen/src/generated_files.rs	.map(|interface| interface.text)	.map(|interface| interface.variant)	1	-
+DG429-hand-names-are-read-as-variants	dom-gen/src/generated_files.rs	.map(|interface| interface.text.clone())	.map(|interface| interface.variant.clone())	1	-
 DG430-the-class-file-holds-the-types	dom-gen/src/generated_files.rs	&tables.classes,	&tables.types,	1	-
 DG431-the-type-file-has-is-node	dom-gen/src/generated_files.rs	LIB_TYPE_DOC, &tables.types, true, false)	LIB_TYPE_DOC, &tables.types, true, true)	1	-
 DG432-the-generic-file-holds-the-types	dom-gen/src/generated_files.rs	&tables.generics,	&tables.types,	1	-
@@ -449,3 +449,60 @@ DG441-is-node-is-never-written	dom-gen/src/render_lib_enum.rs	if with_is_node {	
 DG442-all-has-one-more-slot	dom-gen/src/render_lib_enum.rs	entries.len()	entries.len() + 1	1	-
 DG443-a-delegating-arm-is-read	dom-gen/src/read_match_arms.rs	if std::matches!(arm.pat, syn::Pat::TupleStruct(_)) {	if false {	1	-
 DG444-a-variant-with-a-field-is-a-hand-interface	dom-gen/src/read_hand_surface.rs	.filter(|variant| std::matches!(variant.fields, syn::Fields::Unit))	.filter(|_| true)	1	-
+DG445-a-table-with-no-area-is-read	dom-gen/src/read_area_table.rs	if table.area.is_empty() {	if false {	1	-
+DG446-an-empty-word-is-a-name	dom-gen/src/read_area_table.rs	!word.is_empty() && word.bytes()	word.bytes()	1	-
+DG447-a-digit-or-capital-is-a-name	dom-gen/src/read_area_table.rs	byte.is_ascii_lowercase()	byte.is_ascii_alphanumeric()	1	-
+DG448-a-malformed-name-is-read	dom-gen/src/read_area_table.rs	if !well_formed {	if false {	1	-
+DG449-an-area-may-be-all	dom-gen/src/read_area_table.rs	if area.name == "all" {	if false {	1	-
+DG450-a-repeated-area-is-read	dom-gen/src/read_area_table.rs	if !seen.insert(area.name.as_str()) {	if false {	1	-
+DG451-a-listed-non-marker-is-placed	dom-gen/src/assign_areas.rs	if !markers.contains(name) {	if false {	1	-
+DG452-a-name-listed-twice-is-placed	dom-gen/src/assign_areas.rs	if placed.insert(name.clone(), area.name.clone()).is_some() {	if false {	1	-
+DG453-a-prefix-matches-inside-a-name	dom-gen/src/assign_areas.rs	|name, prefix| name.starts_with(prefix),	|name, prefix| name.contains(prefix),	1	-
+DG454-a-root-matches-any-other-ancestor	dom-gen/src/assign_areas.rs	.any(|ancestor| ancestor == root)	.any(|ancestor| ancestor != root)	1	-
+DG455-no-word-is-recorded-as-used	dom-gen/src/assign_areas.rs	used.insert((index, word.as_str()));	let _ = (index, word);	1	-
+DG456-a-stale-word-is-never-found	dom-gen/src/assign_areas.rs	.find(|word| !used.contains(&(index, word.as_str())))	.find(|_| false)	1	-
+DG457-a-placed-name-is-placed-again	dom-gen/src/assign_areas.rs	if placed.contains_key(name) {	if false {	1	-
+DG458-a-hand-subtype-is-unplaced	dom-gen/src/assign_areas.rs	if hand.contains(other) {	if false {	1	-
+DG459-agreeing-subtypes-need-two-areas	dom-gen/src/assign_areas.rs	if areas.len() == 1 =>	if areas.len() == 2 =>	1	-
+DG460-no-subtype-places-in-core	dom-gen/src/assign_areas.rs	if !areas.is_empty() =>	if true =>	1	-
+DG461-the-mixins-take-one-pass	dom-gen/src/assign_areas.rs	if found.is_empty() {	if true {	1	-
+DG462-an-unplaced-name-is-accepted	dom-gen/src/assign_areas.rs	if !unplaced.is_empty() {	if false {	1	-
+DG463-the-core-is-the-last-area	dom-gen/src/assign_areas.rs	.first()	.last()	1	-
+DG464-a-later-area-is-the-core	dom-gen/src/area_dependencies.rs	let core = table.area[..index].first()	let core = table.area[..index].last()	1	-
+DG465-an-area-depends-on-itself	dom-gen/src/area_dependencies.rs	&& other != area	&& true	1	-
+DG466-an-ancestor-area-is-not-a-dependency	dom-gen/src/area_dependencies.rs	set.insert(other.clone());	let _ = other;	1	-
+DG467-one-done-need-is-enough	dom-gen/src/area_dependencies.rs	needs.iter().all(|need| done.contains(need))	needs.iter().any(|need| done.contains(need))	1	-
+DG468-nothing-is-ever-ready	dom-gen/src/area_dependencies.rs	if ready.is_empty() {	if true {	1	-
+DG469-a-cycle-is-accepted	dom-gen/src/area_dependencies.rs	if done.len() < dependencies.len() {	if false {	1	-
+DG470-the-done-areas-are-named-waiting	dom-gen/src/area_dependencies.rs	.filter(|area| !done.contains(*area))	.filter(|area| done.contains(*area))	1	-
+DG471-a-hyphen-stays-in-the-module	dom-gen/src/area_module.rs	area.replace('-', "_")	area.replace('_', "-")	1	-
+DG472-only-non-plain-interfaces-are-markers	dom-gen/src/marker_names.rs	interface.class == crate::interface_class::InterfaceClass::Other	interface.class != crate::interface_class::InterfaceClass::Other	1	-
+DG473-one-default-is-enough	dom-gen/src/marker_names.rs	.all(|parameter| parameter.default.is_some())	.any(|parameter| parameter.default.is_some())	1	-
+DG474-a-hand-marked-name-is-a-marker	dom-gen/src/marker_names.rs	&& !hand.contains(&interface.name)	&& true	1	-
+DG475-the-src-prefix-keeps-its-slash	dom-gen/src/hand_marker_path.rs	.strip_prefix("src/")	.strip_prefix("src")	1	-
+DG476-a-mod-file-keeps-mod	dom-gen/src/hand_marker_path.rs	.trim_end_matches("/mod")	.trim_end_matches("/mod.")	1	-
+DG477-a-slash-is-one-colon	dom-gen/src/hand_marker_path.rs	.replace('/', "::")	.replace('/', ":")	1	-
+DG478-a-lib-class-is-a-lib-type	dom-gen/src/render_marker.rs	crate::domain::ts_module::types::TsType::Dom({lib_class})	crate::domain::ts_module::types::TsType::Lib({lib_class})	1	-
+DG479-a-hand-spelled-marker-has-no-class	dom-gen/src/render_marker.rs	std::option::Option::Some(interface(variant)),	std::option::Option::None,	1	-
+DG480-a-lib-class-has-no-class	dom-gen/src/render_marker.rs	std::option::Option::Some(lib_class),	std::option::Option::None,	1	-
+DG481-only-the-first-parent-is-extended	dom-gen/src/render_marker.rs	for parent in extends {	for parent in extends.iter().take(1) {	1	-
+DG482-the-eponym-is-dropped	dom-gen/src/render_area_module.rs	if let std::option::Option::Some(items) = eponym {	if let std::option::Option::Some(items) = std::option::Option::<&str>::None {	1	-
+DG483-the-eponym-has-no-blank-line	dom-gen/src/render_area_module.rs	text.push('\n');	text.push(' ');	1	-
+DG484-a-marker-module-is-private	dom-gen/src/render_area_module.rs	"pub mod {module};\n"	"mod {module};\n"	1	-
+DG485-an-area-is-gated-by-its-bare-name	dom-gen/src/render_dom_module.rs	#[cfg(feature = \"dom-{area}\")]	#[cfg(feature = \"{area}\")]	1	-
+DG486-an-area-module-keeps-its-hyphen	dom-gen/src/render_dom_module.rs	crate::area_module::area_module(area)	area	1	-
+DG487-rustfmt-reads-another-config	dom-gen/src/format_rust.rs	.arg(crate_root.join(".rustfmt.toml"))	.arg(crate_root.join("Cargo.toml"))	1	-
+DG488-a-rustfmt-refusal-is-accepted	dom-gen/src/format_rust.rs	if !output.status.success() {	if false {	1	-
+DG489-the-directory-is-left-behind	dom-gen/src/format_rust.rs	let removed = std::fs::remove_dir_all(&directory);	let removed: std::io::Result<()> = std::result::Result::Ok(());	1	-
+DG490-a-directory-is-not-walked	dom-gen/src/files_under.rs	if entry.file_type().is_ok_and(|kind| kind.is_dir()) {	if false {	1	-
+DG491-the-files-are-reverse-sorted	dom-gen/src/files_under.rs	found.sort();	found.sort_by(|a, b| b.cmp(a));	1	-
+DG492-generated-source-is-hand-source	dom-gen/src/read_hand_sources.rs	if GENERATED.contains(&path.as_str()) {	if false {	1	-
+DG493-the-generated-tree-is-named-with-a-slash	dom-gen/src/read_hand_sources.rs	const GENERATED: [&str; 2] = ["src/rust/dom", "src/rust/dom.rs"];	const GENERATED: [&str; 2] = ["src/rust/dom/", "src/rust/dom.rs"];	1	-
+DG494-a-class-less-marker-reads-a-class	dom-gen/src/render_marker.rs	std::option::Option::None,	std::option::Option::Some(std::string::String::new()),	1	-
+DG495-an-eponym-path-has-its-module	dom-gen/src/area_files.rs	if module == area_module {	if false {	1	-
+DG496-an-eponym-gets-its-own-file	dom-gen/src/area_files.rs	if file == module {	if false {	1	-
+DG497-the-area-declares-its-eponym-module	dom-gen/src/area_files.rs	.filter(|file| *file != module)	.filter(|_| true)	1	-
+DG498-no-marker-has-a-class	dom-gen/src/area_files.rs	std::option::Option::None if dom.constructors.contains_key(*name) => {	std::option::Option::None if false => {	1	-
+DG499-every-area-feature-is-another-name	dom-gen/src/area_files.rs	std::string::String::from("dom-all"),	std::string::String::from("dom-every"),	1	-
+DG500-a-dependency-is-the-bare-area	dom-gen/src/area_files.rs	.map(|need| feature(need))	.map(|need| need.clone())	1	-
+DG501-the-doc-drops-the-line	dom-gen/src/render_marker_doc.rs	lib.dom.d.ts line {line}.	lib.dom.d.ts line 0.	1	-
