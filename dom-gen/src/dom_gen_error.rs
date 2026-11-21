@@ -1,0 +1,78 @@
+//! `DomGenError`: every way dom-gen refuses its input.
+//!
+//! A refusal names where it is: a vendored file by name, a TypeScript construct by its 1-based line in the file
+//! being modelled, a hand marker by its source file, a naming collision by its names. A construct the model does not
+//! represent is `Unrepresented`, never a skip: a model that silently dropped a declaration would let the agreement
+//! check pass on less than the file.
+//!
+//! Revision History
+//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+
+/// A refusal from dom-gen.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum DomGenError {
+  /// A vendored input is unreadable, or its bytes are not the pinned bytes.
+  #[error("vendored file {file}: {reason}")]
+  Vendored {
+    /// The file's name inside the vendor directory.
+    file: std::string::String,
+    /// What is wrong with it.
+    reason: std::string::String,
+  },
+  /// oxc reported a syntax error, so there is no tree to model.
+  #[error("the TypeScript does not parse:\n{diagnostics}")]
+  Parse {
+    /// oxc's diagnostics, one per line.
+    diagnostics: std::string::String,
+  },
+  /// A construct the model has no representation for.
+  #[error("line {line}: the model does not represent {construct}")]
+  Unrepresented {
+    /// The construct's 1-based line.
+    line: u32,
+    /// What the construct is.
+    construct: &'static str,
+  },
+  /// An interface is re-opened in a way that cannot be folded into one declaration.
+  #[error("line {line}: `{name}` is re-opened with {reason}")]
+  Merge {
+    /// The re-opening's 1-based line.
+    line: u32,
+    /// The interface.
+    name: std::string::String,
+    /// Why the re-opening cannot be folded.
+    reason: &'static str,
+  },
+  /// A name declared twice where the model holds one declaration per name.
+  #[error("line {line}: `{name}` is declared again as {kind}")]
+  Duplicate {
+    /// The second declaration's 1-based line.
+    line: u32,
+    /// The name.
+    name: std::string::String,
+    /// What the second declaration is.
+    kind: &'static str,
+  },
+  /// A hand-marker source file is unreadable, does not parse, or holds a shape the reader does not know.
+  #[error("{file}: {reason}")]
+  HandSource {
+    /// The file, relative to the crate root.
+    file: std::string::String,
+    /// What is wrong with it.
+    reason: std::string::String,
+  },
+  /// Two lib type names fold to one Rust name, so a marker of that name would name neither.
+  #[error("the lib types {lib} all fold to the Rust name `{rust}`")]
+  Collision {
+    /// The Rust name.
+    rust: std::string::String,
+    /// The lib names, comma-separated.
+    lib: std::string::String,
+  },
+  /// The deviation ledger does not parse, or an entry is malformed.
+  #[error("the deviation ledger: {reason}")]
+  Ledger {
+    /// What is wrong with it.
+    reason: std::string::String,
+  },
+}

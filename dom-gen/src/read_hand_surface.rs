@@ -1,0 +1,517 @@
+//! `read_hand_surface`: the hand markers, members, event keys and `DomInterface` table, read with `syn`.
+//!
+//! Only each file's top-level items are read, so a fixture in a `mod tests` (`block.rs`'s `Unspelled` key) is not
+//! part of the surface. A marker is a type whose name is the naming rule's name for a lib type (`lib_names`); the
+//! language markers (`TsString`, `Nullable`, `Promise`, ..) name no lib.dom type and are not read as markers.
+//! What is read:
+//! - `impl Ty for M`: the marker `M` and the spelling its `ts_type` returns;
+//! - `impl Extends<A> for M`: an edge of `M` (the reflexive blanket `impl<T> Extends<T> for T` is for `T`, which
+//!   names no lib type);
+//! - `impl .. Ex<'s, M>` and `impl<I: Extends<M>> Ex<'s, I>`: `M`'s members, each by `read_member_fn`;
+//! - `impl EventKey for K`: the key, its `NAME` and its `Event`;
+//! - `impl .. Block<..>`: the marker `add_event_listener` takes its `target` as;
+//! - `enum DomInterface` and `impl DomInterface`: each variant with its `text`, `is_node` and `has_class`.
+//!
+//! Revision History
+//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+
+fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
+  block.items.iter().filter_map(|item| match item {
+    syn::ImplItem::Fn(function) => std::option::Option::Some(function),
+    _ => std::option::Option::None,
+  })
+}
+
+fn trait_name(block: &syn::ItemImpl) -> std::option::Option<crate::hand_type::HandType> {
+  let (_, path, _) = block.trait_.as_ref()?;
+  crate::syn_segment_type::syn_segment_type(path.segments.last()?)
+}
+
+fn listener_target(function: &syn::ImplItemFn) -> std::option::Option<std::string::String> {
+  function.sig.inputs.iter().find_map(|input| match input {
+    syn::FnArg::Typed(typed) => match (typed.pat.as_ref(), typed.ty.as_ref()) {
+      (syn::Pat::Ident(name), syn::Type::Reference(reference)) if name.ident == "target" => {
+        match crate::syn_hand_type::syn_hand_type(&reference.elem)? {
+          crate::hand_type::HandType { name, arguments } if name == "Var" => {
+            arguments.into_iter().next().map(|marker| marker.name)
+          }
+          _ => std::option::Option::None,
+        }
+      }
+      _ => std::option::Option::None,
+    },
+    syn::FnArg::Receiver(_) => std::option::Option::None,
+  })
+}
+
+/// The hand surface of `sources` (each a crate-relative path and its text), with `lib_names` mapping each Rust
+/// type name the naming rule gives a lib type to that lib type.
+pub fn read_hand_surface(
+  sources: &[(std::string::String, std::string::String)],
+  lib_names: &std::collections::BTreeMap<std::string::String, std::string::String>,
+) -> std::result::Result<crate::hand_surface::HandSurface, crate::dom_gen_error::DomGenError> {
+  let mut surface = crate::hand_surface::HandSurface::default();
+  let mut edges: std::collections::BTreeMap<
+    std::string::String,
+    std::vec::Vec<std::string::String>,
+  > = std::collections::BTreeMap::new();
+  let mut variants: std::vec::Vec<(std::string::String, std::string::String)> =
+    std::vec::Vec::new();
+  let mut tables = crate::dom_interface_tables::DomInterfaceTables::default();
+  for (file, text) in sources {
+    let refused = |reason: std::string::String| crate::dom_gen_error::DomGenError::HandSource {
+      file: file.clone(),
+      reason,
+    };
+    let parsed =
+      syn::parse_file(text).map_err(|error| refused(std::format!("does not parse: {error}")))?;
+    for item in &parsed.items {
+      let block = match item {
+        syn::Item::Impl(block) => block,
+        syn::Item::Enum(enumeration) if enumeration.ident == "DomInterface" => {
+          variants.extend(
+            enumeration
+              .variants
+              .iter()
+              .map(|variant| (variant.ident.to_string(), file.clone())),
+          );
+          continue;
+        }
+        _ => continue,
+      };
+      let std::option::Option::Some(subject) = crate::syn_hand_type::syn_hand_type(&block.self_ty)
+      else {
+        continue;
+      };
+      let lib = lib_names.get(&subject.name);
+      match (trait_name(block), lib) {
+        (std::option::Option::Some(implemented), std::option::Option::Some(lib))
+          if implemented.name == "Ty" =>
+        {
+          let ts_type = functions(block)
+            .find(|function| function.sig.ident == "ts_type")
+            .ok_or_else(|| {
+              refused(std::format!(
+                "`impl Ty for {}` has no `ts_type`",
+                subject.name
+              ))
+            })?;
+          surface.markers.push(crate::hand_marker::HandMarker {
+            name: subject.name.clone(),
+            lib: lib.clone(),
+            spelling: crate::read_spelling::read_spelling(ts_type),
+            extends: std::vec::Vec::new(),
+            file: file.clone(),
+          });
+        }
+        (std::option::Option::Some(implemented), std::option::Option::Some(_))
+          if implemented.name == "Extends" =>
+        {
+          let ancestor = implemented.arguments.into_iter().next().ok_or_else(|| {
+            refused(std::format!(
+              "`impl Extends for {}` names no ancestor",
+              subject.name
+            ))
+          })?;
+          edges
+            .entry(subject.name.clone())
+            .or_default()
+            .push(ancestor.name);
+        }
+        (std::option::Option::Some(implemented), _) if implemented.name == "EventKey" => {
+          let mut event = std::option::Option::None;
+          let mut name = std::option::Option::None;
+          for item in &block.items {
+            match item {
+              syn::ImplItem::Type(ty) if ty.ident == "Event" => {
+                event = crate::syn_hand_type::syn_hand_type(&ty.ty)
+              }
+              syn::ImplItem::Const(constant) if constant.ident == "NAME" => {
+                name = crate::syn_string_literal::syn_string_literal(&constant.expr)
+              }
+              _ => {}
+            }
+          }
+          match (event, name) {
+            (std::option::Option::Some(event), std::option::Option::Some(dom_name)) => surface
+              .event_keys
+              .push(crate::hand_event_key::HandEventKey {
+                name: subject.name.clone(),
+                dom_name,
+                delivers: event.name,
+                file: file.clone(),
+              }),
+            _ => {
+              return std::result::Result::Err(refused(std::format!(
+                "`impl EventKey for {}` has no `type Event` path or no `NAME` string",
+                subject.name
+              )));
+            }
+          }
+        }
+        (std::option::Option::None, _) if subject.name == "DomInterface" => {
+          for function in functions(block) {
+            crate::read_dom_interface_fn::read_dom_interface_fn(function, file, &mut tables)?;
+          }
+        }
+        (std::option::Option::None, _) if subject.name == "Block" => {
+          for target in functions(block)
+            .filter(|function| function.sig.ident == "add_event_listener")
+            .map(listener_target)
+          {
+            let target = target.ok_or_else(|| {
+              refused(std::string::String::from(
+                "`add_event_listener` has no `target: &Var<'s, Marker>`",
+              ))
+            })?;
+            if surface.listener_target.replace(target).is_some() {
+              return std::result::Result::Err(refused(std::string::String::from(
+                "`add_event_listener` is defined twice",
+              )));
+            }
+          }
+        }
+        (std::option::Option::None, _) => {
+          let owner = crate::read_ex_owner::read_ex_owner(block);
+          if let std::option::Option::Some((owner, receiver)) =
+            owner.and_then(|owner| lib_names.get(&owner).map(|receiver| (owner, receiver)))
+          {
+            for function in functions(block) {
+              surface.members.push(crate::read_member_fn::read_member_fn(
+                &owner, receiver, function, file,
+              )?);
+            }
+          }
+        }
+        _ => {}
+      }
+    }
+  }
+  for marker in &mut surface.markers {
+    marker.extends = edges.remove(&marker.name).unwrap_or_default();
+  }
+  if let std::option::Option::Some((marker, _)) = edges.into_iter().next() {
+    return std::result::Result::Err(crate::dom_gen_error::DomGenError::HandSource {
+      file: std::string::String::from("src/rust"),
+      reason: std::format!("`{marker}` implements `Extends` but not `Ty`"),
+    });
+  }
+  for (variant, file) in variants {
+    let missing = |table: &str| crate::dom_gen_error::DomGenError::HandSource {
+      file: file.clone(),
+      reason: std::format!("`DomInterface::{variant}` has no `{table}` arm"),
+    };
+    let has_class = match &tables.has_class {
+      std::option::Option::None => std::option::Option::None,
+      std::option::Option::Some(table) => {
+        std::option::Option::Some(*table.get(&variant).ok_or_else(|| missing("has_class"))?)
+      }
+    };
+    surface
+      .dom_interfaces
+      .push(crate::hand_dom_interface::HandDomInterface {
+        text: tables
+          .text
+          .get(&variant)
+          .cloned()
+          .ok_or_else(|| missing("text"))?,
+        is_node: *tables
+          .is_node
+          .get(&variant)
+          .ok_or_else(|| missing("is_node"))?,
+        has_class,
+        variant,
+      });
+  }
+  std::result::Result::Ok(surface)
+}
+
+#[cfg(test)]
+mod tests {
+  fn lib_names() -> std::collections::BTreeMap<std::string::String, std::string::String> {
+    [
+      ("Element", "Element"),
+      ("HtmlElement", "HTMLElement"),
+      ("EventTarget", "EventTarget"),
+      ("Event", "Event"),
+    ]
+    .into_iter()
+    .map(|(rust, lib)| {
+      (
+        std::string::String::from(rust),
+        std::string::String::from(lib),
+      )
+    })
+    .collect()
+  }
+
+  fn read(
+    files: &[(&str, &str)],
+  ) -> std::result::Result<crate::hand_surface::HandSurface, std::string::String> {
+    let sources: std::vec::Vec<(std::string::String, std::string::String)> = files
+      .iter()
+      .map(|(path, text)| {
+        (
+          std::string::String::from(*path),
+          std::string::String::from(*text),
+        )
+      })
+      .collect();
+    super::read_hand_surface(&sources, &lib_names()).map_err(|error| error.to_string())
+  }
+
+  const ELEMENT: &str = "
+    pub enum Element {}
+    impl crate::rust::ty::Ty for Element { fn ts_type() -> Option<TsType> { Some(TsType::Dom(DomInterface::Element)) } }
+    impl crate::rust::seal::Seal for Element {}
+    impl crate::rust::extends::Extends<crate::rust::event_target::EventTarget> for Element {}
+    impl<'s, I: crate::rust::extends::Extends<Element>> crate::rust::ex::Ex<'s, I> {
+      pub fn get_attribute(&self, name: &Ex<'s, TsString>) -> Result<Ex<'s, Nullable<TsString>>, E> { self.call_method(\"getAttribute\", v, r) }
+    }
+    impl<'s> crate::rust::ex::Ex<'s, TsMap<T>> { pub fn odd(&self) -> u8 { 1 } }
+    impl<'s, T: Ty> crate::rust::ex::Ex<'s, T> { pub fn expr(&self) -> &Expr { &self.expr } }
+    impl crate::rust::ty::Ty for TsString { fn ts_type() -> Option<TsType> { Some(TsType::String) } }
+    impl<T: NonNull> Extends<T> for T {}
+    #[cfg(test)]
+    mod tests { impl crate::rust::event_key::EventKey for Unspelled { type Event = Event; const NAME: &'static str = \"x\"; } }
+  ";
+  const TARGET: &str = "
+    pub enum EventTarget {}
+    impl crate::rust::ty::Ty for EventTarget { fn ts_type() -> Option<TsType> { None } }
+    impl crate::rust::ex::Ex<'s, EventTarget> { const N: u8 = 1; }
+  ";
+  const KEYS: &str = "
+    pub struct Ended;
+    impl crate::rust::event_key::EventKey for Ended { type Event = crate::rust::event::Event; const NAME: &'static str = \"ended\"; }
+  ";
+  const BLOCK: &str = "
+    impl<'s, 'b, R> Block<'s, 'b, R> {
+      pub fn other(&self) {}
+      pub fn add_event_listener<E>(&mut self, target: &crate::rust::var::Var<'s, crate::rust::document::Document>, _key: E) {}
+    }
+  ";
+  const TABLE: &str = "
+    pub enum DomInterface { Element, Event }
+    impl DomInterface {
+      pub const ALL: [DomInterface; 2] = [DomInterface::Element, DomInterface::Event];
+      pub const fn text(self) -> &'static str { match self { DomInterface::Element => \"Element\", DomInterface::Event => \"Event\" } }
+      pub const fn is_node(self) -> bool { match self { DomInterface::Element => true, DomInterface::Event => false } }
+    }
+  ";
+
+  #[test]
+  fn each_kind_of_item_is_read_into_its_place() {
+    // Test: two markers (one spelled, one not) with the edge attached to its marker, one member of an
+    // `Extends`-bounded impl, a key, the listener target and a two-variant table are read; a language marker, its
+    // impls, the reflexive blanket, a consts-only impl, a `Seal` impl and a key inside `mod tests` are not.
+    // Justification: this is the whole hand surface the check sees; an item in the wrong place, or a test fixture
+    // read as a marker, would check a fact that does not exist or miss one that does.
+    match read(&[
+      ("src/rust/element.rs", ELEMENT),
+      ("src/rust/event_target.rs", TARGET),
+      ("src/rust/ended.rs", KEYS),
+      ("src/rust/block.rs", BLOCK),
+      ("d.rs", TABLE),
+    ]) {
+      std::result::Result::Ok(surface) => {
+        let markers: std::vec::Vec<(
+          &str,
+          &str,
+          &crate::hand_spelling::HandSpelling,
+          std::vec::Vec<std::string::String>,
+          &str,
+        )> = surface
+          .markers
+          .iter()
+          .map(|marker| {
+            (
+              marker.name.as_str(),
+              marker.lib.as_str(),
+              &marker.spelling,
+              marker.extends.clone(),
+              marker.file.as_str(),
+            )
+          })
+          .collect();
+        std::assert_eq!(
+          markers,
+          [
+            (
+              "Element",
+              "Element",
+              &crate::hand_spelling::HandSpelling::Dom(std::string::String::from("Element")),
+              std::vec![std::string::String::from("EventTarget")],
+              "src/rust/element.rs"
+            ),
+            (
+              "EventTarget",
+              "EventTarget",
+              &crate::hand_spelling::HandSpelling::Absent,
+              std::vec::Vec::new(),
+              "src/rust/event_target.rs"
+            ),
+          ]
+        );
+        let members: std::vec::Vec<(&str, &str, &str)> = surface
+          .members
+          .iter()
+          .map(|member| {
+            (
+              member.owner.as_str(),
+              member.receiver.as_str(),
+              member.rust_name.as_str(),
+            )
+          })
+          .collect();
+        std::assert_eq!(members, [("Element", "Element", "get_attribute")]);
+        std::assert_eq!(
+          surface.event_keys,
+          [crate::hand_event_key::HandEventKey {
+            name: std::string::String::from("Ended"),
+            dom_name: std::string::String::from("ended"),
+            delivers: std::string::String::from("Event"),
+            file: std::string::String::from("src/rust/ended.rs"),
+          }]
+        );
+        std::assert_eq!(
+          surface.listener_target.as_deref(),
+          std::option::Option::Some("Document")
+        );
+        std::assert_eq!(
+          surface.dom_interfaces,
+          [
+            crate::hand_dom_interface::HandDomInterface {
+              variant: std::string::String::from("Element"),
+              text: std::string::String::from("Element"),
+              is_node: true,
+              has_class: std::option::Option::None
+            },
+            crate::hand_dom_interface::HandDomInterface {
+              variant: std::string::String::from("Event"),
+              text: std::string::String::from("Event"),
+              is_node: false,
+              has_class: std::option::Option::None
+            },
+          ]
+        );
+      }
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    }
+  }
+
+  #[test]
+  fn has_class_is_read_for_every_variant_when_present() {
+    // Test: a table with `has_class` gives each variant its answer.
+    // Justification: plan §4 adds `has_class` in step (b); its answers are checked against the file's constructors.
+    let table = TABLE.replace("pub const fn is_node", "pub const fn has_class(self) -> bool { match self { DomInterface::Element => true, DomInterface::Event => false } }\n      pub const fn is_node");
+    match read(&[("d.rs", &table)]) {
+      std::result::Result::Ok(surface) => {
+        let answers: std::vec::Vec<std::option::Option<bool>> = surface
+          .dom_interfaces
+          .iter()
+          .map(|interface| interface.has_class)
+          .collect();
+        std::assert_eq!(
+          answers,
+          [
+            std::option::Option::Some(true),
+            std::option::Option::Some(false)
+          ]
+        );
+      }
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    }
+  }
+
+  #[test]
+  fn a_shape_the_reader_cannot_read_is_refused_naming_its_file() {
+    // Test: a file that does not parse, a `Ty` impl with no `ts_type`, an `Extends` with no argument, a key with no
+    // `NAME` or no `Event`, a listener with no `target` and a second listener, an `Extends` for a marker with no `Ty`,
+    // a member the member reader refuses, and a table variant missing from `text`, `is_node` or `has_class` are each
+    // refused with their file.
+    // Justification: an item skipped instead of refused is a fact the check never sees, which it would then report
+    // as agreeing by its absence.
+    let without_is_node = TABLE.replace("DomInterface::Event => false } }", "} }");
+    let without_text = TABLE.replace("DomInterface::Event => \"Event\" ", "");
+    let without_class = TABLE.replace("pub const fn is_node", "pub const fn has_class(self) -> bool { match self { DomInterface::Element => true } }\n      pub const fn is_node");
+    for (files, expected) in [
+      (std::vec![("a.rs", "fn")], "a.rs: does not parse"),
+      (
+        std::vec![("a.rs", "impl Ty for Element { fn other() {} }")],
+        "a.rs: `impl Ty for Element` has no `ts_type`",
+      ),
+      (
+        std::vec![("a.rs", "impl Extends for Element {}")],
+        "a.rs: `impl Extends for Element` names no ancestor",
+      ),
+      (
+        std::vec![("a.rs", "impl EventKey for Ended { type Event = Event; }")],
+        "a.rs: `impl EventKey for Ended` has no `type Event` path or no `NAME` string",
+      ),
+      (
+        std::vec![(
+          "a.rs",
+          "impl EventKey for Ended { type Event = (A, B); const NAME: &str = \"ended\"; }"
+        )],
+        "a.rs: `impl EventKey for Ended` has no `type Event` path or no `NAME` string",
+      ),
+      (
+        std::vec![(
+          "a.rs",
+          "impl EventKey for Ended { type Event = Event; const NAME: &str = N; }"
+        )],
+        "a.rs: `impl EventKey for Ended` has no `type Event` path or no `NAME` string",
+      ),
+      (
+        std::vec![(
+          "a.rs",
+          "impl Block { fn add_event_listener(&self, target: &Document) {} }"
+        )],
+        "a.rs: `add_event_listener` has no `target: &Var<'s, Marker>`",
+      ),
+      (
+        std::vec![(
+          "a.rs",
+          "impl Block { fn add_event_listener(&self, other: &Var<'s, Document>) {} }"
+        )],
+        "a.rs: `add_event_listener` has no `target: &Var<'s, Marker>`",
+      ),
+      (
+        std::vec![(
+          "a.rs",
+          "impl Block { fn add_event_listener(&self, target: Var<'s, Document>) {} }"
+        )],
+        "a.rs: `add_event_listener` has no `target: &Var<'s, Marker>`",
+      ),
+      (
+        std::vec![("a.rs", BLOCK), ("b.rs", BLOCK)],
+        "b.rs: `add_event_listener` is defined twice",
+      ),
+      (
+        std::vec![("a.rs", "impl Extends<EventTarget> for Element {}")],
+        "src/rust: `Element` implements `Extends` but not `Ty`",
+      ),
+      (
+        std::vec![("a.rs", "impl<'s> Ex<'s, Element> { fn a(&self) {} }")],
+        "a.rs: `Element::a` does not end in a member call, read or write",
+      ),
+      (
+        std::vec![("d.rs", without_is_node.as_str())],
+        "d.rs: `DomInterface::Event` has no `is_node` arm",
+      ),
+      (
+        std::vec![("d.rs", without_text.as_str())],
+        "d.rs: `DomInterface::Event` has no `text` arm",
+      ),
+      (
+        std::vec![("d.rs", without_class.as_str())],
+        "d.rs: `DomInterface::Event` has no `has_class` arm",
+      ),
+    ] {
+      match read(&files) {
+        std::result::Result::Err(error) => std::assert!(error.starts_with(expected), "{error}"),
+        std::result::Result::Ok(surface) => std::panic!("{expected}: read {surface:?}"),
+      }
+    }
+  }
+}

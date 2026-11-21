@@ -17,7 +17,8 @@
 #           and it reads the corpora the generator already wrote, so nothing it does can touch lane B.
 #   lane B: every other gate, ONE AT A TIME. They edit the generator's or the harness's sources, and the
 #           harness depends on the generator by path, so two of them at once would judge one mutant against
-#           another's edit. Never run two lane-B gates together, and never push while any gate runs.
+#           another's edit. Never run two lane-B gates together, and never push while any gate runs. (dom-gen edits
+#           only its own root, but its tests read the generator's hand markers, so it is lane B too.)
 #
 # JUDGES. Each gate names the test targets that judge it, not "everything": a mutant is killed by any failing
 # test, and what it costs is a rebuild plus one link per test binary (Boa is statically linked into each; measured
@@ -27,6 +28,7 @@
 # gate's judge here and say so in the PRD; do not add an expected-survivor note to hide it.
 #
 # Revision History
+# - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate, LAST in the table (mutate/src/gates.rs carries the same row, appended there too). Lane B: it edits only dom-gen/src, but its agreement test reads the crate's src/rust and DomInterface table, which lane-B mutants edit.
 # - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (as the `syntax` gate's does); mutate/src/gates.rs carries the same row.
 # - 2026-10-26T05:50:00Z @AI(PRD-875-EXT P14 phase 1): the `mutate` gate (the orchestrator's own pure core, judged by its unit tests and the gate-table parity test; NOT by `parity_lists`, which reads live sources a concurrent gate may be editing, SQUILLO_BOOK ch15 §320).
 # - 2026-10-26T10:30:00Z @AI(PRD-875-EXT P14 phase 2): the `mutate` gate's judge also runs `fixture_verdicts` (the end-to-end test on a copy of the fixture), the only test that kills a mutant in `run_mutant` or `applied_edit`.
@@ -65,7 +67,8 @@ nodelist|mutants-nodelist.tsv|harness|--lib --test suite|B
 tree|mutants-tree.tsv|harness|--lib --test suite|B
 fetch|mutants-fetch.tsv|harness|--lib --test suite|B
 mutate|mutants-mutate.tsv|mutate|--lib --test parity_gates --test fixture_verdicts --test runner_fixture --test runner_lanes --test cli|B
-oracle|mutants-oracle.tsv|oracle||A'
+oracle|mutants-oracle.tsv|oracle||A
+dom-gen|mutants-dom-gen.tsv|dom-gen|--lib --test agreement --test model --test vendored|B'
 only=""
 list=0
 preflight=0

@@ -11,12 +11,13 @@
 //! - 2026-10-28T00:10:00Z @AI(PRD-875-EXT P14 phase 3): the `reads` column; only the oracle has one (its two corpora, which its tests find through `TYPEWRIGHT_CORPUS` and `TYPEWRIGHT_HTML_CORPUS`).
 //! - 2026-10-28T16:20:00Z @AI(PRD-875-EXT P14 phase 4): the `mutate` gate's judge also runs `runner_fixture`, `runner_lanes` and `cli` (the runner's end-to-end tests; `mutate-all.sh` carries the same table, and `parity_gates` compares them).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (the `syntax` gate does the same).
+//! - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate (19 gates), appended LAST so no existing index moves: lane B (its tests read the crate's `src/rust` and `DomInterface` table, which lane-B mutants edit), compiling `.` and `dom-gen` for that reason.
 
 /// The roots a harness-built judge compiles: the crate (the harness depends on it by path) and the harness.
 const HARNESS: &[&str] = &[".", "harness"];
 
 /// Every gate, in the order the bash tool runs them.
-pub const GATES: [crate::gate::Gate; 18] = [
+pub const GATES: [crate::gate::Gate; 19] = [
   crate::gate::Gate {
     name: "digest",
     list: "mutants-digest.tsv",
@@ -219,19 +220,40 @@ pub const GATES: [crate::gate::Gate; 18] = [
     compiles: &["oracle"],
     reads: &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"],
   },
+  // dom-gen (TW-7), added LAST. Its agreement test reads the crate's hand markers from `../src` (`src/rust` and
+  // `DomInterface`), so the crate is part of its input tree and it runs in lane B, never beside a crate mutant. Its
+  // vendored TypeScript sits outside the package layout under `vendor/`, but its `src/` pins each file's SHA-256, so
+  // its tests accept only the bytes the key already covers.
+  crate::gate::Gate {
+    name: "dom-gen",
+    list: "mutants-dom-gen.tsv",
+    root: "dom-gen",
+    flags: &[
+      "--lib",
+      "--test",
+      "agreement",
+      "--test",
+      "model",
+      "--test",
+      "vendored",
+    ],
+    lane: crate::lane::Lane::B,
+    compiles: &[".", "dom-gen"],
+    reads: &[],
+  },
 ];
 
 #[cfg(test)]
 mod tests {
   #[test]
-  fn the_table_has_eighteen_distinct_gates_with_distinct_lists() {
-    // Test: 18 gates, no repeated name, no repeated list file, every list a `.tsv`.
+  fn the_table_has_nineteen_distinct_gates_with_distinct_lists() {
+    // Test: 19 gates, no repeated name, no repeated list file, every list a `.tsv`.
     // Justification: `--only` selects by name and the ledger keys by gate; a repeated name or list would run
     // one gate twice and skip another without a word.
     let names: std::collections::HashSet<&str> = super::GATES.iter().map(|g| g.name).collect();
     let lists: std::collections::HashSet<&str> = super::GATES.iter().map(|g| g.list).collect();
-    std::assert_eq!(names.len(), 18);
-    std::assert_eq!(lists.len(), 18);
+    std::assert_eq!(names.len(), 19);
+    std::assert_eq!(lists.len(), 19);
     std::assert!(super::GATES.iter().all(|g| g.list.ends_with(".tsv")));
   }
 
@@ -239,7 +261,7 @@ mod tests {
   fn only_the_oracle_is_in_lane_a_and_each_roots_judge_builds_what_it_depends_on() {
     // Test: the oracle is the one lane-A gate, compiles only `oracle` and is the one gate that declares data it reads
     // (the two corpus variables); every gate rooted at `harness` compiles `.` and `harness`; every gate rooted at `.`
-    // compiles only `.`.
+    // compiles only `.`; the `dom-gen` gate compiles `.` and `dom-gen` (its tests read the crate's hand markers).
     // Justification: `compiles` is the gate's input tree and a cache key will cover exactly it. Too narrow serves
     // a stale verdict (the harness builds the crate by path, so a crate change must invalidate harness gates);
     // too wide only costs re-runs. Lane A is only safe for a gate with its own tree.
@@ -257,6 +279,7 @@ mod tests {
         "oracle" => std::assert_eq!(gate.compiles, &["oracle"], "{}", gate.name),
         "mutate" => std::assert_eq!(gate.compiles, &["mutate"], "{}", gate.name),
         "." => std::assert_eq!(gate.compiles, &["."], "{}", gate.name),
+        "dom-gen" => std::assert_eq!(gate.compiles, &[".", "dom-gen"], "{}", gate.name),
         other => std::panic!("unknown root {other} for {}", gate.name),
       }
     }

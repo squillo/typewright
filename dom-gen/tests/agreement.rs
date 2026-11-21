@@ -1,0 +1,333 @@
+//! The agreement check (Scott's ruling "Agreement check"): the crate's hand markers against the vendored lib.dom.d.ts.
+//!
+//! The hand surface is read from this checkout's `../src` (`src/rust/**` and the core's `DomInterface` table),
+//! every fact is compared with the model, and every difference must be a ledgered, proved deviation in
+//! `tests/deviations.toml`. The second test breaks the source IN MEMORY, one marker at a time, and shows each break
+//! fails the check: nothing under `src/` is edited.
+//!
+//! Revision History
+//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+
+extern crate oxc as _;
+extern crate serde as _;
+extern crate sha2 as _;
+extern crate syn as _;
+extern crate thiserror as _;
+extern crate toml as _;
+
+const LEDGER: &str = include_str!("deviations.toml");
+
+fn lib_dom() -> typewright_dom_gen::declarations::Declarations {
+  let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+    .join(typewright_dom_gen::vendor_directory::VENDOR_DIRECTORY);
+  let pinned = typewright_dom_gen::vendored_files::VENDORED_FILES
+    .iter()
+    .find(|pinned| pinned.name == "lib.dom.d.ts");
+  let text = match pinned
+    .map(|pinned| typewright_dom_gen::read_vendored::read_vendored(&directory, pinned))
+  {
+    std::option::Option::Some(std::result::Result::Ok(text)) => text,
+    other => std::panic!("lib.dom.d.ts: {other:?}"),
+  };
+  match typewright_dom_gen::parse_declarations::parse_declarations(&text) {
+    std::result::Result::Ok(declarations) => declarations,
+    std::result::Result::Err(error) => std::panic!("{error}"),
+  }
+}
+
+fn hand_sources() -> std::vec::Vec<(std::string::String, std::string::String)> {
+  match typewright_dom_gen::read_hand_sources::read_hand_sources(
+    &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),
+  ) {
+    std::result::Result::Ok(sources) => sources,
+    std::result::Result::Err(error) => std::panic!("{error}"),
+  }
+}
+
+fn check(
+  declarations: &typewright_dom_gen::declarations::Declarations,
+  sources: &[(std::string::String, std::string::String)],
+  ledger: &str,
+) -> typewright_dom_gen::agreement::Agreement {
+  match typewright_dom_gen::check_agreement::check_agreement(declarations, sources, ledger) {
+    std::result::Result::Ok(agreement) => agreement,
+    std::result::Result::Err(error) => std::panic!("{error}"),
+  }
+}
+
+#[test]
+fn the_hand_markers_agree_with_lib_dom_through_the_ledger() {
+  // Test: over the seven hand markers (21 members, 5 event keys, the 10-variant DomInterface table), the check
+  // compares 140 facts; 118 agree exactly and the 22 that differ are exactly the ledger's entries, each of a kind
+  // the check proved: 2 no-spelling, 5 ancestors-subset, 10 owner-subtype, 1 redeclared, 1 parameter-subtype and 3
+  // event-supertype. That corrects the study's count of 7 (the ledger's header maps them).
+  // Justification: this is step (a)'s proof that each hand marker is a sound narrowing of the file; a count that
+  // moved means a fact was added, lost or reclassified, and the ledger must say which.
+  let declarations = lib_dom();
+  let agreement = check(&declarations, &hand_sources(), LEDGER);
+  let failures: std::vec::Vec<std::string::String> = agreement
+    .disagreements
+    .iter()
+    .map(std::string::ToString::to_string)
+    .collect();
+  std::assert!(
+    failures.is_empty(),
+    "the agreement check fails:\n{}",
+    failures.join("\n")
+  );
+  let members = agreement
+    .findings
+    .iter()
+    .filter(|finding| {
+      finding.fact.contains("::")
+        && finding.fact.ends_with(" name")
+        && !finding.fact.starts_with("DomInterface::")
+    })
+    .count();
+  let keys = agreement
+    .findings
+    .iter()
+    .filter(|finding| finding.fact.starts_with("event ") && finding.fact.ends_with(" name"))
+    .count();
+  let variants = agreement
+    .findings
+    .iter()
+    .filter(|finding| finding.fact.starts_with("DomInterface::") && finding.fact.ends_with(" text"))
+    .count();
+  let markers: std::vec::Vec<&str> = agreement
+    .findings
+    .iter()
+    .filter_map(|finding| finding.fact.strip_prefix("spelling of "))
+    .collect();
+  std::assert_eq!(
+    markers,
+    [
+      "Document",
+      "Element",
+      "Event",
+      "EventTarget",
+      "HtmlElement",
+      "HtmlVideoElement",
+      "MouseEvent"
+    ]
+  );
+  std::assert_eq!((members, keys, variants), (21, 5, 10));
+  std::assert_eq!(agreement.findings.len(), 140);
+  std::assert_eq!(
+    agreement
+      .findings
+      .iter()
+      .filter(|finding| finding.agrees)
+      .count(),
+    118
+  );
+  let ledger = match typewright_dom_gen::parse_ledger::parse_ledger(LEDGER) {
+    std::result::Result::Ok(ledger) => ledger,
+    std::result::Result::Err(error) => std::panic!("{error}"),
+  };
+  let mut kinds: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
+  for entry in &ledger {
+    *kinds.entry(entry.kind.text()).or_default() += 1;
+  }
+  std::assert_eq!(
+    kinds,
+    std::collections::BTreeMap::from([
+      ("ancestors-subset", 5),
+      ("event-supertype", 3),
+      ("no-spelling", 2),
+      ("owner-subtype", 10),
+      ("parameter-subtype", 1),
+      ("redeclared", 1),
+    ])
+  );
+}
+
+fn broken(
+  sources: &[(std::string::String, std::string::String)],
+  file: &str,
+  from: &str,
+  to: &str,
+) -> std::vec::Vec<(std::string::String, std::string::String)> {
+  let mut changed = sources.to_vec();
+  match changed.iter_mut().find(|(path, _)| path == file) {
+    std::option::Option::Some((_, text)) => {
+      std::assert_eq!(
+        text.matches(from).count(),
+        1,
+        "{file} must hold {from:?} exactly once"
+      );
+      *text = text.replacen(from, to, 1);
+    }
+    std::option::Option::None => std::panic!("no hand source {file}"),
+  }
+  changed
+}
+
+#[test]
+fn breaking_a_hand_marker_or_the_ledger_fails_the_check() {
+  // Test: each break below is made to an in-memory copy of the source or ledger, and each fails the check with the
+  // disagreement it names:
+  // - Click delivering Event, and Element's `Extends<EventTarget>` removed: the ledgered fact changed (`Changed`);
+  // - `contains` taking a string: no overload matches (`Unledgered`), and its parameter entry is `Stale`;
+  // - Ended delivering MouseEvent (a subtype): no kind excuses it;
+  // - `button` reading `buttons`: the name no longer folds;
+  // - HtmlElement extending MouseEvent: not an ancestor;
+  // - `DomInterface::Response` spelt `Request`, and Document spelt as Element;
+  // - the ledger with a kind the check cannot prove, a blank reason, a duplicated entry, and an entry for a fact that
+  //   agrees.
+  // Justification: the check is only worth its pass if a hand marker that changes without its ledger, or a ledger
+  // that claims what is not proved, fails it.
+  let declarations = lib_dom();
+  let sources = hand_sources();
+  let failures = |sources: &[(std::string::String, std::string::String)],
+                  ledger: &str|
+   -> std::vec::Vec<std::string::String> {
+    check(&declarations, sources, ledger)
+      .disagreements
+      .iter()
+      .map(std::string::ToString::to_string)
+      .collect()
+  };
+  let fails_with = |found: std::vec::Vec<std::string::String>, expected: &str| {
+    std::assert!(
+      found.iter().any(|failure| failure == expected),
+      "expected {expected:?} among {found:#?}"
+    );
+  };
+  fails_with(
+    failures(
+      &broken(
+        &sources,
+        "src/rust/click.rs",
+        "crate::rust::mouse_event::MouseEvent",
+        "crate::rust::event::Event",
+      ),
+      LEDGER,
+    ),
+    "`event Click delivers`: the ledger pins `MouseEvent` against `PointerEvent`, but the hand now says `Event` and the file `PointerEvent`",
+  );
+  fails_with(
+    failures(
+      &broken(
+        &sources,
+        "src/rust/element.rs",
+        "impl crate::rust::extends::Extends<crate::rust::event_target::EventTarget> for Element {}",
+        "",
+      ),
+      LEDGER,
+    ),
+    "`ancestors of Element`: the ledger pins `EventTarget` against `ARIAMixin, Animatable, ChildNode, EventTarget, Node, NonDocumentTypeChildNode, ParentNode, Slottable`, but the hand now says `` and the file `ARIAMixin, Animatable, ChildNode, EventTarget, Node, NonDocumentTypeChildNode, ParentNode, Slottable`",
+  );
+  let string_contains = failures(
+    &broken(
+      &sources,
+      "src/rust/element.rs",
+      "other: &crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<Element>>",
+      "other: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>",
+    ),
+    LEDGER,
+  );
+  fails_with(
+    string_contains.clone(),
+    "`Element::contains signature`: the hand says `(string) => boolean` and the file says `(other: Node | null) => boolean`, and no ledger entry names it",
+  );
+  fails_with(
+    string_contains,
+    "`Element::contains parameter 1`: the ledger names a fact that agrees or does not exist",
+  );
+  fails_with(
+    failures(
+      &broken(
+        &sources,
+        "src/rust/ended.rs",
+        "crate::rust::event::Event",
+        "crate::rust::mouse_event::MouseEvent",
+      ),
+      LEDGER,
+    ),
+    "`event Ended delivers`: the hand says `MouseEvent` and the file says `Event`, and no ledger entry names it",
+  );
+  fails_with(
+    failures(
+      &broken(
+        &sources,
+        "src/rust/mouse_event.rs",
+        "self.read_member(\"button\")",
+        "self.read_member(\"buttons\")",
+      ),
+      LEDGER,
+    ),
+    "`MouseEvent::button name`: the hand says `button` and the file says `buttons`, and no ledger entry names it",
+  );
+  fails_with(
+    failures(
+      &broken(
+        &sources,
+        "src/rust/html_element.rs",
+        "Extends<crate::rust::element::Element> for HtmlElement",
+        "Extends<crate::rust::mouse_event::MouseEvent> for HtmlElement",
+      ),
+      LEDGER,
+    ),
+    "`HtmlElement extends MouseEvent`: the hand says `MouseEvent` and the file says `(not an ancestor of HTMLElement)`, and no ledger entry names it",
+  );
+  fails_with(
+    failures(
+      &broken(
+        &sources,
+        "src/domain/ts_module/dom_interface.rs",
+        "DomInterface::Response => \"Response\"",
+        "DomInterface::Response => \"Request\"",
+      ),
+      LEDGER,
+    ),
+    "`DomInterface::Response text`: the hand says `Request` and the file says `Response`, and no ledger entry names it",
+  );
+  fails_with(
+    failures(
+      &broken(
+        &sources,
+        "src/rust/document.rs",
+        "std::option::Option::None",
+        "std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(crate::domain::ts_module::dom_interface::DomInterface::Element))",
+      ),
+      LEDGER,
+    ),
+    "`spelling of Document`: the ledger pins `none` against `DomInterface::Document`, but the hand now says `DomInterface::Element` and the file `DomInterface::Document`",
+  );
+  let first = "[[deviation]]\nfact = \"spelling of Document\"";
+  std::assert_eq!(LEDGER.matches(first).count(), 1);
+  let start = LEDGER.find(first).unwrap_or_default();
+  let entry = &LEDGER[start
+    ..LEDGER[start..]
+      .find("\n\n")
+      .map_or(LEDGER.len(), |end| start + end)];
+  let blank = std::format!(
+    "{}reason = \" \"",
+    &entry[..entry.find("reason = ").unwrap_or(entry.len())]
+  );
+  fails_with(
+    failures(
+      &sources,
+      &LEDGER.replacen("kind = \"no-spelling\"", "kind = \"owner-subtype\"", 1),
+    ),
+    "`spelling of Document`: the ledger calls it owner-subtype, which the check cannot prove (it proves: no-spelling)",
+  );
+  fails_with(
+    failures(&sources, &LEDGER.replacen(entry, &blank, 1)),
+    "`spelling of Document`: the ledger entry gives no reason",
+  );
+  fails_with(
+    failures(&sources, &std::format!("{LEDGER}\n{entry}\n")),
+    "`spelling of Document`: the ledger names it twice",
+  );
+  fails_with(
+    failures(
+      &sources,
+      &std::format!(
+        "{LEDGER}\n[[deviation]]\nfact = \"spelling of Element\"\nkind = \"no-spelling\"\nhand = \"DomInterface::Element\"\nlib = \"DomInterface::Element\"\nreason = \"r\"\n"
+      ),
+    ),
+    "`spelling of Element`: the ledger names a fact that agrees or does not exist",
+  );
+}

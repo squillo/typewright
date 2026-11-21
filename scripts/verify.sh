@@ -6,9 +6,10 @@
 #
 #   bash scripts/verify.sh
 #
-# The repository has four cargo roots, each with its own lock: the crate itself (`.`), the independent oxc
-# oracle (`oracle/`), the Boa harness (`harness/`) and the mutation orchestrator (`mutate/`). The three dev roots are
-# never dependencies of the crate. Steps, in order (the toolchain is pinned by rust-toolchain.toml):
+# The repository has five cargo roots, each with its own lock: the crate itself (`.`), the independent oxc
+# oracle (`oracle/`), the Boa harness (`harness/`), the mutation orchestrator (`mutate/`) and the DOM generator
+# (`dom-gen/`). The four dev roots are never dependencies of the crate. Steps, in order (the toolchain is pinned by
+# rust-toolchain.toml):
 #   1  fmt          cargo fmt --check                          (every root)
 #   2  clippy       warnings denied, all targets, all features  (every root)
 #   3  test         the crate, default features, serialised; also writes the corpus
@@ -20,6 +21,8 @@
 #   9  harness      round-trip vectors executed through the one Boa harness
 #  10  mutate       the orchestrator's own tests, including its parity with the bash gate tools over every list and the
 #                   mutation receipt's own tests (it must print `mutate receipt: N gate(s), M row(s), 0 skipped`)
+#  11  dom-gen      the generator's model of the vendored lib.dom.d.ts and the agreement check of the crate's hand
+#                   markers against it (it reads ../src)
 #
 # NOT part of this run, because it is slow (one cargo test per mutant) and edits source files while it runs:
 # the mutation gates, which prove the tests above can FAIL. Run them all before any push that changes code, and WRITE
@@ -43,6 +46,7 @@
 # - 2026-11-06T19:40:27Z @AI(PRD-875-EXT P14 phase 5): step 10 also requires the line the mutation receipt's live test prints (`mutate receipt: N gate(s), M row(s), 0 skipped`, counts above zero), and the header says a push now needs a mutation receipt.
 # - 2026-11-18T14:11:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): step 8 also requires the `svelte corpus: N component(s) verified` line (N above zero): the oracle's reading of every printed Svelte component, which the generator's tests write into the same corpus directory.
 # - 2026-11-18T23:59:11Z @AI(PRD-875-EXT, on Scott's ruling "Plain tree, no git"): a comment says "fresh export" where it said "fresh clone"; the release gate no longer clones.
+# - 2026-11-20T21:09:34Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the fifth root `dom-gen/` (fmt, clippy, doc, deny via ROOTS) and step 11, its own tests; like the harness step, it requires a non-empty `test result` line.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -51,7 +55,7 @@ CORPUS=$ROOT/target/tmp/typewright-corpus
 # The typed HTML sink's candidate constants live in their OWN directory: the pair checker refuses any entry
 # that is not a .ts, .js or .digest file, by design.
 HTML_CORPUS=$ROOT/target/tmp/typewright-html-corpus
-ROOTS=". oracle harness mutate"
+ROOTS=". oracle harness mutate dom-gen"
 step=0
 
 die() { echo; echo "VERIFY FAILED at step $step: $*" >&2; exit 1; }
@@ -137,6 +141,14 @@ grep -oE 'mutate reads: [1-9][0-9]* source file\(s\)' "$log" || { rm -f "$log"; 
 grep -oE 'mutate instrument: [1-9][0-9]* included source file\(s\)' "$log" || { rm -f "$log"; die "no 'mutate instrument: N included source file(s)' line"; }
 # Phase 5's receipt: the live test prints it after encoding and verifying the live tree's gates, so a run that measured none, or skipped one, cannot pass.
 grep -oE 'mutate receipt: [1-9][0-9]* gate\(s\), [1-9][0-9]* row\(s\), 0 skipped' "$log" || { rm -f "$log"; die "no 'mutate receipt: N gate(s), M row(s), 0 skipped' line"; }
+rm -f "$log"
+
+run "dom-gen, the model of the vendored lib.dom.d.ts and the agreement check of the hand markers"
+log=$(mktemp)
+in_root dom-gen cargo test --locked --no-fail-fast 2>&1 | tee "$log"
+[ "${PIPESTATUS[0]}" -eq 0 ] || { rm -f "$log"; die "dom-gen tests"; }
+# As with the harness: a run that ran no test has proven nothing.
+grep -qE 'test result: ok\. [1-9][0-9]* passed' "$log" || { rm -f "$log"; die "dom-gen ran no tests"; }
 rm -f "$log"
 
 echo; echo "VERIFY OK: every step passed."

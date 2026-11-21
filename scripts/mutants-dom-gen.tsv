@@ -1,0 +1,412 @@
+# mutants-dom-gen.tsv: the mutation gate's list for DOM-GEN, the generator root (PRD-875-EXT TW-7 step (a); see mutate.sh,
+# format as mutants.tsv). One mutant per decision in dom-gen/src: the oxc lowering of the vendored lib.dom.d.ts, the
+# naming rule, the model's queries (ancestors, subtyping, overloads, event maps), the syn reader of the crate's hand
+# markers, and the agreement check with its deviation ledger. Every one must be KILLED; none is equivalent.
+# Judged in the dom-gen root by its unit tests and its three integration tests (the agreement test reads ../src, so
+# the gate is lane B):
+#   bash scripts/mutate.sh scripts/mutants-dom-gen.tsv dom-gen "--lib --test agreement --test model --test vendored"
+DG001-a-span-at-a-line-start-is-on-the-line-before	dom-gen/src/source_text.rs	*start <= span.start	*start < span.start	1	-
+DG002-a-line-starts-at-its-newline	dom-gen/src/source_text.rs	u32::try_from(at + 1)	u32::try_from(at)	1	-
+DG003-a-slice-is-empty	dom-gen/src/source_text.rs	.get(span.start as usize..span.end as usize)	.get(span.start as usize..span.start as usize)	1	-
+DG004-a-digest-byte-is-unpadded	dom-gen/src/sha256_hex.rs	{byte:02x}	{byte:x}	1	-
+DG005-other-bytes-than-the-pin-are-read	dom-gen/src/read_vendored.rs	if found != file.sha256 {	if found == file.sha256 {	1	-
+DG006-a-qualified-name-loses-its-dot	dom-gen/src/lower_type_name.rs	"{}.{}",	"{}{}",	1	-
+DG007-this-as-a-name-is-refused-at-line-0	dom-gen/src/lower_type_name.rs	line: source.line(this.span),	line: 0,	1	-
+DG008-a-missing-annotation-is-refused-at-line-0	dom-gen/src/lower_annotation.rs	Unrepresented { line, construct })	Unrepresented { line: 0, construct })	1	-
+DG009-a-boolean-literal-is-always-true	dom-gen/src/lower_literal.rs	crate::literal::Literal::Boolean(boolean.value)	crate::literal::Literal::Boolean(true)	1	-
+DG010-a-number-literal-loses-its-text	dom-gen/src/lower_literal.rs	source.slice(number.span)	"0"	1	-
+DG011-a-negative-literal-loses-its-sign	dom-gen/src/lower_literal.rs	source.slice(negative.span)	source.slice(oxc::span::Span::new(negative.span.start + 1, negative.span.end))	1	-
+DG012-a-string-literal-loses-its-text	dom-gen/src/lower_literal.rs	.map(|text| crate::literal::Literal::String(std::string::String::from(text)))	.map(|_| crate::literal::Literal::String(std::string::String::new()))	1	-
+DG013-a-bigint-literal-is-accepted	dom-gen/src/lower_literal.rs	std::result::Result::Err(refused(big.span, "a bigint literal type"))	std::result::Result::Ok(crate::literal::Literal::Boolean(true))	1	-
+DG014-a-lone-surrogate-literal-is-refused-at-line-1	dom-gen/src/lower_literal.rs	string.span,	oxc::span::Span::new(0, 0),	1	-
+DG015-a-plain-template-literal-is-refused-at-line-1	dom-gen/src/lower_literal.rs	template.span,	oxc::span::Span::new(0, 0),	1	-
+DG016-any-lowers-as-unknown	dom-gen/src/lower_type.rs	TSAnyKeyword(_) => keyword(crate::keyword::Keyword::Any)	TSAnyKeyword(_) => keyword(crate::keyword::Keyword::Unknown)	1	-
+DG017-unknown-lowers-as-any	dom-gen/src/lower_type.rs	TSUnknownKeyword(_) => keyword(crate::keyword::Keyword::Unknown)	TSUnknownKeyword(_) => keyword(crate::keyword::Keyword::Any)	1	-
+DG018-never-lowers-as-void	dom-gen/src/lower_type.rs	TSNeverKeyword(_) => keyword(crate::keyword::Keyword::Never)	TSNeverKeyword(_) => keyword(crate::keyword::Keyword::Void)	1	-
+DG019-void-lowers-as-undefined	dom-gen/src/lower_type.rs	TSVoidKeyword(_) => keyword(crate::keyword::Keyword::Void)	TSVoidKeyword(_) => keyword(crate::keyword::Keyword::Undefined)	1	-
+DG020-undefined-lowers-as-void	dom-gen/src/lower_type.rs	TSUndefinedKeyword(_) => keyword(crate::keyword::Keyword::Undefined)	TSUndefinedKeyword(_) => keyword(crate::keyword::Keyword::Void)	1	-
+DG021-null-lowers-as-undefined	dom-gen/src/lower_type.rs	TSNullKeyword(_) => keyword(crate::keyword::Keyword::Null)	TSNullKeyword(_) => keyword(crate::keyword::Keyword::Undefined)	1	-
+DG022-string-lowers-as-number	dom-gen/src/lower_type.rs	TSStringKeyword(_) => keyword(crate::keyword::Keyword::String)	TSStringKeyword(_) => keyword(crate::keyword::Keyword::Number)	1	-
+DG023-number-lowers-as-string	dom-gen/src/lower_type.rs	TSNumberKeyword(_) => keyword(crate::keyword::Keyword::Number)	TSNumberKeyword(_) => keyword(crate::keyword::Keyword::String)	1	-
+DG024-boolean-lowers-as-string	dom-gen/src/lower_type.rs	TSBooleanKeyword(_) => keyword(crate::keyword::Keyword::Boolean)	TSBooleanKeyword(_) => keyword(crate::keyword::Keyword::String)	1	-
+DG025-bigint-lowers-as-number	dom-gen/src/lower_type.rs	TSBigIntKeyword(_) => keyword(crate::keyword::Keyword::BigInt)	TSBigIntKeyword(_) => keyword(crate::keyword::Keyword::Number)	1	-
+DG026-a-literal-type-lowers-as-never	dom-gen/src/lower_type.rs	.map(crate::lib_type::LibType::Literal)	.map(|_| crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Never))	1	-
+DG027-a-reference-drops-its-arguments	dom-gen/src/lower_type.rs	std::option::Option::Some(arguments) => each(&arguments.params, source)?,	std::option::Option::Some(_) => std::vec::Vec::new(),	1	-
+DG028-an-array-lowers-as-its-element	dom-gen/src/lower_type.rs	boxed(&array.element_type, source).map(crate::lib_type::LibType::Array)	boxed(&array.element_type, source).map(|element| *element)	1	-
+DG029-a-tuple-lowers-as-a-union	dom-gen/src/lower_type.rs	.map(crate::lib_type::LibType::Tuple),	.map(crate::lib_type::LibType::Union),	1	-
+DG030-an-optional-tuple-element-is-refused-at-line-0	dom-gen/src/lower_type.rs	line: source.line(oxc::span::GetSpan::span(element)),	line: 0,	1	-
+DG031-a-union-lowers-as-an-intersection	dom-gen/src/lower_type.rs	each(&union.types, source).map(crate::lib_type::LibType::Union)	each(&union.types, source).map(crate::lib_type::LibType::Intersection)	1	-
+DG032-an-intersection-lowers-as-a-union	dom-gen/src/lower_type.rs	each(&intersection.types, source).map(crate::lib_type::LibType::Intersection)	each(&intersection.types, source).map(crate::lib_type::LibType::Union)	1	-
+DG033-parentheses-make-an-array	dom-gen/src/lower_type.rs	TSParenthesizedType(inner) => lower_type(&inner.type_annotation, source),	TSParenthesizedType(inner) => boxed(&inner.type_annotation, source).map(crate::lib_type::LibType::Array),	1	-
+DG034-a-function-type-loses-its-return	dom-gen/src/lower_type.rs	std::option::Option::Some(&function.return_type),	std::option::Option::None,	1	-
+DG035-an-object-type-loses-its-members	dom-gen/src/lower_type.rs	.map(crate::lib_type::LibType::Object),	.map(|_| crate::lib_type::LibType::Object(std::vec::Vec::new())),	1	-
+DG036-keyof-lowers-as-an-array	dom-gen/src/lower_type.rs	boxed(&operator.type_annotation, source).map(crate::lib_type::LibType::Keyof)	boxed(&operator.type_annotation, source).map(crate::lib_type::LibType::Array)	1	-
+DG037-a-readonly-operator-is-accepted	dom-gen/src/lower_type.rs	refused("a `readonly` type operator")	keyword(crate::keyword::Keyword::Any)	1	-
+DG038-unique-symbol-is-accepted	dom-gen/src/lower_type.rs	refused("a `unique symbol` type")	keyword(crate::keyword::Keyword::Any)	1	-
+DG039-an-indexed-access-reads-its-index-as-the-object	dom-gen/src/lower_type.rs	object: boxed(&indexed.object_type, source)?,	object: boxed(&indexed.index_type, source)?,	1	-
+DG040-typeof-needs-type-arguments	dom-gen/src/lower_type.rs	if query.type_arguments.is_none() =>	if query.type_arguments.is_some() =>	1	-
+DG041-typeof-import-is-accepted	dom-gen/src/lower_type.rs	std::option::Option::None => refused("a `typeof import(...)` type"),	std::option::Option::None => keyword(crate::keyword::Keyword::Any),	1	-
+DG042-the-this-type-is-accepted	dom-gen/src/lower_type.rs	refused("the `this` type")	keyword(crate::keyword::Keyword::Any)	1	-
+DG043-a-constructor-type-is-accepted	dom-gen/src/lower_type.rs	refused("a constructor type")	keyword(crate::keyword::Keyword::Any)	1	-
+DG044-typeof-with-type-arguments-is-accepted	dom-gen/src/lower_type.rs	refused("a `typeof` type with type arguments")	keyword(crate::keyword::Keyword::Any)	1	-
+DG045-a-conditional-checks-its-extends-type	dom-gen/src/lower_type.rs	check: boxed(&conditional.check_type, source)?,	check: boxed(&conditional.extends_type, source)?,	1	-
+DG046-a-mapped-type-is-accepted	dom-gen/src/lower_type.rs	refused("a mapped type")	keyword(crate::keyword::Keyword::Any)	1	-
+DG047-a-template-loses-its-texts	dom-gen/src/lower_type.rs	.map(|quasi| std::string::String::from(quasi.value.raw.as_str()))	.map(|_| std::string::String::new())	1	-
+DG048-a-template-loses-its-types	dom-gen/src/lower_type.rs	types: each(&template.types, source)?,	types: std::vec::Vec::new(),	1	-
+DG049-infer-is-accepted	dom-gen/src/lower_type.rs	refused("an `infer` type")	keyword(crate::keyword::Keyword::Any)	1	-
+DG050-an-import-type-is-accepted	dom-gen/src/lower_type.rs	refused("an `import(...)` type")	keyword(crate::keyword::Keyword::Any)	1	-
+DG051-a-parameter-predicate-is-accepted	dom-gen/src/lower_type.rs	oxc::ast::ast::TSTypePredicateName::This(_),	_,	1	-
+DG052-an-asserts-predicate-is-accepted	dom-gen/src/lower_type.rs	        false,	        _,	1	-
+DG053-this-is-lowers-as-an-array	dom-gen/src/lower_type.rs	.map(crate::lib_type::LibType::ThisIs)	.map(crate::lib_type::LibType::Array)	1	-
+DG054-a-named-tuple-member-is-accepted	dom-gen/src/lower_type.rs	refused("a named tuple member")	keyword(crate::keyword::Keyword::Any)	1	-
+DG055-the-symbol-type-is-accepted	dom-gen/src/lower_type.rs	refused("the `symbol` type")	keyword(crate::keyword::Keyword::Any)	1	-
+DG056-the-object-type-is-accepted	dom-gen/src/lower_type.rs	refused("the `object` type")	keyword(crate::keyword::Keyword::Any)	1	-
+DG057-intrinsic-is-accepted	dom-gen/src/lower_type.rs	refused("the `intrinsic` keyword")	keyword(crate::keyword::Keyword::Any)	1	-
+DG058-a-jsdoc-type-is-accepted	dom-gen/src/lower_type.rs	refused("a JSDoc type")	keyword(crate::keyword::Keyword::Any)	1	-
+DG059-a-this-parameter-is-dropped	dom-gen/src/lower_signature.rs	this: this	this: this.filter(|_| false)	1	-
+DG060-a-default-value-is-accepted	dom-gen/src/lower_parameters.rs	if item.initializer.is_some() {	if item.initializer.is_some() && line == 0 {	1	-
+DG061-a-destructured-parameter-is-accepted	dom-gen/src/lower_parameters.rs	    _ => std::result::Result::Err(crate::dom_gen_error::DomGenError::Unrepresented {	    _ if line > 0 => std::result::Result::Ok(std::string::String::new()), _ => std::result::Result::Err(crate::dom_gen_error::DomGenError::Unrepresented {	1	-
+DG062-an-optional-parameter-is-required	dom-gen/src/lower_parameters.rs	optional: item.optional,	optional: false,	1	-
+DG063-a-parameter-is-rest	dom-gen/src/lower_parameters.rs	      rest: false,	      rest: true,	1	-
+DG064-a-rest-parameter-is-not-rest	dom-gen/src/lower_parameters.rs	      rest: true,	      rest: false,	1	-
+DG065-a-rest-parameter-is-dropped	dom-gen/src/lower_parameters.rs	parameters.rest.as_deref() {	parameters.rest.as_deref().filter(|_| false) {	1	-
+DG066-an-in-modifier-is-accepted	dom-gen/src/lower_type_parameters.rs	if parameter.r#in || parameter.out || parameter.r#const {	if parameter.out || parameter.r#const {	1	-
+DG067-an-out-modifier-is-accepted	dom-gen/src/lower_type_parameters.rs	if parameter.r#in || parameter.out || parameter.r#const {	if parameter.r#in || parameter.r#const {	1	-
+DG068-a-const-modifier-is-accepted	dom-gen/src/lower_type_parameters.rs	if parameter.r#in || parameter.out || parameter.r#const {	if parameter.r#in || parameter.out {	1	-
+DG069-a-constraint-is-read-from-the-default	dom-gen/src/lower_type_parameters.rs	          .constraint	          .default	1	-
+DG070-a-default-is-read-from-the-constraint	dom-gen/src/lower_type_parameters.rs	          .default	          .constraint	1	-
+DG071-a-computed-string-key-is-accepted	dom-gen/src/lower_member_key.rs	StringLiteral(text) if !computed =>	StringLiteral(text) =>	1	-
+DG072-a-symbol-key-needs-another-object	dom-gen/src/lower_member_key.rs	object.name.as_str() == "Symbol"	object.name.as_str() != "Symbol"	1	-
+DG073-a-lone-surrogate-key-is-accepted	dom-gen/src/lower_member_key.rs	std::option::Option::None => refused("a member key holding a lone surrogate"),	std::option::Option::None => std::result::Result::Ok(crate::member_key::MemberKey::Unnamed),	1	-
+DG074-any-other-key-is-accepted	dom-gen/src/lower_member_key.rs	_ => refused("a member key that is not an identifier, a string or `[Symbol.name]`"),	_ => std::result::Result::Ok(crate::member_key::MemberKey::Unnamed),	1	-
+DG075-a-writable-number-is-a-constant	dom-gen/src/lower_member.rs	if property.readonly && !property.optional =>	if !property.optional =>	1	-
+DG076-an-optional-readonly-number-is-a-constant	dom-gen/src/lower_member.rs	if property.readonly && !property.optional =>	if property.readonly =>	1	-
+DG077-any-readonly-literal-is-a-constant	dom-gen/src/lower_member.rs	crate::lib_type::LibType::Literal(value @ crate::literal::Literal::Number(_))	crate::lib_type::LibType::Literal(value)	1	-
+DG078-readonly-is-inverted	dom-gen/src/lower_member.rs	ty if property.readonly =>	ty if !property.readonly =>	1	-
+DG079-a-readonly-property-is-never-optional	dom-gen/src/lower_member.rs	optional: property.optional,	optional: false,	1	-
+DG080-a-writable-property-is-never-optional	dom-gen/src/lower_member.rs	optional: property.optional,	optional: false,	2	-
+DG081-a-method-is-never-optional	dom-gen/src/lower_member.rs	optional: method.optional,	optional: false,	1	-
+DG082-a-getter-loses-its-type	dom-gen/src/lower_member.rs	method.return_type.as_deref(),	std::option::Option::None,	2	-
+DG083-a-call-signature-is-a-constructor	dom-gen/src/lower_member.rs	crate::member_kind::MemberKind::Call {	crate::member_kind::MemberKind::Constructor {	1	-
+DG084-a-construct-signature-is-a-call	dom-gen/src/lower_member.rs	crate::member_kind::MemberKind::Constructor {	crate::member_kind::MemberKind::Call {	1	-
+DG085-an-index-key-loses-its-name	dom-gen/src/lower_member.rs	name: std::string::String::from(index.parameter.name.as_str()),	name: std::string::String::new(),	1	-
+DG086-an-index-value-is-its-key-type	dom-gen/src/lower_member.rs	value: crate::lower_type::lower_type(&index.type_annotation.type_annotation, source)?,	value: crate::lower_type::lower_type(&index.parameter.type_annotation.type_annotation, source)?,	1	-
+DG087-an-index-is-never-readonly	dom-gen/src/lower_member.rs	readonly: index.readonly,	readonly: false,	1	-
+DG088-a-member-is-at-line-0	dom-gen/src/lower_member.rs	crate::member::Member { key, kind, line })	crate::member::Member { key, kind, line: 0 })	1	-
+DG089-an-async-function-is-accepted	dom-gen/src/lower_function.rs	if function.r#async {	if function.r#async && line == 0 {	1	-
+DG090-a-function-is-at-line-0	dom-gen/src/lower_function.rs	signature, line))	signature, 0))	1	-
+DG091-an-alias-is-at-line-0	dom-gen/src/lower_type_alias.rs	line: source.line(alias.span),	line: 0,	1	-
+DG092-heritage-drops-its-arguments	dom-gen/src/lower_interface.rs	.map(|argument| crate::lower_type::lower_type(argument, source))	.take(0).map(|argument| crate::lower_type::lower_type(argument, source))	1	-
+DG093-an-interface-is-at-line-0	dom-gen/src/lower_interface.rs	lines: std::vec![source.line(declaration.span)],	lines: std::vec![0],	1	-
+DG094-an-event-map-is-found-by-prefix	dom-gen/src/classify_interface.rs	if name.ends_with("EventMap") {	if name.starts_with("EventMap") {	1	-
+DG095-a-tag-map-is-found-by-prefix	dom-gen/src/classify_interface.rs	} else if name.ends_with("TagNameMap") {	} else if name.starts_with("TagNameMap") {	1	-
+DG096-an-empty-interface-is-a-callback	dom-gen/src/classify_interface.rs	} else if !members.is_empty()	} else if true	1	-
+DG097-one-call-makes-a-callback	dom-gen/src/classify_interface.rs	.all(|member| std::matches!(member.kind, crate::member_kind::MemberKind::Call { .. }))	.any(|member| std::matches!(member.kind, crate::member_kind::MemberKind::Call { .. }))	1	-
+DG098-constructors-make-a-callback	dom-gen/src/classify_interface.rs	crate::member_kind::MemberKind::Call { .. }	crate::member_kind::MemberKind::Constructor { .. }	1	-
+DG099-the-leading-block-is-inverted	dom-gen/src/classify_interface.rs	} else if in_leading_block {	} else if !in_leading_block {	1	-
+DG100-other-type-parameters-are-merged	dom-gen/src/merge_interface.rs	if existing.type_parameters != reopening.type_parameters {	if false && existing.type_parameters != reopening.type_parameters {	1	-
+DG101-a-merge-is-refused-at-line-0	dom-gen/src/merge_interface.rs	line: reopening.lines.first().copied().unwrap_or(0),	line: 0,	1	-
+DG102-reopened-heritage-is-repeated	dom-gen/src/merge_interface.rs	if !existing.extends.contains(&heritage) {	if true {	1	-
+DG103-reopened-members-are-dropped	dom-gen/src/merge_interface.rs	existing.members.extend(reopening.members);	std::mem::drop(reopening.members);	1	-
+DG104-reopened-lines-are-dropped	dom-gen/src/merge_interface.rs	existing.lines.extend(reopening.lines);	std::mem::drop(reopening.lines);	1	-
+DG105-a-namespace-has-a-leading-block	dom-gen/src/lower_statements.rs	let mut leading = top_level;	let mut leading = true;	1	-
+DG106-the-block-records-the-rest	dom-gen/src/lower_statements.rs	            if leading {	            if !leading {	1	-
+DG107-the-leading-block-never-ends	dom-gen/src/lower_statements.rs	    leading = false;	    leading = top_level;	1	-
+DG108-an-interface-ends-the-leading-block	dom-gen/src/lower_statements.rs	        continue;	        ();	1	-
+DG109-a-reopening-is-dropped	dom-gen/src/lower_statements.rs	crate::merge_interface::merge_interface(existing, interface)?	std::mem::drop((existing, interface))	1	-
+DG110-an-overload-is-dropped	dom-gen/src/lower_statements.rs	entry.overloads.push(signature);	std::mem::drop(signature);	1	-
+DG111-an-overload-line-is-dropped	dom-gen/src/lower_statements.rs	entry.lines.push(line);	std::mem::drop(line);	1	-
+DG112-a-second-alias-is-accepted	dom-gen/src/lower_statements.rs	if declarations.type_aliases.contains_key(&alias.name) {	if declarations.type_aliases.contains_key("") {	1	-
+DG113-a-second-namespace-is-accepted	dom-gen/src/lower_statements.rs	if declarations.namespaces.contains_key(&namespace.name) {	if declarations.namespaces.contains_key("") {	1	-
+DG114-another-statement-is-accepted	dom-gen/src/lower_statements.rs	      _ => {	      _ if line > 0 => {} _ => {	1	-
+DG115-classes-are-from-outside-the-block	dom-gen/src/lower_statements.rs	in_block.contains(&interface.name),	!in_block.contains(&interface.name),	1	-
+DG116-var-binds-as-const	dom-gen/src/lower_variable.rs	VariableDeclarationKind::Var => crate::global_binding::GlobalBinding::Var,	VariableDeclarationKind::Var => crate::global_binding::GlobalBinding::Const,	1	-
+DG117-const-binds-as-var	dom-gen/src/lower_variable.rs	VariableDeclarationKind::Const => crate::global_binding::GlobalBinding::Const,	VariableDeclarationKind::Const => crate::global_binding::GlobalBinding::Var,	1	-
+DG118-let-is-accepted	dom-gen/src/lower_variable.rs	oxc::ast::ast::VariableDeclarationKind::Var => crate::global_binding::GlobalBinding::Var,	oxc::ast::ast::VariableDeclarationKind::Var | oxc::ast::ast::VariableDeclarationKind::Let => crate::global_binding::GlobalBinding::Var,	1	-
+DG119-a-destructured-variable-is-skipped	dom-gen/src/lower_variable.rs	return refused("a destructured variable");	continue;	1	-
+DG120-an-initializer-is-accepted	dom-gen/src/lower_variable.rs	if declarator.init.is_some() {	if declarator.init.is_some() && line == 0 {	1	-
+DG121-an-untyped-variable-is-skipped	dom-gen/src/lower_variable.rs	return refused("a variable with no type");	continue;	1	-
+DG122-a-second-constructor-is-accepted	dom-gen/src/lower_variable.rs	if into.constructors.contains_key(&name)	if into.constructors.contains_key("")	1	-
+DG123-a-second-typeof-is-accepted	dom-gen/src/lower_variable.rs	|| into.typeof_aliases.contains_key(&name)	|| into.typeof_aliases.contains_key("")	1	-
+DG124-a-second-global-is-accepted	dom-gen/src/lower_variable.rs	|| into.globals.contains_key(&name)	|| into.globals.contains_key("")	1	-
+DG125-a-const-object-is-a-constructor	dom-gen/src/lower_variable.rs	(crate::lib_type::LibType::Object(members), crate::global_binding::GlobalBinding::Var) => {	(crate::lib_type::LibType::Object(members), _) => {	1	-
+DG126-a-const-typeof-is-an-alias	dom-gen/src/lower_variable.rs	(crate::lib_type::LibType::TypeOf(target), crate::global_binding::GlobalBinding::Var) => {	(crate::lib_type::LibType::TypeOf(target), _) => {	1	-
+DG127-a-module-is-accepted	dom-gen/src/lower_namespace.rs	if namespace.kind != oxc::ast::ast::TSNamespaceDeclarationKind::Namespace {	if namespace.kind != oxc::ast::ast::TSNamespaceDeclarationKind::Namespace && line == 0 {	1	-
+DG128-a-namespace-directive-is-accepted	dom-gen/src/lower_namespace.rs	if !block.directives.is_empty() {	if !block.directives.is_empty() && line == 0 {	1	-
+DG129-a-namespace-body-has-a-leading-block	dom-gen/src/lower_namespace.rs	lower_statements(&block.body, source, false)?	lower_statements(&block.body, source, true)?	1	-
+DG130-a-syntax-error-is-accepted	dom-gen/src/parse_declarations.rs	if parsed.diagnostics.has_errors() {	if parsed.diagnostics.has_warnings() {	1	-
+DG131-a-top-level-directive-is-accepted	dom-gen/src/parse_declarations.rs	parsed.program.directives.first() {	parsed.program.directives.first().filter(|_| false) {	1	-
+DG132-the-file-has-no-leading-block	dom-gen/src/parse_declarations.rs	lower_statements(&parsed.program.body, &source, true)	lower_statements(&parsed.program.body, &source, false)	1	-
+DG133-underscore-is-a-letter	dom-gen/src/split_words.rs	if character == '_' {	if character == '-' {	1	-
+DG134-an-underscore-pushes-an-empty-word	dom-gen/src/split_words.rs	if !word.is_empty() {	if true {	1	-
+DG135-the-camel-boundary-is-lost	dom-gen/src/split_words.rs	(character.is_ascii_uppercase() && before.is_ascii_lowercase())	(character.is_ascii_uppercase() && false)	1	-
+DG136-the-acronym-boundary-is-lost	dom-gen/src/split_words.rs	&& (before.is_ascii_uppercase() || before.is_ascii_digit())	&& before.is_ascii_digit()	1	-
+DG137-the-digit-acronym-boundary-is-lost	dom-gen/src/split_words.rs	&& (before.is_ascii_uppercase() || before.is_ascii_digit())	&& before.is_ascii_uppercase()	1	-
+DG138-an-acronym-is-cut-before-any-letter	dom-gen/src/split_words.rs	after.is_some_and(|after| after.is_ascii_lowercase())	after.is_some_and(|after| after.is_ascii_alphabetic())	1	-
+DG139-digits-start-a-type-word	dom-gen/src/split_words.rs	(digits_start_a_word && character.is_ascii_digit()	(true && character.is_ascii_digit()	1	-
+DG140-each-digit-starts-a-word	dom-gen/src/split_words.rs	&& !before.is_ascii_digit())	)	1	-
+DG141-a-cut-after-underscore-pushes-an-empty-word	dom-gen/src/split_words.rs	if starts && !word.is_empty() {	if starts {	1	-
+DG142-a-trailing-underscore-pushes-an-empty-word	dom-gen/src/split_words.rs	if !word.is_empty() {	if true {	2	-
+DG143-a-type-word-is-not-capitalised	dom-gen/src/fold_type_name.rs	first.to_ascii_uppercase().to_string()	first.to_ascii_lowercase().to_string()	1	-
+DG144-a-type-word-keeps-its-case	dom-gen/src/fold_type_name.rs	&characters.as_str().to_ascii_lowercase()	characters.as_str()	1	-
+DG145-a-member-word-keeps-its-case	dom-gen/src/fold_member_name.rs	.map(|word| word.to_ascii_lowercase())	.map(|word| word.clone())	1	-
+DG146-member-words-are-unjoined	dom-gen/src/fold_member_name.rs	.join("_")	.join("")	1	-
+DG147-member-digits-stay-on-their-word	dom-gen/src/fold_member_name.rs	split_words(name, true)	split_words(name, false)	1	-
+DG148-a-keyword-is-not-escaped	dom-gen/src/fold_member_name.rs	folded + "_"	folded	1	-
+DG149-type-is-not-a-keyword	dom-gen/src/rust_keywords.rs	"type", "typeof"	"typo", "typeof"	1	-
+DG150-aliases-are-not-named	dom-gen/src/type_names.rs	.chain(declarations.type_aliases.keys())	.chain(declarations.interfaces.keys())	1	-
+DG151-names-are-not-folded	dom-gen/src/type_names.rs	.entry(crate::fold_type_name::fold_type_name(name))	.entry(name.clone())	1	-
+DG152-a-collision-is-resolved-silently	dom-gen/src/lib_names.rs	names.into_iter().collect::<std::vec::Vec<_>>()	names.into_iter().take(1).collect::<std::vec::Vec<_>>()	1	-
+DG153-shared-is-the-difference	dom-gen/src/worker_shared.rs	.filter(|name| worker.interfaces.contains_key(*name))	.filter(|name| !worker.interfaces.contains_key(*name))	1	-
+DG154-a-cycle-lists-itself	dom-gen/src/ancestors.rs	if heritage.name != name && !found.contains(&heritage.name) {	if !found.contains(&heritage.name) {	1	-
+DG155-an-ancestor-is-listed-twice	dom-gen/src/ancestors.rs	if heritage.name != name && !found.contains(&heritage.name) {	if heritage.name != name {	1	-
+DG156-the-walk-is-depth-first	dom-gen/src/ancestors.rs	queue.pop_front()	queue.pop_back()	1	-
+DG157-a-nested-union-is-kept	dom-gen/src/normalize_type.rs	crate::lib_type::LibType::Union(inner) => flat.extend(inner),	crate::lib_type::LibType::Union(inner) => flat.push(crate::lib_type::LibType::Union(inner)),	1	-
+DG158-a-union-is-not-sorted	dom-gen/src/normalize_type.rs	flat.sort();	flat.shrink_to_fit();	1	-
+DG159-a-union-is-not-deduplicated	dom-gen/src/normalize_type.rs	flat.dedup();	flat.shrink_to_fit();	1	-
+DG160-a-one-member-union-is-kept	dom-gen/src/normalize_type.rs	std::result::Result::Ok([single]) => single,	std::result::Result::Ok([single]) => crate::lib_type::LibType::Union(std::vec![single]),	1	-
+DG161-reference-arguments-are-not-normalized	dom-gen/src/normalize_type.rs	arguments: arguments.iter().map(normalize_type).collect(),	arguments: arguments.clone(),	1	-
+DG162-an-array-element-is-not-normalized	dom-gen/src/normalize_type.rs	crate::lib_type::LibType::Array(std::boxed::Box::new(normalize_type(element)))	crate::lib_type::LibType::Array(element.clone())	1	-
+DG163-equal-types-are-not-subtypes	dom-gen/src/is_subtype.rs	if sub == sup {	if std::ptr::eq(sub, sup) {	1	-
+DG164-a-union-is-below-if-any-member-is	dom-gen/src/is_subtype.rs	.all(|member| subtype(declarations, member, sup)),	.any(|member| subtype(declarations, member, sup)),	1	-
+DG165-a-union-is-above-only-if-every-member-is	dom-gen/src/is_subtype.rs	.any(|member| subtype(declarations, sub, member)),	.all(|member| subtype(declarations, sub, member)),	1	-
+DG166-an-applied-sub-is-compared-by-name	dom-gen/src/is_subtype.rs	if none_below.is_empty() && none_above.is_empty() =>	if none_above.is_empty() =>	1	-
+DG167-an-applied-sup-is-compared-by-name	dom-gen/src/is_subtype.rs	if none_below.is_empty() && none_above.is_empty() =>	if none_below.is_empty() =>	1	-
+DG168-the-walk-starts-at-the-supertype	dom-gen/src/is_subtype.rs	crate::ancestors::ancestors(declarations, below).contains(above)	crate::ancestors::ancestors(declarations, above).contains(below)	1	-
+DG169-anything-else-is-a-subtype	dom-gen/src/is_subtype.rs	    _ => false,	    _ => true,	1	-
+DG170-the-subtype-is-not-normalized	dom-gen/src/is_subtype.rs	&crate::normalize_type::normalize_type(sub),	sub,	1	-
+DG171-a-default-of-another-parameter	dom-gen/src/substitute_defaults.rs	.find(|parameter| &parameter.name == name)	.find(|parameter| &parameter.name != name)	1	-
+DG172-a-default-replaces-an-applied-reference	dom-gen/src/substitute_defaults.rs	if arguments.is_empty() => default.clone(),	if !arguments.is_empty() => default.clone(),	1	-
+DG173-the-constraint-is-substituted	dom-gen/src/substitute_defaults.rs	.and_then(|parameter| parameter.default.as_ref());	.and_then(|parameter| parameter.constraint.as_ref());	1	-
+DG174-arguments-are-not-substituted	dom-gen/src/substitute_defaults.rs	.map(|argument| substitute_defaults(argument, type_parameters))	.map(|argument| argument.clone())	1	-
+DG175-union-members-are-not-substituted	dom-gen/src/substitute_defaults.rs	.map(|member| substitute_defaults(member, type_parameters))	.map(|member| member.clone())	1	-
+DG176-an-array-element-is-not-substituted	dom-gen/src/substitute_defaults.rs	std::boxed::Box::new(substitute_defaults(element, type_parameters)),	element.clone(),	1	-
+DG177-the-receiver-is-not-searched	dom-gen/src/find_member.rs	std::vec![std::string::String::from(receiver)]	std::vec::Vec::new()	1	-
+DG178-ancestors-are-not-searched	dom-gen/src/find_member.rs	walk.extend(crate::ancestors::ancestors(declarations, receiver));	walk.extend(std::vec::Vec::<std::string::String>::new());	1	-
+DG179-a-member-of-another-name-is-found	dom-gen/src/find_member.rs	key == name	key != name	1	-
+DG180-a-text-key-is-not-a-name	dom-gen/src/find_member.rs	key == name	key == name && std::matches!(member.key, crate::member_key::MemberKey::Name(_))	1	-
+DG181-an-unnamed-member-has-every-name	dom-gen/src/find_member.rs	crate::member_key::MemberKey::Symbol(_) | crate::member_key::MemberKey::Unnamed => false,	crate::member_key::MemberKey::Symbol(_) | crate::member_key::MemberKey::Unnamed => true,	1	-
+DG182-the-first-interface-is-the-owner	dom-gen/src/find_member.rs	(!found.is_empty()).then_some((owner, found))	std::option::Option::Some((owner, found))	1	-
+DG183-the-last-keyed-overload-wins	dom-gen/src/event_map_of.rs	members.iter().find_map(|member| match &member.kind {	members.iter().rev().find_map(|member| match &member.kind {	1	-
+DG184-an-applied-map-is-accepted	dom-gen/src/event_map_of.rs	if arguments.is_empty() =>	if arguments.len() < 9 =>	1	-
+DG185-the-map-comes-from-a-call-signature	dom-gen/src/event_map_of.rs	crate::member_kind::MemberKind::Method { signature, .. } => {	crate::member_kind::MemberKind::Call { signature } => {	1	-
+DG186-a-readonly-event-property-is-ignored	dom-gen/src/event_type.rs	crate::member_kind::MemberKind::ReadonlyProperty { ty, .. }	crate::member_kind::MemberKind::Getter { ty }	1	-
+DG187-a-writable-event-property-is-ignored	dom-gen/src/event_type.rs	| crate::member_kind::MemberKind::WritableProperty { ty, .. } => {	| crate::member_kind::MemberKind::Getter { ty } => {	1	-
+DG188-a-union-member-is-not-grouped	dom-gen/src/render_type.rs	crate::lib_type::LibType::Union(_)	crate::lib_type::LibType::TypeOf(_)	1	-
+DG189-an-intersection-member-is-not-grouped	dom-gen/src/render_type.rs	| crate::lib_type::LibType::Intersection(_)	| crate::lib_type::LibType::Tuple(_)	1	-
+DG190-a-function-member-is-not-grouped	dom-gen/src/render_type.rs	| crate::lib_type::LibType::Function(_)	| crate::lib_type::LibType::ThisIs(_)	1	-
+DG191-a-conditional-member-is-not-grouped	dom-gen/src/render_type.rs	| crate::lib_type::LibType::Conditional { .. } =>	| crate::lib_type::LibType::Template { .. } =>	1	-
+DG192-a-backslash-is-not-escaped	dom-gen/src/render_type.rs	.replace('\\', "\\\\")	.replace('\\', "\\")	1	-
+DG193-a-quote-is-not-escaped	dom-gen/src/render_type.rs	.replace('"', "\\\"")	.replace('"', "\"")	1	-
+DG194-a-string-literal-is-unquoted	dom-gen/src/render_type.rs	crate::literal::Literal::String(text) => quoted(text),	crate::literal::Literal::String(text) => text.clone(),	1	-
+DG195-the-rest-mark-is-lost	dom-gen/src/render_type.rs	if parameter.rest { "..." } else { "" },	if parameter.rest { "" } else { "" },	1	-
+DG196-the-optional-parameter-mark-is-lost	dom-gen/src/render_type.rs	if parameter.optional { "?" } else { "" },	if parameter.optional { "" } else { "" },	1	-
+DG197-type-parameters-are-inverted	dom-gen/src/render_type.rs	let type_parameters = if signature.type_parameters.is_empty() {	let type_parameters = if !signature.type_parameters.is_empty() {	1	-
+DG198-the-this-parameter-is-not-rendered	dom-gen/src/render_type.rs	if let std::option::Option::Some(this) = &signature.this {	if let std::option::Option::Some(this) = signature.this.as_ref().filter(|_| false) {	1	-
+DG199-a-function-type-has-a-colon	dom-gen/src/render_type.rs	crate::lib_type::LibType::Function(function) => signature(function, " => "),	crate::lib_type::LibType::Function(function) => signature(function, ": "),	1	-
+DG200-a-text-key-is-unquoted	dom-gen/src/render_type.rs	crate::member_key::MemberKey::Text(text) => quoted(text),	crate::member_key::MemberKey::Text(text) => text.clone(),	1	-
+DG201-a-symbol-key-is-unmarked	dom-gen/src/render_type.rs	std::format!("[Symbol.{name}]")	std::format!("[{name}]")	1	-
+DG202-the-optional-member-mark-is-lost	dom-gen/src/render_type.rs	let mark = |optional: bool| if optional { "?" } else { "" };	let mark = |optional: bool| if optional { "" } else { "" };	1	-
+DG203-a-readonly-property-is-unmarked	dom-gen/src/render_type.rs	"readonly {name}{}: {}"	"{name}{}: {}"	1	-
+DG204-a-constant-is-unmarked	dom-gen/src/render_type.rs	"readonly {name}: {}"	"{name}: {}"	1	-
+DG205-a-getter-is-unmarked	dom-gen/src/render_type.rs	"get {name}(): {}"	"{name}(): {}"	1	-
+DG206-a-setter-is-unmarked	dom-gen/src/render_type.rs	"set {name}({})"	"{name}({})"	1	-
+DG207-a-method-has-an-arrow	dom-gen/src/render_type.rs	std::format!("{name}{}{}", mark(*optional), signature(method, ": "))	std::format!("{name}{}{}", mark(*optional), signature(method, " => "))	1	-
+DG208-a-constructor-is-unmarked	dom-gen/src/render_type.rs	"new {}"	"{}"	1	-
+DG209-a-call-signature-has-an-arrow	dom-gen/src/render_type.rs	crate::member_kind::MemberKind::Call { signature: call } => signature(call, ": "),	crate::member_kind::MemberKind::Call { signature: call } => signature(call, " => "),	1	-
+DG210-a-readonly-index-is-unmarked	dom-gen/src/render_type.rs	if *readonly { "readonly " } else { "" },	if *readonly { "" } else { "" },	1	-
+DG211-a-bare-reference-gets-brackets	dom-gen/src/render_type.rs	crate::lib_type::LibType::Reference { name, arguments } if arguments.is_empty() => name.clone(),	crate::lib_type::LibType::Reference { name, arguments } if arguments.len() > 9 => name.clone(),	1	-
+DG212-an-array-element-is-not-grouped	dom-gen/src/render_type.rs	std::format!("{}[]", grouped(element))	std::format!("{}[]", render_type(element))	1	-
+DG213-a-tuple-is-in-parentheses	dom-gen/src/render_type.rs	std::format!("[{}]", joined(elements, ", ", render_type))	std::format!("({})", joined(elements, ", ", render_type))	1	-
+DG214-union-members-are-not-grouped	dom-gen/src/render_type.rs	joined(members, " | ", grouped)	joined(members, " | ", render_type)	1	-
+DG215-an-intersection-renders-as-a-union	dom-gen/src/render_type.rs	joined(members, " & ", grouped)	joined(members, " | ", grouped)	1	-
+DG216-the-empty-object-is-not-special	dom-gen/src/render_type.rs	crate::lib_type::LibType::Object(members) if members.is_empty() => {	crate::lib_type::LibType::Object(members) if members.len() > 9 => {	1	-
+DG217-object-members-are-comma-joined	dom-gen/src/render_type.rs	.join("; ")	.join(", ")	1	-
+DG218-a-keyof-operand-is-not-grouped	dom-gen/src/render_type.rs	std::format!("keyof {}", grouped(operand))	std::format!("keyof {}", render_type(operand))	1	-
+DG219-an-indexed-object-is-not-grouped	dom-gen/src/render_type.rs	std::format!("{}[{}]", grouped(object), render_type(index))	std::format!("{}[{}]", render_type(object), render_type(index))	1	-
+DG220-typeof-is-unmarked	dom-gen/src/render_type.rs	std::format!("typeof {name}")	std::format!("{name}")	1	-
+DG221-a-template-hole-is-unmarked	dom-gen/src/render_type.rs	text.push_str(&std::format!("${{{}}}", render_type(between)));	text.push_str(&std::format!("{{{}}}", render_type(between)));	1	-
+DG222-a-template-hole-is-shifted	dom-gen/src/render_type.rs	if let std::option::Option::Some(between) = types.get(at) {	if let std::option::Option::Some(between) = types.get(at + 1) {	1	-
+DG223-this-is-is-unmarked	dom-gen/src/render_type.rs	std::format!("this is {}", render_type(narrowed))	std::format!("is {}", render_type(narrowed))	1	-
+DG224-a-conditional-check-is-not-grouped	dom-gen/src/render_type.rs	      grouped(check),	      render_type(check),	1	-
+DG225-a-non-empty-tuple-is-unit	dom-gen/src/syn_hand_type.rs	syn::Type::Tuple(tuple) if tuple.elems.is_empty() =>	syn::Type::Tuple(tuple) if tuple.elems.len() < 9 =>	1	-
+DG226-a-path-is-read-from-its-first-segment	dom-gen/src/syn_hand_type.rs	syn_segment_type(path.path.segments.last()?)	syn_segment_type(path.path.segments.first()?)	1	-
+DG227-a-lifetime-refuses-the-type	dom-gen/src/syn_segment_type.rs	syn::GenericArgument::Lifetime(_) => std::option::Option::None,	syn::GenericArgument::Lifetime(_) => std::option::Option::Some(std::option::Option::None),	1	-
+DG228-another-generic-argument-is-skipped	dom-gen/src/syn_segment_type.rs	_ => std::option::Option::Some(std::option::Option::None),	_ => std::option::Option::None,	1	-
+DG229-a-string-literal-reads-as-empty	dom-gen/src/syn_string_literal.rs	}) => std::option::Option::Some(text.value()),	}) => std::option::Option::Some(std::string::String::new()),	1	-
+DG230-a-path-ends-at-its-start	dom-gen/src/syn_path_end.rs	      .last()	      .first()	1	-
+DG231-a-trailing-statement-is-the-tail	dom-gen/src/syn_trailing_expr.rs	std::option::Option::Some(syn::Stmt::Expr(expr, std::option::Option::None)) =>	std::option::Option::Some(syn::Stmt::Expr(expr, _)) =>	1	-
+DG232-the-first-statement-is-the-tail	dom-gen/src/syn_trailing_expr.rs	match function.block.stmts.last() {	match function.block.stmts.first() {	1	-
+DG233-none-is-not-recognised	dom-gen/src/read_spelling.rs	== std::option::Option::Some("None") =>	== std::option::Option::Some("Nothing") =>	1	-
+DG234-some-is-not-recognised	dom-gen/src/read_spelling.rs	== std::option::Option::Some("Some") =>	== std::option::Option::Some("Just") =>	1	-
+DG235-dom-is-not-recognised	dom-gen/src/read_spelling.rs	== std::option::Option::Some("Dom") =>	== std::option::Option::Some("Html") =>	1	-
+DG236-an-unread-spelling-is-absent	dom-gen/src/read_spelling.rs	spelled.unwrap_or(crate::hand_spelling::HandSpelling::Other)	spelled.unwrap_or(crate::hand_spelling::HandSpelling::Absent)	1	-
+DG237-a-parameter-of-another-wrapper	dom-gen/src/read_member_fn.rs	if name == "Ex" =>	if name != "Ex" =>	1	-
+DG238-a-call-takes-two-arguments	dom-gen/src/read_member_fn.rs	("call_method", 3) =>	("call_method", 2) =>	1	-
+DG239-a-read-takes-two-arguments	dom-gen/src/read_member_fn.rs	("read_member", 1) =>	("read_member", 2) =>	1	-
+DG240-a-write-takes-two-arguments	dom-gen/src/read_member_fn.rs	("assign_member", 3) =>	("assign_member", 2) =>	1	-
+DG241-a-call-is-named-by-its-second-argument	dom-gen/src/read_member_fn.rs	(crate::hand_access::HandAccess::Call, 0, 0)	(crate::hand_access::HandAccess::Call, 1, 0)	1	-
+DG242-a-write-is-named-by-its-first-argument	dom-gen/src/read_member_fn.rs	(crate::hand_access::HandAccess::Write, 1, 1)	(crate::hand_access::HandAccess::Write, 0, 1)	1	-
+DG243-a-write-keeps-its-block	dom-gen/src/read_member_fn.rs	(crate::hand_access::HandAccess::Write, 1, 1)	(crate::hand_access::HandAccess::Write, 1, 0)	1	-
+DG244-a-mutable-parameter-is-accepted	dom-gen/src/read_member_fn.rs	syn::Type::Reference(reference) if reference.mutability.is_none() =>	syn::Type::Reference(reference) =>	1	-
+DG245-unit-of-any-wrapper-is-unit	dom-gen/src/read_member_fn.rs	if name == "Result" && ok.name == "()" =>	if ok.name == "()" =>	1	-
+DG246-unit-is-not-unit	dom-gen/src/read_member_fn.rs	if name == "Result" && ok.name == "()" =>	if name == "Result" && ok.name == "(" =>	1	-
+DG247-ex-of-any-wrapper-is-a-return	dom-gen/src/read_member_fn.rs	)) if name == "Result" && ex == "Ex" && arguments.len() == 1 =>	)) if ex == "Ex" && arguments.len() == 1 =>	1	-
+DG248-any-wrapped-type-is-a-return	dom-gen/src/read_member_fn.rs	)) if name == "Result" && ex == "Ex" && arguments.len() == 1 =>	)) if name == "Result" && arguments.len() == 1 =>	1	-
+DG249-an-ex-of-two-types-is-a-return	dom-gen/src/read_member_fn.rs	)) if name == "Result" && ex == "Ex" && arguments.len() == 1 =>	)) if name == "Result" && ex == "Ex" =>	1	-
+DG250-a-call-returning-unit-is-accepted	dom-gen/src/read_member_fn.rs	crate::hand_access::HandAccess::Call => returns.is_some(),	crate::hand_access::HandAccess::Call => true,	1	-
+DG251-a-read-with-parameters-is-accepted	dom-gen/src/read_member_fn.rs	crate::hand_access::HandAccess::Read => returns.is_some() && parameters.is_empty(),	crate::hand_access::HandAccess::Read => returns.is_some(),	1	-
+DG252-a-read-returning-unit-is-accepted	dom-gen/src/read_member_fn.rs	crate::hand_access::HandAccess::Read => returns.is_some() && parameters.is_empty(),	crate::hand_access::HandAccess::Read => parameters.is_empty(),	1	-
+DG253-a-write-returning-a-value-is-accepted	dom-gen/src/read_member_fn.rs	crate::hand_access::HandAccess::Write => returns.is_none() && parameters.len() == 1,	crate::hand_access::HandAccess::Write => parameters.len() == 1,	1	-
+DG254-a-write-of-two-values-is-accepted	dom-gen/src/read_member_fn.rs	crate::hand_access::HandAccess::Write => returns.is_none() && parameters.len() == 1,	crate::hand_access::HandAccess::Write => returns.is_none(),	1	-
+DG255-a-misshapen-member-is-accepted	dom-gen/src/read_member_fn.rs	if !shaped {	if !shaped && false {	1	-
+DG256-a-non-ex-impl-has-an-owner	dom-gen/src/read_ex_owner.rs	if name != "Ex" {	if name == "Ex" && false {	1	-
+DG257-a-generic-of-another-name-is-the-subject	dom-gen/src/read_ex_owner.rs	syn::GenericParam::Type(ty) if ty.ident == subject.name =>	syn::GenericParam::Type(ty) if ty.ident != subject.name =>	1	-
+DG258-a-concrete-impl-has-no-owner	dom-gen/src/read_ex_owner.rs	std::option::Option::None => std::option::Option::Some(subject.name),	std::option::Option::None => std::option::Option::None,	1	-
+DG259-a-bound-other-than-extends-is-the-owner	dom-gen/src/read_ex_owner.rs	crate::hand_type::HandType { name, arguments } if name == "Extends" => {	crate::hand_type::HandType { name, arguments } if name != "Extends" => {	1	-
+DG260-an-or-pattern-keeps-its-first-case	dom-gen/src/read_match_arms.rs	syn::Pat::Or(alternatives) => alternatives.cases.iter().collect(),	syn::Pat::Or(alternatives) => alternatives.cases.iter().take(1).collect(),	1	-
+DG261-a-variant-is-its-first-segment	dom-gen/src/read_match_arms.rs	let variant = path.path.segments.last()?.ident.to_string();	let variant = path.path.segments.first()?.ident.to_string();	1	-
+DG262-a-later-arm-wins	dom-gen/src/read_match_arms.rs	table.entry(variant).or_insert_with(|| answer.clone());	table.insert(variant, answer.clone());	1	-
+DG263-a-non-literal-arm-is-skipped	dom-gen/src/read_match_arms.rs	return std::option::Option::None;	continue;	2	-
+DG264-a-non-path-case-is-skipped	dom-gen/src/read_match_arms.rs	return std::option::Option::None;	continue;	3	-
+DG265-the-text-fn-is-not-read	dom-gen/src/read_dom_interface_fn.rs	"text" => tables	"texts" => tables	1	-
+DG266-the-is-node-fn-is-not-read	dom-gen/src/read_dom_interface_fn.rs	"is_node" => tables	"is_nodes" => tables	1	-
+DG267-the-has-class-fn-is-not-read	dom-gen/src/read_dom_interface_fn.rs	"has_class" => tables	"has_classes" => tables	1	-
+DG268-a-flag-is-always-true	dom-gen/src/read_dom_interface_fn.rs	syn::Lit::Bool(flag) => std::option::Option::Some(flag.value),	syn::Lit::Bool(_) => std::option::Option::Some(true),	1	-
+DG269-a-text-arm-reads-as-empty	dom-gen/src/read_dom_interface_fn.rs	syn::Lit::Str(text) => std::option::Option::Some(text.value()),	syn::Lit::Str(_) => std::option::Option::Some(std::string::String::new()),	1	-
+DG270-an-unknown-fn-is-accepted	dom-gen/src/read_dom_interface_fn.rs	_ => return std::result::Result::Err(refused("is a fn the agreement check does not know")),	_ => {}	1	-
+DG271-subdirectories-are-not-walked	dom-gen/src/read_hand_sources.rs	if entry.path().is_dir() {	if false {	1	-
+DG272-every-file-is-read	dom-gen/src/read_hand_sources.rs	} else if name.ends_with(".rs") {	} else {	1	-
+DG273-the-sources-are-not-sorted	dom-gen/src/read_hand_sources.rs	found.sort();	found.reverse();	1	-
+DG274-the-listener-target-has-another-name	dom-gen/src/read_hand_surface.rs	if name.ident == "target" =>	if name.ident == "listener" =>	1	-
+DG275-the-listener-target-is-not-a-var	dom-gen/src/read_hand_surface.rs	crate::hand_type::HandType { name, arguments } if name == "Var" => {	crate::hand_type::HandType { name, arguments } if name == "Ex" => {	1	-
+DG276-the-dom-interface-enum-is-not-read	dom-gen/src/read_hand_surface.rs	syn::Item::Enum(enumeration) if enumeration.ident == "DomInterface" => {	syn::Item::Enum(enumeration) if enumeration.ident == "TsType" => {	1	-
+DG277-a-ty-impl-is-not-a-marker	dom-gen/src/read_hand_surface.rs	if implemented.name == "Ty" =>	if implemented.name == "Typed" =>	1	-
+DG278-the-ts-type-fn-is-not-found	dom-gen/src/read_hand_surface.rs	.find(|function| function.sig.ident == "ts_type")	.find(|function| function.sig.ident == "ts_name")	1	-
+DG279-an-extends-impl-is-not-an-edge	dom-gen/src/read_hand_surface.rs	if implemented.name == "Extends" =>	if implemented.name == "Extend" =>	1	-
+DG280-every-type-is-a-dom-marker	dom-gen/src/read_hand_surface.rs	let lib = lib_names.get(&subject.name);	let lib = lib_names.get(&subject.name).or(lib_names.get("Element"));	1	-
+DG281-an-event-key-impl-is-not-read	dom-gen/src/read_hand_surface.rs	if implemented.name == "EventKey" =>	if implemented.name == "Event" =>	1	-
+DG282-the-event-type-is-not-read	dom-gen/src/read_hand_surface.rs	syn::ImplItem::Type(ty) if ty.ident == "Event" =>	syn::ImplItem::Type(ty) if ty.ident == "Target" =>	1	-
+DG283-the-event-name-is-not-read	dom-gen/src/read_hand_surface.rs	syn::ImplItem::Const(constant) if constant.ident == "NAME" =>	syn::ImplItem::Const(constant) if constant.ident == "KEY" =>	1	-
+DG284-the-dom-interface-impl-is-not-read	dom-gen/src/read_hand_surface.rs	(std::option::Option::None, _) if subject.name == "DomInterface" => {	(std::option::Option::None, _) if subject.name == "TsType" => {	1	-
+DG285-the-block-impl-is-not-read	dom-gen/src/read_hand_surface.rs	(std::option::Option::None, _) if subject.name == "Block" => {	(std::option::Option::None, _) if subject.name == "Var" => {	1	-
+DG286-the-listener-fn-is-not-found	dom-gen/src/read_hand_surface.rs	.filter(|function| function.sig.ident == "add_event_listener")	.filter(|function| function.sig.ident == "remove_event_listener")	1	-
+DG287-a-second-listener-is-accepted	dom-gen/src/read_hand_surface.rs	if surface.listener_target.replace(target).is_some() {	if surface.listener_target.replace(target).is_some() && false {	1	-
+DG288-a-non-dom-owner-is-read	dom-gen/src/read_hand_surface.rs	owner.and_then(|owner| lib_names.get(&owner).map(|receiver| (owner, receiver)))	owner.and_then(|owner| lib_names.get(&owner).or(lib_names.get("Element")).map(|receiver| (owner, receiver)))	1	-
+DG289-edges-are-not-consumed	dom-gen/src/read_hand_surface.rs	marker.extends = edges.remove(&marker.name).unwrap_or_default();	marker.extends = edges.get(&marker.name).cloned().unwrap_or_default();	1	-
+DG290-an-orphan-edge-is-accepted	dom-gen/src/read_hand_surface.rs	if let std::option::Option::Some((marker, _)) = edges.into_iter().next() {	if let std::option::Option::Some((marker, _)) = edges.into_iter().next().filter(|_| false) {	1	-
+DG291-a-missing-has-class-arm-is-false	dom-gen/src/read_hand_surface.rs	std::option::Option::Some(*table.get(&variant).ok_or_else(|| missing("has_class"))?)	std::option::Option::Some(table.get(&variant).copied().unwrap_or(false))	1	-
+DG292-a-missing-text-arm-is-empty	dom-gen/src/read_hand_surface.rs	.ok_or_else(|| missing("text"))?,	.unwrap_or_default(),	1	-
+DG293-a-missing-is-node-arm-is-false	dom-gen/src/read_hand_surface.rs	.ok_or_else(|| missing("is_node"))?,	.unwrap_or(&false),	1	-
+DG294-tsstring-stands-for-number	dom-gen/src/hand_lib_type.rs	("TsString", []) => keyword(crate::keyword::Keyword::String),	("TsString", []) => keyword(crate::keyword::Keyword::Number),	1	-
+DG295-tsnumber-stands-for-string	dom-gen/src/hand_lib_type.rs	("TsNumber", []) => keyword(crate::keyword::Keyword::Number),	("TsNumber", []) => keyword(crate::keyword::Keyword::String),	1	-
+DG296-tsboolean-stands-for-string	dom-gen/src/hand_lib_type.rs	("TsBoolean", []) => keyword(crate::keyword::Keyword::Boolean),	("TsBoolean", []) => keyword(crate::keyword::Keyword::String),	1	-
+DG297-tsvoid-stands-for-undefined	dom-gen/src/hand_lib_type.rs	("TsVoid", []) => keyword(crate::keyword::Keyword::Void),	("TsVoid", []) => keyword(crate::keyword::Keyword::Undefined),	1	-
+DG298-unknown-stands-for-any	dom-gen/src/hand_lib_type.rs	("Unknown", []) => keyword(crate::keyword::Keyword::Unknown),	("Unknown", []) => keyword(crate::keyword::Keyword::Any),	1	-
+DG299-nullable-adds-undefined	dom-gen/src/hand_lib_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Null),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Undefined),	1	-
+DG300-or-undefined-adds-null	dom-gen/src/hand_lib_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Undefined),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Null),	1	-
+DG301-promise-stands-for-promise-like	dom-gen/src/hand_lib_type.rs	name: std::string::String::from("Promise"),	name: std::string::String::from("PromiseLike"),	1	-
+DG302-ts-array-is-not-read	dom-gen/src/hand_lib_type.rs	("TsArray", [inner]) =>	("TsArrays", [inner]) =>	1	-
+DG303-a-marker-keeps-its-rust-name	dom-gen/src/hand_lib_type.rs	name: lib.clone(),	name: std::string::String::from(name),	1	-
+DG304-a-bare-hand-type-gets-brackets	dom-gen/src/hand_type_text.rs	if hand.arguments.is_empty() {	if hand.arguments.len() > 9 {	1	-
+DG305-hand-arguments-are-unspaced	dom-gen/src/hand_type_text.rs	std::format!("{}<{}>", hand.name, arguments.join(", "))	std::format!("{}<{}>", hand.name, arguments.join(","))	1	-
+DG306-a-dom-spelling-is-unprefixed	dom-gen/src/check_markers.rs	crate::hand_spelling::HandSpelling::Dom(variant) => std::format!("DomInterface::{variant}"),	crate::hand_spelling::HandSpelling::Dom(variant) => std::format!("{variant}"),	1	-
+DG307-an-absent-spelling-reads-none-capitalised	dom-gen/src/check_markers.rs	crate::hand_spelling::HandSpelling::Absent => std::string::String::from("none"),	crate::hand_spelling::HandSpelling::Absent => std::string::String::from("None"),	1	-
+DG308-another-spelling-is-unnamed	dom-gen/src/check_markers.rs	crate::hand_spelling::HandSpelling::Other => std::string::String::from("another TsType"),	crate::hand_spelling::HandSpelling::Other => std::string::String::from("another"),	1	-
+DG309-the-spelling-is-expected-by-lib-name	dom-gen/src/check_markers.rs	let expected = std::format!("DomInterface::{}", marker.name);	let expected = std::format!("DomInterface::{}", marker.lib);	1	-
+DG310-the-spelling-agreement-is-inverted	dom-gen/src/check_markers.rs	agrees: spelled == expected,	agrees: spelled != expected,	1	-
+DG311-no-spelling-is-proved-for-a-dom-spelling	dom-gen/src/check_markers.rs	sound: if marker.spelling == crate::hand_spelling::HandSpelling::Absent {	sound: if marker.spelling != crate::hand_spelling::HandSpelling::Other {	1	-
+DG312-an-edge-is-named-by-its-rust-name	dom-gen/src/check_markers.rs	let named = lib_names.get(edge).cloned().unwrap_or_else(|| edge.clone());	let named = edge.clone();	1	-
+DG313-an-edge-is-found-inverted	dom-gen/src/check_markers.rs	let found = lib_ancestors.contains(&named);	let found = !lib_ancestors.contains(&named);	1	-
+DG314-an-edge-lib-text-is-inverted	dom-gen/src/check_markers.rs	lib: if found {	lib: if !found {	1	-
+DG315-an-edge-agreement-is-inverted	dom-gen/src/check_markers.rs	agrees: found,	agrees: !found,	1	-
+DG316-an-edge-is-not-a-hand-ancestor	dom-gen/src/check_markers.rs	hand_ancestors.insert(named);	std::mem::drop(named);	1	-
+DG317-the-ancestor-agreement-is-inverted	dom-gen/src/check_markers.rs	agrees: hand_ancestors == lib_ancestors,	agrees: hand_ancestors != lib_ancestors,	1	-
+DG318-a-superset-is-proved	dom-gen/src/check_markers.rs	sound: if hand_ancestors.is_subset(&lib_ancestors) {	sound: if hand_ancestors.is_superset(&lib_ancestors) {	1	-
+DG319-ancestor-lists-are-unspaced	dom-gen/src/check_markers.rs	.join(", ")	.join(",")	1	-
+DG320-same-does-not-normalize	dom-gen/src/check_members.rs	crate::normalize_type::normalize_type(hand) == crate::normalize_type::normalize_type(lib)	hand == lib	1	-
+DG321-subtype-arguments-are-swapped	dom-gen/src/check_members.rs	hand.is_some_and(|hand| crate::is_subtype::is_subtype(declarations, hand, lib))	hand.is_some_and(|hand| crate::is_subtype::is_subtype(declarations, lib, hand))	1	-
+DG322-undefined-is-added-to-a-required-property	dom-gen/src/check_members.rs	  if optional {	  if !optional {	1	-
+DG323-a-property-read-ignores-optional	dom-gen/src/check_members.rs	std::option::Option::Some(with_undefined(ty, *optional))	std::option::Option::Some(ty.clone())	1	-
+DG324-a-getter-is-not-readable	dom-gen/src/check_members.rs	crate::member_kind::MemberKind::Getter { ty } => std::option::Option::Some(ty.clone()),	crate::member_kind::MemberKind::Getter { ty: _ } => std::option::Option::None,	1	-
+DG325-a-constant-is-not-readable	dom-gen/src/check_members.rs	std::option::Option::Some(crate::lib_type::LibType::Literal(value.clone()))	std::option::Option::None	1	-
+DG326-a-property-write-ignores-optional	dom-gen/src/check_members.rs	std::option::Option::Some(with_undefined(ty, *optional))	std::option::Option::Some(ty.clone())	2	-
+DG327-a-setter-is-not-writable	dom-gen/src/check_members.rs	std::option::Option::Some(parameter.ty.clone())	std::option::Option::None	1	-
+DG328-an-optional-method-is-callable	dom-gen/src/check_members.rs	      optional: false,	      optional: _,	1	-
+DG329-a-write-name-is-unprefixed	dom-gen/src/check_members.rs	crate::hand_access::HandAccess::Write => std::format!("set_{folded}"),	crate::hand_access::HandAccess::Write => std::format!("{folded}"),	1	-
+DG330-the-name-agreement-is-inverted	dom-gen/src/check_members.rs	agrees: member.rust_name == expected,	agrees: member.rust_name != expected,	1	-
+DG331-a-missing-member-agrees	dom-gen/src/check_members.rs	        agrees: false,	        agrees: true,	1	-
+DG332-extends-are-another-markers	dom-gen/src/check_members.rs	.find(|marker| marker.name == member.owner)	.find(|marker| marker.name != member.owner)	1	-
+DG333-redeclared-on-any-receiver	dom-gen/src/check_members.rs	other.receiver == declaring && extends.contains(&other.owner) && shape(other) == shape(member)	extends.contains(&other.owner) && shape(other) == shape(member)	1	-
+DG334-redeclared-without-an-edge	dom-gen/src/check_members.rs	other.receiver == declaring && extends.contains(&other.owner) && shape(other) == shape(member)	other.receiver == declaring && shape(other) == shape(member)	1	-
+DG335-redeclared-of-another-shape	dom-gen/src/check_members.rs	other.receiver == declaring && extends.contains(&other.owner) && shape(other) == shape(member)	other.receiver == declaring && extends.contains(&other.owner)	1	-
+DG336-redeclared-is-inverted	dom-gen/src/check_members.rs	if redeclared {	if !redeclared {	1	-
+DG337-owner-subtype-is-unproved	dom-gen/src/check_members.rs	let mut sound = std::vec![crate::deviation_kind::DeviationKind::OwnerSubtype];	let mut sound = std::vec::Vec::new();	1	-
+DG338-the-owner-agreement-is-inverted	dom-gen/src/check_members.rs	agrees: declaring == member.receiver,	agrees: declaring != member.receiver,	1	-
+DG339-the-access-lib-text-is-inverted	dom-gen/src/check_members.rs	lib: if found {	lib: if !found {	1	-
+DG340-the-access-agreement-is-inverted	dom-gen/src/check_members.rs	agrees: found,	agrees: !found,	1	-
+DG341-parameters-are-numbered-from-0	dom-gen/src/check_members.rs	"parameter {}", at + 1	"parameter {}", at	1	-
+DG342-a-subtype-parameter-agrees	dom-gen/src/check_members.rs	agrees: same(mapped, lib),	agrees: subtype(declarations, mapped, lib),	1	-
+DG343-parameter-subtype-is-proved-only-if-same	dom-gen/src/check_members.rs	sound: if subtype(declarations, mapped, lib) {	sound: if same(mapped, lib) {	1	-
+DG344-a-read-reads-what-is-written	dom-gen/src/check_members.rs	let ty = kinds.filter_map(read_type).next();	let ty = kinds.filter_map(write_type).next();	1	-
+DG345-the-read-access-is-inverted	dom-gen/src/check_members.rs	findings.push(access(ty.is_some()));	findings.push(access(ty.is_none()));	1	-
+DG346-the-read-return-agreement-is-inverted	dom-gen/src/check_members.rs	agrees: same(hand_return.as_ref(), &ty),	agrees: !same(hand_return.as_ref(), &ty),	1	-
+DG347-a-write-writes-what-is-read	dom-gen/src/check_members.rs	let ty = kinds.filter_map(write_type).next();	let ty = kinds.filter_map(read_type).next();	1	-
+DG348-the-write-access-is-inverted	dom-gen/src/check_members.rs	findings.push(access(ty.is_some()));	findings.push(access(ty.is_none()));	2	-
+DG349-the-call-access-is-inverted	dom-gen/src/check_members.rs	findings.push(access(!overloads.is_empty()));	findings.push(access(overloads.is_empty()));	1	-
+DG350-an-optional-parameter-is-required-by-arity	dom-gen/src/check_members.rs	.filter(|each| !each.optional && !each.rest)	.filter(|each| !each.rest)	1	-
+DG351-a-rest-parameter-is-required-by-arity	dom-gen/src/check_members.rs	.filter(|each| !each.optional && !each.rest)	.filter(|each| !each.optional)	1	-
+DG352-a-rest-parameter-is-fillable	dom-gen/src/check_members.rs	let fixed = overload.parameters.iter().filter(|each| !each.rest).count();	let fixed = overload.parameters.len();	1	-
+DG353-too-many-arguments-fit	dom-gen/src/check_members.rs	required <= count && count <= fixed	required <= count	1	-
+DG354-too-few-arguments-fit	dom-gen/src/check_members.rs	required <= count && count <= fixed	count <= fixed	1	-
+DG355-defaults-are-not-substituted	dom-gen/src/check_members.rs	|ty| crate::substitute_defaults::substitute_defaults(ty, &overload.type_parameters);	|ty: &crate::lib_type::LibType| ty.clone();	1	-
+DG356-a-return-default-is-not-substituted	dom-gen/src/check_members.rs	substituted(&overload.returns),	overload.returns.clone(),	1	-
+DG357-an-overload-return-is-ignored	dom-gen/src/check_members.rs	          same(hand_return.as_ref(), returns)	          true	1	-
+DG358-a-subtype-overload-is-preferred	dom-gen/src/check_members.rs	.find(|overload| matches(overload, false))	.find(|overload| matches(overload, true))	1	-
+DG359-no-overload-fits-by-subtype	dom-gen/src/check_members.rs	.or_else(|| fitted.iter().find(|overload| matches(overload, true)));	.or_else(|| fitted.iter().find(|overload| matches(overload, false)));	1	-
+DG360-a-chosen-return-disagrees	dom-gen/src/check_members.rs	agrees: true,	agrees: false,	1	-
+DG361-an-unmatched-signature-agrees	dom-gen/src/check_members.rs	        agrees: false,	        agrees: true,	2	-
+DG362-an-event-name-is-not-lowercased	dom-gen/src/check_event_keys.rs	let lowered = key.name.to_ascii_lowercase();	let lowered = key.name.clone();	1	-
+DG363-the-event-name-agreement-is-inverted	dom-gen/src/check_event_keys.rs	agrees: key.dom_name == lowered,	agrees: key.dom_name != lowered,	1	-
+DG364-event-supertype-arguments-are-swapped	dom-gen/src/check_event_keys.rs	crate::is_subtype::is_subtype(declarations, delivered, hand)	crate::is_subtype::is_subtype(declarations, hand, delivered)	1	-
+DG365-an-unknown-event-is-proved	dom-gen/src/check_event_keys.rs	      _ => false,	      _ => true,	1	-
+DG366-two-unknowns-agree	dom-gen/src/check_event_keys.rs	agrees: hand.is_some() && hand == delivered,	agrees: hand == delivered,	1	-
+DG367-event-supertype-proof-is-inverted	dom-gen/src/check_event_keys.rs	sound: if proved {	sound: if !proved {	1	-
+DG368-the-text-agreement-is-inverted	dom-gen/src/check_dom_interfaces.rs	agrees: named == std::option::Option::Some(&interface.text),	agrees: named != std::option::Option::Some(&interface.text),	1	-
+DG369-node-itself-is-not-a-node	dom-gen/src/check_dom_interfaces.rs	let node = interface.text == "Node"	let node = interface.text == "Nodes"	1	-
+DG370-a-node-descendant-is-not-a-node	dom-gen/src/check_dom_interfaces.rs	.any(|ancestor| ancestor == "Node");	.any(|ancestor| ancestor == "Nodes");	1	-
+DG371-has-class-is-not-checked	dom-gen/src/check_dom_interfaces.rs	if let std::option::Option::Some(has_class) = interface.has_class {	if let std::option::Option::Some(has_class) = interface.has_class.filter(|_| false) {	1	-
+DG372-has-class-is-inverted	dom-gen/src/check_dom_interfaces.rs	declarations.constructors.contains_key(&interface.text),	!declarations.constructors.contains_key(&interface.text),	1	-
+DG373-a-flag-agreement-is-inverted	dom-gen/src/check_dom_interfaces.rs	agrees: hand == lib,	agrees: hand != lib,	1	-
+DG374-a-blank-reason-is-accepted	dom-gen/src/reconcile_ledger.rs	if entry.reason.trim().is_empty() {	if entry.reason.is_empty() {	1	-
+DG375-a-duplicate-is-accepted	dom-gen/src/reconcile_ledger.rs	if by_fact.insert(&entry.fact, entry).is_some() {	if by_fact.insert(&entry.fact, entry).is_some() && false {	1	-
+DG376-agreeing-facts-need-entries	dom-gen/src/reconcile_ledger.rs	.filter(|finding| !finding.agrees)	.filter(|_| true)	1	-
+DG377-a-changed-hand-is-accepted	dom-gen/src/reconcile_ledger.rs	if entry.hand != finding.hand || entry.lib != finding.lib {	if entry.lib != finding.lib {	1	-
+DG378-a-changed-lib-is-accepted	dom-gen/src/reconcile_ledger.rs	if entry.hand != finding.hand || entry.lib != finding.lib {	if entry.hand != finding.hand {	1	-
+DG379-an-unproved-kind-is-accepted	dom-gen/src/reconcile_ledger.rs	} else if !finding.sound.contains(&entry.kind) {	} else if finding.sound.is_empty() {	1	-
+DG380-a-used-entry-is-stale	dom-gen/src/reconcile_ledger.rs	used.insert(finding.fact.as_str());	used.insert("");	1	-
+DG381-a-stale-entry-is-accepted	dom-gen/src/reconcile_ledger.rs	.filter(|entry| !used.contains(entry.fact.as_str()))	.filter(|_| false)	1	-
+DG382-markers-are-not-checked	dom-gen/src/check_agreement.rs	let mut findings = crate::check_markers::check_markers(declarations, &surface, &lib_names);	let mut findings: std::vec::Vec<crate::finding::Finding> = std::vec::Vec::new();	1	-
+DG383-members-are-not-checked	dom-gen/src/check_agreement.rs	findings.extend(crate::check_members::check_members(	std::mem::drop(crate::check_members::check_members(	1	-
+DG384-event-keys-are-not-checked	dom-gen/src/check_agreement.rs	findings.extend(crate::check_event_keys::check_event_keys(	std::mem::drop(crate::check_event_keys::check_event_keys(	1	-
+DG385-dom-interfaces-are-not-checked	dom-gen/src/check_agreement.rs	findings.extend(crate::check_dom_interfaces::check_dom_interfaces(	std::mem::drop(crate::check_dom_interfaces::check_dom_interfaces(	1	-
+DG386-kinds-are-read-in-snake-case	dom-gen/src/deviation_kind.rs	#[serde(rename_all = "kebab-case")]	#[serde(rename_all = "snake_case")]	1	-
+DG387-the-event-supertype-text-is-wrong	dom-gen/src/deviation_kind.rs	DeviationKind::EventSupertype => "event-supertype",	DeviationKind::EventSupertype => "event-supertypes",	1	-
+DG388-the-parameter-subtype-text-is-wrong	dom-gen/src/deviation_kind.rs	DeviationKind::ParameterSubtype => "parameter-subtype",	DeviationKind::ParameterSubtype => "parameter-subtypes",	1	-
+DG389-the-owner-subtype-text-is-wrong	dom-gen/src/deviation_kind.rs	DeviationKind::OwnerSubtype => "owner-subtype",	DeviationKind::OwnerSubtype => "owner-subtypes",	1	-
+DG390-the-ancestors-subset-text-is-wrong	dom-gen/src/deviation_kind.rs	DeviationKind::AncestorsSubset => "ancestors-subset",	DeviationKind::AncestorsSubset => "ancestors-subsets",	1	-
+DG391-the-redeclared-text-is-wrong	dom-gen/src/deviation_kind.rs	DeviationKind::Redeclared => "redeclared",	DeviationKind::Redeclared => "redeclareds",	1	-
+DG392-the-no-spelling-text-is-wrong	dom-gen/src/deviation_kind.rs	DeviationKind::NoSpelling => "no-spelling",	DeviationKind::NoSpelling => "no-spellings",	1	-
+DG393-the-call-access-text-is-wrong	dom-gen/src/hand_access.rs	HandAccess::Call => "call",	HandAccess::Call => "calls",	1	-
+DG394-the-read-access-text-is-wrong	dom-gen/src/hand_access.rs	HandAccess::Read => "read",	HandAccess::Read => "reads",	1	-
+DG395-the-write-access-text-is-wrong	dom-gen/src/hand_access.rs	HandAccess::Write => "write",	HandAccess::Write => "writes",	1	-
+DG396-the-any-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::Any => "any",	Keyword::Any => "anys",	1	-
+DG397-the-unknown-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::Unknown => "unknown",	Keyword::Unknown => "unknowns",	1	-
+DG398-the-never-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::Never => "never",	Keyword::Never => "nevers",	1	-
+DG399-the-void-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::Void => "void",	Keyword::Void => "voids",	1	-
+DG400-the-undefined-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::Undefined => "undefined",	Keyword::Undefined => "undefineds",	1	-
+DG401-the-null-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::Null => "null",	Keyword::Null => "nulls",	1	-
+DG402-the-string-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::String => "string",	Keyword::String => "strings",	1	-
+DG403-the-number-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::Number => "number",	Keyword::Number => "numbers",	1	-
+DG404-the-boolean-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::Boolean => "boolean",	Keyword::Boolean => "booleans",	1	-
+DG405-the-bigint-keyword-text-is-wrong	dom-gen/src/keyword.rs	Keyword::BigInt => "bigint",	Keyword::BigInt => "bigints",	1	-

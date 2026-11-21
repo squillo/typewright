@@ -1,0 +1,19 @@
+//! `HandSurface`: everything the agreement check reads from the hand-written source.
+//!
+//! Revision History
+//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+
+/// The hand markers, members, event keys, listener target and `DomInterface` table, as read from the source.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct HandSurface {
+  /// The markers that name a lib type, in source order.
+  pub markers: std::vec::Vec<crate::hand_marker::HandMarker>,
+  /// The members of those markers, in source order.
+  pub members: std::vec::Vec<crate::hand_member::HandMember>,
+  /// The event keys, in source order.
+  pub event_keys: std::vec::Vec<crate::hand_event_key::HandEventKey>,
+  /// The Rust name of the marker `Block::add_event_listener` takes its `target` as, if the source has that method.
+  pub listener_target: std::option::Option<std::string::String>,
+  /// The `DomInterface` variants, in declaration order.
+  pub dom_interfaces: std::vec::Vec<crate::hand_dom_interface::HandDomInterface>,
+}

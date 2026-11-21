@@ -11,6 +11,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T09:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the bare-run test expects 18 of the 19 gates, `dom-gen` (appended to the table) last.
 
 /// The gate this tool never runs.
 pub const BASH_ONLY_GATE: &str = "mutate";
@@ -62,13 +63,13 @@ mod tests {
 
   #[test]
   fn no_name_selects_every_gate_but_the_one_this_tool_never_runs() {
-    // Test: with no names, 17 of the 18 gates come back in table order, `digest` first and `oracle` last, and
+    // Test: with no names, 18 of the 19 gates come back in table order, `digest` first and `dom-gen` last, and
     // `mutate` is not among them.
     // Justification: a bare run is the whole suite minus the instrument's own gate (§78).
     let all = names(super::select_gates(&[], &crate::gates::GATES));
-    std::assert_eq!(all.len(), 17);
+    std::assert_eq!(all.len(), 18);
     std::assert_eq!(all.first(), std::option::Option::Some(&"digest"));
-    std::assert_eq!(all.last(), std::option::Option::Some(&"oracle"));
+    std::assert_eq!(all.last(), std::option::Option::Some(&"dom-gen"));
     std::assert!(!all.contains(&"mutate"));
   }
 

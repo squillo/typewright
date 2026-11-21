@@ -41,11 +41,13 @@
 # - 2026-11-18T23:55:35Z @AI(PRD-875-EXT, on Scott's ruling "Plain tree, no git"): step 6 judges a fresh EXPORT of the
 #   commit instead of a clone (`--clone-only` is now `--export-only`), and a tree with no .git runs the whole gate
 #   against the export it was unpacked from (`--export`, `--label`).
+# - 2026-11-21T00:48:22Z @AI(PRD-875-EXT TW-7 step (a), on Scott's ruling "New dom-gen/ root"): step 3 also runs the `dom-gen` gate, appended
+#   last as in the table; the receipt covers every gate of the table, so a run without it could not write one.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
 ROOT=$(pwd)
-GATES=digest,host-core,sink,syntax,printer,typed,harness,host,timers,window,attributes,sink-host,selectors,nodelist,tree,fetch,oracle
+GATES=digest,host-core,sink,syntax,printer,typed,harness,host,timers,window,attributes,sink-host,selectors,nodelist,tree,fetch,oracle,dom-gen
 LEDGER=$ROOT/.gate/mutation-ledger
 TOOL=$ROOT/mutate/target/debug/typewright-mutate
 step=0

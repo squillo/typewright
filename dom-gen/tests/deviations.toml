@@ -1,0 +1,193 @@
+# The deviation ledger: every fact where the crate's hand markers differ from the vendored lib.dom.d.ts (TypeScript
+# 6.0.3), each a sound narrowing (Scott's ruling "Agreement check", TW7-DOM-GENERATION-PLAN §9.1).
+#
+# `tests/agreement.rs` reads the hand markers from `../src` with syn, compares every fact with the model of the file,
+# and accepts a differing fact ONLY through an entry here that:
+# - names the fact (`fact`, as the check names it);
+# - pins the hand's text and the file's text exactly as the check renders them (`hand`, `lib`), so a hand marker
+#   that changes without its entry changing fails;
+# - claims a soundness `kind` that the check proves from the model before it accepts it:
+#   - `event-supertype`: the key delivers a supertype of the file's event;
+#   - `parameter-subtype`: the member takes a subtype of the file's parameter;
+#   - `owner-subtype`: the member sits on a descendant of the interface that declares it;
+#   - `ancestors-subset`: the marker extends some of the file's ancestors, not all;
+#   - `redeclared`: as `owner-subtype`, with an identical hand member on the hand ancestor that names the declarer;
+#   - `no-spelling`: the marker's `ts_type` is `None`;
+# - gives a `reason`.
+# An entry for a fact that agrees, or that the check does not have, is stale and fails the check too.
+#
+# The study (plan §0.2) counted 7 deviations. As facts they are 11 entries here: Click, TransitionEnd and
+# TransitionCancel; `contains` (its owner and its parameter); Element's ancestors; `play` and `pause`; MouseEvent's
+# `target`; and the two spellings. The check finds 11 more, and the study's list did not name them:
+# - `set_muted` and `set_current_time`, which sit on HTMLMediaElement as `play` and `pause` do;
+# - `focus` (on the HTMLOrSVGElement mixin) and `query_selector` (on the ParentNode mixin);
+# - the three DocumentOrShadowRoot reads on Document;
+# - the ancestor subsets of HtmlElement, HtmlVideoElement, MouseEvent and Document.
+# The ancestors are compared with the file's full closure, mixins included, and an owner is the nearest interface
+# that declares the member. Both are written in TypeScript as `extends`, so the check treats a mixin as an interface.
+
+# no-spelling: the two markers whose `ts_type` is `None`.
+
+[[deviation]]
+fact = "spelling of Document"
+kind = "no-spelling"
+hand = "none"
+lib = "DomInterface::Document"
+reason = "The core's DomInterface has no Document variant. A Document value is only ever the typed `document` global, never written in an annotation, and a binding that would need one is refused as Unannotatable."
+
+[[deviation]]
+fact = "spelling of EventTarget"
+kind = "no-spelling"
+hand = "none"
+lib = "DomInterface::EventTarget"
+reason = "EventTarget is the Extends root of Element and Document and the target type of Event::target. It has no DomInterface variant, so a binding that would annotate it is refused as Unannotatable rather than spelled."
+
+# ancestors-subset: each marker extends only the ancestors that have a hand marker.
+
+[[deviation]]
+fact = "ancestors of Document"
+kind = "ancestors-subset"
+hand = "EventTarget"
+lib = "DocumentOrShadowRoot, EventTarget, FontFaceSource, GlobalEventHandlers, Node, NonElementParentNode, ParentNode, XPathEvaluatorBase"
+reason = "There is no marker for Node or the mixins, so Document extends only EventTarget. An upcast the hand cannot write is refused, never mistyped."
+
+[[deviation]]
+fact = "ancestors of Element"
+kind = "ancestors-subset"
+hand = "EventTarget"
+lib = "ARIAMixin, Animatable, ChildNode, EventTarget, Node, NonDocumentTypeChildNode, ParentNode, Slottable"
+reason = "Element extends EventTarget directly, skipping Node, which has no marker (plan §0.2), and the mixins, which have none either."
+
+[[deviation]]
+fact = "ancestors of HtmlElement"
+kind = "ancestors-subset"
+hand = "Element, EventTarget"
+lib = "ARIAMixin, Animatable, ChildNode, Element, ElementCSSInlineStyle, ElementContentEditable, EventTarget, GlobalEventHandlers, HTMLOrSVGElement, Node, NonDocumentTypeChildNode, ParentNode, Slottable"
+reason = "HtmlElement extends the two ancestors that have markers. Node and the mixins have none."
+
+[[deviation]]
+fact = "ancestors of HtmlVideoElement"
+kind = "ancestors-subset"
+hand = "Element, EventTarget, HTMLElement"
+lib = "ARIAMixin, Animatable, ChildNode, Element, ElementCSSInlineStyle, ElementContentEditable, EventTarget, GlobalEventHandlers, HTMLElement, HTMLMediaElement, HTMLOrSVGElement, Node, NonDocumentTypeChildNode, ParentNode, Slottable"
+reason = "HtmlVideoElement extends the three ancestors that have markers. HTMLMediaElement, Node and the mixins have none."
+
+[[deviation]]
+fact = "ancestors of MouseEvent"
+kind = "ancestors-subset"
+hand = "Event"
+lib = "Event, UIEvent"
+reason = "MouseEvent extends Event directly, skipping UIEvent, which has no marker."
+
+# owner-subtype: each member sits on a descendant of the interface that declares it.
+
+[[deviation]]
+fact = "Document::query_selector owner"
+kind = "owner-subtype"
+hand = "Document"
+lib = "ParentNode"
+reason = "querySelector is declared on the ParentNode mixin, which Document extends. The hand offers it on Document only, so fewer receivers can call it."
+
+[[deviation]]
+fact = "Document::picture_in_picture_element owner"
+kind = "owner-subtype"
+hand = "Document"
+lib = "DocumentOrShadowRoot"
+reason = "pictureInPictureElement is declared on the DocumentOrShadowRoot mixin, which Document extends. The hand reads it on Document only."
+
+[[deviation]]
+fact = "Document::fullscreen_element owner"
+kind = "owner-subtype"
+hand = "Document"
+lib = "DocumentOrShadowRoot"
+reason = "fullscreenElement is declared on the DocumentOrShadowRoot mixin, which Document extends. The hand reads it on Document only."
+
+[[deviation]]
+fact = "Document::active_element owner"
+kind = "owner-subtype"
+hand = "Document"
+lib = "DocumentOrShadowRoot"
+reason = "activeElement is declared on the DocumentOrShadowRoot mixin, which Document extends. The hand reads it on Document only."
+
+[[deviation]]
+fact = "Element::contains owner"
+kind = "owner-subtype"
+hand = "Element"
+lib = "Node"
+reason = "contains is declared on Node. The hand offers it on Element and its descendants, because there is no Node marker (plan §0.2)."
+
+[[deviation]]
+fact = "HtmlElement::focus owner"
+kind = "owner-subtype"
+hand = "HTMLElement"
+lib = "HTMLOrSVGElement"
+reason = "focus is declared on the HTMLOrSVGElement mixin, which HTMLElement extends. The hand offers it on HtmlElement and its descendants only."
+
+[[deviation]]
+fact = "HtmlVideoElement::pause owner"
+kind = "owner-subtype"
+hand = "HTMLVideoElement"
+lib = "HTMLMediaElement"
+reason = "pause is declared on HTMLMediaElement. The hand offers it on HtmlVideoElement only, because there is no HTMLMediaElement marker (plan §0.2)."
+
+[[deviation]]
+fact = "HtmlVideoElement::play owner"
+kind = "owner-subtype"
+hand = "HTMLVideoElement"
+lib = "HTMLMediaElement"
+reason = "play is declared on HTMLMediaElement. The hand offers it on HtmlVideoElement only, because there is no HTMLMediaElement marker (plan §0.2)."
+
+[[deviation]]
+fact = "HtmlVideoElement::set_muted owner"
+kind = "owner-subtype"
+hand = "HTMLVideoElement"
+lib = "HTMLMediaElement"
+reason = "muted is declared on HTMLMediaElement. The hand writes it on HtmlVideoElement only, for the same reason as play and pause (the study did not list it)."
+
+[[deviation]]
+fact = "HtmlVideoElement::set_current_time owner"
+kind = "owner-subtype"
+hand = "HTMLVideoElement"
+lib = "HTMLMediaElement"
+reason = "currentTime is declared on HTMLMediaElement. The hand writes it on HtmlVideoElement only, for the same reason as play and pause (the study did not list it)."
+
+# redeclared: an identical member on a marker whose own impl is not generic.
+
+[[deviation]]
+fact = "MouseEvent::target owner"
+kind = "redeclared"
+hand = "MouseEvent"
+lib = "Event"
+reason = "target is declared on Event. Event's impl is for Ex<Event> only, not for every Extends<Event>, so MouseEvent carries its own identical copy (plan §0.2)."
+
+# parameter-subtype: the member takes less than the file allows.
+
+[[deviation]]
+fact = "Element::contains parameter 1"
+kind = "parameter-subtype"
+hand = "Element | null"
+lib = "Node | null"
+reason = "contains takes Node | null. The hand takes Element | null, a subtype, because there is no Node marker. Every argument the hand accepts is one the file accepts."
+
+# event-supertype: the handler is promised less than the event delivers.
+
+[[deviation]]
+fact = "event Click delivers"
+kind = "event-supertype"
+hand = "MouseEvent"
+lib = "PointerEvent"
+reason = "The file delivers PointerEvent for click. Click delivers its supertype MouseEvent, which keeps today's bytes. The ruling in plan §9.4 keeps it, and the generated listen derives PointerEvent."
+
+[[deviation]]
+fact = "event TransitionCancel delivers"
+kind = "event-supertype"
+hand = "Event"
+lib = "TransitionEvent"
+reason = "The file delivers TransitionEvent for transitioncancel. TransitionCancel delivers its supertype Event, because there is no TransitionEvent marker."
+
+[[deviation]]
+fact = "event TransitionEnd delivers"
+kind = "event-supertype"
+hand = "Event"
+lib = "TransitionEvent"
+reason = "The file delivers TransitionEvent for transitionend. TransitionEnd delivers its supertype Event, because there is no TransitionEvent marker."
