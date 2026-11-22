@@ -7,6 +7,76 @@
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.
+
+#[cfg(feature = "dom-html")]
+impl crate::rust::extends::Extends<crate::rust::dom::html::html_media_element::HtmlMediaElement>
+  for crate::rust::html_video_element::HtmlVideoElement
+{
+}
+
+impl
+  crate::rust::extends::Extends<
+    crate::rust::dom::core::element_css_inline_style::ElementCssInlineStyle,
+  > for crate::rust::html_video_element::HtmlVideoElement
+{
+}
+
+#[cfg(feature = "dom-html")]
+impl
+  crate::rust::extends::Extends<
+    crate::rust::dom::html::element_content_editable::ElementContentEditable,
+  > for crate::rust::html_video_element::HtmlVideoElement
+{
+}
+
+impl
+  crate::rust::extends::Extends<crate::rust::dom::core::global_event_handlers::GlobalEventHandlers>
+  for crate::rust::html_video_element::HtmlVideoElement
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::html_or_svg_element::HtmlOrSvgElement>
+  for crate::rust::html_video_element::HtmlVideoElement
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
+  for crate::rust::html_video_element::HtmlVideoElement
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::AriaMixin>
+  for crate::rust::html_video_element::HtmlVideoElement
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::animatable::Animatable>
+  for crate::rust::html_video_element::HtmlVideoElement
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::child_node::ChildNode>
+  for crate::rust::html_video_element::HtmlVideoElement
+{
+}
+
+impl
+  crate::rust::extends::Extends<
+    crate::rust::dom::core::non_document_type_child_node::NonDocumentTypeChildNode,
+  > for crate::rust::html_video_element::HtmlVideoElement
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::parent_node::ParentNode>
+  for crate::rust::html_video_element::HtmlVideoElement
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::slottable::Slottable>
+  for crate::rust::html_video_element::HtmlVideoElement
+{
+}
 
 /// The generated members of `HTMLVideoElement`, for every value whose type extends it. Call one by its full path
 /// (`HtmlVideoElementMembers::member(&value)`), or bring the trait into scope with the prelude.

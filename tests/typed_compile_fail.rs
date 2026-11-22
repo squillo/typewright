@@ -22,6 +22,7 @@
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the generated markers' cases under `tests/ui/dom/`, run with `dom-all` on.
+//! - 2026-11-22T20:14:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors, on Scott's ruling "Move it to ui/dom"): the `dom-all` cases are those whose program or pin names a generated path, as `guard_unrelated_class`'s pin now does (comment only; no case or expected value changes here).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -52,8 +53,8 @@ fn ill_typed_scripts_do_not_compile() {
   // Justification: see the module docs.
   let cases = trybuild::TestCases::new();
   cases.compile_fail("tests/ui/typed/*.rs");
-  // The generated markers' cases name generated paths, so they run only with every area on: no pin depends on
-  // which areas are.
+  // The cases whose program or pin names a generated path run only with every area on: no pin depends on which
+  // areas are.
   #[cfg(feature = "dom-all")]
   cases.compile_fail("tests/ui/dom/*.rs");
 }

@@ -1,7 +1,7 @@
 //! The generated members of lib.dom.d.ts (TW-7 (c)-2): a member trait's read, write and calls print the member
 //! they name, and a type two owners offer one name on gets an inherent method that settles which one is meant.
 //! (c)-3: an argument is any value `Assignable` to its parameter, a subtype or a non-null value where `T | null` is
-//! wanted.
+//! wanted. (c)-4: a hand type reaches the traits of its generated lib ancestors and passes where one is wanted.
 //!
 //! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
@@ -11,6 +11,7 @@
 //! Revision History
 //! - 2026-11-21T22:51:49Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T01:03:12Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): the argument rule's test, appended LAST.
+//! - 2026-11-22T02:01:21Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the hand `Element`'s test, appended LAST.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -216,6 +217,64 @@ fn an_argument_is_any_value_assignable_to_its_parameter()
   std::assert_eq!(
     typewright::domain::compile_native::compile_native(&module).ts(),
     ASSIGNABLE_TS
+  );
+  std::result::Result::Ok(())
+}
+
+/// The hand `Element`'s program, byte for byte.
+#[cfg(feature = "dom-all")]
+const HAND_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+    const name = target.nodeName;
+    const found = document.querySelector('p');
+    const again = target.isEqualNode(found);
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_hand_type_reaches_its_generated_ancestors_and_passes_where_one_is_wanted()
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
+  // Test: on a click target narrowed to the hand `Element`, `NodeMembers` (the trait of the generated `Node`) reads
+  // `nodeName`, and `isEqualNode(otherNode: Node | null)` takes the `Element | null` the hand `querySelector`
+  // returns; each prints the member and the argument as written.
+  // Justification: `Element` is written by hand, so its `Extends<Node>` is generated beside its members; without it a
+  // hand value would reach no generated ancestor's trait and pass nowhere a `Node` is wanted, as TypeScript lets it.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let element = h.guard_instance_of::<_, typewright::rust::element::Element>(&target)?;
+          let read = typewright::rust::dom::core::node::NodeMembers::node_name(&*element)?;
+          h.constant("name", &read)?;
+          let selector = h.string("p");
+          let lookup = h.document().query_selector(&selector)?;
+          let found = h.constant("found", &lookup)?;
+          let again =
+            typewright::rust::dom::core::node::NodeMembers::is_equal_node(&*element, &*found)?;
+          h.constant("again", &again)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&module).ts(),
+    HAND_TS
   );
   std::result::Result::Ok(())
 }

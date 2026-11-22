@@ -616,7 +616,6 @@ DG607-every-bound-is-extends	dom-gen/src/read_hand_surface.rs	.is_some_and(|segm
 DG608-every-impl-is-for-every-value	dom-gen/src/read_hand_surface.rs	if for_every_value(block, &subject) {	if true {	1	-
 DG609-a-hand-marker-has-no-area	dom-gen/src/member_files.rs	.unwrap_or_else(|| core.clone())	.unwrap_or_default()	1	-
 DG610-an-area-needs-only-itself	dom-gen/src/member_files.rs	if found.insert(need.clone()) {	if false {	1	-
-DG611-a-hand-marker-is-another	dom-gen/src/member_files.rs	.find(|hand| hand.lib == *marker)	.find(|hand| hand.lib != *marker)	1	-
 DG613-an-every-value-name-is-generated	dom-gen/src/member_files.rs	!surface.every_value.contains(member.rust())	true	1	-
 DG614-a-hand-member-of-another-name-shadows	dom-gen/src/member_files.rs	hand.rust_name == member.rust()	hand.rust_name != member.rust()	1	-
 DG615-the-same-dom-member-or-access-is-the-same	dom-gen/src/member_files.rs	&& !(hand.dom_name == member.dom() && hand.access == member.access())	&& !(hand.dom_name == member.dom() || hand.access == member.access())	1	-
@@ -654,9 +653,20 @@ DG646-an-area-doc-drops-its-later-lines	dom-gen/src/render_area_module.rs	{membe
 DG647-a-hand-members-doc-drops-its-later-lines	dom-gen/src/render_members_doc.rs	NEW, generated.\n{later}\n	NEW, generated.\n\n	1	-
 DG648-a-marker-file-is-never-assignable	dom-gen/src/area_files.rs	crate::assignable_line::assignable_line(&items),	"",	1	-
 DG649-an-area-file-is-never-assignable	dom-gen/src/area_files.rs	crate::assignable_line::assignable_line(eponym.as_deref().unwrap_or_default()),	"",	1	-
-DG650-a-hand-members-file-is-never-assignable	dom-gen/src/member_files.rs	crate::assignable_line::assignable_line(&items),	"",	1	-
+DG650-a-hand-members-file-is-never-assignable	dom-gen/src/member_files.rs	std::string::String::from(crate::assignable_line::assignable_line(&items))	std::string::String::new()	1	-
 DG651-a-call-without-arguments-gets-empty-generics	dom-gen/src/generated_member.rs	[] => std::string::String::new(),	[] => std::string::String::from("<>"),	1	-
 DG652-every-argument-shares-one-generic	dom-gen/src/generated_member.rs	std::format!("A{index}: crate::rust::assignable::Assignable<{}>", ty.rust)	std::format!("A0: crate::rust::assignable::Assignable<{}>", ty.rust)	1	-
 DG653-an-argument-must-extend-its-parameter	dom-gen/src/generated_member.rs	"A{index}: crate::rust::assignable::Assignable<{}>"	"A{index}: crate::rust::extends::Extends<{}>"	1	-
 DG654-a-written-value-must-extend-its-type	dom-gen/src/generated_member.rs	V: crate::rust::assignable::Assignable<{}>>(&self	V: crate::rust::extends::Extends<{}>>(&self	1	-
 DG655-each-argument-takes-the-first-generic	dom-gen/src/generated_member.rs	&crate::rust::ex::Ex<'s, A{index}>	&crate::rust::ex::Ex<'s, A0>	1	-
+DG656-a-type-reaches-no-lib-ancestor	dom-gen/src/member_files.rs	owners.extend(crate::ancestors::ancestors(dom, marker));	owners.truncate(1);	1	-
+DG657-a-hand-written-edge-is-generated-again	dom-gen/src/member_files.rs	places.contains_key(*ancestor) && !written.contains(ancestor.as_str())	places.contains_key(*ancestor)	1	-
+DG658-an-ancestor-with-no-marker-gets-an-edge	dom-gen/src/member_files.rs	places.contains_key(*ancestor) && !written.contains(ancestor.as_str())	!written.contains(ancestor.as_str())	1	-
+DG659-a-core-ancestor-is-gated	dom-gen/src/member_files.rs	.filter(|area| *area != core)	.filter(|_| true)	1	-
+DG660-no-ancestor-is-gated	dom-gen/src/member_files.rs	.filter(|area| *area != core)	.filter(|_| false)	1	-
+DG661-an-edge-names-its-own-type	dom-gen/src/member_files.rs	places[ancestor].0,	places[&marker.lib].0,	1	-
+DG662-no-hand-marker-has-lib-ancestors	dom-gen/src/member_files.rs	let edges: std::string::String = crate::ancestors::ancestors(dom, &marker.lib)	let edges: std::string::String = std::vec::Vec::<std::string::String>::new()	1	-
+DG663-the-edges-line-is-never-written	dom-gen/src/member_files.rs	let edges_line = if edges.is_empty() {	let edges_line = if true {	1	-
+DG664-the-edges-line-is-always-written	dom-gen/src/member_files.rs	let edges_line = if edges.is_empty() {	let edges_line = if false {	1	-
+DG665-the-edges-are-dropped	dom-gen/src/member_files.rs	let items = edges + &code.items.remove(&marker.lib).unwrap_or_default();	let items = std::string::String::new() + &code.items.remove(&marker.lib).unwrap_or_default();	1	-
+DG666-an-empty-hand-members-file-is-kept	dom-gen/src/member_files.rs	if !items.is_empty() {	if true {	1	-

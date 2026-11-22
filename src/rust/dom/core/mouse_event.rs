@@ -7,6 +7,13 @@
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.
+
+#[cfg(feature = "dom-ui-events")]
+impl crate::rust::extends::Extends<crate::rust::dom::ui_events::ui_event::UiEvent>
+  for crate::rust::mouse_event::MouseEvent
+{
+}
 
 /// The generated members of `MouseEvent`, for every value whose type extends it. Call one by its full path
 /// (`MouseEventMembers::member(&value)`), or bring the trait into scope with the prelude.

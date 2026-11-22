@@ -7,6 +7,48 @@
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
+  for crate::rust::document::Document
+{
+}
+
+impl
+  crate::rust::extends::Extends<
+    crate::rust::dom::core::document_or_shadow_root::DocumentOrShadowRoot,
+  > for crate::rust::document::Document
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::font_face_source::FontFaceSource>
+  for crate::rust::document::Document
+{
+}
+
+impl
+  crate::rust::extends::Extends<crate::rust::dom::core::global_event_handlers::GlobalEventHandlers>
+  for crate::rust::document::Document
+{
+}
+
+impl
+  crate::rust::extends::Extends<
+    crate::rust::dom::core::non_element_parent_node::NonElementParentNode,
+  > for crate::rust::document::Document
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::parent_node::ParentNode>
+  for crate::rust::document::Document
+{
+}
+
+impl
+  crate::rust::extends::Extends<crate::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBase>
+  for crate::rust::document::Document
+{
+}
 
 /// The generated members of `Document`, for every value whose type extends it. Call one by its full path
 /// (`DocumentMembers::member(&value)`), or bring the trait into scope with the prelude.
@@ -773,5 +815,29 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
     crate::error::build_error::BuildError,
   > {
     self.call_method("hasFocus", std::vec::Vec::new(), &[])
+  }
+}
+
+impl<'s> crate::rust::ex::Ex<'s, crate::rust::document::Document> {
+  /// `self.getElementById(element_id)` (lib.dom.d.ts line 13080).
+  ///
+  /// Offered by `Document` and `NonElementParentNode`; this settles which one a method call means.
+  pub fn get_element_by_id<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    element_id: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::html_element::HtmlElement>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getElementById",
+      std::vec![element_id.expr().clone()],
+      element_id.refs(),
+    )
   }
 }

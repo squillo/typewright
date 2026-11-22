@@ -7,6 +7,44 @@
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
+  for crate::rust::element::Element
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::AriaMixin>
+  for crate::rust::element::Element
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::animatable::Animatable>
+  for crate::rust::element::Element
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::child_node::ChildNode>
+  for crate::rust::element::Element
+{
+}
+
+impl
+  crate::rust::extends::Extends<
+    crate::rust::dom::core::non_document_type_child_node::NonDocumentTypeChildNode,
+  > for crate::rust::element::Element
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::parent_node::ParentNode>
+  for crate::rust::element::Element
+{
+}
+
+impl crate::rust::extends::Extends<crate::rust::dom::core::slottable::Slottable>
+  for crate::rust::element::Element
+{
+}
 
 /// The generated members of `Element`, for every value whose type extends it. Call one by its full path
 /// (`ElementMembers::member(&value)`), or bring the trait into scope with the prelude.
@@ -935,6 +973,31 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
     )
   }
   fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textContent")
+  }
+}
+
+impl<'s> crate::rust::ex::Ex<'s, crate::rust::element::Element> {
+  /// `self.ownerDocument` (lib.dom.d.ts line 13593).
+  ///
+  /// Offered by `Element` and `Node`; this settles which one a method call means.
+  pub fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerDocument")
+  }
+  /// `self.textContent` (lib.dom.d.ts line 13913).
+  ///
+  /// Offered by `Element` and `Node`; this settles which one a method call means.
+  pub fn text_content(
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,

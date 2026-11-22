@@ -6,8 +6,9 @@
 //! the same DOM member does not refuse it: on the hand marker's own types the hand member answers, and every other
 //! subtype gets the generated one.
 //!
-//! A type reaches its own trait and those of the owners it extends (a generated marker extends every lib ancestor
-//! with a marker; a hand marker extends its hand edges). Where two of them offer one name, the type gets an
+//! A type reaches its own trait and those of every lib ancestor with a marker. A generated marker extends each in
+//! its own file; a hand marker extends its hand edges by hand, and the rest by `Extends` impls generated at the top
+//! of its members file, each gated on its ancestor's area. Where two of them offer one name, the type gets an
 //! inherent method for it (Scott's ruling "Traits + prelude": the pairs two owners share become inherent methods):
 //! its own declaration when it has one, else the one its owners agree on byte for byte. A name a hand member already
 //! answers on the type, or one the owners disagree on, gets none.
@@ -18,6 +19,7 @@
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
+//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): every marker reaches all its lib ancestors, and a hand marker's members file opens with its generated `Extends` impls and the (c)-4 revision line, and exists whenever it has either; a test pins the impls.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker), the areas' direct `dependencies` and the lib-to-Rust
@@ -68,14 +70,7 @@ pub fn member_files(
     .keys()
     .map(|marker| {
       let mut owners = std::vec![marker.clone()];
-      match surface.markers.iter().find(|hand| hand.lib == *marker) {
-        std::option::Option::Some(hand) => owners.extend(hand.extends.iter().filter_map(|rust| {
-          hand_lib
-            .get(rust.as_str())
-            .map(|lib| std::string::String::from(*lib))
-        })),
-        std::option::Option::None => owners.extend(crate::ancestors::ancestors(dom, marker)),
-      }
+      owners.extend(crate::ancestors::ancestors(dom, marker));
       (marker.as_str(), owners)
     })
     .collect();
@@ -205,7 +200,34 @@ pub fn member_files(
     }
   }
   for marker in &surface.markers {
-    if let std::option::Option::Some(items) = code.items.remove(&marker.lib) {
+    let written: std::collections::BTreeSet<&str> = marker
+      .extends
+      .iter()
+      .filter_map(|rust| hand_lib.get(rust.as_str()).copied())
+      .collect();
+    let edges: std::string::String = crate::ancestors::ancestors(dom, &marker.lib)
+      .iter()
+      .filter(|ancestor| places.contains_key(*ancestor) && !written.contains(ancestor.as_str()))
+      .map(|ancestor| {
+        let areas = [area_of(ancestor)]
+          .into_iter()
+          .filter(|area| *area != core)
+          .collect();
+        std::format!(
+          "\n{}impl crate::rust::extends::Extends<{}> for {} {{}}\n",
+          crate::render_cfg::render_cfg(&areas),
+          places[ancestor].0,
+          places[&marker.lib].0
+        )
+      })
+      .collect();
+    let edges_line = if edges.is_empty() {
+      ""
+    } else {
+      "//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.\n"
+    };
+    let items = edges + &code.items.remove(&marker.lib).unwrap_or_default();
+    if !items.is_empty() {
       let line = dom
         .interfaces
         .get(&marker.lib)
@@ -217,7 +239,8 @@ pub fn member_files(
           &marker.lib,
           &places[&marker.lib].0,
           line,
-          crate::assignable_line::assignable_line(&items),
+          &(std::string::String::from(crate::assignable_line::assignable_line(&items))
+            + edges_line),
         ) + &items,
       ));
     }
@@ -331,6 +354,127 @@ mod tests {
     std::assert!(
       text.contains("fn tail(") && !text.contains("fn title("),
       "{text}"
+    );
+  }
+
+  const ANCESTRY: &str = "interface Base { }\ninterface Far { }\ninterface Bare { }\ninterface Mid extends Base { }\ninterface Leaf extends Mid, Far, Unplaced { }\n";
+
+  #[test]
+  fn a_hand_marker_extends_each_placed_ancestor_it_does_not_extend_by_hand_gated_on_its_area() {
+    // Test: the hand `Leaf`, which extends the hand `Mid` by hand, gets a members file opening with the (c)-4 line
+    // and `Extends` impls to `Far` (gated on `dom-html`) and to `Base` (core, so ungated), and none to `Mid` or to
+    // `Unplaced`, which has no marker. The hand `Mid`, with no members, still gets a file for its `Base` impl; the
+    // hand `Bare`, with neither members nor ancestors, gets none.
+    // Justification: a hand type must reach every generated ancestor's trait, as a generated one does; an impl it
+    // already writes by hand would conflict (E0119), one to a name with no marker names no type, and one to a type
+    // outside core must compile only with that area on.
+    let dom = match crate::parse_declarations::parse_declarations(ANCESTRY) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let hand = |lib: &str, extends: &[&str]| crate::hand_marker::HandMarker {
+      name: std::format!("{lib}Marker"),
+      lib: std::string::String::from(lib),
+      spelling: crate::hand_spelling::HandSpelling::Absent,
+      extends: extends
+        .iter()
+        .map(|rust| std::string::String::from(*rust))
+        .collect(),
+      file: std::format!("src/rust/{}.rs", lib.to_lowercase()),
+    };
+    let surface = crate::hand_surface::HandSurface {
+      markers: std::vec![
+        hand("Mid", &[]),
+        hand("Leaf", &["MidMarker"]),
+        hand("Bare", &[])
+      ],
+      ..crate::hand_surface::HandSurface::default()
+    };
+    let mut places = std::collections::BTreeMap::new();
+    let mut rust_names = std::collections::BTreeMap::new();
+    for (lib, path, area) in [
+      (
+        "Base",
+        "crate::rust::dom::core::base::Base",
+        std::option::Option::Some("core"),
+      ),
+      (
+        "Far",
+        "crate::rust::dom::html::far::Far",
+        std::option::Option::Some("html"),
+      ),
+      (
+        "Mid",
+        "crate::rust::mid::MidMarker",
+        std::option::Option::None,
+      ),
+      (
+        "Leaf",
+        "crate::rust::leaf::LeafMarker",
+        std::option::Option::None,
+      ),
+      (
+        "Bare",
+        "crate::rust::bare::BareMarker",
+        std::option::Option::None,
+      ),
+    ] {
+      places.insert(
+        std::string::String::from(lib),
+        (
+          std::string::String::from(path),
+          area.map(std::string::String::from),
+        ),
+      );
+      rust_names.insert(
+        std::string::String::from(lib),
+        path
+          .rsplit("::")
+          .next()
+          .map(std::string::String::from)
+          .unwrap_or_default(),
+      );
+    }
+    let lines: std::vec::Vec<&str> = ANCESTRY.lines().collect();
+    let code = match super::member_files(
+      &dom,
+      &lines,
+      &exclusions,
+      &surface,
+      &places,
+      &std::collections::BTreeMap::new(),
+      &rust_names,
+    ) {
+      std::result::Result::Ok(code) => code,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let edges_line = "//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.\n";
+    std::assert_eq!(
+      code.hand_files,
+      std::vec![
+        (
+          std::string::String::from("mid"),
+          crate::render_members_doc::render_members_doc(
+            "Mid",
+            "crate::rust::mid::MidMarker",
+            4,
+            edges_line
+          ) + "\nimpl crate::rust::extends::Extends<crate::rust::dom::core::base::Base> for crate::rust::mid::MidMarker {}\n"
+        ),
+        (
+          std::string::String::from("leaf"),
+          crate::render_members_doc::render_members_doc(
+            "Leaf",
+            "crate::rust::leaf::LeafMarker",
+            5,
+            edges_line
+          ) + "\n#[cfg(feature = \"dom-html\")]\nimpl crate::rust::extends::Extends<crate::rust::dom::html::far::Far> for crate::rust::leaf::LeafMarker {}\n\nimpl crate::rust::extends::Extends<crate::rust::dom::core::base::Base> for crate::rust::leaf::LeafMarker {}\n"
+        ),
+      ]
     );
   }
 }
