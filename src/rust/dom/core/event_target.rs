@@ -6,14 +6,15 @@
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The generated members of `EventTarget`, for every value whose type extends it. Call one by its full path
 /// (`EventTargetMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait EventTargetMembers<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.dispatchEvent(event)` (lib.dom.d.ts line 14386).
-  fn dispatch_event(
+  fn dispatch_event<A0: crate::rust::assignable::Assignable<crate::rust::event::Event>>(
     &self,
-    event: &crate::rust::ex::Ex<'s, crate::rust::event::Event>,
+    event: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -23,9 +24,9 @@ pub trait EventTargetMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::event_target::EventTarget>>
   EventTargetMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
-  fn dispatch_event(
+  fn dispatch_event<A0: crate::rust::assignable::Assignable<crate::rust::event::Event>>(
     &self,
-    event: &crate::rust::ex::Ex<'s, crate::rust::event::Event>,
+    event: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,

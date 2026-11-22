@@ -27,6 +27,7 @@
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): `serde_trace` declared behind the `serde-trace` feature, appended LAST: a Rust type's serde impl, traced, as declarations of the data model.
 //! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `place`, `place_seal`, `has`, `dom` and the four place markers declared, appended LAST: a typed script's environment as a type.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): `member_seal` declared, appended LAST: the seal of the generated member traits.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): `assignable` declared, appended LAST, with `dom-core`.
 
 pub mod any_function;
 pub mod block;
@@ -95,3 +96,7 @@ pub(crate) mod place_seal;
 // `dom-*` area turns on `dom-core`, so it is present exactly when a member trait is.
 #[cfg(feature = "dom-core")]
 pub(crate) mod member_seal;
+// PRD-875-EXT TW-7 (c)-3 (2026-11-22), the argument rule of the generated members, appended LAST; like the seal,
+// it is present exactly when a member trait is.
+#[cfg(feature = "dom-core")]
+pub mod assignable;

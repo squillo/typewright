@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `MediaStream`.
 #[derive(Debug)]
@@ -54,17 +55,21 @@ pub trait MediaStreamMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.addTrack(track)` (lib.dom.d.ts line 24611).
-  fn add_track(
+  fn add_track<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_stream_track::MediaStreamTrack,
+      >,
+  >(
     &self,
-    track: &crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    track: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getTrackById(track_id)` (lib.dom.d.ts line 24629).
-  fn get_track_by_id(
+  fn get_track_by_id<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    track_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    track_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -75,9 +80,13 @@ pub trait MediaStreamMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.removeTrack(track)` (lib.dom.d.ts line 24647).
-  fn remove_track(
+  fn remove_track<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_stream_track::MediaStreamTrack,
+      >,
+  >(
     &self,
-    track: &crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    track: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -103,18 +112,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_stream:
   > {
     self.read_member("id")
   }
-  fn add_track(
+  fn add_track<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_stream_track::MediaStreamTrack,
+      >,
+  >(
     &self,
-    track: &crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    track: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("addTrack", std::vec![track.expr().clone()], track.refs())
   }
-  fn get_track_by_id(
+  fn get_track_by_id<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    track_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    track_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -130,9 +143,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_stream:
       track_id.refs(),
     )
   }
-  fn remove_track(
+  fn remove_track<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_stream_track::MediaStreamTrack,
+      >,
+  >(
     &self,
-    track: &crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    track: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

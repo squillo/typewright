@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `SVGTransform`.
 #[derive(Debug)]
@@ -59,45 +60,55 @@ pub trait SvgTransformMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.setRotate(angle, cx, cy)` (lib.dom.d.ts line 34363).
-  fn set_rotate(
+  fn set_rotate<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    cx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    cy: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    angle: &crate::rust::ex::Ex<'s, A0>,
+    cx: &crate::rust::ex::Ex<'s, A1>,
+    cy: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.setScale(sx, sy)` (lib.dom.d.ts line 34369).
-  fn set_scale(
+  fn set_scale<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    sx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    sy: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sx: &crate::rust::ex::Ex<'s, A0>,
+    sy: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.setSkewX(angle)` (lib.dom.d.ts line 34375).
-  fn set_skew_x(
+  fn set_skew_x<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    angle: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.setSkewY(angle)` (lib.dom.d.ts line 34381).
-  fn set_skew_y(
+  fn set_skew_y<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    angle: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.setTranslate(tx, ty)` (lib.dom.d.ts line 34387).
-  fn set_translate(
+  fn set_translate<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    tx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    ty: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    tx: &crate::rust::ex::Ex<'s, A0>,
+    ty: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -131,11 +142,15 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_transform::
   > {
     self.read_member("type")
   }
-  fn set_rotate(
+  fn set_rotate<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    cx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    cy: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    angle: &crate::rust::ex::Ex<'s, A0>,
+    cx: &crate::rust::ex::Ex<'s, A1>,
+    cy: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -146,10 +161,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_transform::
       &[angle.refs(), cx.refs(), cy.refs()].concat(),
     )
   }
-  fn set_scale(
+  fn set_scale<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    sx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    sy: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sx: &crate::rust::ex::Ex<'s, A0>,
+    sy: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -160,28 +178,31 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_transform::
       &[sx.refs(), sy.refs()].concat(),
     )
   }
-  fn set_skew_x(
+  fn set_skew_x<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    angle: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("setSkewX", std::vec![angle.expr().clone()], angle.refs())
   }
-  fn set_skew_y(
+  fn set_skew_y<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    angle: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("setSkewY", std::vec![angle.expr().clone()], angle.refs())
   }
-  fn set_translate(
+  fn set_translate<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    tx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    ty: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    tx: &crate::rust::ex::Ex<'s, A0>,
+    ty: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

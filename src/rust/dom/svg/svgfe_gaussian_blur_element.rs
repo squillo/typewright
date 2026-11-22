@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `SVGFEGaussianBlurElement`.
 #[derive(Debug)]
@@ -128,10 +129,13 @@ pub trait SvgfeGaussianBlurElementMembers<'s>: crate::rust::member_seal::MemberS
     crate::error::build_error::BuildError,
   >;
   /// `self.setStdDeviation(std_deviation_x, std_deviation_y)` (lib.dom.d.ts line 32168).
-  fn set_std_deviation(
+  fn set_std_deviation<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    std_deviation_x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    std_deviation_y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    std_deviation_x: &crate::rust::ex::Ex<'s, A0>,
+    std_deviation_y: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -169,10 +173,13 @@ impl<
   > {
     self.read_member("stdDeviationY")
   }
-  fn set_std_deviation(
+  fn set_std_deviation<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    std_deviation_x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    std_deviation_y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    std_deviation_x: &crate::rust::ex::Ex<'s, A0>,
+    std_deviation_y: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

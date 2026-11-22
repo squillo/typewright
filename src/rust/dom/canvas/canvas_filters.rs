@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `CanvasFilters`.
 #[derive(Debug)]
@@ -33,10 +34,14 @@ pub trait CanvasFiltersMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.filter = value;` (lib.dom.d.ts line 10323).
-  fn set_filter<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_filter<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -51,10 +56,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_filte
   > {
     self.read_member("filter")
   }
-  fn set_filter<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_filter<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "filter", value)
   }

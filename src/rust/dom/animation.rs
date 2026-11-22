@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 pub mod animation_effect;
 pub mod animation_event;
@@ -65,15 +66,18 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.effect = value;` (lib.dom.d.ts line 3584).
-  fn set_effect<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_effect<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::animation::animation_effect::AnimationEffect,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::animation::animation_effect::AnimationEffect,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.id` (lib.dom.d.ts line 3596).
   fn id(
@@ -83,10 +87,14 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.id = value;` (lib.dom.d.ts line 3596).
-  fn set_id<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_id<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.overallProgress` (lib.dom.d.ts line 3608).
   fn overall_progress(
@@ -110,10 +118,14 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.playbackRate = value;` (lib.dom.d.ts line 3626).
-  fn set_playback_rate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_playback_rate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.timeline` (lib.dom.d.ts line 3650).
   fn timeline(
@@ -128,15 +140,18 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.timeline = value;` (lib.dom.d.ts line 3650).
-  fn set_timeline<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_timeline<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::animation::animation_timeline::AnimationTimeline,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::animation::animation_timeline::AnimationTimeline,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.cancel()` (lib.dom.d.ts line 3656).
   fn cancel(
@@ -188,9 +203,11 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.updatePlaybackRate(playback_rate)` (lib.dom.d.ts line 3698).
-  fn update_playback_rate(
+  fn update_playback_rate<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    playback_rate: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    playback_rate: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -213,15 +230,18 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation
   > {
     self.read_member("effect")
   }
-  fn set_effect<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_effect<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::animation::animation_effect::AnimationEffect,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::animation::animation_effect::AnimationEffect,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "effect", value)
   }
@@ -233,10 +253,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation
   > {
     self.read_member("id")
   }
-  fn set_id<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_id<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "id", value)
   }
@@ -264,10 +288,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation
   > {
     self.read_member("playbackRate")
   }
-  fn set_playback_rate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_playback_rate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "playbackRate", value)
   }
@@ -284,15 +312,18 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation
   > {
     self.read_member("timeline")
   }
-  fn set_timeline<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_timeline<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::animation::animation_timeline::AnimationTimeline,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::animation::animation_timeline::AnimationTimeline,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "timeline", value)
   }
@@ -352,9 +383,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation
   > {
     self.call_method("reverse", std::vec::Vec::new(), &[])
   }
-  fn update_playback_rate(
+  fn update_playback_rate<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    playback_rate: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    playback_rate: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

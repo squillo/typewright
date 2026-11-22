@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `RTCRtpReceiver`.
 #[derive(Debug)]
@@ -45,13 +46,16 @@ pub trait RtcRtpReceiverMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.jitterBufferTarget = value;` (lib.dom.d.ts line 29682).
-  fn set_jitter_buffer_target<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_jitter_buffer_target<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.track` (lib.dom.d.ts line 29688).
   #[cfg(feature = "dom-media")]
@@ -74,15 +78,18 @@ pub trait RtcRtpReceiverMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.transform = value;` (lib.dom.d.ts line 29694).
-  fn set_transform<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_transform<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webrtc::rtc_rtp_script_transform::RtcRtpScriptTransform,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webrtc::rtc_rtp_script_transform::RtcRtpScriptTransform,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.transport` (lib.dom.d.ts line 29700).
   fn transport(
@@ -111,13 +118,16 @@ impl<
   > {
     self.read_member("jitterBufferTarget")
   }
-  fn set_jitter_buffer_target<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_jitter_buffer_target<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "jitterBufferTarget", value)
   }
@@ -143,15 +153,18 @@ impl<
   > {
     self.read_member("transform")
   }
-  fn set_transform<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_transform<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webrtc::rtc_rtp_script_transform::RtcRtpScriptTransform,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webrtc::rtc_rtp_script_transform::RtcRtpScriptTransform,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "transform", value)
   }

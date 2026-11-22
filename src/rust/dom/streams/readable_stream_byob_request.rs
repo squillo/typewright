@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `ReadableStreamBYOBRequest`.
 #[derive(Debug)]
@@ -38,9 +39,9 @@ impl crate::rust::instance_class::InstanceClass for ReadableStreamByobRequest {
 /// (`ReadableStreamByobRequestMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait ReadableStreamByobRequestMembers<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.respond(bytes_written)` (lib.dom.d.ts line 30332).
-  fn respond(
+  fn respond<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    bytes_written: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    bytes_written: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -54,9 +55,9 @@ impl<
     >,
 > ReadableStreamByobRequestMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
-  fn respond(
+  fn respond<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    bytes_written: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    bytes_written: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

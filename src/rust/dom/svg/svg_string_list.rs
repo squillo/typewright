@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `SVGStringList`.
 #[derive(Debug)]
@@ -52,9 +53,9 @@ pub trait SvgStringListMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.appendItem(new_item)` (lib.dom.d.ts line 33970).
-  fn append_item(
+  fn append_item<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    new_item: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    new_item: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
@@ -67,43 +68,49 @@ pub trait SvgStringListMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.getItem(index)` (lib.dom.d.ts line 33982).
-  fn get_item(
+  fn get_item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
   /// `self.initialize(new_item)` (lib.dom.d.ts line 33988).
-  fn initialize(
+  fn initialize<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    new_item: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    new_item: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
   /// `self.insertItemBefore(new_item, index)` (lib.dom.d.ts line 33994).
-  fn insert_item_before(
+  fn insert_item_before<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    new_item: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    new_item: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
   /// `self.removeItem(index)` (lib.dom.d.ts line 34000).
-  fn remove_item(
+  fn remove_item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
   /// `self.replaceItem(new_item, index)` (lib.dom.d.ts line 34006).
-  fn replace_item(
+  fn replace_item<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    new_item: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    new_item: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
@@ -129,9 +136,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_string_list
   > {
     self.read_member("numberOfItems")
   }
-  fn append_item(
+  fn append_item<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    new_item: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    new_item: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
@@ -150,18 +157,18 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_string_list
   > {
     self.call_method("clear", std::vec::Vec::new(), &[])
   }
-  fn get_item(
+  fn get_item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("getItem", std::vec![index.expr().clone()], index.refs())
   }
-  fn initialize(
+  fn initialize<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    new_item: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    new_item: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
@@ -172,10 +179,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_string_list
       new_item.refs(),
     )
   }
-  fn insert_item_before(
+  fn insert_item_before<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    new_item: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    new_item: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
@@ -186,19 +196,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_string_list
       &[new_item.refs(), index.refs()].concat(),
     )
   }
-  fn remove_item(
+  fn remove_item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("removeItem", std::vec![index.expr().clone()], index.refs())
   }
-  fn replace_item(
+  fn replace_item<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    new_item: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    new_item: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,

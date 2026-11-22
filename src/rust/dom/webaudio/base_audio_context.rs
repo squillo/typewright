@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `BaseAudioContext`.
 #[derive(Debug)]
@@ -92,11 +93,15 @@ pub trait BaseAudioContextMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.createBuffer(number_of_channels, length, sample_rate)` (lib.dom.d.ts line 4855).
-  fn create_buffer(
+  fn create_buffer<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    number_of_channels: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    length: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    sample_rate: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    number_of_channels: &crate::rust::ex::Ex<'s, A0>,
+    length: &crate::rust::ex::Ex<'s, A1>,
+    sample_rate: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
     crate::error::build_error::BuildError,
@@ -236,11 +241,15 @@ impl<
   > {
     self.call_method("createBiquadFilter", std::vec::Vec::new(), &[])
   }
-  fn create_buffer(
+  fn create_buffer<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    number_of_channels: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    length: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    sample_rate: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    number_of_channels: &crate::rust::ex::Ex<'s, A0>,
+    length: &crate::rust::ex::Ex<'s, A1>,
+    sample_rate: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
     crate::error::build_error::BuildError,

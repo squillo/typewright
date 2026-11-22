@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `HTMLAreaElement`.
 #[derive(Debug)]
@@ -117,10 +118,14 @@ pub trait HtmlAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.alt = value;` (lib.dom.d.ts line 17120).
-  fn set_alt<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_alt<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.coords` (lib.dom.d.ts line 17126).
   fn coords(
@@ -130,10 +135,14 @@ pub trait HtmlAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.coords = value;` (lib.dom.d.ts line 17126).
-  fn set_coords<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_coords<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.download` (lib.dom.d.ts line 17132).
   fn download(
@@ -143,10 +152,14 @@ pub trait HtmlAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.download = value;` (lib.dom.d.ts line 17132).
-  fn set_download<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_download<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ping` (lib.dom.d.ts line 17140).
   fn ping(
@@ -156,10 +169,14 @@ pub trait HtmlAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ping = value;` (lib.dom.d.ts line 17140).
-  fn set_ping<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_ping<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.referrerPolicy` (lib.dom.d.ts line 17146).
   fn referrer_policy(
@@ -169,10 +186,14 @@ pub trait HtmlAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.referrerPolicy = value;` (lib.dom.d.ts line 17146).
-  fn set_referrer_policy<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_referrer_policy<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.rel` (lib.dom.d.ts line 17152).
   fn rel(
@@ -182,10 +203,14 @@ pub trait HtmlAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.rel = value;` (lib.dom.d.ts line 17152).
-  fn set_rel<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_rel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.relList` (lib.dom.d.ts line 17158).
   fn rel_list(
@@ -195,10 +220,14 @@ pub trait HtmlAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.relList = value;` (lib.dom.d.ts line 17158).
-  fn set_rel_list<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_rel_list<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.shape` (lib.dom.d.ts line 17165).
   fn shape(
@@ -208,10 +237,14 @@ pub trait HtmlAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.shape = value;` (lib.dom.d.ts line 17165).
-  fn set_shape<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_shape<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.target` (lib.dom.d.ts line 17171).
   fn target(
@@ -221,10 +254,14 @@ pub trait HtmlAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.target = value;` (lib.dom.d.ts line 17171).
-  fn set_target<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_target<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -241,10 +278,14 @@ impl<
   > {
     self.read_member("alt")
   }
-  fn set_alt<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_alt<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "alt", value)
   }
@@ -256,10 +297,14 @@ impl<
   > {
     self.read_member("coords")
   }
-  fn set_coords<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_coords<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "coords", value)
   }
@@ -271,10 +316,14 @@ impl<
   > {
     self.read_member("download")
   }
-  fn set_download<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_download<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "download", value)
   }
@@ -286,10 +335,14 @@ impl<
   > {
     self.read_member("ping")
   }
-  fn set_ping<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_ping<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ping", value)
   }
@@ -301,10 +354,14 @@ impl<
   > {
     self.read_member("referrerPolicy")
   }
-  fn set_referrer_policy<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_referrer_policy<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "referrerPolicy", value)
   }
@@ -316,10 +373,14 @@ impl<
   > {
     self.read_member("rel")
   }
-  fn set_rel<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_rel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "rel", value)
   }
@@ -331,10 +392,14 @@ impl<
   > {
     self.read_member("relList")
   }
-  fn set_rel_list<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_rel_list<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "relList", value)
   }
@@ -346,10 +411,14 @@ impl<
   > {
     self.read_member("shape")
   }
-  fn set_shape<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_shape<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "shape", value)
   }
@@ -361,10 +430,14 @@ impl<
   > {
     self.read_member("target")
   }
-  fn set_target<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_target<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "target", value)
   }

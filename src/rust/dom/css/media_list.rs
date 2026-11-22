@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `MediaList`.
 #[derive(Debug)]
@@ -52,10 +53,14 @@ pub trait MediaListMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.mediaText = value;` (lib.dom.d.ts line 24179).
-  fn set_media_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_media_text<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.toString()` (lib.dom.d.ts line 24180).
   fn to_string(
@@ -65,25 +70,25 @@ pub trait MediaListMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.appendMedium(medium)` (lib.dom.d.ts line 24186).
-  fn append_medium(
+  fn append_medium<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    medium: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    medium: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.deleteMedium(medium)` (lib.dom.d.ts line 24192).
-  fn delete_medium(
+  fn delete_medium<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    medium: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    medium: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.item(index)` (lib.dom.d.ts line 24198).
-  fn item(
+  fn item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
@@ -109,10 +114,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::media_list::Med
   > {
     self.read_member("mediaText")
   }
-  fn set_media_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_media_text<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "mediaText", value)
   }
@@ -124,9 +133,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::media_list::Med
   > {
     self.call_method("toString", std::vec::Vec::new(), &[])
   }
-  fn append_medium(
+  fn append_medium<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    medium: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    medium: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -137,9 +146,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::media_list::Med
       medium.refs(),
     )
   }
-  fn delete_medium(
+  fn delete_medium<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    medium: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    medium: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -150,9 +159,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::media_list::Med
       medium.refs(),
     )
   }
-  fn item(
+  fn item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,

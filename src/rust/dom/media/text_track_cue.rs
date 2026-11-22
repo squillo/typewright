@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `TextTrackCue`.
 #[derive(Debug)]
@@ -47,10 +48,14 @@ pub trait TextTrackCueMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.endTime = value;` (lib.dom.d.ts line 36743).
-  fn set_end_time<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_end_time<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.id` (lib.dom.d.ts line 36749).
   fn id(
@@ -60,10 +65,14 @@ pub trait TextTrackCueMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.id = value;` (lib.dom.d.ts line 36749).
-  fn set_id<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_id<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.pauseOnExit` (lib.dom.d.ts line 36759).
   fn pause_on_exit(
@@ -73,10 +82,14 @@ pub trait TextTrackCueMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.pauseOnExit = value;` (lib.dom.d.ts line 36759).
-  fn set_pause_on_exit<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_pause_on_exit<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.startTime` (lib.dom.d.ts line 36765).
   fn start_time(
@@ -86,10 +99,14 @@ pub trait TextTrackCueMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.startTime = value;` (lib.dom.d.ts line 36765).
-  fn set_start_time<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_start_time<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.track` (lib.dom.d.ts line 36771).
   fn track(
@@ -114,10 +131,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::text_track_cu
   > {
     self.read_member("endTime")
   }
-  fn set_end_time<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_end_time<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "endTime", value)
   }
@@ -129,10 +150,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::text_track_cu
   > {
     self.read_member("id")
   }
-  fn set_id<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_id<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "id", value)
   }
@@ -144,10 +169,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::text_track_cu
   > {
     self.read_member("pauseOnExit")
   }
-  fn set_pause_on_exit<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_pause_on_exit<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "pauseOnExit", value)
   }
@@ -159,10 +188,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::text_track_cu
   > {
     self.read_member("startTime")
   }
-  fn set_start_time<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_start_time<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "startTime", value)
   }

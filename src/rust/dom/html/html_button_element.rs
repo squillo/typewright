@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `HTMLButtonElement`.
 #[derive(Debug)]
@@ -113,10 +114,14 @@ pub trait HtmlButtonElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.command = value;` (lib.dom.d.ts line 17291).
-  fn set_command<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_command<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.commandForElement` (lib.dom.d.ts line 17297).
   fn command_for_element(
@@ -126,10 +131,16 @@ pub trait HtmlButtonElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.commandForElement = value;` (lib.dom.d.ts line 17297).
-  fn set_command_for_element<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_command_for_element<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::element::Element>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.disabled` (lib.dom.d.ts line 17303).
   fn disabled(
@@ -139,10 +150,14 @@ pub trait HtmlButtonElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.disabled = value;` (lib.dom.d.ts line 17303).
-  fn set_disabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_disabled<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.form` (lib.dom.d.ts line 17309).
   fn form(
@@ -169,10 +184,14 @@ pub trait HtmlButtonElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.formEnctype = value;` (lib.dom.d.ts line 17321).
-  fn set_form_enctype<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_enctype<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.formMethod` (lib.dom.d.ts line 17327).
   fn form_method(
@@ -182,10 +201,14 @@ pub trait HtmlButtonElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.formMethod = value;` (lib.dom.d.ts line 17327).
-  fn set_form_method<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_method<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.formNoValidate` (lib.dom.d.ts line 17333).
   fn form_no_validate(
@@ -195,10 +218,14 @@ pub trait HtmlButtonElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.formNoValidate = value;` (lib.dom.d.ts line 17333).
-  fn set_form_no_validate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_no_validate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.formTarget` (lib.dom.d.ts line 17339).
   fn form_target(
@@ -208,16 +235,24 @@ pub trait HtmlButtonElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.formTarget = value;` (lib.dom.d.ts line 17339).
-  fn set_form_target<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_target<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.name = value;` (lib.dom.d.ts line 17351).
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.validationMessage` (lib.dom.d.ts line 17363).
   fn validation_message(
@@ -241,10 +276,14 @@ pub trait HtmlButtonElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.value = value;` (lib.dom.d.ts line 17375).
-  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.willValidate` (lib.dom.d.ts line 17381).
   fn will_validate(
@@ -268,9 +307,11 @@ pub trait HtmlButtonElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.setCustomValidity(error)` (lib.dom.d.ts line 17399).
-  fn set_custom_validity(
+  fn set_custom_validity<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    error: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    error: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -290,10 +331,14 @@ impl<
   > {
     self.read_member("command")
   }
-  fn set_command<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_command<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "command", value)
   }
@@ -305,10 +350,16 @@ impl<
   > {
     self.read_member("commandForElement")
   }
-  fn set_command_for_element<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_command_for_element<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::element::Element>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "commandForElement", value)
   }
@@ -320,10 +371,14 @@ impl<
   > {
     self.read_member("disabled")
   }
-  fn set_disabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_disabled<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "disabled", value)
   }
@@ -354,10 +409,14 @@ impl<
   > {
     self.read_member("formEnctype")
   }
-  fn set_form_enctype<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_enctype<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "formEnctype", value)
   }
@@ -369,10 +428,14 @@ impl<
   > {
     self.read_member("formMethod")
   }
-  fn set_form_method<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_method<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "formMethod", value)
   }
@@ -384,10 +447,14 @@ impl<
   > {
     self.read_member("formNoValidate")
   }
-  fn set_form_no_validate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_no_validate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "formNoValidate", value)
   }
@@ -399,17 +466,25 @@ impl<
   > {
     self.read_member("formTarget")
   }
-  fn set_form_target<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_target<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "formTarget", value)
   }
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "name", value)
   }
@@ -437,10 +512,14 @@ impl<
   > {
     self.read_member("value")
   }
-  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "value", value)
   }
@@ -468,9 +547,11 @@ impl<
   > {
     self.call_method("reportValidity", std::vec::Vec::new(), &[])
   }
-  fn set_custom_validity(
+  fn set_custom_validity<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    error: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    error: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 pub mod bar_prop;
 pub mod before_unload_event;
@@ -246,10 +247,14 @@ pub trait WindowMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.name = value;` (lib.dom.d.ts line 41283).
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.navigation` (lib.dom.d.ts line 41289).
   fn navigation(
@@ -410,9 +415,11 @@ pub trait WindowMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.cancelIdleCallback(handle)` (lib.dom.d.ts line 41482).
-  fn cancel_idle_callback(
+  fn cancel_idle_callback<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    handle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    handle: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -443,27 +450,33 @@ pub trait WindowMembers<'s>: crate::rust::member_seal::MemberSeal {
   >;
   /// `self.matchMedia(query)` (lib.dom.d.ts line 41525).
   #[cfg(feature = "dom-css")]
-  fn match_media(
+  fn match_media<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    query: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    query: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::media_query_list::MediaQueryList>,
     crate::error::build_error::BuildError,
   >;
   /// `self.moveBy(x, y)` (lib.dom.d.ts line 41531).
-  fn move_by(
+  fn move_by<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.moveTo(x, y)` (lib.dom.d.ts line 41537).
-  fn move_to(
+  fn move_to<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -476,19 +489,25 @@ pub trait WindowMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.resizeBy(x, y)` (lib.dom.d.ts line 41581).
-  fn resize_by(
+  fn resize_by<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.resizeTo(width, height)` (lib.dom.d.ts line 41587).
-  fn resize_to(
+  fn resize_to<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    width: &crate::rust::ex::Ex<'s, A0>,
+    height: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -619,10 +638,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
   > {
     self.read_member("menubar")
   }
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "name", value)
   }
@@ -806,9 +829,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
   > {
     self.read_member("visualViewport")
   }
-  fn cancel_idle_callback(
+  fn cancel_idle_callback<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    handle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    handle: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -847,19 +872,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
     self.call_method("getSelection", std::vec::Vec::new(), &[])
   }
   #[cfg(feature = "dom-css")]
-  fn match_media(
+  fn match_media<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    query: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    query: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::media_query_list::MediaQueryList>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("matchMedia", std::vec![query.expr().clone()], query.refs())
   }
-  fn move_by(
+  fn move_by<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -870,10 +898,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
       &[x.refs(), y.refs()].concat(),
     )
   }
-  fn move_to(
+  fn move_to<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -892,10 +923,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
   > {
     self.call_method("print", std::vec::Vec::new(), &[])
   }
-  fn resize_by(
+  fn resize_by<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -906,10 +940,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
       &[x.refs(), y.refs()].concat(),
     )
   }
-  fn resize_to(
+  fn resize_to<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    width: &crate::rust::ex::Ex<'s, A0>,
+    height: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

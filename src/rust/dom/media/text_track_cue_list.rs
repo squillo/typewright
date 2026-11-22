@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `TextTrackCueList`.
 #[derive(Debug)]
@@ -45,9 +46,9 @@ pub trait TextTrackCueListMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.getCueById(id)` (lib.dom.d.ts line 36800).
-  fn get_cue_by_id(
+  fn get_cue_by_id<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -70,9 +71,9 @@ impl<
   > {
     self.read_member("length")
   }
-  fn get_cue_by_id(
+  fn get_cue_by_id<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,

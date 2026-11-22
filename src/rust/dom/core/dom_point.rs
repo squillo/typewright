@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `DOMPoint`.
 #[derive(Debug)]
@@ -50,10 +51,14 @@ pub trait DomPointMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.w = value;` (lib.dom.d.ts line 11799).
-  fn set_w<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_w<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.x` (lib.dom.d.ts line 11805).
   fn x(
@@ -63,10 +68,14 @@ pub trait DomPointMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.x = value;` (lib.dom.d.ts line 11805).
-  fn set_x<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_x<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.y` (lib.dom.d.ts line 11811).
   fn y(
@@ -76,10 +85,14 @@ pub trait DomPointMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.y = value;` (lib.dom.d.ts line 11811).
-  fn set_y<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_y<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.z` (lib.dom.d.ts line 11817).
   fn z(
@@ -89,10 +102,14 @@ pub trait DomPointMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.z = value;` (lib.dom.d.ts line 11817).
-  fn set_z<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_z<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -107,10 +124,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_point::Dom
   > {
     self.read_member("w")
   }
-  fn set_w<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_w<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "w", value)
   }
@@ -122,10 +143,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_point::Dom
   > {
     self.read_member("x")
   }
-  fn set_x<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_x<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "x", value)
   }
@@ -137,10 +162,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_point::Dom
   > {
     self.read_member("y")
   }
-  fn set_y<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_y<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "y", value)
   }
@@ -152,10 +181,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_point::Dom
   > {
     self.read_member("z")
   }
-  fn set_z<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_z<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "z", value)
   }

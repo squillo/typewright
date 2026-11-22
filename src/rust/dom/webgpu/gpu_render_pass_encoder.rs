@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `GPURenderPassEncoder`.
 #[derive(Debug)]
@@ -64,9 +65,11 @@ impl crate::rust::instance_class::InstanceClass for GpuRenderPassEncoder {
 /// (`GpuRenderPassEncoderMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait GpuRenderPassEncoderMembers<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.beginOcclusionQuery(query_index)` (lib.dom.d.ts line 16024).
-  fn begin_occlusion_query(
+  fn begin_occlusion_query<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    query_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    query_index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -86,33 +89,47 @@ pub trait GpuRenderPassEncoderMembers<'s>: crate::rust::member_seal::MemberSeal 
     crate::error::build_error::BuildError,
   >;
   /// `self.setScissorRect(x, y, width, height)` (lib.dom.d.ts line 16054).
-  fn set_scissor_rect(
+  fn set_scissor_rect<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    width: &crate::rust::ex::Ex<'s, A2>,
+    height: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.setStencilReference(reference)` (lib.dom.d.ts line 16060).
-  fn set_stencil_reference(
+  fn set_stencil_reference<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    reference: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    reference: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.setViewport(x, y, width, height, min_depth, max_depth)` (lib.dom.d.ts line 16066).
-  fn set_viewport(
+  fn set_viewport<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    min_depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    max_depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    width: &crate::rust::ex::Ex<'s, A2>,
+    height: &crate::rust::ex::Ex<'s, A3>,
+    min_depth: &crate::rust::ex::Ex<'s, A4>,
+    max_depth: &crate::rust::ex::Ex<'s, A5>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -126,9 +143,11 @@ impl<
     >,
 > GpuRenderPassEncoderMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
-  fn begin_occlusion_query(
+  fn begin_occlusion_query<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    query_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    query_index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -155,12 +174,17 @@ impl<
   > {
     self.call_method("endOcclusionQuery", std::vec::Vec::new(), &[])
   }
-  fn set_scissor_rect(
+  fn set_scissor_rect<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    width: &crate::rust::ex::Ex<'s, A2>,
+    height: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -176,9 +200,11 @@ impl<
       &[x.refs(), y.refs(), width.refs(), height.refs()].concat(),
     )
   }
-  fn set_stencil_reference(
+  fn set_stencil_reference<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    reference: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    reference: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -189,14 +215,21 @@ impl<
       reference.refs(),
     )
   }
-  fn set_viewport(
+  fn set_viewport<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    min_depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    max_depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    width: &crate::rust::ex::Ex<'s, A2>,
+    height: &crate::rust::ex::Ex<'s, A3>,
+    min_depth: &crate::rust::ex::Ex<'s, A4>,
+    max_depth: &crate::rust::ex::Ex<'s, A5>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

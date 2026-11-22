@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `HTMLMediaElement`.
 #[derive(Debug)]
@@ -110,10 +111,14 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.autoplay = value;` (lib.dom.d.ts line 19393).
-  fn set_autoplay<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_autoplay<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.buffered` (lib.dom.d.ts line 19399).
   #[cfg(feature = "dom-media")]
@@ -131,10 +136,14 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.controls = value;` (lib.dom.d.ts line 19405).
-  fn set_controls<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_controls<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.crossOrigin` (lib.dom.d.ts line 19411).
   fn cross_origin(
@@ -144,13 +153,16 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.crossOrigin = value;` (lib.dom.d.ts line 19411).
-  fn set_cross_origin<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cross_origin<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.currentSrc` (lib.dom.d.ts line 19417).
   fn current_src(
@@ -167,10 +179,14 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.currentTime = value;` (lib.dom.d.ts line 19423).
-  fn set_current_time<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_current_time<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.defaultMuted` (lib.dom.d.ts line 19429).
   fn default_muted(
@@ -180,10 +196,14 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.defaultMuted = value;` (lib.dom.d.ts line 19429).
-  fn set_default_muted<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_default_muted<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.defaultPlaybackRate` (lib.dom.d.ts line 19435).
   fn default_playback_rate(
@@ -193,10 +213,14 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.defaultPlaybackRate = value;` (lib.dom.d.ts line 19435).
-  fn set_default_playback_rate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_default_playback_rate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.disableRemotePlayback` (lib.dom.d.ts line 19441).
   fn disable_remote_playback(
@@ -206,10 +230,14 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.disableRemotePlayback = value;` (lib.dom.d.ts line 19441).
-  fn set_disable_remote_playback<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_disable_remote_playback<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.duration` (lib.dom.d.ts line 19447).
   fn duration(
@@ -244,10 +272,14 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.loop = value;` (lib.dom.d.ts line 19465).
-  fn set_loop<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_loop<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.mediaKeys` (lib.dom.d.ts line 19472).
   #[cfg(feature = "dom-media")]
@@ -268,10 +300,14 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.muted = value;` (lib.dom.d.ts line 19478).
-  fn set_muted<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_muted<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.networkState` (lib.dom.d.ts line 19484).
   fn network_state(
@@ -295,10 +331,14 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.playbackRate = value;` (lib.dom.d.ts line 19500).
-  fn set_playback_rate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_playback_rate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.played` (lib.dom.d.ts line 19506).
   #[cfg(feature = "dom-media")]
@@ -316,10 +356,14 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.preservesPitch = value;` (lib.dom.d.ts line 19518).
-  fn set_preserves_pitch<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_preserves_pitch<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.readyState` (lib.dom.d.ts line 19524).
   fn ready_state(
@@ -366,10 +410,14 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.src = value;` (lib.dom.d.ts line 19555).
-  fn set_src<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_src<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.textTracks` (lib.dom.d.ts line 19567).
   #[cfg(feature = "dom-media")]
@@ -387,15 +435,19 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.volume = value;` (lib.dom.d.ts line 19573).
-  fn set_volume<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_volume<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.fastSeek(time)` (lib.dom.d.ts line 19591).
-  fn fast_seek(
+  fn fast_seek<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    time: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -429,10 +481,14 @@ impl<
   > {
     self.read_member("autoplay")
   }
-  fn set_autoplay<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_autoplay<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "autoplay", value)
   }
@@ -453,10 +509,14 @@ impl<
   > {
     self.read_member("controls")
   }
-  fn set_controls<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_controls<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "controls", value)
   }
@@ -468,13 +528,16 @@ impl<
   > {
     self.read_member("crossOrigin")
   }
-  fn set_cross_origin<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cross_origin<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "crossOrigin", value)
   }
@@ -494,10 +557,14 @@ impl<
   > {
     self.read_member("currentTime")
   }
-  fn set_current_time<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_current_time<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "currentTime", value)
   }
@@ -509,10 +576,14 @@ impl<
   > {
     self.read_member("defaultMuted")
   }
-  fn set_default_muted<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_default_muted<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "defaultMuted", value)
   }
@@ -524,10 +595,14 @@ impl<
   > {
     self.read_member("defaultPlaybackRate")
   }
-  fn set_default_playback_rate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_default_playback_rate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "defaultPlaybackRate", value)
   }
@@ -539,10 +614,14 @@ impl<
   > {
     self.read_member("disableRemotePlayback")
   }
-  fn set_disable_remote_playback<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_disable_remote_playback<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "disableRemotePlayback", value)
   }
@@ -582,10 +661,14 @@ impl<
   > {
     self.read_member("loop")
   }
-  fn set_loop<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_loop<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "loop", value)
   }
@@ -609,10 +692,14 @@ impl<
   > {
     self.read_member("muted")
   }
-  fn set_muted<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_muted<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "muted", value)
   }
@@ -640,10 +727,14 @@ impl<
   > {
     self.read_member("playbackRate")
   }
-  fn set_playback_rate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_playback_rate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "playbackRate", value)
   }
@@ -664,10 +755,14 @@ impl<
   > {
     self.read_member("preservesPitch")
   }
-  fn set_preserves_pitch<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_preserves_pitch<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "preservesPitch", value)
   }
@@ -721,10 +816,14 @@ impl<
   > {
     self.read_member("src")
   }
-  fn set_src<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_src<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "src", value)
   }
@@ -745,16 +844,20 @@ impl<
   > {
     self.read_member("volume")
   }
-  fn set_volume<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_volume<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "volume", value)
   }
-  fn fast_seek(
+  fn fast_seek<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    time: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

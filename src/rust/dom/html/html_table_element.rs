@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `HTMLTableElement`.
 #[derive(Debug)]
@@ -115,15 +116,18 @@ pub trait HtmlTableElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.caption = value;` (lib.dom.d.ts line 21020).
-  fn set_caption<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_caption<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.tFoot` (lib.dom.d.ts line 21073).
   fn t_foot(
@@ -138,15 +142,18 @@ pub trait HtmlTableElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.tFoot = value;` (lib.dom.d.ts line 21073).
-  fn set_t_foot<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_t_foot<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.tHead` (lib.dom.d.ts line 21079).
   fn t_head(
@@ -161,15 +168,18 @@ pub trait HtmlTableElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.tHead = value;` (lib.dom.d.ts line 21079).
-  fn set_t_head<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_t_head<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.createCaption()` (lib.dom.d.ts line 21092).
   fn create_caption(
@@ -219,9 +229,9 @@ pub trait HtmlTableElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.deleteRow(index)` (lib.dom.d.ts line 21122).
-  fn delete_row(
+  fn delete_row<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -260,15 +270,18 @@ impl<
   > {
     self.read_member("caption")
   }
-  fn set_caption<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_caption<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "caption", value)
   }
@@ -285,15 +298,18 @@ impl<
   > {
     self.read_member("tFoot")
   }
-  fn set_t_foot<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_t_foot<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "tFoot", value)
   }
@@ -310,15 +326,18 @@ impl<
   > {
     self.read_member("tHead")
   }
-  fn set_t_head<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_t_head<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "tHead", value)
   }
@@ -374,9 +393,9 @@ impl<
   > {
     self.call_method("deleteCaption", std::vec::Vec::new(), &[])
   }
-  fn delete_row(
+  fn delete_row<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

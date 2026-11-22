@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `DOMStringList`.
 #[derive(Debug)]
@@ -45,17 +46,17 @@ pub trait DomStringListMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.contains(string)` (lib.dom.d.ts line 12112).
-  fn contains(
+  fn contains<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    string: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    string: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.item(index)` (lib.dom.d.ts line 12118).
-  fn item(
+  fn item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
@@ -73,18 +74,18 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_string_lis
   > {
     self.read_member("length")
   }
-  fn contains(
+  fn contains<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    string: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    string: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("contains", std::vec![string.expr().clone()], string.refs())
   }
-  fn item(
+  fn item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,

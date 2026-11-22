@@ -5,6 +5,7 @@
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the generator of the two lib tables, appended last.
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the areas and the generated markers, appended last.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the member traits, the exclusions and the prelude, appended last.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): `assignable_line` declared, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -152,3 +153,5 @@ pub mod render_member_trait;
 pub mod render_members_doc;
 pub mod render_prelude;
 pub mod render_shared_members;
+// TW-7 (c)-3, appended LAST: the revision line of a generated file whose members take `Assignable` arguments.
+pub mod assignable_line;

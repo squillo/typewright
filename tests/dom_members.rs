@@ -1,5 +1,7 @@
 //! The generated members of lib.dom.d.ts (TW-7 (c)-2): a member trait's read, write and calls print the member
 //! they name, and a type two owners offer one name on gets an inherent method that settles which one is meant.
+//! (c)-3: an argument is any value `Assignable` to its parameter, a subtype or a non-null value where `T | null` is
+//! wanted.
 //!
 //! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
@@ -8,6 +10,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T22:51:49Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-22T01:03:12Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): the argument rule's test, appended LAST.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -47,6 +50,22 @@ const MEMBERS_TS: &str = r#"(function () {
     target.id = 'main';
     const bare = target.hasAttributes();
     const titled = target.hasAttribute('title');
+  }, true);
+})();
+"#;
+
+/// The argument rule's program, byte for byte.
+#[cfg(feature = "dom-all")]
+const ASSIGNABLE_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof HTMLDivElement)) {
+      return;
+    }
+    const sent = target.dispatchEvent(event);
+    const same = target.isEqualNode(target);
+    const shadow = target.shadowRoot;
+    const again = target.isEqualNode(shadow);
   }, true);
 })();
 "#;
@@ -148,6 +167,55 @@ fn a_name_two_owners_offer_is_an_inherent_method_of_the_type_that_reaches_both()
   std::assert_eq!(
     typewright::domain::compile_native::compile_native(&module).ts(),
     SHARED_TS
+  );
+  std::result::Result::Ok(())
+}
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn an_argument_is_any_value_assignable_to_its_parameter()
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
+  // Test: `dispatchEvent(event: Event)` takes the click's `MouseEvent`; `isEqualNode(otherNode: Node | null)` takes
+  // the non-null `HTMLDivElement` and the `ShadowRoot | null` its `shadowRoot` reads; each prints the argument as
+  // written.
+  // Justification: these are the three rules `Assignable` adds (a subtype, `T <: T | null`, and a nullable subtype
+  // for a nullable ancestor); without them each call would need a cast TypeScript does not.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let div = h
+            .guard_instance_of::<_, typewright::rust::dom::html::html_div_element::HtmlDivElement>(
+              &target,
+            )?;
+          let sent = typewright::rust::dom::core::event_target::EventTargetMembers::dispatch_event(
+            &*div, &**event,
+          )?;
+          h.constant("sent", &sent)?;
+          let same = typewright::rust::dom::core::node::NodeMembers::is_equal_node(&*div, &*div)?;
+          h.constant("same", &same)?;
+          let read = typewright::rust::dom::core::element::ElementMembers::shadow_root(&*div)?;
+          let shadow = h.constant("shadow", &read)?;
+          let again =
+            typewright::rust::dom::core::node::NodeMembers::is_equal_node(&*div, &*shadow)?;
+          h.constant("again", &again)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&module).ts(),
+    ASSIGNABLE_TS
   );
   std::result::Result::Ok(())
 }

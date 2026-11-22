@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `HTMLObjectElement`.
 #[derive(Debug)]
@@ -142,16 +143,24 @@ pub trait HtmlObjectElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.height = value;` (lib.dom.d.ts line 19904).
-  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_height<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.name = value;` (lib.dom.d.ts line 19912).
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.type` (lib.dom.d.ts line 19920).
   fn type_(
@@ -161,10 +170,14 @@ pub trait HtmlObjectElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.type = value;` (lib.dom.d.ts line 19920).
-  fn set_type<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_type<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.validationMessage` (lib.dom.d.ts line 19933).
   fn validation_message(
@@ -188,10 +201,14 @@ pub trait HtmlObjectElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.width = value;` (lib.dom.d.ts line 19947).
-  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_width<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.willValidate` (lib.dom.d.ts line 19953).
   fn will_validate(
@@ -222,9 +239,11 @@ pub trait HtmlObjectElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.setCustomValidity(error)` (lib.dom.d.ts line 19977).
-  fn set_custom_validity(
+  fn set_custom_validity<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    error: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    error: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -280,17 +299,25 @@ impl<
   > {
     self.read_member("height")
   }
-  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_height<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "height", value)
   }
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "name", value)
   }
@@ -302,10 +329,14 @@ impl<
   > {
     self.read_member("type")
   }
-  fn set_type<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_type<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "type", value)
   }
@@ -333,10 +364,14 @@ impl<
   > {
     self.read_member("width")
   }
-  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_width<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "width", value)
   }
@@ -372,9 +407,11 @@ impl<
   > {
     self.call_method("reportValidity", std::vec::Vec::new(), &[])
   }
-  fn set_custom_validity(
+  fn set_custom_validity<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    error: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    error: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

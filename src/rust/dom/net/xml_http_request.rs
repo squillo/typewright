@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `XMLHttpRequest`.
 #[derive(Debug)]
@@ -96,10 +97,14 @@ pub trait XmlHttpRequestMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.timeout = value;` (lib.dom.d.ts line 42009).
-  fn set_timeout<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_timeout<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.upload` (lib.dom.d.ts line 42015).
   fn upload(
@@ -116,10 +121,14 @@ pub trait XmlHttpRequestMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.withCredentials = value;` (lib.dom.d.ts line 42021).
-  fn set_with_credentials<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_with_credentials<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.abort()` (lib.dom.d.ts line 42027).
   fn abort(
@@ -136,26 +145,31 @@ pub trait XmlHttpRequestMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.getResponseHeader(name)` (lib.dom.d.ts line 42039).
-  fn get_response_header(
+  fn get_response_header<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.overrideMimeType(mime)` (lib.dom.d.ts line 42052).
-  fn override_mime_type(
+  fn override_mime_type<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    mime: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    mime: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.setRequestHeader(name, value)` (lib.dom.d.ts line 42064).
-  fn set_request_header(
+  fn set_request_header<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -221,10 +235,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::xml_http_reques
   > {
     self.read_member("timeout")
   }
-  fn set_timeout<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_timeout<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "timeout", value)
   }
@@ -244,10 +262,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::xml_http_reques
   > {
     self.read_member("withCredentials")
   }
-  fn set_with_credentials<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_with_credentials<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "withCredentials", value)
   }
@@ -267,9 +289,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::xml_http_reques
   > {
     self.call_method("getAllResponseHeaders", std::vec::Vec::new(), &[])
   }
-  fn get_response_header(
+  fn get_response_header<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
@@ -280,9 +304,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::xml_http_reques
       name.refs(),
     )
   }
-  fn override_mime_type(
+  fn override_mime_type<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    mime: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    mime: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -293,10 +319,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::xml_http_reques
       mime.refs(),
     )
   }
-  fn set_request_header(
+  fn set_request_header<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

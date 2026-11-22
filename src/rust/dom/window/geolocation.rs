@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `Geolocation`.
 #[derive(Debug)]
@@ -38,9 +39,9 @@ impl crate::rust::instance_class::InstanceClass for Geolocation {
 /// (`GeolocationMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait GeolocationMembers<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.clearWatch(watch_id)` (lib.dom.d.ts line 16508).
-  fn clear_watch(
+  fn clear_watch<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    watch_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    watch_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -50,9 +51,9 @@ pub trait GeolocationMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::geolocation::Geolocation>>
   GeolocationMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
-  fn clear_watch(
+  fn clear_watch<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    watch_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    watch_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

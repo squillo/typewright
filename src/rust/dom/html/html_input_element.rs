@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `HTMLInputElement`.
 #[derive(Debug)]
@@ -113,10 +114,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.accept = value;` (lib.dom.d.ts line 18755).
-  fn set_accept<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_accept<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.alt` (lib.dom.d.ts line 18763).
   fn alt(
@@ -126,10 +131,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.alt = value;` (lib.dom.d.ts line 18763).
-  fn set_alt<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_alt<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.capture` (lib.dom.d.ts line 18775).
   fn capture(
@@ -139,10 +148,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.capture = value;` (lib.dom.d.ts line 18775).
-  fn set_capture<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_capture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.checked` (lib.dom.d.ts line 18781).
   fn checked(
@@ -152,10 +165,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.checked = value;` (lib.dom.d.ts line 18781).
-  fn set_checked<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_checked<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.defaultChecked` (lib.dom.d.ts line 18787).
   fn default_checked(
@@ -165,10 +182,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.defaultChecked = value;` (lib.dom.d.ts line 18787).
-  fn set_default_checked<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_default_checked<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.defaultValue` (lib.dom.d.ts line 18793).
   fn default_value(
@@ -178,10 +199,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.defaultValue = value;` (lib.dom.d.ts line 18793).
-  fn set_default_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_default_value<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.dirName` (lib.dom.d.ts line 18799).
   fn dir_name(
@@ -191,10 +216,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.dirName = value;` (lib.dom.d.ts line 18799).
-  fn set_dir_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_dir_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.disabled` (lib.dom.d.ts line 18805).
   fn disabled(
@@ -204,10 +233,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.disabled = value;` (lib.dom.d.ts line 18805).
-  fn set_disabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_disabled<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.files` (lib.dom.d.ts line 18811).
   #[cfg(feature = "dom-files-storage")]
@@ -222,13 +255,16 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
   >;
   /// `self.files = value;` (lib.dom.d.ts line 18811).
   #[cfg(feature = "dom-files-storage")]
-  fn set_files<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_files<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::files_storage::file_list::FileList>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::files_storage::file_list::FileList>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.form` (lib.dom.d.ts line 18817).
   fn form(
@@ -255,10 +291,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.formEnctype = value;` (lib.dom.d.ts line 18829).
-  fn set_form_enctype<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_enctype<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.formMethod` (lib.dom.d.ts line 18835).
   fn form_method(
@@ -268,10 +308,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.formMethod = value;` (lib.dom.d.ts line 18835).
-  fn set_form_method<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_method<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.formNoValidate` (lib.dom.d.ts line 18841).
   fn form_no_validate(
@@ -281,10 +325,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.formNoValidate = value;` (lib.dom.d.ts line 18841).
-  fn set_form_no_validate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_no_validate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.formTarget` (lib.dom.d.ts line 18847).
   fn form_target(
@@ -294,10 +342,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.formTarget = value;` (lib.dom.d.ts line 18847).
-  fn set_form_target<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_target<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.height` (lib.dom.d.ts line 18853).
   fn height(
@@ -307,10 +359,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.height = value;` (lib.dom.d.ts line 18853).
-  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_height<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.indeterminate` (lib.dom.d.ts line 18859).
   fn indeterminate(
@@ -320,10 +376,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.indeterminate = value;` (lib.dom.d.ts line 18859).
-  fn set_indeterminate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_indeterminate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.list` (lib.dom.d.ts line 18871).
   fn list(
@@ -345,10 +405,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.max = value;` (lib.dom.d.ts line 18877).
-  fn set_max<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_max<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.maxLength` (lib.dom.d.ts line 18883).
   fn max_length(
@@ -358,10 +422,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.maxLength = value;` (lib.dom.d.ts line 18883).
-  fn set_max_length<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_max_length<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.min` (lib.dom.d.ts line 18889).
   fn min(
@@ -371,10 +439,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.min = value;` (lib.dom.d.ts line 18889).
-  fn set_min<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_min<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.minLength` (lib.dom.d.ts line 18895).
   fn min_length(
@@ -384,10 +456,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.minLength = value;` (lib.dom.d.ts line 18895).
-  fn set_min_length<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_min_length<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.multiple` (lib.dom.d.ts line 18901).
   fn multiple(
@@ -397,16 +473,24 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.multiple = value;` (lib.dom.d.ts line 18901).
-  fn set_multiple<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_multiple<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.name = value;` (lib.dom.d.ts line 18907).
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.pattern` (lib.dom.d.ts line 18913).
   fn pattern(
@@ -416,10 +500,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.pattern = value;` (lib.dom.d.ts line 18913).
-  fn set_pattern<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_pattern<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.placeholder` (lib.dom.d.ts line 18919).
   fn placeholder(
@@ -429,10 +517,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.placeholder = value;` (lib.dom.d.ts line 18919).
-  fn set_placeholder<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_placeholder<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.readOnly` (lib.dom.d.ts line 18925).
   fn read_only(
@@ -442,10 +534,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.readOnly = value;` (lib.dom.d.ts line 18925).
-  fn set_read_only<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_read_only<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.required` (lib.dom.d.ts line 18931).
   fn required(
@@ -455,10 +551,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.required = value;` (lib.dom.d.ts line 18931).
-  fn set_required<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_required<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.selectionEnd` (lib.dom.d.ts line 18943).
   fn selection_end(
@@ -468,13 +568,16 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.selectionEnd = value;` (lib.dom.d.ts line 18943).
-  fn set_selection_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_selection_end<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.selectionStart` (lib.dom.d.ts line 18949).
   fn selection_start(
@@ -484,13 +587,16 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.selectionStart = value;` (lib.dom.d.ts line 18949).
-  fn set_selection_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_selection_start<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.size` (lib.dom.d.ts line 18955).
   fn size(
@@ -500,10 +606,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.size = value;` (lib.dom.d.ts line 18955).
-  fn set_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_size<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.src` (lib.dom.d.ts line 18961).
   fn src(
@@ -513,10 +623,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.src = value;` (lib.dom.d.ts line 18961).
-  fn set_src<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_src<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.step` (lib.dom.d.ts line 18967).
   fn step(
@@ -526,10 +640,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.step = value;` (lib.dom.d.ts line 18967).
-  fn set_step<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_step<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.type` (lib.dom.d.ts line 18973).
   fn type_(
@@ -539,10 +657,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.type = value;` (lib.dom.d.ts line 18973).
-  fn set_type<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_type<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.validationMessage` (lib.dom.d.ts line 18981).
   fn validation_message(
@@ -566,10 +688,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.value = value;` (lib.dom.d.ts line 18993).
-  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.valueAsNumber` (lib.dom.d.ts line 19005).
   fn value_as_number(
@@ -579,10 +705,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.valueAsNumber = value;` (lib.dom.d.ts line 19005).
-  fn set_value_as_number<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value_as_number<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.webkitdirectory` (lib.dom.d.ts line 19017).
   fn webkitdirectory(
@@ -592,10 +722,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.webkitdirectory = value;` (lib.dom.d.ts line 19017).
-  fn set_webkitdirectory<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_webkitdirectory<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.width` (lib.dom.d.ts line 19023).
   fn width(
@@ -605,10 +739,14 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.width = value;` (lib.dom.d.ts line 19023).
-  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_width<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.willValidate` (lib.dom.d.ts line 19029).
   fn will_validate(
@@ -639,9 +777,11 @@ pub trait HtmlInputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.setCustomValidity(error)` (lib.dom.d.ts line 19053).
-  fn set_custom_validity(
+  fn set_custom_validity<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    error: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    error: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -668,10 +808,14 @@ impl<
   > {
     self.read_member("accept")
   }
-  fn set_accept<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_accept<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "accept", value)
   }
@@ -683,10 +827,14 @@ impl<
   > {
     self.read_member("alt")
   }
-  fn set_alt<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_alt<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "alt", value)
   }
@@ -698,10 +846,14 @@ impl<
   > {
     self.read_member("capture")
   }
-  fn set_capture<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_capture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "capture", value)
   }
@@ -713,10 +865,14 @@ impl<
   > {
     self.read_member("checked")
   }
-  fn set_checked<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_checked<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "checked", value)
   }
@@ -728,10 +884,14 @@ impl<
   > {
     self.read_member("defaultChecked")
   }
-  fn set_default_checked<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_default_checked<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "defaultChecked", value)
   }
@@ -743,10 +903,14 @@ impl<
   > {
     self.read_member("defaultValue")
   }
-  fn set_default_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_default_value<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "defaultValue", value)
   }
@@ -758,10 +922,14 @@ impl<
   > {
     self.read_member("dirName")
   }
-  fn set_dir_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_dir_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "dirName", value)
   }
@@ -773,10 +941,14 @@ impl<
   > {
     self.read_member("disabled")
   }
-  fn set_disabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_disabled<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "disabled", value)
   }
@@ -793,13 +965,16 @@ impl<
     self.read_member("files")
   }
   #[cfg(feature = "dom-files-storage")]
-  fn set_files<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_files<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::files_storage::file_list::FileList>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::files_storage::file_list::FileList>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "files", value)
   }
@@ -830,10 +1005,14 @@ impl<
   > {
     self.read_member("formEnctype")
   }
-  fn set_form_enctype<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_enctype<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "formEnctype", value)
   }
@@ -845,10 +1024,14 @@ impl<
   > {
     self.read_member("formMethod")
   }
-  fn set_form_method<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_method<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "formMethod", value)
   }
@@ -860,10 +1043,14 @@ impl<
   > {
     self.read_member("formNoValidate")
   }
-  fn set_form_no_validate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_no_validate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "formNoValidate", value)
   }
@@ -875,10 +1062,14 @@ impl<
   > {
     self.read_member("formTarget")
   }
-  fn set_form_target<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_form_target<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "formTarget", value)
   }
@@ -890,10 +1081,14 @@ impl<
   > {
     self.read_member("height")
   }
-  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_height<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "height", value)
   }
@@ -905,10 +1100,14 @@ impl<
   > {
     self.read_member("indeterminate")
   }
-  fn set_indeterminate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_indeterminate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "indeterminate", value)
   }
@@ -933,10 +1132,14 @@ impl<
   > {
     self.read_member("max")
   }
-  fn set_max<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_max<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "max", value)
   }
@@ -948,10 +1151,14 @@ impl<
   > {
     self.read_member("maxLength")
   }
-  fn set_max_length<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_max_length<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "maxLength", value)
   }
@@ -963,10 +1170,14 @@ impl<
   > {
     self.read_member("min")
   }
-  fn set_min<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_min<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "min", value)
   }
@@ -978,10 +1189,14 @@ impl<
   > {
     self.read_member("minLength")
   }
-  fn set_min_length<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_min_length<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "minLength", value)
   }
@@ -993,17 +1208,25 @@ impl<
   > {
     self.read_member("multiple")
   }
-  fn set_multiple<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_multiple<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "multiple", value)
   }
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "name", value)
   }
@@ -1015,10 +1238,14 @@ impl<
   > {
     self.read_member("pattern")
   }
-  fn set_pattern<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_pattern<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "pattern", value)
   }
@@ -1030,10 +1257,14 @@ impl<
   > {
     self.read_member("placeholder")
   }
-  fn set_placeholder<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_placeholder<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "placeholder", value)
   }
@@ -1045,10 +1276,14 @@ impl<
   > {
     self.read_member("readOnly")
   }
-  fn set_read_only<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_read_only<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "readOnly", value)
   }
@@ -1060,10 +1295,14 @@ impl<
   > {
     self.read_member("required")
   }
-  fn set_required<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_required<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "required", value)
   }
@@ -1075,13 +1314,16 @@ impl<
   > {
     self.read_member("selectionEnd")
   }
-  fn set_selection_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_selection_end<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "selectionEnd", value)
   }
@@ -1093,13 +1335,16 @@ impl<
   > {
     self.read_member("selectionStart")
   }
-  fn set_selection_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_selection_start<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "selectionStart", value)
   }
@@ -1111,10 +1356,14 @@ impl<
   > {
     self.read_member("size")
   }
-  fn set_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_size<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "size", value)
   }
@@ -1126,10 +1375,14 @@ impl<
   > {
     self.read_member("src")
   }
-  fn set_src<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_src<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "src", value)
   }
@@ -1141,10 +1394,14 @@ impl<
   > {
     self.read_member("step")
   }
-  fn set_step<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_step<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "step", value)
   }
@@ -1156,10 +1413,14 @@ impl<
   > {
     self.read_member("type")
   }
-  fn set_type<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_type<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "type", value)
   }
@@ -1187,10 +1448,14 @@ impl<
   > {
     self.read_member("value")
   }
-  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "value", value)
   }
@@ -1202,10 +1467,14 @@ impl<
   > {
     self.read_member("valueAsNumber")
   }
-  fn set_value_as_number<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value_as_number<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "valueAsNumber", value)
   }
@@ -1217,10 +1486,14 @@ impl<
   > {
     self.read_member("webkitdirectory")
   }
-  fn set_webkitdirectory<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_webkitdirectory<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "webkitdirectory", value)
   }
@@ -1232,10 +1505,14 @@ impl<
   > {
     self.read_member("width")
   }
-  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_width<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "width", value)
   }
@@ -1271,9 +1548,11 @@ impl<
   > {
     self.call_method("select", std::vec::Vec::new(), &[])
   }
-  fn set_custom_validity(
+  fn set_custom_validity<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    error: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    error: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

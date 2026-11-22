@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `ARIAMixin`.
 #[derive(Debug)]
@@ -33,10 +34,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaActiveDescendantElement = value;` (lib.dom.d.ts line 3242).
-  fn set_aria_active_descendant_element<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_active_descendant_element<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::element::Element>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaAtomic` (lib.dom.d.ts line 3244).
   fn aria_atomic(
@@ -46,13 +53,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaAtomic = value;` (lib.dom.d.ts line 3244).
-  fn set_aria_atomic<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_atomic<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaAutoComplete` (lib.dom.d.ts line 3246).
   fn aria_auto_complete(
@@ -62,13 +72,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaAutoComplete = value;` (lib.dom.d.ts line 3246).
-  fn set_aria_auto_complete<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_auto_complete<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaBrailleLabel` (lib.dom.d.ts line 3248).
   fn aria_braille_label(
@@ -78,13 +91,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaBrailleLabel = value;` (lib.dom.d.ts line 3248).
-  fn set_aria_braille_label<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_braille_label<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaBrailleRoleDescription` (lib.dom.d.ts line 3250).
   fn aria_braille_role_description(
@@ -94,13 +110,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaBrailleRoleDescription = value;` (lib.dom.d.ts line 3250).
-  fn set_aria_braille_role_description<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_braille_role_description<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaBusy` (lib.dom.d.ts line 3252).
   fn aria_busy(
@@ -110,13 +129,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaBusy = value;` (lib.dom.d.ts line 3252).
-  fn set_aria_busy<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_busy<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaChecked` (lib.dom.d.ts line 3254).
   fn aria_checked(
@@ -126,13 +148,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaChecked = value;` (lib.dom.d.ts line 3254).
-  fn set_aria_checked<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_checked<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaColCount` (lib.dom.d.ts line 3256).
   fn aria_col_count(
@@ -142,13 +167,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaColCount = value;` (lib.dom.d.ts line 3256).
-  fn set_aria_col_count<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_col_count<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaColIndex` (lib.dom.d.ts line 3258).
   fn aria_col_index(
@@ -158,13 +186,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaColIndex = value;` (lib.dom.d.ts line 3258).
-  fn set_aria_col_index<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_col_index<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaColIndexText` (lib.dom.d.ts line 3260).
   fn aria_col_index_text(
@@ -174,13 +205,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaColIndexText = value;` (lib.dom.d.ts line 3260).
-  fn set_aria_col_index_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_col_index_text<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaColSpan` (lib.dom.d.ts line 3262).
   fn aria_col_span(
@@ -190,13 +224,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaColSpan = value;` (lib.dom.d.ts line 3262).
-  fn set_aria_col_span<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_col_span<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaCurrent` (lib.dom.d.ts line 3266).
   fn aria_current(
@@ -206,13 +243,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaCurrent = value;` (lib.dom.d.ts line 3266).
-  fn set_aria_current<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_current<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaDescription` (lib.dom.d.ts line 3270).
   fn aria_description(
@@ -222,13 +262,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaDescription = value;` (lib.dom.d.ts line 3270).
-  fn set_aria_description<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_description<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaDisabled` (lib.dom.d.ts line 3274).
   fn aria_disabled(
@@ -238,13 +281,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaDisabled = value;` (lib.dom.d.ts line 3274).
-  fn set_aria_disabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_disabled<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaExpanded` (lib.dom.d.ts line 3278).
   fn aria_expanded(
@@ -254,13 +300,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaExpanded = value;` (lib.dom.d.ts line 3278).
-  fn set_aria_expanded<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_expanded<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaHasPopup` (lib.dom.d.ts line 3282).
   fn aria_has_popup(
@@ -270,13 +319,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaHasPopup = value;` (lib.dom.d.ts line 3282).
-  fn set_aria_has_popup<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_has_popup<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaHidden` (lib.dom.d.ts line 3284).
   fn aria_hidden(
@@ -286,13 +338,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaHidden = value;` (lib.dom.d.ts line 3284).
-  fn set_aria_hidden<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_hidden<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaInvalid` (lib.dom.d.ts line 3286).
   fn aria_invalid(
@@ -302,13 +357,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaInvalid = value;` (lib.dom.d.ts line 3286).
-  fn set_aria_invalid<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_invalid<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaKeyShortcuts` (lib.dom.d.ts line 3288).
   fn aria_key_shortcuts(
@@ -318,13 +376,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaKeyShortcuts = value;` (lib.dom.d.ts line 3288).
-  fn set_aria_key_shortcuts<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_key_shortcuts<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaLabel` (lib.dom.d.ts line 3290).
   fn aria_label(
@@ -334,13 +395,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaLabel = value;` (lib.dom.d.ts line 3290).
-  fn set_aria_label<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_label<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaLevel` (lib.dom.d.ts line 3294).
   fn aria_level(
@@ -350,13 +414,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaLevel = value;` (lib.dom.d.ts line 3294).
-  fn set_aria_level<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_level<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaLive` (lib.dom.d.ts line 3296).
   fn aria_live(
@@ -366,13 +433,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaLive = value;` (lib.dom.d.ts line 3296).
-  fn set_aria_live<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_live<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaModal` (lib.dom.d.ts line 3298).
   fn aria_modal(
@@ -382,13 +452,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaModal = value;` (lib.dom.d.ts line 3298).
-  fn set_aria_modal<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_modal<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaMultiLine` (lib.dom.d.ts line 3300).
   fn aria_multi_line(
@@ -398,13 +471,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaMultiLine = value;` (lib.dom.d.ts line 3300).
-  fn set_aria_multi_line<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_multi_line<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaMultiSelectable` (lib.dom.d.ts line 3302).
   fn aria_multi_selectable(
@@ -414,13 +490,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaMultiSelectable = value;` (lib.dom.d.ts line 3302).
-  fn set_aria_multi_selectable<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_multi_selectable<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaOrientation` (lib.dom.d.ts line 3304).
   fn aria_orientation(
@@ -430,13 +509,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaOrientation = value;` (lib.dom.d.ts line 3304).
-  fn set_aria_orientation<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_orientation<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaPlaceholder` (lib.dom.d.ts line 3308).
   fn aria_placeholder(
@@ -446,13 +528,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaPlaceholder = value;` (lib.dom.d.ts line 3308).
-  fn set_aria_placeholder<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_placeholder<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaPosInSet` (lib.dom.d.ts line 3310).
   fn aria_pos_in_set(
@@ -462,13 +547,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaPosInSet = value;` (lib.dom.d.ts line 3310).
-  fn set_aria_pos_in_set<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_pos_in_set<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaPressed` (lib.dom.d.ts line 3312).
   fn aria_pressed(
@@ -478,13 +566,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaPressed = value;` (lib.dom.d.ts line 3312).
-  fn set_aria_pressed<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_pressed<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaReadOnly` (lib.dom.d.ts line 3314).
   fn aria_read_only(
@@ -494,13 +585,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaReadOnly = value;` (lib.dom.d.ts line 3314).
-  fn set_aria_read_only<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_read_only<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaRelevant` (lib.dom.d.ts line 3316).
   fn aria_relevant(
@@ -510,13 +604,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaRelevant = value;` (lib.dom.d.ts line 3316).
-  fn set_aria_relevant<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_relevant<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaRequired` (lib.dom.d.ts line 3318).
   fn aria_required(
@@ -526,13 +623,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaRequired = value;` (lib.dom.d.ts line 3318).
-  fn set_aria_required<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_required<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaRoleDescription` (lib.dom.d.ts line 3320).
   fn aria_role_description(
@@ -542,13 +642,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaRoleDescription = value;` (lib.dom.d.ts line 3320).
-  fn set_aria_role_description<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_role_description<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaRowCount` (lib.dom.d.ts line 3322).
   fn aria_row_count(
@@ -558,13 +661,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaRowCount = value;` (lib.dom.d.ts line 3322).
-  fn set_aria_row_count<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_row_count<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaRowIndex` (lib.dom.d.ts line 3324).
   fn aria_row_index(
@@ -574,13 +680,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaRowIndex = value;` (lib.dom.d.ts line 3324).
-  fn set_aria_row_index<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_row_index<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaRowIndexText` (lib.dom.d.ts line 3326).
   fn aria_row_index_text(
@@ -590,13 +699,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaRowIndexText = value;` (lib.dom.d.ts line 3326).
-  fn set_aria_row_index_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_row_index_text<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaRowSpan` (lib.dom.d.ts line 3328).
   fn aria_row_span(
@@ -606,13 +718,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaRowSpan = value;` (lib.dom.d.ts line 3328).
-  fn set_aria_row_span<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_row_span<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaSelected` (lib.dom.d.ts line 3330).
   fn aria_selected(
@@ -622,13 +737,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaSelected = value;` (lib.dom.d.ts line 3330).
-  fn set_aria_selected<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_selected<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaSetSize` (lib.dom.d.ts line 3332).
   fn aria_set_size(
@@ -638,13 +756,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaSetSize = value;` (lib.dom.d.ts line 3332).
-  fn set_aria_set_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_set_size<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaSort` (lib.dom.d.ts line 3334).
   fn aria_sort(
@@ -654,13 +775,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaSort = value;` (lib.dom.d.ts line 3334).
-  fn set_aria_sort<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_sort<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaValueMax` (lib.dom.d.ts line 3336).
   fn aria_value_max(
@@ -670,13 +794,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaValueMax = value;` (lib.dom.d.ts line 3336).
-  fn set_aria_value_max<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_value_max<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaValueMin` (lib.dom.d.ts line 3338).
   fn aria_value_min(
@@ -686,13 +813,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaValueMin = value;` (lib.dom.d.ts line 3338).
-  fn set_aria_value_min<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_value_min<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaValueNow` (lib.dom.d.ts line 3340).
   fn aria_value_now(
@@ -702,13 +832,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaValueNow = value;` (lib.dom.d.ts line 3340).
-  fn set_aria_value_now<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_value_now<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.ariaValueText` (lib.dom.d.ts line 3342).
   fn aria_value_text(
@@ -718,13 +851,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ariaValueText = value;` (lib.dom.d.ts line 3342).
-  fn set_aria_value_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_value_text<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.role` (lib.dom.d.ts line 3344).
   fn role(
@@ -734,13 +870,16 @@ pub trait AriaMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.role = value;` (lib.dom.d.ts line 3344).
-  fn set_role<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_role<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -755,10 +894,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaActiveDescendantElement")
   }
-  fn set_aria_active_descendant_element<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_active_descendant_element<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::element::Element>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaActiveDescendantElement", value)
   }
@@ -770,13 +915,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaAtomic")
   }
-  fn set_aria_atomic<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_atomic<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaAtomic", value)
   }
@@ -788,13 +936,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaAutoComplete")
   }
-  fn set_aria_auto_complete<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_auto_complete<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaAutoComplete", value)
   }
@@ -806,13 +957,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaBrailleLabel")
   }
-  fn set_aria_braille_label<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_braille_label<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaBrailleLabel", value)
   }
@@ -824,13 +978,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaBrailleRoleDescription")
   }
-  fn set_aria_braille_role_description<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_braille_role_description<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaBrailleRoleDescription", value)
   }
@@ -842,13 +999,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaBusy")
   }
-  fn set_aria_busy<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_busy<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaBusy", value)
   }
@@ -860,13 +1020,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaChecked")
   }
-  fn set_aria_checked<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_checked<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaChecked", value)
   }
@@ -878,13 +1041,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaColCount")
   }
-  fn set_aria_col_count<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_col_count<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaColCount", value)
   }
@@ -896,13 +1062,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaColIndex")
   }
-  fn set_aria_col_index<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_col_index<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaColIndex", value)
   }
@@ -914,13 +1083,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaColIndexText")
   }
-  fn set_aria_col_index_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_col_index_text<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaColIndexText", value)
   }
@@ -932,13 +1104,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaColSpan")
   }
-  fn set_aria_col_span<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_col_span<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaColSpan", value)
   }
@@ -950,13 +1125,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaCurrent")
   }
-  fn set_aria_current<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_current<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaCurrent", value)
   }
@@ -968,13 +1146,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaDescription")
   }
-  fn set_aria_description<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_description<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaDescription", value)
   }
@@ -986,13 +1167,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaDisabled")
   }
-  fn set_aria_disabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_disabled<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaDisabled", value)
   }
@@ -1004,13 +1188,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaExpanded")
   }
-  fn set_aria_expanded<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_expanded<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaExpanded", value)
   }
@@ -1022,13 +1209,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaHasPopup")
   }
-  fn set_aria_has_popup<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_has_popup<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaHasPopup", value)
   }
@@ -1040,13 +1230,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaHidden")
   }
-  fn set_aria_hidden<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_hidden<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaHidden", value)
   }
@@ -1058,13 +1251,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaInvalid")
   }
-  fn set_aria_invalid<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_invalid<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaInvalid", value)
   }
@@ -1076,13 +1272,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaKeyShortcuts")
   }
-  fn set_aria_key_shortcuts<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_key_shortcuts<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaKeyShortcuts", value)
   }
@@ -1094,13 +1293,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaLabel")
   }
-  fn set_aria_label<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_label<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaLabel", value)
   }
@@ -1112,13 +1314,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaLevel")
   }
-  fn set_aria_level<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_level<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaLevel", value)
   }
@@ -1130,13 +1335,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaLive")
   }
-  fn set_aria_live<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_live<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaLive", value)
   }
@@ -1148,13 +1356,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaModal")
   }
-  fn set_aria_modal<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_modal<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaModal", value)
   }
@@ -1166,13 +1377,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaMultiLine")
   }
-  fn set_aria_multi_line<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_multi_line<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaMultiLine", value)
   }
@@ -1184,13 +1398,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaMultiSelectable")
   }
-  fn set_aria_multi_selectable<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_multi_selectable<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaMultiSelectable", value)
   }
@@ -1202,13 +1419,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaOrientation")
   }
-  fn set_aria_orientation<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_orientation<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaOrientation", value)
   }
@@ -1220,13 +1440,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaPlaceholder")
   }
-  fn set_aria_placeholder<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_placeholder<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaPlaceholder", value)
   }
@@ -1238,13 +1461,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaPosInSet")
   }
-  fn set_aria_pos_in_set<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_pos_in_set<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaPosInSet", value)
   }
@@ -1256,13 +1482,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaPressed")
   }
-  fn set_aria_pressed<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_pressed<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaPressed", value)
   }
@@ -1274,13 +1503,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaReadOnly")
   }
-  fn set_aria_read_only<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_read_only<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaReadOnly", value)
   }
@@ -1292,13 +1524,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaRelevant")
   }
-  fn set_aria_relevant<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_relevant<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaRelevant", value)
   }
@@ -1310,13 +1545,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaRequired")
   }
-  fn set_aria_required<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_required<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaRequired", value)
   }
@@ -1328,13 +1566,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaRoleDescription")
   }
-  fn set_aria_role_description<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_role_description<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaRoleDescription", value)
   }
@@ -1346,13 +1587,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaRowCount")
   }
-  fn set_aria_row_count<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_row_count<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaRowCount", value)
   }
@@ -1364,13 +1608,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaRowIndex")
   }
-  fn set_aria_row_index<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_row_index<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaRowIndex", value)
   }
@@ -1382,13 +1629,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaRowIndexText")
   }
-  fn set_aria_row_index_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_row_index_text<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaRowIndexText", value)
   }
@@ -1400,13 +1650,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaRowSpan")
   }
-  fn set_aria_row_span<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_row_span<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaRowSpan", value)
   }
@@ -1418,13 +1671,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaSelected")
   }
-  fn set_aria_selected<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_selected<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaSelected", value)
   }
@@ -1436,13 +1692,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaSetSize")
   }
-  fn set_aria_set_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_set_size<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaSetSize", value)
   }
@@ -1454,13 +1713,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaSort")
   }
-  fn set_aria_sort<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_sort<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaSort", value)
   }
@@ -1472,13 +1734,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaValueMax")
   }
-  fn set_aria_value_max<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_value_max<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaValueMax", value)
   }
@@ -1490,13 +1755,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaValueMin")
   }
-  fn set_aria_value_min<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_value_min<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaValueMin", value)
   }
@@ -1508,13 +1776,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaValueNow")
   }
-  fn set_aria_value_now<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_value_now<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaValueNow", value)
   }
@@ -1526,13 +1797,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("ariaValueText")
   }
-  fn set_aria_value_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_aria_value_text<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ariaValueText", value)
   }
@@ -1544,13 +1818,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::aria_mixin::Ar
   > {
     self.read_member("role")
   }
-  fn set_role<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_role<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "role", value)
   }

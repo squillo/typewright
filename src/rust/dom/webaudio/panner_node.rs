@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `PannerNode`.
 #[derive(Debug)]
@@ -52,10 +53,14 @@ pub trait PannerNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.coneInnerAngle = value;` (lib.dom.d.ts line 26942).
-  fn set_cone_inner_angle<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cone_inner_angle<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.coneOuterAngle` (lib.dom.d.ts line 26948).
   fn cone_outer_angle(
@@ -65,10 +70,14 @@ pub trait PannerNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.coneOuterAngle = value;` (lib.dom.d.ts line 26948).
-  fn set_cone_outer_angle<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cone_outer_angle<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.coneOuterGain` (lib.dom.d.ts line 26954).
   fn cone_outer_gain(
@@ -78,10 +87,14 @@ pub trait PannerNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.coneOuterGain = value;` (lib.dom.d.ts line 26954).
-  fn set_cone_outer_gain<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cone_outer_gain<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.maxDistance` (lib.dom.d.ts line 26966).
   fn max_distance(
@@ -91,10 +104,14 @@ pub trait PannerNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.maxDistance = value;` (lib.dom.d.ts line 26966).
-  fn set_max_distance<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_max_distance<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.orientationX` (lib.dom.d.ts line 26972).
   fn orientation_x(
@@ -146,10 +163,14 @@ pub trait PannerNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.refDistance = value;` (lib.dom.d.ts line 27014).
-  fn set_ref_distance<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_ref_distance<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.rolloffFactor` (lib.dom.d.ts line 27020).
   fn rolloff_factor(
@@ -159,10 +180,14 @@ pub trait PannerNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.rolloffFactor = value;` (lib.dom.d.ts line 27020).
-  fn set_rolloff_factor<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_rolloff_factor<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -177,10 +202,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::panner_nod
   > {
     self.read_member("coneInnerAngle")
   }
-  fn set_cone_inner_angle<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cone_inner_angle<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "coneInnerAngle", value)
   }
@@ -192,10 +221,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::panner_nod
   > {
     self.read_member("coneOuterAngle")
   }
-  fn set_cone_outer_angle<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cone_outer_angle<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "coneOuterAngle", value)
   }
@@ -207,10 +240,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::panner_nod
   > {
     self.read_member("coneOuterGain")
   }
-  fn set_cone_outer_gain<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cone_outer_gain<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "coneOuterGain", value)
   }
@@ -222,10 +259,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::panner_nod
   > {
     self.read_member("maxDistance")
   }
-  fn set_max_distance<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_max_distance<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "maxDistance", value)
   }
@@ -285,10 +326,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::panner_nod
   > {
     self.read_member("refDistance")
   }
-  fn set_ref_distance<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_ref_distance<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "refDistance", value)
   }
@@ -300,10 +345,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::panner_nod
   > {
     self.read_member("rolloffFactor")
   }
-  fn set_rolloff_factor<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_rolloff_factor<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "rolloffFactor", value)
   }

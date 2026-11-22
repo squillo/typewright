@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `MediaSource`.
 #[derive(Debug)]
@@ -54,10 +55,14 @@ pub trait MediaSourceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.duration = value;` (lib.dom.d.ts line 24494).
-  fn set_duration<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_duration<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.sourceBuffers` (lib.dom.d.ts line 24512).
   fn source_buffers(
@@ -67,9 +72,9 @@ pub trait MediaSourceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.addSourceBuffer(type_)` (lib.dom.d.ts line 24518).
-  fn add_source_buffer(
+  fn add_source_buffer<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    type_: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer::SourceBuffer>,
     crate::error::build_error::BuildError,
@@ -82,18 +87,23 @@ pub trait MediaSourceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.removeSourceBuffer(source_buffer)` (lib.dom.d.ts line 24536).
-  fn remove_source_buffer(
+  fn remove_source_buffer<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::media::source_buffer::SourceBuffer>,
+  >(
     &self,
-    source_buffer: &crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer::SourceBuffer>,
+    source_buffer: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.setLiveSeekableRange(start, end)` (lib.dom.d.ts line 24542).
-  fn set_live_seekable_range(
+  fn set_live_seekable_range<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    start: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    end: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    start: &crate::rust::ex::Ex<'s, A0>,
+    end: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -119,10 +129,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_source:
   > {
     self.read_member("duration")
   }
-  fn set_duration<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_duration<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "duration", value)
   }
@@ -134,9 +148,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_source:
   > {
     self.read_member("sourceBuffers")
   }
-  fn add_source_buffer(
+  fn add_source_buffer<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    type_: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer::SourceBuffer>,
     crate::error::build_error::BuildError,
@@ -155,9 +171,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_source:
   > {
     self.call_method("clearLiveSeekableRange", std::vec::Vec::new(), &[])
   }
-  fn remove_source_buffer(
+  fn remove_source_buffer<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::media::source_buffer::SourceBuffer>,
+  >(
     &self,
-    source_buffer: &crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer::SourceBuffer>,
+    source_buffer: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -168,10 +186,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_source:
       source_buffer.refs(),
     )
   }
-  fn set_live_seekable_range(
+  fn set_live_seekable_range<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    start: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    end: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    start: &crate::rust::ex::Ex<'s, A0>,
+    end: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

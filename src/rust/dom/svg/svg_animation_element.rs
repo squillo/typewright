@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `SVGAnimationElement`.
 #[derive(Debug)]
@@ -121,9 +122,9 @@ pub trait SvgAnimationElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.beginElementAt(offset)` (lib.dom.d.ts line 31275).
-  fn begin_element_at(
+  fn begin_element_at<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    offset: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -136,9 +137,9 @@ pub trait SvgAnimationElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.endElementAt(offset)` (lib.dom.d.ts line 31287).
-  fn end_element_at(
+  fn end_element_at<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    offset: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -190,9 +191,9 @@ impl<
   > {
     self.call_method("beginElement", std::vec::Vec::new(), &[])
   }
-  fn begin_element_at(
+  fn begin_element_at<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    offset: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -211,9 +212,9 @@ impl<
   > {
     self.call_method("endElement", std::vec::Vec::new(), &[])
   }
-  fn end_element_at(
+  fn end_element_at<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    offset: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

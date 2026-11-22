@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `HTMLOptionsCollection`.
 #[derive(Debug)]
@@ -50,10 +51,14 @@ pub trait HtmlOptionsCollectionMembers<'s>: crate::rust::member_seal::MemberSeal
     crate::error::build_error::BuildError,
   >;
   /// `self.length = value;` (lib.dom.d.ts line 20094).
-  fn set_length<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_length<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.selectedIndex` (lib.dom.d.ts line 20100).
   fn selected_index(
@@ -63,15 +68,19 @@ pub trait HtmlOptionsCollectionMembers<'s>: crate::rust::member_seal::MemberSeal
     crate::error::build_error::BuildError,
   >;
   /// `self.selectedIndex = value;` (lib.dom.d.ts line 20100).
-  fn set_selected_index<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_selected_index<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.remove(index)` (lib.dom.d.ts line 20112).
-  fn remove(
+  fn remove<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -93,10 +102,14 @@ impl<
   > {
     self.read_member("length")
   }
-  fn set_length<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_length<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "length", value)
   }
@@ -108,16 +121,20 @@ impl<
   > {
     self.read_member("selectedIndex")
   }
-  fn set_selected_index<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_selected_index<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "selectedIndex", value)
   }
-  fn remove(
+  fn remove<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

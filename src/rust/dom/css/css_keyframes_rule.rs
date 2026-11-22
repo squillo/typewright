@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `CSSKeyframesRule`.
 #[derive(Debug)]
@@ -54,31 +55,35 @@ pub trait CssKeyframesRuleMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.name = value;` (lib.dom.d.ts line 5569).
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.appendRule(rule)` (lib.dom.d.ts line 5575).
-  fn append_rule(
+  fn append_rule<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    rule: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    rule: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.deleteRule(select)` (lib.dom.d.ts line 5581).
-  fn delete_rule(
+  fn delete_rule<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    select: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    select: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.findRule(select)` (lib.dom.d.ts line 5587).
-  fn find_rule(
+  fn find_rule<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    select: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    select: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -109,25 +114,29 @@ impl<
   > {
     self.read_member("length")
   }
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "name", value)
   }
-  fn append_rule(
+  fn append_rule<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    rule: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    rule: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("appendRule", std::vec![rule.expr().clone()], rule.refs())
   }
-  fn delete_rule(
+  fn delete_rule<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    select: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    select: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -138,9 +147,9 @@ impl<
       select.refs(),
     )
   }
-  fn find_rule(
+  fn find_rule<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    select: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    select: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,

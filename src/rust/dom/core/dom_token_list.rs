@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `DOMTokenList`.
 #[derive(Debug)]
@@ -52,10 +53,14 @@ pub trait DomTokenListMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.value = value;` (lib.dom.d.ts line 12158).
-  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.toString()` (lib.dom.d.ts line 12159).
   fn to_string(
@@ -65,34 +70,37 @@ pub trait DomTokenListMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.contains(token)` (lib.dom.d.ts line 12171).
-  fn contains(
+  fn contains<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    token: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    token: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.item(index)` (lib.dom.d.ts line 12177).
-  fn item(
+  fn item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.replace(token, new_token)` (lib.dom.d.ts line 12189).
-  fn replace(
+  fn replace<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    token: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    new_token: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    token: &crate::rust::ex::Ex<'s, A0>,
+    new_token: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.supports(token)` (lib.dom.d.ts line 12195).
-  fn supports(
+  fn supports<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    token: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    token: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -118,10 +126,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_token_list
   > {
     self.read_member("value")
   }
-  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "value", value)
   }
@@ -133,28 +145,31 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_token_list
   > {
     self.call_method("toString", std::vec::Vec::new(), &[])
   }
-  fn contains(
+  fn contains<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    token: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    token: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("contains", std::vec![token.expr().clone()], token.refs())
   }
-  fn item(
+  fn item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("item", std::vec![index.expr().clone()], index.refs())
   }
-  fn replace(
+  fn replace<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    token: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    new_token: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    token: &crate::rust::ex::Ex<'s, A0>,
+    new_token: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -165,9 +180,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_token_list
       &[token.refs(), new_token.refs()].concat(),
     )
   }
-  fn supports(
+  fn supports<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    token: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    token: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,

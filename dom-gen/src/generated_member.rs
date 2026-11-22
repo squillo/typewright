@@ -2,9 +2,12 @@
 //!
 //! Each renders its own doc line, signature and body. The body is the same primitive a hand member's ends in
 //! (`read_member`, `assign_member`, `call_method`), so a generated member prints exactly what a hand one would.
+//! A write's value and each argument of a call is generic over `Assignable` to its type, so a subtype, or a
+//! non-null value where `T | null` is wanted, passes as it does in TypeScript.
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the two"): a write's value and a call's arguments are `Assignable` to their types; the write's and the two-argument call's pinned signatures are re-pinned by that ruling, and no other expected value changed.
 
 /// A read, a write or a call of one member, with the 1-based line that declares it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -125,8 +128,8 @@ impl GeneratedMember {
         ex(ty)
       ),
       GeneratedMember::Write { rust, ty, .. } => std::format!(
-        "fn {rust}<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(&self, block: &mut crate::rust::block::Block<'s, '_, R, At>, value: &{}) -> std::result::Result<(), crate::error::build_error::BuildError>",
-        ex(ty)
+        "fn {rust}<R: crate::rust::ty::Ty, At: crate::rust::place::Place, V: crate::rust::assignable::Assignable<{}>>(&self, block: &mut crate::rust::block::Block<'s, '_, R, At>, value: &crate::rust::ex::Ex<'s, V>) -> std::result::Result<(), crate::error::build_error::BuildError>",
+        ty.rust
       ),
       GeneratedMember::Call {
         rust,
@@ -134,12 +137,24 @@ impl GeneratedMember {
         returns,
         ..
       } => {
+        let bounds: std::vec::Vec<std::string::String> = parameters
+          .iter()
+          .enumerate()
+          .map(|(index, (_, ty))| {
+            std::format!("A{index}: crate::rust::assignable::Assignable<{}>", ty.rust)
+          })
+          .collect();
+        let generics = match bounds.as_slice() {
+          [] => std::string::String::new(),
+          _ => std::format!("<{}>", bounds.join(", ")),
+        };
         let parameters: std::vec::Vec<std::string::String> = parameters
           .iter()
-          .map(|(name, ty)| std::format!(", {name}: &{}", ex(ty)))
+          .enumerate()
+          .map(|(index, (name, _))| std::format!(", {name}: &crate::rust::ex::Ex<'s, A{index}>"))
           .collect();
         std::format!(
-          "fn {rust}(&self{}) -> std::result::Result<{}, crate::error::build_error::BuildError>",
+          "fn {rust}{generics}(&self{}) -> std::result::Result<{}, crate::error::build_error::BuildError>",
           parameters.concat(),
           ex(returns)
         )
@@ -203,7 +218,8 @@ mod tests {
     // Test: a read, a write, a call of no, one and two parameters each give their doc line, signature and body,
     // and their names, access and areas.
     // Justification: these strings are the generated Rust; a call's refs spelt as a hand member's are what keeps a
-    // generated member's printed program identical to a hand one's.
+    // generated member's printed program identical to a hand one's, and each argument's own `Assignable` bound is
+    // what lets two arguments be two different subtypes.
     let string = ty("S", &[]);
     let read = super::GeneratedMember::Read {
       rust: std::string::String::from("node_name"),
@@ -244,7 +260,7 @@ mod tests {
     );
     std::assert_eq!(
       write.signature(),
-      "fn set_title<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(&self, block: &mut crate::rust::block::Block<'s, '_, R, At>, value: &crate::rust::ex::Ex<'s, S>) -> std::result::Result<(), crate::error::build_error::BuildError>"
+      "fn set_title<R: crate::rust::ty::Ty, At: crate::rust::place::Place, V: crate::rust::assignable::Assignable<S>>(&self, block: &mut crate::rust::block::Block<'s, '_, R, At>, value: &crate::rust::ex::Ex<'s, V>) -> std::result::Result<(), crate::error::build_error::BuildError>"
     );
     std::assert_eq!(write.body(), "block.assign_member(self, \"title\", value)");
     std::assert_eq!(write.access(), crate::hand_access::HandAccess::Write);
@@ -277,7 +293,7 @@ mod tests {
     );
     std::assert_eq!(
       call(&["a", "b"]).signature(),
-      "fn has(&self, a: &crate::rust::ex::Ex<'s, S>, b: &crate::rust::ex::Ex<'s, S>) -> std::result::Result<crate::rust::ex::Ex<'s, B>, crate::error::build_error::BuildError>"
+      "fn has<A0: crate::rust::assignable::Assignable<S>, A1: crate::rust::assignable::Assignable<S>>(&self, a: &crate::rust::ex::Ex<'s, A0>, b: &crate::rust::ex::Ex<'s, A1>) -> std::result::Result<crate::rust::ex::Ex<'s, B>, crate::error::build_error::BuildError>"
     );
     std::assert_eq!(
       call(&["a", "b"]).body(),

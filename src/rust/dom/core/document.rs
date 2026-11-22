@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The generated members of `Document`, for every value whose type extends it. Call one by its full path
 /// (`DocumentMembers::member(&value)`), or bring the trait into scope with the prelude.
@@ -36,10 +37,14 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.body = value;` (lib.dom.d.ts line 12607).
-  fn set_body<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_body<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::html_element::HtmlElement>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::html_element::HtmlElement>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.characterSet` (lib.dom.d.ts line 12613).
   fn character_set(
@@ -70,10 +75,14 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.cookie = value;` (lib.dom.d.ts line 12637).
-  fn set_cookie<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cookie<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.designMode` (lib.dom.d.ts line 12655).
   fn design_mode(
@@ -83,10 +92,14 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.designMode = value;` (lib.dom.d.ts line 12655).
-  fn set_design_mode<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_design_mode<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.dir` (lib.dom.d.ts line 12661).
   fn dir(
@@ -96,10 +109,14 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.dir = value;` (lib.dom.d.ts line 12661).
-  fn set_dir<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_dir<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.doctype` (lib.dom.d.ts line 12667).
   fn doctype(
@@ -214,10 +231,14 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.title = value;` (lib.dom.d.ts line 12848).
-  fn set_title<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_title<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.close()` (lib.dom.d.ts line 12893).
   fn close(
@@ -227,37 +248,41 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.createAttribute(local_name)` (lib.dom.d.ts line 12899).
-  fn create_attribute(
+  fn create_attribute<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    local_name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
     crate::error::build_error::BuildError,
   >;
   /// `self.createAttributeNS(namespace, qualified_name)` (lib.dom.d.ts line 12905).
-  fn create_attribute_ns(
+  fn create_attribute_ns<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    qualified_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
     crate::error::build_error::BuildError,
   >;
   /// `self.createCDATASection(data)` (lib.dom.d.ts line 12911).
-  fn create_cdata_section(
+  fn create_cdata_section<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    data: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::cdata_section::CdataSection>,
     crate::error::build_error::BuildError,
   >;
   /// `self.createComment(data)` (lib.dom.d.ts line 12917).
-  fn create_comment(
+  fn create_comment<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    data: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::comment::Comment>,
     crate::error::build_error::BuildError,
@@ -270,10 +295,13 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.createProcessingInstruction(target, data)` (lib.dom.d.ts line 13035).
-  fn create_processing_instruction(
+  fn create_processing_instruction<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    data: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::processing_instruction::ProcessingInstruction>,
     crate::error::build_error::BuildError,
@@ -286,9 +314,9 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.createTextNode(data)` (lib.dom.d.ts line 13047).
-  fn create_text_node(
+  fn create_text_node<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    data: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::text::Text>,
     crate::error::build_error::BuildError,
@@ -301,9 +329,9 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.getElementById(element_id)` (lib.dom.d.ts line 13080).
-  fn get_element_by_id(
+  fn get_element_by_id<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    element_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -361,10 +389,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.read_member("body")
   }
-  fn set_body<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_body<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::html_element::HtmlElement>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::html_element::HtmlElement>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "body", value)
   }
@@ -400,10 +432,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.read_member("cookie")
   }
-  fn set_cookie<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cookie<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "cookie", value)
   }
@@ -415,10 +451,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.read_member("designMode")
   }
-  fn set_design_mode<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_design_mode<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "designMode", value)
   }
@@ -430,10 +470,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.read_member("dir")
   }
-  fn set_dir<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_dir<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "dir", value)
   }
@@ -564,10 +608,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.read_member("title")
   }
-  fn set_title<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_title<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "title", value)
   }
@@ -579,9 +627,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.call_method("close", std::vec::Vec::new(), &[])
   }
-  fn create_attribute(
+  fn create_attribute<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    local_name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
     crate::error::build_error::BuildError,
@@ -592,13 +640,15 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
       local_name.refs(),
     )
   }
-  fn create_attribute_ns(
+  fn create_attribute_ns<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    qualified_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
     crate::error::build_error::BuildError,
@@ -609,9 +659,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
       &[namespace.refs(), qualified_name.refs()].concat(),
     )
   }
-  fn create_cdata_section(
+  fn create_cdata_section<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    data: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::cdata_section::CdataSection>,
     crate::error::build_error::BuildError,
@@ -622,9 +674,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
       data.refs(),
     )
   }
-  fn create_comment(
+  fn create_comment<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    data: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::comment::Comment>,
     crate::error::build_error::BuildError,
@@ -639,10 +691,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.call_method("createDocumentFragment", std::vec::Vec::new(), &[])
   }
-  fn create_processing_instruction(
+  fn create_processing_instruction<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    data: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::processing_instruction::ProcessingInstruction>,
     crate::error::build_error::BuildError,
@@ -661,9 +716,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.call_method("createRange", std::vec::Vec::new(), &[])
   }
-  fn create_text_node(
+  fn create_text_node<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    data: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::text::Text>,
     crate::error::build_error::BuildError,
@@ -682,9 +737,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.call_method("exitPointerLock", std::vec::Vec::new(), &[])
   }
-  fn get_element_by_id(
+  fn get_element_by_id<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    element_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,

@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `SpeechSynthesisUtterance`.
 #[derive(Debug)]
@@ -50,10 +51,14 @@ pub trait SpeechSynthesisUtteranceMembers<'s>: crate::rust::member_seal::MemberS
     crate::error::build_error::BuildError,
   >;
   /// `self.lang = value;` (lib.dom.d.ts line 35786).
-  fn set_lang<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_lang<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.pitch` (lib.dom.d.ts line 35806).
   fn pitch(
@@ -63,10 +68,14 @@ pub trait SpeechSynthesisUtteranceMembers<'s>: crate::rust::member_seal::MemberS
     crate::error::build_error::BuildError,
   >;
   /// `self.pitch = value;` (lib.dom.d.ts line 35806).
-  fn set_pitch<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_pitch<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.rate` (lib.dom.d.ts line 35812).
   fn rate(
@@ -76,10 +85,14 @@ pub trait SpeechSynthesisUtteranceMembers<'s>: crate::rust::member_seal::MemberS
     crate::error::build_error::BuildError,
   >;
   /// `self.rate = value;` (lib.dom.d.ts line 35812).
-  fn set_rate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_rate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.text` (lib.dom.d.ts line 35818).
   fn text(
@@ -89,10 +102,14 @@ pub trait SpeechSynthesisUtteranceMembers<'s>: crate::rust::member_seal::MemberS
     crate::error::build_error::BuildError,
   >;
   /// `self.text = value;` (lib.dom.d.ts line 35818).
-  fn set_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_text<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.voice` (lib.dom.d.ts line 35824).
   fn voice(
@@ -107,15 +124,18 @@ pub trait SpeechSynthesisUtteranceMembers<'s>: crate::rust::member_seal::MemberS
     crate::error::build_error::BuildError,
   >;
   /// `self.voice = value;` (lib.dom.d.ts line 35824).
-  fn set_voice<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_voice<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::media::speech_synthesis_voice::SpeechSynthesisVoice,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::media::speech_synthesis_voice::SpeechSynthesisVoice,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.volume` (lib.dom.d.ts line 35830).
   fn volume(
@@ -125,10 +145,14 @@ pub trait SpeechSynthesisUtteranceMembers<'s>: crate::rust::member_seal::MemberS
     crate::error::build_error::BuildError,
   >;
   /// `self.volume = value;` (lib.dom.d.ts line 35830).
-  fn set_volume<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_volume<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -147,10 +171,14 @@ impl<
   > {
     self.read_member("lang")
   }
-  fn set_lang<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_lang<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "lang", value)
   }
@@ -162,10 +190,14 @@ impl<
   > {
     self.read_member("pitch")
   }
-  fn set_pitch<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_pitch<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "pitch", value)
   }
@@ -177,10 +209,14 @@ impl<
   > {
     self.read_member("rate")
   }
-  fn set_rate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_rate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "rate", value)
   }
@@ -192,10 +228,14 @@ impl<
   > {
     self.read_member("text")
   }
-  fn set_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_text<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "text", value)
   }
@@ -212,15 +252,18 @@ impl<
   > {
     self.read_member("voice")
   }
-  fn set_voice<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_voice<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::media::speech_synthesis_voice::SpeechSynthesisVoice,
+        >,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::media::speech_synthesis_voice::SpeechSynthesisVoice,
-      >,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "voice", value)
   }
@@ -232,10 +275,14 @@ impl<
   > {
     self.read_member("volume")
   }
-  fn set_volume<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_volume<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "volume", value)
   }

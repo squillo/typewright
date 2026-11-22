@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `CanvasFillStrokeStyles`.
 #[derive(Debug)]
@@ -26,35 +27,51 @@ impl crate::rust::non_null::NonNull for CanvasFillStrokeStyles {}
 /// (`CanvasFillStrokeStylesMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait CanvasFillStrokeStylesMembers<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.createConicGradient(start_angle, x, y)` (lib.dom.d.ts line 10312).
-  fn create_conic_gradient(
+  fn create_conic_gradient<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    start_angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    start_angle: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_gradient::CanvasGradient>,
     crate::error::build_error::BuildError,
   >;
   /// `self.createLinearGradient(x_0, y_0, x_1, y_1)` (lib.dom.d.ts line 10314).
-  fn create_linear_gradient(
+  fn create_linear_gradient<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    x_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x_0: &crate::rust::ex::Ex<'s, A0>,
+    y_0: &crate::rust::ex::Ex<'s, A1>,
+    x_1: &crate::rust::ex::Ex<'s, A2>,
+    y_1: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_gradient::CanvasGradient>,
     crate::error::build_error::BuildError,
   >;
   /// `self.createRadialGradient(x_0, y_0, r_0, x_1, y_1, r_1)` (lib.dom.d.ts line 10318).
-  fn create_radial_gradient(
+  fn create_radial_gradient<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    r_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    x_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    r_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x_0: &crate::rust::ex::Ex<'s, A0>,
+    y_0: &crate::rust::ex::Ex<'s, A1>,
+    r_0: &crate::rust::ex::Ex<'s, A2>,
+    x_1: &crate::rust::ex::Ex<'s, A3>,
+    y_1: &crate::rust::ex::Ex<'s, A4>,
+    r_1: &crate::rust::ex::Ex<'s, A5>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_gradient::CanvasGradient>,
     crate::error::build_error::BuildError,
@@ -68,11 +85,15 @@ impl<
     >,
 > CanvasFillStrokeStylesMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
-  fn create_conic_gradient(
+  fn create_conic_gradient<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    start_angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    start_angle: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_gradient::CanvasGradient>,
     crate::error::build_error::BuildError,
@@ -87,12 +108,17 @@ impl<
       &[start_angle.refs(), x.refs(), y.refs()].concat(),
     )
   }
-  fn create_linear_gradient(
+  fn create_linear_gradient<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    x_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x_0: &crate::rust::ex::Ex<'s, A0>,
+    y_0: &crate::rust::ex::Ex<'s, A1>,
+    x_1: &crate::rust::ex::Ex<'s, A2>,
+    y_1: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_gradient::CanvasGradient>,
     crate::error::build_error::BuildError,
@@ -108,14 +134,21 @@ impl<
       &[x_0.refs(), y_0.refs(), x_1.refs(), y_1.refs()].concat(),
     )
   }
-  fn create_radial_gradient(
+  fn create_radial_gradient<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    x_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    r_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    x_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    r_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x_0: &crate::rust::ex::Ex<'s, A0>,
+    y_0: &crate::rust::ex::Ex<'s, A1>,
+    r_0: &crate::rust::ex::Ex<'s, A2>,
+    x_1: &crate::rust::ex::Ex<'s, A3>,
+    y_1: &crate::rust::ex::Ex<'s, A4>,
+    r_1: &crate::rust::ex::Ex<'s, A5>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_gradient::CanvasGradient>,
     crate::error::build_error::BuildError,

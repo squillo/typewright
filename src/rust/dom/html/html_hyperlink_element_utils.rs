@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `HTMLHyperlinkElementUtils`.
 #[derive(Debug)]
@@ -40,10 +41,14 @@ pub trait HtmlHyperlinkElementUtilsMembers<'s>: crate::rust::member_seal::Member
     crate::error::build_error::BuildError,
   >;
   /// `self.host = value;` (lib.dom.d.ts line 18381).
-  fn set_host<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_host<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.hostname` (lib.dom.d.ts line 18389).
   fn hostname(
@@ -53,10 +58,14 @@ pub trait HtmlHyperlinkElementUtilsMembers<'s>: crate::rust::member_seal::Member
     crate::error::build_error::BuildError,
   >;
   /// `self.hostname = value;` (lib.dom.d.ts line 18389).
-  fn set_hostname<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_hostname<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.href` (lib.dom.d.ts line 18397).
   fn href(
@@ -87,10 +96,14 @@ pub trait HtmlHyperlinkElementUtilsMembers<'s>: crate::rust::member_seal::Member
     crate::error::build_error::BuildError,
   >;
   /// `self.password = value;` (lib.dom.d.ts line 18412).
-  fn set_password<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_password<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.pathname` (lib.dom.d.ts line 18420).
   fn pathname(
@@ -100,10 +113,14 @@ pub trait HtmlHyperlinkElementUtilsMembers<'s>: crate::rust::member_seal::Member
     crate::error::build_error::BuildError,
   >;
   /// `self.pathname = value;` (lib.dom.d.ts line 18420).
-  fn set_pathname<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_pathname<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.port` (lib.dom.d.ts line 18428).
   fn port(
@@ -113,10 +130,14 @@ pub trait HtmlHyperlinkElementUtilsMembers<'s>: crate::rust::member_seal::Member
     crate::error::build_error::BuildError,
   >;
   /// `self.port = value;` (lib.dom.d.ts line 18428).
-  fn set_port<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_port<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.protocol` (lib.dom.d.ts line 18436).
   fn protocol(
@@ -140,10 +161,14 @@ pub trait HtmlHyperlinkElementUtilsMembers<'s>: crate::rust::member_seal::Member
     crate::error::build_error::BuildError,
   >;
   /// `self.username = value;` (lib.dom.d.ts line 18452).
-  fn set_username<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_username<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -170,10 +195,14 @@ impl<
   > {
     self.read_member("host")
   }
-  fn set_host<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_host<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "host", value)
   }
@@ -185,10 +214,14 @@ impl<
   > {
     self.read_member("hostname")
   }
-  fn set_hostname<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_hostname<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "hostname", value)
   }
@@ -224,10 +257,14 @@ impl<
   > {
     self.read_member("password")
   }
-  fn set_password<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_password<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "password", value)
   }
@@ -239,10 +276,14 @@ impl<
   > {
     self.read_member("pathname")
   }
-  fn set_pathname<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_pathname<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "pathname", value)
   }
@@ -254,10 +295,14 @@ impl<
   > {
     self.read_member("port")
   }
-  fn set_port<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_port<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "port", value)
   }
@@ -285,10 +330,14 @@ impl<
   > {
     self.read_member("username")
   }
-  fn set_username<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_username<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "username", value)
   }

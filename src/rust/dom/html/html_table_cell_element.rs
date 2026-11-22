@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `HTMLTableCellElement`.
 #[derive(Debug)]
@@ -116,10 +117,14 @@ pub trait HtmlTableCellElementMembers<'s>: crate::rust::member_seal::MemberSeal 
     crate::error::build_error::BuildError,
   >;
   /// `self.abbr = value;` (lib.dom.d.ts line 20837).
-  fn set_abbr<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_abbr<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.cellIndex` (lib.dom.d.ts line 20859).
   fn cell_index(
@@ -136,10 +141,14 @@ pub trait HtmlTableCellElementMembers<'s>: crate::rust::member_seal::MemberSeal 
     crate::error::build_error::BuildError,
   >;
   /// `self.colSpan = value;` (lib.dom.d.ts line 20879).
-  fn set_col_span<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_col_span<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.headers` (lib.dom.d.ts line 20885).
   fn headers(
@@ -149,10 +158,14 @@ pub trait HtmlTableCellElementMembers<'s>: crate::rust::member_seal::MemberSeal 
     crate::error::build_error::BuildError,
   >;
   /// `self.headers = value;` (lib.dom.d.ts line 20885).
-  fn set_headers<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_headers<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.rowSpan` (lib.dom.d.ts line 20900).
   fn row_span(
@@ -162,10 +175,14 @@ pub trait HtmlTableCellElementMembers<'s>: crate::rust::member_seal::MemberSeal 
     crate::error::build_error::BuildError,
   >;
   /// `self.rowSpan = value;` (lib.dom.d.ts line 20900).
-  fn set_row_span<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_row_span<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.scope` (lib.dom.d.ts line 20906).
   fn scope(
@@ -175,10 +192,14 @@ pub trait HtmlTableCellElementMembers<'s>: crate::rust::member_seal::MemberSeal 
     crate::error::build_error::BuildError,
   >;
   /// `self.scope = value;` (lib.dom.d.ts line 20906).
-  fn set_scope<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_scope<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -197,10 +218,14 @@ impl<
   > {
     self.read_member("abbr")
   }
-  fn set_abbr<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_abbr<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "abbr", value)
   }
@@ -220,10 +245,14 @@ impl<
   > {
     self.read_member("colSpan")
   }
-  fn set_col_span<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_col_span<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "colSpan", value)
   }
@@ -235,10 +264,14 @@ impl<
   > {
     self.read_member("headers")
   }
-  fn set_headers<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_headers<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "headers", value)
   }
@@ -250,10 +283,14 @@ impl<
   > {
     self.read_member("rowSpan")
   }
-  fn set_row_span<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_row_span<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "rowSpan", value)
   }
@@ -265,10 +302,14 @@ impl<
   > {
     self.read_member("scope")
   }
-  fn set_scope<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_scope<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "scope", value)
   }

@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `CanvasImageSmoothing`.
 #[derive(Debug)]
@@ -33,10 +34,14 @@ pub trait CanvasImageSmoothingMembers<'s>: crate::rust::member_seal::MemberSeal 
     crate::error::build_error::BuildError,
   >;
   /// `self.imageSmoothingEnabled = value;` (lib.dom.d.ts line 10358).
-  fn set_image_smoothing_enabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_image_smoothing_enabled<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -55,10 +60,14 @@ impl<
   > {
     self.read_member("imageSmoothingEnabled")
   }
-  fn set_image_smoothing_enabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_image_smoothing_enabled<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "imageSmoothingEnabled", value)
   }

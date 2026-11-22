@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `WebTransportDatagramDuplexStream`.
 #[derive(Debug)]
@@ -47,10 +48,14 @@ pub trait WebTransportDatagramDuplexStreamMembers<'s>:
     crate::error::build_error::BuildError,
   >;
   /// `self.incomingHighWaterMark = value;` (lib.dom.d.ts line 41044).
-  fn set_incoming_high_water_mark<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_incoming_high_water_mark<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.incomingMaxAge` (lib.dom.d.ts line 41050).
   fn incoming_max_age(
@@ -60,13 +65,16 @@ pub trait WebTransportDatagramDuplexStreamMembers<'s>:
     crate::error::build_error::BuildError,
   >;
   /// `self.incomingMaxAge = value;` (lib.dom.d.ts line 41050).
-  fn set_incoming_max_age<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_incoming_max_age<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.maxDatagramSize` (lib.dom.d.ts line 41056).
   fn max_datagram_size(
@@ -83,10 +91,14 @@ pub trait WebTransportDatagramDuplexStreamMembers<'s>:
     crate::error::build_error::BuildError,
   >;
   /// `self.outgoingHighWaterMark = value;` (lib.dom.d.ts line 41062).
-  fn set_outgoing_high_water_mark<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_outgoing_high_water_mark<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.outgoingMaxAge` (lib.dom.d.ts line 41068).
   fn outgoing_max_age(
@@ -96,13 +108,16 @@ pub trait WebTransportDatagramDuplexStreamMembers<'s>:
     crate::error::build_error::BuildError,
   >;
   /// `self.outgoingMaxAge = value;` (lib.dom.d.ts line 41068).
-  fn set_outgoing_max_age<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_outgoing_max_age<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.readable` (lib.dom.d.ts line 41074).
   #[cfg(feature = "dom-streams")]
@@ -137,10 +152,14 @@ impl<
   > {
     self.read_member("incomingHighWaterMark")
   }
-  fn set_incoming_high_water_mark<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_incoming_high_water_mark<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "incomingHighWaterMark", value)
   }
@@ -152,13 +171,16 @@ impl<
   > {
     self.read_member("incomingMaxAge")
   }
-  fn set_incoming_max_age<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_incoming_max_age<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "incomingMaxAge", value)
   }
@@ -178,10 +200,14 @@ impl<
   > {
     self.read_member("outgoingHighWaterMark")
   }
-  fn set_outgoing_high_water_mark<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_outgoing_high_water_mark<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "outgoingHighWaterMark", value)
   }
@@ -193,13 +219,16 @@ impl<
   > {
     self.read_member("outgoingMaxAge")
   }
-  fn set_outgoing_max_age<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_outgoing_max_age<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "outgoingMaxAge", value)
   }

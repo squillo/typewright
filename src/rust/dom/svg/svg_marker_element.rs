@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `SVGMarkerElement`.
 #[derive(Debug)]
@@ -159,9 +160,11 @@ pub trait SvgMarkerElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.setOrientToAngle(angle)` (lib.dom.d.ts line 33172).
-  fn set_orient_to_angle(
+  fn set_orient_to_angle<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::svg::svg_angle::SvgAngle>,
+  >(
     &self,
-    angle: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_angle::SvgAngle>,
+    angle: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -242,9 +245,11 @@ impl<
   > {
     self.read_member("refY")
   }
-  fn set_orient_to_angle(
+  fn set_orient_to_angle<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::svg::svg_angle::SvgAngle>,
+  >(
     &self,
-    angle: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_angle::SvgAngle>,
+    angle: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

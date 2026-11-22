@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `ANGLE_instanced_arrays`.
 #[derive(Debug)]
@@ -26,33 +27,47 @@ impl crate::rust::non_null::NonNull for AngleInstancedArrays {}
 /// (`AngleInstancedArraysMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait AngleInstancedArraysMembers<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.drawArraysInstancedANGLE(mode, first, count, primcount)` (lib.dom.d.ts line 3224).
-  fn draw_arrays_instanced_angle(
+  fn draw_arrays_instanced_angle<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    first: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    primcount: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    first: &crate::rust::ex::Ex<'s, A1>,
+    count: &crate::rust::ex::Ex<'s, A2>,
+    primcount: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.drawElementsInstancedANGLE(mode, count, type_, offset, primcount)` (lib.dom.d.ts line 3230).
-  fn draw_elements_instanced_angle(
+  fn draw_elements_instanced_angle<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    primcount: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    count: &crate::rust::ex::Ex<'s, A1>,
+    type_: &crate::rust::ex::Ex<'s, A2>,
+    offset: &crate::rust::ex::Ex<'s, A3>,
+    primcount: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.vertexAttribDivisorANGLE(index, divisor)` (lib.dom.d.ts line 3236).
-  fn vertex_attrib_divisor_angle(
+  fn vertex_attrib_divisor_angle<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    divisor: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
+    divisor: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -66,12 +81,17 @@ impl<
     >,
 > AngleInstancedArraysMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
-  fn draw_arrays_instanced_angle(
+  fn draw_arrays_instanced_angle<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    first: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    primcount: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    first: &crate::rust::ex::Ex<'s, A1>,
+    count: &crate::rust::ex::Ex<'s, A2>,
+    primcount: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -87,13 +107,19 @@ impl<
       &[mode.refs(), first.refs(), count.refs(), primcount.refs()].concat(),
     )
   }
-  fn draw_elements_instanced_angle(
+  fn draw_elements_instanced_angle<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    primcount: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    count: &crate::rust::ex::Ex<'s, A1>,
+    type_: &crate::rust::ex::Ex<'s, A2>,
+    offset: &crate::rust::ex::Ex<'s, A3>,
+    primcount: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -117,10 +143,13 @@ impl<
       .concat(),
     )
   }
-  fn vertex_attrib_divisor_angle(
+  fn vertex_attrib_divisor_angle<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    divisor: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
+    divisor: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

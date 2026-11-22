@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `CSSPageDescriptors`.
 #[derive(Debug)]
@@ -52,10 +53,14 @@ pub trait CssPageDescriptorsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.margin = value;` (lib.dom.d.ts line 5988).
-  fn set_margin<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_margin<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.marginBottom` (lib.dom.d.ts line 5998).
   fn margin_bottom(
@@ -65,10 +70,14 @@ pub trait CssPageDescriptorsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.marginBottom = value;` (lib.dom.d.ts line 5998).
-  fn set_margin_bottom<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_margin_bottom<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.marginLeft` (lib.dom.d.ts line 6000).
   fn margin_left(
@@ -78,10 +87,14 @@ pub trait CssPageDescriptorsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.marginLeft = value;` (lib.dom.d.ts line 6000).
-  fn set_margin_left<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_margin_left<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.marginRight` (lib.dom.d.ts line 6002).
   fn margin_right(
@@ -91,10 +104,14 @@ pub trait CssPageDescriptorsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.marginRight = value;` (lib.dom.d.ts line 6002).
-  fn set_margin_right<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_margin_right<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.marginTop` (lib.dom.d.ts line 6004).
   fn margin_top(
@@ -104,10 +121,14 @@ pub trait CssPageDescriptorsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.marginTop = value;` (lib.dom.d.ts line 6004).
-  fn set_margin_top<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_margin_top<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.size` (lib.dom.d.ts line 6006).
   fn size(
@@ -117,10 +138,14 @@ pub trait CssPageDescriptorsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.size = value;` (lib.dom.d.ts line 6006).
-  fn set_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_size<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -137,10 +162,14 @@ impl<
   > {
     self.read_member("margin")
   }
-  fn set_margin<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_margin<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "margin", value)
   }
@@ -152,10 +181,14 @@ impl<
   > {
     self.read_member("marginBottom")
   }
-  fn set_margin_bottom<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_margin_bottom<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "marginBottom", value)
   }
@@ -167,10 +200,14 @@ impl<
   > {
     self.read_member("marginLeft")
   }
-  fn set_margin_left<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_margin_left<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "marginLeft", value)
   }
@@ -182,10 +219,14 @@ impl<
   > {
     self.read_member("marginRight")
   }
-  fn set_margin_right<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_margin_right<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "marginRight", value)
   }
@@ -197,10 +238,14 @@ impl<
   > {
     self.read_member("marginTop")
   }
-  fn set_margin_top<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_margin_top<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "marginTop", value)
   }
@@ -212,10 +257,14 @@ impl<
   > {
     self.read_member("size")
   }
-  fn set_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_size<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "size", value)
   }

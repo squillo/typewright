@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `Selection`.
 #[derive(Debug)]
@@ -94,9 +95,9 @@ pub trait SelectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.addRange(range)` (lib.dom.d.ts line 34966).
-  fn add_range(
+  fn add_range<A0: crate::rust::assignable::Assignable<crate::rust::dom::core::range::Range>>(
     &self,
-    range: &crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    range: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -130,9 +131,9 @@ pub trait SelectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.getRangeAt(index)` (lib.dom.d.ts line 35020).
-  fn get_range_at(
+  fn get_range_at<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
     crate::error::build_error::BuildError,
@@ -145,28 +146,35 @@ pub trait SelectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.removeRange(range)` (lib.dom.d.ts line 35038).
-  fn remove_range(
+  fn remove_range<A0: crate::rust::assignable::Assignable<crate::rust::dom::core::range::Range>>(
     &self,
-    range: &crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    range: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.selectAllChildren(node)` (lib.dom.d.ts line 35044).
-  fn select_all_children(
+  fn select_all_children<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+  >(
     &self,
-    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    node: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.setBaseAndExtent(anchor_node, anchor_offset, focus_node, focus_offset)` (lib.dom.d.ts line 35050).
-  fn set_base_and_extent(
+  fn set_base_and_extent<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    anchor_node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
-    anchor_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    focus_node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
-    focus_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    anchor_node: &crate::rust::ex::Ex<'s, A0>,
+    anchor_offset: &crate::rust::ex::Ex<'s, A1>,
+    focus_node: &crate::rust::ex::Ex<'s, A2>,
+    focus_offset: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -247,9 +255,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::selection::Sel
   > {
     self.read_member("type")
   }
-  fn add_range(
+  fn add_range<A0: crate::rust::assignable::Assignable<crate::rust::dom::core::range::Range>>(
     &self,
-    range: &crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    range: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -288,9 +296,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::selection::Sel
   > {
     self.call_method("empty", std::vec::Vec::new(), &[])
   }
-  fn get_range_at(
+  fn get_range_at<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
     crate::error::build_error::BuildError,
@@ -305,18 +313,20 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::selection::Sel
   > {
     self.call_method("removeAllRanges", std::vec::Vec::new(), &[])
   }
-  fn remove_range(
+  fn remove_range<A0: crate::rust::assignable::Assignable<crate::rust::dom::core::range::Range>>(
     &self,
-    range: &crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    range: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("removeRange", std::vec![range.expr().clone()], range.refs())
   }
-  fn select_all_children(
+  fn select_all_children<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+  >(
     &self,
-    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    node: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -327,12 +337,17 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::selection::Sel
       node.refs(),
     )
   }
-  fn set_base_and_extent(
+  fn set_base_and_extent<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    anchor_node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
-    anchor_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    focus_node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
-    focus_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    anchor_node: &crate::rust::ex::Ex<'s, A0>,
+    anchor_offset: &crate::rust::ex::Ex<'s, A1>,
+    focus_node: &crate::rust::ex::Ex<'s, A2>,
+    focus_offset: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

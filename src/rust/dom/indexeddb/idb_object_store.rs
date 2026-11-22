@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `IDBObjectStore`.
 #[derive(Debug)]
@@ -52,10 +53,14 @@ pub trait IdbObjectStoreMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.name = value;` (lib.dom.d.ts line 22353).
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.transaction` (lib.dom.d.ts line 22359).
   fn transaction(
@@ -65,17 +70,17 @@ pub trait IdbObjectStoreMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.deleteIndex(name)` (lib.dom.d.ts line 22395).
-  fn delete_index(
+  fn delete_index<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.index(name)` (lib.dom.d.ts line 22425).
-  fn index(
+  fn index<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_index::IdbIndex>,
     crate::error::build_error::BuildError,
@@ -103,10 +108,14 @@ impl<
   > {
     self.read_member("indexNames")
   }
-  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "name", value)
   }
@@ -118,18 +127,18 @@ impl<
   > {
     self.read_member("transaction")
   }
-  fn delete_index(
+  fn delete_index<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("deleteIndex", std::vec![name.expr().clone()], name.refs())
   }
-  fn index(
+  fn index<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_index::IdbIndex>,
     crate::error::build_error::BuildError,

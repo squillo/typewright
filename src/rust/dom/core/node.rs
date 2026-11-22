@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `Node`.
 #[derive(Debug)]
@@ -149,20 +150,23 @@ pub trait NodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.compareDocumentPosition(other)` (lib.dom.d.ts line 26137).
-  fn compare_document_position(
+  fn compare_document_position<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+  >(
     &self,
-    other: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    other: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
   /// `self.contains(other)` (lib.dom.d.ts line 26143).
-  fn contains(
+  fn contains<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+      >,
+  >(
     &self,
-    other: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
-    >,
+    other: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -175,56 +179,61 @@ pub trait NodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.isDefaultNamespace(namespace)` (lib.dom.d.ts line 26167).
-  fn is_default_namespace(
+  fn is_default_namespace<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.isEqualNode(other_node)` (lib.dom.d.ts line 26173).
-  fn is_equal_node(
+  fn is_equal_node<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+      >,
+  >(
     &self,
-    other_node: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
-    >,
+    other_node: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.isSameNode(other_node)` (lib.dom.d.ts line 26179).
-  fn is_same_node(
+  fn is_same_node<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+      >,
+  >(
     &self,
-    other_node: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
-    >,
+    other_node: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.lookupNamespaceURI(prefix)` (lib.dom.d.ts line 26185).
-  fn lookup_namespace_uri(
+  fn lookup_namespace_uri<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
-    prefix: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    prefix: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.lookupPrefix(namespace)` (lib.dom.d.ts line 26191).
-  fn lookup_prefix(
+  fn lookup_prefix<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
@@ -363,9 +372,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> N
   > {
     self.read_member("textContent")
   }
-  fn compare_document_position(
+  fn compare_document_position<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+  >(
     &self,
-    other: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    other: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
@@ -376,12 +387,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> N
       other.refs(),
     )
   }
-  fn contains(
+  fn contains<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+      >,
+  >(
     &self,
-    other: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
-    >,
+    other: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -396,12 +408,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> N
   > {
     self.call_method("hasChildNodes", std::vec::Vec::new(), &[])
   }
-  fn is_default_namespace(
+  fn is_default_namespace<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -412,12 +425,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> N
       namespace.refs(),
     )
   }
-  fn is_equal_node(
+  fn is_equal_node<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+      >,
+  >(
     &self,
-    other_node: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
-    >,
+    other_node: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -428,12 +442,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> N
       other_node.refs(),
     )
   }
-  fn is_same_node(
+  fn is_same_node<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+      >,
+  >(
     &self,
-    other_node: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
-    >,
+    other_node: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -444,12 +459,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> N
       other_node.refs(),
     )
   }
-  fn lookup_namespace_uri(
+  fn lookup_namespace_uri<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
-    prefix: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    prefix: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
@@ -460,12 +476,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> N
       prefix.refs(),
     )
   }
-  fn lookup_prefix(
+  fn lookup_prefix<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,

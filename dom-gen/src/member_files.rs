@@ -17,6 +17,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker), the areas' direct `dependencies` and the lib-to-Rust
@@ -212,8 +213,12 @@ pub fn member_files(
         .unwrap_or_default();
       code.hand_files.push((
         crate::fold_member_name::fold_member_name(&marker.lib),
-        crate::render_members_doc::render_members_doc(&marker.lib, &places[&marker.lib].0, line)
-          + &items,
+        crate::render_members_doc::render_members_doc(
+          &marker.lib,
+          &places[&marker.lib].0,
+          line,
+          crate::assignable_line::assignable_line(&items),
+        ) + &items,
       ));
     }
   }
@@ -318,7 +323,8 @@ mod tests {
       text.starts_with(&crate::render_members_doc::render_members_doc(
         "Hand",
         "crate::rust::hand::HandMarker",
-        6
+        6,
+        crate::assignable_line::assignable_line("crate::rust::assignable::Assignable<")
       )),
       "{text}"
     );

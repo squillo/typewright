@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 pub mod largest_contentful_paint;
 pub mod paint_timing_mixin;
@@ -92,9 +93,11 @@ pub trait PerformanceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.setResourceTimingBufferSize(max_size)` (lib.dom.d.ts line 27533).
-  fn set_resource_timing_buffer_size(
+  fn set_resource_timing_buffer_size<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    max_size: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    max_size: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -145,9 +148,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::performance::Perform
   > {
     self.call_method("now", std::vec::Vec::new(), &[])
   }
-  fn set_resource_timing_buffer_size(
+  fn set_resource_timing_buffer_size<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    max_size: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    max_size: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

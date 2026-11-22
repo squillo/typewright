@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `DocumentFragment`.
 #[derive(Debug)]
@@ -61,9 +62,9 @@ pub trait DocumentFragmentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.getElementById(element_id)` (lib.dom.d.ts line 13224).
-  fn get_element_by_id(
+  fn get_element_by_id<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    element_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -79,13 +80,16 @@ pub trait DocumentFragmentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.textContent = value;` (lib.dom.d.ts line 13226).
-  fn set_text_content<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_text_content<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -102,9 +106,11 @@ impl<
   > {
     self.read_member("ownerDocument")
   }
-  fn get_element_by_id(
+  fn get_element_by_id<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    element_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -126,13 +132,16 @@ impl<
   > {
     self.read_member("textContent")
   }
-  fn set_text_content<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_text_content<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "textContent", value)
   }
@@ -142,9 +151,11 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::Docu
   /// `self.getElementById(element_id)` (lib.dom.d.ts line 13224).
   ///
   /// Offered by `DocumentFragment` and `NonElementParentNode`; this settles which one a method call means.
-  pub fn get_element_by_id(
+  pub fn get_element_by_id<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    element_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,

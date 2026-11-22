@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `HTMLImageElement`.
 #[derive(Debug)]
@@ -110,10 +111,14 @@ pub trait HtmlImageElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.alt = value;` (lib.dom.d.ts line 18581).
-  fn set_alt<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_alt<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.complete` (lib.dom.d.ts line 18594).
   fn complete(
@@ -130,13 +135,16 @@ pub trait HtmlImageElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.crossOrigin = value;` (lib.dom.d.ts line 18600).
-  fn set_cross_origin<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cross_origin<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.currentSrc` (lib.dom.d.ts line 18606).
   fn current_src(
@@ -153,10 +161,14 @@ pub trait HtmlImageElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.height = value;` (lib.dom.d.ts line 18624).
-  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_height<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.isMap` (lib.dom.d.ts line 18637).
   fn is_map(
@@ -166,10 +178,14 @@ pub trait HtmlImageElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.isMap = value;` (lib.dom.d.ts line 18637).
-  fn set_is_map<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_is_map<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.naturalHeight` (lib.dom.d.ts line 18665).
   fn natural_height(
@@ -193,10 +209,14 @@ pub trait HtmlImageElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.referrerPolicy = value;` (lib.dom.d.ts line 18677).
-  fn set_referrer_policy<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_referrer_policy<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.sizes` (lib.dom.d.ts line 18683).
   fn sizes(
@@ -206,10 +226,14 @@ pub trait HtmlImageElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.sizes = value;` (lib.dom.d.ts line 18683).
-  fn set_sizes<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_sizes<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.src` (lib.dom.d.ts line 18689).
   fn src(
@@ -219,10 +243,14 @@ pub trait HtmlImageElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.src = value;` (lib.dom.d.ts line 18689).
-  fn set_src<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_src<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.srcset` (lib.dom.d.ts line 18695).
   fn srcset(
@@ -232,10 +260,14 @@ pub trait HtmlImageElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.srcset = value;` (lib.dom.d.ts line 18695).
-  fn set_srcset<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_srcset<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.useMap` (lib.dom.d.ts line 18701).
   fn use_map(
@@ -245,10 +277,14 @@ pub trait HtmlImageElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.useMap = value;` (lib.dom.d.ts line 18701).
-  fn set_use_map<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_use_map<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.width` (lib.dom.d.ts line 18714).
   fn width(
@@ -258,10 +294,14 @@ pub trait HtmlImageElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.width = value;` (lib.dom.d.ts line 18714).
-  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_width<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.x` (lib.dom.d.ts line 18720).
   fn x(
@@ -292,10 +332,14 @@ impl<
   > {
     self.read_member("alt")
   }
-  fn set_alt<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_alt<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "alt", value)
   }
@@ -315,13 +359,16 @@ impl<
   > {
     self.read_member("crossOrigin")
   }
-  fn set_cross_origin<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_cross_origin<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "crossOrigin", value)
   }
@@ -341,10 +388,14 @@ impl<
   > {
     self.read_member("height")
   }
-  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_height<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "height", value)
   }
@@ -356,10 +407,14 @@ impl<
   > {
     self.read_member("isMap")
   }
-  fn set_is_map<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_is_map<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "isMap", value)
   }
@@ -387,10 +442,14 @@ impl<
   > {
     self.read_member("referrerPolicy")
   }
-  fn set_referrer_policy<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_referrer_policy<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "referrerPolicy", value)
   }
@@ -402,10 +461,14 @@ impl<
   > {
     self.read_member("sizes")
   }
-  fn set_sizes<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_sizes<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "sizes", value)
   }
@@ -417,10 +480,14 @@ impl<
   > {
     self.read_member("src")
   }
-  fn set_src<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_src<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "src", value)
   }
@@ -432,10 +499,14 @@ impl<
   > {
     self.read_member("srcset")
   }
-  fn set_srcset<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_srcset<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "srcset", value)
   }
@@ -447,10 +518,14 @@ impl<
   > {
     self.read_member("useMap")
   }
-  fn set_use_map<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_use_map<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "useMap", value)
   }
@@ -462,10 +537,14 @@ impl<
   > {
     self.read_member("width")
   }
-  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_width<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "width", value)
   }

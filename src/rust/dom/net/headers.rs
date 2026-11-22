@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `Headers`.
 #[derive(Debug)]
@@ -38,43 +39,49 @@ impl crate::rust::instance_class::InstanceClass for Headers {
 /// (`HeadersMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait HeadersMembers<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.append(name, value)` (lib.dom.d.ts line 21830).
-  fn append(
+  fn append<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.delete(name)` (lib.dom.d.ts line 21836).
-  fn delete(
+  fn delete<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.get(name)` (lib.dom.d.ts line 21842).
-  fn get(
+  fn get<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.has(name)` (lib.dom.d.ts line 21854).
-  fn has(
+  fn has<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.set(name, value)` (lib.dom.d.ts line 21860).
-  fn set(
+  fn set<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -84,10 +91,13 @@ pub trait HeadersMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::headers::Headers>>
   HeadersMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
-  fn append(
+  fn append<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -98,37 +108,40 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::headers::Header
       &[name.refs(), value.refs()].concat(),
     )
   }
-  fn delete(
+  fn delete<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("delete", std::vec![name.expr().clone()], name.refs())
   }
-  fn get(
+  fn get<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("get", std::vec![name.expr().clone()], name.refs())
   }
-  fn has(
+  fn has<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("has", std::vec![name.expr().clone()], name.refs())
   }
-  fn set(
+  fn set<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

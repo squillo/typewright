@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `WebGL2RenderingContextBase`.
 #[derive(Debug)]
@@ -26,118 +27,151 @@ impl crate::rust::non_null::NonNull for WebGl2RenderingContextBase {}
 /// (`WebGl2RenderingContextBaseMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait WebGl2RenderingContextBaseMembers<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.beginQuery(target, query)` (lib.dom.d.ts line 39183).
-  fn begin_query(
+  fn begin_query<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    query: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    query: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.beginTransformFeedback(primitive_mode)` (lib.dom.d.ts line 39185).
-  fn begin_transform_feedback(
+  fn begin_transform_feedback<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    primitive_mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    primitive_mode: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.bindBufferBase(target, index, buffer)` (lib.dom.d.ts line 39187).
-  fn bind_buffer_base(
+  fn bind_buffer_base<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_buffer::WebGlBuffer>,
+      >,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    buffer: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_buffer::WebGlBuffer>,
-    >,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
+    buffer: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.bindBufferRange(target, index, buffer, offset, size)` (lib.dom.d.ts line 39189).
-  fn bind_buffer_range(
+  fn bind_buffer_range<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_buffer::WebGlBuffer>,
+      >,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    buffer: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_buffer::WebGlBuffer>,
-    >,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    size: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
+    buffer: &crate::rust::ex::Ex<'s, A2>,
+    offset: &crate::rust::ex::Ex<'s, A3>,
+    size: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.bindSampler(unit, sampler)` (lib.dom.d.ts line 39191).
-  fn bind_sampler(
+  fn bind_sampler<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
+      >,
+  >(
     &self,
-    unit: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    sampler: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
-    >,
+    unit: &crate::rust::ex::Ex<'s, A0>,
+    sampler: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.bindTransformFeedback(target, tf)` (lib.dom.d.ts line 39193).
-  fn bind_transform_feedback(
-    &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    tf: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+  fn bind_transform_feedback<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+        >,
       >,
-    >,
+  >(
+    &self,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    tf: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.bindVertexArray(array)` (lib.dom.d.ts line 39195).
-  fn bind_vertex_array(
-    &self,
-    array: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+  fn bind_vertex_array<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+        >,
       >,
-    >,
+  >(
+    &self,
+    array: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.clearBufferfi(buffer, drawbuffer, depth, stencil)` (lib.dom.d.ts line 39199).
-  fn clear_bufferfi(
+  fn clear_bufferfi<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    buffer: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    drawbuffer: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    stencil: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    buffer: &crate::rust::ex::Ex<'s, A0>,
+    drawbuffer: &crate::rust::ex::Ex<'s, A1>,
+    depth: &crate::rust::ex::Ex<'s, A2>,
+    stencil: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.clientWaitSync(sync, flags, timeout)` (lib.dom.d.ts line 39207).
-  fn client_wait_sync(
+  fn client_wait_sync<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    sync: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
-    flags: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    timeout: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sync: &crate::rust::ex::Ex<'s, A0>,
+    flags: &crate::rust::ex::Ex<'s, A1>,
+    timeout: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
   /// `self.copyBufferSubData(read_target, write_target, read_offset, write_offset, size)` (lib.dom.d.ts line 39215).
-  fn copy_buffer_sub_data(
+  fn copy_buffer_sub_data<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    read_target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    write_target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    read_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    write_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    size: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    read_target: &crate::rust::ex::Ex<'s, A0>,
+    write_target: &crate::rust::ex::Ex<'s, A1>,
+    read_offset: &crate::rust::ex::Ex<'s, A2>,
+    write_offset: &crate::rust::ex::Ex<'s, A3>,
+    size: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -177,104 +211,127 @@ pub trait WebGl2RenderingContextBaseMembers<'s>: crate::rust::member_seal::Membe
     crate::error::build_error::BuildError,
   >;
   /// `self.deleteQuery(query)` (lib.dom.d.ts line 39227).
-  fn delete_query(
+  fn delete_query<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
+      >,
+  >(
     &self,
-    query: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
-    >,
+    query: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.deleteSampler(sampler)` (lib.dom.d.ts line 39229).
-  fn delete_sampler(
+  fn delete_sampler<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
+      >,
+  >(
     &self,
-    sampler: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
-    >,
+    sampler: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.deleteSync(sync)` (lib.dom.d.ts line 39231).
-  fn delete_sync(
+  fn delete_sync<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
+      >,
+  >(
     &self,
-    sync: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
-    >,
+    sync: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.deleteTransformFeedback(tf)` (lib.dom.d.ts line 39233).
-  fn delete_transform_feedback(
-    &self,
-    tf: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+  fn delete_transform_feedback<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+        >,
       >,
-    >,
+  >(
+    &self,
+    tf: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.deleteVertexArray(vertex_array)` (lib.dom.d.ts line 39235).
-  fn delete_vertex_array(
-    &self,
-    vertex_array: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+  fn delete_vertex_array<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+        >,
       >,
-    >,
+  >(
+    &self,
+    vertex_array: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.drawArraysInstanced(mode, first, count, instance_count)` (lib.dom.d.ts line 39237).
-  fn draw_arrays_instanced(
+  fn draw_arrays_instanced<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    first: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    instance_count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    first: &crate::rust::ex::Ex<'s, A1>,
+    count: &crate::rust::ex::Ex<'s, A2>,
+    instance_count: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.drawElementsInstanced(mode, count, type_, offset, instance_count)` (lib.dom.d.ts line 39241).
-  fn draw_elements_instanced(
+  fn draw_elements_instanced<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    instance_count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    count: &crate::rust::ex::Ex<'s, A1>,
+    type_: &crate::rust::ex::Ex<'s, A2>,
+    offset: &crate::rust::ex::Ex<'s, A3>,
+    instance_count: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.drawRangeElements(mode, start, end, count, type_, offset)` (lib.dom.d.ts line 39243).
-  fn draw_range_elements(
+  fn draw_range_elements<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    start: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    end: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    start: &crate::rust::ex::Ex<'s, A1>,
+    end: &crate::rust::ex::Ex<'s, A2>,
+    count: &crate::rust::ex::Ex<'s, A3>,
+    type_: &crate::rust::ex::Ex<'s, A4>,
+    offset: &crate::rust::ex::Ex<'s, A5>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.endQuery(target)` (lib.dom.d.ts line 39245).
-  fn end_query(
+  fn end_query<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -287,10 +344,13 @@ pub trait WebGl2RenderingContextBaseMembers<'s>: crate::rust::member_seal::Membe
     crate::error::build_error::BuildError,
   >;
   /// `self.fenceSync(condition, flags)` (lib.dom.d.ts line 39249).
-  fn fence_sync(
+  fn fence_sync<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    condition: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    flags: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    condition: &crate::rust::ex::Ex<'s, A0>,
+    flags: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -299,43 +359,57 @@ pub trait WebGl2RenderingContextBaseMembers<'s>: crate::rust::member_seal::Membe
     crate::error::build_error::BuildError,
   >;
   /// `self.framebufferTextureLayer(target, attachment, texture, level, layer)` (lib.dom.d.ts line 39251).
-  fn framebuffer_texture_layer(
+  fn framebuffer_texture_layer<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_texture::WebGlTexture>,
+      >,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    attachment: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    texture: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_texture::WebGlTexture>,
-    >,
-    level: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    layer: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    attachment: &crate::rust::ex::Ex<'s, A1>,
+    texture: &crate::rust::ex::Ex<'s, A2>,
+    level: &crate::rust::ex::Ex<'s, A3>,
+    layer: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getActiveUniformBlockName(program, uniform_block_index)` (lib.dom.d.ts line 39253).
-  fn get_active_uniform_block_name(
+  fn get_active_uniform_block_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    program: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
-    uniform_block_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    program: &crate::rust::ex::Ex<'s, A0>,
+    uniform_block_index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getFragDataLocation(program, name)` (lib.dom.d.ts line 39261).
-  fn get_frag_data_location(
+  fn get_frag_data_location<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    program: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    program: &crate::rust::ex::Ex<'s, A0>,
+    name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getQuery(target, pname)` (lib.dom.d.ts line 39267).
-  fn get_query(
+  fn get_query<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    pname: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    pname: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -344,10 +418,13 @@ pub trait WebGl2RenderingContextBaseMembers<'s>: crate::rust::member_seal::Membe
     crate::error::build_error::BuildError,
   >;
   /// `self.getTransformFeedbackVarying(program, index)` (lib.dom.d.ts line 39275).
-  fn get_transform_feedback_varying(
+  fn get_transform_feedback_varying<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    program: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    program: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -356,69 +433,77 @@ pub trait WebGl2RenderingContextBaseMembers<'s>: crate::rust::member_seal::Membe
     crate::error::build_error::BuildError,
   >;
   /// `self.getUniformBlockIndex(program, uniform_block_name)` (lib.dom.d.ts line 39277).
-  fn get_uniform_block_index(
+  fn get_uniform_block_index<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    program: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
-    uniform_block_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    program: &crate::rust::ex::Ex<'s, A0>,
+    uniform_block_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
   /// `self.isQuery(query)` (lib.dom.d.ts line 39285).
-  fn is_query(
+  fn is_query<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
+      >,
+  >(
     &self,
-    query: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
-    >,
+    query: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.isSampler(sampler)` (lib.dom.d.ts line 39287).
-  fn is_sampler(
+  fn is_sampler<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
+      >,
+  >(
     &self,
-    sampler: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
-    >,
+    sampler: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.isSync(sync)` (lib.dom.d.ts line 39289).
-  fn is_sync(
+  fn is_sync<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
+      >,
+  >(
     &self,
-    sync: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
-    >,
+    sync: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.isTransformFeedback(tf)` (lib.dom.d.ts line 39291).
-  fn is_transform_feedback(
-    &self,
-    tf: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+  fn is_transform_feedback<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+        >,
       >,
-    >,
+  >(
+    &self,
+    tf: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.isVertexArray(vertex_array)` (lib.dom.d.ts line 39293).
-  fn is_vertex_array(
-    &self,
-    vertex_array: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+  fn is_vertex_array<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+        >,
       >,
-    >,
+  >(
+    &self,
+    vertex_array: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -431,21 +516,27 @@ pub trait WebGl2RenderingContextBaseMembers<'s>: crate::rust::member_seal::Membe
     crate::error::build_error::BuildError,
   >;
   /// `self.readBuffer(src)` (lib.dom.d.ts line 39297).
-  fn read_buffer(
+  fn read_buffer<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    src: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    src: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.renderbufferStorageMultisample(target, samples, internalformat, width, height)` (lib.dom.d.ts line 39299).
-  fn renderbuffer_storage_multisample(
+  fn renderbuffer_storage_multisample<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    samples: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    internalformat: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    samples: &crate::rust::ex::Ex<'s, A1>,
+    internalformat: &crate::rust::ex::Ex<'s, A2>,
+    width: &crate::rust::ex::Ex<'s, A3>,
+    height: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -458,173 +549,237 @@ pub trait WebGl2RenderingContextBaseMembers<'s>: crate::rust::member_seal::Membe
     crate::error::build_error::BuildError,
   >;
   /// `self.samplerParameterf(sampler, pname, param)` (lib.dom.d.ts line 39303).
-  fn sampler_parameterf(
+  fn sampler_parameterf<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    sampler: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
-    pname: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    param: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sampler: &crate::rust::ex::Ex<'s, A0>,
+    pname: &crate::rust::ex::Ex<'s, A1>,
+    param: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.samplerParameteri(sampler, pname, param)` (lib.dom.d.ts line 39305).
-  fn sampler_parameteri(
+  fn sampler_parameteri<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    sampler: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
-    pname: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    param: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sampler: &crate::rust::ex::Ex<'s, A0>,
+    pname: &crate::rust::ex::Ex<'s, A1>,
+    param: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.texStorage2D(target, levels, internalformat, width, height)` (lib.dom.d.ts line 39312).
-  fn tex_storage_2d(
+  fn tex_storage_2d<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    levels: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    internalformat: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    levels: &crate::rust::ex::Ex<'s, A1>,
+    internalformat: &crate::rust::ex::Ex<'s, A2>,
+    width: &crate::rust::ex::Ex<'s, A3>,
+    height: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.texStorage3D(target, levels, internalformat, width, height, depth)` (lib.dom.d.ts line 39314).
-  fn tex_storage_3d(
+  fn tex_storage_3d<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    levels: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    internalformat: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    levels: &crate::rust::ex::Ex<'s, A1>,
+    internalformat: &crate::rust::ex::Ex<'s, A2>,
+    width: &crate::rust::ex::Ex<'s, A3>,
+    height: &crate::rust::ex::Ex<'s, A4>,
+    depth: &crate::rust::ex::Ex<'s, A5>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.uniform1ui(location, v_0)` (lib.dom.d.ts line 39322).
-  fn uniform_1ui(
-    &self,
-    location: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+  fn uniform_1ui<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+        >,
       >,
-    >,
-    v_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    location: &crate::rust::ex::Ex<'s, A0>,
+    v_0: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.uniform2ui(location, v_0, v_1)` (lib.dom.d.ts line 39326).
-  fn uniform_2ui(
-    &self,
-    location: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+  fn uniform_2ui<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+        >,
       >,
-    >,
-    v_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    location: &crate::rust::ex::Ex<'s, A0>,
+    v_0: &crate::rust::ex::Ex<'s, A1>,
+    v_1: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.uniform3ui(location, v_0, v_1, v_2)` (lib.dom.d.ts line 39330).
-  fn uniform_3ui(
-    &self,
-    location: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+  fn uniform_3ui<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+        >,
       >,
-    >,
-    v_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_2: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    location: &crate::rust::ex::Ex<'s, A0>,
+    v_0: &crate::rust::ex::Ex<'s, A1>,
+    v_1: &crate::rust::ex::Ex<'s, A2>,
+    v_2: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.uniform4ui(location, v_0, v_1, v_2, v_3)` (lib.dom.d.ts line 39334).
-  fn uniform_4ui(
-    &self,
-    location: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+  fn uniform_4ui<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+        >,
       >,
-    >,
-    v_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_2: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_3: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    location: &crate::rust::ex::Ex<'s, A0>,
+    v_0: &crate::rust::ex::Ex<'s, A1>,
+    v_1: &crate::rust::ex::Ex<'s, A2>,
+    v_2: &crate::rust::ex::Ex<'s, A3>,
+    v_3: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.uniformBlockBinding(program, uniform_block_index, uniform_block_binding)` (lib.dom.d.ts line 39338).
-  fn uniform_block_binding(
+  fn uniform_block_binding<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    program: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
-    uniform_block_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    uniform_block_binding: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    program: &crate::rust::ex::Ex<'s, A0>,
+    uniform_block_index: &crate::rust::ex::Ex<'s, A1>,
+    uniform_block_binding: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.vertexAttribDivisor(index, divisor)` (lib.dom.d.ts line 39352).
-  fn vertex_attrib_divisor(
+  fn vertex_attrib_divisor<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    divisor: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
+    divisor: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.vertexAttribI4i(index, x, y, z, w)` (lib.dom.d.ts line 39354).
-  fn vertex_attrib_i_4i(
+  fn vertex_attrib_i_4i<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    z: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+    z: &crate::rust::ex::Ex<'s, A3>,
+    w: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.vertexAttribI4ui(index, x, y, z, w)` (lib.dom.d.ts line 39358).
-  fn vertex_attrib_i_4ui(
+  fn vertex_attrib_i_4ui<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    z: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+    z: &crate::rust::ex::Ex<'s, A3>,
+    w: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.vertexAttribIPointer(index, size, type_, stride, offset)` (lib.dom.d.ts line 39362).
-  fn vertex_attrib_i_pointer(
+  fn vertex_attrib_i_pointer<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    size: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    stride: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
+    size: &crate::rust::ex::Ex<'s, A1>,
+    type_: &crate::rust::ex::Ex<'s, A2>,
+    stride: &crate::rust::ex::Ex<'s, A3>,
+    offset: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.waitSync(sync, flags, timeout)` (lib.dom.d.ts line 39364).
-  fn wait_sync(
+  fn wait_sync<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    sync: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
-    flags: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    timeout: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sync: &crate::rust::ex::Ex<'s, A0>,
+    flags: &crate::rust::ex::Ex<'s, A1>,
+    timeout: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -638,10 +793,13 @@ impl<
     >,
 > WebGl2RenderingContextBaseMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
-  fn begin_query(
+  fn begin_query<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    query: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    query: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -652,9 +810,11 @@ impl<
       &[target.refs(), query.refs()].concat(),
     )
   }
-  fn begin_transform_feedback(
+  fn begin_transform_feedback<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    primitive_mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    primitive_mode: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -665,14 +825,17 @@ impl<
       primitive_mode.refs(),
     )
   }
-  fn bind_buffer_base(
+  fn bind_buffer_base<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_buffer::WebGlBuffer>,
+      >,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    buffer: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_buffer::WebGlBuffer>,
-    >,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
+    buffer: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -687,16 +850,21 @@ impl<
       &[target.refs(), index.refs(), buffer.refs()].concat(),
     )
   }
-  fn bind_buffer_range(
+  fn bind_buffer_range<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_buffer::WebGlBuffer>,
+      >,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    buffer: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_buffer::WebGlBuffer>,
-    >,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    size: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
+    buffer: &crate::rust::ex::Ex<'s, A2>,
+    offset: &crate::rust::ex::Ex<'s, A3>,
+    size: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -720,13 +888,15 @@ impl<
       .concat(),
     )
   }
-  fn bind_sampler(
+  fn bind_sampler<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
+      >,
+  >(
     &self,
-    unit: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    sampler: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
-    >,
+    unit: &crate::rust::ex::Ex<'s, A0>,
+    sampler: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -737,15 +907,17 @@ impl<
       &[unit.refs(), sampler.refs()].concat(),
     )
   }
-  fn bind_transform_feedback(
-    &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    tf: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+  fn bind_transform_feedback<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+        >,
       >,
-    >,
+  >(
+    &self,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    tf: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -756,14 +928,15 @@ impl<
       &[target.refs(), tf.refs()].concat(),
     )
   }
-  fn bind_vertex_array(
-    &self,
-    array: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+  fn bind_vertex_array<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+        >,
       >,
-    >,
+  >(
+    &self,
+    array: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -774,12 +947,17 @@ impl<
       array.refs(),
     )
   }
-  fn clear_bufferfi(
+  fn clear_bufferfi<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    buffer: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    drawbuffer: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    stencil: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    buffer: &crate::rust::ex::Ex<'s, A0>,
+    drawbuffer: &crate::rust::ex::Ex<'s, A1>,
+    depth: &crate::rust::ex::Ex<'s, A2>,
+    stencil: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -801,11 +979,15 @@ impl<
       .concat(),
     )
   }
-  fn client_wait_sync(
+  fn client_wait_sync<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    sync: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
-    flags: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    timeout: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sync: &crate::rust::ex::Ex<'s, A0>,
+    flags: &crate::rust::ex::Ex<'s, A1>,
+    timeout: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
@@ -820,13 +1002,19 @@ impl<
       &[sync.refs(), flags.refs(), timeout.refs()].concat(),
     )
   }
-  fn copy_buffer_sub_data(
+  fn copy_buffer_sub_data<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    read_target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    write_target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    read_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    write_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    size: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    read_target: &crate::rust::ex::Ex<'s, A0>,
+    write_target: &crate::rust::ex::Ex<'s, A1>,
+    read_offset: &crate::rust::ex::Ex<'s, A2>,
+    write_offset: &crate::rust::ex::Ex<'s, A3>,
+    size: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -888,24 +1076,26 @@ impl<
   > {
     self.call_method("createVertexArray", std::vec::Vec::new(), &[])
   }
-  fn delete_query(
+  fn delete_query<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
+      >,
+  >(
     &self,
-    query: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
-    >,
+    query: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("deleteQuery", std::vec![query.expr().clone()], query.refs())
   }
-  fn delete_sampler(
+  fn delete_sampler<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
+      >,
+  >(
     &self,
-    sampler: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
-    >,
+    sampler: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -916,26 +1106,28 @@ impl<
       sampler.refs(),
     )
   }
-  fn delete_sync(
+  fn delete_sync<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
+      >,
+  >(
     &self,
-    sync: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
-    >,
+    sync: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("deleteSync", std::vec![sync.expr().clone()], sync.refs())
   }
-  fn delete_transform_feedback(
-    &self,
-    tf: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+  fn delete_transform_feedback<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+        >,
       >,
-    >,
+  >(
+    &self,
+    tf: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -946,14 +1138,15 @@ impl<
       tf.refs(),
     )
   }
-  fn delete_vertex_array(
-    &self,
-    vertex_array: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+  fn delete_vertex_array<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+        >,
       >,
-    >,
+  >(
+    &self,
+    vertex_array: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -964,12 +1157,17 @@ impl<
       vertex_array.refs(),
     )
   }
-  fn draw_arrays_instanced(
+  fn draw_arrays_instanced<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    first: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    instance_count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    first: &crate::rust::ex::Ex<'s, A1>,
+    count: &crate::rust::ex::Ex<'s, A2>,
+    instance_count: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -991,13 +1189,19 @@ impl<
       .concat(),
     )
   }
-  fn draw_elements_instanced(
+  fn draw_elements_instanced<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    instance_count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    count: &crate::rust::ex::Ex<'s, A1>,
+    type_: &crate::rust::ex::Ex<'s, A2>,
+    offset: &crate::rust::ex::Ex<'s, A3>,
+    instance_count: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1021,14 +1225,21 @@ impl<
       .concat(),
     )
   }
-  fn draw_range_elements(
+  fn draw_range_elements<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    start: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    end: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    start: &crate::rust::ex::Ex<'s, A1>,
+    end: &crate::rust::ex::Ex<'s, A2>,
+    count: &crate::rust::ex::Ex<'s, A3>,
+    type_: &crate::rust::ex::Ex<'s, A4>,
+    offset: &crate::rust::ex::Ex<'s, A5>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1054,9 +1265,9 @@ impl<
       .concat(),
     )
   }
-  fn end_query(
+  fn end_query<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1071,10 +1282,13 @@ impl<
   > {
     self.call_method("endTransformFeedback", std::vec::Vec::new(), &[])
   }
-  fn fence_sync(
+  fn fence_sync<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    condition: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    flags: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    condition: &crate::rust::ex::Ex<'s, A0>,
+    flags: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -1088,16 +1302,21 @@ impl<
       &[condition.refs(), flags.refs()].concat(),
     )
   }
-  fn framebuffer_texture_layer(
+  fn framebuffer_texture_layer<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_texture::WebGlTexture>,
+      >,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    attachment: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    texture: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_texture::WebGlTexture>,
-    >,
-    level: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    layer: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    attachment: &crate::rust::ex::Ex<'s, A1>,
+    texture: &crate::rust::ex::Ex<'s, A2>,
+    level: &crate::rust::ex::Ex<'s, A3>,
+    layer: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1121,10 +1340,13 @@ impl<
       .concat(),
     )
   }
-  fn get_active_uniform_block_name(
+  fn get_active_uniform_block_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    program: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
-    uniform_block_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    program: &crate::rust::ex::Ex<'s, A0>,
+    uniform_block_index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
@@ -1135,10 +1357,13 @@ impl<
       &[program.refs(), uniform_block_index.refs()].concat(),
     )
   }
-  fn get_frag_data_location(
+  fn get_frag_data_location<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    program: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
-    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    program: &crate::rust::ex::Ex<'s, A0>,
+    name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
@@ -1149,10 +1374,13 @@ impl<
       &[program.refs(), name.refs()].concat(),
     )
   }
-  fn get_query(
+  fn get_query<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    pname: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    pname: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -1166,10 +1394,13 @@ impl<
       &[target.refs(), pname.refs()].concat(),
     )
   }
-  fn get_transform_feedback_varying(
+  fn get_transform_feedback_varying<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    program: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    program: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<
       's,
@@ -1183,10 +1414,13 @@ impl<
       &[program.refs(), index.refs()].concat(),
     )
   }
-  fn get_uniform_block_index(
+  fn get_uniform_block_index<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    program: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
-    uniform_block_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    program: &crate::rust::ex::Ex<'s, A0>,
+    uniform_block_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
@@ -1197,24 +1431,26 @@ impl<
       &[program.refs(), uniform_block_name.refs()].concat(),
     )
   }
-  fn is_query(
+  fn is_query<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
+      >,
+  >(
     &self,
-    query: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_query::WebGlQuery>,
-    >,
+    query: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("isQuery", std::vec![query.expr().clone()], query.refs())
   }
-  fn is_sampler(
+  fn is_sampler<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
+      >,
+  >(
     &self,
-    sampler: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
-    >,
+    sampler: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -1225,26 +1461,28 @@ impl<
       sampler.refs(),
     )
   }
-  fn is_sync(
+  fn is_sync<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
+      >,
+  >(
     &self,
-    sync: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
-    >,
+    sync: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("isSync", std::vec![sync.expr().clone()], sync.refs())
   }
-  fn is_transform_feedback(
-    &self,
-    tf: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+  fn is_transform_feedback<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_transform_feedback::WebGlTransformFeedback,
+        >,
       >,
-    >,
+  >(
+    &self,
+    tf: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -1255,14 +1493,15 @@ impl<
       tf.refs(),
     )
   }
-  fn is_vertex_array(
-    &self,
-    vertex_array: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+  fn is_vertex_array<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_vertex_array_object::WebGlVertexArrayObject,
+        >,
       >,
-    >,
+  >(
+    &self,
+    vertex_array: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -1281,22 +1520,28 @@ impl<
   > {
     self.call_method("pauseTransformFeedback", std::vec::Vec::new(), &[])
   }
-  fn read_buffer(
+  fn read_buffer<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    src: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    src: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("readBuffer", std::vec![src.expr().clone()], src.refs())
   }
-  fn renderbuffer_storage_multisample(
+  fn renderbuffer_storage_multisample<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    samples: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    internalformat: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    samples: &crate::rust::ex::Ex<'s, A1>,
+    internalformat: &crate::rust::ex::Ex<'s, A2>,
+    width: &crate::rust::ex::Ex<'s, A3>,
+    height: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1328,11 +1573,15 @@ impl<
   > {
     self.call_method("resumeTransformFeedback", std::vec::Vec::new(), &[])
   }
-  fn sampler_parameterf(
+  fn sampler_parameterf<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    sampler: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
-    pname: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    param: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sampler: &crate::rust::ex::Ex<'s, A0>,
+    pname: &crate::rust::ex::Ex<'s, A1>,
+    param: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1347,11 +1596,15 @@ impl<
       &[sampler.refs(), pname.refs(), param.refs()].concat(),
     )
   }
-  fn sampler_parameteri(
+  fn sampler_parameteri<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    sampler: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_sampler::WebGlSampler>,
-    pname: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    param: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sampler: &crate::rust::ex::Ex<'s, A0>,
+    pname: &crate::rust::ex::Ex<'s, A1>,
+    param: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1366,13 +1619,19 @@ impl<
       &[sampler.refs(), pname.refs(), param.refs()].concat(),
     )
   }
-  fn tex_storage_2d(
+  fn tex_storage_2d<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    levels: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    internalformat: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    levels: &crate::rust::ex::Ex<'s, A1>,
+    internalformat: &crate::rust::ex::Ex<'s, A2>,
+    width: &crate::rust::ex::Ex<'s, A3>,
+    height: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1396,14 +1655,21 @@ impl<
       .concat(),
     )
   }
-  fn tex_storage_3d(
+  fn tex_storage_3d<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    levels: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    internalformat: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    levels: &crate::rust::ex::Ex<'s, A1>,
+    internalformat: &crate::rust::ex::Ex<'s, A2>,
+    width: &crate::rust::ex::Ex<'s, A3>,
+    height: &crate::rust::ex::Ex<'s, A4>,
+    depth: &crate::rust::ex::Ex<'s, A5>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1429,15 +1695,17 @@ impl<
       .concat(),
     )
   }
-  fn uniform_1ui(
-    &self,
-    location: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+  fn uniform_1ui<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+        >,
       >,
-    >,
-    v_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    location: &crate::rust::ex::Ex<'s, A0>,
+    v_0: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1448,16 +1716,19 @@ impl<
       &[location.refs(), v_0.refs()].concat(),
     )
   }
-  fn uniform_2ui(
-    &self,
-    location: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+  fn uniform_2ui<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+        >,
       >,
-    >,
-    v_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    location: &crate::rust::ex::Ex<'s, A0>,
+    v_0: &crate::rust::ex::Ex<'s, A1>,
+    v_1: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1472,17 +1743,21 @@ impl<
       &[location.refs(), v_0.refs(), v_1.refs()].concat(),
     )
   }
-  fn uniform_3ui(
-    &self,
-    location: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+  fn uniform_3ui<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+        >,
       >,
-    >,
-    v_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_2: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    location: &crate::rust::ex::Ex<'s, A0>,
+    v_0: &crate::rust::ex::Ex<'s, A1>,
+    v_1: &crate::rust::ex::Ex<'s, A2>,
+    v_2: &crate::rust::ex::Ex<'s, A3>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1498,18 +1773,23 @@ impl<
       &[location.refs(), v_0.refs(), v_1.refs(), v_2.refs()].concat(),
     )
   }
-  fn uniform_4ui(
-    &self,
-    location: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<
-        crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+  fn uniform_4ui<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webgl::web_gl_uniform_location::WebGlUniformLocation,
+        >,
       >,
-    >,
-    v_0: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_2: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    v_3: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    location: &crate::rust::ex::Ex<'s, A0>,
+    v_0: &crate::rust::ex::Ex<'s, A1>,
+    v_1: &crate::rust::ex::Ex<'s, A2>,
+    v_2: &crate::rust::ex::Ex<'s, A3>,
+    v_3: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1533,11 +1813,15 @@ impl<
       .concat(),
     )
   }
-  fn uniform_block_binding(
+  fn uniform_block_binding<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    program: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
-    uniform_block_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    uniform_block_binding: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    program: &crate::rust::ex::Ex<'s, A0>,
+    uniform_block_index: &crate::rust::ex::Ex<'s, A1>,
+    uniform_block_binding: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1557,10 +1841,13 @@ impl<
       .concat(),
     )
   }
-  fn vertex_attrib_divisor(
+  fn vertex_attrib_divisor<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    divisor: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
+    divisor: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1571,13 +1858,19 @@ impl<
       &[index.refs(), divisor.refs()].concat(),
     )
   }
-  fn vertex_attrib_i_4i(
+  fn vertex_attrib_i_4i<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    z: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+    z: &crate::rust::ex::Ex<'s, A3>,
+    w: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1594,13 +1887,19 @@ impl<
       &[index.refs(), x.refs(), y.refs(), z.refs(), w.refs()].concat(),
     )
   }
-  fn vertex_attrib_i_4ui(
+  fn vertex_attrib_i_4ui<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    z: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+    z: &crate::rust::ex::Ex<'s, A3>,
+    w: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1617,13 +1916,19 @@ impl<
       &[index.refs(), x.refs(), y.refs(), z.refs(), w.refs()].concat(),
     )
   }
-  fn vertex_attrib_i_pointer(
+  fn vertex_attrib_i_pointer<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    size: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    stride: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, A0>,
+    size: &crate::rust::ex::Ex<'s, A1>,
+    type_: &crate::rust::ex::Ex<'s, A2>,
+    stride: &crate::rust::ex::Ex<'s, A3>,
+    offset: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1647,11 +1952,15 @@ impl<
       .concat(),
     )
   }
-  fn wait_sync(
+  fn wait_sync<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    sync: &crate::rust::ex::Ex<'s, crate::rust::dom::webgl::web_gl_sync::WebGlSync>,
-    flags: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    timeout: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sync: &crate::rust::ex::Ex<'s, A0>,
+    flags: &crate::rust::ex::Ex<'s, A1>,
+    timeout: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

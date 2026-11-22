@@ -550,8 +550,8 @@ DG540-a-read-doc-drops-its-line	dom-gen/src/generated_member.rs	(lib.dom.d.ts li
 DG541-a-write-doc-drops-its-line	dom-gen/src/generated_member.rs	(lib.dom.d.ts line {line}).\n")	(lib.dom.d.ts line 0).\n")	2	-
 DG542-a-call-doc-runs-its-names-together	dom-gen/src/generated_member.rs	names.join(", ")	names.join(",")	1	-
 DG543-a-read-takes-self-by-value	dom-gen/src/generated_member.rs	"fn {rust}(&self) -> 	"fn {rust}(self) -> 	1	-
-DG544-a-write-takes-its-value-by-value	dom-gen/src/generated_member.rs	value: &{}) -> 	value: {}) -> 	1	-
-DG545-a-call-takes-its-arguments-by-value	dom-gen/src/generated_member.rs	std::format!(", {name}: &{}", ex(ty))	std::format!(", {name}: {}", ex(ty))	1	-
+DG544-a-write-takes-its-value-by-value	dom-gen/src/generated_member.rs	value: &crate::rust::ex::Ex<'s, V>) -> 	value: crate::rust::ex::Ex<'s, V>) -> 	1	-
+DG545-a-call-takes-its-arguments-by-value	dom-gen/src/generated_member.rs	std::format!(", {name}: &crate::rust::ex::Ex<'s, A{index}>")	std::format!(", {name}: crate::rust::ex::Ex<'s, A{index}>")	1	-
 DG546-an-ex-loses-its-lifetime	dom-gen/src/generated_member.rs	std::format!("crate::rust::ex::Ex<'s, {}>", ty.rust)	std::format!("crate::rust::ex::Ex<'_, {}>", ty.rust)	1	-
 DG547-a-read-reads-another-member	dom-gen/src/generated_member.rs	"self.read_member(\"{dom}\")"	"self.read_member(\"x\")"	1	-
 DG548-a-write-borrows-its-value-again	dom-gen/src/generated_member.rs	"block.assign_member(self, \"{dom}\", value)"	"block.assign_member(self, \"{dom}\", &value)"	1	-
@@ -640,10 +640,23 @@ DG632-the-core-area-is-the-last	dom-gen/src/area_files.rs	let core = table.area.
 DG633-the-dom-module-has-no-prelude	dom-gen/src/area_files.rs	crate::render_dom_module::render_dom_module(&areas, true),	crate::render_dom_module::render_dom_module(&areas, false),	1	-
 DG634-a-marker-gets-no-members	dom-gen/src/area_files.rs	+ members.map(std::string::String::as_str).unwrap_or_default();	;	1	-
 DG635-an-eponym-with-members-is-unaltered	dom-gen/src/area_files.rs	altered |= members.is_some();	altered |= members.is_none();	1	-
-DG636-every-marker-doc-has-members	dom-gen/src/area_files.rs	line, members.is_some()) + &items,	line, true) + &items,	1	-
+DG636-every-marker-doc-has-members	dom-gen/src/area_files.rs	members.is_some(),	true,	1	-
 DG637-the-hand-files-go-to-every-other-area	dom-gen/src/area_files.rs	if core.as_ref() == std::option::Option::Some(area) {	if core.as_ref() != std::option::Option::Some(area) {	1	-
 DG638-a-hand-module-may-be-a-markers	dom-gen/src/area_files.rs	if own_modules.contains(hand) {	if false {	1	-
 DG639-a-hand-module-is-undeclared	dom-gen/src/area_files.rs	own_modules.push(hand.clone());	own_modules.sort();	1	-
 DG640-the-hand-files-leave-core-unaltered	dom-gen/src/area_files.rs	        altered = true;	        altered |= false;	1	-
 DG641-the-prelude-is-elsewhere	dom-gen/src/area_files.rs	"src/rust/dom/prelude.rs"	"src/rust/dom/prelude_.rs"	1	-
 DG642-the-exclusions-are-read-against-the-worker	dom-gen/src/generated_files.rs	&crate::read_exclusions::read_exclusions(&exclusions, &dom)?,	&crate::read_exclusions::read_exclusions(&exclusions, &worker)?,	1	-
+DG643-every-items-get-the-assignable-line	dom-gen/src/assignable_line.rs	if items.contains("crate::rust::assignable::Assignable<") {	if true {	1	-
+DG644-no-items-get-the-assignable-line	dom-gen/src/assignable_line.rs	if items.contains("crate::rust::assignable::Assignable<") {	if false {	1	-
+DG645-a-marker-doc-drops-its-later-lines	dom-gen/src/render_marker_doc.rs	{members}{later}	{members}	1	-
+DG646-an-area-doc-drops-its-later-lines	dom-gen/src/render_area_module.rs	{members}{later}	{members}	1	-
+DG647-a-hand-members-doc-drops-its-later-lines	dom-gen/src/render_members_doc.rs	NEW, generated.\n{later}\n	NEW, generated.\n\n	1	-
+DG648-a-marker-file-is-never-assignable	dom-gen/src/area_files.rs	crate::assignable_line::assignable_line(&items),	"",	1	-
+DG649-an-area-file-is-never-assignable	dom-gen/src/area_files.rs	crate::assignable_line::assignable_line(eponym.as_deref().unwrap_or_default()),	"",	1	-
+DG650-a-hand-members-file-is-never-assignable	dom-gen/src/member_files.rs	crate::assignable_line::assignable_line(&items),	"",	1	-
+DG651-a-call-without-arguments-gets-empty-generics	dom-gen/src/generated_member.rs	[] => std::string::String::new(),	[] => std::string::String::from("<>"),	1	-
+DG652-every-argument-shares-one-generic	dom-gen/src/generated_member.rs	std::format!("A{index}: crate::rust::assignable::Assignable<{}>", ty.rust)	std::format!("A0: crate::rust::assignable::Assignable<{}>", ty.rust)	1	-
+DG653-an-argument-must-extend-its-parameter	dom-gen/src/generated_member.rs	"A{index}: crate::rust::assignable::Assignable<{}>"	"A{index}: crate::rust::extends::Extends<{}>"	1	-
+DG654-a-written-value-must-extend-its-type	dom-gen/src/generated_member.rs	V: crate::rust::assignable::Assignable<{}>>(&self	V: crate::rust::extends::Extends<{}>>(&self	1	-
+DG655-each-argument-takes-the-first-generic	dom-gen/src/generated_member.rs	&crate::rust::ex::Ex<'s, A{index}>	&crate::rust::ex::Ex<'s, A0>	1	-

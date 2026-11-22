@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `CharacterData`.
 #[derive(Debug)]
@@ -75,19 +76,25 @@ pub trait CharacterDataMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.deleteData(offset, count)` (lib.dom.d.ts line 10620).
-  fn delete_data(
+  fn delete_data<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    offset: &crate::rust::ex::Ex<'s, A0>,
+    count: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.substringData(offset, count)` (lib.dom.d.ts line 10638).
-  fn substring_data(
+  fn substring_data<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    offset: &crate::rust::ex::Ex<'s, A0>,
+    count: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
@@ -128,10 +135,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::character_data
   > {
     self.read_member("ownerDocument")
   }
-  fn delete_data(
+  fn delete_data<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    offset: &crate::rust::ex::Ex<'s, A0>,
+    count: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -142,10 +152,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::character_data
       &[offset.refs(), count.refs()].concat(),
     )
   }
-  fn substring_data(
+  fn substring_data<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    offset: &crate::rust::ex::Ex<'s, A0>,
+    count: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,

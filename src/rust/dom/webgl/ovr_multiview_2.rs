@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `OVR_multiview2`.
 #[derive(Debug)]
@@ -26,17 +27,23 @@ impl crate::rust::non_null::NonNull for OvrMultiview2 {}
 /// (`OvrMultiview2Members::member(&value)`), or bring the trait into scope with the prelude.
 pub trait OvrMultiview2Members<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.framebufferTextureMultiviewOVR(target, attachment, texture, level, base_view_index, num_views)` (lib.dom.d.ts line 26654).
-  fn framebuffer_texture_multiview_ovr(
+  fn framebuffer_texture_multiview_ovr<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_texture::WebGlTexture>,
+      >,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    attachment: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    texture: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_texture::WebGlTexture>,
-    >,
-    level: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    base_view_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    num_views: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    attachment: &crate::rust::ex::Ex<'s, A1>,
+    texture: &crate::rust::ex::Ex<'s, A2>,
+    level: &crate::rust::ex::Ex<'s, A3>,
+    base_view_index: &crate::rust::ex::Ex<'s, A4>,
+    num_views: &crate::rust::ex::Ex<'s, A5>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -46,17 +53,23 @@ pub trait OvrMultiview2Members<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgl::ovr_multiview_2::OvrMultiview2>>
   OvrMultiview2Members<'s> for crate::rust::ex::Ex<'s, I>
 {
-  fn framebuffer_texture_multiview_ovr(
+  fn framebuffer_texture_multiview_ovr<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_texture::WebGlTexture>,
+      >,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    attachment: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    texture: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_texture::WebGlTexture>,
-    >,
-    level: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    base_view_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    num_views: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    attachment: &crate::rust::ex::Ex<'s, A1>,
+    texture: &crate::rust::ex::Ex<'s, A2>,
+    level: &crate::rust::ex::Ex<'s, A3>,
+    base_view_index: &crate::rust::ex::Ex<'s, A4>,
+    num_views: &crate::rust::ex::Ex<'s, A5>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

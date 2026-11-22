@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `SVGTextContentElement`.
 #[derive(Debug)]
@@ -136,17 +137,19 @@ pub trait SvgTextContentElementMembers<'s>: crate::rust::member_seal::MemberSeal
     crate::error::build_error::BuildError,
   >;
   /// `self.getEndPositionOfChar(charnum)` (lib.dom.d.ts line 34150).
-  fn get_end_position_of_char(
+  fn get_end_position_of_char<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    charnum: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getExtentOfChar(charnum)` (lib.dom.d.ts line 34156).
-  fn get_extent_of_char(
+  fn get_extent_of_char<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
-    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    charnum: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
     crate::error::build_error::BuildError,
@@ -159,26 +162,33 @@ pub trait SvgTextContentElementMembers<'s>: crate::rust::member_seal::MemberSeal
     crate::error::build_error::BuildError,
   >;
   /// `self.getRotationOfChar(charnum)` (lib.dom.d.ts line 34168).
-  fn get_rotation_of_char(
+  fn get_rotation_of_char<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    charnum: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getStartPositionOfChar(charnum)` (lib.dom.d.ts line 34174).
-  fn get_start_position_of_char(
+  fn get_start_position_of_char<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    charnum: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getSubStringLength(charnum, nchars)` (lib.dom.d.ts line 34180).
-  fn get_sub_string_length(
+  fn get_sub_string_length<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    nchars: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    charnum: &crate::rust::ex::Ex<'s, A0>,
+    nchars: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
@@ -219,9 +229,11 @@ impl<
   > {
     self.call_method("getComputedTextLength", std::vec::Vec::new(), &[])
   }
-  fn get_end_position_of_char(
+  fn get_end_position_of_char<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    charnum: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
     crate::error::build_error::BuildError,
@@ -232,9 +244,11 @@ impl<
       charnum.refs(),
     )
   }
-  fn get_extent_of_char(
+  fn get_extent_of_char<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    charnum: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
     crate::error::build_error::BuildError,
@@ -253,9 +267,11 @@ impl<
   > {
     self.call_method("getNumberOfChars", std::vec::Vec::new(), &[])
   }
-  fn get_rotation_of_char(
+  fn get_rotation_of_char<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    charnum: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
@@ -266,9 +282,11 @@ impl<
       charnum.refs(),
     )
   }
-  fn get_start_position_of_char(
+  fn get_start_position_of_char<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    charnum: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
     crate::error::build_error::BuildError,
@@ -279,10 +297,13 @@ impl<
       charnum.refs(),
     )
   }
-  fn get_sub_string_length(
+  fn get_sub_string_length<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    nchars: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    charnum: &crate::rust::ex::Ex<'s, A0>,
+    nchars: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,

@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `SourceBuffer`.
 #[derive(Debug)]
@@ -47,10 +48,14 @@ pub trait SourceBufferMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.appendWindowEnd = value;` (lib.dom.d.ts line 35387).
-  fn set_append_window_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_append_window_end<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.appendWindowStart` (lib.dom.d.ts line 35393).
   fn append_window_start(
@@ -60,10 +65,14 @@ pub trait SourceBufferMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.appendWindowStart = value;` (lib.dom.d.ts line 35393).
-  fn set_append_window_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_append_window_start<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.buffered` (lib.dom.d.ts line 35399).
   fn buffered(
@@ -80,10 +89,14 @@ pub trait SourceBufferMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.timestampOffset = value;` (lib.dom.d.ts line 35421).
-  fn set_timestamp_offset<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_timestamp_offset<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.updating` (lib.dom.d.ts line 35427).
   fn updating(
@@ -100,18 +113,21 @@ pub trait SourceBufferMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.changeType(type_)` (lib.dom.d.ts line 35445).
-  fn change_type(
+  fn change_type<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    type_: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.remove(start, end)` (lib.dom.d.ts line 35451).
-  fn remove(
+  fn remove<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    start: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    end: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    start: &crate::rust::ex::Ex<'s, A0>,
+    end: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -129,10 +145,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::source_buffer
   > {
     self.read_member("appendWindowEnd")
   }
-  fn set_append_window_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_append_window_end<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "appendWindowEnd", value)
   }
@@ -144,10 +164,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::source_buffer
   > {
     self.read_member("appendWindowStart")
   }
-  fn set_append_window_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_append_window_start<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "appendWindowStart", value)
   }
@@ -167,10 +191,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::source_buffer
   > {
     self.read_member("timestampOffset")
   }
-  fn set_timestamp_offset<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_timestamp_offset<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "timestampOffset", value)
   }
@@ -190,19 +218,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::source_buffer
   > {
     self.call_method("abort", std::vec::Vec::new(), &[])
   }
-  fn change_type(
+  fn change_type<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    type_: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
     self.call_method("changeType", std::vec![type_.expr().clone()], type_.refs())
   }
-  fn remove(
+  fn remove<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    start: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    end: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    start: &crate::rust::ex::Ex<'s, A0>,
+    end: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The generated members of `HTMLVideoElement`, for every value whose type extends it. Call one by its full path
 /// (`HtmlVideoElementMembers::member(&value)`), or bring the trait into scope with the prelude.
@@ -18,10 +19,14 @@ pub trait HtmlVideoElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.disablePictureInPicture = value;` (lib.dom.d.ts line 21723).
-  fn set_disable_picture_in_picture<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_disable_picture_in_picture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.height` (lib.dom.d.ts line 21729).
   fn height(
@@ -31,10 +36,14 @@ pub trait HtmlVideoElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.height = value;` (lib.dom.d.ts line 21729).
-  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_height<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.playsInline` (lib.dom.d.ts line 21734).
   fn plays_inline(
@@ -44,10 +53,14 @@ pub trait HtmlVideoElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.playsInline = value;` (lib.dom.d.ts line 21734).
-  fn set_plays_inline<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_plays_inline<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.poster` (lib.dom.d.ts line 21740).
   fn poster(
@@ -57,10 +70,14 @@ pub trait HtmlVideoElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.poster = value;` (lib.dom.d.ts line 21740).
-  fn set_poster<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_poster<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.videoHeight` (lib.dom.d.ts line 21746).
   fn video_height(
@@ -84,15 +101,21 @@ pub trait HtmlVideoElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.width = value;` (lib.dom.d.ts line 21758).
-  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_width<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.cancelVideoFrameCallback(handle)` (lib.dom.d.ts line 21764).
-  fn cancel_video_frame_callback(
+  fn cancel_video_frame_callback<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    handle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    handle: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -121,10 +144,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::html_video_element::HtmlV
   > {
     self.read_member("disablePictureInPicture")
   }
-  fn set_disable_picture_in_picture<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_disable_picture_in_picture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "disablePictureInPicture", value)
   }
@@ -136,10 +163,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::html_video_element::HtmlV
   > {
     self.read_member("height")
   }
-  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_height<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "height", value)
   }
@@ -151,10 +182,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::html_video_element::HtmlV
   > {
     self.read_member("playsInline")
   }
-  fn set_plays_inline<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_plays_inline<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "playsInline", value)
   }
@@ -166,10 +201,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::html_video_element::HtmlV
   > {
     self.read_member("poster")
   }
-  fn set_poster<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_poster<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "poster", value)
   }
@@ -197,16 +236,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::html_video_element::HtmlV
   > {
     self.read_member("width")
   }
-  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_width<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "width", value)
   }
-  fn cancel_video_frame_callback(
+  fn cancel_video_frame_callback<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    handle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    handle: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

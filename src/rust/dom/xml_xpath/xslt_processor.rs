@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `XSLTProcessor`.
 #[derive(Debug)]
@@ -45,21 +46,25 @@ pub trait XsltProcessorMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.importStylesheet(style)` (lib.dom.d.ts line 42311).
-  fn import_stylesheet(
+  fn import_stylesheet<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+  >(
     &self,
-    style: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    style: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.removeParameter(namespace_uri, local_name)` (lib.dom.d.ts line 42317).
-  fn remove_parameter(
+  fn remove_parameter<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace_uri: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace_uri: &crate::rust::ex::Ex<'s, A0>,
+    local_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -72,18 +77,23 @@ pub trait XsltProcessorMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.transformToDocument(source)` (lib.dom.d.ts line 42335).
-  fn transform_to_document(
+  fn transform_to_document<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+  >(
     &self,
-    source: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    source: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::document::Document>,
     crate::error::build_error::BuildError,
   >;
   /// `self.transformToFragment(source, output)` (lib.dom.d.ts line 42341).
-  fn transform_to_fragment(
+  fn transform_to_fragment<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    A1: crate::rust::assignable::Assignable<crate::rust::document::Document>,
+  >(
     &self,
-    source: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
-    output: &crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    source: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
     crate::error::build_error::BuildError,
@@ -103,9 +113,11 @@ impl<
   > {
     self.call_method("clearParameters", std::vec::Vec::new(), &[])
   }
-  fn import_stylesheet(
+  fn import_stylesheet<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+  >(
     &self,
-    style: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    style: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -116,13 +128,15 @@ impl<
       style.refs(),
     )
   }
-  fn remove_parameter(
+  fn remove_parameter<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace_uri: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace_uri: &crate::rust::ex::Ex<'s, A0>,
+    local_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -141,9 +155,11 @@ impl<
   > {
     self.call_method("reset", std::vec::Vec::new(), &[])
   }
-  fn transform_to_document(
+  fn transform_to_document<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+  >(
     &self,
-    source: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    source: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::document::Document>,
     crate::error::build_error::BuildError,
@@ -154,10 +170,13 @@ impl<
       source.refs(),
     )
   }
-  fn transform_to_fragment(
+  fn transform_to_fragment<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    A1: crate::rust::assignable::Assignable<crate::rust::document::Document>,
+  >(
     &self,
-    source: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
-    output: &crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    source: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
     crate::error::build_error::BuildError,

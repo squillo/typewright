@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The generated members of `MouseEvent`, for every value whose type extends it. Call one by its full path
 /// (`MouseEventMembers::member(&value)`), or bring the trait into scope with the prelude.
@@ -161,9 +162,9 @@ pub trait MouseEventMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.getModifierState(key_arg)` (lib.dom.d.ts line 25146).
-  fn get_modifier_state(
+  fn get_modifier_state<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    key_arg: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    key_arg: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -344,9 +345,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::mouse_event::MouseEvent>>
   > {
     self.read_member("y")
   }
-  fn get_modifier_state(
+  fn get_modifier_state<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    key_arg: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    key_arg: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,

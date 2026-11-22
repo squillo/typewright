@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `OES_draw_buffers_indexed`.
 #[derive(Debug)]
@@ -26,72 +27,101 @@ impl crate::rust::non_null::NonNull for OesDrawBuffersIndexed {}
 /// (`OesDrawBuffersIndexedMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait OesDrawBuffersIndexedMembers<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.blendEquationSeparateiOES(buf, mode_rgb, mode_alpha)` (lib.dom.d.ts line 26513).
-  fn blend_equation_separatei_oes(
+  fn blend_equation_separatei_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    mode_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    mode_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    buf: &crate::rust::ex::Ex<'s, A0>,
+    mode_rgb: &crate::rust::ex::Ex<'s, A1>,
+    mode_alpha: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.blendEquationiOES(buf, mode)` (lib.dom.d.ts line 26519).
-  fn blend_equationi_oes(
+  fn blend_equationi_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    buf: &crate::rust::ex::Ex<'s, A0>,
+    mode: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.blendFuncSeparateiOES(buf, src_rgb, dst_rgb, src_alpha, dst_alpha)` (lib.dom.d.ts line 26525).
-  fn blend_func_separatei_oes(
+  fn blend_func_separatei_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    src_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    dst_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    src_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    dst_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    buf: &crate::rust::ex::Ex<'s, A0>,
+    src_rgb: &crate::rust::ex::Ex<'s, A1>,
+    dst_rgb: &crate::rust::ex::Ex<'s, A2>,
+    src_alpha: &crate::rust::ex::Ex<'s, A3>,
+    dst_alpha: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.blendFunciOES(buf, src, dst)` (lib.dom.d.ts line 26531).
-  fn blend_funci_oes(
+  fn blend_funci_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    src: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    dst: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    buf: &crate::rust::ex::Ex<'s, A0>,
+    src: &crate::rust::ex::Ex<'s, A1>,
+    dst: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.colorMaskiOES(buf, r, g, b, a)` (lib.dom.d.ts line 26537).
-  fn color_maski_oes(
+  fn color_maski_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
-    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    r: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
-    g: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
-    b: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
-    a: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    buf: &crate::rust::ex::Ex<'s, A0>,
+    r: &crate::rust::ex::Ex<'s, A1>,
+    g: &crate::rust::ex::Ex<'s, A2>,
+    b: &crate::rust::ex::Ex<'s, A3>,
+    a: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.disableiOES(target, index)` (lib.dom.d.ts line 26543).
-  fn disablei_oes(
+  fn disablei_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.enableiOES(target, index)` (lib.dom.d.ts line 26549).
-  fn enablei_oes(
+  fn enablei_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -105,11 +135,15 @@ impl<
     >,
 > OesDrawBuffersIndexedMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
-  fn blend_equation_separatei_oes(
+  fn blend_equation_separatei_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    mode_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    mode_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    buf: &crate::rust::ex::Ex<'s, A0>,
+    mode_rgb: &crate::rust::ex::Ex<'s, A1>,
+    mode_alpha: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -124,10 +158,13 @@ impl<
       &[buf.refs(), mode_rgb.refs(), mode_alpha.refs()].concat(),
     )
   }
-  fn blend_equationi_oes(
+  fn blend_equationi_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    buf: &crate::rust::ex::Ex<'s, A0>,
+    mode: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -138,13 +175,19 @@ impl<
       &[buf.refs(), mode.refs()].concat(),
     )
   }
-  fn blend_func_separatei_oes(
+  fn blend_func_separatei_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    src_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    dst_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    src_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    dst_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    buf: &crate::rust::ex::Ex<'s, A0>,
+    src_rgb: &crate::rust::ex::Ex<'s, A1>,
+    dst_rgb: &crate::rust::ex::Ex<'s, A2>,
+    src_alpha: &crate::rust::ex::Ex<'s, A3>,
+    dst_alpha: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -168,11 +211,15 @@ impl<
       .concat(),
     )
   }
-  fn blend_funci_oes(
+  fn blend_funci_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    src: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    dst: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    buf: &crate::rust::ex::Ex<'s, A0>,
+    src: &crate::rust::ex::Ex<'s, A1>,
+    dst: &crate::rust::ex::Ex<'s, A2>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -183,13 +230,19 @@ impl<
       &[buf.refs(), src.refs(), dst.refs()].concat(),
     )
   }
-  fn color_maski_oes(
+  fn color_maski_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
     &self,
-    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    r: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
-    g: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
-    b: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
-    a: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    buf: &crate::rust::ex::Ex<'s, A0>,
+    r: &crate::rust::ex::Ex<'s, A1>,
+    g: &crate::rust::ex::Ex<'s, A2>,
+    b: &crate::rust::ex::Ex<'s, A3>,
+    a: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -206,10 +259,13 @@ impl<
       &[buf.refs(), r.refs(), g.refs(), b.refs(), a.refs()].concat(),
     )
   }
-  fn disablei_oes(
+  fn disablei_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -220,10 +276,13 @@ impl<
       &[target.refs(), index.refs()].concat(),
     )
   }
-  fn enablei_oes(
+  fn enablei_oes<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    index: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

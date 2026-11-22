@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `FontFace`.
 #[derive(Debug)]
@@ -45,10 +46,14 @@ pub trait FontFaceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.ascentOverride = value;` (lib.dom.d.ts line 14867).
-  fn set_ascent_override<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_ascent_override<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.descentOverride` (lib.dom.d.ts line 14873).
   fn descent_override(
@@ -58,10 +63,14 @@ pub trait FontFaceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.descentOverride = value;` (lib.dom.d.ts line 14873).
-  fn set_descent_override<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_descent_override<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.family` (lib.dom.d.ts line 14885).
   fn family(
@@ -71,10 +80,14 @@ pub trait FontFaceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.family = value;` (lib.dom.d.ts line 14885).
-  fn set_family<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_family<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.featureSettings` (lib.dom.d.ts line 14891).
   fn feature_settings(
@@ -84,10 +97,14 @@ pub trait FontFaceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.featureSettings = value;` (lib.dom.d.ts line 14891).
-  fn set_feature_settings<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_feature_settings<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.lineGapOverride` (lib.dom.d.ts line 14897).
   fn line_gap_override(
@@ -97,10 +114,14 @@ pub trait FontFaceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.lineGapOverride = value;` (lib.dom.d.ts line 14897).
-  fn set_line_gap_override<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_line_gap_override<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.stretch` (lib.dom.d.ts line 14915).
   fn stretch(
@@ -110,10 +131,14 @@ pub trait FontFaceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.stretch = value;` (lib.dom.d.ts line 14915).
-  fn set_stretch<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_stretch<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.style` (lib.dom.d.ts line 14921).
   fn style(
@@ -123,10 +148,14 @@ pub trait FontFaceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.style = value;` (lib.dom.d.ts line 14921).
-  fn set_style<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_style<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.unicodeRange` (lib.dom.d.ts line 14927).
   fn unicode_range(
@@ -136,10 +165,14 @@ pub trait FontFaceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.unicodeRange = value;` (lib.dom.d.ts line 14927).
-  fn set_unicode_range<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_unicode_range<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.variationSettings` (lib.dom.d.ts line 14933).
   fn variation_settings(
@@ -149,10 +182,14 @@ pub trait FontFaceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.variationSettings = value;` (lib.dom.d.ts line 14933).
-  fn set_variation_settings<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_variation_settings<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.weight` (lib.dom.d.ts line 14939).
   fn weight(
@@ -162,10 +199,14 @@ pub trait FontFaceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.weight = value;` (lib.dom.d.ts line 14939).
-  fn set_weight<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_weight<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
@@ -180,10 +221,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::font_face::Font
   > {
     self.read_member("ascentOverride")
   }
-  fn set_ascent_override<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_ascent_override<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ascentOverride", value)
   }
@@ -195,10 +240,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::font_face::Font
   > {
     self.read_member("descentOverride")
   }
-  fn set_descent_override<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_descent_override<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "descentOverride", value)
   }
@@ -210,10 +259,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::font_face::Font
   > {
     self.read_member("family")
   }
-  fn set_family<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_family<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "family", value)
   }
@@ -225,10 +278,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::font_face::Font
   > {
     self.read_member("featureSettings")
   }
-  fn set_feature_settings<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_feature_settings<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "featureSettings", value)
   }
@@ -240,10 +297,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::font_face::Font
   > {
     self.read_member("lineGapOverride")
   }
-  fn set_line_gap_override<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_line_gap_override<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "lineGapOverride", value)
   }
@@ -255,10 +316,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::font_face::Font
   > {
     self.read_member("stretch")
   }
-  fn set_stretch<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_stretch<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "stretch", value)
   }
@@ -270,10 +335,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::font_face::Font
   > {
     self.read_member("style")
   }
-  fn set_style<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_style<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "style", value)
   }
@@ -285,10 +354,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::font_face::Font
   > {
     self.read_member("unicodeRange")
   }
-  fn set_unicode_range<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_unicode_range<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "unicodeRange", value)
   }
@@ -300,10 +373,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::font_face::Font
   > {
     self.read_member("variationSettings")
   }
-  fn set_variation_settings<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_variation_settings<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "variationSettings", value)
   }
@@ -315,10 +392,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::font_face::Font
   > {
     self.read_member("weight")
   }
-  fn set_weight<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_weight<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "weight", value)
   }

@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `SVGPathElement`.
 #[derive(Debug)]
@@ -118,9 +119,11 @@ pub trait SvgPathElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.getPointAtLength(distance)` (lib.dom.d.ts line 33378).
-  fn get_point_at_length(
+  fn get_point_at_length<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    distance: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    distance: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
     crate::error::build_error::BuildError,
@@ -145,9 +148,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_path_elemen
   > {
     self.read_member("pathLength")
   }
-  fn get_point_at_length(
+  fn get_point_at_length<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    distance: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    distance: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
     crate::error::build_error::BuildError,
@@ -172,9 +177,11 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_path_element::SvgPat
   /// `self.getPointAtLength(distance)` (lib.dom.d.ts line 33378).
   ///
   /// Offered by `SVGPathElement` and `SVGGeometryElement`; this settles which one a method call means.
-  pub fn get_point_at_length(
+  pub fn get_point_at_length<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    distance: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    distance: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
     crate::error::build_error::BuildError,

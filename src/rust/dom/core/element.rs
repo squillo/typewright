@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The generated members of `Element`, for every value whose type extends it. Call one by its full path
 /// (`ElementMembers::member(&value)`), or bring the trait into scope with the prelude.
@@ -25,10 +26,14 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.classList = value;` (lib.dom.d.ts line 13520).
-  fn set_class_list<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_class_list<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.className` (lib.dom.d.ts line 13527).
   fn class_name(
@@ -38,10 +43,14 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.className = value;` (lib.dom.d.ts line 13527).
-  fn set_class_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_class_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.clientHeight` (lib.dom.d.ts line 13533).
   fn client_height(
@@ -99,10 +108,14 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.id = value;` (lib.dom.d.ts line 13564).
-  fn set_id<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_id<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.innerHTML` (lib.dom.d.ts line 13570).
   fn inner_html(
@@ -147,10 +160,14 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.part = value;` (lib.dom.d.ts line 13599).
-  fn set_part<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_part<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.prefix` (lib.dom.d.ts line 13606).
   fn prefix(
@@ -174,10 +191,14 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.scrollLeft = value;` (lib.dom.d.ts line 13618).
-  fn set_scroll_left<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_scroll_left<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.scrollTop` (lib.dom.d.ts line 13624).
   fn scroll_top(
@@ -187,10 +208,14 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.scrollTop = value;` (lib.dom.d.ts line 13624).
-  fn set_scroll_top<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_scroll_top<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.scrollWidth` (lib.dom.d.ts line 13630).
   fn scroll_width(
@@ -217,10 +242,14 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.slot = value;` (lib.dom.d.ts line 13642).
-  fn set_slot<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_slot<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.tagName` (lib.dom.d.ts line 13648).
   fn tag_name(
@@ -241,41 +270,45 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.getAttribute(qualified_name)` (lib.dom.d.ts line 13681).
-  fn get_attribute(
+  fn get_attribute<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    qualified_name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getAttributeNS(namespace, local_name)` (lib.dom.d.ts line 13687).
-  fn get_attribute_ns(
+  fn get_attribute_ns<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    local_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getAttributeNode(qualified_name)` (lib.dom.d.ts line 13699).
-  fn get_attribute_node(
+  fn get_attribute_node<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    qualified_name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getAttributeNodeNS(namespace, local_name)` (lib.dom.d.ts line 13705).
-  fn get_attribute_node_ns(
+  fn get_attribute_node_ns<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    local_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
     crate::error::build_error::BuildError,
@@ -295,21 +328,23 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.hasAttribute(qualified_name)` (lib.dom.d.ts line 13755).
-  fn has_attribute(
+  fn has_attribute<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    qualified_name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.hasAttributeNS(namespace, local_name)` (lib.dom.d.ts line 13761).
-  fn has_attribute_ns(
+  fn has_attribute_ns<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    local_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -322,53 +357,63 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.hasPointerCapture(pointer_id)` (lib.dom.d.ts line 13773).
-  fn has_pointer_capture(
+  fn has_pointer_capture<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    pointer_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.releasePointerCapture(pointer_id)` (lib.dom.d.ts line 13806).
-  fn release_pointer_capture(
+  fn release_pointer_capture<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    pointer_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.removeAttribute(qualified_name)` (lib.dom.d.ts line 13812).
-  fn remove_attribute(
+  fn remove_attribute<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    qualified_name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.removeAttributeNS(namespace, local_name)` (lib.dom.d.ts line 13818).
-  fn remove_attribute_ns(
+  fn remove_attribute_ns<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    local_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.removeAttributeNode(attr)` (lib.dom.d.ts line 13824).
-  fn remove_attribute_node(
+  fn remove_attribute_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::attr::Attr>,
+  >(
     &self,
-    attr: &crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    attr: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
     crate::error::build_error::BuildError,
   >;
   /// `self.setPointerCapture(pointer_id)` (lib.dom.d.ts line 13899).
-  fn set_pointer_capture(
+  fn set_pointer_capture<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    pointer_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -401,10 +446,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.read_member("classList")
   }
-  fn set_class_list<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_class_list<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "classList", value)
   }
@@ -416,10 +465,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.read_member("className")
   }
-  fn set_class_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_class_name<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "className", value)
   }
@@ -485,10 +538,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.read_member("id")
   }
-  fn set_id<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_id<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "id", value)
   }
@@ -540,10 +597,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.read_member("part")
   }
-  fn set_part<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_part<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "part", value)
   }
@@ -571,10 +632,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.read_member("scrollLeft")
   }
-  fn set_scroll_left<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_scroll_left<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "scrollLeft", value)
   }
@@ -586,10 +651,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.read_member("scrollTop")
   }
-  fn set_scroll_top<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_scroll_top<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "scrollTop", value)
   }
@@ -620,10 +689,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.read_member("slot")
   }
-  fn set_slot<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_slot<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "slot", value)
   }
@@ -647,9 +720,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.call_method("computedStyleMap", std::vec::Vec::new(), &[])
   }
-  fn get_attribute(
+  fn get_attribute<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    qualified_name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
@@ -660,13 +733,15 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       qualified_name.refs(),
     )
   }
-  fn get_attribute_ns(
+  fn get_attribute_ns<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    local_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
@@ -677,9 +752,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       &[namespace.refs(), local_name.refs()].concat(),
     )
   }
-  fn get_attribute_node(
+  fn get_attribute_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    qualified_name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
     crate::error::build_error::BuildError,
@@ -690,13 +767,15 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       qualified_name.refs(),
     )
   }
-  fn get_attribute_node_ns(
+  fn get_attribute_node_ns<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    local_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
     crate::error::build_error::BuildError,
@@ -723,9 +802,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.call_method("getClientRects", std::vec::Vec::new(), &[])
   }
-  fn has_attribute(
+  fn has_attribute<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    qualified_name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -736,13 +815,15 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       qualified_name.refs(),
     )
   }
-  fn has_attribute_ns(
+  fn has_attribute_ns<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    local_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -761,9 +842,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.call_method("hasAttributes", std::vec::Vec::new(), &[])
   }
-  fn has_pointer_capture(
+  fn has_pointer_capture<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    pointer_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -774,9 +857,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       pointer_id.refs(),
     )
   }
-  fn release_pointer_capture(
+  fn release_pointer_capture<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    pointer_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -787,9 +872,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       pointer_id.refs(),
     )
   }
-  fn remove_attribute(
+  fn remove_attribute<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
-    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    qualified_name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -800,13 +885,15 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       qualified_name.refs(),
     )
   }
-  fn remove_attribute_ns(
+  fn remove_attribute_ns<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
-    namespace: &crate::rust::ex::Ex<
-      's,
-      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-    >,
-    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    local_name: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -817,9 +904,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       &[namespace.refs(), local_name.refs()].concat(),
     )
   }
-  fn remove_attribute_node(
+  fn remove_attribute_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::attr::Attr>,
+  >(
     &self,
-    attr: &crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    attr: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
     crate::error::build_error::BuildError,
@@ -830,9 +919,11 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       attr.refs(),
     )
   }
-  fn set_pointer_capture(
+  fn set_pointer_capture<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    pointer_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,

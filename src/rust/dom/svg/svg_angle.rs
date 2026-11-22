@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 
 /// The DOM's `SVGAngle`.
 #[derive(Debug)]
@@ -52,10 +53,14 @@ pub trait SvgAngleMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.value = value;` (lib.dom.d.ts line 30852).
-  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.valueAsString` (lib.dom.d.ts line 30858).
   fn value_as_string(
@@ -65,10 +70,14 @@ pub trait SvgAngleMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.valueAsString = value;` (lib.dom.d.ts line 30858).
-  fn set_value_as_string<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value_as_string<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.valueInSpecifiedUnits` (lib.dom.d.ts line 30864).
   fn value_in_specified_units(
@@ -78,24 +87,33 @@ pub trait SvgAngleMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::error::build_error::BuildError,
   >;
   /// `self.valueInSpecifiedUnits = value;` (lib.dom.d.ts line 30864).
-  fn set_value_in_specified_units<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value_in_specified_units<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.convertToSpecifiedUnits(unit_type)` (lib.dom.d.ts line 30870).
-  fn convert_to_specified_units(
+  fn convert_to_specified_units<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    unit_type: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    unit_type: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.newValueSpecifiedUnits(unit_type, value_in_specified_units)` (lib.dom.d.ts line 30876).
-  fn new_value_specified_units(
+  fn new_value_specified_units<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    unit_type: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    value_in_specified_units: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    unit_type: &crate::rust::ex::Ex<'s, A0>,
+    value_in_specified_units: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -121,10 +139,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_angle::SvgA
   > {
     self.read_member("value")
   }
-  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "value", value)
   }
@@ -136,10 +158,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_angle::SvgA
   > {
     self.read_member("valueAsString")
   }
-  fn set_value_as_string<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value_as_string<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "valueAsString", value)
   }
@@ -151,16 +177,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_angle::SvgA
   > {
     self.read_member("valueInSpecifiedUnits")
   }
-  fn set_value_in_specified_units<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+  fn set_value_in_specified_units<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "valueInSpecifiedUnits", value)
   }
-  fn convert_to_specified_units(
+  fn convert_to_specified_units<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    unit_type: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    unit_type: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -171,10 +203,13 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_angle::SvgA
       unit_type.refs(),
     )
   }
-  fn new_value_specified_units(
+  fn new_value_specified_units<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
     &self,
-    unit_type: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
-    value_in_specified_units: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    unit_type: &crate::rust::ex::Ex<'s, A0>,
+    value_in_specified_units: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
