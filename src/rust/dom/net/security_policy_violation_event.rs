@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SecurityPolicyViolationEvent`.
 #[derive(Debug)]
@@ -32,5 +33,184 @@ impl crate::rust::instance_class::InstanceClass for SecurityPolicyViolationEvent
         crate::domain::ts_module::lib_class::LibClass::SecurityPolicyViolationEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `SecurityPolicyViolationEvent`, for every value whose type extends it. Call one by its full path
+/// (`SecurityPolicyViolationEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SecurityPolicyViolationEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.blockedURI` (lib.dom.d.ts line 34833).
+  fn blocked_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.columnNumber` (lib.dom.d.ts line 34839).
+  fn column_number(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.documentURI` (lib.dom.d.ts line 34851).
+  fn document_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.effectiveDirective` (lib.dom.d.ts line 34857).
+  fn effective_directive(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lineNumber` (lib.dom.d.ts line 34863).
+  fn line_number(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.originalPolicy` (lib.dom.d.ts line 34869).
+  fn original_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.referrer` (lib.dom.d.ts line 34875).
+  fn referrer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.sample` (lib.dom.d.ts line 34881).
+  fn sample(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.sourceFile` (lib.dom.d.ts line 34887).
+  fn source_file(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.statusCode` (lib.dom.d.ts line 34893).
+  fn status_code(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.violatedDirective` (lib.dom.d.ts line 34899).
+  fn violated_directive(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::net::security_policy_violation_event::SecurityPolicyViolationEvent,
+    >,
+> SecurityPolicyViolationEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn blocked_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("blockedURI")
+  }
+  fn column_number(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("columnNumber")
+  }
+  fn document_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("documentURI")
+  }
+  fn effective_directive(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("effectiveDirective")
+  }
+  fn line_number(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("lineNumber")
+  }
+  fn original_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("originalPolicy")
+  }
+  fn referrer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("referrer")
+  }
+  fn sample(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("sample")
+  }
+  fn source_file(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("sourceFile")
+  }
+  fn status_code(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("statusCode")
+  }
+  fn violated_directive(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("violatedDirective")
   }
 }

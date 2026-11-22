@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `AudioWorkletNode`.
 #[derive(Debug)]
@@ -37,5 +38,47 @@ impl crate::rust::instance_class::InstanceClass for AudioWorkletNode {
         crate::domain::ts_module::lib_class::LibClass::AudioWorkletNode,
       ),
     )
+  }
+}
+
+/// The generated members of `AudioWorkletNode`, for every value whose type extends it. Call one by its full path
+/// (`AudioWorkletNodeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AudioWorkletNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.parameters` (lib.dom.d.ts line 4656).
+  fn parameters(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param_map::AudioParamMap>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.port` (lib.dom.d.ts line 4662).
+  fn port(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::workers_messaging::message_port::MessagePort>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webaudio::audio_worklet_node::AudioWorkletNode>,
+> AudioWorkletNodeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn parameters(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param_map::AudioParamMap>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("parameters")
+  }
+  fn port(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::workers_messaging::message_port::MessagePort>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("port")
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `PaymentResponse`.
 #[derive(Debug)]
@@ -32,5 +33,134 @@ impl crate::rust::instance_class::InstanceClass for PaymentResponse {
         crate::domain::ts_module::lib_class::LibClass::PaymentResponse,
       ),
     )
+  }
+}
+
+/// The generated members of `PaymentResponse`, for every value whose type extends it. Call one by its full path
+/// (`PaymentResponseMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PaymentResponseMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.methodName` (lib.dom.d.ts line 27362).
+  fn method_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.payerEmail` (lib.dom.d.ts line 27370).
+  fn payer_email(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.payerName` (lib.dom.d.ts line 27376).
+  fn payer_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.payerPhone` (lib.dom.d.ts line 27382).
+  fn payer_phone(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.requestId` (lib.dom.d.ts line 27388).
+  fn request_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shippingAddress` (lib.dom.d.ts line 27394).
+  fn shipping_address(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::credentials_payments::payment_address::PaymentAddress,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shippingOption` (lib.dom.d.ts line 27400).
+  fn shipping_option(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::credentials_payments::payment_response::PaymentResponse,
+    >,
+> PaymentResponseMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn method_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("methodName")
+  }
+  fn payer_email(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("payerEmail")
+  }
+  fn payer_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("payerName")
+  }
+  fn payer_phone(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("payerPhone")
+  }
+  fn request_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("requestId")
+  }
+  fn shipping_address(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::credentials_payments::payment_address::PaymentAddress,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("shippingAddress")
+  }
+  fn shipping_option(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("shippingOption")
   }
 }

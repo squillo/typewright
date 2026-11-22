@@ -1,0 +1,854 @@
+//! The generated members of the DOM's `Element` (lib.dom.d.ts line 13508), for the hand marker `crate::rust::element::Element`.
+//!
+//! The marker and its hand members stay hand-written; this file adds the members dom-gen generates, which every
+//! subtype reaches through `Extends`. Do not edit: change dom-gen or `dom-gen/exclusions.toml`, then run
+//! `cargo run --locked` in `dom-gen/`.
+//!
+//! Revision History
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
+
+/// The generated members of `Element`, for every value whose type extends it. Call one by its full path
+/// (`ElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.attributes` (lib.dom.d.ts line 13514).
+  fn attributes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::named_node_map::NamedNodeMap>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.classList` (lib.dom.d.ts line 13520).
+  fn class_list(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_token_list::DomTokenList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.classList = value;` (lib.dom.d.ts line 13520).
+  fn set_class_list<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.className` (lib.dom.d.ts line 13527).
+  fn class_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.className = value;` (lib.dom.d.ts line 13527).
+  fn set_class_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.clientHeight` (lib.dom.d.ts line 13533).
+  fn client_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clientLeft` (lib.dom.d.ts line 13539).
+  fn client_left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clientTop` (lib.dom.d.ts line 13545).
+  fn client_top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clientWidth` (lib.dom.d.ts line 13551).
+  fn client_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.currentCSSZoom` (lib.dom.d.ts line 13557).
+  fn current_css_zoom(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.customElementRegistry` (lib.dom.d.ts line 13558).
+  #[cfg(feature = "dom-html")]
+  fn custom_element_registry(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::custom_element_registry::CustomElementRegistry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.id` (lib.dom.d.ts line 13564).
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.id = value;` (lib.dom.d.ts line 13564).
+  fn set_id<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.innerHTML` (lib.dom.d.ts line 13570).
+  fn inner_html(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.localName` (lib.dom.d.ts line 13576).
+  fn local_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.namespaceURI` (lib.dom.d.ts line 13582).
+  fn namespace_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.outerHTML` (lib.dom.d.ts line 13592).
+  fn outer_html(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ownerDocument` (lib.dom.d.ts line 13593).
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.part` (lib.dom.d.ts line 13599).
+  fn part(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_token_list::DomTokenList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.part = value;` (lib.dom.d.ts line 13599).
+  fn set_part<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.prefix` (lib.dom.d.ts line 13606).
+  fn prefix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollHeight` (lib.dom.d.ts line 13612).
+  fn scroll_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollLeft` (lib.dom.d.ts line 13618).
+  fn scroll_left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollLeft = value;` (lib.dom.d.ts line 13618).
+  fn set_scroll_left<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.scrollTop` (lib.dom.d.ts line 13624).
+  fn scroll_top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollTop = value;` (lib.dom.d.ts line 13624).
+  fn set_scroll_top<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.scrollWidth` (lib.dom.d.ts line 13630).
+  fn scroll_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shadowRoot` (lib.dom.d.ts line 13636).
+  fn shadow_root(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::shadow_root::ShadowRoot>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.slot` (lib.dom.d.ts line 13642).
+  fn slot(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.slot = value;` (lib.dom.d.ts line 13642).
+  fn set_slot<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.tagName` (lib.dom.d.ts line 13648).
+  fn tag_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.computedStyleMap()` (lib.dom.d.ts line 13675).
+  #[cfg(feature = "dom-css")]
+  fn computed_style_map(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::css::style_property_map_read_only::StylePropertyMapReadOnly,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getAttribute(qualified_name)` (lib.dom.d.ts line 13681).
+  fn get_attribute(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getAttributeNS(namespace, local_name)` (lib.dom.d.ts line 13687).
+  fn get_attribute_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getAttributeNode(qualified_name)` (lib.dom.d.ts line 13699).
+  fn get_attribute_node(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getAttributeNodeNS(namespace, local_name)` (lib.dom.d.ts line 13705).
+  fn get_attribute_node_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getBoundingClientRect()` (lib.dom.d.ts line 13711).
+  fn get_bounding_client_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getClientRects()` (lib.dom.d.ts line 13717).
+  fn get_client_rects(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_list::DomRectList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.hasAttribute(qualified_name)` (lib.dom.d.ts line 13755).
+  fn has_attribute(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.hasAttributeNS(namespace, local_name)` (lib.dom.d.ts line 13761).
+  fn has_attribute_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.hasAttributes()` (lib.dom.d.ts line 13767).
+  fn has_attributes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.hasPointerCapture(pointer_id)` (lib.dom.d.ts line 13773).
+  fn has_pointer_capture(
+    &self,
+    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.releasePointerCapture(pointer_id)` (lib.dom.d.ts line 13806).
+  fn release_pointer_capture(
+    &self,
+    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeAttribute(qualified_name)` (lib.dom.d.ts line 13812).
+  fn remove_attribute(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeAttributeNS(namespace, local_name)` (lib.dom.d.ts line 13818).
+  fn remove_attribute_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeAttributeNode(attr)` (lib.dom.d.ts line 13824).
+  fn remove_attribute_node(
+    &self,
+    attr: &crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setPointerCapture(pointer_id)` (lib.dom.d.ts line 13899).
+  fn set_pointer_capture(
+    &self,
+    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.textContent` (lib.dom.d.ts line 13913).
+  fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> ElementMembers<'s>
+  for crate::rust::ex::Ex<'s, I>
+{
+  fn attributes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::named_node_map::NamedNodeMap>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("attributes")
+  }
+  fn class_list(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_token_list::DomTokenList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("classList")
+  }
+  fn set_class_list<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "classList", value)
+  }
+  fn class_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("className")
+  }
+  fn set_class_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "className", value)
+  }
+  fn client_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("clientHeight")
+  }
+  fn client_left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("clientLeft")
+  }
+  fn client_top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("clientTop")
+  }
+  fn client_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("clientWidth")
+  }
+  fn current_css_zoom(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("currentCSSZoom")
+  }
+  #[cfg(feature = "dom-html")]
+  fn custom_element_registry(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::custom_element_registry::CustomElementRegistry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("customElementRegistry")
+  }
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("id")
+  }
+  fn set_id<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "id", value)
+  }
+  fn inner_html(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("innerHTML")
+  }
+  fn local_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("localName")
+  }
+  fn namespace_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("namespaceURI")
+  }
+  fn outer_html(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("outerHTML")
+  }
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerDocument")
+  }
+  fn part(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_token_list::DomTokenList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("part")
+  }
+  fn set_part<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "part", value)
+  }
+  fn prefix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("prefix")
+  }
+  fn scroll_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scrollHeight")
+  }
+  fn scroll_left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scrollLeft")
+  }
+  fn set_scroll_left<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "scrollLeft", value)
+  }
+  fn scroll_top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scrollTop")
+  }
+  fn set_scroll_top<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "scrollTop", value)
+  }
+  fn scroll_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scrollWidth")
+  }
+  fn shadow_root(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::shadow_root::ShadowRoot>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("shadowRoot")
+  }
+  fn slot(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("slot")
+  }
+  fn set_slot<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "slot", value)
+  }
+  fn tag_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("tagName")
+  }
+  #[cfg(feature = "dom-css")]
+  fn computed_style_map(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::css::style_property_map_read_only::StylePropertyMapReadOnly,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("computedStyleMap", std::vec::Vec::new(), &[])
+  }
+  fn get_attribute(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getAttribute",
+      std::vec![qualified_name.expr().clone()],
+      qualified_name.refs(),
+    )
+  }
+  fn get_attribute_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getAttributeNS",
+      std::vec![namespace.expr().clone(), local_name.expr().clone()],
+      &[namespace.refs(), local_name.refs()].concat(),
+    )
+  }
+  fn get_attribute_node(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getAttributeNode",
+      std::vec![qualified_name.expr().clone()],
+      qualified_name.refs(),
+    )
+  }
+  fn get_attribute_node_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getAttributeNodeNS",
+      std::vec![namespace.expr().clone(), local_name.expr().clone()],
+      &[namespace.refs(), local_name.refs()].concat(),
+    )
+  }
+  fn get_bounding_client_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getBoundingClientRect", std::vec::Vec::new(), &[])
+  }
+  fn get_client_rects(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_list::DomRectList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getClientRects", std::vec::Vec::new(), &[])
+  }
+  fn has_attribute(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "hasAttribute",
+      std::vec![qualified_name.expr().clone()],
+      qualified_name.refs(),
+    )
+  }
+  fn has_attribute_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "hasAttributeNS",
+      std::vec![namespace.expr().clone(), local_name.expr().clone()],
+      &[namespace.refs(), local_name.refs()].concat(),
+    )
+  }
+  fn has_attributes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("hasAttributes", std::vec::Vec::new(), &[])
+  }
+  fn has_pointer_capture(
+    &self,
+    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "hasPointerCapture",
+      std::vec![pointer_id.expr().clone()],
+      pointer_id.refs(),
+    )
+  }
+  fn release_pointer_capture(
+    &self,
+    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "releasePointerCapture",
+      std::vec![pointer_id.expr().clone()],
+      pointer_id.refs(),
+    )
+  }
+  fn remove_attribute(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "removeAttribute",
+      std::vec![qualified_name.expr().clone()],
+      qualified_name.refs(),
+    )
+  }
+  fn remove_attribute_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "removeAttributeNS",
+      std::vec![namespace.expr().clone(), local_name.expr().clone()],
+      &[namespace.refs(), local_name.refs()].concat(),
+    )
+  }
+  fn remove_attribute_node(
+    &self,
+    attr: &crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "removeAttributeNode",
+      std::vec![attr.expr().clone()],
+      attr.refs(),
+    )
+  }
+  fn set_pointer_capture(
+    &self,
+    pointer_id: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setPointerCapture",
+      std::vec![pointer_id.expr().clone()],
+      pointer_id.refs(),
+    )
+  }
+  fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textContent")
+  }
+}

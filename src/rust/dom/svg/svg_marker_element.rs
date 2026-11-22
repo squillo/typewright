@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGMarkerElement`.
 #[derive(Debug)]
@@ -96,5 +97,170 @@ impl crate::rust::instance_class::InstanceClass for SvgMarkerElement {
         crate::domain::ts_module::lib_class::LibClass::SvgMarkerElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGMarkerElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgMarkerElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgMarkerElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.markerHeight` (lib.dom.d.ts line 33130).
+  fn marker_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.markerUnits` (lib.dom.d.ts line 33136).
+  fn marker_units(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.markerWidth` (lib.dom.d.ts line 33142).
+  fn marker_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.orientAngle` (lib.dom.d.ts line 33148).
+  fn orient_angle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_angle::SvgAnimatedAngle>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.orientType` (lib.dom.d.ts line 33154).
+  fn orient_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.refX` (lib.dom.d.ts line 33160).
+  fn ref_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.refY` (lib.dom.d.ts line 33166).
+  fn ref_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setOrientToAngle(angle)` (lib.dom.d.ts line 33172).
+  fn set_orient_to_angle(
+    &self,
+    angle: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_angle::SvgAngle>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setOrientToAuto()` (lib.dom.d.ts line 33178).
+  fn set_orient_to_auto(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_marker_element::SvgMarkerElement>,
+> SvgMarkerElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn marker_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("markerHeight")
+  }
+  fn marker_units(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("markerUnits")
+  }
+  fn marker_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("markerWidth")
+  }
+  fn orient_angle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_angle::SvgAnimatedAngle>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("orientAngle")
+  }
+  fn orient_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("orientType")
+  }
+  fn ref_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("refX")
+  }
+  fn ref_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("refY")
+  }
+  fn set_orient_to_angle(
+    &self,
+    angle: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_angle::SvgAngle>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setOrientToAngle",
+      std::vec![angle.expr().clone()],
+      angle.refs(),
+    )
+  }
+  fn set_orient_to_auto(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("setOrientToAuto", std::vec::Vec::new(), &[])
   }
 }

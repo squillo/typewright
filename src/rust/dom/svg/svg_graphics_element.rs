@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGGraphicsElement`.
 #[derive(Debug)]
@@ -96,5 +97,80 @@ impl crate::rust::instance_class::InstanceClass for SvgGraphicsElement {
         crate::domain::ts_module::lib_class::LibClass::SvgGraphicsElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGGraphicsElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgGraphicsElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgGraphicsElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.transform` (lib.dom.d.ts line 32798).
+  fn transform(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_transform_list::SvgAnimatedTransformList,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getCTM()` (lib.dom.d.ts line 32810).
+  fn get_ctm(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::dom_matrix::DomMatrix>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getScreenCTM()` (lib.dom.d.ts line 32816).
+  fn get_screen_ctm(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::dom_matrix::DomMatrix>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_graphics_element::SvgGraphicsElement>,
+> SvgGraphicsElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn transform(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_transform_list::SvgAnimatedTransformList,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("transform")
+  }
+  fn get_ctm(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::dom_matrix::DomMatrix>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getCTM", std::vec::Vec::new(), &[])
+  }
+  fn get_screen_ctm(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::dom_matrix::DomMatrix>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getScreenCTM", std::vec::Vec::new(), &[])
   }
 }

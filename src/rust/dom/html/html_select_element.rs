@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `HTMLSelectElement`.
 #[derive(Debug)]
@@ -95,5 +96,427 @@ impl crate::rust::instance_class::InstanceClass for HtmlSelectElement {
         crate::domain::ts_module::lib_class::LibClass::HtmlSelectElement,
       ),
     )
+  }
+}
+
+/// The generated members of `HTMLSelectElement`, for every value whose type extends it. Call one by its full path
+/// (`HtmlSelectElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait HtmlSelectElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.disabled` (lib.dom.d.ts line 20490).
+  fn disabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.disabled = value;` (lib.dom.d.ts line 20490).
+  fn set_disabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.form` (lib.dom.d.ts line 20496).
+  fn form(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::html::html_form_element::HtmlFormElement>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.length` (lib.dom.d.ts line 20508).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.length = value;` (lib.dom.d.ts line 20508).
+  fn set_length<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.multiple` (lib.dom.d.ts line 20514).
+  fn multiple(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.multiple = value;` (lib.dom.d.ts line 20514).
+  fn set_multiple<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.name = value;` (lib.dom.d.ts line 20520).
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.options` (lib.dom.d.ts line 20526).
+  fn options(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::html_options_collection::HtmlOptionsCollection>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.required` (lib.dom.d.ts line 20532).
+  fn required(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.required = value;` (lib.dom.d.ts line 20532).
+  fn set_required<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.selectedIndex` (lib.dom.d.ts line 20538).
+  fn selected_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.selectedIndex = value;` (lib.dom.d.ts line 20538).
+  fn set_selected_index<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.size` (lib.dom.d.ts line 20550).
+  fn size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.size = value;` (lib.dom.d.ts line 20550).
+  fn set_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.validationMessage` (lib.dom.d.ts line 20562).
+  fn validation_message(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.validity` (lib.dom.d.ts line 20568).
+  fn validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::validity_state::ValidityState>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.value` (lib.dom.d.ts line 20574).
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.value = value;` (lib.dom.d.ts line 20574).
+  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.willValidate` (lib.dom.d.ts line 20580).
+  fn will_validate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.checkValidity()` (lib.dom.d.ts line 20592).
+  fn check_validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.item(index)` (lib.dom.d.ts line 20598).
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_option_element::HtmlOptionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.namedItem(name)` (lib.dom.d.ts line 20604).
+  fn named_item(
+    &self,
+    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_option_element::HtmlOptionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.reportValidity()` (lib.dom.d.ts line 20617).
+  fn report_validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setCustomValidity(error)` (lib.dom.d.ts line 20623).
+  fn set_custom_validity(
+    &self,
+    error: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.showPicker()` (lib.dom.d.ts line 20629).
+  fn show_picker(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::html::html_select_element::HtmlSelectElement>,
+> HtmlSelectElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn disabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("disabled")
+  }
+  fn set_disabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "disabled", value)
+  }
+  fn form(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::html::html_form_element::HtmlFormElement>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("form")
+  }
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn set_length<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "length", value)
+  }
+  fn multiple(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("multiple")
+  }
+  fn set_multiple<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "multiple", value)
+  }
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "name", value)
+  }
+  fn options(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::html_options_collection::HtmlOptionsCollection>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("options")
+  }
+  fn required(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("required")
+  }
+  fn set_required<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "required", value)
+  }
+  fn selected_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("selectedIndex")
+  }
+  fn set_selected_index<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "selectedIndex", value)
+  }
+  fn size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("size")
+  }
+  fn set_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "size", value)
+  }
+  fn validation_message(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("validationMessage")
+  }
+  fn validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::validity_state::ValidityState>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("validity")
+  }
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("value")
+  }
+  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "value", value)
+  }
+  fn will_validate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("willValidate")
+  }
+  fn check_validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("checkValidity", std::vec::Vec::new(), &[])
+  }
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_option_element::HtmlOptionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("item", std::vec![index.expr().clone()], index.refs())
+  }
+  fn named_item(
+    &self,
+    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_option_element::HtmlOptionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("namedItem", std::vec![name.expr().clone()], name.refs())
+  }
+  fn report_validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("reportValidity", std::vec::Vec::new(), &[])
+  }
+  fn set_custom_validity(
+    &self,
+    error: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setCustomValidity",
+      std::vec![error.expr().clone()],
+      error.refs(),
+    )
+  }
+  fn show_picker(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("showPicker", std::vec::Vec::new(), &[])
   }
 }

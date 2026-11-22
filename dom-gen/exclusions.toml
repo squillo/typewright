@@ -1,0 +1,329 @@
+# exclusions.toml: the lib.dom members dom-gen never generates, each with its reason (PRD-875-EXT TW-7, plan §9
+# rulings 4 "All as recommended" and 7 "Exclude them too").
+#
+# `deprecated` is the reason for one rule: no member whose JSDoc carries `@deprecated` is generated.
+#
+# Every other entry names one declaration, by the interface that declares it (`owner`) and its name in the file
+# (`member`):
+#   [[write]]  the write side of a property or setter; its read is still generated.
+#   [[call]]   a method; it is not generated at all.
+#   [[static]] a member of the owner's `declare var` constructor object.
+#
+# An entry names a declaration that exists, of that kind, or dom-gen refuses the table, so an entry cannot outlive
+# its member. An entry excludes the member whether or not its types map today, so a later mechanism cannot open it
+# by accident. Each opens only by ruling, as `HtmlSinkApi` grows.
+
+deprecated = "deprecated in the file: a script built today should not start using it"
+
+# HTML sinks: each parses a string as markup (ruling 4, the 12 HTML-sink lines; `execCommand` runs `insertHTML`).
+
+[[write]]
+owner = "Element"
+member = "innerHTML"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[write]]
+owner = "Element"
+member = "outerHTML"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[call]]
+owner = "Element"
+member = "insertAdjacentHTML"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[call]]
+owner = "Element"
+member = "setHTMLUnsafe"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[write]]
+owner = "ShadowRoot"
+member = "innerHTML"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[call]]
+owner = "ShadowRoot"
+member = "setHTMLUnsafe"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[static]]
+owner = "Document"
+member = "parseHTMLUnsafe"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[call]]
+owner = "Range"
+member = "createContextualFragment"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[call]]
+owner = "DOMParser"
+member = "parseFromString"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[write]]
+owner = "HTMLIFrameElement"
+member = "srcdoc"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[call]]
+owner = "Document"
+member = "write"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[call]]
+owner = "Document"
+member = "writeln"
+reason = "an HTML sink: markup goes through the typed HTML sink"
+
+[[call]]
+owner = "Document"
+member = "execCommand"
+reason = "an HTML sink: its `insertHTML` command parses its value as markup"
+
+# Script text: each writes text that can become a script element's source (ruling 7).
+
+[[write]]
+owner = "Node"
+member = "textContent"
+reason = "a script-text sink: on a script element it writes the script's source"
+
+[[write]]
+owner = "Element"
+member = "textContent"
+reason = "a script-text sink: on a script element it writes the script's source"
+
+[[write]]
+owner = "CharacterData"
+member = "textContent"
+reason = "a script-text sink: a text node inside a script element is part of its source"
+
+[[write]]
+owner = "CharacterData"
+member = "data"
+reason = "a script-text sink: a text node inside a script element is part of its source"
+
+[[call]]
+owner = "CharacterData"
+member = "appendData"
+reason = "a script-text sink: a text node inside a script element is part of its source"
+
+[[call]]
+owner = "CharacterData"
+member = "insertData"
+reason = "a script-text sink: a text node inside a script element is part of its source"
+
+[[call]]
+owner = "CharacterData"
+member = "replaceData"
+reason = "a script-text sink: a text node inside a script element is part of its source"
+
+[[write]]
+owner = "Node"
+member = "nodeValue"
+reason = "a script-text and attribute sink: it writes a text node's data and an attribute's value"
+
+[[write]]
+owner = "HTMLElement"
+member = "innerText"
+reason = "a script-text sink: on a script element it writes the script's source"
+
+[[write]]
+owner = "HTMLScriptElement"
+member = "text"
+reason = "a script-text sink: it writes the script's source"
+
+[[call]]
+owner = "Element"
+member = "insertAdjacentText"
+reason = "a script-text sink: inside a script element it adds to the script's source"
+
+[[write]]
+owner = "HTMLElement"
+member = "outerText"
+reason = "a script-text sink: it puts a text node where the element was, and inside a script element that text is part of its source"
+
+# These six take a rest parameter, which dom-gen does not generate yet. They are listed so a later mechanism cannot
+# open them without a ruling: each turns a string argument into a text node.
+
+[[call]]
+owner = "ChildNode"
+member = "after"
+reason = "a script-text sink: inside a script element the string it inserts is part of the script's source"
+
+[[call]]
+owner = "ChildNode"
+member = "before"
+reason = "a script-text sink: inside a script element the string it inserts is part of the script's source"
+
+[[call]]
+owner = "ChildNode"
+member = "replaceWith"
+reason = "a script-text sink: inside a script element the string it inserts is part of the script's source"
+
+[[call]]
+owner = "ParentNode"
+member = "append"
+reason = "a script-text sink: on a script element the string it adds is part of the script's source"
+
+[[call]]
+owner = "ParentNode"
+member = "prepend"
+reason = "a script-text sink: on a script element the string it adds is part of the script's source"
+
+[[call]]
+owner = "ParentNode"
+member = "replaceChildren"
+reason = "a script-text sink: on a script element the string it adds is the script's source"
+
+# Script URLs: each names a script to load and run (ruling 7).
+
+[[write]]
+owner = "HTMLScriptElement"
+member = "src"
+reason = "a script-URL sink: it names the script to load and run"
+
+[[write]]
+owner = "SVGAnimatedString"
+member = "baseVal"
+reason = "a script-URL and navigation sink: it writes an SVG script's or link's href"
+
+[[write]]
+owner = "HTMLEmbedElement"
+member = "src"
+reason = "a script-URL sink: it names the resource to load and run"
+
+[[write]]
+owner = "HTMLObjectElement"
+member = "data"
+reason = "a script-URL sink: it names the resource to load and run"
+
+[[call]]
+owner = "ServiceWorkerContainer"
+member = "register"
+reason = "a script-URL sink: it names the service worker script to install"
+
+# Navigation: a `javascript:` URL runs as script in the page (ruling 7).
+
+[[write]]
+owner = "HTMLHyperlinkElementUtils"
+member = "href"
+reason = "a navigation sink: an anchor or area followed to a `javascript:` URL runs it"
+
+[[write]]
+owner = "HTMLHyperlinkElementUtils"
+member = "protocol"
+reason = "a navigation sink: it can turn a link's non-special URL into a `javascript:` one"
+
+[[write]]
+owner = "HTMLHyperlinkElementUtils"
+member = "search"
+reason = "a navigation sink: a `javascript:` URL's query is part of the script it runs"
+
+[[write]]
+owner = "HTMLHyperlinkElementUtils"
+member = "hash"
+reason = "a navigation sink: a `javascript:` URL's fragment is part of the script it runs"
+
+[[write]]
+owner = "HTMLBaseElement"
+member = "href"
+reason = "a navigation sink: it moves the base every relative URL, a script's included, resolves against"
+
+[[write]]
+owner = "Location"
+member = "href"
+reason = "a navigation sink: a `javascript:` URL runs as script"
+
+[[call]]
+owner = "Location"
+member = "assign"
+reason = "a navigation sink: a `javascript:` URL runs as script"
+
+[[call]]
+owner = "Location"
+member = "replace"
+reason = "a navigation sink: a `javascript:` URL runs as script"
+
+[[write]]
+owner = "Document"
+member = "location"
+reason = "a navigation sink: a `javascript:` URL runs as script"
+
+[[write]]
+owner = "Window"
+member = "location"
+reason = "a navigation sink: a `javascript:` URL runs as script"
+
+[[call]]
+owner = "Window"
+member = "open"
+reason = "a navigation sink: a `javascript:` URL runs as script"
+
+[[call]]
+owner = "Document"
+member = "open"
+reason = "a navigation sink: with a URL it opens a window there, and a `javascript:` URL runs as script"
+
+[[write]]
+owner = "HTMLIFrameElement"
+member = "src"
+reason = "a navigation sink: a `javascript:` URL runs as script in the frame"
+
+[[write]]
+owner = "HTMLFormElement"
+member = "action"
+reason = "a navigation sink: a form submitted to a `javascript:` URL runs it"
+
+[[write]]
+owner = "HTMLButtonElement"
+member = "formAction"
+reason = "a navigation sink: a form submitted to a `javascript:` URL runs it"
+
+[[write]]
+owner = "HTMLInputElement"
+member = "formAction"
+reason = "a navigation sink: a form submitted to a `javascript:` URL runs it"
+
+# Attribute writers: an attribute's name chooses its effect, `onclick` and `src` among them (ruling 7).
+
+[[call]]
+owner = "Element"
+member = "setAttribute"
+reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads script"
+
+[[call]]
+owner = "Element"
+member = "setAttributeNS"
+reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads script"
+
+[[call]]
+owner = "Element"
+member = "setAttributeNode"
+reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads script"
+
+[[call]]
+owner = "Element"
+member = "setAttributeNodeNS"
+reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads script"
+
+[[call]]
+owner = "NamedNodeMap"
+member = "setNamedItem"
+reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads script"
+
+[[call]]
+owner = "NamedNodeMap"
+member = "setNamedItemNS"
+reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads script"
+
+[[write]]
+owner = "Attr"
+member = "value"
+reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads script"
+
+[[write]]
+owner = "Attr"
+member = "textContent"
+reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads script"

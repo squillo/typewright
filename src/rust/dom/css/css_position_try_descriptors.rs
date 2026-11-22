@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CSSPositionTryDescriptors`.
 #[derive(Debug)]
@@ -37,5 +38,1111 @@ impl crate::rust::instance_class::InstanceClass for CssPositionTryDescriptors {
         crate::domain::ts_module::lib_class::LibClass::CssPositionTryDescriptors,
       ),
     )
+  }
+}
+
+/// The generated members of `CSSPositionTryDescriptors`, for every value whose type extends it. Call one by its full path
+/// (`CssPositionTryDescriptorsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CssPositionTryDescriptorsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.alignSelf` (lib.dom.d.ts line 6068).
+  fn align_self(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.alignSelf = value;` (lib.dom.d.ts line 6068).
+  fn set_align_self<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.blockSize` (lib.dom.d.ts line 6072).
+  fn block_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.blockSize = value;` (lib.dom.d.ts line 6072).
+  fn set_block_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.bottom` (lib.dom.d.ts line 6074).
+  fn bottom(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.bottom = value;` (lib.dom.d.ts line 6074).
+  fn set_bottom<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.height` (lib.dom.d.ts line 6076).
+  fn height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.height = value;` (lib.dom.d.ts line 6076).
+  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.inlineSize` (lib.dom.d.ts line 6080).
+  fn inline_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.inlineSize = value;` (lib.dom.d.ts line 6080).
+  fn set_inline_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.inset` (lib.dom.d.ts line 6082).
+  fn inset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.inset = value;` (lib.dom.d.ts line 6082).
+  fn set_inset<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.insetBlock` (lib.dom.d.ts line 6096).
+  fn inset_block(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.insetBlock = value;` (lib.dom.d.ts line 6096).
+  fn set_inset_block<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.insetBlockEnd` (lib.dom.d.ts line 6098).
+  fn inset_block_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.insetBlockEnd = value;` (lib.dom.d.ts line 6098).
+  fn set_inset_block_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.insetBlockStart` (lib.dom.d.ts line 6100).
+  fn inset_block_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.insetBlockStart = value;` (lib.dom.d.ts line 6100).
+  fn set_inset_block_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.insetInline` (lib.dom.d.ts line 6102).
+  fn inset_inline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.insetInline = value;` (lib.dom.d.ts line 6102).
+  fn set_inset_inline<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.insetInlineEnd` (lib.dom.d.ts line 6104).
+  fn inset_inline_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.insetInlineEnd = value;` (lib.dom.d.ts line 6104).
+  fn set_inset_inline_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.insetInlineStart` (lib.dom.d.ts line 6106).
+  fn inset_inline_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.insetInlineStart = value;` (lib.dom.d.ts line 6106).
+  fn set_inset_inline_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.justifySelf` (lib.dom.d.ts line 6110).
+  fn justify_self(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.justifySelf = value;` (lib.dom.d.ts line 6110).
+  fn set_justify_self<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.left` (lib.dom.d.ts line 6112).
+  fn left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.left = value;` (lib.dom.d.ts line 6112).
+  fn set_left<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.margin` (lib.dom.d.ts line 6114).
+  fn margin(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.margin = value;` (lib.dom.d.ts line 6114).
+  fn set_margin<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.marginBlock` (lib.dom.d.ts line 6136).
+  fn margin_block(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.marginBlock = value;` (lib.dom.d.ts line 6136).
+  fn set_margin_block<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.marginBlockEnd` (lib.dom.d.ts line 6138).
+  fn margin_block_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.marginBlockEnd = value;` (lib.dom.d.ts line 6138).
+  fn set_margin_block_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.marginBlockStart` (lib.dom.d.ts line 6140).
+  fn margin_block_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.marginBlockStart = value;` (lib.dom.d.ts line 6140).
+  fn set_margin_block_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.marginBottom` (lib.dom.d.ts line 6142).
+  fn margin_bottom(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.marginBottom = value;` (lib.dom.d.ts line 6142).
+  fn set_margin_bottom<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.marginInline` (lib.dom.d.ts line 6144).
+  fn margin_inline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.marginInline = value;` (lib.dom.d.ts line 6144).
+  fn set_margin_inline<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.marginInlineEnd` (lib.dom.d.ts line 6146).
+  fn margin_inline_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.marginInlineEnd = value;` (lib.dom.d.ts line 6146).
+  fn set_margin_inline_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.marginInlineStart` (lib.dom.d.ts line 6148).
+  fn margin_inline_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.marginInlineStart = value;` (lib.dom.d.ts line 6148).
+  fn set_margin_inline_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.marginLeft` (lib.dom.d.ts line 6150).
+  fn margin_left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.marginLeft = value;` (lib.dom.d.ts line 6150).
+  fn set_margin_left<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.marginRight` (lib.dom.d.ts line 6152).
+  fn margin_right(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.marginRight = value;` (lib.dom.d.ts line 6152).
+  fn set_margin_right<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.marginTop` (lib.dom.d.ts line 6154).
+  fn margin_top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.marginTop = value;` (lib.dom.d.ts line 6154).
+  fn set_margin_top<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.maxBlockSize` (lib.dom.d.ts line 6164).
+  fn max_block_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxBlockSize = value;` (lib.dom.d.ts line 6164).
+  fn set_max_block_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.maxHeight` (lib.dom.d.ts line 6166).
+  fn max_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxHeight = value;` (lib.dom.d.ts line 6166).
+  fn set_max_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.maxInlineSize` (lib.dom.d.ts line 6168).
+  fn max_inline_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxInlineSize = value;` (lib.dom.d.ts line 6168).
+  fn set_max_inline_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.maxWidth` (lib.dom.d.ts line 6170).
+  fn max_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxWidth = value;` (lib.dom.d.ts line 6170).
+  fn set_max_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.minBlockSize` (lib.dom.d.ts line 6180).
+  fn min_block_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.minBlockSize = value;` (lib.dom.d.ts line 6180).
+  fn set_min_block_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.minHeight` (lib.dom.d.ts line 6182).
+  fn min_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.minHeight = value;` (lib.dom.d.ts line 6182).
+  fn set_min_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.minInlineSize` (lib.dom.d.ts line 6184).
+  fn min_inline_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.minInlineSize = value;` (lib.dom.d.ts line 6184).
+  fn set_min_inline_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.minWidth` (lib.dom.d.ts line 6186).
+  fn min_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.minWidth = value;` (lib.dom.d.ts line 6186).
+  fn set_min_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.placeSelf` (lib.dom.d.ts line 6190).
+  fn place_self(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.placeSelf = value;` (lib.dom.d.ts line 6190).
+  fn set_place_self<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.positionAnchor` (lib.dom.d.ts line 6196).
+  fn position_anchor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.positionAnchor = value;` (lib.dom.d.ts line 6196).
+  fn set_position_anchor<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.positionArea` (lib.dom.d.ts line 6198).
+  fn position_area(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.positionArea = value;` (lib.dom.d.ts line 6198).
+  fn set_position_area<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.right` (lib.dom.d.ts line 6200).
+  fn right(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.right = value;` (lib.dom.d.ts line 6200).
+  fn set_right<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.top` (lib.dom.d.ts line 6202).
+  fn top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.top = value;` (lib.dom.d.ts line 6202).
+  fn set_top<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.width` (lib.dom.d.ts line 6204).
+  fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.width = value;` (lib.dom.d.ts line 6204).
+  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::css::css_position_try_descriptors::CssPositionTryDescriptors,
+    >,
+> CssPositionTryDescriptorsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn align_self(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("alignSelf")
+  }
+  fn set_align_self<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "alignSelf", value)
+  }
+  fn block_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("blockSize")
+  }
+  fn set_block_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "blockSize", value)
+  }
+  fn bottom(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("bottom")
+  }
+  fn set_bottom<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "bottom", value)
+  }
+  fn height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("height")
+  }
+  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "height", value)
+  }
+  fn inline_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("inlineSize")
+  }
+  fn set_inline_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "inlineSize", value)
+  }
+  fn inset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("inset")
+  }
+  fn set_inset<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "inset", value)
+  }
+  fn inset_block(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("insetBlock")
+  }
+  fn set_inset_block<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "insetBlock", value)
+  }
+  fn inset_block_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("insetBlockEnd")
+  }
+  fn set_inset_block_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "insetBlockEnd", value)
+  }
+  fn inset_block_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("insetBlockStart")
+  }
+  fn set_inset_block_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "insetBlockStart", value)
+  }
+  fn inset_inline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("insetInline")
+  }
+  fn set_inset_inline<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "insetInline", value)
+  }
+  fn inset_inline_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("insetInlineEnd")
+  }
+  fn set_inset_inline_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "insetInlineEnd", value)
+  }
+  fn inset_inline_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("insetInlineStart")
+  }
+  fn set_inset_inline_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "insetInlineStart", value)
+  }
+  fn justify_self(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("justifySelf")
+  }
+  fn set_justify_self<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "justifySelf", value)
+  }
+  fn left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("left")
+  }
+  fn set_left<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "left", value)
+  }
+  fn margin(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("margin")
+  }
+  fn set_margin<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "margin", value)
+  }
+  fn margin_block(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("marginBlock")
+  }
+  fn set_margin_block<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "marginBlock", value)
+  }
+  fn margin_block_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("marginBlockEnd")
+  }
+  fn set_margin_block_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "marginBlockEnd", value)
+  }
+  fn margin_block_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("marginBlockStart")
+  }
+  fn set_margin_block_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "marginBlockStart", value)
+  }
+  fn margin_bottom(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("marginBottom")
+  }
+  fn set_margin_bottom<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "marginBottom", value)
+  }
+  fn margin_inline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("marginInline")
+  }
+  fn set_margin_inline<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "marginInline", value)
+  }
+  fn margin_inline_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("marginInlineEnd")
+  }
+  fn set_margin_inline_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "marginInlineEnd", value)
+  }
+  fn margin_inline_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("marginInlineStart")
+  }
+  fn set_margin_inline_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "marginInlineStart", value)
+  }
+  fn margin_left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("marginLeft")
+  }
+  fn set_margin_left<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "marginLeft", value)
+  }
+  fn margin_right(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("marginRight")
+  }
+  fn set_margin_right<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "marginRight", value)
+  }
+  fn margin_top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("marginTop")
+  }
+  fn set_margin_top<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "marginTop", value)
+  }
+  fn max_block_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxBlockSize")
+  }
+  fn set_max_block_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "maxBlockSize", value)
+  }
+  fn max_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxHeight")
+  }
+  fn set_max_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "maxHeight", value)
+  }
+  fn max_inline_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxInlineSize")
+  }
+  fn set_max_inline_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "maxInlineSize", value)
+  }
+  fn max_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxWidth")
+  }
+  fn set_max_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "maxWidth", value)
+  }
+  fn min_block_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("minBlockSize")
+  }
+  fn set_min_block_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "minBlockSize", value)
+  }
+  fn min_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("minHeight")
+  }
+  fn set_min_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "minHeight", value)
+  }
+  fn min_inline_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("minInlineSize")
+  }
+  fn set_min_inline_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "minInlineSize", value)
+  }
+  fn min_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("minWidth")
+  }
+  fn set_min_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "minWidth", value)
+  }
+  fn place_self(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("placeSelf")
+  }
+  fn set_place_self<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "placeSelf", value)
+  }
+  fn position_anchor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("positionAnchor")
+  }
+  fn set_position_anchor<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "positionAnchor", value)
+  }
+  fn position_area(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("positionArea")
+  }
+  fn set_position_area<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "positionArea", value)
+  }
+  fn right(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("right")
+  }
+  fn set_right<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "right", value)
+  }
+  fn top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("top")
+  }
+  fn set_top<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "top", value)
+  }
+  fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("width")
+  }
+  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "width", value)
   }
 }

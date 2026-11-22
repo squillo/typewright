@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `WebSocket`.
 #[derive(Debug)]
@@ -32,5 +33,75 @@ impl crate::rust::instance_class::InstanceClass for WebSocket {
         crate::domain::ts_module::lib_class::LibClass::WebSocket,
       ),
     )
+  }
+}
+
+/// The generated members of `WebSocket`, for every value whose type extends it. Call one by its full path
+/// (`WebSocketMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait WebSocketMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.bufferedAmount` (lib.dom.d.ts line 40880).
+  fn buffered_amount(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.extensions` (lib.dom.d.ts line 40886).
+  fn extensions(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.protocol` (lib.dom.d.ts line 40900).
+  fn protocol(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.url` (lib.dom.d.ts line 40912).
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::web_socket::WebSocket>>
+  WebSocketMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn buffered_amount(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("bufferedAmount")
+  }
+  fn extensions(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("extensions")
+  }
+  fn protocol(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("protocol")
+  }
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("url")
   }
 }

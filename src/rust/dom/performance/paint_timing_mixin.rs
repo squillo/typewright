@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `PaintTimingMixin`.
 #[derive(Debug)]
@@ -20,3 +21,47 @@ impl crate::rust::ty::Ty for PaintTimingMixin {
 }
 
 impl crate::rust::non_null::NonNull for PaintTimingMixin {}
+
+/// The generated members of `PaintTimingMixin`, for every value whose type extends it. Call one by its full path
+/// (`PaintTimingMixinMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PaintTimingMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.paintTime` (lib.dom.d.ts line 26927).
+  fn paint_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.presentationTime` (lib.dom.d.ts line 26928).
+  fn presentation_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::performance::paint_timing_mixin::PaintTimingMixin,
+    >,
+> PaintTimingMixinMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn paint_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("paintTime")
+  }
+  fn presentation_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("presentationTime")
+  }
+}

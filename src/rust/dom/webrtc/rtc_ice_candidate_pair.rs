@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `RTCIceCandidatePair`.
 #[derive(Debug)]
@@ -20,3 +21,73 @@ impl crate::rust::ty::Ty for RtcIceCandidatePair {
 }
 
 impl crate::rust::non_null::NonNull for RtcIceCandidatePair {}
+
+/// The generated members of `RTCIceCandidatePair`, for every value whose type extends it. Call one by its full path
+/// (`RtcIceCandidatePairMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait RtcIceCandidatePairMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.local` (lib.dom.d.ts line 29340).
+  fn local(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_candidate::RtcIceCandidate>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.local = value;` (lib.dom.d.ts line 29340).
+  fn set_local<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_candidate::RtcIceCandidate>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.remote` (lib.dom.d.ts line 29342).
+  fn remote(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_candidate::RtcIceCandidate>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.remote = value;` (lib.dom.d.ts line 29342).
+  fn set_remote<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_candidate::RtcIceCandidate>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webrtc::rtc_ice_candidate_pair::RtcIceCandidatePair,
+    >,
+> RtcIceCandidatePairMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn local(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_candidate::RtcIceCandidate>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("local")
+  }
+  fn set_local<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_candidate::RtcIceCandidate>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "local", value)
+  }
+  fn remote(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_candidate::RtcIceCandidate>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("remote")
+  }
+  fn set_remote<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_candidate::RtcIceCandidate>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "remote", value)
+  }
+}

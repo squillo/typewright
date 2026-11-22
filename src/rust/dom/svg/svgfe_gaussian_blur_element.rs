@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGFEGaussianBlurElement`.
 #[derive(Debug)]
@@ -98,6 +99,91 @@ impl crate::rust::instance_class::InstanceClass for SvgfeGaussianBlurElement {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::SvgfeGaussianBlurElement,
       ),
+    )
+  }
+}
+
+/// The generated members of `SVGFEGaussianBlurElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgfeGaussianBlurElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgfeGaussianBlurElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.in1` (lib.dom.d.ts line 32150).
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.stdDeviationX` (lib.dom.d.ts line 32156).
+  fn std_deviation_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.stdDeviationY` (lib.dom.d.ts line 32162).
+  fn std_deviation_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setStdDeviation(std_deviation_x, std_deviation_y)` (lib.dom.d.ts line 32168).
+  fn set_std_deviation(
+    &self,
+    std_deviation_x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    std_deviation_y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::svg::svgfe_gaussian_blur_element::SvgfeGaussianBlurElement,
+    >,
+> SvgfeGaussianBlurElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("in1")
+  }
+  fn std_deviation_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("stdDeviationX")
+  }
+  fn std_deviation_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("stdDeviationY")
+  }
+  fn set_std_deviation(
+    &self,
+    std_deviation_x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    std_deviation_y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setStdDeviation",
+      std::vec![
+        std_deviation_x.expr().clone(),
+        std_deviation_y.expr().clone()
+      ],
+      &[std_deviation_x.refs(), std_deviation_y.refs()].concat(),
     )
   }
 }

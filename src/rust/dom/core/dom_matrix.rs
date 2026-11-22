@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DOMMatrix`.
 #[derive(Debug)]
@@ -35,5 +36,912 @@ impl crate::rust::instance_class::InstanceClass for DomMatrix {
         crate::domain::ts_module::lib_class::LibClass::DomMatrix,
       ),
     )
+  }
+}
+
+/// The generated members of `DOMMatrix`, for every value whose type extends it. Call one by its full path
+/// (`DomMatrixMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DomMatrixMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.a` (lib.dom.d.ts line 11437).
+  fn a(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.a = value;` (lib.dom.d.ts line 11437).
+  fn set_a<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.b` (lib.dom.d.ts line 11439).
+  fn b(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.b = value;` (lib.dom.d.ts line 11439).
+  fn set_b<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.c` (lib.dom.d.ts line 11441).
+  fn c(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.c = value;` (lib.dom.d.ts line 11441).
+  fn set_c<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.d` (lib.dom.d.ts line 11443).
+  fn d(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.d = value;` (lib.dom.d.ts line 11443).
+  fn set_d<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.e` (lib.dom.d.ts line 11445).
+  fn e(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.e = value;` (lib.dom.d.ts line 11445).
+  fn set_e<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.f` (lib.dom.d.ts line 11447).
+  fn f(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.f = value;` (lib.dom.d.ts line 11447).
+  fn set_f<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m11` (lib.dom.d.ts line 11449).
+  fn m_11(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m11 = value;` (lib.dom.d.ts line 11449).
+  fn set_m_11<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m12` (lib.dom.d.ts line 11451).
+  fn m_12(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m12 = value;` (lib.dom.d.ts line 11451).
+  fn set_m_12<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m13` (lib.dom.d.ts line 11453).
+  fn m_13(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m13 = value;` (lib.dom.d.ts line 11453).
+  fn set_m_13<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m14` (lib.dom.d.ts line 11455).
+  fn m_14(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m14 = value;` (lib.dom.d.ts line 11455).
+  fn set_m_14<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m21` (lib.dom.d.ts line 11457).
+  fn m_21(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m21 = value;` (lib.dom.d.ts line 11457).
+  fn set_m_21<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m22` (lib.dom.d.ts line 11459).
+  fn m_22(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m22 = value;` (lib.dom.d.ts line 11459).
+  fn set_m_22<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m23` (lib.dom.d.ts line 11461).
+  fn m_23(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m23 = value;` (lib.dom.d.ts line 11461).
+  fn set_m_23<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m24` (lib.dom.d.ts line 11463).
+  fn m_24(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m24 = value;` (lib.dom.d.ts line 11463).
+  fn set_m_24<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m31` (lib.dom.d.ts line 11465).
+  fn m_31(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m31 = value;` (lib.dom.d.ts line 11465).
+  fn set_m_31<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m32` (lib.dom.d.ts line 11467).
+  fn m_32(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m32 = value;` (lib.dom.d.ts line 11467).
+  fn set_m_32<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m33` (lib.dom.d.ts line 11469).
+  fn m_33(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m33 = value;` (lib.dom.d.ts line 11469).
+  fn set_m_33<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m34` (lib.dom.d.ts line 11471).
+  fn m_34(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m34 = value;` (lib.dom.d.ts line 11471).
+  fn set_m_34<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m41` (lib.dom.d.ts line 11473).
+  fn m_41(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m41 = value;` (lib.dom.d.ts line 11473).
+  fn set_m_41<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m42` (lib.dom.d.ts line 11475).
+  fn m_42(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m42 = value;` (lib.dom.d.ts line 11475).
+  fn set_m_42<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m43` (lib.dom.d.ts line 11477).
+  fn m_43(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m43 = value;` (lib.dom.d.ts line 11477).
+  fn set_m_43<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.m44` (lib.dom.d.ts line 11479).
+  fn m_44(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.m44 = value;` (lib.dom.d.ts line 11479).
+  fn set_m_44<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.invertSelf()` (lib.dom.d.ts line 11485).
+  fn invert_self(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setMatrixValue(transform_list)` (lib.dom.d.ts line 11533).
+  fn set_matrix_value(
+    &self,
+    transform_list: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_matrix::DomMatrix>>
+  DomMatrixMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn a(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("a")
+  }
+  fn set_a<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "a", value)
+  }
+  fn b(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("b")
+  }
+  fn set_b<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "b", value)
+  }
+  fn c(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("c")
+  }
+  fn set_c<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "c", value)
+  }
+  fn d(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("d")
+  }
+  fn set_d<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "d", value)
+  }
+  fn e(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("e")
+  }
+  fn set_e<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "e", value)
+  }
+  fn f(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("f")
+  }
+  fn set_f<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "f", value)
+  }
+  fn m_11(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m11")
+  }
+  fn set_m_11<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m11", value)
+  }
+  fn m_12(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m12")
+  }
+  fn set_m_12<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m12", value)
+  }
+  fn m_13(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m13")
+  }
+  fn set_m_13<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m13", value)
+  }
+  fn m_14(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m14")
+  }
+  fn set_m_14<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m14", value)
+  }
+  fn m_21(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m21")
+  }
+  fn set_m_21<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m21", value)
+  }
+  fn m_22(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m22")
+  }
+  fn set_m_22<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m22", value)
+  }
+  fn m_23(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m23")
+  }
+  fn set_m_23<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m23", value)
+  }
+  fn m_24(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m24")
+  }
+  fn set_m_24<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m24", value)
+  }
+  fn m_31(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m31")
+  }
+  fn set_m_31<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m31", value)
+  }
+  fn m_32(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m32")
+  }
+  fn set_m_32<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m32", value)
+  }
+  fn m_33(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m33")
+  }
+  fn set_m_33<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m33", value)
+  }
+  fn m_34(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m34")
+  }
+  fn set_m_34<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m34", value)
+  }
+  fn m_41(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m41")
+  }
+  fn set_m_41<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m41", value)
+  }
+  fn m_42(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m42")
+  }
+  fn set_m_42<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m42", value)
+  }
+  fn m_43(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m43")
+  }
+  fn set_m_43<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m43", value)
+  }
+  fn m_44(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m44")
+  }
+  fn set_m_44<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "m44", value)
+  }
+  fn invert_self(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("invertSelf", std::vec::Vec::new(), &[])
+  }
+  fn set_matrix_value(
+    &self,
+    transform_list: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setMatrixValue",
+      std::vec![transform_list.expr().clone()],
+      transform_list.refs(),
+    )
+  }
+}
+
+impl<'s> crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix> {
+  /// `self.a` (lib.dom.d.ts line 11437).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn a(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("a")
+  }
+  /// `self.b` (lib.dom.d.ts line 11439).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn b(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("b")
+  }
+  /// `self.c` (lib.dom.d.ts line 11441).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn c(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("c")
+  }
+  /// `self.d` (lib.dom.d.ts line 11443).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn d(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("d")
+  }
+  /// `self.e` (lib.dom.d.ts line 11445).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn e(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("e")
+  }
+  /// `self.f` (lib.dom.d.ts line 11447).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn f(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("f")
+  }
+  /// `self.m11` (lib.dom.d.ts line 11449).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_11(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m11")
+  }
+  /// `self.m12` (lib.dom.d.ts line 11451).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_12(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m12")
+  }
+  /// `self.m13` (lib.dom.d.ts line 11453).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_13(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m13")
+  }
+  /// `self.m14` (lib.dom.d.ts line 11455).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_14(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m14")
+  }
+  /// `self.m21` (lib.dom.d.ts line 11457).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_21(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m21")
+  }
+  /// `self.m22` (lib.dom.d.ts line 11459).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_22(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m22")
+  }
+  /// `self.m23` (lib.dom.d.ts line 11461).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_23(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m23")
+  }
+  /// `self.m24` (lib.dom.d.ts line 11463).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_24(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m24")
+  }
+  /// `self.m31` (lib.dom.d.ts line 11465).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_31(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m31")
+  }
+  /// `self.m32` (lib.dom.d.ts line 11467).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_32(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m32")
+  }
+  /// `self.m33` (lib.dom.d.ts line 11469).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_33(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m33")
+  }
+  /// `self.m34` (lib.dom.d.ts line 11471).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_34(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m34")
+  }
+  /// `self.m41` (lib.dom.d.ts line 11473).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_41(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m41")
+  }
+  /// `self.m42` (lib.dom.d.ts line 11475).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_42(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m42")
+  }
+  /// `self.m43` (lib.dom.d.ts line 11477).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_43(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m43")
+  }
+  /// `self.m44` (lib.dom.d.ts line 11479).
+  ///
+  /// Offered by `DOMMatrix` and `DOMMatrixReadOnly`; this settles which one a method call means.
+  pub fn m_44(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("m44")
   }
 }

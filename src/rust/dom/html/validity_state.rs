@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ValidityState`.
 #[derive(Debug)]
@@ -30,5 +31,180 @@ impl crate::rust::instance_class::InstanceClass for ValidityState {
         crate::domain::ts_module::lib_class::LibClass::ValidityState,
       ),
     )
+  }
+}
+
+/// The generated members of `ValidityState`, for every value whose type extends it. Call one by its full path
+/// (`ValidityStateMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ValidityStateMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.badInput` (lib.dom.d.ts line 37711).
+  fn bad_input(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.customError` (lib.dom.d.ts line 37717).
+  fn custom_error(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.patternMismatch` (lib.dom.d.ts line 37723).
+  fn pattern_mismatch(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.rangeOverflow` (lib.dom.d.ts line 37729).
+  fn range_overflow(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.rangeUnderflow` (lib.dom.d.ts line 37735).
+  fn range_underflow(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.stepMismatch` (lib.dom.d.ts line 37741).
+  fn step_mismatch(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.tooLong` (lib.dom.d.ts line 37747).
+  fn too_long(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.tooShort` (lib.dom.d.ts line 37753).
+  fn too_short(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.typeMismatch` (lib.dom.d.ts line 37759).
+  fn type_mismatch(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.valid` (lib.dom.d.ts line 37765).
+  fn valid(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.valueMissing` (lib.dom.d.ts line 37771).
+  fn value_missing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::html::validity_state::ValidityState>>
+  ValidityStateMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn bad_input(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("badInput")
+  }
+  fn custom_error(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("customError")
+  }
+  fn pattern_mismatch(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("patternMismatch")
+  }
+  fn range_overflow(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("rangeOverflow")
+  }
+  fn range_underflow(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("rangeUnderflow")
+  }
+  fn step_mismatch(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("stepMismatch")
+  }
+  fn too_long(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("tooLong")
+  }
+  fn too_short(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("tooShort")
+  }
+  fn type_mismatch(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("typeMismatch")
+  }
+  fn valid(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("valid")
+  }
+  fn value_missing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("valueMissing")
   }
 }

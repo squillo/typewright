@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `Request`.
 #[derive(Debug)]
@@ -32,5 +33,120 @@ impl crate::rust::instance_class::InstanceClass for Request {
         crate::domain::ts_module::lib_class::LibClass::Request,
       ),
     )
+  }
+}
+
+/// The generated members of `Request`, for every value whose type extends it. Call one by its full path
+/// (`RequestMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait RequestMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.headers` (lib.dom.d.ts line 30528).
+  fn headers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::headers::Headers>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.integrity` (lib.dom.d.ts line 30534).
+  fn integrity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.keepalive` (lib.dom.d.ts line 30540).
+  fn keepalive(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.method` (lib.dom.d.ts line 30546).
+  fn method(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.referrer` (lib.dom.d.ts line 30564).
+  fn referrer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.signal` (lib.dom.d.ts line 30576).
+  fn signal(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::abort_signal::AbortSignal>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.url` (lib.dom.d.ts line 30582).
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::request::Request>>
+  RequestMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn headers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::headers::Headers>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("headers")
+  }
+  fn integrity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("integrity")
+  }
+  fn keepalive(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("keepalive")
+  }
+  fn method(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("method")
+  }
+  fn referrer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("referrer")
+  }
+  fn signal(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::abort_signal::AbortSignal>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("signal")
+  }
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("url")
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `NamedNodeMap`.
 #[derive(Debug)]
@@ -29,6 +30,148 @@ impl crate::rust::instance_class::InstanceClass for NamedNodeMap {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::NamedNodeMap,
       ),
+    )
+  }
+}
+
+/// The generated members of `NamedNodeMap`, for every value whose type extends it. Call one by its full path
+/// (`NamedNodeMapMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NamedNodeMapMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.length` (lib.dom.d.ts line 25270).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getNamedItem(qualified_name)` (lib.dom.d.ts line 25276).
+  fn get_named_item(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getNamedItemNS(namespace, local_name)` (lib.dom.d.ts line 25282).
+  fn get_named_item_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.item(index)` (lib.dom.d.ts line 25288).
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeNamedItem(qualified_name)` (lib.dom.d.ts line 25294).
+  fn remove_named_item(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeNamedItemNS(namespace, local_name)` (lib.dom.d.ts line 25300).
+  fn remove_named_item_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::named_node_map::NamedNodeMap>>
+  NamedNodeMapMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn get_named_item(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getNamedItem",
+      std::vec![qualified_name.expr().clone()],
+      qualified_name.refs(),
+    )
+  }
+  fn get_named_item_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getNamedItemNS",
+      std::vec![namespace.expr().clone(), local_name.expr().clone()],
+      &[namespace.refs(), local_name.refs()].concat(),
+    )
+  }
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::attr::Attr>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("item", std::vec![index.expr().clone()], index.refs())
+  }
+  fn remove_named_item(
+    &self,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "removeNamedItem",
+      std::vec![qualified_name.expr().clone()],
+      qualified_name.refs(),
+    )
+  }
+  fn remove_named_item_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "removeNamedItemNS",
+      std::vec![namespace.expr().clone(), local_name.expr().clone()],
+      &[namespace.refs(), local_name.refs()].concat(),
     )
   }
 }

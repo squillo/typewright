@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `AnalyserNode`.
 #[derive(Debug)]
@@ -37,5 +38,142 @@ impl crate::rust::instance_class::InstanceClass for AnalyserNode {
         crate::domain::ts_module::lib_class::LibClass::AnalyserNode,
       ),
     )
+  }
+}
+
+/// The generated members of `AnalyserNode`, for every value whose type extends it. Call one by its full path
+/// (`AnalyserNodeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AnalyserNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.fftSize` (lib.dom.d.ts line 3498).
+  fn fft_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fftSize = value;` (lib.dom.d.ts line 3498).
+  fn set_fft_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.frequencyBinCount` (lib.dom.d.ts line 3504).
+  fn frequency_bin_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxDecibels` (lib.dom.d.ts line 3510).
+  fn max_decibels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxDecibels = value;` (lib.dom.d.ts line 3510).
+  fn set_max_decibels<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.minDecibels` (lib.dom.d.ts line 3516).
+  fn min_decibels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.minDecibels = value;` (lib.dom.d.ts line 3516).
+  fn set_min_decibels<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.smoothingTimeConstant` (lib.dom.d.ts line 3522).
+  fn smoothing_time_constant(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.smoothingTimeConstant = value;` (lib.dom.d.ts line 3522).
+  fn set_smoothing_time_constant<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::analyser_node::AnalyserNode>>
+  AnalyserNodeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn fft_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fftSize")
+  }
+  fn set_fft_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "fftSize", value)
+  }
+  fn frequency_bin_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("frequencyBinCount")
+  }
+  fn max_decibels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxDecibels")
+  }
+  fn set_max_decibels<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "maxDecibels", value)
+  }
+  fn min_decibels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("minDecibels")
+  }
+  fn set_min_decibels<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "minDecibels", value)
+  }
+  fn smoothing_time_constant(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("smoothingTimeConstant")
+  }
+  fn set_smoothing_time_constant<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "smoothingTimeConstant", value)
   }
 }

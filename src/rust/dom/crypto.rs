@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
 
 pub mod crypto_key;
 pub mod subtle_crypto;
@@ -34,5 +35,30 @@ impl crate::rust::instance_class::InstanceClass for Crypto {
         crate::domain::ts_module::lib_class::LibClass::Crypto,
       ),
     )
+  }
+}
+
+/// The generated members of `Crypto`, for every value whose type extends it. Call one by its full path
+/// (`CryptoMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CryptoMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.subtle` (lib.dom.d.ts line 11167).
+  fn subtle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::crypto::subtle_crypto::SubtleCrypto>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::crypto::Crypto>> CryptoMembers<'s>
+  for crate::rust::ex::Ex<'s, I>
+{
+  fn subtle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::crypto::subtle_crypto::SubtleCrypto>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("subtle")
   }
 }

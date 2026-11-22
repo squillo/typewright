@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `IntersectionObserverEntry`.
 #[derive(Debug)]
@@ -30,5 +31,130 @@ impl crate::rust::instance_class::InstanceClass for IntersectionObserverEntry {
         crate::domain::ts_module::lib_class::LibClass::IntersectionObserverEntry,
       ),
     )
+  }
+}
+
+/// The generated members of `IntersectionObserverEntry`, for every value whose type extends it. Call one by its full path
+/// (`IntersectionObserverEntryMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait IntersectionObserverEntryMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.boundingClientRect` (lib.dom.d.ts line 23096).
+  fn bounding_client_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.intersectionRatio` (lib.dom.d.ts line 23102).
+  fn intersection_ratio(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.intersectionRect` (lib.dom.d.ts line 23108).
+  fn intersection_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isIntersecting` (lib.dom.d.ts line 23114).
+  fn is_intersecting(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.rootBounds` (lib.dom.d.ts line 23120).
+  fn root_bounds(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.target` (lib.dom.d.ts line 23126).
+  fn target(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.time` (lib.dom.d.ts line 23132).
+  fn time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::observers::intersection_observer_entry::IntersectionObserverEntry,
+    >,
+> IntersectionObserverEntryMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn bounding_client_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("boundingClientRect")
+  }
+  fn intersection_ratio(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("intersectionRatio")
+  }
+  fn intersection_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("intersectionRect")
+  }
+  fn is_intersecting(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("isIntersecting")
+  }
+  fn root_bounds(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("rootBounds")
+  }
+  fn target(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("target")
+  }
+  fn time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("time")
   }
 }

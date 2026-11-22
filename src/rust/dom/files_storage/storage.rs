@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `Storage`.
 #[derive(Debug)]
@@ -29,6 +30,120 @@ impl crate::rust::instance_class::InstanceClass for Storage {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::Storage,
       ),
+    )
+  }
+}
+
+/// The generated members of `Storage`, for every value whose type extends it. Call one by its full path
+/// (`StorageMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait StorageMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.length` (lib.dom.d.ts line 35928).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clear()` (lib.dom.d.ts line 35934).
+  fn clear(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getItem(key)` (lib.dom.d.ts line 35940).
+  fn get_item(
+    &self,
+    key: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.key(index)` (lib.dom.d.ts line 35946).
+  fn key(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeItem(key)` (lib.dom.d.ts line 35952).
+  fn remove_item(
+    &self,
+    key: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setItem(key, value)` (lib.dom.d.ts line 35958).
+  fn set_item(
+    &self,
+    key: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::files_storage::storage::Storage>>
+  StorageMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn clear(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("clear", std::vec::Vec::new(), &[])
+  }
+  fn get_item(
+    &self,
+    key: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getItem", std::vec![key.expr().clone()], key.refs())
+  }
+  fn key(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("key", std::vec![index.expr().clone()], index.refs())
+  }
+  fn remove_item(
+    &self,
+    key: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("removeItem", std::vec![key.expr().clone()], key.refs())
+  }
+  fn set_item(
+    &self,
+    key: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setItem",
+      std::vec![key.expr().clone(), value.expr().clone()],
+      &[key.refs(), value.refs()].concat(),
     )
   }
 }

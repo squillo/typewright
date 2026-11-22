@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `MIDIPort`.
 #[derive(Debug)]
@@ -32,5 +33,60 @@ impl crate::rust::instance_class::InstanceClass for MidiPort {
         crate::domain::ts_module::lib_class::LibClass::MidiPort,
       ),
     )
+  }
+}
+
+/// The generated members of `MIDIPort`, for every value whose type extends it. Call one by its full path
+/// (`MidiPortMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MidiPortMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.id` (lib.dom.d.ts line 23688).
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.manufacturer` (lib.dom.d.ts line 23694).
+  fn manufacturer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.version` (lib.dom.d.ts line 23720).
+  fn version(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::devices::midi_port::MidiPort>>
+  MidiPortMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("id")
+  }
+  fn manufacturer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("manufacturer")
+  }
+  fn version(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("version")
   }
 }

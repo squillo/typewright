@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `PageSwapEvent`.
 #[derive(Debug)]
@@ -32,5 +33,63 @@ impl crate::rust::instance_class::InstanceClass for PageSwapEvent {
         crate::domain::ts_module::lib_class::LibClass::PageSwapEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `PageSwapEvent`, for every value whose type extends it. Call one by its full path
+/// (`PageSwapEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PageSwapEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.activation` (lib.dom.d.ts line 26893).
+  fn activation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::window::navigation_activation::NavigationActivation,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.viewTransition` (lib.dom.d.ts line 26899).
+  #[cfg(feature = "dom-animation")]
+  fn view_transition(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::animation::view_transition::ViewTransition>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::page_swap_event::PageSwapEvent>>
+  PageSwapEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn activation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::window::navigation_activation::NavigationActivation,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("activation")
+  }
+  #[cfg(feature = "dom-animation")]
+  fn view_transition(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::animation::view_transition::ViewTransition>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("viewTransition")
   }
 }

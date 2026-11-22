@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `FileSystemEntry`.
 #[derive(Debug)]
@@ -30,5 +31,79 @@ impl crate::rust::instance_class::InstanceClass for FileSystemEntry {
         crate::domain::ts_module::lib_class::LibClass::FileSystemEntry,
       ),
     )
+  }
+}
+
+/// The generated members of `FileSystemEntry`, for every value whose type extends it. Call one by its full path
+/// (`FileSystemEntryMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait FileSystemEntryMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.filesystem` (lib.dom.d.ts line 14689).
+  fn filesystem(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::files_storage::file_system::FileSystem>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fullPath` (lib.dom.d.ts line 14695).
+  fn full_path(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isDirectory` (lib.dom.d.ts line 14701).
+  fn is_directory(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isFile` (lib.dom.d.ts line 14707).
+  fn is_file(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::files_storage::file_system_entry::FileSystemEntry,
+    >,
+> FileSystemEntryMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn filesystem(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::files_storage::file_system::FileSystem>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("filesystem")
+  }
+  fn full_path(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fullPath")
+  }
+  fn is_directory(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("isDirectory")
+  }
+  fn is_file(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("isFile")
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `WheelEvent`.
 #[derive(Debug)]
@@ -36,5 +37,75 @@ impl crate::rust::instance_class::InstanceClass for WheelEvent {
         crate::domain::ts_module::lib_class::LibClass::WheelEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `WheelEvent`, for every value whose type extends it. Call one by its full path
+/// (`WheelEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait WheelEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.deltaMode` (lib.dom.d.ts line 41125).
+  fn delta_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deltaX` (lib.dom.d.ts line 41131).
+  fn delta_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deltaY` (lib.dom.d.ts line 41137).
+  fn delta_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deltaZ` (lib.dom.d.ts line 41143).
+  fn delta_z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::ui_events::wheel_event::WheelEvent>>
+  WheelEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn delta_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("deltaMode")
+  }
+  fn delta_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("deltaX")
+  }
+  fn delta_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("deltaY")
+  }
+  fn delta_z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("deltaZ")
   }
 }

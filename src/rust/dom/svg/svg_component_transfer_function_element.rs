@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGComponentTransferFunctionElement`.
 #[derive(Debug)]
@@ -101,4 +102,87 @@ impl crate::rust::instance_class::InstanceClass for SvgComponentTransferFunction
       ),
     )
   }
+}
+
+/// The generated members of `SVGComponentTransferFunctionElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgComponentTransferFunctionElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgComponentTransferFunctionElementMembers<'s>:
+  crate::rust::member_seal::MemberSeal
+{
+  /// `self.amplitude` (lib.dom.d.ts line 31392).
+  fn amplitude(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.exponent` (lib.dom.d.ts line 31398).
+  fn exponent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.intercept` (lib.dom.d.ts line 31404).
+  fn intercept(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.offset` (lib.dom.d.ts line 31410).
+  fn offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.slope` (lib.dom.d.ts line 31416).
+  fn slope(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.tableValues` (lib.dom.d.ts line 31422).
+  fn table_values(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number_list::SvgAnimatedNumberList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 31428).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_component_transfer_function_element::SvgComponentTransferFunctionElement>> SvgComponentTransferFunctionElementMembers<'s> for crate::rust::ex::Ex<'s, I> {
+fn amplitude(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>, crate::error::build_error::BuildError> {
+self.read_member("amplitude")
+}
+fn exponent(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>, crate::error::build_error::BuildError> {
+self.read_member("exponent")
+}
+fn intercept(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>, crate::error::build_error::BuildError> {
+self.read_member("intercept")
+}
+fn offset(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>, crate::error::build_error::BuildError> {
+self.read_member("offset")
+}
+fn slope(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>, crate::error::build_error::BuildError> {
+self.read_member("slope")
+}
+fn table_values(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number_list::SvgAnimatedNumberList>, crate::error::build_error::BuildError> {
+self.read_member("tableValues")
+}
+fn type_(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration>, crate::error::build_error::BuildError> {
+self.read_member("type")
+}
 }

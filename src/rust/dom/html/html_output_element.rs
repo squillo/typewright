@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `HTMLOutputElement`.
 #[derive(Debug)]
@@ -94,6 +95,247 @@ impl crate::rust::instance_class::InstanceClass for HtmlOutputElement {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::HtmlOutputElement,
       ),
+    )
+  }
+}
+
+/// The generated members of `HTMLOutputElement`, for every value whose type extends it. Call one by its full path
+/// (`HtmlOutputElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait HtmlOutputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.defaultValue` (lib.dom.d.ts line 20146).
+  fn default_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.defaultValue = value;` (lib.dom.d.ts line 20146).
+  fn set_default_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.form` (lib.dom.d.ts line 20152).
+  fn form(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::html::html_form_element::HtmlFormElement>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.htmlFor` (lib.dom.d.ts line 20158).
+  fn html_for(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_token_list::DomTokenList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.htmlFor = value;` (lib.dom.d.ts line 20158).
+  fn set_html_for<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.name = value;` (lib.dom.d.ts line 20171).
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.type` (lib.dom.d.ts line 20177).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.validationMessage` (lib.dom.d.ts line 20183).
+  fn validation_message(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.validity` (lib.dom.d.ts line 20189).
+  fn validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::validity_state::ValidityState>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.value` (lib.dom.d.ts line 20195).
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.value = value;` (lib.dom.d.ts line 20195).
+  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.willValidate` (lib.dom.d.ts line 20201).
+  fn will_validate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.checkValidity()` (lib.dom.d.ts line 20207).
+  fn check_validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.reportValidity()` (lib.dom.d.ts line 20213).
+  fn report_validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setCustomValidity(error)` (lib.dom.d.ts line 20219).
+  fn set_custom_validity(
+    &self,
+    error: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::html::html_output_element::HtmlOutputElement>,
+> HtmlOutputElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn default_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("defaultValue")
+  }
+  fn set_default_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "defaultValue", value)
+  }
+  fn form(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::html::html_form_element::HtmlFormElement>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("form")
+  }
+  fn html_for(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_token_list::DomTokenList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("htmlFor")
+  }
+  fn set_html_for<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "htmlFor", value)
+  }
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "name", value)
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
+  }
+  fn validation_message(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("validationMessage")
+  }
+  fn validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::validity_state::ValidityState>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("validity")
+  }
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("value")
+  }
+  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "value", value)
+  }
+  fn will_validate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("willValidate")
+  }
+  fn check_validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("checkValidity", std::vec::Vec::new(), &[])
+  }
+  fn report_validity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("reportValidity", std::vec::Vec::new(), &[])
+  }
+  fn set_custom_validity(
+    &self,
+    error: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setCustomValidity",
+      std::vec![error.expr().clone()],
+      error.refs(),
     )
   }
 }

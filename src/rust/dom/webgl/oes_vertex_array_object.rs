@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `OES_vertex_array_object`.
 #[derive(Debug)]
@@ -20,3 +21,131 @@ impl crate::rust::ty::Ty for OesVertexArrayObject {
 }
 
 impl crate::rust::non_null::NonNull for OesVertexArrayObject {}
+
+/// The generated members of `OES_vertex_array_object`, for every value whose type extends it. Call one by its full path
+/// (`OesVertexArrayObjectMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait OesVertexArrayObjectMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.bindVertexArrayOES(array_object)` (lib.dom.d.ts line 26621).
+  fn bind_vertex_array_oes(
+    &self,
+    array_object: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webgl::web_gl_vertex_array_object_oes::WebGlVertexArrayObjectOes,
+      >,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createVertexArrayOES()` (lib.dom.d.ts line 26627).
+  fn create_vertex_array_oes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webgl::web_gl_vertex_array_object_oes::WebGlVertexArrayObjectOes,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteVertexArrayOES(array_object)` (lib.dom.d.ts line 26633).
+  fn delete_vertex_array_oes(
+    &self,
+    array_object: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webgl::web_gl_vertex_array_object_oes::WebGlVertexArrayObjectOes,
+      >,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isVertexArrayOES(array_object)` (lib.dom.d.ts line 26639).
+  fn is_vertex_array_oes(
+    &self,
+    array_object: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webgl::web_gl_vertex_array_object_oes::WebGlVertexArrayObjectOes,
+      >,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webgl::oes_vertex_array_object::OesVertexArrayObject,
+    >,
+> OesVertexArrayObjectMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn bind_vertex_array_oes(
+    &self,
+    array_object: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webgl::web_gl_vertex_array_object_oes::WebGlVertexArrayObjectOes,
+      >,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "bindVertexArrayOES",
+      std::vec![array_object.expr().clone()],
+      array_object.refs(),
+    )
+  }
+  fn create_vertex_array_oes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webgl::web_gl_vertex_array_object_oes::WebGlVertexArrayObjectOes,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createVertexArrayOES", std::vec::Vec::new(), &[])
+  }
+  fn delete_vertex_array_oes(
+    &self,
+    array_object: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webgl::web_gl_vertex_array_object_oes::WebGlVertexArrayObjectOes,
+      >,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "deleteVertexArrayOES",
+      std::vec![array_object.expr().clone()],
+      array_object.refs(),
+    )
+  }
+  fn is_vertex_array_oes(
+    &self,
+    array_object: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webgl::web_gl_vertex_array_object_oes::WebGlVertexArrayObjectOes,
+      >,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isVertexArrayOES",
+      std::vec![array_object.expr().clone()],
+      array_object.refs(),
+    )
+  }
+}

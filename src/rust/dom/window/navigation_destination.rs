@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `NavigationDestination`.
 #[derive(Debug)]
@@ -30,5 +31,94 @@ impl crate::rust::instance_class::InstanceClass for NavigationDestination {
         crate::domain::ts_module::lib_class::LibClass::NavigationDestination,
       ),
     )
+  }
+}
+
+/// The generated members of `NavigationDestination`, for every value whose type extends it. Call one by its full path
+/// (`NavigationDestinationMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigationDestinationMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.id` (lib.dom.d.ts line 25583).
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.index` (lib.dom.d.ts line 25589).
+  fn index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.key` (lib.dom.d.ts line 25595).
+  fn key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.sameDocument` (lib.dom.d.ts line 25601).
+  fn same_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.url` (lib.dom.d.ts line 25607).
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::window::navigation_destination::NavigationDestination,
+    >,
+> NavigationDestinationMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("id")
+  }
+  fn index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("index")
+  }
+  fn key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("key")
+  }
+  fn same_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("sameDocument")
+  }
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("url")
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `AudioParam`.
 #[derive(Debug)]
@@ -29,6 +30,229 @@ impl crate::rust::instance_class::InstanceClass for AudioParam {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::AudioParam,
       ),
+    )
+  }
+}
+
+/// The generated members of `AudioParam`, for every value whose type extends it. Call one by its full path
+/// (`AudioParamMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AudioParamMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.defaultValue` (lib.dom.d.ts line 4471).
+  fn default_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxValue` (lib.dom.d.ts line 4477).
+  fn max_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.minValue` (lib.dom.d.ts line 4483).
+  fn min_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.value` (lib.dom.d.ts line 4489).
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.value = value;` (lib.dom.d.ts line 4489).
+  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.cancelAndHoldAtTime(cancel_time)` (lib.dom.d.ts line 4495).
+  fn cancel_and_hold_at_time(
+    &self,
+    cancel_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.cancelScheduledValues(cancel_time)` (lib.dom.d.ts line 4501).
+  fn cancel_scheduled_values(
+    &self,
+    cancel_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.exponentialRampToValueAtTime(value, end_time)` (lib.dom.d.ts line 4507).
+  fn exponential_ramp_to_value_at_time(
+    &self,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    end_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.linearRampToValueAtTime(value, end_time)` (lib.dom.d.ts line 4513).
+  fn linear_ramp_to_value_at_time(
+    &self,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    end_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setTargetAtTime(target, start_time, time_constant)` (lib.dom.d.ts line 4519).
+  fn set_target_at_time(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    start_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    time_constant: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setValueAtTime(value, start_time)` (lib.dom.d.ts line 4525).
+  fn set_value_at_time(
+    &self,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    start_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::audio_param::AudioParam>>
+  AudioParamMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn default_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("defaultValue")
+  }
+  fn max_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxValue")
+  }
+  fn min_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("minValue")
+  }
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("value")
+  }
+  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "value", value)
+  }
+  fn cancel_and_hold_at_time(
+    &self,
+    cancel_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "cancelAndHoldAtTime",
+      std::vec![cancel_time.expr().clone()],
+      cancel_time.refs(),
+    )
+  }
+  fn cancel_scheduled_values(
+    &self,
+    cancel_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "cancelScheduledValues",
+      std::vec![cancel_time.expr().clone()],
+      cancel_time.refs(),
+    )
+  }
+  fn exponential_ramp_to_value_at_time(
+    &self,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    end_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "exponentialRampToValueAtTime",
+      std::vec![value.expr().clone(), end_time.expr().clone()],
+      &[value.refs(), end_time.refs()].concat(),
+    )
+  }
+  fn linear_ramp_to_value_at_time(
+    &self,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    end_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "linearRampToValueAtTime",
+      std::vec![value.expr().clone(), end_time.expr().clone()],
+      &[value.refs(), end_time.refs()].concat(),
+    )
+  }
+  fn set_target_at_time(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    start_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    time_constant: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setTargetAtTime",
+      std::vec![
+        target.expr().clone(),
+        start_time.expr().clone(),
+        time_constant.expr().clone()
+      ],
+      &[target.refs(), start_time.refs(), time_constant.refs()].concat(),
+    )
+  }
+  fn set_value_at_time(
+    &self,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    start_time: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setValueAtTime",
+      std::vec![value.expr().clone(), start_time.expr().clone()],
+      &[value.refs(), start_time.refs()].concat(),
     )
   }
 }

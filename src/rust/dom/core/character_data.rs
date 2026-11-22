@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CharacterData`.
 #[derive(Debug)]
@@ -46,5 +47,146 @@ impl crate::rust::instance_class::InstanceClass for CharacterData {
         crate::domain::ts_module::lib_class::LibClass::CharacterData,
       ),
     )
+  }
+}
+
+/// The generated members of `CharacterData`, for every value whose type extends it. Call one by its full path
+/// (`CharacterDataMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CharacterDataMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.data` (lib.dom.d.ts line 10601).
+  fn data(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.length` (lib.dom.d.ts line 10607).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ownerDocument` (lib.dom.d.ts line 10608).
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteData(offset, count)` (lib.dom.d.ts line 10620).
+  fn delete_data(
+    &self,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.substringData(offset, count)` (lib.dom.d.ts line 10638).
+  fn substring_data(
+    &self,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.textContent` (lib.dom.d.ts line 10640).
+  fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::character_data::CharacterData>>
+  CharacterDataMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn data(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("data")
+  }
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerDocument")
+  }
+  fn delete_data(
+    &self,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "deleteData",
+      std::vec![offset.expr().clone(), count.expr().clone()],
+      &[offset.refs(), count.refs()].concat(),
+    )
+  }
+  fn substring_data(
+    &self,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "substringData",
+      std::vec![offset.expr().clone(), count.expr().clone()],
+      &[offset.refs(), count.refs()].concat(),
+    )
+  }
+  fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textContent")
+  }
+}
+
+impl<'s> crate::rust::ex::Ex<'s, crate::rust::dom::core::character_data::CharacterData> {
+  /// `self.ownerDocument` (lib.dom.d.ts line 10608).
+  ///
+  /// Offered by `CharacterData` and `Node`; this settles which one a method call means.
+  pub fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerDocument")
+  }
+  /// `self.textContent` (lib.dom.d.ts line 10640).
+  ///
+  /// Offered by `CharacterData` and `Node`; this settles which one a method call means.
+  pub fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textContent")
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `MediaList`.
 #[derive(Debug)]
@@ -30,5 +31,132 @@ impl crate::rust::instance_class::InstanceClass for MediaList {
         crate::domain::ts_module::lib_class::LibClass::MediaList,
       ),
     )
+  }
+}
+
+/// The generated members of `MediaList`, for every value whose type extends it. Call one by its full path
+/// (`MediaListMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MediaListMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.length` (lib.dom.d.ts line 24173).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.mediaText` (lib.dom.d.ts line 24179).
+  fn media_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.mediaText = value;` (lib.dom.d.ts line 24179).
+  fn set_media_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.toString()` (lib.dom.d.ts line 24180).
+  fn to_string(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.appendMedium(medium)` (lib.dom.d.ts line 24186).
+  fn append_medium(
+    &self,
+    medium: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteMedium(medium)` (lib.dom.d.ts line 24192).
+  fn delete_medium(
+    &self,
+    medium: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.item(index)` (lib.dom.d.ts line 24198).
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::media_list::MediaList>>
+  MediaListMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn media_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("mediaText")
+  }
+  fn set_media_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "mediaText", value)
+  }
+  fn to_string(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("toString", std::vec::Vec::new(), &[])
+  }
+  fn append_medium(
+    &self,
+    medium: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "appendMedium",
+      std::vec![medium.expr().clone()],
+      medium.refs(),
+    )
+  }
+  fn delete_medium(
+    &self,
+    medium: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "deleteMedium",
+      std::vec![medium.expr().clone()],
+      medium.refs(),
+    )
+  }
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("item", std::vec![index.expr().clone()], index.refs())
   }
 }

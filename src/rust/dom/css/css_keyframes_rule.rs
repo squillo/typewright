@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CSSKeyframesRule`.
 #[derive(Debug)]
@@ -32,5 +33,121 @@ impl crate::rust::instance_class::InstanceClass for CssKeyframesRule {
         crate::domain::ts_module::lib_class::LibClass::CssKeyframesRule,
       ),
     )
+  }
+}
+
+/// The generated members of `CSSKeyframesRule`, for every value whose type extends it. Call one by its full path
+/// (`CssKeyframesRuleMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CssKeyframesRuleMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.cssRules` (lib.dom.d.ts line 5557).
+  fn css_rules(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_rule_list::CssRuleList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.length` (lib.dom.d.ts line 5563).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.name = value;` (lib.dom.d.ts line 5569).
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.appendRule(rule)` (lib.dom.d.ts line 5575).
+  fn append_rule(
+    &self,
+    rule: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteRule(select)` (lib.dom.d.ts line 5581).
+  fn delete_rule(
+    &self,
+    select: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.findRule(select)` (lib.dom.d.ts line 5587).
+  fn find_rule(
+    &self,
+    select: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::css::css_keyframe_rule::CssKeyframeRule>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::css::css_keyframes_rule::CssKeyframesRule>,
+> CssKeyframesRuleMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn css_rules(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_rule_list::CssRuleList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cssRules")
+  }
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "name", value)
+  }
+  fn append_rule(
+    &self,
+    rule: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("appendRule", std::vec![rule.expr().clone()], rule.refs())
+  }
+  fn delete_rule(
+    &self,
+    select: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "deleteRule",
+      std::vec![select.expr().clone()],
+      select.refs(),
+    )
+  }
+  fn find_rule(
+    &self,
+    select: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::css::css_keyframe_rule::CssKeyframeRule>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("findRule", std::vec![select.expr().clone()], select.refs())
   }
 }

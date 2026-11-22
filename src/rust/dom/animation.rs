@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
 
 pub mod animation_effect;
 pub mod animation_event;
@@ -44,6 +45,324 @@ impl crate::rust::instance_class::InstanceClass for Animation {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::Animation,
       ),
+    )
+  }
+}
+
+/// The generated members of `Animation`, for every value whose type extends it. Call one by its full path
+/// (`AnimationMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.effect` (lib.dom.d.ts line 3584).
+  fn effect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::animation::animation_effect::AnimationEffect,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.effect = value;` (lib.dom.d.ts line 3584).
+  fn set_effect<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::animation::animation_effect::AnimationEffect,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.id` (lib.dom.d.ts line 3596).
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.id = value;` (lib.dom.d.ts line 3596).
+  fn set_id<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.overallProgress` (lib.dom.d.ts line 3608).
+  fn overall_progress(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pending` (lib.dom.d.ts line 3614).
+  fn pending(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.playbackRate` (lib.dom.d.ts line 3626).
+  fn playback_rate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.playbackRate = value;` (lib.dom.d.ts line 3626).
+  fn set_playback_rate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.timeline` (lib.dom.d.ts line 3650).
+  fn timeline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::animation::animation_timeline::AnimationTimeline,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.timeline = value;` (lib.dom.d.ts line 3650).
+  fn set_timeline<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::animation::animation_timeline::AnimationTimeline,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.cancel()` (lib.dom.d.ts line 3656).
+  fn cancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.commitStyles()` (lib.dom.d.ts line 3662).
+  fn commit_styles(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.finish()` (lib.dom.d.ts line 3668).
+  fn finish(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pause()` (lib.dom.d.ts line 3674).
+  fn pause(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.persist()` (lib.dom.d.ts line 3680).
+  fn persist(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.play()` (lib.dom.d.ts line 3686).
+  fn play(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.reverse()` (lib.dom.d.ts line 3692).
+  fn reverse(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.updatePlaybackRate(playback_rate)` (lib.dom.d.ts line 3698).
+  fn update_playback_rate(
+    &self,
+    playback_rate: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation>>
+  AnimationMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn effect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::animation::animation_effect::AnimationEffect,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("effect")
+  }
+  fn set_effect<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::animation::animation_effect::AnimationEffect,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "effect", value)
+  }
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("id")
+  }
+  fn set_id<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "id", value)
+  }
+  fn overall_progress(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("overallProgress")
+  }
+  fn pending(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pending")
+  }
+  fn playback_rate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("playbackRate")
+  }
+  fn set_playback_rate<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "playbackRate", value)
+  }
+  fn timeline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::animation::animation_timeline::AnimationTimeline,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("timeline")
+  }
+  fn set_timeline<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::animation::animation_timeline::AnimationTimeline,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "timeline", value)
+  }
+  fn cancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("cancel", std::vec::Vec::new(), &[])
+  }
+  fn commit_styles(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("commitStyles", std::vec::Vec::new(), &[])
+  }
+  fn finish(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("finish", std::vec::Vec::new(), &[])
+  }
+  fn pause(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("pause", std::vec::Vec::new(), &[])
+  }
+  fn persist(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("persist", std::vec::Vec::new(), &[])
+  }
+  fn play(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("play", std::vec::Vec::new(), &[])
+  }
+  fn reverse(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("reverse", std::vec::Vec::new(), &[])
+  }
+  fn update_playback_rate(
+    &self,
+    playback_rate: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "updatePlaybackRate",
+      std::vec![playback_rate.expr().clone()],
+      playback_rate.refs(),
     )
   }
 }

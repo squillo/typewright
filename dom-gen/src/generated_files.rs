@@ -9,12 +9,16 @@
 //! Revision History
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): returns `Generated`, the area files after the tables, with the `dom-*` features.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): reads `dom-gen/exclusions.toml` and keeps the file's lines for the member code.
 
 /// The ledger's path, relative to the crate root.
 const LEDGER: &str = "dom-gen/lib-names.txt";
 
 /// The area table's path, relative to the crate root.
 const AREAS: &str = "dom-gen/areas.toml";
+
+/// The exclusion table, relative to the crate root.
+const EXCLUSIONS: &str = "dom-gen/exclusions.toml";
 
 /// The module documentation of `lib_class.rs`, ending with the enum's own line.
 const LIB_CLASS_DOC: &str = "//! `LibClass`: every type name of lib.dom.d.ts that has a global class, apart from the ten `DomInterface` names\n\
@@ -72,10 +76,10 @@ pub fn generated_files(
   let vendor = crate_root
     .join("dom-gen")
     .join(crate::vendor_directory::VENDOR_DIRECTORY);
-  let dom = crate::parse_declarations::parse_declarations(&crate::read_vendored::read_vendored(
-    &vendor,
-    &crate::vendored_files::VENDORED_FILES[0],
-  )?)?;
+  let text =
+    crate::read_vendored::read_vendored(&vendor, &crate::vendored_files::VENDORED_FILES[0])?;
+  let dom = crate::parse_declarations::parse_declarations(&text)?;
+  let lines: std::vec::Vec<&str> = text.lines().collect();
   let worker = crate::parse_declarations::parse_declarations(
     &crate::read_vendored::read_vendored(&vendor, &crate::vendored_files::VENDORED_FILES[1])?,
   )?;
@@ -108,12 +112,19 @@ pub fn generated_files(
     .into_iter()
     .map(|(rust, lib)| (lib, rust))
     .collect();
+  let exclusions = std::fs::read_to_string(crate_root.join(EXCLUSIONS)).map_err(|error| {
+    crate::dom_gen_error::DomGenError::Exclusions {
+      reason: std::format!("{EXCLUSIONS} is unreadable: {error}"),
+    }
+  })?;
   let mut generated = crate::area_files::area_files(
     crate_root,
     &dom,
+    &lines,
     &surface,
     &rust_names,
     &crate::read_area_table::read_area_table(&areas)?,
+    &crate::read_exclusions::read_exclusions(&exclusions, &dom)?,
   )?;
   let tables = std::vec![
     (

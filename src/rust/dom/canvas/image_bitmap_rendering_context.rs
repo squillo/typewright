@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ImageBitmapRenderingContext`.
 #[derive(Debug)]
@@ -29,6 +30,47 @@ impl crate::rust::instance_class::InstanceClass for ImageBitmapRenderingContext 
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::ImageBitmapRenderingContext,
       ),
+    )
+  }
+}
+
+/// The generated members of `ImageBitmapRenderingContext`, for every value whose type extends it. Call one by its full path
+/// (`ImageBitmapRenderingContextMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ImageBitmapRenderingContextMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.transferFromImageBitmap(bitmap)` (lib.dom.d.ts line 22727).
+  fn transfer_from_image_bitmap(
+    &self,
+    bitmap: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::canvas::image_bitmap::ImageBitmap>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::canvas::image_bitmap_rendering_context::ImageBitmapRenderingContext,
+    >,
+> ImageBitmapRenderingContextMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn transfer_from_image_bitmap(
+    &self,
+    bitmap: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::canvas::image_bitmap::ImageBitmap>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "transferFromImageBitmap",
+      std::vec![bitmap.expr().clone()],
+      bitmap.refs(),
     )
   }
 }

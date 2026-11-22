@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `HTMLTableRowElement`.
 #[derive(Debug)]
@@ -95,5 +96,66 @@ impl crate::rust::instance_class::InstanceClass for HtmlTableRowElement {
         crate::domain::ts_module::lib_class::LibClass::HtmlTableRowElement,
       ),
     )
+  }
+}
+
+/// The generated members of `HTMLTableRowElement`, for every value whose type extends it. Call one by its full path
+/// (`HtmlTableRowElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait HtmlTableRowElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.rowIndex` (lib.dom.d.ts line 21205).
+  fn row_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.sectionRowIndex` (lib.dom.d.ts line 21211).
+  fn section_row_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteCell(index)` (lib.dom.d.ts line 21224).
+  fn delete_cell(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::html::html_table_row_element::HtmlTableRowElement,
+    >,
+> HtmlTableRowElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn row_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("rowIndex")
+  }
+  fn section_row_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("sectionRowIndex")
+  }
+  fn delete_cell(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("deleteCell", std::vec![index.expr().clone()], index.refs())
   }
 }

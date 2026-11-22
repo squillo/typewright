@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGFETurbulenceElement`.
 #[derive(Debug)]
@@ -96,5 +97,121 @@ impl crate::rust::instance_class::InstanceClass for SvgfeTurbulenceElement {
         crate::domain::ts_module::lib_class::LibClass::SvgfeTurbulenceElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGFETurbulenceElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgfeTurbulenceElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgfeTurbulenceElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.baseFrequencyX` (lib.dom.d.ts line 32512).
+  fn base_frequency_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.baseFrequencyY` (lib.dom.d.ts line 32518).
+  fn base_frequency_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.numOctaves` (lib.dom.d.ts line 32524).
+  fn num_octaves(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_integer::SvgAnimatedInteger>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.seed` (lib.dom.d.ts line 32530).
+  fn seed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.stitchTiles` (lib.dom.d.ts line 32536).
+  fn stitch_tiles(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 32542).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::svg::svgfe_turbulence_element::SvgfeTurbulenceElement,
+    >,
+> SvgfeTurbulenceElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn base_frequency_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("baseFrequencyX")
+  }
+  fn base_frequency_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("baseFrequencyY")
+  }
+  fn num_octaves(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_integer::SvgAnimatedInteger>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("numOctaves")
+  }
+  fn seed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("seed")
+  }
+  fn stitch_tiles(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("stitchTiles")
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
   }
 }

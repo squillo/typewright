@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DynamicsCompressorNode`.
 #[derive(Debug)]
@@ -40,5 +41,109 @@ impl crate::rust::instance_class::InstanceClass for DynamicsCompressorNode {
         crate::domain::ts_module::lib_class::LibClass::DynamicsCompressorNode,
       ),
     )
+  }
+}
+
+/// The generated members of `DynamicsCompressorNode`, for every value whose type extends it. Call one by its full path
+/// (`DynamicsCompressorNodeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DynamicsCompressorNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.attack` (lib.dom.d.ts line 13344).
+  fn attack(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.knee` (lib.dom.d.ts line 13350).
+  fn knee(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ratio` (lib.dom.d.ts line 13356).
+  fn ratio(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.reduction` (lib.dom.d.ts line 13362).
+  fn reduction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.release` (lib.dom.d.ts line 13368).
+  fn release(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.threshold` (lib.dom.d.ts line 13374).
+  fn threshold(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webaudio::dynamics_compressor_node::DynamicsCompressorNode,
+    >,
+> DynamicsCompressorNodeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn attack(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("attack")
+  }
+  fn knee(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("knee")
+  }
+  fn ratio(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ratio")
+  }
+  fn reduction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("reduction")
+  }
+  fn release(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("release")
+  }
+  fn threshold(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("threshold")
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CSSUnitValue`.
 #[derive(Debug)]
@@ -40,5 +41,58 @@ impl crate::rust::instance_class::InstanceClass for CssUnitValue {
         crate::domain::ts_module::lib_class::LibClass::CssUnitValue,
       ),
     )
+  }
+}
+
+/// The generated members of `CSSUnitValue`, for every value whose type extends it. Call one by its full path
+/// (`CssUnitValueMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CssUnitValueMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.unit` (lib.dom.d.ts line 10058).
+  fn unit(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.value` (lib.dom.d.ts line 10064).
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.value = value;` (lib.dom.d.ts line 10064).
+  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_unit_value::CssUnitValue>>
+  CssUnitValueMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn unit(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("unit")
+  }
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("value")
+  }
+  fn set_value<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "value", value)
   }
 }

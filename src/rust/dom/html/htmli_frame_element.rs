@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `HTMLIFrameElement`.
 #[derive(Debug)]
@@ -95,5 +96,247 @@ impl crate::rust::instance_class::InstanceClass for HtmliFrameElement {
         crate::domain::ts_module::lib_class::LibClass::HtmliFrameElement,
       ),
     )
+  }
+}
+
+/// The generated members of `HTMLIFrameElement`, for every value whose type extends it. Call one by its full path
+/// (`HtmliFrameElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait HtmliFrameElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.allow` (lib.dom.d.ts line 18468).
+  fn allow(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.allow = value;` (lib.dom.d.ts line 18468).
+  fn set_allow<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.allowFullscreen` (lib.dom.d.ts line 18474).
+  fn allow_fullscreen(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.allowFullscreen = value;` (lib.dom.d.ts line 18474).
+  fn set_allow_fullscreen<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.contentDocument` (lib.dom.d.ts line 18480).
+  fn content_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::document::Document>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.contentWindow` (lib.dom.d.ts line 18486).
+  #[cfg(feature = "dom-window")]
+  fn content_window(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::window::Window>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.height` (lib.dom.d.ts line 18494).
+  fn height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.height = value;` (lib.dom.d.ts line 18494).
+  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.name = value;` (lib.dom.d.ts line 18512).
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.sandbox` (lib.dom.d.ts line 18524).
+  fn sandbox(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_token_list::DomTokenList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.sandbox = value;` (lib.dom.d.ts line 18524).
+  fn set_sandbox<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.src` (lib.dom.d.ts line 18533).
+  fn src(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.srcdoc` (lib.dom.d.ts line 18539).
+  fn srcdoc(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.width` (lib.dom.d.ts line 18545).
+  fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.width = value;` (lib.dom.d.ts line 18545).
+  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.getSVGDocument()` (lib.dom.d.ts line 18551).
+  fn get_svg_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::document::Document>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::html::htmli_frame_element::HtmliFrameElement>,
+> HtmliFrameElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn allow(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("allow")
+  }
+  fn set_allow<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "allow", value)
+  }
+  fn allow_fullscreen(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("allowFullscreen")
+  }
+  fn set_allow_fullscreen<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "allowFullscreen", value)
+  }
+  fn content_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::document::Document>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("contentDocument")
+  }
+  #[cfg(feature = "dom-window")]
+  fn content_window(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::window::Window>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("contentWindow")
+  }
+  fn height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("height")
+  }
+  fn set_height<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "height", value)
+  }
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "name", value)
+  }
+  fn sandbox(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_token_list::DomTokenList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("sandbox")
+  }
+  fn set_sandbox<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "sandbox", value)
+  }
+  fn src(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("src")
+  }
+  fn srcdoc(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("srcdoc")
+  }
+  fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("width")
+  }
+  fn set_width<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "width", value)
+  }
+  fn get_svg_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::document::Document>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getSVGDocument", std::vec::Vec::new(), &[])
   }
 }

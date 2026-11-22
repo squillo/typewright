@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CSSMathInvert`.
 #[derive(Debug)]
@@ -45,5 +46,30 @@ impl crate::rust::instance_class::InstanceClass for CssMathInvert {
         crate::domain::ts_module::lib_class::LibClass::CssMathInvert,
       ),
     )
+  }
+}
+
+/// The generated members of `CSSMathInvert`, for every value whose type extends it. Call one by its full path
+/// (`CssMathInvertMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CssMathInvertMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.value` (lib.dom.d.ts line 5675).
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_math_invert::CssMathInvert>>
+  CssMathInvertMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("value")
   }
 }

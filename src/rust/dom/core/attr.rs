@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `Attr`.
 #[derive(Debug)]
@@ -34,5 +35,145 @@ impl crate::rust::instance_class::InstanceClass for Attr {
         crate::domain::ts_module::lib_class::LibClass::Attr,
       ),
     )
+  }
+}
+
+/// The generated members of `Attr`, for every value whose type extends it. Call one by its full path
+/// (`AttrMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AttrMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.localName` (lib.dom.d.ts line 3840).
+  fn local_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.namespaceURI` (lib.dom.d.ts line 3852).
+  fn namespace_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ownerDocument` (lib.dom.d.ts line 3853).
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ownerElement` (lib.dom.d.ts line 3859).
+  fn owner_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.prefix` (lib.dom.d.ts line 3865).
+  fn prefix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.value` (lib.dom.d.ts line 3878).
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.textContent` (lib.dom.d.ts line 3880).
+  fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::attr::Attr>> AttrMembers<'s>
+  for crate::rust::ex::Ex<'s, I>
+{
+  fn local_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("localName")
+  }
+  fn namespace_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("namespaceURI")
+  }
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerDocument")
+  }
+  fn owner_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerElement")
+  }
+  fn prefix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("prefix")
+  }
+  fn value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("value")
+  }
+  fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textContent")
+  }
+}
+
+impl<'s> crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr> {
+  /// `self.ownerDocument` (lib.dom.d.ts line 3853).
+  ///
+  /// Offered by `Attr` and `Node`; this settles which one a method call means.
+  pub fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerDocument")
+  }
+  /// `self.textContent` (lib.dom.d.ts line 3880).
+  ///
+  /// Offered by `Attr` and `Node`; this settles which one a method call means.
+  pub fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textContent")
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `StylePropertyMapReadOnly`.
 #[derive(Debug)]
@@ -30,5 +31,51 @@ impl crate::rust::instance_class::InstanceClass for StylePropertyMapReadOnly {
         crate::domain::ts_module::lib_class::LibClass::StylePropertyMapReadOnly,
       ),
     )
+  }
+}
+
+/// The generated members of `StylePropertyMapReadOnly`, for every value whose type extends it. Call one by its full path
+/// (`StylePropertyMapReadOnlyMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait StylePropertyMapReadOnlyMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.size` (lib.dom.d.ts line 36103).
+  fn size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.has(property)` (lib.dom.d.ts line 36121).
+  fn has(
+    &self,
+    property: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::css::style_property_map_read_only::StylePropertyMapReadOnly,
+    >,
+> StylePropertyMapReadOnlyMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("size")
+  }
+  fn has(
+    &self,
+    property: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("has", std::vec![property.expr().clone()], property.refs())
   }
 }

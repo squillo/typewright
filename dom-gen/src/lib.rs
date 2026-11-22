@@ -4,6 +4,7 @@
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the generator of the two lib tables, appended last.
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the areas and the generated markers, appended last.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the member traits, the exclusions and the prelude, appended last.
 
 #![forbid(unsafe_code)]
 
@@ -133,3 +134,21 @@ pub mod render_area_module;
 pub mod render_dom_module;
 pub mod render_marker;
 pub mod render_marker_doc;
+
+// TW-7 (c)-2: the generated member traits and the prelude (Scott's rulings "Traits + prelude", "Exclude them too" and
+// "Generated pub use file"), appended last.
+pub mod exclusion;
+pub mod exclusion_table;
+pub mod generated_member;
+pub mod is_deprecated;
+pub mod map_type;
+pub mod mapped_type;
+pub mod member_code;
+pub mod member_files;
+pub mod owner_members;
+pub mod read_exclusions;
+pub mod render_cfg;
+pub mod render_member_trait;
+pub mod render_members_doc;
+pub mod render_prelude;
+pub mod render_shared_members;

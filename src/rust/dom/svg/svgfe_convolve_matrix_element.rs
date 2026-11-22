@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGFEConvolveMatrixElement`.
 #[derive(Debug)]
@@ -99,5 +100,205 @@ impl crate::rust::instance_class::InstanceClass for SvgfeConvolveMatrixElement {
         crate::domain::ts_module::lib_class::LibClass::SvgfeConvolveMatrixElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGFEConvolveMatrixElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgfeConvolveMatrixElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgfeConvolveMatrixElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.bias` (lib.dom.d.ts line 31782).
+  fn bias(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.divisor` (lib.dom.d.ts line 31788).
+  fn divisor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.edgeMode` (lib.dom.d.ts line 31794).
+  fn edge_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.in1` (lib.dom.d.ts line 31800).
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.kernelMatrix` (lib.dom.d.ts line 31806).
+  fn kernel_matrix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number_list::SvgAnimatedNumberList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.kernelUnitLengthX` (lib.dom.d.ts line 31812).
+  fn kernel_unit_length_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.kernelUnitLengthY` (lib.dom.d.ts line 31818).
+  fn kernel_unit_length_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.orderX` (lib.dom.d.ts line 31824).
+  fn order_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_integer::SvgAnimatedInteger>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.orderY` (lib.dom.d.ts line 31830).
+  fn order_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_integer::SvgAnimatedInteger>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.preserveAlpha` (lib.dom.d.ts line 31836).
+  fn preserve_alpha(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_boolean::SvgAnimatedBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.targetX` (lib.dom.d.ts line 31842).
+  fn target_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_integer::SvgAnimatedInteger>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.targetY` (lib.dom.d.ts line 31848).
+  fn target_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_integer::SvgAnimatedInteger>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::svg::svgfe_convolve_matrix_element::SvgfeConvolveMatrixElement,
+    >,
+> SvgfeConvolveMatrixElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn bias(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("bias")
+  }
+  fn divisor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("divisor")
+  }
+  fn edge_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("edgeMode")
+  }
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("in1")
+  }
+  fn kernel_matrix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number_list::SvgAnimatedNumberList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("kernelMatrix")
+  }
+  fn kernel_unit_length_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("kernelUnitLengthX")
+  }
+  fn kernel_unit_length_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("kernelUnitLengthY")
+  }
+  fn order_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_integer::SvgAnimatedInteger>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("orderX")
+  }
+  fn order_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_integer::SvgAnimatedInteger>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("orderY")
+  }
+  fn preserve_alpha(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_boolean::SvgAnimatedBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("preserveAlpha")
+  }
+  fn target_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_integer::SvgAnimatedInteger>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("targetX")
+  }
+  fn target_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_integer::SvgAnimatedInteger>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("targetY")
   }
 }

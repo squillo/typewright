@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `TextMetrics`.
 #[derive(Debug)]
@@ -30,5 +31,195 @@ impl crate::rust::instance_class::InstanceClass for TextMetrics {
         crate::domain::ts_module::lib_class::LibClass::TextMetrics,
       ),
     )
+  }
+}
+
+/// The generated members of `TextMetrics`, for every value whose type extends it. Call one by its full path
+/// (`TextMetricsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait TextMetricsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.actualBoundingBoxAscent` (lib.dom.d.ts line 36570).
+  fn actual_bounding_box_ascent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.actualBoundingBoxDescent` (lib.dom.d.ts line 36576).
+  fn actual_bounding_box_descent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.actualBoundingBoxLeft` (lib.dom.d.ts line 36582).
+  fn actual_bounding_box_left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.actualBoundingBoxRight` (lib.dom.d.ts line 36588).
+  fn actual_bounding_box_right(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.alphabeticBaseline` (lib.dom.d.ts line 36594).
+  fn alphabetic_baseline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.emHeightAscent` (lib.dom.d.ts line 36600).
+  fn em_height_ascent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.emHeightDescent` (lib.dom.d.ts line 36606).
+  fn em_height_descent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fontBoundingBoxAscent` (lib.dom.d.ts line 36612).
+  fn font_bounding_box_ascent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fontBoundingBoxDescent` (lib.dom.d.ts line 36618).
+  fn font_bounding_box_descent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.hangingBaseline` (lib.dom.d.ts line 36624).
+  fn hanging_baseline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ideographicBaseline` (lib.dom.d.ts line 36630).
+  fn ideographic_baseline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.width` (lib.dom.d.ts line 36636).
+  fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::canvas::text_metrics::TextMetrics>>
+  TextMetricsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn actual_bounding_box_ascent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("actualBoundingBoxAscent")
+  }
+  fn actual_bounding_box_descent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("actualBoundingBoxDescent")
+  }
+  fn actual_bounding_box_left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("actualBoundingBoxLeft")
+  }
+  fn actual_bounding_box_right(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("actualBoundingBoxRight")
+  }
+  fn alphabetic_baseline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("alphabeticBaseline")
+  }
+  fn em_height_ascent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("emHeightAscent")
+  }
+  fn em_height_descent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("emHeightDescent")
+  }
+  fn font_bounding_box_ascent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fontBoundingBoxAscent")
+  }
+  fn font_bounding_box_descent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fontBoundingBoxDescent")
+  }
+  fn hanging_baseline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("hangingBaseline")
+  }
+  fn ideographic_baseline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ideographicBaseline")
+  }
+  fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("width")
   }
 }

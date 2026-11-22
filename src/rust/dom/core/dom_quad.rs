@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DOMQuad`.
 #[derive(Debug)]
@@ -30,5 +31,90 @@ impl crate::rust::instance_class::InstanceClass for DomQuad {
         crate::domain::ts_module::lib_class::LibClass::DomQuad,
       ),
     )
+  }
+}
+
+/// The generated members of `DOMQuad`, for every value whose type extends it. Call one by its full path
+/// (`DomQuadMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DomQuadMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.p1` (lib.dom.d.ts line 11900).
+  fn p_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.p2` (lib.dom.d.ts line 11906).
+  fn p_2(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.p3` (lib.dom.d.ts line 11912).
+  fn p_3(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.p4` (lib.dom.d.ts line 11918).
+  fn p_4(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getBounds()` (lib.dom.d.ts line 11924).
+  fn get_bounds(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_quad::DomQuad>>
+  DomQuadMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn p_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("p1")
+  }
+  fn p_2(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("p2")
+  }
+  fn p_3(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("p3")
+  }
+  fn p_4(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("p4")
+  }
+  fn get_bounds(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getBounds", std::vec::Vec::new(), &[])
   }
 }

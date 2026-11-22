@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ImageCapture`.
 #[derive(Debug)]
@@ -30,5 +31,30 @@ impl crate::rust::instance_class::InstanceClass for ImageCapture {
         crate::domain::ts_module::lib_class::LibClass::ImageCapture,
       ),
     )
+  }
+}
+
+/// The generated members of `ImageCapture`, for every value whose type extends it. Call one by its full path
+/// (`ImageCaptureMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ImageCaptureMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.track` (lib.dom.d.ts line 22747).
+  fn track(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::image_capture::ImageCapture>>
+  ImageCaptureMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn track(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("track")
   }
 }

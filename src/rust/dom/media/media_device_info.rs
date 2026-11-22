@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `MediaDeviceInfo`.
 #[derive(Debug)]
@@ -30,5 +31,62 @@ impl crate::rust::instance_class::InstanceClass for MediaDeviceInfo {
         crate::domain::ts_module::lib_class::LibClass::MediaDeviceInfo,
       ),
     )
+  }
+}
+
+/// The generated members of `MediaDeviceInfo`, for every value whose type extends it. Call one by its full path
+/// (`MediaDeviceInfoMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MediaDeviceInfoMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.deviceId` (lib.dom.d.ts line 23801).
+  fn device_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.groupId` (lib.dom.d.ts line 23807).
+  fn group_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.label` (lib.dom.d.ts line 23819).
+  fn label(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::media::media_device_info::MediaDeviceInfo>,
+> MediaDeviceInfoMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn device_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("deviceId")
+  }
+  fn group_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("groupId")
+  }
+  fn label(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("label")
   }
 }

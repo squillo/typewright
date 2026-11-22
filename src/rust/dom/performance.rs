@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
 
 pub mod largest_contentful_paint;
 pub mod paint_timing_mixin;
@@ -47,6 +48,114 @@ impl crate::rust::instance_class::InstanceClass for Performance {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::Performance,
       ),
+    )
+  }
+}
+
+/// The generated members of `Performance`, for every value whose type extends it. Call one by its full path
+/// (`PerformanceMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PerformanceMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.eventCounts` (lib.dom.d.ts line 27445).
+  #[cfg(feature = "dom-ui-events")]
+  fn event_counts(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::ui_events::event_counts::EventCounts>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.interactionCount` (lib.dom.d.ts line 27451).
+  fn interaction_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.timeOrigin` (lib.dom.d.ts line 27466).
+  fn time_origin(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clearResourceTimings()` (lib.dom.d.ts line 27491).
+  fn clear_resource_timings(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.now()` (lib.dom.d.ts line 27527).
+  fn now(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setResourceTimingBufferSize(max_size)` (lib.dom.d.ts line 27533).
+  fn set_resource_timing_buffer_size(
+    &self,
+    max_size: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::performance::Performance>>
+  PerformanceMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-ui-events")]
+  fn event_counts(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::ui_events::event_counts::EventCounts>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("eventCounts")
+  }
+  fn interaction_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("interactionCount")
+  }
+  fn time_origin(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("timeOrigin")
+  }
+  fn clear_resource_timings(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("clearResourceTimings", std::vec::Vec::new(), &[])
+  }
+  fn now(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("now", std::vec::Vec::new(), &[])
+  }
+  fn set_resource_timing_buffer_size(
+    &self,
+    max_size: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setResourceTimingBufferSize",
+      std::vec![max_size.expr().clone()],
+      max_size.refs(),
     )
   }
 }

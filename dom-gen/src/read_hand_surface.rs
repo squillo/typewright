@@ -11,10 +11,13 @@
 //! - `impl EventKey for K`: the key, its `NAME` and its `Event`;
 //! - `impl .. Block<..>`: the marker `add_event_listener` takes its `target` as;
 //! - `enum DomInterface` and `impl DomInterface`: each variant with its `text`, `is_node` and `has_class`.
+//! - `impl .. Ex<'s, T>` and `impl .. Var<'s, T>` with no `Extends` bound on `T`, trait impls included: the names of
+//!   the methods every value has.
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): only a unit variant of `DomInterface` is a hand interface; `Lib(LibClass)` holds the generated table.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): the methods every `Ex` or `Var` has, read into `every_value`.
 
 fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
   block.items.iter().filter_map(|item| match item {
@@ -26,6 +29,31 @@ fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
 fn trait_name(block: &syn::ItemImpl) -> std::option::Option<crate::hand_type::HandType> {
   let (_, path, _) = block.trait_.as_ref()?;
   crate::syn_segment_type::syn_segment_type(path.segments.last()?)
+}
+
+fn for_every_value(block: &syn::ItemImpl, subject: &crate::hand_type::HandType) -> bool {
+  let [argument] = subject.arguments.as_slice() else {
+    return false;
+  };
+  (subject.name == "Ex" || subject.name == "Var")
+    && block
+      .generics
+      .params
+      .iter()
+      .any(|parameter| match parameter {
+        syn::GenericParam::Type(ty) => {
+          ty.ident == argument.name
+            && !ty.bounds.iter().any(|bound| match bound {
+              syn::TypeParamBound::Trait(bound) => bound
+                .path
+                .segments
+                .last()
+                .is_some_and(|segment| segment.ident == "Extends"),
+              _ => false,
+            })
+        }
+        _ => false,
+      })
 }
 
 fn listener_target(function: &syn::ImplItemFn) -> std::option::Option<std::string::String> {
@@ -85,6 +113,11 @@ pub fn read_hand_surface(
       else {
         continue;
       };
+      if for_every_value(block, &subject) {
+        surface
+          .every_value
+          .extend(functions(block).map(|function| function.sig.ident.to_string()));
+      }
       let lib = lib_names.get(&subject.name);
       match (trait_name(block), lib) {
         (std::option::Option::Some(implemented), std::option::Option::Some(lib))
@@ -272,6 +305,9 @@ mod tests {
     }
     impl<'s> crate::rust::ex::Ex<'s, TsMap<T>> { pub fn odd(&self) -> u8 { 1 } }
     impl<'s, T: Ty> crate::rust::ex::Ex<'s, T> { pub fn expr(&self) -> &Expr { &self.expr } }
+    impl<'s, T: Ty> std::clone::Clone for crate::rust::ex::Ex<'s, T> { fn clone(&self) -> Self { todo() } }
+    impl<'s, T: Ty> crate::rust::var::Var<'s, T> { pub fn name(&self) -> &JsIdent { &self.name } }
+    impl<'s, T> crate::rust::var::Var<'s, T, U> { pub fn two(&self) {} }
     impl crate::rust::ty::Ty for TsString { fn ts_type() -> Option<TsType> { Some(TsType::String) } }
     impl<T: NonNull> Extends<T> for T {}
     #[cfg(test)]
@@ -304,8 +340,10 @@ mod tests {
   #[test]
   fn each_kind_of_item_is_read_into_its_place() {
     // Test: two markers (one spelled, one not) with the edge attached to its marker, one member of an
-    // `Extends`-bounded impl, a key, the listener target and a two-variant table are read; a language marker, its
-    // impls, the reflexive blanket, a consts-only impl, a `Seal` impl and a key inside `mod tests` are not.
+    // `Extends`-bounded impl, a key, the listener target, a two-variant table, and the methods of the impls for every
+    // `Ex` and every `Var` (a trait impl's included) are read; a language marker, its impls, the reflexive blanket,
+    // a consts-only impl, a `Seal` impl, an `Extends`-bounded impl's method as an every-value one, a two-argument
+    // `Var` and a key inside `mod tests` are not.
     // Justification: this is the whole hand surface the check sees; an item in the wrong place, or a test fixture
     // read as a marker, would check a fact that does not exist or miss one that does.
     match read(&[
@@ -366,6 +404,13 @@ mod tests {
           })
           .collect();
         std::assert_eq!(members, [("Element", "Element", "get_attribute")]);
+        std::assert_eq!(
+          surface.every_value,
+          ["clone", "expr", "name"]
+            .map(std::string::String::from)
+            .into_iter()
+            .collect()
+        );
         std::assert_eq!(
           surface.event_keys,
           [crate::hand_event_key::HandEventKey {

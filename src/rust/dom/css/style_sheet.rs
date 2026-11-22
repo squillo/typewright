@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `StyleSheet`.
 #[derive(Debug)]
@@ -30,5 +31,137 @@ impl crate::rust::instance_class::InstanceClass for StyleSheet {
         crate::domain::ts_module::lib_class::LibClass::StyleSheet,
       ),
     )
+  }
+}
+
+/// The generated members of `StyleSheet`, for every value whose type extends it. Call one by its full path
+/// (`StyleSheetMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait StyleSheetMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.disabled` (lib.dom.d.ts line 36141).
+  fn disabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.disabled = value;` (lib.dom.d.ts line 36141).
+  fn set_disabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.href` (lib.dom.d.ts line 36147).
+  fn href(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.media` (lib.dom.d.ts line 36153).
+  fn media(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::media_list::MediaList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.media = value;` (lib.dom.d.ts line 36153).
+  fn set_media<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.parentStyleSheet` (lib.dom.d.ts line 36166).
+  fn parent_style_sheet(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::css::css_style_sheet::CssStyleSheet>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.title` (lib.dom.d.ts line 36172).
+  fn title(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 36178).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::style_sheet::StyleSheet>>
+  StyleSheetMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn disabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("disabled")
+  }
+  fn set_disabled<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "disabled", value)
+  }
+  fn href(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("href")
+  }
+  fn media(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::media_list::MediaList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("media")
+  }
+  fn set_media<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "media", value)
+  }
+  fn parent_style_sheet(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::css::css_style_sheet::CssStyleSheet>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("parentStyleSheet")
+  }
+  fn title(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("title")
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
   }
 }

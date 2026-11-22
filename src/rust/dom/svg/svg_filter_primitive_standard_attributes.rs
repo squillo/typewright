@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGFilterPrimitiveStandardAttributes`.
 #[derive(Debug)]
@@ -20,3 +21,63 @@ impl crate::rust::ty::Ty for SvgFilterPrimitiveStandardAttributes {
 }
 
 impl crate::rust::non_null::NonNull for SvgFilterPrimitiveStandardAttributes {}
+
+/// The generated members of `SVGFilterPrimitiveStandardAttributes`, for every value whose type extends it. Call one by its full path
+/// (`SvgFilterPrimitiveStandardAttributesMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgFilterPrimitiveStandardAttributesMembers<'s>:
+  crate::rust::member_seal::MemberSeal
+{
+  /// `self.height` (lib.dom.d.ts line 32621).
+  fn height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.result` (lib.dom.d.ts line 32623).
+  fn result(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.width` (lib.dom.d.ts line 32625).
+  fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.x` (lib.dom.d.ts line 32627).
+  fn x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.y` (lib.dom.d.ts line 32629).
+  fn y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_filter_primitive_standard_attributes::SvgFilterPrimitiveStandardAttributes>> SvgFilterPrimitiveStandardAttributesMembers<'s> for crate::rust::ex::Ex<'s, I> {
+fn height(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>, crate::error::build_error::BuildError> {
+self.read_member("height")
+}
+fn result(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>, crate::error::build_error::BuildError> {
+self.read_member("result")
+}
+fn width(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>, crate::error::build_error::BuildError> {
+self.read_member("width")
+}
+fn x(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>, crate::error::build_error::BuildError> {
+self.read_member("x")
+}
+fn y(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>, crate::error::build_error::BuildError> {
+self.read_member("y")
+}
+}

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SourceBuffer`.
 #[derive(Debug)]
@@ -31,6 +32,185 @@ impl crate::rust::instance_class::InstanceClass for SourceBuffer {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::SourceBuffer,
       ),
+    )
+  }
+}
+
+/// The generated members of `SourceBuffer`, for every value whose type extends it. Call one by its full path
+/// (`SourceBufferMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SourceBufferMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.appendWindowEnd` (lib.dom.d.ts line 35387).
+  fn append_window_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.appendWindowEnd = value;` (lib.dom.d.ts line 35387).
+  fn set_append_window_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.appendWindowStart` (lib.dom.d.ts line 35393).
+  fn append_window_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.appendWindowStart = value;` (lib.dom.d.ts line 35393).
+  fn set_append_window_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.buffered` (lib.dom.d.ts line 35399).
+  fn buffered(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::time_ranges::TimeRanges>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.timestampOffset` (lib.dom.d.ts line 35421).
+  fn timestamp_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.timestampOffset = value;` (lib.dom.d.ts line 35421).
+  fn set_timestamp_offset<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.updating` (lib.dom.d.ts line 35427).
+  fn updating(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.abort()` (lib.dom.d.ts line 35433).
+  fn abort(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.changeType(type_)` (lib.dom.d.ts line 35445).
+  fn change_type(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.remove(start, end)` (lib.dom.d.ts line 35451).
+  fn remove(
+    &self,
+    start: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    end: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::source_buffer::SourceBuffer>>
+  SourceBufferMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn append_window_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("appendWindowEnd")
+  }
+  fn set_append_window_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "appendWindowEnd", value)
+  }
+  fn append_window_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("appendWindowStart")
+  }
+  fn set_append_window_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "appendWindowStart", value)
+  }
+  fn buffered(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::time_ranges::TimeRanges>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("buffered")
+  }
+  fn timestamp_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("timestampOffset")
+  }
+  fn set_timestamp_offset<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "timestampOffset", value)
+  }
+  fn updating(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("updating")
+  }
+  fn abort(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("abort", std::vec::Vec::new(), &[])
+  }
+  fn change_type(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("changeType", std::vec![type_.expr().clone()], type_.refs())
+  }
+  fn remove(
+    &self,
+    start: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    end: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "remove",
+      std::vec![start.expr().clone(), end.expr().clone()],
+      &[start.refs(), end.refs()].concat(),
     )
   }
 }

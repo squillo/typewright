@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `RTCDtlsTransport`.
 #[derive(Debug)]
@@ -32,5 +33,32 @@ impl crate::rust::instance_class::InstanceClass for RtcDtlsTransport {
         crate::domain::ts_module::lib_class::LibClass::RtcDtlsTransport,
       ),
     )
+  }
+}
+
+/// The generated members of `RTCDtlsTransport`, for every value whose type extends it. Call one by its full path
+/// (`RtcDtlsTransportMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait RtcDtlsTransportMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.iceTransport` (lib.dom.d.ts line 29081).
+  fn ice_transport(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_transport::RtcIceTransport>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_dtls_transport::RtcDtlsTransport>,
+> RtcDtlsTransportMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn ice_transport(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_transport::RtcIceTransport>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("iceTransport")
   }
 }

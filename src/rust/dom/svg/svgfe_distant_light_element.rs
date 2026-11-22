@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGFEDistantLightElement`.
 #[derive(Debug)]
@@ -97,5 +98,49 @@ impl crate::rust::instance_class::InstanceClass for SvgfeDistantLightElement {
         crate::domain::ts_module::lib_class::LibClass::SvgfeDistantLightElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGFEDistantLightElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgfeDistantLightElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgfeDistantLightElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.azimuth` (lib.dom.d.ts line 31983).
+  fn azimuth(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.elevation` (lib.dom.d.ts line 31989).
+  fn elevation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::svg::svgfe_distant_light_element::SvgfeDistantLightElement,
+    >,
+> SvgfeDistantLightElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn azimuth(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("azimuth")
+  }
+  fn elevation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("elevation")
   }
 }

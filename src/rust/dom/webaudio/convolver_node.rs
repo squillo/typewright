@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ConvolverNode`.
 #[derive(Debug)]
@@ -37,5 +38,85 @@ impl crate::rust::instance_class::InstanceClass for ConvolverNode {
         crate::domain::ts_module::lib_class::LibClass::ConvolverNode,
       ),
     )
+  }
+}
+
+/// The generated members of `ConvolverNode`, for every value whose type extends it. Call one by its full path
+/// (`ConvolverNodeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ConvolverNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.buffer` (lib.dom.d.ts line 10946).
+  fn buffer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.buffer = value;` (lib.dom.d.ts line 10946).
+  fn set_buffer<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.normalize` (lib.dom.d.ts line 10952).
+  fn normalize(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.normalize = value;` (lib.dom.d.ts line 10952).
+  fn set_normalize<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webaudio::convolver_node::ConvolverNode>,
+> ConvolverNodeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn buffer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("buffer")
+  }
+  fn set_buffer<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "buffer", value)
+  }
+  fn normalize(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("normalize")
+  }
+  fn set_normalize<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "normalize", value)
   }
 }

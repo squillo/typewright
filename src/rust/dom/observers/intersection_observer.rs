@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `IntersectionObserver`.
 #[derive(Debug)]
@@ -30,5 +31,98 @@ impl crate::rust::instance_class::InstanceClass for IntersectionObserver {
         crate::domain::ts_module::lib_class::LibClass::IntersectionObserver,
       ),
     )
+  }
+}
+
+/// The generated members of `IntersectionObserver`, for every value whose type extends it. Call one by its full path
+/// (`IntersectionObserverMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait IntersectionObserverMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.rootMargin` (lib.dom.d.ts line 23041).
+  fn root_margin(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollMargin` (lib.dom.d.ts line 23047).
+  fn scroll_margin(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.disconnect()` (lib.dom.d.ts line 23059).
+  fn disconnect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.observe(target)` (lib.dom.d.ts line 23065).
+  fn observe(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.unobserve(target)` (lib.dom.d.ts line 23077).
+  fn unobserve(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::observers::intersection_observer::IntersectionObserver,
+    >,
+> IntersectionObserverMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn root_margin(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("rootMargin")
+  }
+  fn scroll_margin(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scrollMargin")
+  }
+  fn disconnect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("disconnect", std::vec::Vec::new(), &[])
+  }
+  fn observe(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("observe", std::vec![target.expr().clone()], target.refs())
+  }
+  fn unobserve(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("unobserve", std::vec![target.expr().clone()], target.refs())
   }
 }

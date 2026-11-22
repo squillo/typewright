@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `RTCTrackEvent`.
 #[derive(Debug)]
@@ -32,5 +33,62 @@ impl crate::rust::instance_class::InstanceClass for RtcTrackEvent {
         crate::domain::ts_module::lib_class::LibClass::RtcTrackEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `RTCTrackEvent`, for every value whose type extends it. Call one by its full path
+/// (`RtcTrackEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait RtcTrackEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.receiver` (lib.dom.d.ts line 29982).
+  fn receiver(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_rtp_receiver::RtcRtpReceiver>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.track` (lib.dom.d.ts line 29994).
+  #[cfg(feature = "dom-media")]
+  fn track(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.transceiver` (lib.dom.d.ts line 30000).
+  fn transceiver(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_rtp_transceiver::RtcRtpTransceiver>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_track_event::RtcTrackEvent>>
+  RtcTrackEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn receiver(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_rtp_receiver::RtcRtpReceiver>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("receiver")
+  }
+  #[cfg(feature = "dom-media")]
+  fn track(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("track")
+  }
+  fn transceiver(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_rtp_transceiver::RtcRtpTransceiver>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("transceiver")
   }
 }

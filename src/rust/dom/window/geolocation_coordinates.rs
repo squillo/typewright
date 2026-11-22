@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `GeolocationCoordinates`.
 #[derive(Debug)]
@@ -30,5 +31,124 @@ impl crate::rust::instance_class::InstanceClass for GeolocationCoordinates {
         crate::domain::ts_module::lib_class::LibClass::GeolocationCoordinates,
       ),
     )
+  }
+}
+
+/// The generated members of `GeolocationCoordinates`, for every value whose type extends it. Call one by its full path
+/// (`GeolocationCoordinatesMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GeolocationCoordinatesMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.accuracy` (lib.dom.d.ts line 16540).
+  fn accuracy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.altitude` (lib.dom.d.ts line 16546).
+  fn altitude(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.altitudeAccuracy` (lib.dom.d.ts line 16552).
+  fn altitude_accuracy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.heading` (lib.dom.d.ts line 16558).
+  fn heading(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.latitude` (lib.dom.d.ts line 16564).
+  fn latitude(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.longitude` (lib.dom.d.ts line 16570).
+  fn longitude(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.speed` (lib.dom.d.ts line 16576).
+  fn speed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::window::geolocation_coordinates::GeolocationCoordinates,
+    >,
+> GeolocationCoordinatesMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn accuracy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("accuracy")
+  }
+  fn altitude(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("altitude")
+  }
+  fn altitude_accuracy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("altitudeAccuracy")
+  }
+  fn heading(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("heading")
+  }
+  fn latitude(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("latitude")
+  }
+  fn longitude(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("longitude")
+  }
+  fn speed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("speed")
   }
 }

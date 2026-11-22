@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ElementCSSInlineStyle`.
 #[derive(Debug)]
@@ -20,3 +21,64 @@ impl crate::rust::ty::Ty for ElementCssInlineStyle {
 }
 
 impl crate::rust::non_null::NonNull for ElementCssInlineStyle {}
+
+/// The generated members of `ElementCSSInlineStyle`, for every value whose type extends it. Call one by its full path
+/// (`ElementCssInlineStyleMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ElementCssInlineStyleMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.attributeStyleMap` (lib.dom.d.ts line 13928).
+  #[cfg(feature = "dom-css")]
+  fn attribute_style_map(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::style_property_map::StylePropertyMap>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.style` (lib.dom.d.ts line 13930).
+  #[cfg(feature = "dom-css")]
+  fn style(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_style_declaration::CssStyleDeclaration>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.style = value;` (lib.dom.d.ts line 13930).
+  fn set_style<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::core::element_css_inline_style::ElementCssInlineStyle,
+    >,
+> ElementCssInlineStyleMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-css")]
+  fn attribute_style_map(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::style_property_map::StylePropertyMap>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("attributeStyleMap")
+  }
+  #[cfg(feature = "dom-css")]
+  fn style(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_style_declaration::CssStyleDeclaration>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("style")
+  }
+  fn set_style<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "style", value)
+  }
+}

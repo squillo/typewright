@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `RTCSctpTransport`.
 #[derive(Debug)]
@@ -32,5 +33,62 @@ impl crate::rust::instance_class::InstanceClass for RtcSctpTransport {
         crate::domain::ts_module::lib_class::LibClass::RtcSctpTransport,
       ),
     )
+  }
+}
+
+/// The generated members of `RTCSctpTransport`, for every value whose type extends it. Call one by its full path
+/// (`RtcSctpTransportMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait RtcSctpTransportMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.maxChannels` (lib.dom.d.ts line 29894).
+  fn max_channels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxMessageSize` (lib.dom.d.ts line 29900).
+  fn max_message_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.transport` (lib.dom.d.ts line 29914).
+  fn transport(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_dtls_transport::RtcDtlsTransport>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_sctp_transport::RtcSctpTransport>,
+> RtcSctpTransportMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn max_channels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxChannels")
+  }
+  fn max_message_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxMessageSize")
+  }
+  fn transport(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_dtls_transport::RtcDtlsTransport>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("transport")
   }
 }

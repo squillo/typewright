@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ImageDecoder`.
 #[derive(Debug)]
@@ -30,5 +31,90 @@ impl crate::rust::instance_class::InstanceClass for ImageDecoder {
         crate::domain::ts_module::lib_class::LibClass::ImageDecoder,
       ),
     )
+  }
+}
+
+/// The generated members of `ImageDecoder`, for every value whose type extends it. Call one by its full path
+/// (`ImageDecoderMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ImageDecoderMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.complete` (lib.dom.d.ts line 22829).
+  fn complete(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.tracks` (lib.dom.d.ts line 22841).
+  fn tracks(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::image_track_list::ImageTrackList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 22847).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.close()` (lib.dom.d.ts line 22853).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.reset()` (lib.dom.d.ts line 22865).
+  fn reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::image_decoder::ImageDecoder>>
+  ImageDecoderMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn complete(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("complete")
+  }
+  fn tracks(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::image_track_list::ImageTrackList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("tracks")
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
+  }
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
+  }
+  fn reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("reset", std::vec::Vec::new(), &[])
   }
 }

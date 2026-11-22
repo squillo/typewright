@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DeviceMotionEvent`.
 #[derive(Debug)]
@@ -32,5 +33,107 @@ impl crate::rust::instance_class::InstanceClass for DeviceMotionEvent {
         crate::domain::ts_module::lib_class::LibClass::DeviceMotionEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `DeviceMotionEvent`, for every value whose type extends it. Call one by its full path
+/// (`DeviceMotionEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DeviceMotionEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.acceleration` (lib.dom.d.ts line 12408).
+  fn acceleration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::devices::device_motion_event_acceleration::DeviceMotionEventAcceleration,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.accelerationIncludingGravity` (lib.dom.d.ts line 12414).
+  fn acceleration_including_gravity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::devices::device_motion_event_acceleration::DeviceMotionEventAcceleration,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.interval` (lib.dom.d.ts line 12420).
+  fn interval(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.rotationRate` (lib.dom.d.ts line 12426).
+  fn rotation_rate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::devices::device_motion_event_rotation_rate::DeviceMotionEventRotationRate,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::devices::device_motion_event::DeviceMotionEvent>,
+> DeviceMotionEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn acceleration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::devices::device_motion_event_acceleration::DeviceMotionEventAcceleration,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("acceleration")
+  }
+  fn acceleration_including_gravity(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::devices::device_motion_event_acceleration::DeviceMotionEventAcceleration,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("accelerationIncludingGravity")
+  }
+  fn interval(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("interval")
+  }
+  fn rotation_rate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::devices::device_motion_event_rotation_rate::DeviceMotionEventRotationRate,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("rotationRate")
   }
 }

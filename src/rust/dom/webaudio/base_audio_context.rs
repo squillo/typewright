@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `BaseAudioContext`.
 #[derive(Debug)]
@@ -32,5 +33,304 @@ impl crate::rust::instance_class::InstanceClass for BaseAudioContext {
         crate::domain::ts_module::lib_class::LibClass::BaseAudioContext,
       ),
     )
+  }
+}
+
+/// The generated members of `BaseAudioContext`, for every value whose type extends it. Call one by its full path
+/// (`BaseAudioContextMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait BaseAudioContextMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.audioWorklet` (lib.dom.d.ts line 4805).
+  fn audio_worklet(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_worklet::AudioWorklet>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.currentTime` (lib.dom.d.ts line 4811).
+  fn current_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.destination` (lib.dom.d.ts line 4817).
+  fn destination(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webaudio::audio_destination_node::AudioDestinationNode,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.listener` (lib.dom.d.ts line 4823).
+  fn listener(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_listener::AudioListener>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.sampleRate` (lib.dom.d.ts line 4831).
+  fn sample_rate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createAnalyser()` (lib.dom.d.ts line 4843).
+  fn create_analyser(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::analyser_node::AnalyserNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createBiquadFilter()` (lib.dom.d.ts line 4849).
+  fn create_biquad_filter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::biquad_filter_node::BiquadFilterNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createBuffer(number_of_channels, length, sample_rate)` (lib.dom.d.ts line 4855).
+  fn create_buffer(
+    &self,
+    number_of_channels: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    length: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sample_rate: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createBufferSource()` (lib.dom.d.ts line 4861).
+  fn create_buffer_source(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webaudio::audio_buffer_source_node::AudioBufferSourceNode,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createConstantSource()` (lib.dom.d.ts line 4879).
+  fn create_constant_source(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::constant_source_node::ConstantSourceNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createConvolver()` (lib.dom.d.ts line 4885).
+  fn create_convolver(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::convolver_node::ConvolverNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createDynamicsCompressor()` (lib.dom.d.ts line 4897).
+  fn create_dynamics_compressor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webaudio::dynamics_compressor_node::DynamicsCompressorNode,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createGain()` (lib.dom.d.ts line 4903).
+  fn create_gain(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::gain_node::GainNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createOscillator()` (lib.dom.d.ts line 4915).
+  fn create_oscillator(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::oscillator_node::OscillatorNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createPanner()` (lib.dom.d.ts line 4921).
+  fn create_panner(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::panner_node::PannerNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createStereoPanner()` (lib.dom.d.ts line 4940).
+  fn create_stereo_panner(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::stereo_panner_node::StereoPannerNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createWaveShaper()` (lib.dom.d.ts line 4946).
+  fn create_wave_shaper(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::wave_shaper_node::WaveShaperNode>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webaudio::base_audio_context::BaseAudioContext>,
+> BaseAudioContextMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn audio_worklet(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_worklet::AudioWorklet>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("audioWorklet")
+  }
+  fn current_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("currentTime")
+  }
+  fn destination(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webaudio::audio_destination_node::AudioDestinationNode,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("destination")
+  }
+  fn listener(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_listener::AudioListener>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("listener")
+  }
+  fn sample_rate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("sampleRate")
+  }
+  fn create_analyser(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::analyser_node::AnalyserNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createAnalyser", std::vec::Vec::new(), &[])
+  }
+  fn create_biquad_filter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::biquad_filter_node::BiquadFilterNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createBiquadFilter", std::vec::Vec::new(), &[])
+  }
+  fn create_buffer(
+    &self,
+    number_of_channels: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    length: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sample_rate: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createBuffer",
+      std::vec![
+        number_of_channels.expr().clone(),
+        length.expr().clone(),
+        sample_rate.expr().clone()
+      ],
+      &[number_of_channels.refs(), length.refs(), sample_rate.refs()].concat(),
+    )
+  }
+  fn create_buffer_source(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webaudio::audio_buffer_source_node::AudioBufferSourceNode,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createBufferSource", std::vec::Vec::new(), &[])
+  }
+  fn create_constant_source(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::constant_source_node::ConstantSourceNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createConstantSource", std::vec::Vec::new(), &[])
+  }
+  fn create_convolver(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::convolver_node::ConvolverNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createConvolver", std::vec::Vec::new(), &[])
+  }
+  fn create_dynamics_compressor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webaudio::dynamics_compressor_node::DynamicsCompressorNode,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createDynamicsCompressor", std::vec::Vec::new(), &[])
+  }
+  fn create_gain(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::gain_node::GainNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createGain", std::vec::Vec::new(), &[])
+  }
+  fn create_oscillator(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::oscillator_node::OscillatorNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createOscillator", std::vec::Vec::new(), &[])
+  }
+  fn create_panner(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::panner_node::PannerNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createPanner", std::vec::Vec::new(), &[])
+  }
+  fn create_stereo_panner(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::stereo_panner_node::StereoPannerNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createStereoPanner", std::vec::Vec::new(), &[])
+  }
+  fn create_wave_shaper(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::wave_shaper_node::WaveShaperNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createWaveShaper", std::vec::Vec::new(), &[])
   }
 }

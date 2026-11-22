@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGFESpecularLightingElement`.
 #[derive(Debug)]
@@ -99,5 +100,109 @@ impl crate::rust::instance_class::InstanceClass for SvgfeSpecularLightingElement
         crate::domain::ts_module::lib_class::LibClass::SvgfeSpecularLightingElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGFESpecularLightingElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgfeSpecularLightingElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgfeSpecularLightingElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.in1` (lib.dom.d.ts line 32371).
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.kernelUnitLengthX` (lib.dom.d.ts line 32377).
+  fn kernel_unit_length_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.kernelUnitLengthY` (lib.dom.d.ts line 32383).
+  fn kernel_unit_length_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.specularConstant` (lib.dom.d.ts line 32389).
+  fn specular_constant(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.specularExponent` (lib.dom.d.ts line 32395).
+  fn specular_exponent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.surfaceScale` (lib.dom.d.ts line 32401).
+  fn surface_scale(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::svg::svgfe_specular_lighting_element::SvgfeSpecularLightingElement,
+    >,
+> SvgfeSpecularLightingElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("in1")
+  }
+  fn kernel_unit_length_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("kernelUnitLengthX")
+  }
+  fn kernel_unit_length_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("kernelUnitLengthY")
+  }
+  fn specular_constant(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("specularConstant")
+  }
+  fn specular_exponent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("specularExponent")
+  }
+  fn surface_scale(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("surfaceScale")
   }
 }

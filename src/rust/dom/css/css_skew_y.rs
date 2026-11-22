@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CSSSkewY`.
 #[derive(Debug)]
@@ -37,5 +38,43 @@ impl crate::rust::instance_class::InstanceClass for CssSkewY {
         crate::domain::ts_module::lib_class::LibClass::CssSkewY,
       ),
     )
+  }
+}
+
+/// The generated members of `CSSSkewY`, for every value whose type extends it. Call one by its full path
+/// (`CssSkewYMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CssSkewYMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.ay` (lib.dom.d.ts line 6514).
+  fn ay(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ay = value;` (lib.dom.d.ts line 6514).
+  fn set_ay<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_skew_y::CssSkewY>>
+  CssSkewYMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn ay(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ay")
+  }
+  fn set_ay<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ay", value)
   }
 }

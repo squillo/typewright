@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `MediaStream`.
 #[derive(Debug)]
@@ -32,5 +33,110 @@ impl crate::rust::instance_class::InstanceClass for MediaStream {
         crate::domain::ts_module::lib_class::LibClass::MediaStream,
       ),
     )
+  }
+}
+
+/// The generated members of `MediaStream`, for every value whose type extends it. Call one by its full path
+/// (`MediaStreamMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MediaStreamMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.active` (lib.dom.d.ts line 24595).
+  fn active(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.id` (lib.dom.d.ts line 24601).
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.addTrack(track)` (lib.dom.d.ts line 24611).
+  fn add_track(
+    &self,
+    track: &crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getTrackById(track_id)` (lib.dom.d.ts line 24629).
+  fn get_track_by_id(
+    &self,
+    track_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::media::media_stream_track::MediaStreamTrack,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeTrack(track)` (lib.dom.d.ts line 24647).
+  fn remove_track(
+    &self,
+    track: &crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_stream::MediaStream>>
+  MediaStreamMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn active(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("active")
+  }
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("id")
+  }
+  fn add_track(
+    &self,
+    track: &crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("addTrack", std::vec![track.expr().clone()], track.refs())
+  }
+  fn get_track_by_id(
+    &self,
+    track_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::media::media_stream_track::MediaStreamTrack,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getTrackById",
+      std::vec![track_id.expr().clone()],
+      track_id.refs(),
+    )
+  }
+  fn remove_track(
+    &self,
+    track: &crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("removeTrack", std::vec![track.expr().clone()], track.refs())
   }
 }

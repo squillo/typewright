@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ServiceWorkerContainer`.
 #[derive(Debug)]
@@ -35,5 +36,59 @@ impl crate::rust::instance_class::InstanceClass for ServiceWorkerContainer {
         crate::domain::ts_module::lib_class::LibClass::ServiceWorkerContainer,
       ),
     )
+  }
+}
+
+/// The generated members of `ServiceWorkerContainer`, for every value whose type extends it. Call one by its full path
+/// (`ServiceWorkerContainerMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ServiceWorkerContainerMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.controller` (lib.dom.d.ts line 35126).
+  fn controller(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::workers_messaging::service_worker::ServiceWorker,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.startMessages()` (lib.dom.d.ts line 35162).
+  fn start_messages(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::workers_messaging::service_worker_container::ServiceWorkerContainer,
+    >,
+> ServiceWorkerContainerMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn controller(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::workers_messaging::service_worker::ServiceWorker,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("controller")
+  }
+  fn start_messages(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("startMessages", std::vec::Vec::new(), &[])
   }
 }

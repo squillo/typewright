@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DocumentFragment`.
 #[derive(Debug)]
@@ -46,5 +47,137 @@ impl crate::rust::instance_class::InstanceClass for DocumentFragment {
         crate::domain::ts_module::lib_class::LibClass::DocumentFragment,
       ),
     )
+  }
+}
+
+/// The generated members of `DocumentFragment`, for every value whose type extends it. Call one by its full path
+/// (`DocumentFragmentMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DocumentFragmentMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.ownerDocument` (lib.dom.d.ts line 13222).
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getElementById(element_id)` (lib.dom.d.ts line 13224).
+  fn get_element_by_id(
+    &self,
+    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::html_element::HtmlElement>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.textContent` (lib.dom.d.ts line 13226).
+  fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.textContent = value;` (lib.dom.d.ts line 13226).
+  fn set_text_content<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::core::document_fragment::DocumentFragment>,
+> DocumentFragmentMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerDocument")
+  }
+  fn get_element_by_id(
+    &self,
+    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::html_element::HtmlElement>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getElementById",
+      std::vec![element_id.expr().clone()],
+      element_id.refs(),
+    )
+  }
+  fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textContent")
+  }
+  fn set_text_content<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "textContent", value)
+  }
+}
+
+impl<'s> crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment> {
+  /// `self.getElementById(element_id)` (lib.dom.d.ts line 13224).
+  ///
+  /// Offered by `DocumentFragment` and `NonElementParentNode`; this settles which one a method call means.
+  pub fn get_element_by_id(
+    &self,
+    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::html_element::HtmlElement>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getElementById",
+      std::vec![element_id.expr().clone()],
+      element_id.refs(),
+    )
+  }
+  /// `self.ownerDocument` (lib.dom.d.ts line 13222).
+  ///
+  /// Offered by `DocumentFragment` and `Node`; this settles which one a method call means.
+  pub fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerDocument")
+  }
+  /// `self.textContent` (lib.dom.d.ts line 13226).
+  ///
+  /// Offered by `DocumentFragment` and `Node`; this settles which one a method call means.
+  pub fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textContent")
   }
 }

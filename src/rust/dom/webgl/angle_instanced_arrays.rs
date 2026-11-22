@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ANGLE_instanced_arrays`.
 #[derive(Debug)]
@@ -20,3 +21,114 @@ impl crate::rust::ty::Ty for AngleInstancedArrays {
 }
 
 impl crate::rust::non_null::NonNull for AngleInstancedArrays {}
+
+/// The generated members of `ANGLE_instanced_arrays`, for every value whose type extends it. Call one by its full path
+/// (`AngleInstancedArraysMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AngleInstancedArraysMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.drawArraysInstancedANGLE(mode, first, count, primcount)` (lib.dom.d.ts line 3224).
+  fn draw_arrays_instanced_angle(
+    &self,
+    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    first: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    primcount: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.drawElementsInstancedANGLE(mode, count, type_, offset, primcount)` (lib.dom.d.ts line 3230).
+  fn draw_elements_instanced_angle(
+    &self,
+    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    primcount: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.vertexAttribDivisorANGLE(index, divisor)` (lib.dom.d.ts line 3236).
+  fn vertex_attrib_divisor_angle(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    divisor: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webgl::angle_instanced_arrays::AngleInstancedArrays,
+    >,
+> AngleInstancedArraysMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn draw_arrays_instanced_angle(
+    &self,
+    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    first: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    primcount: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "drawArraysInstancedANGLE",
+      std::vec![
+        mode.expr().clone(),
+        first.expr().clone(),
+        count.expr().clone(),
+        primcount.expr().clone()
+      ],
+      &[mode.refs(), first.refs(), count.refs(), primcount.refs()].concat(),
+    )
+  }
+  fn draw_elements_instanced_angle(
+    &self,
+    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    primcount: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "drawElementsInstancedANGLE",
+      std::vec![
+        mode.expr().clone(),
+        count.expr().clone(),
+        type_.expr().clone(),
+        offset.expr().clone(),
+        primcount.expr().clone()
+      ],
+      &[
+        mode.refs(),
+        count.refs(),
+        type_.refs(),
+        offset.refs(),
+        primcount.refs(),
+      ]
+      .concat(),
+    )
+  }
+  fn vertex_attrib_divisor_angle(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    divisor: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "vertexAttribDivisorANGLE",
+      std::vec![index.expr().clone(), divisor.expr().clone()],
+      &[index.refs(), divisor.refs()].concat(),
+    )
+  }
+}

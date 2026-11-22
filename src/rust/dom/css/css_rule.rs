@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CSSRule`.
 #[derive(Debug)]
@@ -30,5 +31,85 @@ impl crate::rust::instance_class::InstanceClass for CssRule {
         crate::domain::ts_module::lib_class::LibClass::CssRule,
       ),
     )
+  }
+}
+
+/// The generated members of `CSSRule`, for every value whose type extends it. Call one by its full path
+/// (`CssRuleMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CssRuleMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.cssText` (lib.dom.d.ts line 6324).
+  fn css_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.cssText = value;` (lib.dom.d.ts line 6324).
+  fn set_css_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.parentRule` (lib.dom.d.ts line 6330).
+  fn parent_rule(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::css::css_rule::CssRule>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.parentStyleSheet` (lib.dom.d.ts line 6336).
+  fn parent_style_sheet(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::css::css_style_sheet::CssStyleSheet>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_rule::CssRule>>
+  CssRuleMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn css_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cssText")
+  }
+  fn set_css_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "cssText", value)
+  }
+  fn parent_rule(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::css::css_rule::CssRule>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("parentRule")
+  }
+  fn parent_style_sheet(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::css::css_style_sheet::CssStyleSheet>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("parentStyleSheet")
   }
 }

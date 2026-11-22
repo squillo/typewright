@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `PerformanceEventTiming`.
 #[derive(Debug)]
@@ -36,5 +37,94 @@ impl crate::rust::instance_class::InstanceClass for PerformanceEventTiming {
         crate::domain::ts_module::lib_class::LibClass::PerformanceEventTiming,
       ),
     )
+  }
+}
+
+/// The generated members of `PerformanceEventTiming`, for every value whose type extends it. Call one by its full path
+/// (`PerformanceEventTimingMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PerformanceEventTimingMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.cancelable` (lib.dom.d.ts line 27605).
+  fn cancelable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.interactionId` (lib.dom.d.ts line 27611).
+  fn interaction_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.processingEnd` (lib.dom.d.ts line 27617).
+  fn processing_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.processingStart` (lib.dom.d.ts line 27623).
+  fn processing_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.target` (lib.dom.d.ts line 27629).
+  fn target(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::performance::performance_event_timing::PerformanceEventTiming,
+    >,
+> PerformanceEventTimingMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn cancelable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cancelable")
+  }
+  fn interaction_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("interactionId")
+  }
+  fn processing_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("processingEnd")
+  }
+  fn processing_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("processingStart")
+  }
+  fn target(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("target")
   }
 }

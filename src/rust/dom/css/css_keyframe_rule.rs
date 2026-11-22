@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CSSKeyframeRule`.
 #[derive(Debug)]
@@ -32,5 +33,73 @@ impl crate::rust::instance_class::InstanceClass for CssKeyframeRule {
         crate::domain::ts_module::lib_class::LibClass::CssKeyframeRule,
       ),
     )
+  }
+}
+
+/// The generated members of `CSSKeyframeRule`, for every value whose type extends it. Call one by its full path
+/// (`CssKeyframeRuleMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CssKeyframeRuleMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.keyText` (lib.dom.d.ts line 5531).
+  fn key_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.keyText = value;` (lib.dom.d.ts line 5531).
+  fn set_key_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.style` (lib.dom.d.ts line 5537).
+  fn style(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_style_declaration::CssStyleDeclaration>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.style = value;` (lib.dom.d.ts line 5537).
+  fn set_style<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::css::css_keyframe_rule::CssKeyframeRule>,
+> CssKeyframeRuleMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn key_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("keyText")
+  }
+  fn set_key_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "keyText", value)
+  }
+  fn style(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_style_declaration::CssStyleDeclaration>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("style")
+  }
+  fn set_style<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "style", value)
   }
 }

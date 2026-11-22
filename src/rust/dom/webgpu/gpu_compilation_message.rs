@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `GPUCompilationMessage`.
 #[derive(Debug)]
@@ -30,5 +31,94 @@ impl crate::rust::instance_class::InstanceClass for GpuCompilationMessage {
         crate::domain::ts_module::lib_class::LibClass::GpuCompilationMessage,
       ),
     )
+  }
+}
+
+/// The generated members of `GPUCompilationMessage`, for every value whose type extends it. Call one by its full path
+/// (`GpuCompilationMessageMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuCompilationMessageMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.length` (lib.dom.d.ts line 15492).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lineNum` (lib.dom.d.ts line 15498).
+  fn line_num(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.linePos` (lib.dom.d.ts line 15504).
+  fn line_pos(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.message` (lib.dom.d.ts line 15510).
+  fn message(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.offset` (lib.dom.d.ts line 15516).
+  fn offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webgpu::gpu_compilation_message::GpuCompilationMessage,
+    >,
+> GpuCompilationMessageMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn line_num(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("lineNum")
+  }
+  fn line_pos(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("linePos")
+  }
+  fn message(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("message")
+  }
+  fn offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("offset")
   }
 }

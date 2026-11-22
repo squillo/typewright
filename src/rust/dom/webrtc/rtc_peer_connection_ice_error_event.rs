@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `RTCPeerConnectionIceErrorEvent`.
 #[derive(Debug)]
@@ -32,5 +33,94 @@ impl crate::rust::instance_class::InstanceClass for RtcPeerConnectionIceErrorEve
         crate::domain::ts_module::lib_class::LibClass::RtcPeerConnectionIceErrorEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `RTCPeerConnectionIceErrorEvent`, for every value whose type extends it. Call one by its full path
+/// (`RtcPeerConnectionIceErrorEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait RtcPeerConnectionIceErrorEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.address` (lib.dom.d.ts line 29640).
+  fn address(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.errorCode` (lib.dom.d.ts line 29641).
+  fn error_code(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.errorText` (lib.dom.d.ts line 29642).
+  fn error_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.port` (lib.dom.d.ts line 29643).
+  fn port(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.url` (lib.dom.d.ts line 29644).
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webrtc::rtc_peer_connection_ice_error_event::RtcPeerConnectionIceErrorEvent,
+    >,
+> RtcPeerConnectionIceErrorEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn address(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("address")
+  }
+  fn error_code(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("errorCode")
+  }
+  fn error_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("errorText")
+  }
+  fn port(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("port")
+  }
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("url")
   }
 }

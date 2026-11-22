@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CustomElementRegistry`.
 #[derive(Debug)]
@@ -30,5 +31,80 @@ impl crate::rust::instance_class::InstanceClass for CustomElementRegistry {
         crate::domain::ts_module::lib_class::LibClass::CustomElementRegistry,
       ),
     )
+  }
+}
+
+/// The generated members of `CustomElementRegistry`, for every value whose type extends it. Call one by its full path
+/// (`CustomElementRegistryMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CustomElementRegistryMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.getName(constructor)` (lib.dom.d.ts line 11249).
+  fn get_name(
+    &self,
+    constructor: &crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::html::custom_element_constructor::CustomElementConstructor,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.initialize(root)` (lib.dom.d.ts line 11250).
+  fn initialize(
+    &self,
+    root: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.upgrade(root)` (lib.dom.d.ts line 11256).
+  fn upgrade(
+    &self,
+    root: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::html::custom_element_registry::CustomElementRegistry,
+    >,
+> CustomElementRegistryMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn get_name(
+    &self,
+    constructor: &crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::html::custom_element_constructor::CustomElementConstructor,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getName",
+      std::vec![constructor.expr().clone()],
+      constructor.refs(),
+    )
+  }
+  fn initialize(
+    &self,
+    root: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("initialize", std::vec![root.expr().clone()], root.refs())
+  }
+  fn upgrade(
+    &self,
+    root: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("upgrade", std::vec![root.expr().clone()], root.refs())
   }
 }

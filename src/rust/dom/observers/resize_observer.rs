@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ResizeObserver`.
 #[derive(Debug)]
@@ -30,5 +31,49 @@ impl crate::rust::instance_class::InstanceClass for ResizeObserver {
         crate::domain::ts_module::lib_class::LibClass::ResizeObserver,
       ),
     )
+  }
+}
+
+/// The generated members of `ResizeObserver`, for every value whose type extends it. Call one by its full path
+/// (`ResizeObserverMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ResizeObserverMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.disconnect()` (lib.dom.d.ts line 30607).
+  fn disconnect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.unobserve(target)` (lib.dom.d.ts line 30619).
+  fn unobserve(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::observers::resize_observer::ResizeObserver>,
+> ResizeObserverMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn disconnect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("disconnect", std::vec::Vec::new(), &[])
+  }
+  fn unobserve(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("unobserve", std::vec![target.expr().clone()], target.refs())
   }
 }

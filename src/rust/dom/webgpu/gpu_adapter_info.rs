@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `GPUAdapterInfo`.
 #[derive(Debug)]
@@ -30,5 +31,122 @@ impl crate::rust::instance_class::InstanceClass for GpuAdapterInfo {
         crate::domain::ts_module::lib_class::LibClass::GpuAdapterInfo,
       ),
     )
+  }
+}
+
+/// The generated members of `GPUAdapterInfo`, for every value whose type extends it. Call one by its full path
+/// (`GpuAdapterInfoMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuAdapterInfoMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.architecture` (lib.dom.d.ts line 15199).
+  fn architecture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.description` (lib.dom.d.ts line 15205).
+  fn description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.device` (lib.dom.d.ts line 15211).
+  fn device(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isFallbackAdapter` (lib.dom.d.ts line 15217).
+  fn is_fallback_adapter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.subgroupMaxSize` (lib.dom.d.ts line 15223).
+  fn subgroup_max_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.subgroupMinSize` (lib.dom.d.ts line 15229).
+  fn subgroup_min_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.vendor` (lib.dom.d.ts line 15235).
+  fn vendor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_adapter_info::GpuAdapterInfo>,
+> GpuAdapterInfoMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn architecture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("architecture")
+  }
+  fn description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("description")
+  }
+  fn device(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("device")
+  }
+  fn is_fallback_adapter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("isFallbackAdapter")
+  }
+  fn subgroup_max_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("subgroupMaxSize")
+  }
+  fn subgroup_min_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("subgroupMinSize")
+  }
+  fn vendor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("vendor")
   }
 }

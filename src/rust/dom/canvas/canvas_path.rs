@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CanvasPath`.
 #[derive(Debug)]
@@ -20,3 +21,226 @@ impl crate::rust::ty::Ty for CanvasPath {
 }
 
 impl crate::rust::non_null::NonNull for CanvasPath {}
+
+/// The generated members of `CanvasPath`, for every value whose type extends it. Call one by its full path
+/// (`CanvasPathMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CanvasPathMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.arcTo(x_1, y_1, x_2, y_2, radius)` (lib.dom.d.ts line 10367).
+  fn arc_to(
+    &self,
+    x_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x_2: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y_2: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    radius: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.bezierCurveTo(cp_1x, cp_1y, cp_2x, cp_2y, x, y)` (lib.dom.d.ts line 10369).
+  fn bezier_curve_to(
+    &self,
+    cp_1x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cp_1y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cp_2x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cp_2y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.closePath()` (lib.dom.d.ts line 10371).
+  fn close_path(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lineTo(x, y)` (lib.dom.d.ts line 10375).
+  fn line_to(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.moveTo(x, y)` (lib.dom.d.ts line 10377).
+  fn move_to(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.quadraticCurveTo(cpx, cpy, x, y)` (lib.dom.d.ts line 10379).
+  fn quadratic_curve_to(
+    &self,
+    cpx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cpy: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.rect(x, y, w, h)` (lib.dom.d.ts line 10381).
+  fn rect(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    h: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_path::CanvasPath>>
+  CanvasPathMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn arc_to(
+    &self,
+    x_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y_1: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x_2: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y_2: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    radius: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "arcTo",
+      std::vec![
+        x_1.expr().clone(),
+        y_1.expr().clone(),
+        x_2.expr().clone(),
+        y_2.expr().clone(),
+        radius.expr().clone()
+      ],
+      &[
+        x_1.refs(),
+        y_1.refs(),
+        x_2.refs(),
+        y_2.refs(),
+        radius.refs(),
+      ]
+      .concat(),
+    )
+  }
+  fn bezier_curve_to(
+    &self,
+    cp_1x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cp_1y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cp_2x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cp_2y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "bezierCurveTo",
+      std::vec![
+        cp_1x.expr().clone(),
+        cp_1y.expr().clone(),
+        cp_2x.expr().clone(),
+        cp_2y.expr().clone(),
+        x.expr().clone(),
+        y.expr().clone()
+      ],
+      &[
+        cp_1x.refs(),
+        cp_1y.refs(),
+        cp_2x.refs(),
+        cp_2y.refs(),
+        x.refs(),
+        y.refs(),
+      ]
+      .concat(),
+    )
+  }
+  fn close_path(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("closePath", std::vec::Vec::new(), &[])
+  }
+  fn line_to(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "lineTo",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  fn move_to(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "moveTo",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  fn quadratic_curve_to(
+    &self,
+    cpx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cpy: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "quadraticCurveTo",
+      std::vec![
+        cpx.expr().clone(),
+        cpy.expr().clone(),
+        x.expr().clone(),
+        y.expr().clone()
+      ],
+      &[cpx.refs(), cpy.refs(), x.refs(), y.refs()].concat(),
+    )
+  }
+  fn rect(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    h: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "rect",
+      std::vec![
+        x.expr().clone(),
+        y.expr().clone(),
+        w.expr().clone(),
+        h.expr().clone()
+      ],
+      &[x.refs(), y.refs(), w.refs(), h.refs()].concat(),
+    )
+  }
+}

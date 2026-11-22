@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `GPUSupportedLimits`.
 #[derive(Debug)]
@@ -30,5 +31,482 @@ impl crate::rust::instance_class::InstanceClass for GpuSupportedLimits {
         crate::domain::ts_module::lib_class::LibClass::GpuSupportedLimits,
       ),
     )
+  }
+}
+
+/// The generated members of `GPUSupportedLimits`, for every value whose type extends it. Call one by its full path
+/// (`GpuSupportedLimitsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuSupportedLimitsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.maxBindGroups` (lib.dom.d.ts line 16145).
+  fn max_bind_groups(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxBindGroupsPlusVertexBuffers` (lib.dom.d.ts line 16147).
+  fn max_bind_groups_plus_vertex_buffers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxBindingsPerBindGroup` (lib.dom.d.ts line 16149).
+  fn max_bindings_per_bind_group(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxBufferSize` (lib.dom.d.ts line 16151).
+  fn max_buffer_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxColorAttachmentBytesPerSample` (lib.dom.d.ts line 16153).
+  fn max_color_attachment_bytes_per_sample(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxColorAttachments` (lib.dom.d.ts line 16155).
+  fn max_color_attachments(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxComputeInvocationsPerWorkgroup` (lib.dom.d.ts line 16157).
+  fn max_compute_invocations_per_workgroup(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxComputeWorkgroupSizeX` (lib.dom.d.ts line 16159).
+  fn max_compute_workgroup_size_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxComputeWorkgroupSizeY` (lib.dom.d.ts line 16161).
+  fn max_compute_workgroup_size_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxComputeWorkgroupSizeZ` (lib.dom.d.ts line 16163).
+  fn max_compute_workgroup_size_z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxComputeWorkgroupStorageSize` (lib.dom.d.ts line 16165).
+  fn max_compute_workgroup_storage_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxComputeWorkgroupsPerDimension` (lib.dom.d.ts line 16167).
+  fn max_compute_workgroups_per_dimension(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxDynamicStorageBuffersPerPipelineLayout` (lib.dom.d.ts line 16169).
+  fn max_dynamic_storage_buffers_per_pipeline_layout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxDynamicUniformBuffersPerPipelineLayout` (lib.dom.d.ts line 16171).
+  fn max_dynamic_uniform_buffers_per_pipeline_layout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxInterStageShaderVariables` (lib.dom.d.ts line 16173).
+  fn max_inter_stage_shader_variables(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxSampledTexturesPerShaderStage` (lib.dom.d.ts line 16175).
+  fn max_sampled_textures_per_shader_stage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxSamplersPerShaderStage` (lib.dom.d.ts line 16177).
+  fn max_samplers_per_shader_stage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxStorageBufferBindingSize` (lib.dom.d.ts line 16179).
+  fn max_storage_buffer_binding_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxStorageBuffersPerShaderStage` (lib.dom.d.ts line 16181).
+  fn max_storage_buffers_per_shader_stage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxStorageTexturesPerShaderStage` (lib.dom.d.ts line 16183).
+  fn max_storage_textures_per_shader_stage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxTextureArrayLayers` (lib.dom.d.ts line 16185).
+  fn max_texture_array_layers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxTextureDimension1D` (lib.dom.d.ts line 16187).
+  fn max_texture_dimension_1d(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxTextureDimension2D` (lib.dom.d.ts line 16189).
+  fn max_texture_dimension_2d(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxTextureDimension3D` (lib.dom.d.ts line 16191).
+  fn max_texture_dimension_3d(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxUniformBufferBindingSize` (lib.dom.d.ts line 16193).
+  fn max_uniform_buffer_binding_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxUniformBuffersPerShaderStage` (lib.dom.d.ts line 16195).
+  fn max_uniform_buffers_per_shader_stage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxVertexAttributes` (lib.dom.d.ts line 16197).
+  fn max_vertex_attributes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxVertexBufferArrayStride` (lib.dom.d.ts line 16199).
+  fn max_vertex_buffer_array_stride(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxVertexBuffers` (lib.dom.d.ts line 16201).
+  fn max_vertex_buffers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.minStorageBufferOffsetAlignment` (lib.dom.d.ts line 16203).
+  fn min_storage_buffer_offset_alignment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.minUniformBufferOffsetAlignment` (lib.dom.d.ts line 16205).
+  fn min_uniform_buffer_offset_alignment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_supported_limits::GpuSupportedLimits>,
+> GpuSupportedLimitsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn max_bind_groups(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxBindGroups")
+  }
+  fn max_bind_groups_plus_vertex_buffers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxBindGroupsPlusVertexBuffers")
+  }
+  fn max_bindings_per_bind_group(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxBindingsPerBindGroup")
+  }
+  fn max_buffer_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxBufferSize")
+  }
+  fn max_color_attachment_bytes_per_sample(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxColorAttachmentBytesPerSample")
+  }
+  fn max_color_attachments(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxColorAttachments")
+  }
+  fn max_compute_invocations_per_workgroup(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxComputeInvocationsPerWorkgroup")
+  }
+  fn max_compute_workgroup_size_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxComputeWorkgroupSizeX")
+  }
+  fn max_compute_workgroup_size_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxComputeWorkgroupSizeY")
+  }
+  fn max_compute_workgroup_size_z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxComputeWorkgroupSizeZ")
+  }
+  fn max_compute_workgroup_storage_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxComputeWorkgroupStorageSize")
+  }
+  fn max_compute_workgroups_per_dimension(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxComputeWorkgroupsPerDimension")
+  }
+  fn max_dynamic_storage_buffers_per_pipeline_layout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxDynamicStorageBuffersPerPipelineLayout")
+  }
+  fn max_dynamic_uniform_buffers_per_pipeline_layout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxDynamicUniformBuffersPerPipelineLayout")
+  }
+  fn max_inter_stage_shader_variables(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxInterStageShaderVariables")
+  }
+  fn max_sampled_textures_per_shader_stage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxSampledTexturesPerShaderStage")
+  }
+  fn max_samplers_per_shader_stage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxSamplersPerShaderStage")
+  }
+  fn max_storage_buffer_binding_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxStorageBufferBindingSize")
+  }
+  fn max_storage_buffers_per_shader_stage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxStorageBuffersPerShaderStage")
+  }
+  fn max_storage_textures_per_shader_stage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxStorageTexturesPerShaderStage")
+  }
+  fn max_texture_array_layers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxTextureArrayLayers")
+  }
+  fn max_texture_dimension_1d(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxTextureDimension1D")
+  }
+  fn max_texture_dimension_2d(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxTextureDimension2D")
+  }
+  fn max_texture_dimension_3d(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxTextureDimension3D")
+  }
+  fn max_uniform_buffer_binding_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxUniformBufferBindingSize")
+  }
+  fn max_uniform_buffers_per_shader_stage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxUniformBuffersPerShaderStage")
+  }
+  fn max_vertex_attributes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxVertexAttributes")
+  }
+  fn max_vertex_buffer_array_stride(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxVertexBufferArrayStride")
+  }
+  fn max_vertex_buffers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxVertexBuffers")
+  }
+  fn min_storage_buffer_offset_alignment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("minStorageBufferOffsetAlignment")
+  }
+  fn min_uniform_buffer_offset_alignment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("minUniformBufferOffsetAlignment")
   }
 }

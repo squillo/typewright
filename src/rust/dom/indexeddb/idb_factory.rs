@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `IDBFactory`.
 #[derive(Debug)]
@@ -29,6 +30,37 @@ impl crate::rust::instance_class::InstanceClass for IdbFactory {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::IdbFactory,
       ),
+    )
+  }
+}
+
+/// The generated members of `IDBFactory`, for every value whose type extends it. Call one by its full path
+/// (`IdbFactoryMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait IdbFactoryMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.deleteDatabase(name)` (lib.dom.d.ts line 22158).
+  fn delete_database(
+    &self,
+    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_open_db_request::IdbOpenDbRequest>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::indexeddb::idb_factory::IdbFactory>>
+  IdbFactoryMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn delete_database(
+    &self,
+    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_open_db_request::IdbOpenDbRequest>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "deleteDatabase",
+      std::vec![name.expr().clone()],
+      name.refs(),
     )
   }
 }

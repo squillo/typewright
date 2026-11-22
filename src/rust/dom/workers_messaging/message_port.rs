@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `MessagePort`.
 #[derive(Debug)]
@@ -32,5 +33,47 @@ impl crate::rust::instance_class::InstanceClass for MessagePort {
         crate::domain::ts_module::lib_class::LibClass::MessagePort,
       ),
     )
+  }
+}
+
+/// The generated members of `MessagePort`, for every value whose type extends it. Call one by its full path
+/// (`MessagePortMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MessagePortMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.close()` (lib.dom.d.ts line 24927).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.start()` (lib.dom.d.ts line 24940).
+  fn start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::workers_messaging::message_port::MessagePort>,
+> MessagePortMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
+  }
+  fn start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("start", std::vec::Vec::new(), &[])
   }
 }

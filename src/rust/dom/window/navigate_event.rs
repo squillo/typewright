@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `NavigateEvent`.
 #[derive(Debug)]
@@ -32,5 +33,179 @@ impl crate::rust::instance_class::InstanceClass for NavigateEvent {
         crate::domain::ts_module::lib_class::LibClass::NavigateEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `NavigateEvent`, for every value whose type extends it. Call one by its full path
+/// (`NavigateEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigateEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.canIntercept` (lib.dom.d.ts line 25332).
+  fn can_intercept(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.destination` (lib.dom.d.ts line 25338).
+  fn destination(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::window::navigation_destination::NavigationDestination,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.downloadRequest` (lib.dom.d.ts line 25344).
+  fn download_request(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.formData` (lib.dom.d.ts line 25350).
+  #[cfg(feature = "dom-html")]
+  fn form_data(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::html::form_data::FormData>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.hasUAVisualTransition` (lib.dom.d.ts line 25356).
+  fn has_ua_visual_transition(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.hashChange` (lib.dom.d.ts line 25362).
+  fn hash_change(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.signal` (lib.dom.d.ts line 25380).
+  fn signal(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::abort_signal::AbortSignal>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.sourceElement` (lib.dom.d.ts line 25386).
+  fn source_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.userInitiated` (lib.dom.d.ts line 25392).
+  fn user_initiated(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scroll()` (lib.dom.d.ts line 25404).
+  fn scroll(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::navigate_event::NavigateEvent>>
+  NavigateEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn can_intercept(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("canIntercept")
+  }
+  fn destination(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::window::navigation_destination::NavigationDestination,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("destination")
+  }
+  fn download_request(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("downloadRequest")
+  }
+  #[cfg(feature = "dom-html")]
+  fn form_data(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::html::form_data::FormData>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("formData")
+  }
+  fn has_ua_visual_transition(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("hasUAVisualTransition")
+  }
+  fn hash_change(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("hashChange")
+  }
+  fn signal(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::abort_signal::AbortSignal>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("signal")
+  }
+  fn source_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("sourceElement")
+  }
+  fn user_initiated(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("userInitiated")
+  }
+  fn scroll(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("scroll", std::vec::Vec::new(), &[])
   }
 }

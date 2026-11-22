@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ResizeObserverSize`.
 #[derive(Debug)]
@@ -30,5 +31,49 @@ impl crate::rust::instance_class::InstanceClass for ResizeObserverSize {
         crate::domain::ts_module::lib_class::LibClass::ResizeObserverSize,
       ),
     )
+  }
+}
+
+/// The generated members of `ResizeObserverSize`, for every value whose type extends it. Call one by its full path
+/// (`ResizeObserverSizeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ResizeObserverSizeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.blockSize` (lib.dom.d.ts line 30681).
+  fn block_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.inlineSize` (lib.dom.d.ts line 30687).
+  fn inline_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::observers::resize_observer_size::ResizeObserverSize,
+    >,
+> ResizeObserverSizeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn block_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("blockSize")
+  }
+  fn inline_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("inlineSize")
   }
 }

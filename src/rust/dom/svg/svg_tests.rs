@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGTests`.
 #[derive(Debug)]
@@ -20,3 +21,43 @@ impl crate::rust::ty::Ty for SvgTests {
 }
 
 impl crate::rust::non_null::NonNull for SvgTests {}
+
+/// The generated members of `SVGTests`, for every value whose type extends it. Call one by its full path
+/// (`SvgTestsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgTestsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.requiredExtensions` (lib.dom.d.ts line 34110).
+  fn required_extensions(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_string_list::SvgStringList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.systemLanguage` (lib.dom.d.ts line 34112).
+  fn system_language(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_string_list::SvgStringList>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_tests::SvgTests>>
+  SvgTestsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn required_extensions(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_string_list::SvgStringList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("requiredExtensions")
+  }
+  fn system_language(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_string_list::SvgStringList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("systemLanguage")
+  }
+}

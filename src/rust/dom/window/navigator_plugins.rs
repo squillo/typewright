@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `NavigatorPlugins`.
 #[derive(Debug)]
@@ -20,3 +21,75 @@ impl crate::rust::ty::Ty for NavigatorPlugins {
 }
 
 impl crate::rust::non_null::NonNull for NavigatorPlugins {}
+
+/// The generated members of `NavigatorPlugins`, for every value whose type extends it. Call one by its full path
+/// (`NavigatorPluginsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigatorPluginsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.mimeTypes` (lib.dom.d.ts line 26015).
+  fn mime_types(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::mime_type_array::MimeTypeArray>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pdfViewerEnabled` (lib.dom.d.ts line 26017).
+  fn pdf_viewer_enabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.plugins` (lib.dom.d.ts line 26019).
+  fn plugins(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::plugin_array::PluginArray>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.javaEnabled()` (lib.dom.d.ts line 26021).
+  fn java_enabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::window::navigator_plugins::NavigatorPlugins>,
+> NavigatorPluginsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn mime_types(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::mime_type_array::MimeTypeArray>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("mimeTypes")
+  }
+  fn pdf_viewer_enabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pdfViewerEnabled")
+  }
+  fn plugins(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::plugin_array::PluginArray>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("plugins")
+  }
+  fn java_enabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("javaEnabled", std::vec::Vec::new(), &[])
+  }
+}

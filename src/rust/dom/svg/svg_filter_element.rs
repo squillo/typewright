@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGFilterElement`.
 #[derive(Debug)]
@@ -96,5 +97,119 @@ impl crate::rust::instance_class::InstanceClass for SvgFilterElement {
         crate::domain::ts_module::lib_class::LibClass::SvgFilterElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGFilterElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgFilterElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgFilterElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.filterUnits` (lib.dom.d.ts line 32577).
+  fn filter_units(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.height` (lib.dom.d.ts line 32583).
+  fn height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.primitiveUnits` (lib.dom.d.ts line 32589).
+  fn primitive_units(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.width` (lib.dom.d.ts line 32595).
+  fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.x` (lib.dom.d.ts line 32601).
+  fn x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.y` (lib.dom.d.ts line 32607).
+  fn y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_filter_element::SvgFilterElement>,
+> SvgFilterElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn filter_units(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("filterUnits")
+  }
+  fn height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("height")
+  }
+  fn primitive_units(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("primitiveUnits")
+  }
+  fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("width")
+  }
+  fn x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("x")
+  }
+  fn y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("y")
   }
 }

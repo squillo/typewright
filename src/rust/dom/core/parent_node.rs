@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ParentNode`.
 #[derive(Debug)]
@@ -24,3 +25,102 @@ impl crate::rust::non_null::NonNull for ParentNode {}
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node> for ParentNode {}
 
 impl crate::rust::extends::Extends<crate::rust::event_target::EventTarget> for ParentNode {}
+
+/// The generated members of `ParentNode`, for every value whose type extends it. Call one by its full path
+/// (`ParentNodeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ParentNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.childElementCount` (lib.dom.d.ts line 27044).
+  fn child_element_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.children` (lib.dom.d.ts line 27050).
+  fn children(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::html_collection::HtmlCollection>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.firstElementChild` (lib.dom.d.ts line 27056).
+  fn first_element_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lastElementChild` (lib.dom.d.ts line 27062).
+  fn last_element_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.moveBefore(node, child)` (lib.dom.d.ts line 27072).
+  fn move_before(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    child: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::parent_node::ParentNode>>
+  ParentNodeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn child_element_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("childElementCount")
+  }
+  fn children(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::html_collection::HtmlCollection>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("children")
+  }
+  fn first_element_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("firstElementChild")
+  }
+  fn last_element_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("lastElementChild")
+  }
+  fn move_before(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    child: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "moveBefore",
+      std::vec![node.expr().clone(), child.expr().clone()],
+      &[node.refs(), child.refs()].concat(),
+    )
+  }
+}

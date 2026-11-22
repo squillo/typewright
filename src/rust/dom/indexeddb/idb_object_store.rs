@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `IDBObjectStore`.
 #[derive(Debug)]
@@ -30,5 +31,109 @@ impl crate::rust::instance_class::InstanceClass for IdbObjectStore {
         crate::domain::ts_module::lib_class::LibClass::IdbObjectStore,
       ),
     )
+  }
+}
+
+/// The generated members of `IDBObjectStore`, for every value whose type extends it. Call one by its full path
+/// (`IdbObjectStoreMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait IdbObjectStoreMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.autoIncrement` (lib.dom.d.ts line 22335).
+  fn auto_increment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.indexNames` (lib.dom.d.ts line 22341).
+  fn index_names(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_string_list::DomStringList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.name = value;` (lib.dom.d.ts line 22353).
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.transaction` (lib.dom.d.ts line 22359).
+  fn transaction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_transaction::IdbTransaction>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteIndex(name)` (lib.dom.d.ts line 22395).
+  fn delete_index(
+    &self,
+    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.index(name)` (lib.dom.d.ts line 22425).
+  fn index(
+    &self,
+    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_index::IdbIndex>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::indexeddb::idb_object_store::IdbObjectStore>,
+> IdbObjectStoreMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn auto_increment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("autoIncrement")
+  }
+  fn index_names(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_string_list::DomStringList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("indexNames")
+  }
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "name", value)
+  }
+  fn transaction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_transaction::IdbTransaction>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("transaction")
+  }
+  fn delete_index(
+    &self,
+    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("deleteIndex", std::vec![name.expr().clone()], name.refs())
+  }
+  fn index(
+    &self,
+    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_index::IdbIndex>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("index", std::vec![name.expr().clone()], name.refs())
   }
 }

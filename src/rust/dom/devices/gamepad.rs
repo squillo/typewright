@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `Gamepad`.
 #[derive(Debug)]
@@ -30,5 +31,96 @@ impl crate::rust::instance_class::InstanceClass for Gamepad {
         crate::domain::ts_module::lib_class::LibClass::Gamepad,
       ),
     )
+  }
+}
+
+/// The generated members of `Gamepad`, for every value whose type extends it. Call one by its full path
+/// (`GamepadMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GamepadMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.connected` (lib.dom.d.ts line 16377).
+  fn connected(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.id` (lib.dom.d.ts line 16383).
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.index` (lib.dom.d.ts line 16389).
+  fn index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.timestamp` (lib.dom.d.ts line 16401).
+  fn timestamp(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.vibrationActuator` (lib.dom.d.ts line 16407).
+  fn vibration_actuator(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::devices::gamepad_haptic_actuator::GamepadHapticActuator,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::devices::gamepad::Gamepad>>
+  GamepadMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn connected(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("connected")
+  }
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("id")
+  }
+  fn index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("index")
+  }
+  fn timestamp(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("timestamp")
+  }
+  fn vibration_actuator(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::devices::gamepad_haptic_actuator::GamepadHapticActuator,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("vibrationActuator")
   }
 }

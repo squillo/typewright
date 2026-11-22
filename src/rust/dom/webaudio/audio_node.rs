@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `AudioNode`.
 #[derive(Debug)]
@@ -32,5 +33,88 @@ impl crate::rust::instance_class::InstanceClass for AudioNode {
         crate::domain::ts_module::lib_class::LibClass::AudioNode,
       ),
     )
+  }
+}
+
+/// The generated members of `AudioNode`, for every value whose type extends it. Call one by its full path
+/// (`AudioNodeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AudioNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.channelCount` (lib.dom.d.ts line 4402).
+  fn channel_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.channelCount = value;` (lib.dom.d.ts line 4402).
+  fn set_channel_count<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.context` (lib.dom.d.ts line 4420).
+  fn context(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::base_audio_context::BaseAudioContext>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.numberOfInputs` (lib.dom.d.ts line 4426).
+  fn number_of_inputs(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.numberOfOutputs` (lib.dom.d.ts line 4432).
+  fn number_of_outputs(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::audio_node::AudioNode>>
+  AudioNodeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn channel_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("channelCount")
+  }
+  fn set_channel_count<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "channelCount", value)
+  }
+  fn context(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::base_audio_context::BaseAudioContext>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("context")
+  }
+  fn number_of_inputs(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("numberOfInputs")
+  }
+  fn number_of_outputs(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("numberOfOutputs")
   }
 }

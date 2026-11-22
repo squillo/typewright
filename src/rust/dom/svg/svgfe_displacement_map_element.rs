@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGFEDisplacementMapElement`.
 #[derive(Debug)]
@@ -99,5 +100,106 @@ impl crate::rust::instance_class::InstanceClass for SvgfeDisplacementMapElement 
         crate::domain::ts_module::lib_class::LibClass::SvgfeDisplacementMapElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGFEDisplacementMapElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgfeDisplacementMapElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgfeDisplacementMapElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.in1` (lib.dom.d.ts line 31926).
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.in2` (lib.dom.d.ts line 31932).
+  fn in_2(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scale` (lib.dom.d.ts line 31938).
+  fn scale(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.xChannelSelector` (lib.dom.d.ts line 31944).
+  fn x_channel_selector(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.yChannelSelector` (lib.dom.d.ts line 31950).
+  fn y_channel_selector(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::svg::svgfe_displacement_map_element::SvgfeDisplacementMapElement,
+    >,
+> SvgfeDisplacementMapElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("in1")
+  }
+  fn in_2(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("in2")
+  }
+  fn scale(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scale")
+  }
+  fn x_channel_selector(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("xChannelSelector")
+  }
+  fn y_channel_selector(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("yChannelSelector")
   }
 }

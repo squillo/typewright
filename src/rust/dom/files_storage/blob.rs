@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `Blob`.
 #[derive(Debug)]
@@ -30,5 +31,45 @@ impl crate::rust::instance_class::InstanceClass for Blob {
         crate::domain::ts_module::lib_class::LibClass::Blob,
       ),
     )
+  }
+}
+
+/// The generated members of `Blob`, for every value whose type extends it. Call one by its full path
+/// (`BlobMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait BlobMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.size` (lib.dom.d.ts line 5044).
+  fn size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 5050).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::files_storage::blob::Blob>>
+  BlobMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("size")
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `XPathResult`.
 #[derive(Debug)]
@@ -29,6 +30,157 @@ impl crate::rust::instance_class::InstanceClass for XPathResult {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::XPathResult,
       ),
+    )
+  }
+}
+
+/// The generated members of `XPathResult`, for every value whose type extends it. Call one by its full path
+/// (`XPathResultMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait XPathResultMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.booleanValue` (lib.dom.d.ts line 42212).
+  fn boolean_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.invalidIteratorState` (lib.dom.d.ts line 42218).
+  fn invalid_iterator_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.numberValue` (lib.dom.d.ts line 42224).
+  fn number_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.resultType` (lib.dom.d.ts line 42230).
+  fn result_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.singleNodeValue` (lib.dom.d.ts line 42236).
+  fn single_node_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.snapshotLength` (lib.dom.d.ts line 42242).
+  fn snapshot_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.stringValue` (lib.dom.d.ts line 42248).
+  fn string_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.iterateNext()` (lib.dom.d.ts line 42254).
+  fn iterate_next(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.snapshotItem(index)` (lib.dom.d.ts line 42260).
+  fn snapshot_item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::xml_xpath::x_path_result::XPathResult>>
+  XPathResultMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn boolean_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("booleanValue")
+  }
+  fn invalid_iterator_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("invalidIteratorState")
+  }
+  fn number_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("numberValue")
+  }
+  fn result_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("resultType")
+  }
+  fn single_node_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("singleNodeValue")
+  }
+  fn snapshot_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("snapshotLength")
+  }
+  fn string_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("stringValue")
+  }
+  fn iterate_next(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("iterateNext", std::vec::Vec::new(), &[])
+  }
+  fn snapshot_item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "snapshotItem",
+      std::vec![index.expr().clone()],
+      index.refs(),
     )
   }
 }

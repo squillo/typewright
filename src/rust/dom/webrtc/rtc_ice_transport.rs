@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `RTCIceTransport`.
 #[derive(Debug)]
@@ -32,5 +33,42 @@ impl crate::rust::instance_class::InstanceClass for RtcIceTransport {
         crate::domain::ts_module::lib_class::LibClass::RtcIceTransport,
       ),
     )
+  }
+}
+
+/// The generated members of `RTCIceTransport`, for every value whose type extends it. Call one by its full path
+/// (`RtcIceTransportMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait RtcIceTransportMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.getSelectedCandidatePair()` (lib.dom.d.ts line 29380).
+  fn get_selected_candidate_pair(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_ice_candidate_pair::RtcIceCandidatePair,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_ice_transport::RtcIceTransport>,
+> RtcIceTransportMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn get_selected_candidate_pair(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_ice_candidate_pair::RtcIceCandidatePair,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getSelectedCandidatePair", std::vec::Vec::new(), &[])
   }
 }

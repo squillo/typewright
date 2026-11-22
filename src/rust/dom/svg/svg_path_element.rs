@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGPathElement`.
 #[derive(Debug)]
@@ -103,5 +104,107 @@ impl crate::rust::instance_class::InstanceClass for SvgPathElement {
         crate::domain::ts_module::lib_class::LibClass::SvgPathElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGPathElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgPathElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgPathElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.pathLength` (lib.dom.d.ts line 33372).
+  fn path_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getPointAtLength(distance)` (lib.dom.d.ts line 33378).
+  fn get_point_at_length(
+    &self,
+    distance: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getTotalLength()` (lib.dom.d.ts line 33384).
+  fn get_total_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_path_element::SvgPathElement>>
+  SvgPathElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn path_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pathLength")
+  }
+  fn get_point_at_length(
+    &self,
+    distance: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getPointAtLength",
+      std::vec![distance.expr().clone()],
+      distance.refs(),
+    )
+  }
+  fn get_total_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getTotalLength", std::vec::Vec::new(), &[])
+  }
+}
+
+impl<'s> crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_path_element::SvgPathElement> {
+  /// `self.getPointAtLength(distance)` (lib.dom.d.ts line 33378).
+  ///
+  /// Offered by `SVGPathElement` and `SVGGeometryElement`; this settles which one a method call means.
+  pub fn get_point_at_length(
+    &self,
+    distance: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getPointAtLength",
+      std::vec![distance.expr().clone()],
+      distance.refs(),
+    )
+  }
+  /// `self.getTotalLength()` (lib.dom.d.ts line 33384).
+  ///
+  /// Offered by `SVGPathElement` and `SVGGeometryElement`; this settles which one a method call means.
+  pub fn get_total_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getTotalLength", std::vec::Vec::new(), &[])
+  }
+  /// `self.pathLength` (lib.dom.d.ts line 33372).
+  ///
+  /// Offered by `SVGPathElement` and `SVGGeometryElement`; this settles which one a method call means.
+  pub fn path_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pathLength")
   }
 }

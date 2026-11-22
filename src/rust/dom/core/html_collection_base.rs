@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `HTMLCollectionBase`.
 #[derive(Debug)]
@@ -20,3 +21,47 @@ impl crate::rust::ty::Ty for HtmlCollectionBase {
 }
 
 impl crate::rust::non_null::NonNull for HtmlCollectionBase {}
+
+/// The generated members of `HTMLCollectionBase`, for every value whose type extends it. Call one by its full path
+/// (`HtmlCollectionBaseMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait HtmlCollectionBaseMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.length` (lib.dom.d.ts line 17485).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.item(index)` (lib.dom.d.ts line 17491).
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::core::html_collection_base::HtmlCollectionBase>,
+> HtmlCollectionBaseMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("item", std::vec![index.expr().clone()], index.refs())
+  }
+}

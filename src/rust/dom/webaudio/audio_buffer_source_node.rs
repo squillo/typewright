@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `AudioBufferSourceNode`.
 #[derive(Debug)]
@@ -47,5 +48,173 @@ impl crate::rust::instance_class::InstanceClass for AudioBufferSourceNode {
         crate::domain::ts_module::lib_class::LibClass::AudioBufferSourceNode,
       ),
     )
+  }
+}
+
+/// The generated members of `AudioBufferSourceNode`, for every value whose type extends it. Call one by its full path
+/// (`AudioBufferSourceNodeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AudioBufferSourceNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.buffer` (lib.dom.d.ts line 3955).
+  fn buffer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.buffer = value;` (lib.dom.d.ts line 3955).
+  fn set_buffer<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.detune` (lib.dom.d.ts line 3961).
+  fn detune(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.loop` (lib.dom.d.ts line 3967).
+  fn loop_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.loop = value;` (lib.dom.d.ts line 3967).
+  fn set_loop<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.loopEnd` (lib.dom.d.ts line 3973).
+  fn loop_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.loopEnd = value;` (lib.dom.d.ts line 3973).
+  fn set_loop_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.loopStart` (lib.dom.d.ts line 3979).
+  fn loop_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.loopStart = value;` (lib.dom.d.ts line 3979).
+  fn set_loop_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.playbackRate` (lib.dom.d.ts line 3985).
+  fn playback_rate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webaudio::audio_buffer_source_node::AudioBufferSourceNode,
+    >,
+> AudioBufferSourceNodeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn buffer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("buffer")
+  }
+  fn set_buffer<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "buffer", value)
+  }
+  fn detune(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("detune")
+  }
+  fn loop_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("loop")
+  }
+  fn set_loop<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "loop", value)
+  }
+  fn loop_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("loopEnd")
+  }
+  fn set_loop_end<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "loopEnd", value)
+  }
+  fn loop_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("loopStart")
+  }
+  fn set_loop_start<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "loopStart", value)
+  }
+  fn playback_rate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("playbackRate")
   }
 }

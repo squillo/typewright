@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `EventSource`.
 #[derive(Debug)]
@@ -32,5 +33,75 @@ impl crate::rust::instance_class::InstanceClass for EventSource {
         crate::domain::ts_module::lib_class::LibClass::EventSource,
       ),
     )
+  }
+}
+
+/// The generated members of `EventSource`, for every value whose type extends it. Call one by its full path
+/// (`EventSourceMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait EventSourceMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.readyState` (lib.dom.d.ts line 14331).
+  fn ready_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.url` (lib.dom.d.ts line 14337).
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.withCredentials` (lib.dom.d.ts line 14343).
+  fn with_credentials(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.close()` (lib.dom.d.ts line 14349).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::event_source::EventSource>>
+  EventSourceMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn ready_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("readyState")
+  }
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("url")
+  }
+  fn with_credentials(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("withCredentials")
+  }
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
   }
 }

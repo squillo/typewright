@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `Range`.
 #[derive(Debug)]
@@ -35,5 +36,419 @@ impl crate::rust::instance_class::InstanceClass for Range {
         crate::domain::ts_module::lib_class::LibClass::Range,
       ),
     )
+  }
+}
+
+/// The generated members of `Range`, for every value whose type extends it. Call one by its full path
+/// (`RangeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait RangeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.commonAncestorContainer` (lib.dom.d.ts line 30038).
+  fn common_ancestor_container(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.cloneContents()` (lib.dom.d.ts line 30044).
+  fn clone_contents(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.cloneRange()` (lib.dom.d.ts line 30050).
+  fn clone_range(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.compareBoundaryPoints(how, source_range)` (lib.dom.d.ts line 30062).
+  fn compare_boundary_points(
+    &self,
+    how: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    source_range: &crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.comparePoint(node, offset)` (lib.dom.d.ts line 30068).
+  fn compare_point(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteContents()` (lib.dom.d.ts line 30080).
+  fn delete_contents(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.extractContents()` (lib.dom.d.ts line 30093).
+  fn extract_contents(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getBoundingClientRect()` (lib.dom.d.ts line 30099).
+  fn get_bounding_client_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getClientRects()` (lib.dom.d.ts line 30105).
+  fn get_client_rects(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_list::DomRectList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.insertNode(node)` (lib.dom.d.ts line 30111).
+  fn insert_node(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.intersectsNode(node)` (lib.dom.d.ts line 30117).
+  fn intersects_node(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isPointInRange(node, offset)` (lib.dom.d.ts line 30123).
+  fn is_point_in_range(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.selectNode(node)` (lib.dom.d.ts line 30129).
+  fn select_node(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.selectNodeContents(node)` (lib.dom.d.ts line 30135).
+  fn select_node_contents(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setEnd(node, offset)` (lib.dom.d.ts line 30141).
+  fn set_end(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setEndAfter(node)` (lib.dom.d.ts line 30147).
+  fn set_end_after(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setEndBefore(node)` (lib.dom.d.ts line 30153).
+  fn set_end_before(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setStart(node, offset)` (lib.dom.d.ts line 30159).
+  fn set_start(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setStartAfter(node)` (lib.dom.d.ts line 30165).
+  fn set_start_after(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setStartBefore(node)` (lib.dom.d.ts line 30171).
+  fn set_start_before(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.surroundContents(new_parent)` (lib.dom.d.ts line 30177).
+  fn surround_contents(
+    &self,
+    new_parent: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.toString()` (lib.dom.d.ts line 30178).
+  fn to_string(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::range::Range>> RangeMembers<'s>
+  for crate::rust::ex::Ex<'s, I>
+{
+  fn common_ancestor_container(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("commonAncestorContainer")
+  }
+  fn clone_contents(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("cloneContents", std::vec::Vec::new(), &[])
+  }
+  fn clone_range(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("cloneRange", std::vec::Vec::new(), &[])
+  }
+  fn compare_boundary_points(
+    &self,
+    how: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    source_range: &crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "compareBoundaryPoints",
+      std::vec![how.expr().clone(), source_range.expr().clone()],
+      &[how.refs(), source_range.refs()].concat(),
+    )
+  }
+  fn compare_point(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "comparePoint",
+      std::vec![node.expr().clone(), offset.expr().clone()],
+      &[node.refs(), offset.refs()].concat(),
+    )
+  }
+  fn delete_contents(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("deleteContents", std::vec::Vec::new(), &[])
+  }
+  fn extract_contents(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("extractContents", std::vec::Vec::new(), &[])
+  }
+  fn get_bounding_client_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getBoundingClientRect", std::vec::Vec::new(), &[])
+  }
+  fn get_client_rects(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_list::DomRectList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getClientRects", std::vec::Vec::new(), &[])
+  }
+  fn insert_node(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("insertNode", std::vec![node.expr().clone()], node.refs())
+  }
+  fn intersects_node(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "intersectsNode",
+      std::vec![node.expr().clone()],
+      node.refs(),
+    )
+  }
+  fn is_point_in_range(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isPointInRange",
+      std::vec![node.expr().clone(), offset.expr().clone()],
+      &[node.refs(), offset.refs()].concat(),
+    )
+  }
+  fn select_node(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("selectNode", std::vec![node.expr().clone()], node.refs())
+  }
+  fn select_node_contents(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "selectNodeContents",
+      std::vec![node.expr().clone()],
+      node.refs(),
+    )
+  }
+  fn set_end(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setEnd",
+      std::vec![node.expr().clone(), offset.expr().clone()],
+      &[node.refs(), offset.refs()].concat(),
+    )
+  }
+  fn set_end_after(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("setEndAfter", std::vec![node.expr().clone()], node.refs())
+  }
+  fn set_end_before(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("setEndBefore", std::vec![node.expr().clone()], node.refs())
+  }
+  fn set_start(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setStart",
+      std::vec![node.expr().clone(), offset.expr().clone()],
+      &[node.refs(), offset.refs()].concat(),
+    )
+  }
+  fn set_start_after(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("setStartAfter", std::vec![node.expr().clone()], node.refs())
+  }
+  fn set_start_before(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setStartBefore",
+      std::vec![node.expr().clone()],
+      node.refs(),
+    )
+  }
+  fn surround_contents(
+    &self,
+    new_parent: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "surroundContents",
+      std::vec![new_parent.expr().clone()],
+      new_parent.refs(),
+    )
+  }
+  fn to_string(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("toString", std::vec::Vec::new(), &[])
   }
 }

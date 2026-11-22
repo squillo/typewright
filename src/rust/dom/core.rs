@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
 
 pub mod abort_controller;
 pub mod abort_signal;
@@ -21,6 +22,7 @@ pub mod client_rect;
 pub mod comment;
 pub mod console;
 pub mod custom_event;
+pub mod document;
 pub mod document_fragment;
 pub mod document_or_shadow_root;
 pub mod document_type;
@@ -37,16 +39,22 @@ pub mod dom_rect_read_only;
 pub mod dom_string_list;
 pub mod dom_string_map;
 pub mod dom_token_list;
+pub mod element;
 pub mod element_css_inline_style;
 pub mod error_event;
+pub mod event;
 pub mod event_listener_object;
+pub mod event_target;
 pub mod font_face_source;
 pub mod global_event_handlers;
 pub mod html_collection;
 pub mod html_collection_base;
+pub mod html_element;
 pub mod html_or_svg_element;
+pub mod html_video_element;
 pub mod import_meta;
 pub mod link_style;
+pub mod mouse_event;
 pub mod mutation_observer;
 pub mod mutation_record;
 pub mod named_node_map;

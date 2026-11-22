@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CSSStyleDeclarationBase`.
 #[derive(Debug)]
@@ -20,3 +21,161 @@ impl crate::rust::ty::Ty for CssStyleDeclarationBase {
 }
 
 impl crate::rust::non_null::NonNull for CssStyleDeclarationBase {}
+
+/// The generated members of `CSSStyleDeclarationBase`, for every value whose type extends it. Call one by its full path
+/// (`CssStyleDeclarationBaseMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CssStyleDeclarationBaseMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.cssText` (lib.dom.d.ts line 6546).
+  fn css_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.cssText = value;` (lib.dom.d.ts line 6546).
+  fn set_css_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.length` (lib.dom.d.ts line 6552).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.parentRule` (lib.dom.d.ts line 6558).
+  fn parent_rule(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::css::css_rule::CssRule>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getPropertyPriority(property)` (lib.dom.d.ts line 6564).
+  fn get_property_priority(
+    &self,
+    property: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getPropertyValue(property)` (lib.dom.d.ts line 6570).
+  fn get_property_value(
+    &self,
+    property: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.item(index)` (lib.dom.d.ts line 6576).
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeProperty(property)` (lib.dom.d.ts line 6582).
+  fn remove_property(
+    &self,
+    property: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::css::css_style_declaration_base::CssStyleDeclarationBase,
+    >,
+> CssStyleDeclarationBaseMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn css_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cssText")
+  }
+  fn set_css_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "cssText", value)
+  }
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn parent_rule(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::css::css_rule::CssRule>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("parentRule")
+  }
+  fn get_property_priority(
+    &self,
+    property: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getPropertyPriority",
+      std::vec![property.expr().clone()],
+      property.refs(),
+    )
+  }
+  fn get_property_value(
+    &self,
+    property: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getPropertyValue",
+      std::vec![property.expr().clone()],
+      property.refs(),
+    )
+  }
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("item", std::vec![index.expr().clone()], index.refs())
+  }
+  fn remove_property(
+    &self,
+    property: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "removeProperty",
+      std::vec![property.expr().clone()],
+      property.refs(),
+    )
+  }
+}

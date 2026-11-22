@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGSVGElement`.
 #[derive(Debug)]
@@ -106,5 +107,386 @@ impl crate::rust::instance_class::InstanceClass for SvgsvgElement {
         crate::domain::ts_module::lib_class::LibClass::SvgsvgElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGSVGElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgsvgElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgsvgElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.currentScale` (lib.dom.d.ts line 33730).
+  fn current_scale(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.currentScale = value;` (lib.dom.d.ts line 33730).
+  fn set_current_scale<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.currentTranslate` (lib.dom.d.ts line 33736).
+  fn current_translate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point_read_only::DomPointReadOnly>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.height` (lib.dom.d.ts line 33742).
+  fn height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.width` (lib.dom.d.ts line 33748).
+  fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.x` (lib.dom.d.ts line 33754).
+  fn x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.y` (lib.dom.d.ts line 33760).
+  fn y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.animationsPaused()` (lib.dom.d.ts line 33766).
+  fn animations_paused(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.checkEnclosure(element, rect)` (lib.dom.d.ts line 33772).
+  fn check_enclosure(
+    &self,
+    element: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_element::SvgElement>,
+    rect: &crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.checkIntersection(element, rect)` (lib.dom.d.ts line 33778).
+  fn check_intersection(
+    &self,
+    element: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_element::SvgElement>,
+    rect: &crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createSVGAngle()` (lib.dom.d.ts line 33784).
+  fn create_svg_angle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_angle::SvgAngle>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createSVGLength()` (lib.dom.d.ts line 33790).
+  fn create_svg_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_length::SvgLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createSVGMatrix()` (lib.dom.d.ts line 33796).
+  fn create_svg_matrix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createSVGNumber()` (lib.dom.d.ts line 33802).
+  fn create_svg_number(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createSVGPoint()` (lib.dom.d.ts line 33808).
+  fn create_svg_point(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createSVGRect()` (lib.dom.d.ts line 33814).
+  fn create_svg_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createSVGTransform()` (lib.dom.d.ts line 33820).
+  fn create_svg_transform(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_transform::SvgTransform>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deselectAll()` (lib.dom.d.ts line 33832).
+  fn deselect_all(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getCurrentTime()` (lib.dom.d.ts line 33840).
+  fn get_current_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getElementById(element_id)` (lib.dom.d.ts line 33846).
+  fn get_element_by_id(
+    &self,
+    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pauseAnimations()` (lib.dom.d.ts line 33854).
+  fn pause_animations(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setCurrentTime(seconds)` (lib.dom.d.ts line 33860).
+  fn set_current_time(
+    &self,
+    seconds: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.unpauseAnimations()` (lib.dom.d.ts line 33868).
+  fn unpause_animations(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svgsvg_element::SvgsvgElement>>
+  SvgsvgElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn current_scale(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("currentScale")
+  }
+  fn set_current_scale<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "currentScale", value)
+  }
+  fn current_translate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point_read_only::DomPointReadOnly>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("currentTranslate")
+  }
+  fn height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("height")
+  }
+  fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("width")
+  }
+  fn x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("x")
+  }
+  fn y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("y")
+  }
+  fn animations_paused(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("animationsPaused", std::vec::Vec::new(), &[])
+  }
+  fn check_enclosure(
+    &self,
+    element: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_element::SvgElement>,
+    rect: &crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "checkEnclosure",
+      std::vec![element.expr().clone(), rect.expr().clone()],
+      &[element.refs(), rect.refs()].concat(),
+    )
+  }
+  fn check_intersection(
+    &self,
+    element: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_element::SvgElement>,
+    rect: &crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "checkIntersection",
+      std::vec![element.expr().clone(), rect.expr().clone()],
+      &[element.refs(), rect.refs()].concat(),
+    )
+  }
+  fn create_svg_angle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_angle::SvgAngle>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createSVGAngle", std::vec::Vec::new(), &[])
+  }
+  fn create_svg_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_length::SvgLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createSVGLength", std::vec::Vec::new(), &[])
+  }
+  fn create_svg_matrix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createSVGMatrix", std::vec::Vec::new(), &[])
+  }
+  fn create_svg_number(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createSVGNumber", std::vec::Vec::new(), &[])
+  }
+  fn create_svg_point(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createSVGPoint", std::vec::Vec::new(), &[])
+  }
+  fn create_svg_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createSVGRect", std::vec::Vec::new(), &[])
+  }
+  fn create_svg_transform(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_transform::SvgTransform>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createSVGTransform", std::vec::Vec::new(), &[])
+  }
+  fn deselect_all(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("deselectAll", std::vec::Vec::new(), &[])
+  }
+  fn get_current_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getCurrentTime", std::vec::Vec::new(), &[])
+  }
+  fn get_element_by_id(
+    &self,
+    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getElementById",
+      std::vec![element_id.expr().clone()],
+      element_id.refs(),
+    )
+  }
+  fn pause_animations(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("pauseAnimations", std::vec::Vec::new(), &[])
+  }
+  fn set_current_time(
+    &self,
+    seconds: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setCurrentTime",
+      std::vec![seconds.expr().clone()],
+      seconds.refs(),
+    )
+  }
+  fn unpause_animations(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("unpauseAnimations", std::vec::Vec::new(), &[])
   }
 }

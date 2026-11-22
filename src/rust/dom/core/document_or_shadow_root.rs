@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DocumentOrShadowRoot`.
 #[derive(Debug)]
@@ -20,3 +21,144 @@ impl crate::rust::ty::Ty for DocumentOrShadowRoot {
 }
 
 impl crate::rust::non_null::NonNull for DocumentOrShadowRoot {}
+
+/// The generated members of `DocumentOrShadowRoot`, for every value whose type extends it. Call one by its full path
+/// (`DocumentOrShadowRootMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DocumentOrShadowRootMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.activeElement` (lib.dom.d.ts line 13245).
+  fn active_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.customElementRegistry` (lib.dom.d.ts line 13248).
+  #[cfg(feature = "dom-html")]
+  fn custom_element_registry(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::custom_element_registry::CustomElementRegistry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fullscreenElement` (lib.dom.d.ts line 13254).
+  fn fullscreen_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pictureInPictureElement` (lib.dom.d.ts line 13256).
+  fn picture_in_picture_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pointerLockElement` (lib.dom.d.ts line 13258).
+  fn pointer_lock_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.styleSheets` (lib.dom.d.ts line 13260).
+  #[cfg(feature = "dom-css")]
+  fn style_sheets(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::style_sheet_list::StyleSheetList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.elementFromPoint(x, y)` (lib.dom.d.ts line 13261).
+  fn element_from_point(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::core::document_or_shadow_root::DocumentOrShadowRoot,
+    >,
+> DocumentOrShadowRootMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn active_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("activeElement")
+  }
+  #[cfg(feature = "dom-html")]
+  fn custom_element_registry(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::custom_element_registry::CustomElementRegistry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("customElementRegistry")
+  }
+  fn fullscreen_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fullscreenElement")
+  }
+  fn picture_in_picture_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pictureInPictureElement")
+  }
+  fn pointer_lock_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pointerLockElement")
+  }
+  #[cfg(feature = "dom-css")]
+  fn style_sheets(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::style_sheet_list::StyleSheetList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("styleSheets")
+  }
+  fn element_from_point(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "elementFromPoint",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+}

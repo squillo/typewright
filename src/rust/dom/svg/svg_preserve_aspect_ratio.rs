@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGPreserveAspectRatio`.
 #[derive(Debug)]
@@ -30,5 +31,75 @@ impl crate::rust::instance_class::InstanceClass for SvgPreserveAspectRatio {
         crate::domain::ts_module::lib_class::LibClass::SvgPreserveAspectRatio,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGPreserveAspectRatio`, for every value whose type extends it. Call one by its full path
+/// (`SvgPreserveAspectRatioMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgPreserveAspectRatioMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.align` (lib.dom.d.ts line 33568).
+  fn align(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.align = value;` (lib.dom.d.ts line 33568).
+  fn set_align<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.meetOrSlice` (lib.dom.d.ts line 33574).
+  fn meet_or_slice(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.meetOrSlice = value;` (lib.dom.d.ts line 33574).
+  fn set_meet_or_slice<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::svg::svg_preserve_aspect_ratio::SvgPreserveAspectRatio,
+    >,
+> SvgPreserveAspectRatioMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn align(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("align")
+  }
+  fn set_align<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "align", value)
+  }
+  fn meet_or_slice(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("meetOrSlice")
+  }
+  fn set_meet_or_slice<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "meetOrSlice", value)
   }
 }

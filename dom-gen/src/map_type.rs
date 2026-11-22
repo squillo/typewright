@@ -1,0 +1,182 @@
+//! `map_type`: a lib type as the marker the typed layer already has for it, or nothing yet.
+//!
+//! `string`, `number` and `boolean` are the primitives; a name with a marker, hand or generated, is that marker; an
+//! alias with no type parameters is what it names (`DOMHighResTimeStamp` is `number`, `WindowProxy` is `Window`);
+//! and `T | null` is `Nullable<T>` when `T` maps and is not itself nullable. Every other type (a literal, a wider
+//! union, an array, a function, a generic, `any`) waits for the mechanism that gives it a marker, and its member is
+//! not generated until then.
+//!
+//! Revision History
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+
+/// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
+/// marker, which is always compiled).
+pub fn map_type(
+  dom: &crate::declarations::Declarations,
+  places: &std::collections::BTreeMap<
+    std::string::String,
+    (
+      std::string::String,
+      std::option::Option<std::string::String>,
+    ),
+  >,
+  ty: &crate::lib_type::LibType,
+) -> std::option::Option<crate::mapped_type::MappedType> {
+  let primitive = |module: &str, marker: &str| crate::mapped_type::MappedType {
+    rust: std::format!("crate::rust::{module}::{marker}"),
+    areas: std::collections::BTreeSet::new(),
+    nullable: false,
+  };
+  match ty {
+    crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String) => {
+      std::option::Option::Some(primitive("ts_string", "TsString"))
+    }
+    crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number) => {
+      std::option::Option::Some(primitive("ts_number", "TsNumber"))
+    }
+    crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Boolean) => {
+      std::option::Option::Some(primitive("ts_boolean", "TsBoolean"))
+    }
+    crate::lib_type::LibType::Reference { name, arguments } if arguments.is_empty() => {
+      match places.get(name) {
+        std::option::Option::Some((rust, area)) => {
+          std::option::Option::Some(crate::mapped_type::MappedType {
+            rust: rust.clone(),
+            areas: area.iter().cloned().collect(),
+            nullable: false,
+          })
+        }
+        std::option::Option::None => dom
+          .type_aliases
+          .get(name)
+          .filter(|alias| alias.type_parameters.is_empty())
+          .and_then(|alias| map_type(dom, places, &alias.ty)),
+      }
+    }
+    crate::lib_type::LibType::Union(alternatives) => {
+      let null = crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Null);
+      match alternatives.as_slice() {
+        [inner, other] | [other, inner] if *other == null && *inner != null => {
+          map_type(dom, places, inner)
+            .filter(|inner| !inner.nullable)
+            .map(|inner| crate::mapped_type::MappedType {
+              rust: std::format!("crate::rust::nullable::Nullable<{}>", inner.rust),
+              areas: inner.areas,
+              nullable: true,
+            })
+        }
+        _ => std::option::Option::None,
+      }
+    }
+    _ => std::option::Option::None,
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn primitives_markers_aliases_and_one_null_map_and_nothing_else_does() {
+    // Test: `string`, `number`, `boolean`, a generated marker (with its area), a hand marker (with none), an alias of
+    // `number`, an alias of a marker, `Node | null` and `null | Node` map; `Node | null | undefined`, `null`, a
+    // nullable alias made nullable again, `string[]`, a literal, `any`, a generic alias, an unknown name and a
+    // marker given a type argument do not.
+    // Justification: a member is generated exactly when every type it names maps, so a type mapped too widely
+    // gives a member a type its value does not have.
+    let source = "type Stamp = number;\ntype Proxy = Node;\ntype MaybeNode = Node | null;\ntype Box<T> = T;\ninterface Probe { a: string; b: number; c: boolean; d: Node; e: Element; f: Stamp; g: Proxy; h: Node | null; i: null | Node; j: Node | null | undefined; k: null; l: MaybeNode | null; m: string[]; n: \"x\"; o: any; p: Box<string>; q: Missing; r: Node<string>; }\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let places = [
+      (
+        "Node",
+        "crate::rust::dom::core::node::Node",
+        std::option::Option::Some("core"),
+      ),
+      (
+        "Element",
+        "crate::rust::element::Element",
+        std::option::Option::None,
+      ),
+    ]
+    .into_iter()
+    .map(|(lib, rust, area)| {
+      (
+        std::string::String::from(lib),
+        (
+          std::string::String::from(rust),
+          area.map(std::string::String::from),
+        ),
+      )
+    })
+    .collect();
+    let mapped: std::vec::Vec<
+      std::option::Option<(std::string::String, std::vec::Vec<std::string::String>)>,
+    > = dom.interfaces["Probe"]
+      .members
+      .iter()
+      .map(|member| match &member.kind {
+        crate::member_kind::MemberKind::WritableProperty { ty, .. } => {
+          super::map_type(&dom, &places, ty)
+            .map(|mapped| (mapped.rust, mapped.areas.into_iter().collect()))
+        }
+        other => std::panic!("{other:?}"),
+      })
+      .collect();
+    let some = |rust: &str, areas: &[&str]| {
+      std::option::Option::Some((
+        std::string::String::from(rust),
+        areas
+          .iter()
+          .map(|area| std::string::String::from(*area))
+          .collect(),
+      ))
+    };
+    let node = "crate::rust::dom::core::node::Node";
+    let nullable_node = "crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>";
+    std::assert_eq!(
+      mapped,
+      [
+        some("crate::rust::ts_string::TsString", &[]),
+        some("crate::rust::ts_number::TsNumber", &[]),
+        some("crate::rust::ts_boolean::TsBoolean", &[]),
+        some(node, &["core"]),
+        some("crate::rust::element::Element", &[]),
+        some("crate::rust::ts_number::TsNumber", &[]),
+        some(node, &["core"]),
+        some(nullable_node, &["core"]),
+        some(nullable_node, &["core"]),
+        std::option::Option::None,
+        std::option::Option::None,
+        std::option::Option::None,
+        std::option::Option::None,
+        std::option::Option::None,
+        std::option::Option::None,
+        std::option::Option::None,
+        std::option::Option::None,
+        std::option::Option::None,
+      ]
+    );
+  }
+
+  #[test]
+  fn a_generic_alias_does_not_map_even_where_its_default_would() {
+    // Test: `Tagged`, an alias with a defaulted type parameter whose body is `number`, written with no argument, does
+    // not map.
+    // Justification: a generic alias means what its argument makes it, so it waits for the generics mechanism; the
+    // vendored file names no such alias bare, so only this test holds the rule.
+    let dom = match crate::parse_declarations::parse_declarations(
+      "type Tagged<T = string> = number;\ninterface Probe { a: Tagged; }\n",
+    ) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let mapped = match &dom.interfaces["Probe"].members[0].kind {
+      crate::member_kind::MemberKind::WritableProperty { ty, .. } => {
+        super::map_type(&dom, &std::collections::BTreeMap::new(), ty)
+      }
+      other => std::panic!("{other:?}"),
+    };
+    std::assert_eq!(mapped, std::option::Option::None);
+  }
+}

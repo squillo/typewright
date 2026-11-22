@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `OVR_multiview2`.
 #[derive(Debug)]
@@ -20,3 +21,65 @@ impl crate::rust::ty::Ty for OvrMultiview2 {
 }
 
 impl crate::rust::non_null::NonNull for OvrMultiview2 {}
+
+/// The generated members of `OVR_multiview2`, for every value whose type extends it. Call one by its full path
+/// (`OvrMultiview2Members::member(&value)`), or bring the trait into scope with the prelude.
+pub trait OvrMultiview2Members<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.framebufferTextureMultiviewOVR(target, attachment, texture, level, base_view_index, num_views)` (lib.dom.d.ts line 26654).
+  fn framebuffer_texture_multiview_ovr(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    attachment: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    texture: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_texture::WebGlTexture>,
+    >,
+    level: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    base_view_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    num_views: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgl::ovr_multiview_2::OvrMultiview2>>
+  OvrMultiview2Members<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn framebuffer_texture_multiview_ovr(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    attachment: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    texture: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webgl::web_gl_texture::WebGlTexture>,
+    >,
+    level: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    base_view_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    num_views: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "framebufferTextureMultiviewOVR",
+      std::vec![
+        target.expr().clone(),
+        attachment.expr().clone(),
+        texture.expr().clone(),
+        level.expr().clone(),
+        base_view_index.expr().clone(),
+        num_views.expr().clone()
+      ],
+      &[
+        target.refs(),
+        attachment.refs(),
+        texture.refs(),
+        level.refs(),
+        base_view_index.refs(),
+        num_views.refs(),
+      ]
+      .concat(),
+    )
+  }
+}

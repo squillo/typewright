@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ViewTimeline`.
 #[derive(Debug)]
@@ -41,5 +42,64 @@ impl crate::rust::instance_class::InstanceClass for ViewTimeline {
         crate::domain::ts_module::lib_class::LibClass::ViewTimeline,
       ),
     )
+  }
+}
+
+/// The generated members of `ViewTimeline`, for every value whose type extends it. Call one by its full path
+/// (`ViewTimelineMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ViewTimelineMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.endOffset` (lib.dom.d.ts line 38113).
+  #[cfg(feature = "dom-css")]
+  fn end_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.startOffset` (lib.dom.d.ts line 38119).
+  #[cfg(feature = "dom-css")]
+  fn start_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.subject` (lib.dom.d.ts line 38125).
+  fn subject(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::view_timeline::ViewTimeline>>
+  ViewTimelineMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-css")]
+  fn end_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("endOffset")
+  }
+  #[cfg(feature = "dom-css")]
+  fn start_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("startOffset")
+  }
+  fn subject(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("subject")
   }
 }

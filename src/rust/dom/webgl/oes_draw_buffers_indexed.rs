@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `OES_draw_buffers_indexed`.
 #[derive(Debug)]
@@ -20,3 +21,217 @@ impl crate::rust::ty::Ty for OesDrawBuffersIndexed {
 }
 
 impl crate::rust::non_null::NonNull for OesDrawBuffersIndexed {}
+
+/// The generated members of `OES_draw_buffers_indexed`, for every value whose type extends it. Call one by its full path
+/// (`OesDrawBuffersIndexedMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait OesDrawBuffersIndexedMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.blendEquationSeparateiOES(buf, mode_rgb, mode_alpha)` (lib.dom.d.ts line 26513).
+  fn blend_equation_separatei_oes(
+    &self,
+    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.blendEquationiOES(buf, mode)` (lib.dom.d.ts line 26519).
+  fn blend_equationi_oes(
+    &self,
+    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.blendFuncSeparateiOES(buf, src_rgb, dst_rgb, src_alpha, dst_alpha)` (lib.dom.d.ts line 26525).
+  fn blend_func_separatei_oes(
+    &self,
+    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    src_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    dst_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    src_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    dst_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.blendFunciOES(buf, src, dst)` (lib.dom.d.ts line 26531).
+  fn blend_funci_oes(
+    &self,
+    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    src: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    dst: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.colorMaskiOES(buf, r, g, b, a)` (lib.dom.d.ts line 26537).
+  fn color_maski_oes(
+    &self,
+    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    r: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    g: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    b: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    a: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.disableiOES(target, index)` (lib.dom.d.ts line 26543).
+  fn disablei_oes(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.enableiOES(target, index)` (lib.dom.d.ts line 26549).
+  fn enablei_oes(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webgl::oes_draw_buffers_indexed::OesDrawBuffersIndexed,
+    >,
+> OesDrawBuffersIndexedMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn blend_equation_separatei_oes(
+    &self,
+    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "blendEquationSeparateiOES",
+      std::vec![
+        buf.expr().clone(),
+        mode_rgb.expr().clone(),
+        mode_alpha.expr().clone()
+      ],
+      &[buf.refs(), mode_rgb.refs(), mode_alpha.refs()].concat(),
+    )
+  }
+  fn blend_equationi_oes(
+    &self,
+    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    mode: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "blendEquationiOES",
+      std::vec![buf.expr().clone(), mode.expr().clone()],
+      &[buf.refs(), mode.refs()].concat(),
+    )
+  }
+  fn blend_func_separatei_oes(
+    &self,
+    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    src_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    dst_rgb: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    src_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    dst_alpha: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "blendFuncSeparateiOES",
+      std::vec![
+        buf.expr().clone(),
+        src_rgb.expr().clone(),
+        dst_rgb.expr().clone(),
+        src_alpha.expr().clone(),
+        dst_alpha.expr().clone()
+      ],
+      &[
+        buf.refs(),
+        src_rgb.refs(),
+        dst_rgb.refs(),
+        src_alpha.refs(),
+        dst_alpha.refs(),
+      ]
+      .concat(),
+    )
+  }
+  fn blend_funci_oes(
+    &self,
+    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    src: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    dst: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "blendFunciOES",
+      std::vec![buf.expr().clone(), src.expr().clone(), dst.expr().clone()],
+      &[buf.refs(), src.refs(), dst.refs()].concat(),
+    )
+  }
+  fn color_maski_oes(
+    &self,
+    buf: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    r: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    g: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    b: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    a: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "colorMaskiOES",
+      std::vec![
+        buf.expr().clone(),
+        r.expr().clone(),
+        g.expr().clone(),
+        b.expr().clone(),
+        a.expr().clone()
+      ],
+      &[buf.refs(), r.refs(), g.refs(), b.refs(), a.refs()].concat(),
+    )
+  }
+  fn disablei_oes(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "disableiOES",
+      std::vec![target.expr().clone(), index.expr().clone()],
+      &[target.refs(), index.refs()].concat(),
+    )
+  }
+  fn enablei_oes(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "enableiOES",
+      std::vec![target.expr().clone(), index.expr().clone()],
+      &[target.refs(), index.refs()].concat(),
+    )
+  }
+}

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGFEDiffuseLightingElement`.
 #[derive(Debug)]
@@ -99,5 +100,94 @@ impl crate::rust::instance_class::InstanceClass for SvgfeDiffuseLightingElement 
         crate::domain::ts_module::lib_class::LibClass::SvgfeDiffuseLightingElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGFEDiffuseLightingElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgfeDiffuseLightingElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgfeDiffuseLightingElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.diffuseConstant` (lib.dom.d.ts line 31879).
+  fn diffuse_constant(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.in1` (lib.dom.d.ts line 31885).
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.kernelUnitLengthX` (lib.dom.d.ts line 31891).
+  fn kernel_unit_length_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.kernelUnitLengthY` (lib.dom.d.ts line 31897).
+  fn kernel_unit_length_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.surfaceScale` (lib.dom.d.ts line 31903).
+  fn surface_scale(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::svg::svgfe_diffuse_lighting_element::SvgfeDiffuseLightingElement,
+    >,
+> SvgfeDiffuseLightingElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn diffuse_constant(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("diffuseConstant")
+  }
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("in1")
+  }
+  fn kernel_unit_length_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("kernelUnitLengthX")
+  }
+  fn kernel_unit_length_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("kernelUnitLengthY")
+  }
+  fn surface_scale(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("surfaceScale")
   }
 }

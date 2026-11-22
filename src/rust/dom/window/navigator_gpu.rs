@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `NavigatorGPU`.
 #[derive(Debug)]
@@ -20,3 +21,30 @@ impl crate::rust::ty::Ty for NavigatorGpu {
 }
 
 impl crate::rust::non_null::NonNull for NavigatorGpu {}
+
+/// The generated members of `NavigatorGPU`, for every value whose type extends it. Call one by its full path
+/// (`NavigatorGpuMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigatorGpuMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.gpu` (lib.dom.d.ts line 25951).
+  #[cfg(feature = "dom-webgpu")]
+  fn gpu(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu::Gpu>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::navigator_gpu::NavigatorGpu>>
+  NavigatorGpuMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-webgpu")]
+  fn gpu(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu::Gpu>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("gpu")
+  }
+}

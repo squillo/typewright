@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGLinearGradientElement`.
 #[derive(Debug)]
@@ -107,5 +108,79 @@ impl crate::rust::instance_class::InstanceClass for SvgLinearGradientElement {
         crate::domain::ts_module::lib_class::LibClass::SvgLinearGradientElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGLinearGradientElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgLinearGradientElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgLinearGradientElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.x1` (lib.dom.d.ts line 33072).
+  fn x_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.x2` (lib.dom.d.ts line 33078).
+  fn x_2(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.y1` (lib.dom.d.ts line 33084).
+  fn y_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.y2` (lib.dom.d.ts line 33090).
+  fn y_2(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::svg::svg_linear_gradient_element::SvgLinearGradientElement,
+    >,
+> SvgLinearGradientElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn x_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("x1")
+  }
+  fn x_2(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("x2")
+  }
+  fn y_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("y1")
+  }
+  fn y_2(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("y2")
   }
 }

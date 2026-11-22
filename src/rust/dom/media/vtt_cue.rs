@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `VTTCue`.
 #[derive(Debug)]
@@ -37,5 +38,154 @@ impl crate::rust::instance_class::InstanceClass for VttCue {
         crate::domain::ts_module::lib_class::LibClass::VttCue,
       ),
     )
+  }
+}
+
+/// The generated members of `VTTCue`, for every value whose type extends it. Call one by its full path
+/// (`VttCueMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait VttCueMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.region` (lib.dom.d.ts line 37637).
+  fn region(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::media::vtt_region::VttRegion>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.region = value;` (lib.dom.d.ts line 37637).
+  fn set_region<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::media::vtt_region::VttRegion>,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.size` (lib.dom.d.ts line 37643).
+  fn size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.size = value;` (lib.dom.d.ts line 37643).
+  fn set_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.snapToLines` (lib.dom.d.ts line 37649).
+  fn snap_to_lines(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.snapToLines = value;` (lib.dom.d.ts line 37649).
+  fn set_snap_to_lines<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.text` (lib.dom.d.ts line 37655).
+  fn text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.text = value;` (lib.dom.d.ts line 37655).
+  fn set_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.getCueAsHTML()` (lib.dom.d.ts line 37667).
+  fn get_cue_as_html(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::vtt_cue::VttCue>>
+  VttCueMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn region(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::media::vtt_region::VttRegion>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("region")
+  }
+  fn set_region<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::media::vtt_region::VttRegion>,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "region", value)
+  }
+  fn size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("size")
+  }
+  fn set_size<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "size", value)
+  }
+  fn snap_to_lines(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("snapToLines")
+  }
+  fn set_snap_to_lines<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "snapToLines", value)
+  }
+  fn text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("text")
+  }
+  fn set_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "text", value)
+  }
+  fn get_cue_as_html(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getCueAsHTML", std::vec::Vec::new(), &[])
   }
 }

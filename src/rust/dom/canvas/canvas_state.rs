@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CanvasState`.
 #[derive(Debug)]
@@ -20,3 +21,73 @@ impl crate::rust::ty::Ty for CanvasState {
 }
 
 impl crate::rust::non_null::NonNull for CanvasState {}
+
+/// The generated members of `CanvasState`, for every value whose type extends it. Call one by its full path
+/// (`CanvasStateMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CanvasStateMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.isContextLost()` (lib.dom.d.ts line 10468).
+  fn is_context_lost(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.reset()` (lib.dom.d.ts line 10470).
+  fn reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.restore()` (lib.dom.d.ts line 10472).
+  fn restore(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.save()` (lib.dom.d.ts line 10474).
+  fn save(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_state::CanvasState>>
+  CanvasStateMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn is_context_lost(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("isContextLost", std::vec::Vec::new(), &[])
+  }
+  fn reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("reset", std::vec::Vec::new(), &[])
+  }
+  fn restore(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("restore", std::vec::Vec::new(), &[])
+  }
+  fn save(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("save", std::vec::Vec::new(), &[])
+  }
+}

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `GPUComputePassEncoder`.
 #[derive(Debug)]
@@ -48,6 +49,88 @@ impl crate::rust::instance_class::InstanceClass for GpuComputePassEncoder {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::GpuComputePassEncoder,
       ),
+    )
+  }
+}
+
+/// The generated members of `GPUComputePassEncoder`, for every value whose type extends it. Call one by its full path
+/// (`GpuComputePassEncoderMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuComputePassEncoderMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.dispatchWorkgroupsIndirect(indirect_buffer, indirect_offset)` (lib.dom.d.ts line 15548).
+  fn dispatch_workgroups_indirect(
+    &self,
+    indirect_buffer: &crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    indirect_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.end()` (lib.dom.d.ts line 15554).
+  fn end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setPipeline(pipeline)` (lib.dom.d.ts line 15560).
+  fn set_pipeline(
+    &self,
+    pipeline: &crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webgpu::gpu_compute_pipeline::GpuComputePipeline,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webgpu::gpu_compute_pass_encoder::GpuComputePassEncoder,
+    >,
+> GpuComputePassEncoderMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn dispatch_workgroups_indirect(
+    &self,
+    indirect_buffer: &crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    indirect_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "dispatchWorkgroupsIndirect",
+      std::vec![
+        indirect_buffer.expr().clone(),
+        indirect_offset.expr().clone()
+      ],
+      &[indirect_buffer.refs(), indirect_offset.refs()].concat(),
+    )
+  }
+  fn end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("end", std::vec::Vec::new(), &[])
+  }
+  fn set_pipeline(
+    &self,
+    pipeline: &crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webgpu::gpu_compute_pipeline::GpuComputePipeline,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setPipeline",
+      std::vec![pipeline.expr().clone()],
+      pipeline.refs(),
     )
   }
 }

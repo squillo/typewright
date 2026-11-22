@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `PerformanceNavigationTiming`.
 #[derive(Debug)]
@@ -43,5 +44,154 @@ impl crate::rust::instance_class::InstanceClass for PerformanceNavigationTiming 
         crate::domain::ts_module::lib_class::LibClass::PerformanceNavigationTiming,
       ),
     )
+  }
+}
+
+/// The generated members of `PerformanceNavigationTiming`, for every value whose type extends it. Call one by its full path
+/// (`PerformanceNavigationTimingMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PerformanceNavigationTimingMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.domComplete` (lib.dom.d.ts line 27736).
+  fn dom_complete(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.domContentLoadedEventEnd` (lib.dom.d.ts line 27742).
+  fn dom_content_loaded_event_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.domContentLoadedEventStart` (lib.dom.d.ts line 27748).
+  fn dom_content_loaded_event_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.domInteractive` (lib.dom.d.ts line 27754).
+  fn dom_interactive(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.loadEventEnd` (lib.dom.d.ts line 27760).
+  fn load_event_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.loadEventStart` (lib.dom.d.ts line 27766).
+  fn load_event_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.redirectCount` (lib.dom.d.ts line 27772).
+  fn redirect_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.unloadEventEnd` (lib.dom.d.ts line 27784).
+  fn unload_event_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.unloadEventStart` (lib.dom.d.ts line 27790).
+  fn unload_event_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::performance::performance_navigation_timing::PerformanceNavigationTiming,
+    >,
+> PerformanceNavigationTimingMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn dom_complete(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("domComplete")
+  }
+  fn dom_content_loaded_event_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("domContentLoadedEventEnd")
+  }
+  fn dom_content_loaded_event_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("domContentLoadedEventStart")
+  }
+  fn dom_interactive(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("domInteractive")
+  }
+  fn load_event_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("loadEventEnd")
+  }
+  fn load_event_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("loadEventStart")
+  }
+  fn redirect_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("redirectCount")
+  }
+  fn unload_event_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("unloadEventEnd")
+  }
+  fn unload_event_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("unloadEventStart")
   }
 }

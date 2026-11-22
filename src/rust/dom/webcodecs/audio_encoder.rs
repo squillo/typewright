@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `AudioEncoder`.
 #[derive(Debug)]
@@ -32,5 +33,77 @@ impl crate::rust::instance_class::InstanceClass for AudioEncoder {
         crate::domain::ts_module::lib_class::LibClass::AudioEncoder,
       ),
     )
+  }
+}
+
+/// The generated members of `AudioEncoder`, for every value whose type extends it. Call one by its full path
+/// (`AudioEncoderMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AudioEncoderMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.encodeQueueSize` (lib.dom.d.ts line 4254).
+  fn encode_queue_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.close()` (lib.dom.d.ts line 4268).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.encode(data)` (lib.dom.d.ts line 4280).
+  fn encode(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::dom::webcodecs::audio_data::AudioData>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.reset()` (lib.dom.d.ts line 4292).
+  fn reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webcodecs::audio_encoder::AudioEncoder>>
+  AudioEncoderMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn encode_queue_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("encodeQueueSize")
+  }
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
+  }
+  fn encode(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::dom::webcodecs::audio_data::AudioData>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("encode", std::vec![data.expr().clone()], data.refs())
+  }
+  fn reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("reset", std::vec::Vec::new(), &[])
   }
 }

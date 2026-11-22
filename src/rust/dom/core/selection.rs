@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `Selection`.
 #[derive(Debug)]
@@ -30,5 +31,335 @@ impl crate::rust::instance_class::InstanceClass for Selection {
         crate::domain::ts_module::lib_class::LibClass::Selection,
       ),
     )
+  }
+}
+
+/// The generated members of `Selection`, for every value whose type extends it. Call one by its full path
+/// (`SelectionMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SelectionMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.anchorNode` (lib.dom.d.ts line 34918).
+  fn anchor_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.anchorOffset` (lib.dom.d.ts line 34924).
+  fn anchor_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.direction` (lib.dom.d.ts line 34930).
+  fn direction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.focusNode` (lib.dom.d.ts line 34936).
+  fn focus_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.focusOffset` (lib.dom.d.ts line 34942).
+  fn focus_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isCollapsed` (lib.dom.d.ts line 34948).
+  fn is_collapsed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.rangeCount` (lib.dom.d.ts line 34954).
+  fn range_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 34960).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.addRange(range)` (lib.dom.d.ts line 34966).
+  fn add_range(
+    &self,
+    range: &crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.collapseToEnd()` (lib.dom.d.ts line 34978).
+  fn collapse_to_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.collapseToStart()` (lib.dom.d.ts line 34984).
+  fn collapse_to_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteFromDocument()` (lib.dom.d.ts line 34996).
+  fn delete_from_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.empty()` (lib.dom.d.ts line 35002).
+  fn empty(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getRangeAt(index)` (lib.dom.d.ts line 35020).
+  fn get_range_at(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeAllRanges()` (lib.dom.d.ts line 35032).
+  fn remove_all_ranges(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeRange(range)` (lib.dom.d.ts line 35038).
+  fn remove_range(
+    &self,
+    range: &crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.selectAllChildren(node)` (lib.dom.d.ts line 35044).
+  fn select_all_children(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setBaseAndExtent(anchor_node, anchor_offset, focus_node, focus_offset)` (lib.dom.d.ts line 35050).
+  fn set_base_and_extent(
+    &self,
+    anchor_node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    anchor_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    focus_node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    focus_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.toString()` (lib.dom.d.ts line 35057).
+  fn to_string(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::selection::Selection>>
+  SelectionMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn anchor_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("anchorNode")
+  }
+  fn anchor_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("anchorOffset")
+  }
+  fn direction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("direction")
+  }
+  fn focus_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("focusNode")
+  }
+  fn focus_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("focusOffset")
+  }
+  fn is_collapsed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("isCollapsed")
+  }
+  fn range_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("rangeCount")
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
+  }
+  fn add_range(
+    &self,
+    range: &crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("addRange", std::vec![range.expr().clone()], range.refs())
+  }
+  fn collapse_to_end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("collapseToEnd", std::vec::Vec::new(), &[])
+  }
+  fn collapse_to_start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("collapseToStart", std::vec::Vec::new(), &[])
+  }
+  fn delete_from_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("deleteFromDocument", std::vec::Vec::new(), &[])
+  }
+  fn empty(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("empty", std::vec::Vec::new(), &[])
+  }
+  fn get_range_at(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getRangeAt", std::vec![index.expr().clone()], index.refs())
+  }
+  fn remove_all_ranges(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("removeAllRanges", std::vec::Vec::new(), &[])
+  }
+  fn remove_range(
+    &self,
+    range: &crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("removeRange", std::vec![range.expr().clone()], range.refs())
+  }
+  fn select_all_children(
+    &self,
+    node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "selectAllChildren",
+      std::vec![node.expr().clone()],
+      node.refs(),
+    )
+  }
+  fn set_base_and_extent(
+    &self,
+    anchor_node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    anchor_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    focus_node: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    focus_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setBaseAndExtent",
+      std::vec![
+        anchor_node.expr().clone(),
+        anchor_offset.expr().clone(),
+        focus_node.expr().clone(),
+        focus_offset.expr().clone()
+      ],
+      &[
+        anchor_node.refs(),
+        anchor_offset.refs(),
+        focus_node.refs(),
+        focus_offset.refs(),
+      ]
+      .concat(),
+    )
+  }
+  fn to_string(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("toString", std::vec::Vec::new(), &[])
   }
 }

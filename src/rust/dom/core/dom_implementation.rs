@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DOMImplementation`.
 #[derive(Debug)]
@@ -29,6 +30,47 @@ impl crate::rust::instance_class::InstanceClass for DomImplementation {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::DomImplementation,
       ),
+    )
+  }
+}
+
+/// The generated members of `DOMImplementation`, for every value whose type extends it. Call one by its full path
+/// (`DomImplementationMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DomImplementationMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.createDocumentType(name, public_id, system_id)` (lib.dom.d.ts line 11409).
+  fn create_document_type(
+    &self,
+    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    public_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    system_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_type::DocumentType>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::core::dom_implementation::DomImplementation>,
+> DomImplementationMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn create_document_type(
+    &self,
+    name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    public_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    system_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_type::DocumentType>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createDocumentType",
+      std::vec![
+        name.expr().clone(),
+        public_id.expr().clone(),
+        system_id.expr().clone()
+      ],
+      &[name.refs(), public_id.refs(), system_id.refs()].concat(),
     )
   }
 }

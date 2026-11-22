@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `GeolocationPositionError`.
 #[derive(Debug)]
@@ -30,5 +31,49 @@ impl crate::rust::instance_class::InstanceClass for GeolocationPositionError {
         crate::domain::ts_module::lib_class::LibClass::GeolocationPositionError,
       ),
     )
+  }
+}
+
+/// The generated members of `GeolocationPositionError`, for every value whose type extends it. Call one by its full path
+/// (`GeolocationPositionErrorMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GeolocationPositionErrorMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.code` (lib.dom.d.ts line 16633).
+  fn code(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.message` (lib.dom.d.ts line 16639).
+  fn message(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::window::geolocation_position_error::GeolocationPositionError,
+    >,
+> GeolocationPositionErrorMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn code(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("code")
+  }
+  fn message(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("message")
   }
 }

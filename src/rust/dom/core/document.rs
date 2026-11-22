@@ -1,0 +1,720 @@
+//! The generated members of the DOM's `Document` (lib.dom.d.ts line 12554), for the hand marker `crate::rust::document::Document`.
+//!
+//! The marker and its hand members stay hand-written; this file adds the members dom-gen generates, which every
+//! subtype reaches through `Extends`. Do not edit: change dom-gen or `dom-gen/exclusions.toml`, then run
+//! `cargo run --locked` in `dom-gen/`.
+//!
+//! Revision History
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
+
+/// The generated members of `Document`, for every value whose type extends it. Call one by its full path
+/// (`DocumentMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.URL` (lib.dom.d.ts line 12560).
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.activeViewTransition` (lib.dom.d.ts line 12566).
+  #[cfg(feature = "dom-animation")]
+  fn active_view_transition(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::animation::view_transition::ViewTransition>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.body` (lib.dom.d.ts line 12607).
+  fn body(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::html_element::HtmlElement>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.body = value;` (lib.dom.d.ts line 12607).
+  fn set_body<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::html_element::HtmlElement>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.characterSet` (lib.dom.d.ts line 12613).
+  fn character_set(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.compatMode` (lib.dom.d.ts line 12625).
+  fn compat_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.contentType` (lib.dom.d.ts line 12631).
+  fn content_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.cookie` (lib.dom.d.ts line 12637).
+  fn cookie(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.cookie = value;` (lib.dom.d.ts line 12637).
+  fn set_cookie<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.designMode` (lib.dom.d.ts line 12655).
+  fn design_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.designMode = value;` (lib.dom.d.ts line 12655).
+  fn set_design_mode<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.dir` (lib.dom.d.ts line 12661).
+  fn dir(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.dir = value;` (lib.dom.d.ts line 12661).
+  fn set_dir<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.doctype` (lib.dom.d.ts line 12667).
+  fn doctype(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::document_type::DocumentType>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.documentElement` (lib.dom.d.ts line 12673).
+  fn document_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::html_element::HtmlElement>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.documentURI` (lib.dom.d.ts line 12679).
+  fn document_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fragmentDirective` (lib.dom.d.ts line 12711).
+  #[cfg(feature = "dom-window")]
+  fn fragment_directive(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::fragment_directive::FragmentDirective>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fullscreenEnabled` (lib.dom.d.ts line 12724).
+  fn fullscreen_enabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.head` (lib.dom.d.ts line 12730).
+  #[cfg(feature = "dom-html")]
+  fn head(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::html_head_element::HtmlHeadElement>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.hidden` (lib.dom.d.ts line 12736).
+  fn hidden(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.implementation` (lib.dom.d.ts line 12748).
+  fn implementation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_implementation::DomImplementation>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lastModified` (lib.dom.d.ts line 12760).
+  fn last_modified(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.location` (lib.dom.d.ts line 12779).
+  #[cfg(feature = "dom-window")]
+  fn location(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::location::Location>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pictureInPictureEnabled` (lib.dom.d.ts line 12799).
+  fn picture_in_picture_enabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.referrer` (lib.dom.d.ts line 12817).
+  fn referrer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollingElement` (lib.dom.d.ts line 12836).
+  fn scrolling_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.timeline` (lib.dom.d.ts line 12842).
+  #[cfg(feature = "dom-animation")]
+  fn timeline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::animation::document_timeline::DocumentTimeline>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.title` (lib.dom.d.ts line 12848).
+  fn title(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.title = value;` (lib.dom.d.ts line 12848).
+  fn set_title<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.close()` (lib.dom.d.ts line 12893).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createAttribute(local_name)` (lib.dom.d.ts line 12899).
+  fn create_attribute(
+    &self,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createAttributeNS(namespace, qualified_name)` (lib.dom.d.ts line 12905).
+  fn create_attribute_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createCDATASection(data)` (lib.dom.d.ts line 12911).
+  fn create_cdata_section(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::cdata_section::CdataSection>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createComment(data)` (lib.dom.d.ts line 12917).
+  fn create_comment(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::comment::Comment>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createDocumentFragment()` (lib.dom.d.ts line 12923).
+  fn create_document_fragment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createProcessingInstruction(target, data)` (lib.dom.d.ts line 13035).
+  fn create_processing_instruction(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::processing_instruction::ProcessingInstruction>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createRange()` (lib.dom.d.ts line 13041).
+  fn create_range(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createTextNode(data)` (lib.dom.d.ts line 13047).
+  fn create_text_node(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::text::Text>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.exitPointerLock()` (lib.dom.d.ts line 13078).
+  fn exit_pointer_lock(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getElementById(element_id)` (lib.dom.d.ts line 13080).
+  fn get_element_by_id(
+    &self,
+    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::html_element::HtmlElement>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getSelection()` (lib.dom.d.ts line 13118).
+  fn get_selection(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::selection::Selection>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.hasFocus()` (lib.dom.d.ts line 13124).
+  fn has_focus(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> DocumentMembers<'s>
+  for crate::rust::ex::Ex<'s, I>
+{
+  fn url(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("URL")
+  }
+  #[cfg(feature = "dom-animation")]
+  fn active_view_transition(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::animation::view_transition::ViewTransition>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("activeViewTransition")
+  }
+  fn body(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::html_element::HtmlElement>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("body")
+  }
+  fn set_body<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::html_element::HtmlElement>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "body", value)
+  }
+  fn character_set(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("characterSet")
+  }
+  fn compat_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("compatMode")
+  }
+  fn content_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("contentType")
+  }
+  fn cookie(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cookie")
+  }
+  fn set_cookie<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "cookie", value)
+  }
+  fn design_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("designMode")
+  }
+  fn set_design_mode<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "designMode", value)
+  }
+  fn dir(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("dir")
+  }
+  fn set_dir<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "dir", value)
+  }
+  fn doctype(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::document_type::DocumentType>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("doctype")
+  }
+  fn document_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::html_element::HtmlElement>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("documentElement")
+  }
+  fn document_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("documentURI")
+  }
+  #[cfg(feature = "dom-window")]
+  fn fragment_directive(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::fragment_directive::FragmentDirective>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fragmentDirective")
+  }
+  fn fullscreen_enabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fullscreenEnabled")
+  }
+  #[cfg(feature = "dom-html")]
+  fn head(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::html_head_element::HtmlHeadElement>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("head")
+  }
+  fn hidden(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("hidden")
+  }
+  fn implementation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_implementation::DomImplementation>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("implementation")
+  }
+  fn last_modified(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("lastModified")
+  }
+  #[cfg(feature = "dom-window")]
+  fn location(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::location::Location>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("location")
+  }
+  fn picture_in_picture_enabled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pictureInPictureEnabled")
+  }
+  fn referrer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("referrer")
+  }
+  fn scrolling_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scrollingElement")
+  }
+  #[cfg(feature = "dom-animation")]
+  fn timeline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::animation::document_timeline::DocumentTimeline>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("timeline")
+  }
+  fn title(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("title")
+  }
+  fn set_title<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "title", value)
+  }
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
+  }
+  fn create_attribute(
+    &self,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createAttribute",
+      std::vec![local_name.expr().clone()],
+      local_name.refs(),
+    )
+  }
+  fn create_attribute_ns(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    qualified_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createAttributeNS",
+      std::vec![namespace.expr().clone(), qualified_name.expr().clone()],
+      &[namespace.refs(), qualified_name.refs()].concat(),
+    )
+  }
+  fn create_cdata_section(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::cdata_section::CdataSection>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createCDATASection",
+      std::vec![data.expr().clone()],
+      data.refs(),
+    )
+  }
+  fn create_comment(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::comment::Comment>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createComment", std::vec![data.expr().clone()], data.refs())
+  }
+  fn create_document_fragment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createDocumentFragment", std::vec::Vec::new(), &[])
+  }
+  fn create_processing_instruction(
+    &self,
+    target: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::processing_instruction::ProcessingInstruction>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createProcessingInstruction",
+      std::vec![target.expr().clone(), data.expr().clone()],
+      &[target.refs(), data.refs()].concat(),
+    )
+  }
+  fn create_range(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createRange", std::vec::Vec::new(), &[])
+  }
+  fn create_text_node(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::text::Text>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createTextNode",
+      std::vec![data.expr().clone()],
+      data.refs(),
+    )
+  }
+  fn exit_pointer_lock(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("exitPointerLock", std::vec::Vec::new(), &[])
+  }
+  fn get_element_by_id(
+    &self,
+    element_id: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::html_element::HtmlElement>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getElementById",
+      std::vec![element_id.expr().clone()],
+      element_id.refs(),
+    )
+  }
+  fn get_selection(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::selection::Selection>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getSelection", std::vec::Vec::new(), &[])
+  }
+  fn has_focus(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("hasFocus", std::vec::Vec::new(), &[])
+  }
+}

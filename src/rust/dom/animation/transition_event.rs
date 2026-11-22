@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `TransitionEvent`.
 #[derive(Debug)]
@@ -32,5 +33,62 @@ impl crate::rust::instance_class::InstanceClass for TransitionEvent {
         crate::domain::ts_module::lib_class::LibClass::TransitionEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `TransitionEvent`, for every value whose type extends it. Call one by its full path
+/// (`TransitionEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait TransitionEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.elapsedTime` (lib.dom.d.ts line 37171).
+  fn elapsed_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.propertyName` (lib.dom.d.ts line 37177).
+  fn property_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pseudoElement` (lib.dom.d.ts line 37183).
+  fn pseudo_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::animation::transition_event::TransitionEvent>,
+> TransitionEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn elapsed_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("elapsedTime")
+  }
+  fn property_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("propertyName")
+  }
+  fn pseudo_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pseudoElement")
   }
 }

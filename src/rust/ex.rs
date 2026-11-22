@@ -12,6 +12,7 @@
 //! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): tests for strict_eq/strict_ne and Debug (strict_eq had none).
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): `Ex` implements `MemberSeal`, the seal of the generated member traits.
 
 /// An expression of TypeScript type `T`.
 pub struct Ex<'s, T: crate::rust::ty::Ty> {
@@ -99,6 +100,9 @@ impl<'s, T: crate::rust::ty::Ty> Ex<'s, T> {
     ))
   }
 }
+
+#[cfg(feature = "dom-core")]
+impl<'s, T: crate::rust::ty::Ty> crate::rust::member_seal::MemberSeal for Ex<'s, T> {}
 
 impl<'s, T: crate::rust::ty::Ty> std::clone::Clone for Ex<'s, T> {
   fn clone(&self) -> Ex<'s, T> {

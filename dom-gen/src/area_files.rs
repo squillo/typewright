@@ -4,21 +4,27 @@
 //! The markers are placed by `dom-gen/areas.toml`. A marker's module is its lib name in snake case
 //! (`HTMLDivElement` is `html_div_element`), under its area's module, so its path is
 //! `crate::rust::dom::<area>::<module>::<Marker>`; a marker whose module would be its area's own name (`Window`) is
-//! declared in the area's file, as `crate::rust::dom::window::Window`. It extends every ancestor that has a marker, generated or hand;
-//! an ancestor with none (`Error`, from the ES library, or a generic) is left out, which only narrows. Each area's
-//! feature turns on the core and the area of every ancestor; `dom-all` turns on every area.
+//! declared in the area's file, as `crate::rust::dom::window::Window`. It extends every ancestor that has a marker,
+//! generated or hand; an ancestor with none (`Error`, from the ES library, or a generic) is left out, which only
+//! narrows. Each area's feature turns on the core and the area of every ancestor; `dom-all` turns on every area.
+//!
+//! Each marker's file also holds its member code (`member_files`); a hand marker's member code is its own module
+//! in the core area, named for its lib name; and `src/rust/dom/prelude.rs` re-exports every member trait.
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): each marker's member code, the hand markers' member modules in the core area, and the prelude; and its first test, that a hand members module at a generated marker's path is refused.
 
-/// The area files for the crate at `crate_root`, from the model `dom`, the hand surface `surface`, the lib-to-Rust
-/// name map `rust_names` and the area table `table`.
+/// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
+/// surface `surface`, the lib-to-Rust name map `rust_names`, the area table `table` and the `exclusions`.
 pub fn area_files(
   crate_root: &std::path::Path,
   dom: &crate::declarations::Declarations,
+  lines: &[&str],
   surface: &crate::hand_surface::HandSurface,
   rust_names: &std::collections::BTreeMap<std::string::String, std::string::String>,
   table: &crate::area_table::AreaTable,
+  exclusions: &crate::exclusion_table::ExclusionTable,
 ) -> std::result::Result<crate::generated::Generated, crate::dom_gen_error::DomGenError> {
   let hand: std::collections::BTreeSet<std::string::String> = surface
     .markers
@@ -59,6 +65,26 @@ pub fn area_files(
       },
     );
   }
+  let places: std::collections::BTreeMap<
+    std::string::String,
+    (
+      std::string::String,
+      std::option::Option<std::string::String>,
+    ),
+  > = paths
+    .iter()
+    .map(|(lib, path)| (lib.clone(), (path.clone(), placed.get(lib).cloned())))
+    .collect();
+  let code = crate::member_files::member_files(
+    dom,
+    lines,
+    exclusions,
+    surface,
+    &places,
+    &dependencies,
+    rust_names,
+  )?;
+  let core = table.area.first().map(|area| area.name.clone());
   let spelled: std::collections::BTreeMap<&str, &str> = surface
     .dom_interfaces
     .iter()
@@ -68,7 +94,7 @@ pub fn area_files(
     table.area.iter().map(|area| area.name.clone()).collect();
   let mut files = std::vec![(
     std::string::String::from("src/rust/dom.rs"),
-    crate::render_dom_module::render_dom_module(&areas),
+    crate::render_dom_module::render_dom_module(&areas, true),
   )];
   for area in &areas {
     let module = crate::area_module::area_module(area);
@@ -78,6 +104,7 @@ pub fn area_files(
       .collect();
     let mut own_files = std::vec::Vec::new();
     let mut eponym = std::option::Option::None;
+    let mut altered = false;
     for name in &names {
       let rust = rust_name(name)?;
       let spelling = match spelled.get(name.as_str()) {
@@ -93,10 +120,13 @@ pub fn area_files(
         .iter()
         .filter_map(|ancestor| paths.get(ancestor).cloned())
         .collect();
-      let items = crate::render_marker::render_marker(name, &rust, &spelling, &extends);
+      let members = code.items.get(*name);
+      let items = crate::render_marker::render_marker(name, &rust, &spelling, &extends)
+        + members.map(std::string::String::as_str).unwrap_or_default();
       let file = crate::fold_member_name::fold_member_name(name);
       if file == module {
         eponym = std::option::Option::Some(items);
+        altered |= members.is_some();
         continue;
       }
       let line = dom
@@ -106,20 +136,41 @@ pub fn area_files(
         .unwrap_or_default();
       own_files.push((
         std::format!("src/rust/dom/{module}/{file}.rs"),
-        crate::render_marker_doc::render_marker_doc(name, &rust, line) + &items,
+        crate::render_marker_doc::render_marker_doc(name, &rust, line, members.is_some()) + &items,
       ));
     }
-    let own_modules: std::vec::Vec<std::string::String> = names
+    let mut own_modules: std::vec::Vec<std::string::String> = names
       .iter()
       .map(|name| crate::fold_member_name::fold_member_name(name))
       .filter(|file| *file != module)
       .collect();
+    if core.as_ref() == std::option::Option::Some(area) {
+      for (hand, text) in &code.hand_files {
+        if own_modules.contains(hand) {
+          return std::result::Result::Err(crate::dom_gen_error::DomGenError::Members {
+            reason: std::format!(
+              "the hand members' module `{hand}` is also a marker's module in `{area}`"
+            ),
+          });
+        }
+        own_modules.push(hand.clone());
+        own_files.push((
+          std::format!("src/rust/dom/{module}/{hand}.rs"),
+          text.clone(),
+        ));
+        altered = true;
+      }
+    }
     files.push((
       std::format!("src/rust/dom/{module}.rs"),
-      crate::render_area_module::render_area_module(area, &own_modules, eponym.as_deref()),
+      crate::render_area_module::render_area_module(area, &own_modules, eponym.as_deref(), altered),
     ));
     files.extend(own_files);
   }
+  files.push((
+    std::string::String::from("src/rust/dom/prelude.rs"),
+    code.prelude,
+  ));
   let feature = |area: &str| std::format!("dom-{area}");
   let mut features: std::collections::BTreeMap<
     std::string::String,
@@ -141,4 +192,67 @@ pub fn area_files(
     files: crate::format_rust::format_rust(crate_root, "src/rust/dom.rs", files)?,
     features,
   })
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn a_hand_members_module_that_is_also_a_markers_module_is_refused() {
+    // Test: the hand marker `Element` gets a members file `element.rs` in the core area, and the generated marker
+    // `ELEMENT` folds to the module `element` there too, so the area files are `Members`, naming the module.
+    // Justification: two files at one path would leave one of them unwritten, and the vendored file has no such
+    // pair today, so only this test holds the refusal.
+    let source =
+      "declare var d: D;\ninterface Element { id: string; }\ninterface ELEMENT { x: string; }\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let table = match crate::read_area_table::read_area_table(
+      "[[area]]\nname = \"core\"\nnames = [\"ELEMENT\"]\n",
+    ) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let surface = crate::hand_surface::HandSurface {
+      markers: std::vec![crate::hand_marker::HandMarker {
+        name: std::string::String::from("Element"),
+        lib: std::string::String::from("Element"),
+        spelling: crate::hand_spelling::HandSpelling::Absent,
+        extends: std::vec::Vec::new(),
+        file: std::string::String::from("src/rust/element.rs"),
+      }],
+      ..crate::hand_surface::HandSurface::default()
+    };
+    let rust_names = [("Element", "Element"), ("ELEMENT", "ElementAgain")]
+      .into_iter()
+      .map(|(lib, rust)| {
+        (
+          std::string::String::from(lib),
+          std::string::String::from(rust),
+        )
+      })
+      .collect();
+    let lines: std::vec::Vec<&str> = source.lines().collect();
+    std::assert_eq!(
+      super::area_files(
+        std::path::Path::new("/nonexistent"),
+        &dom,
+        &lines,
+        &surface,
+        &rust_names,
+        &table,
+        &exclusions,
+      ),
+      std::result::Result::Err(crate::dom_gen_error::DomGenError::Members {
+        reason: std::string::String::from(
+          "the hand members' module `element` is also a marker's module in `core`"
+        ),
+      })
+    );
+  }
 }

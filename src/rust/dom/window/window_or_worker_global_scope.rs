@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `WindowOrWorkerGlobalScope`.
 #[derive(Debug)]
@@ -20,3 +21,179 @@ impl crate::rust::ty::Ty for WindowOrWorkerGlobalScope {
 }
 
 impl crate::rust::non_null::NonNull for WindowOrWorkerGlobalScope {}
+
+/// The generated members of `WindowOrWorkerGlobalScope`, for every value whose type extends it. Call one by its full path
+/// (`WindowOrWorkerGlobalScopeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait WindowOrWorkerGlobalScopeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.caches` (lib.dom.d.ts line 41712).
+  #[cfg(feature = "dom-net")]
+  fn caches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::cache_storage::CacheStorage>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.crossOriginIsolated` (lib.dom.d.ts line 41714).
+  fn cross_origin_isolated(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.crypto` (lib.dom.d.ts line 41716).
+  #[cfg(feature = "dom-crypto")]
+  fn crypto(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::crypto::Crypto>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.indexedDB` (lib.dom.d.ts line 41718).
+  #[cfg(feature = "dom-indexeddb")]
+  fn indexed_db(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_factory::IdbFactory>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isSecureContext` (lib.dom.d.ts line 41720).
+  fn is_secure_context(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.origin` (lib.dom.d.ts line 41722).
+  fn origin(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.performance` (lib.dom.d.ts line 41724).
+  #[cfg(feature = "dom-performance")]
+  fn performance(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::performance::Performance>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scheduler` (lib.dom.d.ts line 41726).
+  fn scheduler(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::scheduler::Scheduler>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.atob(data)` (lib.dom.d.ts line 41728).
+  fn atob(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.btoa(data)` (lib.dom.d.ts line 41730).
+  fn btoa(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::window::window_or_worker_global_scope::WindowOrWorkerGlobalScope,
+    >,
+> WindowOrWorkerGlobalScopeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-net")]
+  fn caches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::cache_storage::CacheStorage>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("caches")
+  }
+  fn cross_origin_isolated(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("crossOriginIsolated")
+  }
+  #[cfg(feature = "dom-crypto")]
+  fn crypto(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::crypto::Crypto>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("crypto")
+  }
+  #[cfg(feature = "dom-indexeddb")]
+  fn indexed_db(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_factory::IdbFactory>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("indexedDB")
+  }
+  fn is_secure_context(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("isSecureContext")
+  }
+  fn origin(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("origin")
+  }
+  #[cfg(feature = "dom-performance")]
+  fn performance(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::performance::Performance>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("performance")
+  }
+  fn scheduler(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::scheduler::Scheduler>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scheduler")
+  }
+  fn atob(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("atob", std::vec![data.expr().clone()], data.refs())
+  }
+  fn btoa(
+    &self,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("btoa", std::vec![data.expr().clone()], data.refs())
+  }
+}

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CanvasTransform`.
 #[derive(Debug)]
@@ -20,3 +21,146 @@ impl crate::rust::ty::Ty for CanvasTransform {
 }
 
 impl crate::rust::non_null::NonNull for CanvasTransform {}
+
+/// The generated members of `CanvasTransform`, for every value whose type extends it. Call one by its full path
+/// (`CanvasTransformMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CanvasTransformMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.getTransform()` (lib.dom.d.ts line 10511).
+  fn get_transform(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.resetTransform()` (lib.dom.d.ts line 10513).
+  fn reset_transform(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.rotate(angle)` (lib.dom.d.ts line 10515).
+  fn rotate(
+    &self,
+    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scale(x, y)` (lib.dom.d.ts line 10517).
+  fn scale(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.transform(a, b, c, d, e, f)` (lib.dom.d.ts line 10522).
+  fn transform(
+    &self,
+    a: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    b: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    c: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    d: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    e: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    f: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.translate(x, y)` (lib.dom.d.ts line 10524).
+  fn translate(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_transform::CanvasTransform>,
+> CanvasTransformMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn get_transform(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getTransform", std::vec::Vec::new(), &[])
+  }
+  fn reset_transform(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("resetTransform", std::vec::Vec::new(), &[])
+  }
+  fn rotate(
+    &self,
+    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("rotate", std::vec![angle.expr().clone()], angle.refs())
+  }
+  fn scale(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "scale",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  fn transform(
+    &self,
+    a: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    b: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    c: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    d: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    e: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    f: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "transform",
+      std::vec![
+        a.expr().clone(),
+        b.expr().clone(),
+        c.expr().clone(),
+        d.expr().clone(),
+        e.expr().clone(),
+        f.expr().clone()
+      ],
+      &[a.refs(), b.refs(), c.refs(), d.refs(), e.refs(), f.refs()].concat(),
+    )
+  }
+  fn translate(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "translate",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+}

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `RTCRtpReceiver`.
 #[derive(Debug)]
@@ -30,5 +31,141 @@ impl crate::rust::instance_class::InstanceClass for RtcRtpReceiver {
         crate::domain::ts_module::lib_class::LibClass::RtcRtpReceiver,
       ),
     )
+  }
+}
+
+/// The generated members of `RTCRtpReceiver`, for every value whose type extends it. Call one by its full path
+/// (`RtcRtpReceiverMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait RtcRtpReceiverMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.jitterBufferTarget` (lib.dom.d.ts line 29682).
+  fn jitter_buffer_target(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.jitterBufferTarget = value;` (lib.dom.d.ts line 29682).
+  fn set_jitter_buffer_target<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.track` (lib.dom.d.ts line 29688).
+  #[cfg(feature = "dom-media")]
+  fn track(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.transform` (lib.dom.d.ts line 29694).
+  fn transform(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_rtp_script_transform::RtcRtpScriptTransform,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.transform = value;` (lib.dom.d.ts line 29694).
+  fn set_transform<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_rtp_script_transform::RtcRtpScriptTransform,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.transport` (lib.dom.d.ts line 29700).
+  fn transport(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_dtls_transport::RtcDtlsTransport,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_rtp_receiver::RtcRtpReceiver>,
+> RtcRtpReceiverMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn jitter_buffer_target(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("jitterBufferTarget")
+  }
+  fn set_jitter_buffer_target<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "jitterBufferTarget", value)
+  }
+  #[cfg(feature = "dom-media")]
+  fn track(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("track")
+  }
+  fn transform(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_rtp_script_transform::RtcRtpScriptTransform,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("transform")
+  }
+  fn set_transform<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_rtp_script_transform::RtcRtpScriptTransform,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "transform", value)
+  }
+  fn transport(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_dtls_transport::RtcDtlsTransport,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("transport")
   }
 }

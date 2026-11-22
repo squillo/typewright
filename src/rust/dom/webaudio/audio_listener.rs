@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `AudioListener`.
 #[derive(Debug)]
@@ -30,5 +31,152 @@ impl crate::rust::instance_class::InstanceClass for AudioListener {
         crate::domain::ts_module::lib_class::LibClass::AudioListener,
       ),
     )
+  }
+}
+
+/// The generated members of `AudioListener`, for every value whose type extends it. Call one by its full path
+/// (`AudioListenerMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AudioListenerMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.forwardX` (lib.dom.d.ts line 4321).
+  fn forward_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.forwardY` (lib.dom.d.ts line 4327).
+  fn forward_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.forwardZ` (lib.dom.d.ts line 4333).
+  fn forward_z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.positionX` (lib.dom.d.ts line 4339).
+  fn position_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.positionY` (lib.dom.d.ts line 4345).
+  fn position_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.positionZ` (lib.dom.d.ts line 4351).
+  fn position_z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.upX` (lib.dom.d.ts line 4357).
+  fn up_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.upY` (lib.dom.d.ts line 4363).
+  fn up_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.upZ` (lib.dom.d.ts line 4369).
+  fn up_z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webaudio::audio_listener::AudioListener>,
+> AudioListenerMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn forward_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("forwardX")
+  }
+  fn forward_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("forwardY")
+  }
+  fn forward_z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("forwardZ")
+  }
+  fn position_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("positionX")
+  }
+  fn position_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("positionY")
+  }
+  fn position_z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("positionZ")
+  }
+  fn up_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("upX")
+  }
+  fn up_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("upY")
+  }
+  fn up_z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("upZ")
   }
 }

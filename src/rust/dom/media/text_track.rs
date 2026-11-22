@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `TextTrack`.
 #[derive(Debug)]
@@ -32,5 +33,159 @@ impl crate::rust::instance_class::InstanceClass for TextTrack {
         crate::domain::ts_module::lib_class::LibClass::TextTrack,
       ),
     )
+  }
+}
+
+/// The generated members of `TextTrack`, for every value whose type extends it. Call one by its full path
+/// (`TextTrackMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait TextTrackMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.activeCues` (lib.dom.d.ts line 36659).
+  fn active_cues(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::media::text_track_cue_list::TextTrackCueList,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.cues` (lib.dom.d.ts line 36665).
+  fn cues(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::media::text_track_cue_list::TextTrackCueList,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.id` (lib.dom.d.ts line 36671).
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.inBandMetadataTrackDispatchType` (lib.dom.d.ts line 36677).
+  fn in_band_metadata_track_dispatch_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.label` (lib.dom.d.ts line 36689).
+  fn label(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.language` (lib.dom.d.ts line 36695).
+  fn language(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.addCue(cue)` (lib.dom.d.ts line 36709).
+  fn add_cue(
+    &self,
+    cue: &crate::rust::ex::Ex<'s, crate::rust::dom::media::text_track_cue::TextTrackCue>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeCue(cue)` (lib.dom.d.ts line 36715).
+  fn remove_cue(
+    &self,
+    cue: &crate::rust::ex::Ex<'s, crate::rust::dom::media::text_track_cue::TextTrackCue>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::text_track::TextTrack>>
+  TextTrackMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn active_cues(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::media::text_track_cue_list::TextTrackCueList,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("activeCues")
+  }
+  fn cues(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::media::text_track_cue_list::TextTrackCueList,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cues")
+  }
+  fn id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("id")
+  }
+  fn in_band_metadata_track_dispatch_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("inBandMetadataTrackDispatchType")
+  }
+  fn label(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("label")
+  }
+  fn language(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("language")
+  }
+  fn add_cue(
+    &self,
+    cue: &crate::rust::ex::Ex<'s, crate::rust::dom::media::text_track_cue::TextTrackCue>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("addCue", std::vec![cue.expr().clone()], cue.refs())
+  }
+  fn remove_cue(
+    &self,
+    cue: &crate::rust::ex::Ex<'s, crate::rust::dom::media::text_track_cue::TextTrackCue>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("removeCue", std::vec![cue.expr().clone()], cue.refs())
   }
 }

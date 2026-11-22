@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `XSLTProcessor`.
 #[derive(Debug)]
@@ -29,6 +30,142 @@ impl crate::rust::instance_class::InstanceClass for XsltProcessor {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::XsltProcessor,
       ),
+    )
+  }
+}
+
+/// The generated members of `XSLTProcessor`, for every value whose type extends it. Call one by its full path
+/// (`XsltProcessorMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait XsltProcessorMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.clearParameters()` (lib.dom.d.ts line 42299).
+  fn clear_parameters(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.importStylesheet(style)` (lib.dom.d.ts line 42311).
+  fn import_stylesheet(
+    &self,
+    style: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeParameter(namespace_uri, local_name)` (lib.dom.d.ts line 42317).
+  fn remove_parameter(
+    &self,
+    namespace_uri: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.reset()` (lib.dom.d.ts line 42323).
+  fn reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.transformToDocument(source)` (lib.dom.d.ts line 42335).
+  fn transform_to_document(
+    &self,
+    source: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.transformToFragment(source, output)` (lib.dom.d.ts line 42341).
+  fn transform_to_fragment(
+    &self,
+    source: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    output: &crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::xml_xpath::xslt_processor::XsltProcessor>,
+> XsltProcessorMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn clear_parameters(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("clearParameters", std::vec::Vec::new(), &[])
+  }
+  fn import_stylesheet(
+    &self,
+    style: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "importStylesheet",
+      std::vec![style.expr().clone()],
+      style.refs(),
+    )
+  }
+  fn remove_parameter(
+    &self,
+    namespace_uri: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+    local_name: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "removeParameter",
+      std::vec![namespace_uri.expr().clone(), local_name.expr().clone()],
+      &[namespace_uri.refs(), local_name.refs()].concat(),
+    )
+  }
+  fn reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("reset", std::vec::Vec::new(), &[])
+  }
+  fn transform_to_document(
+    &self,
+    source: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "transformToDocument",
+      std::vec![source.expr().clone()],
+      source.refs(),
+    )
+  }
+  fn transform_to_fragment(
+    &self,
+    source: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    output: &crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "transformToFragment",
+      std::vec![source.expr().clone(), output.expr().clone()],
+      &[source.refs(), output.refs()].concat(),
     )
   }
 }

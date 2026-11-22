@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ReadableByteStreamController`.
 #[derive(Debug)]
@@ -30,5 +31,74 @@ impl crate::rust::instance_class::InstanceClass for ReadableByteStreamController
         crate::domain::ts_module::lib_class::LibClass::ReadableByteStreamController,
       ),
     )
+  }
+}
+
+/// The generated members of `ReadableByteStreamController`, for every value whose type extends it. Call one by its full path
+/// (`ReadableByteStreamControllerMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ReadableByteStreamControllerMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.byobRequest` (lib.dom.d.ts line 30205).
+  fn byob_request(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::streams::readable_stream_byob_request::ReadableStreamByobRequest,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.desiredSize` (lib.dom.d.ts line 30211).
+  fn desired_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.close()` (lib.dom.d.ts line 30217).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::streams::readable_byte_stream_controller::ReadableByteStreamController,
+    >,
+> ReadableByteStreamControllerMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn byob_request(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::streams::readable_stream_byob_request::ReadableStreamByobRequest,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("byobRequest")
+  }
+  fn desired_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("desiredSize")
+  }
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
   }
 }

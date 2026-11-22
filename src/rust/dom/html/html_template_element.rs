@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `HTMLTemplateElement`.
 #[derive(Debug)]
@@ -95,5 +96,178 @@ impl crate::rust::instance_class::InstanceClass for HtmlTemplateElement {
         crate::domain::ts_module::lib_class::LibClass::HtmlTemplateElement,
       ),
     )
+  }
+}
+
+/// The generated members of `HTMLTemplateElement`, for every value whose type extends it. Call one by its full path
+/// (`HtmlTemplateElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait HtmlTemplateElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.content` (lib.dom.d.ts line 21316).
+  fn content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shadowRootClonable` (lib.dom.d.ts line 21322).
+  fn shadow_root_clonable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shadowRootClonable = value;` (lib.dom.d.ts line 21322).
+  fn set_shadow_root_clonable<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.shadowRootCustomElementRegistry` (lib.dom.d.ts line 21323).
+  fn shadow_root_custom_element_registry(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shadowRootCustomElementRegistry = value;` (lib.dom.d.ts line 21323).
+  fn set_shadow_root_custom_element_registry<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.shadowRootDelegatesFocus` (lib.dom.d.ts line 21329).
+  fn shadow_root_delegates_focus(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shadowRootDelegatesFocus = value;` (lib.dom.d.ts line 21329).
+  fn set_shadow_root_delegates_focus<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.shadowRootMode` (lib.dom.d.ts line 21335).
+  fn shadow_root_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shadowRootMode = value;` (lib.dom.d.ts line 21335).
+  fn set_shadow_root_mode<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.shadowRootSerializable` (lib.dom.d.ts line 21341).
+  fn shadow_root_serializable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shadowRootSerializable = value;` (lib.dom.d.ts line 21341).
+  fn set_shadow_root_serializable<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::html::html_template_element::HtmlTemplateElement>,
+> HtmlTemplateElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("content")
+  }
+  fn shadow_root_clonable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("shadowRootClonable")
+  }
+  fn set_shadow_root_clonable<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "shadowRootClonable", value)
+  }
+  fn shadow_root_custom_element_registry(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("shadowRootCustomElementRegistry")
+  }
+  fn set_shadow_root_custom_element_registry<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "shadowRootCustomElementRegistry", value)
+  }
+  fn shadow_root_delegates_focus(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("shadowRootDelegatesFocus")
+  }
+  fn set_shadow_root_delegates_focus<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "shadowRootDelegatesFocus", value)
+  }
+  fn shadow_root_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("shadowRootMode")
+  }
+  fn set_shadow_root_mode<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "shadowRootMode", value)
+  }
+  fn shadow_root_serializable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("shadowRootSerializable")
+  }
+  fn set_shadow_root_serializable<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "shadowRootSerializable", value)
   }
 }

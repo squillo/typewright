@@ -1,0 +1,153 @@
+//! The generated members of lib.dom.d.ts (TW-7 (c)-2): a member trait's read, write and calls print the member
+//! they name, and a type two owners offer one name on gets an inherent method that settles which one is meant.
+//!
+//! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
+//! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
+//! repository calls them; the prelude is for consumers. The pinned text was read against the program it should
+//! print before it was pinned, not blessed from the output.
+//!
+//! Revision History
+//! - 2026-11-21T22:51:49Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+
+// The crate's other dependencies are not exercised here; the house marker keeps
+// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
+extern crate hexser as _;
+extern crate proptest as _;
+extern crate serde_json as _;
+extern crate squillo_neutrality_guard as _;
+extern crate thiserror as _;
+extern crate trybuild as _;
+extern crate unicode_ident as _;
+extern crate unicode_normalization as _;
+// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
+#[cfg(feature = "syntax")]
+extern crate boa_ast as _;
+#[cfg(feature = "syntax")]
+extern crate boa_interner as _;
+#[cfg(feature = "syntax")]
+extern crate boa_parser as _;
+// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
+#[cfg(feature = "serde-trace")]
+extern crate serde as _;
+#[cfg(feature = "serde-trace")]
+extern crate serde_reflection as _;
+// The typed layer is used only by the gated tests.
+#[cfg(not(feature = "dom-all"))]
+extern crate typewright as _;
+
+/// The member trait program's TypeScript projection, byte for byte.
+#[cfg(feature = "dom-all")]
+const MEMBERS_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof HTMLDivElement)) {
+      return;
+    }
+    const name = target.className;
+    target.id = 'main';
+    const bare = target.hasAttributes();
+    const titled = target.hasAttribute('title');
+  }, true);
+})();
+"#;
+
+/// The shared method program's TypeScript projection, byte for byte.
+#[cfg(feature = "dom-all")]
+const SHARED_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof SVGPathElement)) {
+      return;
+    }
+    const length = target.getTotalLength();
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_member_traits_read_write_and_calls_print_the_members_they_name()
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
+  // Test: on a click target narrowed to the generated `HtmlDivElement`, `ElementMembers` (the trait of the hand
+  // `Element`, reached through `Extends<Element>`) reads `className`, writes `id`, and calls `hasAttributes()` with
+  // no argument and `hasAttribute('title')` with one, each printing the member it names. A full-path call takes the
+  // `Ex` the narrowed `Var` derefs to (`&*div`); a method call derefs it itself.
+  // Justification: a generated member is one primitive call; if its DOM name, its access or its argument list were
+  // wrong, the program would compile and print a different script.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let div = h
+            .guard_instance_of::<_, typewright::rust::dom::html::html_div_element::HtmlDivElement>(
+              &target,
+            )?;
+          let name = typewright::rust::dom::core::element::ElementMembers::class_name(&*div)?;
+          h.constant("name", &name)?;
+          let main = h.string("main");
+          typewright::rust::dom::core::element::ElementMembers::set_id(&*div, h, &main)?;
+          let bare = typewright::rust::dom::core::element::ElementMembers::has_attributes(&*div)?;
+          h.constant("bare", &bare)?;
+          let title = h.string("title");
+          let titled =
+            typewright::rust::dom::core::element::ElementMembers::has_attribute(&*div, &title)?;
+          h.constant("titled", &titled)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&module).ts(),
+    MEMBERS_TS
+  );
+  std::result::Result::Ok(())
+}
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_name_two_owners_offer_is_an_inherent_method_of_the_type_that_reaches_both()
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
+  // Test: `SVGPathElement` and `SVGGeometryElement` both declare `getTotalLength`, so a narrowed `SvgPathElement`
+  // calls it as a plain method (no trait in scope) and prints `target.getTotalLength()`.
+  // Justification: with both traits in scope through the prelude, the method call would be ambiguous; the inherent
+  // method is what settles it, and it must print the same member either trait does.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let path = h
+            .guard_instance_of::<_, typewright::rust::dom::svg::svg_path_element::SvgPathElement>(
+              &target,
+            )?;
+          let length = path.get_total_length()?;
+          h.constant("length", &length)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&module).ts(),
+    SHARED_TS
+  );
+  std::result::Result::Ok(())
+}

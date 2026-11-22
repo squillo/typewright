@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DeviceMotionEventRotationRate`.
 #[derive(Debug)]
@@ -20,3 +21,62 @@ impl crate::rust::ty::Ty for DeviceMotionEventRotationRate {
 }
 
 impl crate::rust::non_null::NonNull for DeviceMotionEventRotationRate {}
+
+/// The generated members of `DeviceMotionEventRotationRate`, for every value whose type extends it. Call one by its full path
+/// (`DeviceMotionEventRotationRateMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DeviceMotionEventRotationRateMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.alpha` (lib.dom.d.ts line 12473).
+  fn alpha(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.beta` (lib.dom.d.ts line 12479).
+  fn beta(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.gamma` (lib.dom.d.ts line 12485).
+  fn gamma(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::devices::device_motion_event_rotation_rate::DeviceMotionEventRotationRate,
+    >,
+> DeviceMotionEventRotationRateMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn alpha(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("alpha")
+  }
+  fn beta(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("beta")
+  }
+  fn gamma(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("gamma")
+  }
+}

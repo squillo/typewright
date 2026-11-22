@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `TouchEvent`.
 #[derive(Debug)]
@@ -34,5 +35,120 @@ impl crate::rust::instance_class::InstanceClass for TouchEvent {
         crate::domain::ts_module::lib_class::LibClass::TouchEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `TouchEvent`, for every value whose type extends it. Call one by its full path
+/// (`TouchEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait TouchEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.altKey` (lib.dom.d.ts line 37009).
+  fn alt_key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.changedTouches` (lib.dom.d.ts line 37015).
+  fn changed_touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::ui_events::touch_list::TouchList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ctrlKey` (lib.dom.d.ts line 37021).
+  fn ctrl_key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.metaKey` (lib.dom.d.ts line 37027).
+  fn meta_key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shiftKey` (lib.dom.d.ts line 37033).
+  fn shift_key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.targetTouches` (lib.dom.d.ts line 37039).
+  fn target_touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::ui_events::touch_list::TouchList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.touches` (lib.dom.d.ts line 37045).
+  fn touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::ui_events::touch_list::TouchList>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::ui_events::touch_event::TouchEvent>>
+  TouchEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn alt_key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("altKey")
+  }
+  fn changed_touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::ui_events::touch_list::TouchList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("changedTouches")
+  }
+  fn ctrl_key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ctrlKey")
+  }
+  fn meta_key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("metaKey")
+  }
+  fn shift_key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("shiftKey")
+  }
+  fn target_touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::ui_events::touch_list::TouchList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("targetTouches")
+  }
+  fn touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::ui_events::touch_list::TouchList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("touches")
   }
 }

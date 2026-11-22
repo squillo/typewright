@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `Navigation`.
 #[derive(Debug)]
@@ -32,5 +33,120 @@ impl crate::rust::instance_class::InstanceClass for Navigation {
         crate::domain::ts_module::lib_class::LibClass::Navigation,
       ),
     )
+  }
+}
+
+/// The generated members of `Navigation`, for every value whose type extends it. Call one by its full path
+/// (`NavigationMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigationMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.activation` (lib.dom.d.ts line 25430).
+  fn activation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::window::navigation_activation::NavigationActivation,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.canGoBack` (lib.dom.d.ts line 25436).
+  fn can_go_back(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.canGoForward` (lib.dom.d.ts line 25442).
+  fn can_go_forward(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.currentEntry` (lib.dom.d.ts line 25448).
+  fn current_entry(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.transition` (lib.dom.d.ts line 25462).
+  fn transition(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::window::navigation_transition::NavigationTransition,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::navigation::Navigation>>
+  NavigationMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn activation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::window::navigation_activation::NavigationActivation,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("activation")
+  }
+  fn can_go_back(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("canGoBack")
+  }
+  fn can_go_forward(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("canGoForward")
+  }
+  fn current_entry(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("currentEntry")
+  }
+  fn transition(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::window::navigation_transition::NavigationTransition,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("transition")
   }
 }

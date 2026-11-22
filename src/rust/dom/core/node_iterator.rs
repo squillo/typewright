@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `NodeIterator`.
 #[derive(Debug)]
@@ -30,5 +31,105 @@ impl crate::rust::instance_class::InstanceClass for NodeIterator {
         crate::domain::ts_module::lib_class::LibClass::NodeIterator,
       ),
     )
+  }
+}
+
+/// The generated members of `NodeIterator`, for every value whose type extends it. Call one by its full path
+/// (`NodeIteratorMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NodeIteratorMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.pointerBeforeReferenceNode` (lib.dom.d.ts line 26296).
+  fn pointer_before_reference_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.referenceNode` (lib.dom.d.ts line 26302).
+  fn reference_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.root` (lib.dom.d.ts line 26308).
+  fn root(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.whatToShow` (lib.dom.d.ts line 26314).
+  fn what_to_show(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.nextNode()` (lib.dom.d.ts line 26327).
+  fn next_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.previousNode()` (lib.dom.d.ts line 26333).
+  fn previous_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node_iterator::NodeIterator>>
+  NodeIteratorMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn pointer_before_reference_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pointerBeforeReferenceNode")
+  }
+  fn reference_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("referenceNode")
+  }
+  fn root(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("root")
+  }
+  fn what_to_show(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("whatToShow")
+  }
+  fn next_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("nextNode", std::vec::Vec::new(), &[])
+  }
+  fn previous_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("previousNode", std::vec::Vec::new(), &[])
   }
 }

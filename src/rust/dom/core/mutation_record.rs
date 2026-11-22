@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `MutationRecord`.
 #[derive(Debug)]
@@ -30,5 +31,135 @@ impl crate::rust::instance_class::InstanceClass for MutationRecord {
         crate::domain::ts_module::lib_class::LibClass::MutationRecord,
       ),
     )
+  }
+}
+
+/// The generated members of `MutationRecord`, for every value whose type extends it. Call one by its full path
+/// (`MutationRecordMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MutationRecordMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.addedNodes` (lib.dom.d.ts line 25203).
+  fn added_nodes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node_list::NodeList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.attributeName` (lib.dom.d.ts line 25209).
+  fn attribute_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.attributeNamespace` (lib.dom.d.ts line 25215).
+  fn attribute_namespace(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.nextSibling` (lib.dom.d.ts line 25221).
+  fn next_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oldValue` (lib.dom.d.ts line 25227).
+  fn old_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.previousSibling` (lib.dom.d.ts line 25233).
+  fn previous_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removedNodes` (lib.dom.d.ts line 25239).
+  fn removed_nodes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node_list::NodeList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.target` (lib.dom.d.ts line 25245).
+  fn target(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::mutation_record::MutationRecord>>
+  MutationRecordMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn added_nodes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node_list::NodeList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("addedNodes")
+  }
+  fn attribute_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("attributeName")
+  }
+  fn attribute_namespace(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("attributeNamespace")
+  }
+  fn next_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("nextSibling")
+  }
+  fn old_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oldValue")
+  }
+  fn previous_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("previousSibling")
+  }
+  fn removed_nodes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node_list::NodeList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("removedNodes")
+  }
+  fn target(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("target")
   }
 }

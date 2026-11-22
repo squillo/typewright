@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `GPUDevice`.
 #[derive(Debug)]
@@ -37,5 +38,90 @@ impl crate::rust::instance_class::InstanceClass for GpuDevice {
         crate::domain::ts_module::lib_class::LibClass::GpuDevice,
       ),
     )
+  }
+}
+
+/// The generated members of `GPUDevice`, for every value whose type extends it. Call one by its full path
+/// (`GpuDeviceMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuDeviceMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.adapterInfo` (lib.dom.d.ts line 15607).
+  fn adapter_info(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_adapter_info::GpuAdapterInfo>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.features` (lib.dom.d.ts line 15613).
+  fn features(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_supported_features::GpuSupportedFeatures>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.limits` (lib.dom.d.ts line 15619).
+  fn limits(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_supported_limits::GpuSupportedLimits>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.queue` (lib.dom.d.ts line 15633).
+  fn queue(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_queue::GpuQueue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.destroy()` (lib.dom.d.ts line 15723).
+  fn destroy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_device::GpuDevice>>
+  GpuDeviceMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn adapter_info(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_adapter_info::GpuAdapterInfo>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("adapterInfo")
+  }
+  fn features(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_supported_features::GpuSupportedFeatures>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("features")
+  }
+  fn limits(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_supported_limits::GpuSupportedLimits>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("limits")
+  }
+  fn queue(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_queue::GpuQueue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("queue")
+  }
+  fn destroy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("destroy", std::vec::Vec::new(), &[])
   }
 }

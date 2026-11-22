@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `MediaSource`.
 #[derive(Debug)]
@@ -31,6 +32,154 @@ impl crate::rust::instance_class::InstanceClass for MediaSource {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::MediaSource,
       ),
+    )
+  }
+}
+
+/// The generated members of `MediaSource`, for every value whose type extends it. Call one by its full path
+/// (`MediaSourceMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MediaSourceMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.activeSourceBuffers` (lib.dom.d.ts line 24488).
+  fn active_source_buffers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer_list::SourceBufferList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.duration` (lib.dom.d.ts line 24494).
+  fn duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.duration = value;` (lib.dom.d.ts line 24494).
+  fn set_duration<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.sourceBuffers` (lib.dom.d.ts line 24512).
+  fn source_buffers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer_list::SourceBufferList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.addSourceBuffer(type_)` (lib.dom.d.ts line 24518).
+  fn add_source_buffer(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer::SourceBuffer>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clearLiveSeekableRange()` (lib.dom.d.ts line 24524).
+  fn clear_live_seekable_range(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeSourceBuffer(source_buffer)` (lib.dom.d.ts line 24536).
+  fn remove_source_buffer(
+    &self,
+    source_buffer: &crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer::SourceBuffer>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setLiveSeekableRange(start, end)` (lib.dom.d.ts line 24542).
+  fn set_live_seekable_range(
+    &self,
+    start: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    end: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_source::MediaSource>>
+  MediaSourceMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn active_source_buffers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer_list::SourceBufferList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("activeSourceBuffers")
+  }
+  fn duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("duration")
+  }
+  fn set_duration<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "duration", value)
+  }
+  fn source_buffers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer_list::SourceBufferList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("sourceBuffers")
+  }
+  fn add_source_buffer(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer::SourceBuffer>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "addSourceBuffer",
+      std::vec![type_.expr().clone()],
+      type_.refs(),
+    )
+  }
+  fn clear_live_seekable_range(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("clearLiveSeekableRange", std::vec::Vec::new(), &[])
+  }
+  fn remove_source_buffer(
+    &self,
+    source_buffer: &crate::rust::ex::Ex<'s, crate::rust::dom::media::source_buffer::SourceBuffer>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "removeSourceBuffer",
+      std::vec![source_buffer.expr().clone()],
+      source_buffer.refs(),
+    )
+  }
+  fn set_live_seekable_range(
+    &self,
+    start: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    end: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setLiveSeekableRange",
+      std::vec![start.expr().clone(), end.expr().clone()],
+      &[start.refs(), end.refs()].concat(),
     )
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ImageTrackList`.
 #[derive(Debug)]
@@ -30,5 +31,68 @@ impl crate::rust::instance_class::InstanceClass for ImageTrackList {
         crate::domain::ts_module::lib_class::LibClass::ImageTrackList,
       ),
     )
+  }
+}
+
+/// The generated members of `ImageTrackList`, for every value whose type extends it. Call one by its full path
+/// (`ImageTrackListMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ImageTrackListMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.length` (lib.dom.d.ts line 22929).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.selectedIndex` (lib.dom.d.ts line 22941).
+  fn selected_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.selectedTrack` (lib.dom.d.ts line 22947).
+  fn selected_track(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::media::image_track::ImageTrack>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::media::image_track_list::ImageTrackList>,
+> ImageTrackListMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn selected_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("selectedIndex")
+  }
+  fn selected_track(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::media::image_track::ImageTrack>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("selectedTrack")
   }
 }

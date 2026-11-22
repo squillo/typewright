@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SpeechSynthesisEvent`.
 #[derive(Debug)]
@@ -32,5 +33,85 @@ impl crate::rust::instance_class::InstanceClass for SpeechSynthesisEvent {
         crate::domain::ts_module::lib_class::LibClass::SpeechSynthesisEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `SpeechSynthesisEvent`, for every value whose type extends it. Call one by its full path
+/// (`SpeechSynthesisEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SpeechSynthesisEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.charIndex` (lib.dom.d.ts line 35733).
+  fn char_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.charLength` (lib.dom.d.ts line 35739).
+  fn char_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.elapsedTime` (lib.dom.d.ts line 35745).
+  fn elapsed_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.utterance` (lib.dom.d.ts line 35757).
+  fn utterance(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::speech_synthesis_utterance::SpeechSynthesisUtterance,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::media::speech_synthesis_event::SpeechSynthesisEvent,
+    >,
+> SpeechSynthesisEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn char_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("charIndex")
+  }
+  fn char_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("charLength")
+  }
+  fn elapsed_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("elapsedTime")
+  }
+  fn utterance(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::speech_synthesis_utterance::SpeechSynthesisUtterance,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("utterance")
   }
 }

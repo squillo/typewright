@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `RTCPeerConnection`.
 #[derive(Debug)]
@@ -32,5 +33,258 @@ impl crate::rust::instance_class::InstanceClass for RtcPeerConnection {
         crate::domain::ts_module::lib_class::LibClass::RtcPeerConnection,
       ),
     )
+  }
+}
+
+/// The generated members of `RTCPeerConnection`, for every value whose type extends it. Call one by its full path
+/// (`RtcPeerConnectionMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait RtcPeerConnectionMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.canTrickleIceCandidates` (lib.dom.d.ts line 29415).
+  fn can_trickle_ice_candidates(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.currentLocalDescription` (lib.dom.d.ts line 29427).
+  fn current_local_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.currentRemoteDescription` (lib.dom.d.ts line 29433).
+  fn current_remote_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.localDescription` (lib.dom.d.ts line 29451).
+  fn local_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pendingLocalDescription` (lib.dom.d.ts line 29475).
+  fn pending_local_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pendingRemoteDescription` (lib.dom.d.ts line 29481).
+  fn pending_remote_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.remoteDescription` (lib.dom.d.ts line 29487).
+  fn remote_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.sctp` (lib.dom.d.ts line 29493).
+  fn sctp(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_sctp_transport::RtcSctpTransport,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.close()` (lib.dom.d.ts line 29525).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeTrack(sender)` (lib.dom.d.ts line 29583).
+  fn remove_track(
+    &self,
+    sender: &crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_rtp_sender::RtcRtpSender>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.restartIce()` (lib.dom.d.ts line 29589).
+  fn restart_ice(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_peer_connection::RtcPeerConnection>,
+> RtcPeerConnectionMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn can_trickle_ice_candidates(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("canTrickleIceCandidates")
+  }
+  fn current_local_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("currentLocalDescription")
+  }
+  fn current_remote_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("currentRemoteDescription")
+  }
+  fn local_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("localDescription")
+  }
+  fn pending_local_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pendingLocalDescription")
+  }
+  fn pending_remote_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pendingRemoteDescription")
+  }
+  fn remote_description(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescription,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("remoteDescription")
+  }
+  fn sctp(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_sctp_transport::RtcSctpTransport,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("sctp")
+  }
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
+  }
+  fn remove_track(
+    &self,
+    sender: &crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_rtp_sender::RtcRtpSender>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "removeTrack",
+      std::vec![sender.expr().clone()],
+      sender.refs(),
+    )
+  }
+  fn restart_ice(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("restartIce", std::vec::Vec::new(), &[])
   }
 }

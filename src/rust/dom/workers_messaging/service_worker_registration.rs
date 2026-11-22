@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ServiceWorkerRegistration`.
 #[derive(Debug)]
@@ -42,5 +43,149 @@ impl crate::rust::instance_class::InstanceClass for ServiceWorkerRegistration {
         crate::domain::ts_module::lib_class::LibClass::ServiceWorkerRegistration,
       ),
     )
+  }
+}
+
+/// The generated members of `ServiceWorkerRegistration`, for every value whose type extends it. Call one by its full path
+/// (`ServiceWorkerRegistrationMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ServiceWorkerRegistrationMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.active` (lib.dom.d.ts line 35190).
+  fn active(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::workers_messaging::service_worker::ServiceWorker,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.cookies` (lib.dom.d.ts line 35196).
+  #[cfg(feature = "dom-net")]
+  fn cookies(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::cookie_store_manager::CookieStoreManager>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.installing` (lib.dom.d.ts line 35202).
+  fn installing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::workers_messaging::service_worker::ServiceWorker,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.navigationPreload` (lib.dom.d.ts line 35208).
+  #[cfg(feature = "dom-window")]
+  fn navigation_preload(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::window::navigation_preload_manager::NavigationPreloadManager,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scope` (lib.dom.d.ts line 35216).
+  fn scope(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.waiting` (lib.dom.d.ts line 35228).
+  fn waiting(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::workers_messaging::service_worker::ServiceWorker,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::workers_messaging::service_worker_registration::ServiceWorkerRegistration,
+    >,
+> ServiceWorkerRegistrationMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn active(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::workers_messaging::service_worker::ServiceWorker,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("active")
+  }
+  #[cfg(feature = "dom-net")]
+  fn cookies(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::cookie_store_manager::CookieStoreManager>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cookies")
+  }
+  fn installing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::workers_messaging::service_worker::ServiceWorker,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("installing")
+  }
+  #[cfg(feature = "dom-window")]
+  fn navigation_preload(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::window::navigation_preload_manager::NavigationPreloadManager,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("navigationPreload")
+  }
+  fn scope(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scope")
+  }
+  fn waiting(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::workers_messaging::service_worker::ServiceWorker,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("waiting")
   }
 }

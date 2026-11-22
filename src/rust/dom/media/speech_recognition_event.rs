@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SpeechRecognitionEvent`.
 #[derive(Debug)]
@@ -32,5 +33,55 @@ impl crate::rust::instance_class::InstanceClass for SpeechRecognitionEvent {
         crate::domain::ts_module::lib_class::LibClass::SpeechRecognitionEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `SpeechRecognitionEvent`, for every value whose type extends it. Call one by its full path
+/// (`SpeechRecognitionEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SpeechRecognitionEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.resultIndex` (lib.dom.d.ts line 35558).
+  fn result_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.results` (lib.dom.d.ts line 35564).
+  fn results(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::speech_recognition_result_list::SpeechRecognitionResultList,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::media::speech_recognition_event::SpeechRecognitionEvent,
+    >,
+> SpeechRecognitionEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn result_index(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("resultIndex")
+  }
+  fn results(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::speech_recognition_result_list::SpeechRecognitionResultList,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("results")
   }
 }

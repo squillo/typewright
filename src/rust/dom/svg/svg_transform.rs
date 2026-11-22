@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGTransform`.
 #[derive(Debug)]
@@ -29,6 +30,166 @@ impl crate::rust::instance_class::InstanceClass for SvgTransform {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::SvgTransform,
       ),
+    )
+  }
+}
+
+/// The generated members of `SVGTransform`, for every value whose type extends it. Call one by its full path
+/// (`SvgTransformMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgTransformMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.angle` (lib.dom.d.ts line 34339).
+  fn angle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.matrix` (lib.dom.d.ts line 34345).
+  fn matrix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 34351).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setRotate(angle, cx, cy)` (lib.dom.d.ts line 34363).
+  fn set_rotate(
+    &self,
+    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cy: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setScale(sx, sy)` (lib.dom.d.ts line 34369).
+  fn set_scale(
+    &self,
+    sx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sy: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setSkewX(angle)` (lib.dom.d.ts line 34375).
+  fn set_skew_x(
+    &self,
+    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setSkewY(angle)` (lib.dom.d.ts line 34381).
+  fn set_skew_y(
+    &self,
+    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setTranslate(tx, ty)` (lib.dom.d.ts line 34387).
+  fn set_translate(
+    &self,
+    tx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    ty: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_transform::SvgTransform>>
+  SvgTransformMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn angle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("angle")
+  }
+  fn matrix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("matrix")
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
+  }
+  fn set_rotate(
+    &self,
+    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    cy: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setRotate",
+      std::vec![angle.expr().clone(), cx.expr().clone(), cy.expr().clone()],
+      &[angle.refs(), cx.refs(), cy.refs()].concat(),
+    )
+  }
+  fn set_scale(
+    &self,
+    sx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    sy: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setScale",
+      std::vec![sx.expr().clone(), sy.expr().clone()],
+      &[sx.refs(), sy.refs()].concat(),
+    )
+  }
+  fn set_skew_x(
+    &self,
+    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("setSkewX", std::vec![angle.expr().clone()], angle.refs())
+  }
+  fn set_skew_y(
+    &self,
+    angle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("setSkewY", std::vec![angle.expr().clone()], angle.refs())
+  }
+  fn set_translate(
+    &self,
+    tx: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    ty: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setTranslate",
+      std::vec![tx.expr().clone(), ty.expr().clone()],
+      &[tx.refs(), ty.refs()].concat(),
     )
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `HTMLTableElement`.
 #[derive(Debug)]
@@ -95,5 +96,307 @@ impl crate::rust::instance_class::InstanceClass for HtmlTableElement {
         crate::domain::ts_module::lib_class::LibClass::HtmlTableElement,
       ),
     )
+  }
+}
+
+/// The generated members of `HTMLTableElement`, for every value whose type extends it. Call one by its full path
+/// (`HtmlTableElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait HtmlTableElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.caption` (lib.dom.d.ts line 21020).
+  fn caption(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.caption = value;` (lib.dom.d.ts line 21020).
+  fn set_caption<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.tFoot` (lib.dom.d.ts line 21073).
+  fn t_foot(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.tFoot = value;` (lib.dom.d.ts line 21073).
+  fn set_t_foot<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.tHead` (lib.dom.d.ts line 21079).
+  fn t_head(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.tHead = value;` (lib.dom.d.ts line 21079).
+  fn set_t_head<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.createCaption()` (lib.dom.d.ts line 21092).
+  fn create_caption(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createTBody()` (lib.dom.d.ts line 21098).
+  fn create_t_body(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createTFoot()` (lib.dom.d.ts line 21104).
+  fn create_t_foot(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createTHead()` (lib.dom.d.ts line 21110).
+  fn create_t_head(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteCaption()` (lib.dom.d.ts line 21116).
+  fn delete_caption(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteRow(index)` (lib.dom.d.ts line 21122).
+  fn delete_row(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteTFoot()` (lib.dom.d.ts line 21128).
+  fn delete_t_foot(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteTHead()` (lib.dom.d.ts line 21134).
+  fn delete_t_head(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::html::html_table_element::HtmlTableElement>,
+> HtmlTableElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn caption(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("caption")
+  }
+  fn set_caption<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "caption", value)
+  }
+  fn t_foot(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("tFoot")
+  }
+  fn set_t_foot<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "tFoot", value)
+  }
+  fn t_head(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("tHead")
+  }
+  fn set_t_head<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+      >,
+    >,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "tHead", value)
+  }
+  fn create_caption(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createCaption", std::vec::Vec::new(), &[])
+  }
+  fn create_t_body(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createTBody", std::vec::Vec::new(), &[])
+  }
+  fn create_t_foot(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createTFoot", std::vec::Vec::new(), &[])
+  }
+  fn create_t_head(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createTHead", std::vec::Vec::new(), &[])
+  }
+  fn delete_caption(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("deleteCaption", std::vec::Vec::new(), &[])
+  }
+  fn delete_row(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("deleteRow", std::vec![index.expr().clone()], index.refs())
+  }
+  fn delete_t_foot(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("deleteTFoot", std::vec::Vec::new(), &[])
+  }
+  fn delete_t_head(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("deleteTHead", std::vec::Vec::new(), &[])
   }
 }

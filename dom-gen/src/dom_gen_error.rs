@@ -9,6 +9,7 @@
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Order`, appended last: the lib-name order ledger refuses a name.
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): `Areas` and `Format`, appended last: the area table refuses, and rustfmt over the generated Rust fails.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): `Exclusions` and `Members`, appended last: the exclusion table refuses, and two generated members of one owner fold to one name.
 
 /// A refusal from dom-gen.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -94,6 +95,19 @@ pub enum DomGenError {
   #[error("formatting the generated Rust: {reason}")]
   Format {
     /// What went wrong.
+    reason: std::string::String,
+  },
+  /// The exclusion table (`dom-gen/exclusions.toml`) does not parse, or an entry has no reason, is repeated, or
+  /// names no declaration of its kind.
+  #[error("the exclusion table: {reason}")]
+  Exclusions {
+    /// What is wrong with it.
+    reason: std::string::String,
+  },
+  /// Two generated members of one owner would have one Rust name.
+  #[error("the generated members: {reason}")]
+  Members {
+    /// Which members, and where.
     reason: std::string::String,
   },
 }

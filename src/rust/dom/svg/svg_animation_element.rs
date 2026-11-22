@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGAnimationElement`.
 #[derive(Debug)]
@@ -96,5 +97,155 @@ impl crate::rust::instance_class::InstanceClass for SvgAnimationElement {
         crate::domain::ts_module::lib_class::LibClass::SvgAnimationElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGAnimationElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgAnimationElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgAnimationElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.targetElement` (lib.dom.d.ts line 31263).
+  fn target_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::svg::svg_element::SvgElement>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.beginElement()` (lib.dom.d.ts line 31269).
+  fn begin_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.beginElementAt(offset)` (lib.dom.d.ts line 31275).
+  fn begin_element_at(
+    &self,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.endElement()` (lib.dom.d.ts line 31281).
+  fn end_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.endElementAt(offset)` (lib.dom.d.ts line 31287).
+  fn end_element_at(
+    &self,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getCurrentTime()` (lib.dom.d.ts line 31293).
+  fn get_current_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getSimpleDuration()` (lib.dom.d.ts line 31299).
+  fn get_simple_duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getStartTime()` (lib.dom.d.ts line 31305).
+  fn get_start_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_animation_element::SvgAnimationElement>,
+> SvgAnimationElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn target_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::svg::svg_element::SvgElement>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("targetElement")
+  }
+  fn begin_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("beginElement", std::vec::Vec::new(), &[])
+  }
+  fn begin_element_at(
+    &self,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "beginElementAt",
+      std::vec![offset.expr().clone()],
+      offset.refs(),
+    )
+  }
+  fn end_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("endElement", std::vec::Vec::new(), &[])
+  }
+  fn end_element_at(
+    &self,
+    offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "endElementAt",
+      std::vec![offset.expr().clone()],
+      offset.refs(),
+    )
+  }
+  fn get_current_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getCurrentTime", std::vec::Vec::new(), &[])
+  }
+  fn get_simple_duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getSimpleDuration", std::vec::Vec::new(), &[])
+  }
+  fn get_start_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getStartTime", std::vec::Vec::new(), &[])
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CanvasRect`.
 #[derive(Debug)]
@@ -20,3 +21,109 @@ impl crate::rust::ty::Ty for CanvasRect {
 }
 
 impl crate::rust::non_null::NonNull for CanvasRect {}
+
+/// The generated members of `CanvasRect`, for every value whose type extends it. Call one by its full path
+/// (`CanvasRectMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CanvasRectMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.clearRect(x, y, w, h)` (lib.dom.d.ts line 10424).
+  fn clear_rect(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    h: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fillRect(x, y, w, h)` (lib.dom.d.ts line 10426).
+  fn fill_rect(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    h: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.strokeRect(x, y, w, h)` (lib.dom.d.ts line 10428).
+  fn stroke_rect(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    h: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_rect::CanvasRect>>
+  CanvasRectMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn clear_rect(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    h: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "clearRect",
+      std::vec![
+        x.expr().clone(),
+        y.expr().clone(),
+        w.expr().clone(),
+        h.expr().clone()
+      ],
+      &[x.refs(), y.refs(), w.refs(), h.refs()].concat(),
+    )
+  }
+  fn fill_rect(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    h: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "fillRect",
+      std::vec![
+        x.expr().clone(),
+        y.expr().clone(),
+        w.expr().clone(),
+        h.expr().clone()
+      ],
+      &[x.refs(), y.refs(), w.refs(), h.refs()].concat(),
+    )
+  }
+  fn stroke_rect(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    w: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    h: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "strokeRect",
+      std::vec![
+        x.expr().clone(),
+        y.expr().clone(),
+        w.expr().clone(),
+        h.expr().clone()
+      ],
+      &[x.refs(), y.refs(), w.refs(), h.refs()].concat(),
+    )
+  }
+}

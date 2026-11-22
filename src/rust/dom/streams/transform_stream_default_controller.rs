@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `TransformStreamDefaultController`.
 #[derive(Debug)]
@@ -31,4 +32,34 @@ impl crate::rust::instance_class::InstanceClass for TransformStreamDefaultContro
       ),
     )
   }
+}
+
+/// The generated members of `TransformStreamDefaultController`, for every value whose type extends it. Call one by its full path
+/// (`TransformStreamDefaultControllerMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait TransformStreamDefaultControllerMembers<'s>:
+  crate::rust::member_seal::MemberSeal
+{
+  /// `self.desiredSize` (lib.dom.d.ts line 37134).
+  fn desired_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.terminate()` (lib.dom.d.ts line 37152).
+  fn terminate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::streams::transform_stream_default_controller::TransformStreamDefaultController>> TransformStreamDefaultControllerMembers<'s> for crate::rust::ex::Ex<'s, I> {
+fn desired_size(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>, crate::error::build_error::BuildError> {
+self.read_member("desiredSize")
+}
+fn terminate(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>, crate::error::build_error::BuildError> {
+self.call_method("terminate", std::vec::Vec::new(), &[])
+}
 }

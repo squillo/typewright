@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `StylePropertyMap`.
 #[derive(Debug)]
@@ -36,6 +37,54 @@ impl crate::rust::instance_class::InstanceClass for StylePropertyMap {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::StylePropertyMap,
       ),
+    )
+  }
+}
+
+/// The generated members of `StylePropertyMap`, for every value whose type extends it. Call one by its full path
+/// (`StylePropertyMapMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait StylePropertyMapMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.clear()` (lib.dom.d.ts line 36072).
+  fn clear(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.delete(property)` (lib.dom.d.ts line 36078).
+  fn delete(
+    &self,
+    property: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::css::style_property_map::StylePropertyMap>,
+> StylePropertyMapMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn clear(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("clear", std::vec::Vec::new(), &[])
+  }
+  fn delete(
+    &self,
+    property: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "delete",
+      std::vec![property.expr().clone()],
+      property.refs(),
     )
   }
 }

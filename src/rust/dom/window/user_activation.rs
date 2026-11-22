@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `UserActivation`.
 #[derive(Debug)]
@@ -30,5 +31,47 @@ impl crate::rust::instance_class::InstanceClass for UserActivation {
         crate::domain::ts_module::lib_class::LibClass::UserActivation,
       ),
     )
+  }
+}
+
+/// The generated members of `UserActivation`, for every value whose type extends it. Call one by its full path
+/// (`UserActivationMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait UserActivationMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.hasBeenActive` (lib.dom.d.ts line 37582).
+  fn has_been_active(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isActive` (lib.dom.d.ts line 37588).
+  fn is_active(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::window::user_activation::UserActivation>,
+> UserActivationMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn has_been_active(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("hasBeenActive")
+  }
+  fn is_active(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("isActive")
   }
 }

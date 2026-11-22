@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CSSPageRule`.
 #[derive(Debug)]
@@ -37,5 +38,71 @@ impl crate::rust::instance_class::InstanceClass for CssPageRule {
         crate::domain::ts_module::lib_class::LibClass::CssPageRule,
       ),
     )
+  }
+}
+
+/// The generated members of `CSSPageRule`, for every value whose type extends it. Call one by its full path
+/// (`CssPageRuleMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CssPageRuleMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.selectorText` (lib.dom.d.ts line 6025).
+  fn selector_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.selectorText = value;` (lib.dom.d.ts line 6025).
+  fn set_selector_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.style` (lib.dom.d.ts line 6031).
+  fn style(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_page_descriptors::CssPageDescriptors>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.style = value;` (lib.dom.d.ts line 6031).
+  fn set_style<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_page_rule::CssPageRule>>
+  CssPageRuleMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn selector_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("selectorText")
+  }
+  fn set_selector_text<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "selectorText", value)
+  }
+  fn style(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_page_descriptors::CssPageDescriptors>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("style")
+  }
+  fn set_style<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "style", value)
   }
 }

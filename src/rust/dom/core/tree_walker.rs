@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `TreeWalker`.
 #[derive(Debug)]
@@ -30,5 +31,178 @@ impl crate::rust::instance_class::InstanceClass for TreeWalker {
         crate::domain::ts_module::lib_class::LibClass::TreeWalker,
       ),
     )
+  }
+}
+
+/// The generated members of `TreeWalker`, for every value whose type extends it. Call one by its full path
+/// (`TreeWalkerMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait TreeWalkerMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.currentNode` (lib.dom.d.ts line 37202).
+  fn current_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.currentNode = value;` (lib.dom.d.ts line 37202).
+  fn set_current_node<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.root` (lib.dom.d.ts line 37214).
+  fn root(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.whatToShow` (lib.dom.d.ts line 37220).
+  fn what_to_show(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.firstChild()` (lib.dom.d.ts line 37226).
+  fn first_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lastChild()` (lib.dom.d.ts line 37232).
+  fn last_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.nextNode()` (lib.dom.d.ts line 37238).
+  fn next_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.nextSibling()` (lib.dom.d.ts line 37244).
+  fn next_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.parentNode()` (lib.dom.d.ts line 37250).
+  fn parent_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.previousNode()` (lib.dom.d.ts line 37256).
+  fn previous_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.previousSibling()` (lib.dom.d.ts line 37262).
+  fn previous_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::tree_walker::TreeWalker>>
+  TreeWalkerMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn current_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("currentNode")
+  }
+  fn set_current_node<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "currentNode", value)
+  }
+  fn root(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("root")
+  }
+  fn what_to_show(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("whatToShow")
+  }
+  fn first_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("firstChild", std::vec::Vec::new(), &[])
+  }
+  fn last_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("lastChild", std::vec::Vec::new(), &[])
+  }
+  fn next_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("nextNode", std::vec::Vec::new(), &[])
+  }
+  fn next_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("nextSibling", std::vec::Vec::new(), &[])
+  }
+  fn parent_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("parentNode", std::vec::Vec::new(), &[])
+  }
+  fn previous_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("previousNode", std::vec::Vec::new(), &[])
+  }
+  fn previous_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("previousSibling", std::vec::Vec::new(), &[])
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `GPUDebugCommandsMixin`.
 #[derive(Debug)]
@@ -20,3 +21,74 @@ impl crate::rust::ty::Ty for GpuDebugCommandsMixin {
 }
 
 impl crate::rust::non_null::NonNull for GpuDebugCommandsMixin {}
+
+/// The generated members of `GPUDebugCommandsMixin`, for every value whose type extends it. Call one by its full path
+/// (`GpuDebugCommandsMixinMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuDebugCommandsMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.insertDebugMarker(marker_label)` (lib.dom.d.ts line 15584).
+  fn insert_debug_marker(
+    &self,
+    marker_label: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.popDebugGroup()` (lib.dom.d.ts line 15586).
+  fn pop_debug_group(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pushDebugGroup(group_label)` (lib.dom.d.ts line 15588).
+  fn push_debug_group(
+    &self,
+    group_label: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webgpu::gpu_debug_commands_mixin::GpuDebugCommandsMixin,
+    >,
+> GpuDebugCommandsMixinMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn insert_debug_marker(
+    &self,
+    marker_label: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "insertDebugMarker",
+      std::vec![marker_label.expr().clone()],
+      marker_label.refs(),
+    )
+  }
+  fn pop_debug_group(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("popDebugGroup", std::vec::Vec::new(), &[])
+  }
+  fn push_debug_group(
+    &self,
+    group_label: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "pushDebugGroup",
+      std::vec![group_label.expr().clone()],
+      group_label.refs(),
+    )
+  }
+}

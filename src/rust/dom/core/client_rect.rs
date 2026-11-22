@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ClientRect`.
 #[derive(Debug)]
@@ -26,4 +27,51 @@ impl crate::rust::extends::Extends<crate::rust::dom::core::dom_rect::DomRect> fo
 impl crate::rust::extends::Extends<crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>
   for ClientRect
 {
+}
+
+impl<'s> crate::rust::ex::Ex<'s, crate::rust::dom::core::client_rect::ClientRect> {
+  /// `self.height` (lib.dom.d.ts line 11961).
+  ///
+  /// Offered by `DOMRect` and `DOMRectReadOnly`; this settles which one a method call means.
+  pub fn height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("height")
+  }
+  /// `self.width` (lib.dom.d.ts line 11967).
+  ///
+  /// Offered by `DOMRect` and `DOMRectReadOnly`; this settles which one a method call means.
+  pub fn width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("width")
+  }
+  /// `self.x` (lib.dom.d.ts line 11973).
+  ///
+  /// Offered by `DOMRect` and `DOMRectReadOnly`; this settles which one a method call means.
+  pub fn x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("x")
+  }
+  /// `self.y` (lib.dom.d.ts line 11979).
+  ///
+  /// Offered by `DOMRect` and `DOMRectReadOnly`; this settles which one a method call means.
+  pub fn y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("y")
+  }
 }

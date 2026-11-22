@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `VideoFrame`.
 #[derive(Debug)]
@@ -30,5 +31,177 @@ impl crate::rust::instance_class::InstanceClass for VideoFrame {
         crate::domain::ts_module::lib_class::LibClass::VideoFrame,
       ),
     )
+  }
+}
+
+/// The generated members of `VideoFrame`, for every value whose type extends it. Call one by its full path
+/// (`VideoFrameMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait VideoFrameMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.codedHeight` (lib.dom.d.ts line 37977).
+  fn coded_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.codedRect` (lib.dom.d.ts line 37983).
+  fn coded_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.codedWidth` (lib.dom.d.ts line 37989).
+  fn coded_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.colorSpace` (lib.dom.d.ts line 37995).
+  fn color_space(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webcodecs::video_color_space::VideoColorSpace>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.displayHeight` (lib.dom.d.ts line 38001).
+  fn display_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.displayWidth` (lib.dom.d.ts line 38007).
+  fn display_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.duration` (lib.dom.d.ts line 38013).
+  fn duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.timestamp` (lib.dom.d.ts line 38025).
+  fn timestamp(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.visibleRect` (lib.dom.d.ts line 38031).
+  fn visible_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.close()` (lib.dom.d.ts line 38049).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webcodecs::video_frame::VideoFrame>>
+  VideoFrameMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn coded_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("codedHeight")
+  }
+  fn coded_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("codedRect")
+  }
+  fn coded_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("codedWidth")
+  }
+  fn color_space(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webcodecs::video_color_space::VideoColorSpace>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("colorSpace")
+  }
+  fn display_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("displayHeight")
+  }
+  fn display_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("displayWidth")
+  }
+  fn duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("duration")
+  }
+  fn timestamp(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("timestamp")
+  }
+  fn visible_rect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("visibleRect")
+  }
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
   }
 }

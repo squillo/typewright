@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DeviceMotionEventAcceleration`.
 #[derive(Debug)]
@@ -20,3 +21,62 @@ impl crate::rust::ty::Ty for DeviceMotionEventAcceleration {
 }
 
 impl crate::rust::non_null::NonNull for DeviceMotionEventAcceleration {}
+
+/// The generated members of `DeviceMotionEventAcceleration`, for every value whose type extends it. Call one by its full path
+/// (`DeviceMotionEventAccelerationMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DeviceMotionEventAccelerationMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.x` (lib.dom.d.ts line 12446).
+  fn x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.y` (lib.dom.d.ts line 12452).
+  fn y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.z` (lib.dom.d.ts line 12458).
+  fn z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::devices::device_motion_event_acceleration::DeviceMotionEventAcceleration,
+    >,
+> DeviceMotionEventAccelerationMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("x")
+  }
+  fn y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("y")
+  }
+  fn z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("z")
+  }
+}

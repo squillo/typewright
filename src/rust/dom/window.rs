@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
 
 pub mod bar_prop;
 pub mod before_unload_event;
@@ -138,5 +139,793 @@ impl crate::rust::instance_class::InstanceClass for Window {
         crate::domain::ts_module::lib_class::LibClass::Window,
       ),
     )
+  }
+}
+
+/// The generated members of `Window`, for every value whose type extends it. Call one by its full path
+/// (`WindowMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait WindowMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.closed` (lib.dom.d.ts line 41184).
+  fn closed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.cookieStore` (lib.dom.d.ts line 41190).
+  #[cfg(feature = "dom-net")]
+  fn cookie_store(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::cookie_store::CookieStore>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.customElements` (lib.dom.d.ts line 41196).
+  #[cfg(feature = "dom-html")]
+  fn custom_elements(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::custom_element_registry::CustomElementRegistry>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.devicePixelRatio` (lib.dom.d.ts line 41202).
+  fn device_pixel_ratio(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.document` (lib.dom.d.ts line 41208).
+  fn document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.frameElement` (lib.dom.d.ts line 41228).
+  fn frame_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.frames` (lib.dom.d.ts line 41234).
+  fn frames(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::Window>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.history` (lib.dom.d.ts line 41240).
+  fn history(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::history::History>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.innerHeight` (lib.dom.d.ts line 41246).
+  fn inner_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.innerWidth` (lib.dom.d.ts line 41252).
+  fn inner_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.length` (lib.dom.d.ts line 41258).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.location` (lib.dom.d.ts line 41264).
+  fn location(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::location::Location>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.locationbar` (lib.dom.d.ts line 41271).
+  fn locationbar(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.menubar` (lib.dom.d.ts line 41277).
+  fn menubar(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.name = value;` (lib.dom.d.ts line 41283).
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.navigation` (lib.dom.d.ts line 41289).
+  fn navigation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation::Navigation>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.navigator` (lib.dom.d.ts line 41295).
+  fn navigator(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigator::Navigator>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.originAgentCluster` (lib.dom.d.ts line 41338).
+  fn origin_agent_cluster(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.outerHeight` (lib.dom.d.ts line 41344).
+  fn outer_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.outerWidth` (lib.dom.d.ts line 41350).
+  fn outer_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pageXOffset` (lib.dom.d.ts line 41352).
+  fn page_x_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pageYOffset` (lib.dom.d.ts line 41354).
+  fn page_y_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.parent` (lib.dom.d.ts line 41360).
+  fn parent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::Window>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.personalbar` (lib.dom.d.ts line 41366).
+  fn personalbar(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.screen` (lib.dom.d.ts line 41372).
+  fn screen(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::screen::Screen>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.screenLeft` (lib.dom.d.ts line 41378).
+  fn screen_left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.screenTop` (lib.dom.d.ts line 41384).
+  fn screen_top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.screenX` (lib.dom.d.ts line 41390).
+  fn screen_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.screenY` (lib.dom.d.ts line 41396).
+  fn screen_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollX` (lib.dom.d.ts line 41402).
+  fn scroll_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollY` (lib.dom.d.ts line 41408).
+  fn scroll_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollbars` (lib.dom.d.ts line 41414).
+  fn scrollbars(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.speechSynthesis` (lib.dom.d.ts line 41426).
+  #[cfg(feature = "dom-media")]
+  fn speech_synthesis(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::speech_synthesis::SpeechSynthesis>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.statusbar` (lib.dom.d.ts line 41439).
+  fn statusbar(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.toolbar` (lib.dom.d.ts line 41445).
+  fn toolbar(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.top` (lib.dom.d.ts line 41451).
+  fn top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::window::Window>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.visualViewport` (lib.dom.d.ts line 41457).
+  fn visual_viewport(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::window::visual_viewport::VisualViewport>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.cancelIdleCallback(handle)` (lib.dom.d.ts line 41482).
+  fn cancel_idle_callback(
+    &self,
+    handle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.close()` (lib.dom.d.ts line 41495).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.focus()` (lib.dom.d.ts line 41507).
+  fn focus(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getSelection()` (lib.dom.d.ts line 41519).
+  fn get_selection(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::selection::Selection>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.matchMedia(query)` (lib.dom.d.ts line 41525).
+  #[cfg(feature = "dom-css")]
+  fn match_media(
+    &self,
+    query: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::media_query_list::MediaQueryList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.moveBy(x, y)` (lib.dom.d.ts line 41531).
+  fn move_by(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.moveTo(x, y)` (lib.dom.d.ts line 41537).
+  fn move_to(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.print()` (lib.dom.d.ts line 41556).
+  fn print(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.resizeBy(x, y)` (lib.dom.d.ts line 41581).
+  fn resize_by(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.resizeTo(width, height)` (lib.dom.d.ts line 41587).
+  fn resize_to(
+    &self,
+    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.stop()` (lib.dom.d.ts line 41614).
+  fn stop(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> WindowMembers<'s>
+  for crate::rust::ex::Ex<'s, I>
+{
+  fn closed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("closed")
+  }
+  #[cfg(feature = "dom-net")]
+  fn cookie_store(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::cookie_store::CookieStore>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cookieStore")
+  }
+  #[cfg(feature = "dom-html")]
+  fn custom_elements(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::custom_element_registry::CustomElementRegistry>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("customElements")
+  }
+  fn device_pixel_ratio(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("devicePixelRatio")
+  }
+  fn document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("document")
+  }
+  fn frame_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("frameElement")
+  }
+  fn frames(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::Window>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("frames")
+  }
+  fn history(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::history::History>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("history")
+  }
+  fn inner_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("innerHeight")
+  }
+  fn inner_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("innerWidth")
+  }
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn location(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::location::Location>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("location")
+  }
+  fn locationbar(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("locationbar")
+  }
+  fn menubar(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("menubar")
+  }
+  fn set_name<R: crate::rust::ty::Ty, At: crate::rust::place::Place>(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "name", value)
+  }
+  fn navigation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation::Navigation>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("navigation")
+  }
+  fn navigator(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigator::Navigator>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("navigator")
+  }
+  fn origin_agent_cluster(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("originAgentCluster")
+  }
+  fn outer_height(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("outerHeight")
+  }
+  fn outer_width(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("outerWidth")
+  }
+  fn page_x_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pageXOffset")
+  }
+  fn page_y_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pageYOffset")
+  }
+  fn parent(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::Window>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("parent")
+  }
+  fn personalbar(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("personalbar")
+  }
+  fn screen(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::screen::Screen>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("screen")
+  }
+  fn screen_left(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("screenLeft")
+  }
+  fn screen_top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("screenTop")
+  }
+  fn screen_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("screenX")
+  }
+  fn screen_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("screenY")
+  }
+  fn scroll_x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scrollX")
+  }
+  fn scroll_y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scrollY")
+  }
+  fn scrollbars(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scrollbars")
+  }
+  #[cfg(feature = "dom-media")]
+  fn speech_synthesis(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::speech_synthesis::SpeechSynthesis>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("speechSynthesis")
+  }
+  fn statusbar(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("statusbar")
+  }
+  fn toolbar(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("toolbar")
+  }
+  fn top(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::window::Window>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("top")
+  }
+  fn visual_viewport(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::window::visual_viewport::VisualViewport>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("visualViewport")
+  }
+  fn cancel_idle_callback(
+    &self,
+    handle: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "cancelIdleCallback",
+      std::vec![handle.expr().clone()],
+      handle.refs(),
+    )
+  }
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
+  }
+  fn focus(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("focus", std::vec::Vec::new(), &[])
+  }
+  fn get_selection(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::selection::Selection>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getSelection", std::vec::Vec::new(), &[])
+  }
+  #[cfg(feature = "dom-css")]
+  fn match_media(
+    &self,
+    query: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::media_query_list::MediaQueryList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("matchMedia", std::vec![query.expr().clone()], query.refs())
+  }
+  fn move_by(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "moveBy",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  fn move_to(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "moveTo",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  fn print(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("print", std::vec::Vec::new(), &[])
+  }
+  fn resize_by(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "resizeBy",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  fn resize_to(
+    &self,
+    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "resizeTo",
+      std::vec![width.expr().clone(), height.expr().clone()],
+      &[width.refs(), height.refs()].concat(),
+    )
+  }
+  fn stop(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("stop", std::vec::Vec::new(), &[])
   }
 }

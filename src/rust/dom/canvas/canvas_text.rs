@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CanvasText`.
 #[derive(Debug)]
@@ -20,3 +21,30 @@ impl crate::rust::ty::Ty for CanvasText {
 }
 
 impl crate::rust::non_null::NonNull for CanvasText {}
+
+/// The generated members of `CanvasText`, for every value whose type extends it. Call one by its full path
+/// (`CanvasTextMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CanvasTextMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.measureText(text)` (lib.dom.d.ts line 10481).
+  fn measure_text(
+    &self,
+    text: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::text_metrics::TextMetrics>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_text::CanvasText>>
+  CanvasTextMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn measure_text(
+    &self,
+    text: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::text_metrics::TextMetrics>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("measureText", std::vec![text.expr().clone()], text.refs())
+  }
+}

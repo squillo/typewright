@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SpeechRecognitionResult`.
 #[derive(Debug)]
@@ -30,5 +31,72 @@ impl crate::rust::instance_class::InstanceClass for SpeechRecognitionResult {
         crate::domain::ts_module::lib_class::LibClass::SpeechRecognitionResult,
       ),
     )
+  }
+}
+
+/// The generated members of `SpeechRecognitionResult`, for every value whose type extends it. Call one by its full path
+/// (`SpeechRecognitionResultMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SpeechRecognitionResultMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.isFinal` (lib.dom.d.ts line 35584).
+  fn is_final(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.length` (lib.dom.d.ts line 35590).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.item(index)` (lib.dom.d.ts line 35596).
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::speech_recognition_alternative::SpeechRecognitionAlternative,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::media::speech_recognition_result::SpeechRecognitionResult,
+    >,
+> SpeechRecognitionResultMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn is_final(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("isFinal")
+  }
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::speech_recognition_alternative::SpeechRecognitionAlternative,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("item", std::vec![index.expr().clone()], index.refs())
   }
 }

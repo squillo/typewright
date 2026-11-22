@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `PerformanceEntry`.
 #[derive(Debug)]
@@ -30,5 +31,62 @@ impl crate::rust::instance_class::InstanceClass for PerformanceEntry {
         crate::domain::ts_module::lib_class::LibClass::PerformanceEntry,
       ),
     )
+  }
+}
+
+/// The generated members of `PerformanceEntry`, for every value whose type extends it. Call one by its full path
+/// (`PerformanceEntryMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PerformanceEntryMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.duration` (lib.dom.d.ts line 27562).
+  fn duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.entryType` (lib.dom.d.ts line 27568).
+  fn entry_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.startTime` (lib.dom.d.ts line 27580).
+  fn start_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::performance::performance_entry::PerformanceEntry>,
+> PerformanceEntryMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("duration")
+  }
+  fn entry_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("entryType")
+  }
+  fn start_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("startTime")
   }
 }

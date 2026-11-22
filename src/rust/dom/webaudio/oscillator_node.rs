@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `OscillatorNode`.
 #[derive(Debug)]
@@ -43,6 +44,75 @@ impl crate::rust::instance_class::InstanceClass for OscillatorNode {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::OscillatorNode,
       ),
+    )
+  }
+}
+
+/// The generated members of `OscillatorNode`, for every value whose type extends it. Call one by its full path
+/// (`OscillatorNodeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait OscillatorNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.detune` (lib.dom.d.ts line 26814).
+  fn detune(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.frequency` (lib.dom.d.ts line 26820).
+  fn frequency(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setPeriodicWave(periodic_wave)` (lib.dom.d.ts line 26832).
+  fn set_periodic_wave(
+    &self,
+    periodic_wave: &crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webaudio::periodic_wave::PeriodicWave,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webaudio::oscillator_node::OscillatorNode>,
+> OscillatorNodeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn detune(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("detune")
+  }
+  fn frequency(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_param::AudioParam>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("frequency")
+  }
+  fn set_periodic_wave(
+    &self,
+    periodic_wave: &crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webaudio::periodic_wave::PeriodicWave,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setPeriodicWave",
+      std::vec![periodic_wave.expr().clone()],
+      periodic_wave.refs(),
     )
   }
 }

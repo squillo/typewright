@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `FileSystem`.
 #[derive(Debug)]
@@ -30,5 +31,36 @@ impl crate::rust::instance_class::InstanceClass for FileSystem {
         crate::domain::ts_module::lib_class::LibClass::FileSystem,
       ),
     )
+  }
+}
+
+/// The generated members of `FileSystem`, for every value whose type extends it. Call one by its full path
+/// (`FileSystemMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait FileSystemMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.root` (lib.dom.d.ts line 14581).
+  fn root(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::files_storage::file_system_directory_entry::FileSystemDirectoryEntry,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::files_storage::file_system::FileSystem>>
+  FileSystemMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn root(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::files_storage::file_system_directory_entry::FileSystemDirectoryEntry,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("root")
   }
 }

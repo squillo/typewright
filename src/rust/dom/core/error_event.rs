@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `ErrorEvent`.
 #[derive(Debug)]
@@ -32,5 +33,75 @@ impl crate::rust::instance_class::InstanceClass for ErrorEvent {
         crate::domain::ts_module::lib_class::LibClass::ErrorEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `ErrorEvent`, for every value whose type extends it. Call one by its full path
+/// (`ErrorEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ErrorEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.colno` (lib.dom.d.ts line 14121).
+  fn colno(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.filename` (lib.dom.d.ts line 14133).
+  fn filename(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lineno` (lib.dom.d.ts line 14139).
+  fn lineno(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.message` (lib.dom.d.ts line 14145).
+  fn message(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::error_event::ErrorEvent>>
+  ErrorEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn colno(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("colno")
+  }
+  fn filename(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("filename")
+  }
+  fn lineno(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("lineno")
+  }
+  fn message(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("message")
   }
 }

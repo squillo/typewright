@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `RTCDataChannelEvent`.
 #[derive(Debug)]
@@ -32,5 +33,34 @@ impl crate::rust::instance_class::InstanceClass for RtcDataChannelEvent {
         crate::domain::ts_module::lib_class::LibClass::RtcDataChannelEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `RTCDataChannelEvent`, for every value whose type extends it. Call one by its full path
+/// (`RtcDataChannelEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait RtcDataChannelEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.channel` (lib.dom.d.ts line 29057).
+  fn channel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_data_channel::RtcDataChannel>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webrtc::rtc_data_channel_event::RtcDataChannelEvent,
+    >,
+> RtcDataChannelEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn channel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_data_channel::RtcDataChannel>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("channel")
   }
 }

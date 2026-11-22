@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `WebTransportBidirectionalStream`.
 #[derive(Debug)]
@@ -30,5 +31,53 @@ impl crate::rust::instance_class::InstanceClass for WebTransportBidirectionalStr
         crate::domain::ts_module::lib_class::LibClass::WebTransportBidirectionalStream,
       ),
     )
+  }
+}
+
+/// The generated members of `WebTransportBidirectionalStream`, for every value whose type extends it. Call one by its full path
+/// (`WebTransportBidirectionalStreamMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait WebTransportBidirectionalStreamMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.readable` (lib.dom.d.ts line 41018).
+  #[cfg(feature = "dom-streams")]
+  fn readable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::streams::readable_stream::ReadableStream>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.writable` (lib.dom.d.ts line 41024).
+  #[cfg(feature = "dom-streams")]
+  fn writable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::streams::writable_stream::WritableStream>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::net::web_transport_bidirectional_stream::WebTransportBidirectionalStream,
+    >,
+> WebTransportBidirectionalStreamMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-streams")]
+  fn readable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::streams::readable_stream::ReadableStream>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("readable")
+  }
+  #[cfg(feature = "dom-streams")]
+  fn writable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::streams::writable_stream::WritableStream>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("writable")
   }
 }

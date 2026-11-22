@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `GPUCommandEncoder`.
 #[derive(Debug)]
@@ -41,6 +42,60 @@ impl crate::rust::instance_class::InstanceClass for GpuCommandEncoder {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::GpuCommandEncoder,
       ),
+    )
+  }
+}
+
+/// The generated members of `GPUCommandEncoder`, for every value whose type extends it. Call one by its full path
+/// (`GpuCommandEncoderMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuCommandEncoderMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.resolveQuerySet(query_set, first_query, query_count, destination, destination_offset)` (lib.dom.d.ts line 15452).
+  fn resolve_query_set(
+    &self,
+    query_set: &crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_query_set::GpuQuerySet>,
+    first_query: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    query_count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    destination: &crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    destination_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_command_encoder::GpuCommandEncoder>,
+> GpuCommandEncoderMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn resolve_query_set(
+    &self,
+    query_set: &crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_query_set::GpuQuerySet>,
+    first_query: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    query_count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    destination: &crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    destination_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "resolveQuerySet",
+      std::vec![
+        query_set.expr().clone(),
+        first_query.expr().clone(),
+        query_count.expr().clone(),
+        destination.expr().clone(),
+        destination_offset.expr().clone()
+      ],
+      &[
+        query_set.refs(),
+        first_query.refs(),
+        query_count.refs(),
+        destination.refs(),
+        destination_offset.refs(),
+      ]
+      .concat(),
     )
   }
 }

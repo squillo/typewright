@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): `every_value`, appended last: the methods every `Ex` or `Var` has.
 
 /// The hand markers, members, event keys, listener target and `DomInterface` table, as read from the source.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -16,4 +17,8 @@ pub struct HandSurface {
   pub listener_target: std::option::Option<std::string::String>,
   /// The `DomInterface` variants, in declaration order.
   pub dom_interfaces: std::vec::Vec<crate::hand_dom_interface::HandDomInterface>,
+  /// The names of the methods every `Ex` or every `Var` has (an impl for `Ex<'s, T>` or `Var<'s, T>` whose `T` has
+  /// no `Extends` bound, its trait impls included), sorted, each once: a generated member of one of these names
+  /// would be shadowed by it.
+  pub every_value: std::collections::BTreeSet<std::string::String>,
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DataTransfer`.
 #[derive(Debug)]
@@ -29,6 +30,119 @@ impl crate::rust::instance_class::InstanceClass for DataTransfer {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::DataTransfer,
       ),
+    )
+  }
+}
+
+/// The generated members of `DataTransfer`, for every value whose type extends it. Call one by its full path
+/// (`DataTransferMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DataTransferMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.files` (lib.dom.d.ts line 12234).
+  #[cfg(feature = "dom-files-storage")]
+  fn files(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::files_storage::file_list::FileList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.items` (lib.dom.d.ts line 12240).
+  fn items(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::ui_events::data_transfer_item_list::DataTransferItemList,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getData(format)` (lib.dom.d.ts line 12258).
+  fn get_data(
+    &self,
+    format: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setData(format, data)` (lib.dom.d.ts line 12264).
+  fn set_data(
+    &self,
+    format: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setDragImage(image, x, y)` (lib.dom.d.ts line 12270).
+  fn set_drag_image(
+    &self,
+    image: &crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::ui_events::data_transfer::DataTransfer>>
+  DataTransferMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-files-storage")]
+  fn files(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::files_storage::file_list::FileList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("files")
+  }
+  fn items(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::ui_events::data_transfer_item_list::DataTransferItemList,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("items")
+  }
+  fn get_data(
+    &self,
+    format: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getData", std::vec![format.expr().clone()], format.refs())
+  }
+  fn set_data(
+    &self,
+    format: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    data: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setData",
+      std::vec![format.expr().clone(), data.expr().clone()],
+      &[format.refs(), data.refs()].concat(),
+    )
+  }
+  fn set_drag_image(
+    &self,
+    image: &crate::rust::ex::Ex<'s, crate::rust::element::Element>,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setDragImage",
+      std::vec![image.expr().clone(), x.expr().clone(), y.expr().clone()],
+      &[image.refs(), x.refs(), y.refs()].concat(),
     )
   }
 }

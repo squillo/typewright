@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DocumentType`.
 #[derive(Debug)]
@@ -36,5 +37,74 @@ impl crate::rust::instance_class::InstanceClass for DocumentType {
         crate::domain::ts_module::lib_class::LibClass::DocumentType,
       ),
     )
+  }
+}
+
+/// The generated members of `DocumentType`, for every value whose type extends it. Call one by its full path
+/// (`DocumentTypeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DocumentTypeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.ownerDocument` (lib.dom.d.ts line 13292).
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.publicId` (lib.dom.d.ts line 13298).
+  fn public_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.systemId` (lib.dom.d.ts line 13304).
+  fn system_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::document_type::DocumentType>>
+  DocumentTypeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerDocument")
+  }
+  fn public_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("publicId")
+  }
+  fn system_id(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("systemId")
+  }
+}
+
+impl<'s> crate::rust::ex::Ex<'s, crate::rust::dom::core::document_type::DocumentType> {
+  /// `self.ownerDocument` (lib.dom.d.ts line 13292).
+  ///
+  /// Offered by `DocumentType` and `Node`; this settles which one a method call means.
+  pub fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerDocument")
   }
 }

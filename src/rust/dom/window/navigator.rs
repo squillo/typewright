@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `Navigator`.
 #[derive(Debug)]
@@ -96,5 +97,232 @@ impl crate::rust::instance_class::InstanceClass for Navigator {
         crate::domain::ts_module::lib_class::LibClass::Navigator,
       ),
     )
+  }
+}
+
+/// The generated members of `Navigator`, for every value whose type extends it. Call one by its full path
+/// (`NavigatorMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigatorMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.clipboard` (lib.dom.d.ts line 25787).
+  fn clipboard(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::clipboard::Clipboard>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.credentials` (lib.dom.d.ts line 25794).
+  #[cfg(feature = "dom-credentials-payments")]
+  fn credentials(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::credentials_payments::credentials_container::CredentialsContainer,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.doNotTrack` (lib.dom.d.ts line 25796).
+  fn do_not_track(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.geolocation` (lib.dom.d.ts line 25802).
+  fn geolocation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::geolocation::Geolocation>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.login` (lib.dom.d.ts line 25809).
+  fn login(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigator_login::NavigatorLogin>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.maxTouchPoints` (lib.dom.d.ts line 25815).
+  fn max_touch_points(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.mediaCapabilities` (lib.dom.d.ts line 25821).
+  #[cfg(feature = "dom-media")]
+  fn media_capabilities(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_capabilities::MediaCapabilities>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.mediaDevices` (lib.dom.d.ts line 25828).
+  #[cfg(feature = "dom-media")]
+  fn media_devices(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_devices::MediaDevices>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.mediaSession` (lib.dom.d.ts line 25834).
+  #[cfg(feature = "dom-media")]
+  fn media_session(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_session::MediaSession>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.permissions` (lib.dom.d.ts line 25840).
+  fn permissions(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::permissions::Permissions>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.serviceWorker` (lib.dom.d.ts line 25847).
+  #[cfg(feature = "dom-workers-messaging")]
+  fn service_worker(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::workers_messaging::service_worker_container::ServiceWorkerContainer,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.userActivation` (lib.dom.d.ts line 25853).
+  fn user_activation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::user_activation::UserActivation>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.wakeLock` (lib.dom.d.ts line 25859).
+  fn wake_lock(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::wake_lock::WakeLock>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::navigator::Navigator>>
+  NavigatorMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn clipboard(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::clipboard::Clipboard>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("clipboard")
+  }
+  #[cfg(feature = "dom-credentials-payments")]
+  fn credentials(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::credentials_payments::credentials_container::CredentialsContainer,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("credentials")
+  }
+  fn do_not_track(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("doNotTrack")
+  }
+  fn geolocation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::geolocation::Geolocation>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("geolocation")
+  }
+  fn login(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigator_login::NavigatorLogin>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("login")
+  }
+  fn max_touch_points(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("maxTouchPoints")
+  }
+  #[cfg(feature = "dom-media")]
+  fn media_capabilities(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_capabilities::MediaCapabilities>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("mediaCapabilities")
+  }
+  #[cfg(feature = "dom-media")]
+  fn media_devices(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_devices::MediaDevices>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("mediaDevices")
+  }
+  #[cfg(feature = "dom-media")]
+  fn media_session(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_session::MediaSession>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("mediaSession")
+  }
+  fn permissions(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::permissions::Permissions>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("permissions")
+  }
+  #[cfg(feature = "dom-workers-messaging")]
+  fn service_worker(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::workers_messaging::service_worker_container::ServiceWorkerContainer,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("serviceWorker")
+  }
+  fn user_activation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::user_activation::UserActivation>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("userActivation")
+  }
+  fn wake_lock(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::wake_lock::WakeLock>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("wakeLock")
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `NavigationCurrentEntryChangeEvent`.
 #[derive(Debug)]
@@ -36,4 +37,27 @@ impl crate::rust::instance_class::InstanceClass for NavigationCurrentEntryChange
       ),
     )
   }
+}
+
+/// The generated members of `NavigationCurrentEntryChangeEvent`, for every value whose type extends it. Call one by its full path
+/// (`NavigationCurrentEntryChangeEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigationCurrentEntryChangeEventMembers<'s>:
+  crate::rust::member_seal::MemberSeal
+{
+  /// `self.from` (lib.dom.d.ts line 25558).
+  fn from(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::navigation_current_entry_change_event::NavigationCurrentEntryChangeEvent>> NavigationCurrentEntryChangeEventMembers<'s> for crate::rust::ex::Ex<'s, I> {
+fn from(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry>, crate::error::build_error::BuildError> {
+self.read_member("from")
+}
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGTextPathElement`.
 #[derive(Debug)]
@@ -113,5 +114,74 @@ impl crate::rust::instance_class::InstanceClass for SvgTextPathElement {
         crate::domain::ts_module::lib_class::LibClass::SvgTextPathElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGTextPathElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgTextPathElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgTextPathElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.method` (lib.dom.d.ts line 34228).
+  fn method(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.spacing` (lib.dom.d.ts line 34234).
+  fn spacing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.startOffset` (lib.dom.d.ts line 34240).
+  fn start_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_text_path_element::SvgTextPathElement>,
+> SvgTextPathElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn method(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("method")
+  }
+  fn spacing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("spacing")
+  }
+  fn start_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("startOffset")
   }
 }

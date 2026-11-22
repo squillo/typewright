@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CloseEvent`.
 #[derive(Debug)]
@@ -32,5 +33,60 @@ impl crate::rust::instance_class::InstanceClass for CloseEvent {
         crate::domain::ts_module::lib_class::LibClass::CloseEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `CloseEvent`, for every value whose type extends it. Call one by its full path
+/// (`CloseEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CloseEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.code` (lib.dom.d.ts line 10792).
+  fn code(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.reason` (lib.dom.d.ts line 10798).
+  fn reason(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.wasClean` (lib.dom.d.ts line 10804).
+  fn was_clean(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::close_event::CloseEvent>>
+  CloseEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn code(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("code")
+  }
+  fn reason(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("reason")
+  }
+  fn was_clean(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("wasClean")
   }
 }

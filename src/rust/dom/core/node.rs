@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `Node`.
 #[derive(Debug)]
@@ -32,5 +33,455 @@ impl crate::rust::instance_class::InstanceClass for Node {
         crate::domain::ts_module::lib_class::LibClass::Node,
       ),
     )
+  }
+}
+
+/// The generated members of `Node`, for every value whose type extends it. Call one by its full path
+/// (`NodeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NodeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.baseURI` (lib.dom.d.ts line 26041).
+  fn base_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.firstChild` (lib.dom.d.ts line 26053).
+  fn first_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::child_node::ChildNode>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isConnected` (lib.dom.d.ts line 26059).
+  fn is_connected(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lastChild` (lib.dom.d.ts line 26065).
+  fn last_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::child_node::ChildNode>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.nextSibling` (lib.dom.d.ts line 26071).
+  fn next_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::child_node::ChildNode>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.nodeName` (lib.dom.d.ts line 26077).
+  fn node_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.nodeType` (lib.dom.d.ts line 26083).
+  fn node_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.nodeValue` (lib.dom.d.ts line 26089).
+  fn node_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ownerDocument` (lib.dom.d.ts line 26095).
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::document::Document>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.parentElement` (lib.dom.d.ts line 26101).
+  fn parent_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::html_element::HtmlElement>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.parentNode` (lib.dom.d.ts line 26107).
+  fn parent_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::parent_node::ParentNode>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.previousSibling` (lib.dom.d.ts line 26113).
+  fn previous_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::child_node::ChildNode>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.textContent` (lib.dom.d.ts line 26119).
+  fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.compareDocumentPosition(other)` (lib.dom.d.ts line 26137).
+  fn compare_document_position(
+    &self,
+    other: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.contains(other)` (lib.dom.d.ts line 26143).
+  fn contains(
+    &self,
+    other: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.hasChildNodes()` (lib.dom.d.ts line 26155).
+  fn has_child_nodes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isDefaultNamespace(namespace)` (lib.dom.d.ts line 26167).
+  fn is_default_namespace(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isEqualNode(other_node)` (lib.dom.d.ts line 26173).
+  fn is_equal_node(
+    &self,
+    other_node: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isSameNode(other_node)` (lib.dom.d.ts line 26179).
+  fn is_same_node(
+    &self,
+    other_node: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lookupNamespaceURI(prefix)` (lib.dom.d.ts line 26185).
+  fn lookup_namespace_uri(
+    &self,
+    prefix: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lookupPrefix(namespace)` (lib.dom.d.ts line 26191).
+  fn lookup_prefix(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.normalize()` (lib.dom.d.ts line 26197).
+  fn normalize(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> NodeMembers<'s>
+  for crate::rust::ex::Ex<'s, I>
+{
+  fn base_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("baseURI")
+  }
+  fn first_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::child_node::ChildNode>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("firstChild")
+  }
+  fn is_connected(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("isConnected")
+  }
+  fn last_child(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::child_node::ChildNode>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("lastChild")
+  }
+  fn next_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::child_node::ChildNode>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("nextSibling")
+  }
+  fn node_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("nodeName")
+  }
+  fn node_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("nodeType")
+  }
+  fn node_value(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("nodeValue")
+  }
+  fn owner_document(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::document::Document>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ownerDocument")
+  }
+  fn parent_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::html_element::HtmlElement>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("parentElement")
+  }
+  fn parent_node(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::parent_node::ParentNode>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("parentNode")
+  }
+  fn previous_sibling(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::child_node::ChildNode>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("previousSibling")
+  }
+  fn text_content(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textContent")
+  }
+  fn compare_document_position(
+    &self,
+    other: &crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "compareDocumentPosition",
+      std::vec![other.expr().clone()],
+      other.refs(),
+    )
+  }
+  fn contains(
+    &self,
+    other: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("contains", std::vec![other.expr().clone()], other.refs())
+  }
+  fn has_child_nodes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("hasChildNodes", std::vec::Vec::new(), &[])
+  }
+  fn is_default_namespace(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isDefaultNamespace",
+      std::vec![namespace.expr().clone()],
+      namespace.refs(),
+    )
+  }
+  fn is_equal_node(
+    &self,
+    other_node: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isEqualNode",
+      std::vec![other_node.expr().clone()],
+      other_node.refs(),
+    )
+  }
+  fn is_same_node(
+    &self,
+    other_node: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isSameNode",
+      std::vec![other_node.expr().clone()],
+      other_node.refs(),
+    )
+  }
+  fn lookup_namespace_uri(
+    &self,
+    prefix: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "lookupNamespaceURI",
+      std::vec![prefix.expr().clone()],
+      prefix.refs(),
+    )
+  }
+  fn lookup_prefix(
+    &self,
+    namespace: &crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "lookupPrefix",
+      std::vec![namespace.expr().clone()],
+      namespace.refs(),
+    )
+  }
+  fn normalize(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("normalize", std::vec::Vec::new(), &[])
   }
 }

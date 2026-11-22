@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `AbstractRange`.
 #[derive(Debug)]
@@ -30,5 +31,90 @@ impl crate::rust::instance_class::InstanceClass for AbstractRange {
         crate::domain::ts_module::lib_class::LibClass::AbstractRange,
       ),
     )
+  }
+}
+
+/// The generated members of `AbstractRange`, for every value whose type extends it. Call one by its full path
+/// (`AbstractRangeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AbstractRangeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.collapsed` (lib.dom.d.ts line 3442).
+  fn collapsed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.endContainer` (lib.dom.d.ts line 3448).
+  fn end_container(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.endOffset` (lib.dom.d.ts line 3454).
+  fn end_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.startContainer` (lib.dom.d.ts line 3460).
+  fn start_container(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.startOffset` (lib.dom.d.ts line 3466).
+  fn start_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::abstract_range::AbstractRange>>
+  AbstractRangeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn collapsed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("collapsed")
+  }
+  fn end_container(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("endContainer")
+  }
+  fn end_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("endOffset")
+  }
+  fn start_container(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("startContainer")
+  }
+  fn start_offset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("startOffset")
   }
 }

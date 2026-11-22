@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGTextContentElement`.
 #[derive(Debug)]
@@ -103,6 +104,193 @@ impl crate::rust::instance_class::InstanceClass for SvgTextContentElement {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::SvgTextContentElement,
       ),
+    )
+  }
+}
+
+/// The generated members of `SVGTextContentElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgTextContentElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgTextContentElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.lengthAdjust` (lib.dom.d.ts line 34126).
+  fn length_adjust(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.textLength` (lib.dom.d.ts line 34132).
+  fn text_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getComputedTextLength()` (lib.dom.d.ts line 34144).
+  fn get_computed_text_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getEndPositionOfChar(charnum)` (lib.dom.d.ts line 34150).
+  fn get_end_position_of_char(
+    &self,
+    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getExtentOfChar(charnum)` (lib.dom.d.ts line 34156).
+  fn get_extent_of_char(
+    &self,
+    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getNumberOfChars()` (lib.dom.d.ts line 34162).
+  fn get_number_of_chars(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getRotationOfChar(charnum)` (lib.dom.d.ts line 34168).
+  fn get_rotation_of_char(
+    &self,
+    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getStartPositionOfChar(charnum)` (lib.dom.d.ts line 34174).
+  fn get_start_position_of_char(
+    &self,
+    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getSubStringLength(charnum, nchars)` (lib.dom.d.ts line 34180).
+  fn get_sub_string_length(
+    &self,
+    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    nchars: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::svg::svg_text_content_element::SvgTextContentElement,
+    >,
+> SvgTextContentElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn length_adjust(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("lengthAdjust")
+  }
+  fn text_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textLength")
+  }
+  fn get_computed_text_length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getComputedTextLength", std::vec::Vec::new(), &[])
+  }
+  fn get_end_position_of_char(
+    &self,
+    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getEndPositionOfChar",
+      std::vec![charnum.expr().clone()],
+      charnum.refs(),
+    )
+  }
+  fn get_extent_of_char(
+    &self,
+    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getExtentOfChar",
+      std::vec![charnum.expr().clone()],
+      charnum.refs(),
+    )
+  }
+  fn get_number_of_chars(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getNumberOfChars", std::vec::Vec::new(), &[])
+  }
+  fn get_rotation_of_char(
+    &self,
+    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getRotationOfChar",
+      std::vec![charnum.expr().clone()],
+      charnum.refs(),
+    )
+  }
+  fn get_start_position_of_char(
+    &self,
+    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getStartPositionOfChar",
+      std::vec![charnum.expr().clone()],
+      charnum.refs(),
+    )
+  }
+  fn get_sub_string_length(
+    &self,
+    charnum: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    nchars: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getSubStringLength",
+      std::vec![charnum.expr().clone(), nchars.expr().clone()],
+      &[charnum.refs(), nchars.refs()].concat(),
     )
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `MediaEncryptedEvent`.
 #[derive(Debug)]
@@ -32,5 +33,34 @@ impl crate::rust::instance_class::InstanceClass for MediaEncryptedEvent {
         crate::domain::ts_module::lib_class::LibClass::MediaEncryptedEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `MediaEncryptedEvent`, for every value whose type extends it. Call one by its full path
+/// (`MediaEncryptedEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MediaEncryptedEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.initDataType` (lib.dom.d.ts line 23917).
+  fn init_data_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::media::media_encrypted_event::MediaEncryptedEvent,
+    >,
+> MediaEncryptedEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn init_data_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("initDataType")
   }
 }

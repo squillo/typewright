@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `AnimationEvent`.
 #[derive(Debug)]
@@ -32,5 +33,62 @@ impl crate::rust::instance_class::InstanceClass for AnimationEvent {
         crate::domain::ts_module::lib_class::LibClass::AnimationEvent,
       ),
     )
+  }
+}
+
+/// The generated members of `AnimationEvent`, for every value whose type extends it. Call one by its full path
+/// (`AnimationEventMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AnimationEventMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.animationName` (lib.dom.d.ts line 3752).
+  fn animation_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.elapsedTime` (lib.dom.d.ts line 3758).
+  fn elapsed_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pseudoElement` (lib.dom.d.ts line 3764).
+  fn pseudo_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::animation::animation_event::AnimationEvent>,
+> AnimationEventMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn animation_name(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("animationName")
+  }
+  fn elapsed_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("elapsedTime")
+  }
+  fn pseudo_element(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pseudoElement")
   }
 }

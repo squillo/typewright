@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGFEOffsetElement`.
 #[derive(Debug)]
@@ -93,5 +94,62 @@ impl crate::rust::instance_class::InstanceClass for SvgfeOffsetElement {
         crate::domain::ts_module::lib_class::LibClass::SvgfeOffsetElement,
       ),
     )
+  }
+}
+
+/// The generated members of `SVGFEOffsetElement`, for every value whose type extends it. Call one by its full path
+/// (`SvgfeOffsetElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgfeOffsetElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.dx` (lib.dom.d.ts line 32301).
+  fn dx(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.dy` (lib.dom.d.ts line 32307).
+  fn dy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.in1` (lib.dom.d.ts line 32313).
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::svg::svgfe_offset_element::SvgfeOffsetElement>,
+> SvgfeOffsetElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn dx(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("dx")
+  }
+  fn dy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_number::SvgAnimatedNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("dy")
+  }
+  fn in_1(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_string::SvgAnimatedString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("in1")
   }
 }

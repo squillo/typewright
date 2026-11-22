@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `GPURenderCommandsMixin`.
 #[derive(Debug)]
@@ -20,3 +21,96 @@ impl crate::rust::ty::Ty for GpuRenderCommandsMixin {
 }
 
 impl crate::rust::non_null::NonNull for GpuRenderCommandsMixin {}
+
+/// The generated members of `GPURenderCommandsMixin`, for every value whose type extends it. Call one by its full path
+/// (`GpuRenderCommandsMixinMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuRenderCommandsMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.drawIndexedIndirect(indirect_buffer, indirect_offset)` (lib.dom.d.ts line 16001).
+  fn draw_indexed_indirect(
+    &self,
+    indirect_buffer: &crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    indirect_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.drawIndirect(indirect_buffer, indirect_offset)` (lib.dom.d.ts line 16003).
+  fn draw_indirect(
+    &self,
+    indirect_buffer: &crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    indirect_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setPipeline(pipeline)` (lib.dom.d.ts line 16007).
+  fn set_pipeline(
+    &self,
+    pipeline: &crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webgpu::gpu_render_pipeline::GpuRenderPipeline,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webgpu::gpu_render_commands_mixin::GpuRenderCommandsMixin,
+    >,
+> GpuRenderCommandsMixinMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn draw_indexed_indirect(
+    &self,
+    indirect_buffer: &crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    indirect_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "drawIndexedIndirect",
+      std::vec![
+        indirect_buffer.expr().clone(),
+        indirect_offset.expr().clone()
+      ],
+      &[indirect_buffer.refs(), indirect_offset.refs()].concat(),
+    )
+  }
+  fn draw_indirect(
+    &self,
+    indirect_buffer: &crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    indirect_offset: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "drawIndirect",
+      std::vec![
+        indirect_buffer.expr().clone(),
+        indirect_offset.expr().clone()
+      ],
+      &[indirect_buffer.refs(), indirect_offset.refs()].concat(),
+    )
+  }
+  fn set_pipeline(
+    &self,
+    pipeline: &crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webgpu::gpu_render_pipeline::GpuRenderPipeline,
+    >,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setPipeline",
+      std::vec![pipeline.expr().clone()],
+      pipeline.refs(),
+    )
+  }
+}

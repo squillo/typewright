@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `WebTransport`.
 #[derive(Debug)]
@@ -30,5 +31,70 @@ impl crate::rust::instance_class::InstanceClass for WebTransport {
         crate::domain::ts_module::lib_class::LibClass::WebTransport,
       ),
     )
+  }
+}
+
+/// The generated members of `WebTransport`, for every value whose type extends it. Call one by its full path
+/// (`WebTransportMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait WebTransportMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.datagrams` (lib.dom.d.ts line 40962).
+  fn datagrams(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::net::web_transport_datagram_duplex_stream::WebTransportDatagramDuplexStream,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.incomingBidirectionalStreams` (lib.dom.d.ts line 40968).
+  #[cfg(feature = "dom-streams")]
+  fn incoming_bidirectional_streams(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::streams::readable_stream::ReadableStream>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.incomingUnidirectionalStreams` (lib.dom.d.ts line 40974).
+  #[cfg(feature = "dom-streams")]
+  fn incoming_unidirectional_streams(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::streams::readable_stream::ReadableStream>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::web_transport::WebTransport>>
+  WebTransportMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn datagrams(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::net::web_transport_datagram_duplex_stream::WebTransportDatagramDuplexStream,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("datagrams")
+  }
+  #[cfg(feature = "dom-streams")]
+  fn incoming_bidirectional_streams(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::streams::readable_stream::ReadableStream>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("incomingBidirectionalStreams")
+  }
+  #[cfg(feature = "dom-streams")]
+  fn incoming_unidirectional_streams(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::streams::readable_stream::ReadableStream>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("incomingUnidirectionalStreams")
   }
 }

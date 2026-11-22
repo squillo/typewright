@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `TextDecoderCommon`.
 #[derive(Debug)]
@@ -20,3 +21,60 @@ impl crate::rust::ty::Ty for TextDecoderCommon {
 }
 
 impl crate::rust::non_null::NonNull for TextDecoderCommon {}
+
+/// The generated members of `TextDecoderCommon`, for every value whose type extends it. Call one by its full path
+/// (`TextDecoderCommonMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait TextDecoderCommonMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.encoding` (lib.dom.d.ts line 36447).
+  fn encoding(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fatal` (lib.dom.d.ts line 36453).
+  fn fatal(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ignoreBOM` (lib.dom.d.ts line 36459).
+  fn ignore_bom(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::core::text_decoder_common::TextDecoderCommon>,
+> TextDecoderCommonMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn encoding(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("encoding")
+  }
+  fn fatal(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fatal")
+  }
+  fn ignore_bom(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ignoreBOM")
+  }
+}

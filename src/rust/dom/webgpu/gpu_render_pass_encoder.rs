@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `GPURenderPassEncoder`.
 #[derive(Debug)]
@@ -55,6 +56,170 @@ impl crate::rust::instance_class::InstanceClass for GpuRenderPassEncoder {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::GpuRenderPassEncoder,
       ),
+    )
+  }
+}
+
+/// The generated members of `GPURenderPassEncoder`, for every value whose type extends it. Call one by its full path
+/// (`GpuRenderPassEncoderMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuRenderPassEncoderMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.beginOcclusionQuery(query_index)` (lib.dom.d.ts line 16024).
+  fn begin_occlusion_query(
+    &self,
+    query_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.end()` (lib.dom.d.ts line 16030).
+  fn end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.endOcclusionQuery()` (lib.dom.d.ts line 16036).
+  fn end_occlusion_query(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setScissorRect(x, y, width, height)` (lib.dom.d.ts line 16054).
+  fn set_scissor_rect(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setStencilReference(reference)` (lib.dom.d.ts line 16060).
+  fn set_stencil_reference(
+    &self,
+    reference: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setViewport(x, y, width, height, min_depth, max_depth)` (lib.dom.d.ts line 16066).
+  fn set_viewport(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    min_depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    max_depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webgpu::gpu_render_pass_encoder::GpuRenderPassEncoder,
+    >,
+> GpuRenderPassEncoderMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn begin_occlusion_query(
+    &self,
+    query_index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "beginOcclusionQuery",
+      std::vec![query_index.expr().clone()],
+      query_index.refs(),
+    )
+  }
+  fn end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("end", std::vec::Vec::new(), &[])
+  }
+  fn end_occlusion_query(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("endOcclusionQuery", std::vec::Vec::new(), &[])
+  }
+  fn set_scissor_rect(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setScissorRect",
+      std::vec![
+        x.expr().clone(),
+        y.expr().clone(),
+        width.expr().clone(),
+        height.expr().clone()
+      ],
+      &[x.refs(), y.refs(), width.refs(), height.refs()].concat(),
+    )
+  }
+  fn set_stencil_reference(
+    &self,
+    reference: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setStencilReference",
+      std::vec![reference.expr().clone()],
+      reference.refs(),
+    )
+  }
+  fn set_viewport(
+    &self,
+    x: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    y: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    width: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    height: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    min_depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    max_depth: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setViewport",
+      std::vec![
+        x.expr().clone(),
+        y.expr().clone(),
+        width.expr().clone(),
+        height.expr().clone(),
+        min_depth.expr().clone(),
+        max_depth.expr().clone()
+      ],
+      &[
+        x.refs(),
+        y.refs(),
+        width.refs(),
+        height.refs(),
+        min_depth.refs(),
+        max_depth.refs(),
+      ]
+      .concat(),
     )
   }
 }

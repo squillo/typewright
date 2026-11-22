@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `DataTransferItem`.
 #[derive(Debug)]
@@ -30,5 +31,97 @@ impl crate::rust::instance_class::InstanceClass for DataTransferItem {
         crate::domain::ts_module::lib_class::LibClass::DataTransferItem,
       ),
     )
+  }
+}
+
+/// The generated members of `DataTransferItem`, for every value whose type extends it. Call one by its full path
+/// (`DataTransferItemMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DataTransferItemMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.kind` (lib.dom.d.ts line 12289).
+  fn kind(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 12295).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getAsFile()` (lib.dom.d.ts line 12301).
+  #[cfg(feature = "dom-files-storage")]
+  fn get_as_file(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::files_storage::file::File>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.webkitGetAsEntry()` (lib.dom.d.ts line 12313).
+  #[cfg(feature = "dom-files-storage")]
+  fn webkit_get_as_entry(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::files_storage::file_system_entry::FileSystemEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::ui_events::data_transfer_item::DataTransferItem>,
+> DataTransferItemMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn kind(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("kind")
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn get_as_file(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::files_storage::file::File>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getAsFile", std::vec::Vec::new(), &[])
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn webkit_get_as_entry(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::files_storage::file_system_entry::FileSystemEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("webkitGetAsEntry", std::vec::Vec::new(), &[])
   }
 }

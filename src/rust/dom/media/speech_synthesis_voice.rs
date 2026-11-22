@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SpeechSynthesisVoice`.
 #[derive(Debug)]
@@ -30,5 +31,79 @@ impl crate::rust::instance_class::InstanceClass for SpeechSynthesisVoice {
         crate::domain::ts_module::lib_class::LibClass::SpeechSynthesisVoice,
       ),
     )
+  }
+}
+
+/// The generated members of `SpeechSynthesisVoice`, for every value whose type extends it. Call one by its full path
+/// (`SpeechSynthesisVoiceMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SpeechSynthesisVoiceMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.default` (lib.dom.d.ts line 35853).
+  fn default(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lang` (lib.dom.d.ts line 35859).
+  fn lang(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.localService` (lib.dom.d.ts line 35865).
+  fn local_service(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.voiceURI` (lib.dom.d.ts line 35877).
+  fn voice_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::media::speech_synthesis_voice::SpeechSynthesisVoice,
+    >,
+> SpeechSynthesisVoiceMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn default(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("default")
+  }
+  fn lang(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("lang")
+  }
+  fn local_service(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("localService")
+  }
+  fn voice_uri(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("voiceURI")
   }
 }

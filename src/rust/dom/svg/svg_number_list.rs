@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `SVGNumberList`.
 #[derive(Debug)]
@@ -29,6 +30,183 @@ impl crate::rust::instance_class::InstanceClass for SvgNumberList {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::SvgNumberList,
       ),
+    )
+  }
+}
+
+/// The generated members of `SVGNumberList`, for every value whose type extends it. Call one by its full path
+/// (`SvgNumberListMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait SvgNumberListMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.length` (lib.dom.d.ts line 33304).
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.numberOfItems` (lib.dom.d.ts line 33310).
+  fn number_of_items(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.appendItem(new_item)` (lib.dom.d.ts line 33316).
+  fn append_item(
+    &self,
+    new_item: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clear()` (lib.dom.d.ts line 33322).
+  fn clear(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getItem(index)` (lib.dom.d.ts line 33328).
+  fn get_item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.initialize(new_item)` (lib.dom.d.ts line 33334).
+  fn initialize(
+    &self,
+    new_item: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.insertItemBefore(new_item, index)` (lib.dom.d.ts line 33340).
+  fn insert_item_before(
+    &self,
+    new_item: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeItem(index)` (lib.dom.d.ts line 33346).
+  fn remove_item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.replaceItem(new_item, index)` (lib.dom.d.ts line 33352).
+  fn replace_item(
+    &self,
+    new_item: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_number_list::SvgNumberList>>
+  SvgNumberListMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn length(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("length")
+  }
+  fn number_of_items(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("numberOfItems")
+  }
+  fn append_item(
+    &self,
+    new_item: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "appendItem",
+      std::vec![new_item.expr().clone()],
+      new_item.refs(),
+    )
+  }
+  fn clear(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("clear", std::vec::Vec::new(), &[])
+  }
+  fn get_item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getItem", std::vec![index.expr().clone()], index.refs())
+  }
+  fn initialize(
+    &self,
+    new_item: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "initialize",
+      std::vec![new_item.expr().clone()],
+      new_item.refs(),
+    )
+  }
+  fn insert_item_before(
+    &self,
+    new_item: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "insertItemBefore",
+      std::vec![new_item.expr().clone(), index.expr().clone()],
+      &[new_item.refs(), index.refs()].concat(),
+    )
+  }
+  fn remove_item(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("removeItem", std::vec![index.expr().clone()], index.refs())
+  }
+  fn replace_item(
+    &self,
+    new_item: &crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_number::SvgNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "replaceItem",
+      std::vec![new_item.expr().clone(), index.expr().clone()],
+      &[new_item.refs(), index.refs()].concat(),
     )
   }
 }

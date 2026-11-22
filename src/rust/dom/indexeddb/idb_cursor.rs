@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `IDBCursor`.
 #[derive(Debug)]
@@ -30,5 +31,47 @@ impl crate::rust::instance_class::InstanceClass for IdbCursor {
         crate::domain::ts_module::lib_class::LibClass::IdbCursor,
       ),
     )
+  }
+}
+
+/// The generated members of `IDBCursor`, for every value whose type extends it. Call one by its full path
+/// (`IdbCursorMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait IdbCursorMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.request` (lib.dom.d.ts line 21999).
+  fn request(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_request::IdbRequest>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.advance(count)` (lib.dom.d.ts line 22011).
+  fn advance(
+    &self,
+    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::indexeddb::idb_cursor::IdbCursor>>
+  IdbCursorMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn request(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_request::IdbRequest>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("request")
+  }
+  fn advance(
+    &self,
+    count: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("advance", std::vec![count.expr().clone()], count.refs())
   }
 }

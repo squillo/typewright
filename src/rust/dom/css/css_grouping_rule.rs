@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CSSGroupingRule`.
 #[derive(Debug)]
@@ -32,5 +33,49 @@ impl crate::rust::instance_class::InstanceClass for CssGroupingRule {
         crate::domain::ts_module::lib_class::LibClass::CssGroupingRule,
       ),
     )
+  }
+}
+
+/// The generated members of `CSSGroupingRule`, for every value whose type extends it. Call one by its full path
+/// (`CssGroupingRuleMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CssGroupingRuleMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.cssRules` (lib.dom.d.ts line 5443).
+  fn css_rules(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_rule_list::CssRuleList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.deleteRule(index)` (lib.dom.d.ts line 5449).
+  fn delete_rule(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::css::css_grouping_rule::CssGroupingRule>,
+> CssGroupingRuleMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn css_rules(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_rule_list::CssRuleList>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cssRules")
+  }
+  fn delete_rule(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("deleteRule", std::vec![index.expr().clone()], index.refs())
   }
 }

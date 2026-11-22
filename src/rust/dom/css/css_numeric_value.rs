@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 
 /// The DOM's `CSSNumericValue`.
 #[derive(Debug)]
@@ -35,5 +36,34 @@ impl crate::rust::instance_class::InstanceClass for CssNumericValue {
         crate::domain::ts_module::lib_class::LibClass::CssNumericValue,
       ),
     )
+  }
+}
+
+/// The generated members of `CSSNumericValue`, for every value whose type extends it. Call one by its full path
+/// (`CssNumericValueMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CssNumericValueMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.to(unit)` (lib.dom.d.ts line 5955).
+  fn to(
+    &self,
+    unit: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_unit_value::CssUnitValue>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+> CssNumericValueMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn to(
+    &self,
+    unit: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_unit_value::CssUnitValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("to", std::vec![unit.expr().clone()], unit.refs())
   }
 }
