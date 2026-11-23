@@ -4,6 +4,8 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 /// The DOM's `CanvasSettings`.
 #[derive(Debug)]
@@ -20,3 +22,20 @@ impl crate::rust::ty::Ty for CanvasSettings {
 }
 
 impl crate::rust::non_null::NonNull for CanvasSettings {}
+
+/// The generated members of `CanvasSettings`, for every value whose type extends it. Call one by its full path
+/// (`CanvasSettingsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CanvasSettingsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.getContextAttributes()` (lib.dom.d.ts line 10452).
+  fn get_context_attributes(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::core::canvas_rendering_context_2d_settings::CanvasRenderingContext2dSettings>, crate::error::build_error::BuildError>;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_settings::CanvasSettings>,
+> CanvasSettingsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn get_context_attributes(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::core::canvas_rendering_context_2d_settings::CanvasRenderingContext2dSettings>, crate::error::build_error::BuildError>{
+    self.call_method("getContextAttributes", std::vec::Vec::new(), &[])
+  }
+}

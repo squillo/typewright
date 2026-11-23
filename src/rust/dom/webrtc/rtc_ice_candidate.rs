@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 /// The DOM's `RTCIceCandidate`.
 #[derive(Debug)]
@@ -107,6 +108,13 @@ pub trait RtcIceCandidateMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.toJSON()` (lib.dom.d.ts line 29329).
+  fn to_json(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_candidate_init::RtcIceCandidateInit>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -193,5 +201,13 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("usernameFragment")
+  }
+  fn to_json(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_candidate_init::RtcIceCandidateInit>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("toJSON", std::vec::Vec::new(), &[])
   }
 }

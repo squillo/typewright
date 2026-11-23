@@ -16,6 +16,8 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): each marker's member code, the hand markers' member modules in the core area, and the prelude; and its first test, that a hand members module at a generated marker's path is refused.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): each marker file, area module and hand members file carries the `assignable_line` of its items.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): each marker file and area module also carries the `function_line` of its items.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): every buildable dictionary is placed (`dictionary_areas`) and gets a marker file with its own doc; the area dependencies and the member files see them; a marker file and an area module that name a dictionary marker carry the `dictionary_line`.
+//! - 2026-11-23T06:38:40Z @AI(PRD-875-EXT TW-7 (c) dictionaries): `member_files` no longer takes `rust_names` (each path ends in its marker's Rust name), so it is not passed.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names`, the area table `table` and the `exclusions`.
@@ -34,8 +36,7 @@ pub fn area_files(
     .map(|marker| marker.lib.clone())
     .collect();
   let markers = crate::marker_names::marker_names(dom, &hand);
-  let placed = crate::assign_areas::assign_areas(dom, table, &markers, &hand)?;
-  let dependencies = crate::area_dependencies::area_dependencies(dom, table, &placed)?;
+  let mut placed = crate::assign_areas::assign_areas(dom, table, &markers, &hand)?;
   let rust_name = |lib: &str| {
     rust_names
       .get(lib)
@@ -54,29 +55,55 @@ pub fn area_files(
       )
     })
     .collect();
-  for (name, area) in &placed {
+  let path_of = |name: &str,
+                 area: &str|
+   -> std::result::Result<std::string::String, crate::dom_gen_error::DomGenError> {
     let area_module = crate::area_module::area_module(area);
     let module = crate::fold_member_name::fold_member_name(name);
     let rust = rust_name(name)?;
-    paths.insert(
-      name.clone(),
-      if module == area_module {
-        std::format!("crate::rust::dom::{area_module}::{rust}")
-      } else {
-        std::format!("crate::rust::dom::{area_module}::{module}::{rust}")
-      },
-    );
+    std::result::Result::Ok(if module == area_module {
+      std::format!("crate::rust::dom::{area_module}::{rust}")
+    } else {
+      std::format!("crate::rust::dom::{area_module}::{module}::{rust}")
+    })
+  };
+  for (name, area) in &placed {
+    paths.insert(name.clone(), path_of(name, area)?);
   }
-  let places: std::collections::BTreeMap<
-    std::string::String,
-    (
-      std::string::String,
-      std::option::Option<std::string::String>,
-    ),
-  > = paths
+  let place =
+    |paths: &std::collections::BTreeMap<std::string::String, std::string::String>,
+     placed: &std::collections::BTreeMap<std::string::String, std::string::String>| {
+      paths
+        .iter()
+        .map(|(lib, path)| (lib.clone(), (path.clone(), placed.get(lib).cloned())))
+        .collect::<std::collections::BTreeMap<
+          std::string::String,
+          (
+            std::string::String,
+            std::option::Option<std::string::String>,
+          ),
+        >>()
+    };
+  let core = table.area.first().map(|area| area.name.clone());
+  let dictionaries =
+    crate::buildable_dictionaries::buildable_dictionaries(dom, &place(&paths, &placed));
+  for (name, area) in crate::dictionary_areas::dictionary_areas(
+    dom,
+    lines,
+    &dictionaries,
+    &placed,
+    &hand,
+    core.as_deref().unwrap_or_default(),
+  ) {
+    paths.insert(name.clone(), path_of(&name, &area)?);
+    placed.insert(name, area);
+  }
+  let dictionary_paths: std::vec::Vec<std::string::String> = dictionaries
     .iter()
-    .map(|(lib, path)| (lib.clone(), (path.clone(), placed.get(lib).cloned())))
+    .filter_map(|name| paths.get(name).cloned())
     .collect();
+  let dependencies = crate::area_dependencies::area_dependencies(dom, table, &placed)?;
+  let places = place(&paths, &placed);
   let code = crate::member_files::member_files(
     dom,
     lines,
@@ -84,9 +111,8 @@ pub fn area_files(
     surface,
     &places,
     &dependencies,
-    rust_names,
+    &dictionaries,
   )?;
-  let core = table.area.first().map(|area| area.name.clone());
   let spelled: std::collections::BTreeMap<&str, &str> = surface
     .dom_interfaces
     .iter()
@@ -102,6 +128,9 @@ pub fn area_files(
     let module = crate::area_module::area_module(area);
     let names: std::vec::Vec<&std::string::String> = markers
       .iter()
+      .chain(&dictionaries)
+      .collect::<std::collections::BTreeSet<_>>()
+      .into_iter()
       .filter(|name| placed.get(*name) == std::option::Option::Some(area))
       .collect();
     let mut own_files = std::vec::Vec::new();
@@ -136,16 +165,21 @@ pub fn area_files(
         .get(*name)
         .and_then(|interface| interface.lines.first().copied())
         .unwrap_or_default();
+      let later = std::string::String::from(crate::assignable_line::assignable_line(&items))
+        + crate::function_line::function_line(&items);
       own_files.push((
         std::format!("src/rust/dom/{module}/{file}.rs"),
-        crate::render_marker_doc::render_marker_doc(
-          name,
-          &rust,
-          line,
-          members.is_some(),
-          &(std::string::String::from(crate::assignable_line::assignable_line(&items))
-            + crate::function_line::function_line(&items)),
-        ) + &items,
+        if dictionaries.contains(*name) {
+          crate::render_dictionary_doc::render_dictionary_doc(name, &rust, line, &later)
+        } else {
+          crate::render_marker_doc::render_marker_doc(
+            name,
+            &rust,
+            line,
+            members.is_some(),
+            &(later + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)),
+          )
+        } + &items,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names
@@ -171,6 +205,13 @@ pub fn area_files(
       }
     }
     let eponym_items = eponym.as_deref().unwrap_or_default();
+    let listing: std::string::String = names
+      .iter()
+      .filter(|name| dictionaries.contains(**name))
+      .filter_map(|name| paths.get(*name))
+      .map(|path| path.clone() + "\n")
+      .collect::<std::string::String>()
+      + eponym_items;
     files.push((
       std::format!("src/rust/dom/{module}.rs"),
       crate::render_area_module::render_area_module(
@@ -179,7 +220,8 @@ pub fn area_files(
         eponym.as_deref(),
         altered,
         &(std::string::String::from(crate::assignable_line::assignable_line(eponym_items))
-          + crate::function_line::function_line(eponym_items)),
+          + crate::function_line::function_line(eponym_items)
+          + crate::dictionary_line::dictionary_line(&listing, &dictionary_paths)),
       ),
     ));
     files.extend(own_files);

@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod angle_instanced_arrays;
 pub mod ext_blend_minmax;
@@ -35,6 +36,7 @@ pub mod web_gl_2_rendering_context_overloads;
 pub mod web_gl_active_info;
 pub mod web_gl_buffer;
 pub mod web_gl_context_event;
+pub mod web_gl_context_event_init;
 pub mod web_gl_framebuffer;
 pub mod web_gl_program;
 pub mod web_gl_query;

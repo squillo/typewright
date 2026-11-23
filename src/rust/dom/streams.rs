@@ -5,19 +5,25 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod byte_length_queuing_strategy;
 pub mod compression_stream;
 pub mod count_queuing_strategy;
 pub mod decompression_stream;
 pub mod generic_transform_stream;
+pub mod queuing_strategy_init;
 pub mod readable_byte_stream_controller;
 pub mod readable_stream;
 pub mod readable_stream_byob_reader;
+pub mod readable_stream_byob_reader_read_options;
 pub mod readable_stream_byob_request;
 pub mod readable_stream_default_controller;
 pub mod readable_stream_default_reader;
 pub mod readable_stream_generic_reader;
+pub mod readable_stream_get_reader_options;
+pub mod readable_stream_iterator_options;
+pub mod stream_pipe_options;
 pub mod text_decoder_stream;
 pub mod text_encoder_stream;
 pub mod transform_stream;

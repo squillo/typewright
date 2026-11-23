@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 /// The DOM's `MediaStreamTrack`.
 #[derive(Debug)]
@@ -181,6 +182,33 @@ pub trait MediaStreamTrackMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.getCapabilities()` (lib.dom.d.ts line 24776).
+  fn get_capabilities(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::media_track_capabilities::MediaTrackCapabilities,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getConstraints()` (lib.dom.d.ts line 24782).
+  fn get_constraints(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getSettings()` (lib.dom.d.ts line 24788).
+  fn get_settings(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_track_settings::MediaTrackSettings>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.stop()` (lib.dom.d.ts line 24794).
   fn stop(
     &self,
@@ -348,6 +376,36 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "onunmute", value)
+  }
+  fn get_capabilities(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::media_track_capabilities::MediaTrackCapabilities,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getCapabilities", std::vec::Vec::new(), &[])
+  }
+  fn get_constraints(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getConstraints", std::vec::Vec::new(), &[])
+  }
+  fn get_settings(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_track_settings::MediaTrackSettings>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getSettings", std::vec::Vec::new(), &[])
   }
   fn stop(
     &self,

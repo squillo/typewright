@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the member traits, the exclusions and the prelude, appended last.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): `assignable_line` declared, appended LAST.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): `map_function` and `function_line` declared, appended LAST.
+//! - 2026-11-23T00:41:38Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): `buildable_dictionaries`, `dictionary_areas`, `dictionary_line`, `dictionary_members`, `dictionary_reads`, `mentions` and `render_dictionary_doc`, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -160,3 +161,12 @@ pub mod assignable_line;
 // whose members name one.
 pub mod function_line;
 pub mod map_function;
+// TW-7 (c) dictionaries, appended LAST: a dictionary's members, which dictionaries can be built, their areas, their
+// reads, their files' doc and the revision line of a file that names one.
+pub mod buildable_dictionaries;
+pub mod dictionary_areas;
+pub mod dictionary_line;
+pub mod dictionary_members;
+pub mod dictionary_reads;
+pub mod mentions;
+pub mod render_dictionary_doc;

@@ -6,8 +6,21 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
+pub mod aes_derived_key_params;
+pub mod aes_key_algorithm;
+pub mod aes_key_gen_params;
+pub mod algorithm;
 pub mod crypto_key;
+pub mod crypto_key_pair;
+pub mod ec_key_gen_params;
+pub mod ec_key_import_params;
+pub mod ecdh_key_derive_params;
+pub mod json_web_key;
+pub mod rsa_oaep_params;
+pub mod rsa_other_primes_info;
+pub mod rsa_pss_params;
 pub mod subtle_crypto;
 
 /// The DOM's `Crypto`.

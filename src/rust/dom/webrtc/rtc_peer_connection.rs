@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 /// The DOM's `RTCPeerConnection`.
 #[derive(Debug)]
@@ -367,6 +368,13 @@ pub trait RtcPeerConnectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getConfiguration()` (lib.dom.d.ts line 29553).
+  fn get_configuration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_configuration::RtcConfiguration>,
     crate::error::build_error::BuildError,
   >;
   /// `self.removeTrack(sender)` (lib.dom.d.ts line 29583).
@@ -747,6 +755,14 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("close", std::vec::Vec::new(), &[])
+  }
+  fn get_configuration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_configuration::RtcConfiguration>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getConfiguration", std::vec::Vec::new(), &[])
   }
   fn remove_track<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webrtc::rtc_rtp_sender::RtcRtpSender>,

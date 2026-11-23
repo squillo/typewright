@@ -5,20 +5,30 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod composition_event;
+pub mod composition_event_init;
 pub mod data_transfer;
 pub mod data_transfer_item;
 pub mod data_transfer_item_list;
 pub mod drag_event;
+pub mod drag_event_init;
 pub mod event_counts;
 pub mod focus_event;
+pub mod focus_event_init;
 pub mod input_event;
+pub mod input_event_init;
 pub mod keyboard_event;
+pub mod keyboard_event_init;
 pub mod pointer_event;
+pub mod pointer_event_init;
 pub mod text_event;
 pub mod touch;
 pub mod touch_event;
+pub mod touch_event_init;
+pub mod touch_init;
 pub mod touch_list;
 pub mod ui_event;
 pub mod wheel_event;
+pub mod wheel_event_init;

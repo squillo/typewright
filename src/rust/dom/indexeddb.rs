@@ -5,15 +5,21 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod idb_cursor;
 pub mod idb_cursor_with_value;
 pub mod idb_database;
+pub mod idb_database_info;
 pub mod idb_factory;
 pub mod idb_index;
+pub mod idb_index_parameters;
 pub mod idb_key_range;
 pub mod idb_object_store;
+pub mod idb_object_store_parameters;
 pub mod idb_open_db_request;
 pub mod idb_request;
 pub mod idb_transaction;
+pub mod idb_transaction_options;
 pub mod idb_version_change_event;
+pub mod idb_version_change_event_init;

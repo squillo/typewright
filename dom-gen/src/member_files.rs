@@ -21,10 +21,12 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
 //! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): every marker reaches all its lib ancestors, and a hand marker's members file opens with its generated `Extends` impls and the (c)-4 revision line, and exists whenever it has either; a test pins the impls.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): a hand members file's header also carries the `function_line` of its items, after the (c)-4 line.
+//! - 2026-11-23T00:41:38Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Read trait" and "Skip unmapped"): the buildable `dictionaries`, a parameter appended LAST, are owners whose members are `dictionary_reads`, and a hand members file that names one carries the `dictionary_line`; the tests pass none.
+//! - 2026-11-23T06:38:40Z @AI(PRD-875-EXT TW-7 (c) dictionaries): the `rust_names` parameter is dropped, so the eight parameters are seven again (clippy's `too_many_arguments`): an owner's trait is named for the last segment of its path, which is its Rust name for a generated marker and a hand one alike; the tests no longer build the map, and no expected value changes.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
-/// (lib name to path and area, none for a hand marker), the areas' direct `dependencies` and the lib-to-Rust
-/// `rust_names`.
+/// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
+/// `dependencies` and the buildable `dictionaries`.
 pub fn member_files(
   dom: &crate::declarations::Declarations,
   lines: &[&str],
@@ -41,8 +43,12 @@ pub fn member_files(
     std::string::String,
     std::collections::BTreeSet<std::string::String>,
   >,
-  rust_names: &std::collections::BTreeMap<std::string::String, std::string::String>,
+  dictionaries: &std::collections::BTreeSet<std::string::String>,
 ) -> std::result::Result<crate::member_code::MemberCode, crate::dom_gen_error::DomGenError> {
+  let dictionary_paths: std::vec::Vec<std::string::String> = dictionaries
+    .iter()
+    .filter_map(|name| places.get(name).map(|(path, _)| path.clone()))
+    .collect();
   let core = std::string::String::from("core");
   let area_of = |lib: &str| {
     places
@@ -89,19 +95,23 @@ pub fn member_files(
   > = std::collections::BTreeMap::new();
   for owner in places.keys() {
     let mine = receivers.get(owner.as_str()).unwrap_or(&no_receivers);
-    let members = crate::owner_members::owner_members(dom, lines, exclusions, places, owner)?
-      .into_iter()
-      .filter(|member| {
-        !surface.every_value.contains(member.rust())
-          && !surface.members.iter().any(|hand| {
-            hand.rust_name == member.rust()
-              && !(hand.dom_name == member.dom() && hand.access == member.access())
-              && receivers
-                .get(hand.receiver.as_str())
-                .is_some_and(|theirs| !theirs.is_disjoint(mine))
-          })
-      })
-      .collect();
+    let members = if dictionaries.contains(owner) {
+      crate::dictionary_reads::dictionary_reads(dom, lines, places, owner)
+    } else {
+      crate::owner_members::owner_members(dom, lines, exclusions, places, owner)?
+    }
+    .into_iter()
+    .filter(|member| {
+      !surface.every_value.contains(member.rust())
+        && !surface.members.iter().any(|hand| {
+          hand.rust_name == member.rust()
+            && !(hand.dom_name == member.dom() && hand.access == member.access())
+            && receivers
+              .get(hand.receiver.as_str())
+              .is_some_and(|theirs| !theirs.is_disjoint(mine))
+        })
+    })
+    .collect();
     kept.insert(owner.as_str(), members);
   }
   let mut code = crate::member_code::MemberCode::default();
@@ -110,12 +120,8 @@ pub fn member_files(
     if members.is_empty() {
       continue;
     }
-    let rust =
-      rust_names
-        .get(*owner)
-        .ok_or_else(|| crate::dom_gen_error::DomGenError::Members {
-          reason: std::format!("`{owner}` has no Rust name"),
-        })?;
+    let (path, area) = &places[*owner];
+    let rust = path.rsplit("::").next().unwrap_or_default();
     let name = std::format!("{rust}Members");
     let owned = closure(area_of(owner));
     let gated: std::vec::Vec<(
@@ -130,7 +136,6 @@ pub fn member_files(
         )
       })
       .collect();
-    let (path, area) = &places[*owner];
     code
       .items
       .entry(std::string::String::from(*owner))
@@ -242,7 +247,8 @@ pub fn member_files(
           line,
           &(std::string::String::from(crate::assignable_line::assignable_line(&items))
             + edges_line
-            + crate::function_line::function_line(&items)),
+            + crate::function_line::function_line(&items)
+            + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)),
         ) + &items,
       ));
     }
@@ -294,7 +300,6 @@ mod tests {
       ..crate::hand_surface::HandSurface::default()
     };
     let mut places = std::collections::BTreeMap::new();
-    let mut rust_names = std::collections::BTreeMap::new();
     for lib in ["A", "B", "C", "D", "E"] {
       places.insert(
         std::string::String::from(lib),
@@ -302,10 +307,6 @@ mod tests {
           std::format!("crate::rust::dom::core::{}::{lib}", lib.to_lowercase()),
           std::option::Option::Some(std::string::String::from("core")),
         ),
-      );
-      rust_names.insert(
-        std::string::String::from(lib),
-        std::string::String::from(lib),
       );
     }
     places.insert(
@@ -315,10 +316,6 @@ mod tests {
         std::option::Option::None,
       ),
     );
-    rust_names.insert(
-      std::string::String::from("Hand"),
-      std::string::String::from("HandMarker"),
-    );
     let lines: std::vec::Vec<&str> = SOURCE.lines().collect();
     let code = match super::member_files(
       &dom,
@@ -327,7 +324,7 @@ mod tests {
       &surface,
       &places,
       &std::collections::BTreeMap::new(),
-      &rust_names,
+      &std::collections::BTreeSet::new(),
     ) {
       std::result::Result::Ok(code) => code,
       std::result::Result::Err(error) => std::panic!("{error}"),
@@ -397,7 +394,6 @@ mod tests {
       ..crate::hand_surface::HandSurface::default()
     };
     let mut places = std::collections::BTreeMap::new();
-    let mut rust_names = std::collections::BTreeMap::new();
     for (lib, path, area) in [
       (
         "Base",
@@ -432,14 +428,6 @@ mod tests {
           area.map(std::string::String::from),
         ),
       );
-      rust_names.insert(
-        std::string::String::from(lib),
-        path
-          .rsplit("::")
-          .next()
-          .map(std::string::String::from)
-          .unwrap_or_default(),
-      );
     }
     let lines: std::vec::Vec<&str> = ANCESTRY.lines().collect();
     let code = match super::member_files(
@@ -449,7 +437,7 @@ mod tests {
       &surface,
       &places,
       &std::collections::BTreeMap::new(),
-      &rust_names,
+      &std::collections::BTreeSet::new(),
     ) {
       std::result::Result::Ok(code) => code,
       std::result::Result::Err(error) => std::panic!("{error}"),

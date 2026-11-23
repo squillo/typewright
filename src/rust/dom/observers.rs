@@ -5,9 +5,12 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod intersection_observer;
 pub mod intersection_observer_entry;
+pub mod intersection_observer_init;
 pub mod resize_observer;
 pub mod resize_observer_entry;
+pub mod resize_observer_options;
 pub mod resize_observer_size;

@@ -5,21 +5,32 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod blob;
 pub mod blob_event;
+pub mod blob_event_init;
+pub mod blob_property_bag;
 pub mod file;
 pub mod file_list;
+pub mod file_property_bag;
 pub mod file_reader;
 pub mod file_system;
+pub mod file_system_create_writable_options;
 pub mod file_system_directory_entry;
 pub mod file_system_directory_handle;
 pub mod file_system_directory_reader;
 pub mod file_system_entry;
 pub mod file_system_file_entry;
 pub mod file_system_file_handle;
+pub mod file_system_flags;
+pub mod file_system_get_directory_options;
+pub mod file_system_get_file_options;
 pub mod file_system_handle;
+pub mod file_system_remove_options;
 pub mod file_system_writable_file_stream;
 pub mod storage;
+pub mod storage_estimate;
 pub mod storage_event;
+pub mod storage_event_init;
 pub mod storage_manager;

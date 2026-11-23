@@ -2,7 +2,8 @@
 //! they name, and a type two owners offer one name on gets an inherent method that settles which one is meant.
 //! (c)-3: an argument is any value `Assignable` to its parameter, a subtype or a non-null value where `T | null` is
 //! wanted. (c)-4: a hand type reaches the traits of its generated lib ancestors and passes where one is wanted.
-//! FnN: a member that takes or returns a function takes a typed arrow of its exact type.
+//! FnN: a member that takes or returns a function takes a typed arrow of its exact type. Dictionaries: a dictionary a
+//! member returns is read through its read trait and its ancestors', an optional member as `T | undefined`.
 //!
 //! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
@@ -15,6 +16,7 @@
 //! - 2026-11-22T02:01:21Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the hand `Element`'s test, appended LAST.
 //! - 2026-11-22T22:30:59Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): the function members' tests, appended LAST, each writing its program to the oracle's corpus (`mod corpus`, with `dom-all`).
 //! - 2026-11-23T00:12:16Z @AI(PRD-875-EXT TW-7 (c)-2..(c)-4, the plan's "oracle pins for each"): the four earlier member tests also write their programs to the oracle's corpus (`member_traits`, `member_shared`, `member_assignable`, `member_hand`), as the FnN tests do; no expected text changes.
+//! - 2026-11-23T00:58:46Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Read trait" and "Extends edges"): the returned dictionary's test, appended LAST.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -423,6 +425,78 @@ fn a_callback_parameter_takes_an_arrow_of_its_call_signature()
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), CALLBACK_TS);
   let (typescript, javascript) = corpus::emit("member_callback", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The returned dictionary's program, byte for byte.
+#[cfg(feature = "dom-all")]
+const DICTIONARY_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof Animation)) {
+      return;
+    }
+    const effect = target.effect;
+    if (effect === null) {
+      return;
+    }
+    const timing = effect.getComputedTiming();
+    const delay = timing.delay;
+    if (delay === undefined) {
+      return;
+    }
+    const wait = delay;
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_returned_dictionary_reads_its_ancestors_members_and_an_optional_one_as_maybe_undefined()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: on a click target narrowed to `Animation`, `effect` is guarded non-null and `getComputedTiming()` returns
+  // the dictionary `ComputedEffectTiming`; `EffectTimingMembers::delay`, the read trait of the dictionary it extends,
+  // reads `delay`, typed `number | undefined` because it is optional, and `guard_defined` narrows it to a `number`.
+  // Justification: a dictionary's members are optional unless required, so reading one as its own type would claim a
+  // value that may be absent; and `ComputedEffectTiming` has `delay` only through `extends`, as TypeScript sees it.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let animation =
+            h.guard_instance_of::<_, typewright::rust::dom::animation::Animation>(&target)?;
+          let read = typewright::rust::dom::animation::AnimationMembers::effect(&*animation)?;
+          let maybe = h.constant("effect", &read)?;
+          let effect = h.guard_not_null(&maybe)?;
+          let computed =
+            typewright::rust::dom::animation::animation_effect::AnimationEffectMembers::get_computed_timing(
+              &*effect,
+            )?;
+          let timing = h.constant("timing", &computed)?;
+          let read_delay =
+            typewright::rust::dom::core::effect_timing::EffectTimingMembers::delay(&*timing)?;
+          let maybe_delay = h.constant("delay", &read_delay)?;
+          let delay = h.guard_defined(&maybe_delay)?;
+          h.constant("wait", &*delay)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), DICTIONARY_TS);
+  let (typescript, javascript) = corpus::emit("member_dictionary", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

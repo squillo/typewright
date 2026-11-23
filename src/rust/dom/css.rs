@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod css_animation;
 pub mod css_condition_rule;
@@ -30,10 +31,12 @@ pub mod css_math_product;
 pub mod css_math_sum;
 pub mod css_math_value;
 pub mod css_matrix_component;
+pub mod css_matrix_component_options;
 pub mod css_media_rule;
 pub mod css_namespace_rule;
 pub mod css_nested_declarations;
 pub mod css_numeric_array;
+pub mod css_numeric_type;
 pub mod css_numeric_value;
 pub mod css_page_descriptors;
 pub mod css_page_rule;
@@ -55,6 +58,7 @@ pub mod css_style_declaration_base;
 pub mod css_style_properties;
 pub mod css_style_rule;
 pub mod css_style_sheet;
+pub mod css_style_sheet_init;
 pub mod css_style_value;
 pub mod css_supports_rule;
 pub mod css_transform_component;
@@ -66,13 +70,16 @@ pub mod css_unparsed_value;
 pub mod css_variable_reference_value;
 pub mod css_view_transition_rule;
 pub mod font_face;
+pub mod font_face_descriptors;
 pub mod font_face_set;
 pub mod font_face_set_load_event;
+pub mod font_face_set_load_event_init;
 pub mod highlight;
 pub mod highlight_registry;
 pub mod media_list;
 pub mod media_query_list;
 pub mod media_query_list_event;
+pub mod media_query_list_event_init;
 pub mod style_property_map;
 pub mod style_property_map_read_only;
 pub mod style_sheet;

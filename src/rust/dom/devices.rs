@@ -5,20 +5,29 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod device_motion_event;
 pub mod device_motion_event_acceleration;
+pub mod device_motion_event_acceleration_init;
+pub mod device_motion_event_init;
 pub mod device_motion_event_rotation_rate;
+pub mod device_motion_event_rotation_rate_init;
 pub mod device_orientation_event;
+pub mod device_orientation_event_init;
 pub mod gamepad;
 pub mod gamepad_button;
+pub mod gamepad_effect_parameters;
 pub mod gamepad_event;
+pub mod gamepad_event_init;
 pub mod gamepad_haptic_actuator;
 pub mod midi_access;
 pub mod midi_connection_event;
+pub mod midi_connection_event_init;
 pub mod midi_input;
 pub mod midi_input_map;
 pub mod midi_message_event;
+pub mod midi_message_event_init;
 pub mod midi_output;
 pub mod midi_output_map;
 pub mod midi_port;

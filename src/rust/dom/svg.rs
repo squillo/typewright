@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod svg_angle;
 pub mod svg_animate_element;
@@ -24,6 +25,7 @@ pub mod svg_animated_rect;
 pub mod svg_animated_string;
 pub mod svg_animated_transform_list;
 pub mod svg_animation_element;
+pub mod svg_bounding_box_options;
 pub mod svg_circle_element;
 pub mod svg_clip_path_element;
 pub mod svg_component_transfer_function_element;

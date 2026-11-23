@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 /// The DOM's `RTCEncodedVideoFrame`.
 #[derive(Debug)]
@@ -44,6 +45,16 @@ pub trait RtcEncodedVideoFrameMembers<'s>: crate::rust::member_seal::MemberSeal 
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getMetadata()` (lib.dom.d.ts line 29164).
+  fn get_metadata(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webrtc::rtc_encoded_video_frame_metadata::RtcEncodedVideoFrameMetadata,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -60,5 +71,16 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("timestamp")
+  }
+  fn get_metadata(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webrtc::rtc_encoded_video_frame_metadata::RtcEncodedVideoFrameMetadata,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getMetadata", std::vec::Vec::new(), &[])
   }
 }

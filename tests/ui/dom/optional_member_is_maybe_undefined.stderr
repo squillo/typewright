@@ -1,0 +1,9 @@
+error[E0308]: `?` operator has incompatible types
+  --> tests/ui/dom/optional_member_is_maybe_undefined.rs:20:11
+   |
+20 |           typewright::rust::dom::core::effect_timing::EffectTimingMembers::delay(&timing)?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Ex<'_, TsNumber>`, found `Ex<'_, OrUndefined<TsNumber>>`
+   |
+   = note: `?` operator cannot convert from `Ex<'_, OrUndefined<TsNumber>>` to `Ex<'_, TsNumber>`
+   = note: expected struct `Ex<'_, TsNumber>`
+              found struct `Ex<'_, OrUndefined<TsNumber>>`

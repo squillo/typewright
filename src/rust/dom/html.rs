@@ -5,17 +5,23 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
+pub mod assigned_nodes_options;
 pub mod command_event;
+pub mod command_event_init;
 pub mod content_visibility_auto_state_change_event;
+pub mod content_visibility_auto_state_change_event_init;
 pub mod custom_element_constructor;
 pub mod custom_element_registry;
 pub mod custom_state_set;
 pub mod dom_parser;
 pub mod element_content_editable;
+pub mod element_definition_options;
 pub mod element_internals;
 pub mod form_data;
 pub mod form_data_event;
+pub mod form_data_event_init;
 pub mod html_all_collection;
 pub mod html_anchor_element;
 pub mod html_area_element;
@@ -92,9 +98,14 @@ pub mod htmli_frame_element;
 pub mod htmlli_element;
 pub mod htmlo_list_element;
 pub mod htmlu_list_element;
+pub mod image_bitmap_rendering_context_settings;
 pub mod popover_target_attributes;
 pub mod radio_node_list;
 pub mod sanitizer;
+pub mod sanitizer_config;
 pub mod submit_event;
+pub mod submit_event_init;
 pub mod toggle_event;
+pub mod toggle_event_init;
 pub mod validity_state;
+pub mod validity_state_flags;

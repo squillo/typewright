@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod canvas_compositing;
 pub mod canvas_draw_image;
@@ -29,6 +30,8 @@ pub mod canvas_user_interface;
 pub mod image_bitmap;
 pub mod image_bitmap_rendering_context;
 pub mod image_data;
+pub mod image_data_settings;
+pub mod image_encode_options;
 pub mod offscreen_canvas;
 pub mod offscreen_canvas_rendering_context_2d;
 pub mod path_2d;

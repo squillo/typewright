@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod gpu;
 pub mod gpu_adapter;
@@ -13,37 +14,55 @@ pub mod gpu_bind_group;
 pub mod gpu_bind_group_layout;
 pub mod gpu_binding_commands_mixin;
 pub mod gpu_buffer;
+pub mod gpu_buffer_descriptor;
 pub mod gpu_canvas_context;
 pub mod gpu_command_buffer;
+pub mod gpu_command_buffer_descriptor;
 pub mod gpu_command_encoder;
+pub mod gpu_command_encoder_descriptor;
 pub mod gpu_compilation_info;
 pub mod gpu_compilation_message;
+pub mod gpu_compute_pass_descriptor;
 pub mod gpu_compute_pass_encoder;
+pub mod gpu_compute_pass_timestamp_writes;
 pub mod gpu_compute_pipeline;
+pub mod gpu_copy_external_image_dest_info;
 pub mod gpu_debug_commands_mixin;
 pub mod gpu_device;
+pub mod gpu_device_descriptor;
 pub mod gpu_device_lost_info;
 pub mod gpu_error;
 pub mod gpu_external_texture;
 pub mod gpu_internal_error;
 pub mod gpu_object_base;
+pub mod gpu_object_descriptor_base;
 pub mod gpu_out_of_memory_error;
 pub mod gpu_pipeline_base;
 pub mod gpu_pipeline_error;
 pub mod gpu_pipeline_layout;
 pub mod gpu_query_set;
 pub mod gpu_queue;
+pub mod gpu_queue_descriptor;
 pub mod gpu_render_bundle;
+pub mod gpu_render_bundle_descriptor;
 pub mod gpu_render_bundle_encoder;
 pub mod gpu_render_commands_mixin;
 pub mod gpu_render_pass_encoder;
 pub mod gpu_render_pipeline;
+pub mod gpu_request_adapter_options;
 pub mod gpu_sampler;
+pub mod gpu_sampler_descriptor;
 pub mod gpu_shader_module;
+pub mod gpu_shader_module_descriptor;
 pub mod gpu_supported_features;
 pub mod gpu_supported_limits;
+pub mod gpu_texel_copy_buffer_info;
+pub mod gpu_texel_copy_buffer_layout;
+pub mod gpu_texel_copy_texture_info;
 pub mod gpu_texture;
 pub mod gpu_texture_view;
+pub mod gpu_texture_view_descriptor;
 pub mod gpu_uncaptured_error_event;
+pub mod gpu_uncaptured_error_event_init;
 pub mod gpu_validation_error;
 pub mod wgsl_language_features;

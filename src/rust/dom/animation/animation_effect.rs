@@ -4,6 +4,8 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 /// The DOM's `AnimationEffect`.
 #[derive(Debug)]
@@ -30,5 +32,53 @@ impl crate::rust::instance_class::InstanceClass for AnimationEffect {
         crate::domain::ts_module::lib_class::LibClass::AnimationEffect,
       ),
     )
+  }
+}
+
+/// The generated members of `AnimationEffect`, for every value whose type extends it. Call one by its full path
+/// (`AnimationEffectMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AnimationEffectMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.getComputedTiming()` (lib.dom.d.ts line 3721).
+  fn get_computed_timing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::animation::computed_effect_timing::ComputedEffectTiming,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getTiming()` (lib.dom.d.ts line 3727).
+  fn get_timing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::effect_timing::EffectTiming>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::animation::animation_effect::AnimationEffect>,
+> AnimationEffectMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn get_computed_timing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::animation::computed_effect_timing::ComputedEffectTiming,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getComputedTiming", std::vec::Vec::new(), &[])
+  }
+  fn get_timing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::effect_timing::EffectTiming>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getTiming", std::vec::Vec::new(), &[])
   }
 }

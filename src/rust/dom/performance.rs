@@ -8,17 +8,21 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
 pub mod largest_contentful_paint;
 pub mod paint_timing_mixin;
 pub mod performance_entry;
 pub mod performance_event_timing;
 pub mod performance_mark;
+pub mod performance_mark_options;
 pub mod performance_measure;
+pub mod performance_measure_options;
 pub mod performance_navigation;
 pub mod performance_navigation_timing;
 pub mod performance_observer;
 pub mod performance_observer_entry_list;
+pub mod performance_observer_init;
 pub mod performance_paint_timing;
 pub mod performance_resource_timing;
 pub mod performance_server_timing;

@@ -691,6 +691,41 @@ DG684-a-constructor-signature-is-a-callback	dom-gen/src/map_type.rs	kind: crate:
 DG685-the-zero-arity-marker-gets-no-line	dom-gen/src/function_line.rs	(0..=5).any(	(1..=5).any(	1	-
 DG686-the-five-arity-marker-gets-no-line	dom-gen/src/function_line.rs	(0..=5).any(	(0..5).any(	1	-
 DG687-every-file-gets-the-function-line	dom-gen/src/function_line.rs	(0..=5).any(	!(0..=5).any(	1	-
-DG688-a-marker-file-has-no-function-line	dom-gen/src/area_files.rs	+ crate::function_line::function_line(&items)),	+ ""),	1	-
-DG689-an-area-file-has-no-function-line	dom-gen/src/area_files.rs	+ crate::function_line::function_line(eponym_items)),	+ ""),	1	-
-DG690-a-hand-members-file-has-no-function-line	dom-gen/src/member_files.rs	+ crate::function_line::function_line(&items)),	+ ""),	1	-
+DG688-a-marker-file-has-no-function-line	dom-gen/src/area_files.rs	+ crate::function_line::function_line(&items);	+ "";	1	-
+DG689-an-area-file-has-no-function-line	dom-gen/src/area_files.rs	+ crate::function_line::function_line(eponym_items)	+ ""	1	-
+DG690-a-hand-members-file-has-no-function-line	dom-gen/src/member_files.rs	+ crate::function_line::function_line(&items)	+ ""	1	-
+DG691-ancestors-come-after-the-heir	dom-gen/src/dictionary_members.rs	chain.reverse();	();	1	-
+DG692-a-dictionary-drops-its-own-members	dom-gen/src/dictionary_members.rs	chain.push(std::string::String::from(name));	();	1	-
+DG693-a-redeclared-key-keeps-the-farther-type	dom-gen/src/dictionary_members.rs	std::option::Option::Some(known) => *known = (key.clone(), ty.clone(), *optional),	std::option::Option::Some(_) => {}	1	-
+DG694-a-redeclared-key-is-listed-twice	dom-gen/src/dictionary_members.rs	.find(|(known, _, _)| known == key)	.find(|_| false)	1	-
+DG695-a-generic-dictionary-is-buildable	dom-gen/src/buildable_dictionaries.rs	&& interface.type_parameters.is_empty()	&& true	1	-
+DG696-every-interface-is-a-dictionary	dom-gen/src/buildable_dictionaries.rs	interface.class == crate::interface_class::InterfaceClass::Dictionary	true	1	-
+DG697-an-optional-member-decides	dom-gen/src/buildable_dictionaries.rs	.filter(|(_, _, optional)| !optional)	.filter(|_| true)	1	-
+DG698-a-joined-dictionary-maps-to-nothing	dom-gen/src/buildable_dictionaries.rs	known.insert(name.clone(), (name.clone(), std::option::Option::None));	();	1	-
+DG699-every-required-member-maps	dom-gen/src/buildable_dictionaries.rs	.all(|(_, ty, _)| crate::map_type::map_type(dom, &known, ty).is_some())	.all(|_| true)	1	-
+DG700-a-longer-word-before-counts	dom-gen/src/mentions.rs	!line[..start].chars().next_back().is_some_and(word)	true	1	-
+DG701-a-longer-word-after-counts	dom-gen/src/mentions.rs	!line[start + name.len()..].chars().next().is_some_and(word)	true	1	-
+DG702-an-underscore-ends-a-word	dom-gen/src/mentions.rs	c.is_alphanumeric() || c == '_' || c == '$'	c.is_alphanumeric() || c == '$'	1	-
+DG703-a-dollar-ends-a-word	dom-gen/src/mentions.rs	c.is_alphanumeric() || c == '_' || c == '$'	c.is_alphanumeric() || c == '_'	1	-
+DG704-a-constructor-object-never-refers	dom-gen/src/dictionary_areas.rs	.flat_map(|object| object.members.iter().map(|member| member.line));	.flat_map(|_| std::vec::Vec::<u32>::new());	1	-
+DG705-an-interface-member-never-refers	dom-gen/src/dictionary_areas.rs	.chain(interface.members.iter().map(|member| member.line))	.chain(std::iter::empty())	1	-
+DG706-no-dictionary-waits-for-its-referrers	dom-gen/src/dictionary_areas.rs	&& refers(other, name)	&& false	1	-
+DG707-a-hand-marker-has-no-say	dom-gen/src/dictionary_areas.rs	.chain(hand.iter().map(|owner| (owner.as_str(), core)))	.chain(std::iter::empty())	1	-
+DG708-the-first-of-two-areas-wins	dom-gen/src/dictionary_areas.rs	[one] => std::option::Option::Some(std::string::String::from(**one)),	[one, ..] => std::option::Option::Some(std::string::String::from(**one)),	1	-
+DG709-an-unreferred-dictionary-has-every-say	dom-gen/src/dictionary_areas.rs	.filter(|heir| crate::ancestors::ancestors(dom, heir).contains(name))	.filter(|_| true)	1	-
+DG710-an-unreferred-heir-has-no-say	dom-gen/src/dictionary_areas.rs	.filter(|heir| crate::ancestors::ancestors(dom, heir).contains(name))	.filter(|_| false)	1	-
+DG711-a-leftover-dictionary-has-no-area	dom-gen/src/dictionary_areas.rs	.or_insert_with(|| std::string::String::from(core));	.or_insert_with(std::string::String::new);	1	-
+DG712-a-deprecated-member-is-read	dom-gen/src/dictionary_reads.rs	.filter(|member| !crate::is_deprecated::is_deprecated(lines, member.line))	.filter(|_| true)	1	-
+DG713-a-nullable-optional-member-is-read	dom-gen/src/dictionary_reads.rs	!(*optional && mapped.nullable)	true	1	-
+DG714-an-optional-member-reads-as-its-type	dom-gen/src/dictionary_reads.rs	ty: if *optional {	ty: if false {	1	-
+DG715-an-optional-read-needs-no-area	dom-gen/src/dictionary_reads.rs	areas: mapped.areas,	areas: std::collections::BTreeSet::new(),	1	-
+DG716-every-file-gets-the-dictionary-line	dom-gen/src/dictionary_line.rs	if dictionaries.iter().any(|path| text.contains(path.as_str())) {	if true {	1	-
+DG717-no-file-gets-the-dictionary-line	dom-gen/src/dictionary_line.rs	if dictionaries.iter().any(|path| text.contains(path.as_str())) {	if false {	1	-
+DG718-a-marker-file-has-no-dictionary-line	dom-gen/src/area_files.rs	&(later + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)),	&later,	1	-
+DG719-an-area-file-has-no-dictionary-line	dom-gen/src/area_files.rs	+ crate::dictionary_line::dictionary_line(&listing, &dictionary_paths)	+ ""	1	-
+DG720-a-hand-members-file-has-no-dictionary-line	dom-gen/src/member_files.rs	+ crate::dictionary_line::dictionary_line(&items, &dictionary_paths)	+ ""	1	-
+DG721-a-dictionary-owner-gets-interface-members	dom-gen/src/member_files.rs	if dictionaries.contains(owner) {	if false {	1	-
+DG722-no-dictionary-is-buildable	dom-gen/src/area_files.rs	crate::buildable_dictionaries::buildable_dictionaries(dom, &place(&paths, &placed));	std::collections::BTreeSet::new();	1	-
+DG723-a-dictionary-file-has-the-marker-doc	dom-gen/src/area_files.rs	if dictionaries.contains(*name) {	if false {	1	-
+DG724-no-area-lists-its-dictionaries	dom-gen/src/area_files.rs	.chain(&dictionaries)	.chain(dictionaries.iter().take(0))	1	-
+DG725-a-trait-is-named-for-the-paths-root	dom-gen/src/member_files.rs	let rust = path.rsplit("::").next().unwrap_or_default();	let rust = path.split("::").next().unwrap_or_default();	1	-

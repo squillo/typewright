@@ -5,28 +5,53 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 
+pub mod rtc_answer_options;
 pub mod rtc_certificate;
+pub mod rtc_configuration;
 pub mod rtc_data_channel;
 pub mod rtc_data_channel_event;
+pub mod rtc_data_channel_event_init;
+pub mod rtc_data_channel_init;
+pub mod rtc_dtls_fingerprint;
 pub mod rtc_dtls_transport;
 pub mod rtc_encoded_audio_frame;
+pub mod rtc_encoded_audio_frame_metadata;
+pub mod rtc_encoded_frame_metadata;
 pub mod rtc_encoded_video_frame;
+pub mod rtc_encoded_video_frame_metadata;
 pub mod rtc_error;
 pub mod rtc_error_event;
+pub mod rtc_error_event_init;
 pub mod rtc_ice_candidate;
+pub mod rtc_ice_candidate_init;
 pub mod rtc_ice_candidate_pair;
 pub mod rtc_ice_transport;
+pub mod rtc_local_ice_candidate_init;
+pub mod rtc_local_session_description_init;
+pub mod rtc_offer_answer_options;
+pub mod rtc_offer_options;
 pub mod rtc_peer_connection;
 pub mod rtc_peer_connection_ice_error_event;
+pub mod rtc_peer_connection_ice_error_event_init;
 pub mod rtc_peer_connection_ice_event;
+pub mod rtc_peer_connection_ice_event_init;
+pub mod rtc_rtp_coding_parameters;
+pub mod rtc_rtp_contributing_source;
+pub mod rtc_rtp_encoding_parameters;
 pub mod rtc_rtp_receiver;
 pub mod rtc_rtp_script_transform;
 pub mod rtc_rtp_sender;
+pub mod rtc_rtp_synchronization_source;
 pub mod rtc_rtp_transceiver;
+pub mod rtc_rtp_transceiver_init;
 pub mod rtc_sctp_transport;
 pub mod rtc_session_description;
+pub mod rtc_set_parameter_options;
 pub mod rtc_stats_report;
 pub mod rtc_track_event;
+pub mod rtc_track_event_init;
 pub mod rtcdtmf_sender;
 pub mod rtcdtmf_tone_change_event;
+pub mod rtcdtmf_tone_change_event_init;
