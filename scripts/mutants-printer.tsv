@@ -567,3 +567,7 @@ X563-a-two-parameter-arrow-drops-its-last	src/rust/block.rs	std::vec![a_param, b
 X564-a-three-parameter-arrow-drops-its-last	src/rust/block.rs	std::vec![a_param, b_param, c_param]	std::vec![a_param, b_param]	1	-
 X565-a-four-parameter-arrow-drops-its-last	src/rust/block.rs	std::vec![a_param, b_param, c_param, d_param]	std::vec![a_param, b_param, c_param]	1	-
 X566-a-five-parameter-arrow-drops-its-last	src/rust/block.rs	std::vec![a_param, b_param, c_param, d_param, e_param]	std::vec![a_param, b_param, c_param, d_param]	1	-
+X567-a-member-is-set-at-the-next-place	src/rust/dictionary.rs	place,	self.members.len(),	1	-
+X568-a-member-keeps-no-reads	src/rust/dictionary.rs	value.refs().to_vec()	std::vec::Vec::new()	1	-
+X569-the-literal-reads-nothing	src/rust/dictionary.rs	refs.extend(reads);	std::mem::drop(reads);	1	-
+X570-the-literal-is-in-reverse-order	src/rust/dictionary.rs	self.members.into_values()	self.members.into_values().rev()	1	-

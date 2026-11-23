@@ -729,3 +729,18 @@ DG722-no-dictionary-is-buildable	dom-gen/src/area_files.rs	crate::buildable_dict
 DG723-a-dictionary-file-has-the-marker-doc	dom-gen/src/area_files.rs	if dictionaries.contains(*name) {	if false {	1	-
 DG724-no-area-lists-its-dictionaries	dom-gen/src/area_files.rs	.chain(&dictionaries)	.chain(dictionaries.iter().take(0))	1	-
 DG725-a-trait-is-named-for-the-paths-root	dom-gen/src/member_files.rs	let rust = path.rsplit("::").next().unwrap_or_default();	let rust = path.split("::").next().unwrap_or_default();	1	-
+DG726-a-member-is-documented-by-no-ancestor	dom-gen/src/dictionary_builder.rs	chain.extend(crate::ancestors::ancestors(dom, owner));	chain.truncate(1);	1	-
+DG727-a-member-is-documented-by-its-farthest-declaration	dom-gen/src/dictionary_builder.rs	.flat_map(|interface| interface.members.iter())	.flat_map(|interface| interface.members.iter()).rev()	1	-
+DG728-a-member-is-documented-by-another-key	dom-gen/src/dictionary_builder.rs	if name == key	if name != key	1	-
+DG729-an-optional-member-is-required	dom-gen/src/dictionary_builder.rs	if !optional {	if optional {	1	-
+DG730-a-deprecated-member-gets-a-setter	dom-gen/src/dictionary_builder.rs	} else if !crate::is_deprecated::is_deprecated(lines, line) {	} else if true {	1	-
+DG731-a-setter-is-gated-on-its-owners-areas	dom-gen/src/dictionary_builder.rs	crate::render_cfg::render_cfg(&mapped.areas.difference(owned).cloned().collect()),	crate::render_cfg::render_cfg(&mapped.areas),	1	-
+DG732-a-setter-sets-the-first-place	dom-gen/src/dictionary_builder.rs	self.member({place}, \"{key}\", value)	self.member(0, \"{key}\", value)	1	-
+DG733-new-sets-the-first-place	dom-gen/src/dictionary_builder.rs	std::format!(".member({place},	std::format!(".member(0,	1	-
+DG734-new-is-gated-on-its-owners-areas	dom-gen/src/dictionary_builder.rs	.flat_map(|(_, _, _, mapped)| mapped.areas.difference(owned))	.flat_map(|(_, _, _, mapped)| mapped.areas.iter())	1	-
+DG735-every-dictionary-has-a-setter-impl	dom-gen/src/dictionary_builder.rs	if setters.is_empty() {	if false {	1	-
+DG736-no-dictionary-has-a-setter-impl	dom-gen/src/dictionary_builder.rs	if setters.is_empty() {	if true {	1	-
+DG737-every-parameter-is-the-first-argument	dom-gen/src/dictionary_builder.rs	Ex<'s, A{index}>	Ex<'s, A0>	1	-
+DG738-a-dictionary-has-no-builder	dom-gen/src/member_files.rs	for owner in dictionaries {	for owner in dictionaries.iter().take(0) {	1	-
+DG739-a-builder-is-gated-on-its-own-area	dom-gen/src/member_files.rs	&closure(area_of(owner)),	&std::collections::BTreeSet::new(),	1	-
+DG740-a-dictionary-file-has-no-builder-line	dom-gen/src/area_files.rs	): its builder, 	): 	1	-

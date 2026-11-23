@@ -30,6 +30,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): `assignable` declared, appended LAST, with `dom-core`.
 //! - 2026-11-22T22:10:42Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's ruling "Fn1 through Fn5 now"): `fn1` to `fn5` declared, appended LAST, with no feature, as `fn0` is.
 //! - 2026-11-22T22:25:22Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's ruling "Fn1 through Fn5 now"): `arrow` declared, appended LAST: the result of building one of their arrows.
+//! - 2026-11-23T06:51:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): `dictionary` declared, appended LAST, with `dom-core`: a generated dictionary's value being built.
 
 pub mod any_function;
 pub mod block;
@@ -111,3 +112,7 @@ pub mod fn4;
 pub mod fn5;
 // The result of building one of their arrows.
 pub mod arrow;
+// PRD-875-EXT TW-7 (c) dictionaries, piece 2 (2026-11-23), a generated dictionary's value being built, appended
+// LAST; like `assignable`, it is present exactly when a generated dictionary is.
+#[cfg(feature = "dom-core")]
+pub mod dictionary;

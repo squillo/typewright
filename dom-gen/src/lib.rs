@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): `assignable_line` declared, appended LAST.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): `map_function` and `function_line` declared, appended LAST.
 //! - 2026-11-23T00:41:38Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): `buildable_dictionaries`, `dictionary_areas`, `dictionary_line`, `dictionary_members`, `dictionary_reads`, `mentions` and `render_dictionary_doc`, appended LAST.
+//! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): `dictionary_builder`, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -170,3 +171,5 @@ pub mod dictionary_members;
 pub mod dictionary_reads;
 pub mod mentions;
 pub mod render_dictionary_doc;
+// TW-7 (c) dictionaries, piece 2, appended LAST: a dictionary's builder.
+pub mod dictionary_builder;

@@ -14,7 +14,8 @@
 //! answers on the type, or one the owners disagree on, gets none.
 //!
 //! Each member is gated on the areas its types need beyond its owner's features (the owner's area and every area
-//! that area turns on).
+//! that area turns on). A buildable dictionary's code ends with its builder (`dictionary_builder`), gated the same
+//! way.
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
@@ -23,6 +24,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): a hand members file's header also carries the `function_line` of its items, after the (c)-4 line.
 //! - 2026-11-23T00:41:38Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Read trait" and "Skip unmapped"): the buildable `dictionaries`, a parameter appended LAST, are owners whose members are `dictionary_reads`, and a hand members file that names one carries the `dictionary_line`; the tests pass none.
 //! - 2026-11-23T06:38:40Z @AI(PRD-875-EXT TW-7 (c) dictionaries): the `rust_names` parameter is dropped, so the eight parameters are seven again (clippy's `too_many_arguments`): an owner's trait is named for the last segment of its path, which is its Rust name for a generated marker and a hand one alike; the tests no longer build the map, and no expected value changes.
+//! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): each buildable dictionary's member code ends with its `dictionary_builder`, gated against its own area's closure.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -204,6 +206,21 @@ pub fn member_files(
         .or_default()
         .push_str(&text);
     }
+  }
+  for owner in dictionaries {
+    let builder = crate::dictionary_builder::dictionary_builder(
+      dom,
+      lines,
+      places,
+      owner,
+      &places[owner].0,
+      &closure(area_of(owner)),
+    );
+    code
+      .items
+      .entry(owner.clone())
+      .or_default()
+      .push_str(&builder);
   }
   for marker in &surface.markers {
     let written: std::collections::BTreeSet<&str> = marker

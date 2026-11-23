@@ -3,7 +3,8 @@
 //! (c)-3: an argument is any value `Assignable` to its parameter, a subtype or a non-null value where `T | null` is
 //! wanted. (c)-4: a hand type reaches the traits of its generated lib ancestors and passes where one is wanted.
 //! FnN: a member that takes or returns a function takes a typed arrow of its exact type. Dictionaries: a dictionary a
-//! member returns is read through its read trait and its ancestors', an optional member as `T | undefined`.
+//! member returns is read through its read trait and its ancestors', an optional member as `T | undefined`; and a
+//! dictionary's builder makes one, printed as an object literal in declaration order whatever order it was set in.
 //!
 //! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
@@ -17,6 +18,7 @@
 //! - 2026-11-22T22:30:59Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): the function members' tests, appended LAST, each writing its program to the oracle's corpus (`mod corpus`, with `dom-all`).
 //! - 2026-11-23T00:12:16Z @AI(PRD-875-EXT TW-7 (c)-2..(c)-4, the plan's "oracle pins for each"): the four earlier member tests also write their programs to the oracle's corpus (`member_traits`, `member_shared`, `member_assignable`, `member_hand`), as the FnN tests do; no expected text changes.
 //! - 2026-11-23T00:58:46Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Read trait" and "Extends edges"): the returned dictionary's test, appended LAST.
+//! - 2026-11-23T07:01:26Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): the builder's two tests, appended LAST, writing `member_builder` and `member_builder_order` to the oracle's corpus.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -497,6 +499,140 @@ fn a_returned_dictionary_reads_its_ancestors_members_and_an_optional_one_as_mayb
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), DICTIONARY_TS);
   let (typescript, javascript) = corpus::emit("member_dictionary", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The built dictionary's program, byte for byte.
+#[cfg(feature = "dom-all")]
+const BUILDER_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof AudioDecoder)) {
+      return;
+    }
+    const rate = 48000;
+    target.configure({ codec: 'opus', numberOfChannels: 2, sampleRate: rate });
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_dictionary_built_from_its_required_members_is_passed_where_it_is_wanted()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: on a click target narrowed to `AudioDecoder`, `AudioDecoderConfig::new` takes `codec`, `numberOfChannels`
+  // and `sampleRate`, the last read from the constant `rate`, and `build` gives the value `configure` takes, printed
+  // as the object literal of the three.
+  // Justification: `configure` needs an `AudioDecoderConfig`, which a script could not make before; the builder's
+  // `new` asks for exactly the members TypeScript requires, and the literal reads `rate` as the program does.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let decoder = h
+            .guard_instance_of::<_, typewright::rust::dom::webcodecs::audio_decoder::AudioDecoder>(
+              &target,
+            )?;
+          let rate = h.constant("rate", &h.number(48000.0))?;
+          let config =
+            typewright::rust::dom::webcodecs::audio_decoder_config::AudioDecoderConfig::new(
+              &h.string("opus"),
+              &h.number(2.0),
+              &*rate,
+            )
+            .build()?;
+          let configured =
+            typewright::rust::dom::webcodecs::audio_decoder::AudioDecoderMembers::configure(
+              &*decoder, &config,
+            )?;
+          h.run(&configured)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), BUILDER_TS);
+  let (typescript, javascript) = corpus::emit("member_builder", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The program of a dictionary set out of order, byte for byte.
+#[cfg(feature = "dom-all")]
+const BUILDER_ORDER_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof GPUDevice)) {
+      return;
+    }
+    const buffer = target.createBuffer({ label: 'staging', mappedAtCreation: true, size: 4, usage: 1 });
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_dictionary_prints_in_declaration_order_with_its_ancestors_setters_and_the_last_value_set()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `GPUBufferDescriptor` extends `GPUObjectDescriptorBase`, whose only member is the optional `label`. Built
+  // from `size` and `usage`, then `label` ('first'), `mappedAtCreation` and `label` again ('staging'), it prints
+  // `label`, `mappedAtCreation`, `size` and `usage`: the ancestor's member first, then the dictionary's own, in
+  // declaration order, with the last `label` only. `createBuffer` takes it.
+  // Justification: one dictionary must print one way whatever order a script sets it in; a derived dictionary
+  // holds its ancestors' members, so its builder must set them; and a member set twice is one property, so the
+  // first value must not print.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let device = h
+            .guard_instance_of::<_, typewright::rust::dom::webgpu::gpu_device::GpuDevice>(
+              &target,
+            )?;
+          let descriptor =
+            typewright::rust::dom::webgpu::gpu_buffer_descriptor::GpuBufferDescriptor::new(
+              &h.number(4.0),
+              &h.number(1.0),
+            )
+            .label(&h.string("first"))
+            .mapped_at_creation(&h.boolean(true))
+            .label(&h.string("staging"))
+            .build()?;
+          let buffer = typewright::rust::dom::webgpu::gpu_device::GpuDeviceMembers::create_buffer(
+            &*device,
+            &descriptor,
+          )?;
+          h.constant("buffer", &buffer)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), BUILDER_ORDER_TS);
+  let (typescript, javascript) = corpus::emit("member_builder_order", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

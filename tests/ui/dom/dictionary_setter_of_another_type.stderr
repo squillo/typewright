@@ -1,0 +1,26 @@
+error[E0277]: the trait bound `TsNumber: Assignable<TsBoolean>` is not satisfied
+  --> tests/ui/dom/dictionary_setter_of_another_type.rs:15:29
+   |
+15 |         .mapped_at_creation(&b.number(1.0))
+   |          ------------------ ^^^^^^^^^^^^^^ the trait `Extends<TsBoolean>` is not implemented for `TsNumber`
+   |          |
+   |          required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `Extends<P>`:
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::document_or_shadow_root::DocumentOrShadowRoot>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::font_face_source::FontFaceSource>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::global_event_handlers::GlobalEventHandlers>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::node::Node>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::non_element_parent_node::NonElementParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::parent_node::ParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBase>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::event_target::EventTarget>`
+           and $N others
+   = note: required for `TsNumber` to implement `Assignable<TsBoolean>`
+note: required by a bound in `gpu_buffer_descriptor::<impl Dictionary<'s, typewright::rust::dom::webgpu::gpu_buffer_descriptor::GpuBufferDescriptor>>::mapped_at_creation`
+  --> src/rust/dom/webgpu/gpu_buffer_descriptor.rs
+   |
+   |   pub fn mapped_at_creation<
+   |          ------------------ required by a bound in this associated function
+   |     V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `gpu_buffer_descriptor::<impl Dictionary<'s, GpuBufferDescriptor>>::mapped_at_creation`
