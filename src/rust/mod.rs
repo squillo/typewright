@@ -28,6 +28,8 @@
 //! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `place`, `place_seal`, `has`, `dom` and the four place markers declared, appended LAST: a typed script's environment as a type.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): `member_seal` declared, appended LAST: the seal of the generated member traits.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): `assignable` declared, appended LAST, with `dom-core`.
+//! - 2026-11-22T22:10:42Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's ruling "Fn1 through Fn5 now"): `fn1` to `fn5` declared, appended LAST, with no feature, as `fn0` is.
+//! - 2026-11-22T22:25:22Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's ruling "Fn1 through Fn5 now"): `arrow` declared, appended LAST: the result of building one of their arrows.
 
 pub mod any_function;
 pub mod block;
@@ -100,3 +102,12 @@ pub(crate) mod member_seal;
 // it is present exactly when a member trait is.
 #[cfg(feature = "dom-core")]
 pub mod assignable;
+// PRD-875-EXT TW-7 (c) FnN (2026-11-22), the function markers of one to five parameters beside `fn0`, appended
+// LAST; like `fn0` they need no feature, since a script builds their arrows with or without the DOM areas.
+pub mod fn1;
+pub mod fn2;
+pub mod fn3;
+pub mod fn4;
+pub mod fn5;
+// The result of building one of their arrows.
+pub mod arrow;

@@ -2,12 +2,15 @@
 //!
 //! `string`, `number` and `boolean` are the primitives; a name with a marker, hand or generated, is that marker; an
 //! alias with no type parameters is what it names (`DOMHighResTimeStamp` is `number`, `WindowProxy` is `Window`);
-//! and `T | null` is `Nullable<T>` when `T` maps and is not itself nullable. Every other type (a literal, a wider
-//! union, an array, a function, a generic, `any`) waits for the mechanism that gives it a marker, and its member is
-//! not generated until then.
+//! and `T | null` is `Nullable<T>` when `T` maps and is not itself nullable. A function type is the `FnN` that
+//! `map_function` gives it, and so is the name of a callback interface, through its one call signature (Scott's
+//! ruling "Map structurally": `FrameRequestCallback` is `Fn1<TsNumber, TsVoid>`). Every other type (a literal, a
+//! wider union, an array, a generic, `any`) waits for the mechanism that gives it a marker, and its member is not
+//! generated until then.
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): a function type, and a callback interface's name, map through `map_function`; a generic alias still maps to nothing, now by its own arm; the callback test, appended LAST.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).
@@ -46,11 +49,28 @@ pub fn map_type(
             nullable: false,
           })
         }
-        std::option::Option::None => dom
-          .type_aliases
-          .get(name)
-          .filter(|alias| alias.type_parameters.is_empty())
-          .and_then(|alias| map_type(dom, places, &alias.ty)),
+        std::option::Option::None => match dom.type_aliases.get(name) {
+          std::option::Option::Some(alias) => {
+            if alias.type_parameters.is_empty() {
+              map_type(dom, places, &alias.ty)
+            } else {
+              std::option::Option::None
+            }
+          }
+          std::option::Option::None => dom
+            .interfaces
+            .get(name)
+            .filter(|callback| callback.type_parameters.is_empty())
+            .and_then(|callback| match callback.members.as_slice() {
+              [
+                crate::member::Member {
+                  kind: crate::member_kind::MemberKind::Call { signature },
+                  ..
+                },
+              ] => crate::map_function::map_function(dom, places, signature),
+              _ => std::option::Option::None,
+            }),
+        },
       }
     }
     crate::lib_type::LibType::Union(alternatives) => {
@@ -67,6 +87,9 @@ pub fn map_type(
         }
         _ => std::option::Option::None,
       }
+    }
+    crate::lib_type::LibType::Function(signature) => {
+      crate::map_function::map_function(dom, places, signature)
     }
     _ => std::option::Option::None,
   }
@@ -178,5 +201,48 @@ mod tests {
       other => std::panic!("{other:?}"),
     };
     std::assert_eq!(mapped, std::option::Option::None);
+  }
+
+  #[test]
+  fn a_callback_interface_maps_through_its_one_call_signature() {
+    // Test: `Tick`, a callback whose one call signature is `(time: number): void`, maps to `Fn1<TsNumber, TsVoid>`;
+    // `Twice`, with two call signatures, `Held`, a generic callback whose type parameter is named `Node`, and `Shape`,
+    // whose one member is a property, do not.
+    // Justification: a callback is its call signature to TypeScript, so it takes any arrow of that shape; but an
+    // overloaded callback has no one shape, a generic one's parameter names a type of its own (here shadowing the
+    // marker `Node`), and an interface of properties is not a function at all.
+    let source = "interface Tick { (time: number): void; }\ninterface Twice { (a: string): void; (a: number): void; }\ninterface Held<Node = string> { (value: Node): void; }\ninterface Shape { size: number; }\ninterface Probe { a: Tick; b: Twice; c: Held; d: Shape; }\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let places = std::collections::BTreeMap::from([(
+      std::string::String::from("Node"),
+      (
+        std::string::String::from("crate::rust::dom::core::node::Node"),
+        std::option::Option::Some(std::string::String::from("core")),
+      ),
+    )]);
+    let mapped: std::vec::Vec<std::option::Option<std::string::String>> = dom.interfaces["Probe"]
+      .members
+      .iter()
+      .map(|member| match &member.kind {
+        crate::member_kind::MemberKind::WritableProperty { ty, .. } => {
+          super::map_type(&dom, &places, ty).map(|mapped| mapped.rust)
+        }
+        other => std::panic!("{other:?}"),
+      })
+      .collect();
+    std::assert_eq!(
+      mapped,
+      [
+        std::option::Option::Some(std::string::String::from(
+          "crate::rust::fn1::Fn1<crate::rust::ts_number::TsNumber, crate::rust::ts_void::TsVoid>"
+        )),
+        std::option::Option::None,
+        std::option::Option::None,
+        std::option::Option::None,
+      ]
+    );
   }
 }

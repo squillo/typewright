@@ -531,8 +531,8 @@ DG521-a-primitive-is-nullable	dom-gen/src/map_type.rs	nullable: false,	nullable:
 DG522-a-marker-may-take-arguments	dom-gen/src/map_type.rs	crate::lib_type::LibType::Reference { name, arguments } if arguments.is_empty() => {	crate::lib_type::LibType::Reference { name, arguments } if true => {	1	-
 DG523-a-marker-has-no-area	dom-gen/src/map_type.rs	areas: area.iter().cloned().collect(),	areas: std::collections::BTreeSet::new(),	1	-
 DG524-a-marker-is-nullable	dom-gen/src/map_type.rs	nullable: false,	nullable: true,	2	-
-DG525-a-generic-alias-maps	dom-gen/src/map_type.rs	.filter(|alias| alias.type_parameters.is_empty())	.filter(|_| true)	1	-
-DG526-no-alias-maps	dom-gen/src/map_type.rs	.and_then(|alias| map_type(dom, places, &alias.ty)),	.and_then(|_| std::option::Option::None),	1	-
+DG525-a-generic-alias-maps	dom-gen/src/map_type.rs	if alias.type_parameters.is_empty() {	if true {	1	-
+DG526-no-alias-maps	dom-gen/src/map_type.rs	map_type(dom, places, &alias.ty)	std::option::Option::None	1	-
 DG527-any-two-alternatives-are-a-nullable	dom-gen/src/map_type.rs	if *other == null && *inner != null => {	if *other == null || *inner != null => {	1	-
 DG528-a-nullable-may-be-nullable-again	dom-gen/src/map_type.rs	.filter(|inner| !inner.nullable)	.filter(|_| true)	1	-
 DG529-a-nullable-is-not-marked	dom-gen/src/map_type.rs	nullable: true,	nullable: false,	1	-
@@ -651,8 +651,8 @@ DG644-no-items-get-the-assignable-line	dom-gen/src/assignable_line.rs	if items.c
 DG645-a-marker-doc-drops-its-later-lines	dom-gen/src/render_marker_doc.rs	{members}{later}	{members}	1	-
 DG646-an-area-doc-drops-its-later-lines	dom-gen/src/render_area_module.rs	{members}{later}	{members}	1	-
 DG647-a-hand-members-doc-drops-its-later-lines	dom-gen/src/render_members_doc.rs	NEW, generated.\n{later}\n	NEW, generated.\n\n	1	-
-DG648-a-marker-file-is-never-assignable	dom-gen/src/area_files.rs	crate::assignable_line::assignable_line(&items),	"",	1	-
-DG649-an-area-file-is-never-assignable	dom-gen/src/area_files.rs	crate::assignable_line::assignable_line(eponym.as_deref().unwrap_or_default()),	"",	1	-
+DG648-a-marker-file-is-never-assignable	dom-gen/src/area_files.rs	std::string::String::from(crate::assignable_line::assignable_line(&items))	std::string::String::new()	1	-
+DG649-an-area-file-is-never-assignable	dom-gen/src/area_files.rs	std::string::String::from(crate::assignable_line::assignable_line(eponym_items))	std::string::String::new()	1	-
 DG650-a-hand-members-file-is-never-assignable	dom-gen/src/member_files.rs	std::string::String::from(crate::assignable_line::assignable_line(&items))	std::string::String::new()	1	-
 DG651-a-call-without-arguments-gets-empty-generics	dom-gen/src/generated_member.rs	[] => std::string::String::new(),	[] => std::string::String::from("<>"),	1	-
 DG652-every-argument-shares-one-generic	dom-gen/src/generated_member.rs	std::format!("A{index}: crate::rust::assignable::Assignable<{}>", ty.rust)	std::format!("A0: crate::rust::assignable::Assignable<{}>", ty.rust)	1	-
@@ -670,3 +670,27 @@ DG663-the-edges-line-is-never-written	dom-gen/src/member_files.rs	let edges_line
 DG664-the-edges-line-is-always-written	dom-gen/src/member_files.rs	let edges_line = if edges.is_empty() {	let edges_line = if false {	1	-
 DG665-the-edges-are-dropped	dom-gen/src/member_files.rs	let items = edges + &code.items.remove(&marker.lib).unwrap_or_default();	let items = std::string::String::new() + &code.items.remove(&marker.lib).unwrap_or_default();	1	-
 DG666-an-empty-hand-members-file-is-kept	dom-gen/src/member_files.rs	if !items.is_empty() {	if true {	1	-
+DG667-an-any-return-does-not-map	dom-gen/src/map_function.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Void | crate::keyword::Keyword::Any)	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Void)	1	-
+DG668-a-void-return-does-not-map	dom-gen/src/map_function.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Void | crate::keyword::Keyword::Any)	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Any)	1	-
+DG669-any-return-maps	dom-gen/src/map_function.rs	if !returns_nothing ||	if false ||	1	-
+DG670-a-generic-function-maps	dom-gen/src/map_function.rs	|| !signature.type_parameters.is_empty() ||	|| false ||	1	-
+DG671-six-parameters-map	dom-gen/src/map_function.rs	signature.parameters.len() > 5	signature.parameters.len() > 6	1	-
+DG672-five-parameters-do-not-map	dom-gen/src/map_function.rs	signature.parameters.len() > 5	signature.parameters.len() >= 5	1	-
+DG673-an-optional-parameter-maps	dom-gen/src/map_function.rs	if parameter.optional || parameter.rest {	if parameter.rest {	1	-
+DG674-a-rest-parameter-maps	dom-gen/src/map_function.rs	if parameter.optional || parameter.rest {	if parameter.optional {	1	-
+DG675-a-function-parameter-never-maps	dom-gen/src/map_function.rs	crate::map_type::map_type(dom, places, &parameter.ty)	std::option::Option::None	1	-
+DG676-the-arity-counts-the-return	dom-gen/src/map_function.rs	let arity = parameters.len();	let arity = parameters.len() + 1;	1	-
+DG677-a-function-returns-another-marker	dom-gen/src/map_function.rs	"crate::rust::ts_void::TsVoid",	"crate::rust::ts_undefined::TsUndefined",	1	-
+DG678-the-markers-are-joined-unspaced	dom-gen/src/map_function.rs	markers.join(", ")	markers.join(",")	1	-
+DG679-a-function-needs-no-area	dom-gen/src/map_function.rs	.flat_map(|parameter| parameter.areas)	.flat_map(|_| std::collections::BTreeSet::<std::string::String>::new())	1	-
+DG680-a-function-is-nullable	dom-gen/src/map_function.rs	nullable: false,	nullable: true,	1	-
+DG681-a-callback-interface-does-not-map	dom-gen/src/map_type.rs	] => crate::map_function::map_function(dom, places, signature),	] => std::option::Option::None,	1	-
+DG682-a-function-type-does-not-map	dom-gen/src/map_type.rs	crate::map_function::map_function(dom, places, signature)	std::option::Option::None	2	-
+DG683-a-generic-callback-maps	dom-gen/src/map_type.rs	.filter(|callback| callback.type_parameters.is_empty())	.filter(|_| true)	1	-
+DG684-a-constructor-signature-is-a-callback	dom-gen/src/map_type.rs	kind: crate::member_kind::MemberKind::Call { signature },	kind: crate::member_kind::MemberKind::Constructor { signature },	1	-
+DG685-the-zero-arity-marker-gets-no-line	dom-gen/src/function_line.rs	(0..=5).any(	(1..=5).any(	1	-
+DG686-the-five-arity-marker-gets-no-line	dom-gen/src/function_line.rs	(0..=5).any(	(0..5).any(	1	-
+DG687-every-file-gets-the-function-line	dom-gen/src/function_line.rs	(0..=5).any(	!(0..=5).any(	1	-
+DG688-a-marker-file-has-no-function-line	dom-gen/src/area_files.rs	+ crate::function_line::function_line(&items)),	+ ""),	1	-
+DG689-an-area-file-has-no-function-line	dom-gen/src/area_files.rs	+ crate::function_line::function_line(eponym_items)),	+ ""),	1	-
+DG690-a-hand-members-file-has-no-function-line	dom-gen/src/member_files.rs	+ crate::function_line::function_line(&items)),	+ ""),	1	-

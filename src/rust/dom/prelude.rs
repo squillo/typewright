@@ -191,6 +191,9 @@ pub use crate::rust::dom::core::event_target::EventTargetMembers;
 pub use crate::rust::dom::core::font_face_source::FontFaceSourceMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::global_event_handlers::GlobalEventHandlersMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::html_collection::HtmlCollectionMembers;
 
 #[cfg(feature = "dom-core")]
@@ -267,6 +270,9 @@ pub use crate::rust::dom::core::text_encoder_common::TextEncoderCommonMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::tree_walker::TreeWalkerMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::window_event_handlers::WindowEventHandlersMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
 pub use crate::rust::dom::credentials_payments::authenticator_attestation_response::AuthenticatorAttestationResponseMembers;
@@ -452,6 +458,9 @@ pub use crate::rust::dom::css::css_view_transition_rule::CssViewTransitionRuleMe
 pub use crate::rust::dom::css::font_face::FontFaceMembers;
 
 #[cfg(feature = "dom-css")]
+pub use crate::rust::dom::css::font_face_set::FontFaceSetMembers;
+
+#[cfg(feature = "dom-css")]
 pub use crate::rust::dom::css::highlight::HighlightMembers;
 
 #[cfg(feature = "dom-css")]
@@ -501,6 +510,9 @@ pub use crate::rust::dom::devices::midi_access::MidiAccessMembers;
 
 #[cfg(feature = "dom-devices")]
 pub use crate::rust::dom::devices::midi_connection_event::MidiConnectionEventMembers;
+
+#[cfg(feature = "dom-devices")]
+pub use crate::rust::dom::devices::midi_input::MidiInputMembers;
 
 #[cfg(feature = "dom-devices")]
 pub use crate::rust::dom::devices::midi_port::MidiPortMembers;
@@ -737,6 +749,9 @@ pub use crate::rust::dom::indexeddb::idb_key_range::IdbKeyRangeMembers;
 pub use crate::rust::dom::indexeddb::idb_object_store::IdbObjectStoreMembers;
 
 #[cfg(feature = "dom-indexeddb")]
+pub use crate::rust::dom::indexeddb::idb_open_db_request::IdbOpenDbRequestMembers;
+
+#[cfg(feature = "dom-indexeddb")]
 pub use crate::rust::dom::indexeddb::idb_request::IdbRequestMembers;
 
 #[cfg(feature = "dom-indexeddb")]
@@ -762,6 +777,9 @@ pub use crate::rust::dom::media::image_track_list::ImageTrackListMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_device_info::MediaDeviceInfoMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::media_devices::MediaDevicesMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_encrypted_event::MediaEncryptedEventMembers;
@@ -801,6 +819,9 @@ pub use crate::rust::dom::media::media_stream_track_event::MediaStreamTrackEvent
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::overconstrained_error::OverconstrainedErrorMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::remote_playback::RemotePlaybackMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::source_buffer::SourceBufferMembers;
@@ -866,6 +887,9 @@ pub use crate::rust::dom::net::body::BodyMembers;
 pub use crate::rust::dom::net::close_event::CloseEventMembers;
 
 #[cfg(feature = "dom-net")]
+pub use crate::rust::dom::net::cookie_store::CookieStoreMembers;
+
+#[cfg(feature = "dom-net")]
 pub use crate::rust::dom::net::event_source::EventSourceMembers;
 
 #[cfg(feature = "dom-net")]
@@ -912,6 +936,9 @@ pub use crate::rust::dom::net::web_transport_error::WebTransportErrorMembers;
 
 #[cfg(feature = "dom-net")]
 pub use crate::rust::dom::net::xml_http_request::XmlHttpRequestMembers;
+
+#[cfg(feature = "dom-net")]
+pub use crate::rust::dom::net::xml_http_request_event_target::XmlHttpRequestEventTargetMembers;
 
 #[cfg(feature = "dom-observers")]
 pub use crate::rust::dom::observers::intersection_observer::IntersectionObserverMembers;
@@ -1286,6 +1313,9 @@ pub use crate::rust::dom::webaudio::audio_node::AudioNodeMembers;
 pub use crate::rust::dom::webaudio::audio_param::AudioParamMembers;
 
 #[cfg(feature = "dom-webaudio")]
+pub use crate::rust::dom::webaudio::audio_scheduled_source_node::AudioScheduledSourceNodeMembers;
+
+#[cfg(feature = "dom-webaudio")]
 pub use crate::rust::dom::webaudio::audio_worklet_node::AudioWorkletNodeMembers;
 
 #[cfg(feature = "dom-webaudio")]
@@ -1619,6 +1649,9 @@ pub use crate::rust::dom::window::page_swap_event::PageSwapEventMembers;
 pub use crate::rust::dom::window::page_transition_event::PageTransitionEventMembers;
 
 #[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::permission_status::PermissionStatusMembers;
+
+#[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::picture_in_picture_event::PictureInPictureEventMembers;
 
 #[cfg(feature = "dom-window")]
@@ -1632,6 +1665,9 @@ pub use crate::rust::dom::window::screen::ScreenMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::screen_orientation::ScreenOrientationMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::task_signal::TaskSignalMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::user_activation::UserActivationMembers;
@@ -1650,6 +1686,9 @@ pub use crate::rust::dom::window::window_or_worker_global_scope::WindowOrWorkerG
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::window_session_storage::WindowSessionStorageMembers;
+
+#[cfg(feature = "dom-workers-messaging")]
+pub use crate::rust::dom::workers_messaging::abstract_worker::AbstractWorkerMembers;
 
 #[cfg(feature = "dom-workers-messaging")]
 pub use crate::rust::dom::workers_messaging::broadcast_channel::BroadcastChannelMembers;

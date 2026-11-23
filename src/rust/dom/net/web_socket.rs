@@ -5,6 +5,8 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 
 /// The DOM's `WebSocket`.
 #[derive(Debug)]
@@ -53,6 +55,124 @@ pub trait WebSocketMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.onclose` (lib.dom.d.ts line 40888).
+  fn onclose(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::net::close_event::CloseEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onclose = value;` (lib.dom.d.ts line 40888).
+  fn set_onclose<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::net::close_event::CloseEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onerror` (lib.dom.d.ts line 40890).
+  fn onerror(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onerror = value;` (lib.dom.d.ts line 40890).
+  fn set_onerror<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onmessage` (lib.dom.d.ts line 40892).
+  #[cfg(feature = "dom-workers-messaging")]
+  fn onmessage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::workers_messaging::message_event::MessageEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onmessage = value;` (lib.dom.d.ts line 40892).
+  #[cfg(feature = "dom-workers-messaging")]
+  fn set_onmessage<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::workers_messaging::message_event::MessageEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onopen` (lib.dom.d.ts line 40894).
+  fn onopen(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onopen = value;` (lib.dom.d.ts line 40894).
+  fn set_onopen<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.protocol` (lib.dom.d.ts line 40900).
   fn protocol(
     &self,
@@ -87,6 +207,132 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::web_socket::Web
     crate::error::build_error::BuildError,
   > {
     self.read_member("extensions")
+  }
+  fn onclose(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::net::close_event::CloseEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onclose")
+  }
+  fn set_onclose<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::net::close_event::CloseEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onclose", value)
+  }
+  fn onerror(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onerror")
+  }
+  fn set_onerror<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onerror", value)
+  }
+  #[cfg(feature = "dom-workers-messaging")]
+  fn onmessage(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::workers_messaging::message_event::MessageEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onmessage")
+  }
+  #[cfg(feature = "dom-workers-messaging")]
+  fn set_onmessage<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::workers_messaging::message_event::MessageEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onmessage", value)
+  }
+  fn onopen(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onopen")
+  }
+  fn set_onopen<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onopen", value)
   }
   fn protocol(
     &self,

@@ -7,6 +7,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 
 pub mod animation_effect;
 pub mod animation_event;
@@ -91,6 +92,102 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
     R: crate::rust::ty::Ty,
     At: crate::rust::place::Place,
     V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oncancel` (lib.dom.d.ts line 3598).
+  fn oncancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oncancel = value;` (lib.dom.d.ts line 3598).
+  fn set_oncancel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onfinish` (lib.dom.d.ts line 3600).
+  fn onfinish(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onfinish = value;` (lib.dom.d.ts line 3600).
+  fn set_onfinish<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onremove` (lib.dom.d.ts line 3602).
+  fn onremove(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onremove = value;` (lib.dom.d.ts line 3602).
+  fn set_onremove<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
   >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
@@ -263,6 +360,108 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "id", value)
+  }
+  fn oncancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oncancel")
+  }
+  fn set_oncancel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oncancel", value)
+  }
+  fn onfinish(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onfinish")
+  }
+  fn set_onfinish<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onfinish", value)
+  }
+  fn onremove(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onremove")
+  }
+  fn set_onremove<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onremove", value)
   }
   fn overall_progress(
     &self,

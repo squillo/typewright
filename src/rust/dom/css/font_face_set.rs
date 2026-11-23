@@ -4,6 +4,9 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 
 /// The DOM's `FontFaceSet`.
 #[derive(Debug)]
@@ -32,5 +35,213 @@ impl crate::rust::instance_class::InstanceClass for FontFaceSet {
         crate::domain::ts_module::lib_class::LibClass::FontFaceSet,
       ),
     )
+  }
+}
+
+/// The generated members of `FontFaceSet`, for every value whose type extends it. Call one by its full path
+/// (`FontFaceSetMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait FontFaceSetMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.onloading` (lib.dom.d.ts line 14966).
+  fn onloading(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onloading = value;` (lib.dom.d.ts line 14966).
+  fn set_onloading<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onloadingdone` (lib.dom.d.ts line 14968).
+  fn onloadingdone(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onloadingdone = value;` (lib.dom.d.ts line 14968).
+  fn set_onloadingdone<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onloadingerror` (lib.dom.d.ts line 14970).
+  fn onloadingerror(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onloadingerror = value;` (lib.dom.d.ts line 14970).
+  fn set_onloadingerror<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::font_face_set::FontFaceSet>>
+  FontFaceSetMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn onloading(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onloading")
+  }
+  fn set_onloading<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onloading", value)
+  }
+  fn onloadingdone(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onloadingdone")
+  }
+  fn set_onloadingdone<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onloadingdone", value)
+  }
+  fn onloadingerror(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onloadingerror")
+  }
+  fn set_onloadingerror<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onloadingerror", value)
   }
 }

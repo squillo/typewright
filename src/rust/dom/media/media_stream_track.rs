@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 
 /// The DOM's `MediaStreamTrack`.
 #[derive(Debug)]
@@ -102,6 +103,84 @@ pub trait MediaStreamTrackMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.onended` (lib.dom.d.ts line 24748).
+  fn onended(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onended = value;` (lib.dom.d.ts line 24748).
+  fn set_onended<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onmute` (lib.dom.d.ts line 24750).
+  fn onmute(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onmute = value;` (lib.dom.d.ts line 24750).
+  fn set_onmute<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onunmute` (lib.dom.d.ts line 24752).
+  fn onunmute(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onunmute = value;` (lib.dom.d.ts line 24752).
+  fn set_onunmute<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.stop()` (lib.dom.d.ts line 24794).
   fn stop(
     &self,
@@ -185,6 +264,90 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("muted")
+  }
+  fn onended(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onended")
+  }
+  fn set_onended<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onended", value)
+  }
+  fn onmute(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onmute")
+  }
+  fn set_onmute<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onmute", value)
+  }
+  fn onunmute(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onunmute")
+  }
+  fn set_onunmute<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onunmute", value)
   }
   fn stop(
     &self,

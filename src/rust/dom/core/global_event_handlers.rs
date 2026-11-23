@@ -4,6 +4,9 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 
 /// The DOM's `GlobalEventHandlers`.
 #[derive(Debug)]
@@ -20,3 +23,5665 @@ impl crate::rust::ty::Ty for GlobalEventHandlers {
 }
 
 impl crate::rust::non_null::NonNull for GlobalEventHandlers {}
+
+/// The generated members of `GlobalEventHandlers`, for every value whose type extends it. Call one by its full path
+/// (`GlobalEventHandlersMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GlobalEventHandlersMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.onabort` (lib.dom.d.ts line 16764).
+  #[cfg(feature = "dom-ui-events")]
+  fn onabort(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::ui_event::UiEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onabort = value;` (lib.dom.d.ts line 16764).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onabort<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::ui_event::UiEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onanimationcancel` (lib.dom.d.ts line 16766).
+  #[cfg(feature = "dom-animation")]
+  fn onanimationcancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_event::AnimationEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onanimationcancel = value;` (lib.dom.d.ts line 16766).
+  #[cfg(feature = "dom-animation")]
+  fn set_onanimationcancel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_event::AnimationEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onanimationend` (lib.dom.d.ts line 16768).
+  #[cfg(feature = "dom-animation")]
+  fn onanimationend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_event::AnimationEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onanimationend = value;` (lib.dom.d.ts line 16768).
+  #[cfg(feature = "dom-animation")]
+  fn set_onanimationend<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_event::AnimationEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onanimationiteration` (lib.dom.d.ts line 16770).
+  #[cfg(feature = "dom-animation")]
+  fn onanimationiteration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_event::AnimationEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onanimationiteration = value;` (lib.dom.d.ts line 16770).
+  #[cfg(feature = "dom-animation")]
+  fn set_onanimationiteration<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_event::AnimationEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onanimationstart` (lib.dom.d.ts line 16772).
+  #[cfg(feature = "dom-animation")]
+  fn onanimationstart(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_event::AnimationEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onanimationstart = value;` (lib.dom.d.ts line 16772).
+  #[cfg(feature = "dom-animation")]
+  fn set_onanimationstart<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_event::AnimationEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onauxclick` (lib.dom.d.ts line 16774).
+  #[cfg(feature = "dom-ui-events")]
+  fn onauxclick(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onauxclick = value;` (lib.dom.d.ts line 16774).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onauxclick<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onbeforeinput` (lib.dom.d.ts line 16776).
+  #[cfg(feature = "dom-ui-events")]
+  fn onbeforeinput(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::input_event::InputEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onbeforeinput = value;` (lib.dom.d.ts line 16776).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onbeforeinput<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::input_event::InputEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onbeforematch` (lib.dom.d.ts line 16778).
+  fn onbeforematch(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onbeforematch = value;` (lib.dom.d.ts line 16778).
+  fn set_onbeforematch<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onbeforetoggle` (lib.dom.d.ts line 16780).
+  #[cfg(feature = "dom-html")]
+  fn onbeforetoggle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::html::toggle_event::ToggleEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onbeforetoggle = value;` (lib.dom.d.ts line 16780).
+  #[cfg(feature = "dom-html")]
+  fn set_onbeforetoggle<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::html::toggle_event::ToggleEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onblur` (lib.dom.d.ts line 16782).
+  #[cfg(feature = "dom-ui-events")]
+  fn onblur(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::focus_event::FocusEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onblur = value;` (lib.dom.d.ts line 16782).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onblur<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::focus_event::FocusEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oncancel` (lib.dom.d.ts line 16784).
+  fn oncancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oncancel = value;` (lib.dom.d.ts line 16784).
+  fn set_oncancel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oncanplay` (lib.dom.d.ts line 16786).
+  fn oncanplay(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oncanplay = value;` (lib.dom.d.ts line 16786).
+  fn set_oncanplay<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oncanplaythrough` (lib.dom.d.ts line 16788).
+  fn oncanplaythrough(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oncanplaythrough = value;` (lib.dom.d.ts line 16788).
+  fn set_oncanplaythrough<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onchange` (lib.dom.d.ts line 16790).
+  fn onchange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onchange = value;` (lib.dom.d.ts line 16790).
+  fn set_onchange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onclick` (lib.dom.d.ts line 16792).
+  #[cfg(feature = "dom-ui-events")]
+  fn onclick(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onclick = value;` (lib.dom.d.ts line 16792).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onclick<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onclose` (lib.dom.d.ts line 16794).
+  fn onclose(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onclose = value;` (lib.dom.d.ts line 16794).
+  fn set_onclose<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oncommand` (lib.dom.d.ts line 16796).
+  fn oncommand(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oncommand = value;` (lib.dom.d.ts line 16796).
+  fn set_oncommand<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oncontextlost` (lib.dom.d.ts line 16798).
+  fn oncontextlost(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oncontextlost = value;` (lib.dom.d.ts line 16798).
+  fn set_oncontextlost<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oncontextmenu` (lib.dom.d.ts line 16800).
+  #[cfg(feature = "dom-ui-events")]
+  fn oncontextmenu(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oncontextmenu = value;` (lib.dom.d.ts line 16800).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_oncontextmenu<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oncontextrestored` (lib.dom.d.ts line 16802).
+  fn oncontextrestored(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oncontextrestored = value;` (lib.dom.d.ts line 16802).
+  fn set_oncontextrestored<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oncopy` (lib.dom.d.ts line 16804).
+  #[cfg(feature = "dom-window")]
+  fn oncopy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::clipboard_event::ClipboardEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oncopy = value;` (lib.dom.d.ts line 16804).
+  #[cfg(feature = "dom-window")]
+  fn set_oncopy<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::clipboard_event::ClipboardEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oncuechange` (lib.dom.d.ts line 16806).
+  fn oncuechange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oncuechange = value;` (lib.dom.d.ts line 16806).
+  fn set_oncuechange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oncut` (lib.dom.d.ts line 16808).
+  #[cfg(feature = "dom-window")]
+  fn oncut(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::clipboard_event::ClipboardEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oncut = value;` (lib.dom.d.ts line 16808).
+  #[cfg(feature = "dom-window")]
+  fn set_oncut<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::clipboard_event::ClipboardEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ondblclick` (lib.dom.d.ts line 16810).
+  fn ondblclick(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ondblclick = value;` (lib.dom.d.ts line 16810).
+  fn set_ondblclick<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ondrag` (lib.dom.d.ts line 16812).
+  #[cfg(feature = "dom-ui-events")]
+  fn ondrag(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ondrag = value;` (lib.dom.d.ts line 16812).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondrag<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ondragend` (lib.dom.d.ts line 16814).
+  #[cfg(feature = "dom-ui-events")]
+  fn ondragend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ondragend = value;` (lib.dom.d.ts line 16814).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondragend<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ondragenter` (lib.dom.d.ts line 16816).
+  #[cfg(feature = "dom-ui-events")]
+  fn ondragenter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ondragenter = value;` (lib.dom.d.ts line 16816).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondragenter<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ondragleave` (lib.dom.d.ts line 16818).
+  #[cfg(feature = "dom-ui-events")]
+  fn ondragleave(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ondragleave = value;` (lib.dom.d.ts line 16818).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondragleave<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ondragover` (lib.dom.d.ts line 16820).
+  #[cfg(feature = "dom-ui-events")]
+  fn ondragover(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ondragover = value;` (lib.dom.d.ts line 16820).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondragover<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ondragstart` (lib.dom.d.ts line 16822).
+  #[cfg(feature = "dom-ui-events")]
+  fn ondragstart(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ondragstart = value;` (lib.dom.d.ts line 16822).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondragstart<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ondrop` (lib.dom.d.ts line 16824).
+  #[cfg(feature = "dom-ui-events")]
+  fn ondrop(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ondrop = value;` (lib.dom.d.ts line 16824).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondrop<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ondurationchange` (lib.dom.d.ts line 16826).
+  fn ondurationchange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ondurationchange = value;` (lib.dom.d.ts line 16826).
+  fn set_ondurationchange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onemptied` (lib.dom.d.ts line 16828).
+  fn onemptied(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onemptied = value;` (lib.dom.d.ts line 16828).
+  fn set_onemptied<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onended` (lib.dom.d.ts line 16830).
+  fn onended(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onended = value;` (lib.dom.d.ts line 16830).
+  fn set_onended<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onfocus` (lib.dom.d.ts line 16834).
+  #[cfg(feature = "dom-ui-events")]
+  fn onfocus(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::focus_event::FocusEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onfocus = value;` (lib.dom.d.ts line 16834).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onfocus<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::focus_event::FocusEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onformdata` (lib.dom.d.ts line 16836).
+  #[cfg(feature = "dom-html")]
+  fn onformdata(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::html::form_data_event::FormDataEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onformdata = value;` (lib.dom.d.ts line 16836).
+  #[cfg(feature = "dom-html")]
+  fn set_onformdata<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::html::form_data_event::FormDataEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ongotpointercapture` (lib.dom.d.ts line 16838).
+  #[cfg(feature = "dom-ui-events")]
+  fn ongotpointercapture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ongotpointercapture = value;` (lib.dom.d.ts line 16838).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ongotpointercapture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oninput` (lib.dom.d.ts line 16840).
+  #[cfg(feature = "dom-ui-events")]
+  fn oninput(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::input_event::InputEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oninput = value;` (lib.dom.d.ts line 16840).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_oninput<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::input_event::InputEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.oninvalid` (lib.dom.d.ts line 16842).
+  fn oninvalid(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oninvalid = value;` (lib.dom.d.ts line 16842).
+  fn set_oninvalid<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onkeydown` (lib.dom.d.ts line 16844).
+  #[cfg(feature = "dom-ui-events")]
+  fn onkeydown(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::keyboard_event::KeyboardEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onkeydown = value;` (lib.dom.d.ts line 16844).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onkeydown<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::keyboard_event::KeyboardEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onkeyup` (lib.dom.d.ts line 16852).
+  #[cfg(feature = "dom-ui-events")]
+  fn onkeyup(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::keyboard_event::KeyboardEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onkeyup = value;` (lib.dom.d.ts line 16852).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onkeyup<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::keyboard_event::KeyboardEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onload` (lib.dom.d.ts line 16854).
+  fn onload(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onload = value;` (lib.dom.d.ts line 16854).
+  fn set_onload<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onloadeddata` (lib.dom.d.ts line 16856).
+  fn onloadeddata(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onloadeddata = value;` (lib.dom.d.ts line 16856).
+  fn set_onloadeddata<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onloadedmetadata` (lib.dom.d.ts line 16858).
+  fn onloadedmetadata(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onloadedmetadata = value;` (lib.dom.d.ts line 16858).
+  fn set_onloadedmetadata<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onloadstart` (lib.dom.d.ts line 16860).
+  fn onloadstart(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onloadstart = value;` (lib.dom.d.ts line 16860).
+  fn set_onloadstart<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onlostpointercapture` (lib.dom.d.ts line 16862).
+  #[cfg(feature = "dom-ui-events")]
+  fn onlostpointercapture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onlostpointercapture = value;` (lib.dom.d.ts line 16862).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onlostpointercapture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onmousedown` (lib.dom.d.ts line 16864).
+  fn onmousedown(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onmousedown = value;` (lib.dom.d.ts line 16864).
+  fn set_onmousedown<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onmouseenter` (lib.dom.d.ts line 16866).
+  fn onmouseenter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onmouseenter = value;` (lib.dom.d.ts line 16866).
+  fn set_onmouseenter<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onmouseleave` (lib.dom.d.ts line 16868).
+  fn onmouseleave(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onmouseleave = value;` (lib.dom.d.ts line 16868).
+  fn set_onmouseleave<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onmousemove` (lib.dom.d.ts line 16870).
+  fn onmousemove(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onmousemove = value;` (lib.dom.d.ts line 16870).
+  fn set_onmousemove<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onmouseout` (lib.dom.d.ts line 16872).
+  fn onmouseout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onmouseout = value;` (lib.dom.d.ts line 16872).
+  fn set_onmouseout<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onmouseover` (lib.dom.d.ts line 16874).
+  fn onmouseover(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onmouseover = value;` (lib.dom.d.ts line 16874).
+  fn set_onmouseover<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onmouseup` (lib.dom.d.ts line 16876).
+  fn onmouseup(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onmouseup = value;` (lib.dom.d.ts line 16876).
+  fn set_onmouseup<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onpaste` (lib.dom.d.ts line 16878).
+  #[cfg(feature = "dom-window")]
+  fn onpaste(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::clipboard_event::ClipboardEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onpaste = value;` (lib.dom.d.ts line 16878).
+  #[cfg(feature = "dom-window")]
+  fn set_onpaste<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::clipboard_event::ClipboardEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onpause` (lib.dom.d.ts line 16880).
+  fn onpause(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onpause = value;` (lib.dom.d.ts line 16880).
+  fn set_onpause<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onplay` (lib.dom.d.ts line 16882).
+  fn onplay(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onplay = value;` (lib.dom.d.ts line 16882).
+  fn set_onplay<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onplaying` (lib.dom.d.ts line 16884).
+  fn onplaying(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onplaying = value;` (lib.dom.d.ts line 16884).
+  fn set_onplaying<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onpointercancel` (lib.dom.d.ts line 16886).
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointercancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onpointercancel = value;` (lib.dom.d.ts line 16886).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointercancel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onpointerdown` (lib.dom.d.ts line 16888).
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerdown(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onpointerdown = value;` (lib.dom.d.ts line 16888).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerdown<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onpointerenter` (lib.dom.d.ts line 16890).
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerenter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onpointerenter = value;` (lib.dom.d.ts line 16890).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerenter<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onpointerleave` (lib.dom.d.ts line 16892).
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerleave(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onpointerleave = value;` (lib.dom.d.ts line 16892).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerleave<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onpointermove` (lib.dom.d.ts line 16894).
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointermove(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onpointermove = value;` (lib.dom.d.ts line 16894).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointermove<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onpointerout` (lib.dom.d.ts line 16896).
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onpointerout = value;` (lib.dom.d.ts line 16896).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerout<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onpointerover` (lib.dom.d.ts line 16898).
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerover(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onpointerover = value;` (lib.dom.d.ts line 16898).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerover<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onpointerrawupdate` (lib.dom.d.ts line 16904).
+  fn onpointerrawupdate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onpointerrawupdate = value;` (lib.dom.d.ts line 16904).
+  fn set_onpointerrawupdate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onpointerup` (lib.dom.d.ts line 16906).
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerup(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onpointerup = value;` (lib.dom.d.ts line 16906).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerup<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onprogress` (lib.dom.d.ts line 16908).
+  #[cfg(feature = "dom-net")]
+  fn onprogress(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::net::progress_event::ProgressEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onprogress = value;` (lib.dom.d.ts line 16908).
+  #[cfg(feature = "dom-net")]
+  fn set_onprogress<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::net::progress_event::ProgressEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onratechange` (lib.dom.d.ts line 16910).
+  fn onratechange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onratechange = value;` (lib.dom.d.ts line 16910).
+  fn set_onratechange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onreset` (lib.dom.d.ts line 16912).
+  fn onreset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onreset = value;` (lib.dom.d.ts line 16912).
+  fn set_onreset<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onresize` (lib.dom.d.ts line 16914).
+  #[cfg(feature = "dom-ui-events")]
+  fn onresize(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::ui_event::UiEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onresize = value;` (lib.dom.d.ts line 16914).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onresize<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::ui_event::UiEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onscroll` (lib.dom.d.ts line 16916).
+  fn onscroll(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onscroll = value;` (lib.dom.d.ts line 16916).
+  fn set_onscroll<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onscrollend` (lib.dom.d.ts line 16918).
+  fn onscrollend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onscrollend = value;` (lib.dom.d.ts line 16918).
+  fn set_onscrollend<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onsecuritypolicyviolation` (lib.dom.d.ts line 16920).
+  #[cfg(feature = "dom-net")]
+  fn onsecuritypolicyviolation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::net::security_policy_violation_event::SecurityPolicyViolationEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onsecuritypolicyviolation = value;` (lib.dom.d.ts line 16920).
+  #[cfg(feature = "dom-net")]
+  fn set_onsecuritypolicyviolation<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::net::security_policy_violation_event::SecurityPolicyViolationEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onseeked` (lib.dom.d.ts line 16922).
+  fn onseeked(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onseeked = value;` (lib.dom.d.ts line 16922).
+  fn set_onseeked<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onseeking` (lib.dom.d.ts line 16924).
+  fn onseeking(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onseeking = value;` (lib.dom.d.ts line 16924).
+  fn set_onseeking<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onselect` (lib.dom.d.ts line 16926).
+  fn onselect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onselect = value;` (lib.dom.d.ts line 16926).
+  fn set_onselect<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onselectionchange` (lib.dom.d.ts line 16928).
+  fn onselectionchange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onselectionchange = value;` (lib.dom.d.ts line 16928).
+  fn set_onselectionchange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onselectstart` (lib.dom.d.ts line 16930).
+  fn onselectstart(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onselectstart = value;` (lib.dom.d.ts line 16930).
+  fn set_onselectstart<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onslotchange` (lib.dom.d.ts line 16932).
+  fn onslotchange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onslotchange = value;` (lib.dom.d.ts line 16932).
+  fn set_onslotchange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onstalled` (lib.dom.d.ts line 16934).
+  fn onstalled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onstalled = value;` (lib.dom.d.ts line 16934).
+  fn set_onstalled<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onsubmit` (lib.dom.d.ts line 16936).
+  #[cfg(feature = "dom-html")]
+  fn onsubmit(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::html::submit_event::SubmitEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onsubmit = value;` (lib.dom.d.ts line 16936).
+  #[cfg(feature = "dom-html")]
+  fn set_onsubmit<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::html::submit_event::SubmitEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onsuspend` (lib.dom.d.ts line 16938).
+  fn onsuspend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onsuspend = value;` (lib.dom.d.ts line 16938).
+  fn set_onsuspend<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ontimeupdate` (lib.dom.d.ts line 16940).
+  fn ontimeupdate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ontimeupdate = value;` (lib.dom.d.ts line 16940).
+  fn set_ontimeupdate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ontoggle` (lib.dom.d.ts line 16942).
+  #[cfg(feature = "dom-html")]
+  fn ontoggle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::html::toggle_event::ToggleEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ontoggle = value;` (lib.dom.d.ts line 16942).
+  #[cfg(feature = "dom-html")]
+  fn set_ontoggle<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::html::toggle_event::ToggleEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ontransitioncancel` (lib.dom.d.ts line 16952).
+  #[cfg(feature = "dom-animation")]
+  fn ontransitioncancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::transition_event::TransitionEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ontransitioncancel = value;` (lib.dom.d.ts line 16952).
+  #[cfg(feature = "dom-animation")]
+  fn set_ontransitioncancel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::transition_event::TransitionEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ontransitionend` (lib.dom.d.ts line 16954).
+  #[cfg(feature = "dom-animation")]
+  fn ontransitionend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::transition_event::TransitionEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ontransitionend = value;` (lib.dom.d.ts line 16954).
+  #[cfg(feature = "dom-animation")]
+  fn set_ontransitionend<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::transition_event::TransitionEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ontransitionrun` (lib.dom.d.ts line 16956).
+  #[cfg(feature = "dom-animation")]
+  fn ontransitionrun(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::transition_event::TransitionEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ontransitionrun = value;` (lib.dom.d.ts line 16956).
+  #[cfg(feature = "dom-animation")]
+  fn set_ontransitionrun<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::transition_event::TransitionEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ontransitionstart` (lib.dom.d.ts line 16958).
+  #[cfg(feature = "dom-animation")]
+  fn ontransitionstart(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::transition_event::TransitionEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ontransitionstart = value;` (lib.dom.d.ts line 16958).
+  #[cfg(feature = "dom-animation")]
+  fn set_ontransitionstart<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::transition_event::TransitionEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onvolumechange` (lib.dom.d.ts line 16960).
+  fn onvolumechange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onvolumechange = value;` (lib.dom.d.ts line 16960).
+  fn set_onvolumechange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onwaiting` (lib.dom.d.ts line 16962).
+  fn onwaiting(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onwaiting = value;` (lib.dom.d.ts line 16962).
+  fn set_onwaiting<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onwheel` (lib.dom.d.ts line 16988).
+  #[cfg(feature = "dom-ui-events")]
+  fn onwheel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::wheel_event::WheelEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onwheel = value;` (lib.dom.d.ts line 16988).
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onwheel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::wheel_event::WheelEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::core::global_event_handlers::GlobalEventHandlers>,
+> GlobalEventHandlersMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-ui-events")]
+  fn onabort(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::ui_event::UiEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onabort")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onabort<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::ui_event::UiEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onabort", value)
+  }
+  #[cfg(feature = "dom-animation")]
+  fn onanimationcancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_event::AnimationEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onanimationcancel")
+  }
+  #[cfg(feature = "dom-animation")]
+  fn set_onanimationcancel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_event::AnimationEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onanimationcancel", value)
+  }
+  #[cfg(feature = "dom-animation")]
+  fn onanimationend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_event::AnimationEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onanimationend")
+  }
+  #[cfg(feature = "dom-animation")]
+  fn set_onanimationend<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_event::AnimationEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onanimationend", value)
+  }
+  #[cfg(feature = "dom-animation")]
+  fn onanimationiteration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_event::AnimationEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onanimationiteration")
+  }
+  #[cfg(feature = "dom-animation")]
+  fn set_onanimationiteration<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_event::AnimationEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onanimationiteration", value)
+  }
+  #[cfg(feature = "dom-animation")]
+  fn onanimationstart(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::animation_event::AnimationEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onanimationstart")
+  }
+  #[cfg(feature = "dom-animation")]
+  fn set_onanimationstart<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::animation_event::AnimationEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onanimationstart", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onauxclick(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onauxclick")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onauxclick<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onauxclick", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onbeforeinput(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::input_event::InputEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onbeforeinput")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onbeforeinput<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::input_event::InputEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onbeforeinput", value)
+  }
+  fn onbeforematch(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onbeforematch")
+  }
+  fn set_onbeforematch<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onbeforematch", value)
+  }
+  #[cfg(feature = "dom-html")]
+  fn onbeforetoggle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::html::toggle_event::ToggleEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onbeforetoggle")
+  }
+  #[cfg(feature = "dom-html")]
+  fn set_onbeforetoggle<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::html::toggle_event::ToggleEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onbeforetoggle", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onblur(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::focus_event::FocusEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onblur")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onblur<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::focus_event::FocusEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onblur", value)
+  }
+  fn oncancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oncancel")
+  }
+  fn set_oncancel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oncancel", value)
+  }
+  fn oncanplay(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oncanplay")
+  }
+  fn set_oncanplay<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oncanplay", value)
+  }
+  fn oncanplaythrough(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oncanplaythrough")
+  }
+  fn set_oncanplaythrough<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oncanplaythrough", value)
+  }
+  fn onchange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onchange")
+  }
+  fn set_onchange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onchange", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onclick(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onclick")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onclick<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onclick", value)
+  }
+  fn onclose(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onclose")
+  }
+  fn set_onclose<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onclose", value)
+  }
+  fn oncommand(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oncommand")
+  }
+  fn set_oncommand<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oncommand", value)
+  }
+  fn oncontextlost(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oncontextlost")
+  }
+  fn set_oncontextlost<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oncontextlost", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn oncontextmenu(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oncontextmenu")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_oncontextmenu<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oncontextmenu", value)
+  }
+  fn oncontextrestored(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oncontextrestored")
+  }
+  fn set_oncontextrestored<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oncontextrestored", value)
+  }
+  #[cfg(feature = "dom-window")]
+  fn oncopy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::clipboard_event::ClipboardEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oncopy")
+  }
+  #[cfg(feature = "dom-window")]
+  fn set_oncopy<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::clipboard_event::ClipboardEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oncopy", value)
+  }
+  fn oncuechange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oncuechange")
+  }
+  fn set_oncuechange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oncuechange", value)
+  }
+  #[cfg(feature = "dom-window")]
+  fn oncut(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::clipboard_event::ClipboardEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oncut")
+  }
+  #[cfg(feature = "dom-window")]
+  fn set_oncut<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::clipboard_event::ClipboardEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oncut", value)
+  }
+  fn ondblclick(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ondblclick")
+  }
+  fn set_ondblclick<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ondblclick", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn ondrag(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ondrag")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondrag<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ondrag", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn ondragend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ondragend")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondragend<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ondragend", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn ondragenter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ondragenter")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondragenter<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ondragenter", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn ondragleave(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ondragleave")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondragleave<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ondragleave", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn ondragover(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ondragover")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondragover<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ondragover", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn ondragstart(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ondragstart")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondragstart<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ondragstart", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn ondrop(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::drag_event::DragEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ondrop")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ondrop<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::drag_event::DragEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ondrop", value)
+  }
+  fn ondurationchange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ondurationchange")
+  }
+  fn set_ondurationchange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ondurationchange", value)
+  }
+  fn onemptied(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onemptied")
+  }
+  fn set_onemptied<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onemptied", value)
+  }
+  fn onended(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onended")
+  }
+  fn set_onended<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onended", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onfocus(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::focus_event::FocusEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onfocus")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onfocus<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::focus_event::FocusEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onfocus", value)
+  }
+  #[cfg(feature = "dom-html")]
+  fn onformdata(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::html::form_data_event::FormDataEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onformdata")
+  }
+  #[cfg(feature = "dom-html")]
+  fn set_onformdata<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::html::form_data_event::FormDataEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onformdata", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn ongotpointercapture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ongotpointercapture")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_ongotpointercapture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ongotpointercapture", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn oninput(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::input_event::InputEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oninput")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_oninput<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::input_event::InputEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oninput", value)
+  }
+  fn oninvalid(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oninvalid")
+  }
+  fn set_oninvalid<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "oninvalid", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onkeydown(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::keyboard_event::KeyboardEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onkeydown")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onkeydown<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::keyboard_event::KeyboardEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onkeydown", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onkeyup(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::keyboard_event::KeyboardEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onkeyup")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onkeyup<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::keyboard_event::KeyboardEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onkeyup", value)
+  }
+  fn onload(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onload")
+  }
+  fn set_onload<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onload", value)
+  }
+  fn onloadeddata(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onloadeddata")
+  }
+  fn set_onloadeddata<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onloadeddata", value)
+  }
+  fn onloadedmetadata(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onloadedmetadata")
+  }
+  fn set_onloadedmetadata<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onloadedmetadata", value)
+  }
+  fn onloadstart(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onloadstart")
+  }
+  fn set_onloadstart<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onloadstart", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onlostpointercapture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onlostpointercapture")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onlostpointercapture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onlostpointercapture", value)
+  }
+  fn onmousedown(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onmousedown")
+  }
+  fn set_onmousedown<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onmousedown", value)
+  }
+  fn onmouseenter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onmouseenter")
+  }
+  fn set_onmouseenter<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onmouseenter", value)
+  }
+  fn onmouseleave(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onmouseleave")
+  }
+  fn set_onmouseleave<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onmouseleave", value)
+  }
+  fn onmousemove(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onmousemove")
+  }
+  fn set_onmousemove<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onmousemove", value)
+  }
+  fn onmouseout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onmouseout")
+  }
+  fn set_onmouseout<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onmouseout", value)
+  }
+  fn onmouseover(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onmouseover")
+  }
+  fn set_onmouseover<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onmouseover", value)
+  }
+  fn onmouseup(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onmouseup")
+  }
+  fn set_onmouseup<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::mouse_event::MouseEvent, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onmouseup", value)
+  }
+  #[cfg(feature = "dom-window")]
+  fn onpaste(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::clipboard_event::ClipboardEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onpaste")
+  }
+  #[cfg(feature = "dom-window")]
+  fn set_onpaste<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::clipboard_event::ClipboardEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onpaste", value)
+  }
+  fn onpause(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onpause")
+  }
+  fn set_onpause<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onpause", value)
+  }
+  fn onplay(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onplay")
+  }
+  fn set_onplay<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onplay", value)
+  }
+  fn onplaying(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onplaying")
+  }
+  fn set_onplaying<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onplaying", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointercancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onpointercancel")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointercancel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onpointercancel", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerdown(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onpointerdown")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerdown<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onpointerdown", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerenter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onpointerenter")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerenter<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onpointerenter", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerleave(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onpointerleave")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerleave<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onpointerleave", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointermove(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onpointermove")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointermove<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onpointermove", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onpointerout")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerout<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onpointerout", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerover(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onpointerover")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerover<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onpointerover", value)
+  }
+  fn onpointerrawupdate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onpointerrawupdate")
+  }
+  fn set_onpointerrawupdate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onpointerrawupdate", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onpointerup(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::pointer_event::PointerEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onpointerup")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onpointerup<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::pointer_event::PointerEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onpointerup", value)
+  }
+  #[cfg(feature = "dom-net")]
+  fn onprogress(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::net::progress_event::ProgressEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onprogress")
+  }
+  #[cfg(feature = "dom-net")]
+  fn set_onprogress<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::net::progress_event::ProgressEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onprogress", value)
+  }
+  fn onratechange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onratechange")
+  }
+  fn set_onratechange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onratechange", value)
+  }
+  fn onreset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onreset")
+  }
+  fn set_onreset<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onreset", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onresize(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::ui_event::UiEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onresize")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onresize<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::ui_event::UiEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onresize", value)
+  }
+  fn onscroll(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onscroll")
+  }
+  fn set_onscroll<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onscroll", value)
+  }
+  fn onscrollend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onscrollend")
+  }
+  fn set_onscrollend<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onscrollend", value)
+  }
+  #[cfg(feature = "dom-net")]
+  fn onsecuritypolicyviolation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::net::security_policy_violation_event::SecurityPolicyViolationEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onsecuritypolicyviolation")
+  }
+  #[cfg(feature = "dom-net")]
+  fn set_onsecuritypolicyviolation<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::net::security_policy_violation_event::SecurityPolicyViolationEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onsecuritypolicyviolation", value)
+  }
+  fn onseeked(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onseeked")
+  }
+  fn set_onseeked<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onseeked", value)
+  }
+  fn onseeking(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onseeking")
+  }
+  fn set_onseeking<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onseeking", value)
+  }
+  fn onselect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onselect")
+  }
+  fn set_onselect<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onselect", value)
+  }
+  fn onselectionchange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onselectionchange")
+  }
+  fn set_onselectionchange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onselectionchange", value)
+  }
+  fn onselectstart(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onselectstart")
+  }
+  fn set_onselectstart<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onselectstart", value)
+  }
+  fn onslotchange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onslotchange")
+  }
+  fn set_onslotchange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onslotchange", value)
+  }
+  fn onstalled(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onstalled")
+  }
+  fn set_onstalled<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onstalled", value)
+  }
+  #[cfg(feature = "dom-html")]
+  fn onsubmit(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::html::submit_event::SubmitEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onsubmit")
+  }
+  #[cfg(feature = "dom-html")]
+  fn set_onsubmit<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::html::submit_event::SubmitEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onsubmit", value)
+  }
+  fn onsuspend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onsuspend")
+  }
+  fn set_onsuspend<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onsuspend", value)
+  }
+  fn ontimeupdate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ontimeupdate")
+  }
+  fn set_ontimeupdate<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ontimeupdate", value)
+  }
+  #[cfg(feature = "dom-html")]
+  fn ontoggle(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::html::toggle_event::ToggleEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ontoggle")
+  }
+  #[cfg(feature = "dom-html")]
+  fn set_ontoggle<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::html::toggle_event::ToggleEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ontoggle", value)
+  }
+  #[cfg(feature = "dom-animation")]
+  fn ontransitioncancel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::transition_event::TransitionEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ontransitioncancel")
+  }
+  #[cfg(feature = "dom-animation")]
+  fn set_ontransitioncancel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::transition_event::TransitionEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ontransitioncancel", value)
+  }
+  #[cfg(feature = "dom-animation")]
+  fn ontransitionend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::transition_event::TransitionEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ontransitionend")
+  }
+  #[cfg(feature = "dom-animation")]
+  fn set_ontransitionend<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::transition_event::TransitionEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ontransitionend", value)
+  }
+  #[cfg(feature = "dom-animation")]
+  fn ontransitionrun(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::transition_event::TransitionEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ontransitionrun")
+  }
+  #[cfg(feature = "dom-animation")]
+  fn set_ontransitionrun<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::transition_event::TransitionEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ontransitionrun", value)
+  }
+  #[cfg(feature = "dom-animation")]
+  fn ontransitionstart(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::animation::transition_event::TransitionEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ontransitionstart")
+  }
+  #[cfg(feature = "dom-animation")]
+  fn set_ontransitionstart<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::animation::transition_event::TransitionEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "ontransitionstart", value)
+  }
+  fn onvolumechange(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onvolumechange")
+  }
+  fn set_onvolumechange<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onvolumechange", value)
+  }
+  fn onwaiting(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onwaiting")
+  }
+  fn set_onwaiting<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::event::Event, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onwaiting", value)
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn onwheel(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::ui_events::wheel_event::WheelEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onwheel")
+  }
+  #[cfg(feature = "dom-ui-events")]
+  fn set_onwheel<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::ui_events::wheel_event::WheelEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onwheel", value)
+  }
+}

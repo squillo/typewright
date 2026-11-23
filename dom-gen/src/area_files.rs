@@ -15,6 +15,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): each marker's member code, the hand markers' member modules in the core area, and the prelude; and its first test, that a hand members module at a generated marker's path is refused.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): each marker file, area module and hand members file carries the `assignable_line` of its items.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): each marker file and area module also carries the `function_line` of its items.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names`, the area table `table` and the `exclusions`.
@@ -142,7 +143,8 @@ pub fn area_files(
           &rust,
           line,
           members.is_some(),
-          crate::assignable_line::assignable_line(&items),
+          &(std::string::String::from(crate::assignable_line::assignable_line(&items))
+            + crate::function_line::function_line(&items)),
         ) + &items,
       ));
     }
@@ -168,6 +170,7 @@ pub fn area_files(
         altered = true;
       }
     }
+    let eponym_items = eponym.as_deref().unwrap_or_default();
     files.push((
       std::format!("src/rust/dom/{module}.rs"),
       crate::render_area_module::render_area_module(
@@ -175,7 +178,8 @@ pub fn area_files(
         &own_modules,
         eponym.as_deref(),
         altered,
-        crate::assignable_line::assignable_line(eponym.as_deref().unwrap_or_default()),
+        &(std::string::String::from(crate::assignable_line::assignable_line(eponym_items))
+          + crate::function_line::function_line(eponym_items)),
       ),
     ));
     files.extend(own_files);

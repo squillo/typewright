@@ -34,6 +34,8 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `Block` gains its place `At: Place`, appended last with the field `place`; every nested block keeps it; `document` asks `At: Has<Dom>`.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-22T22:13:51Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): `void_arrow1` to `void_arrow5` (`(a: A, ...): void => { body }`, typed `Fn1` to `Fn5`) over one `parameter` helper, appended LAST; `add_event_listener` builds its listener with `void_arrow1`, which replaces `listener_body` (no printed byte changes); their tests, appended LAST.
+//! - 2026-11-22T23:51:45Z @AI(PRD-875-EXT TW-7 (c) FnN, mutant X560): the test that a listener's reads reach the arrow around it, appended LAST.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -627,15 +629,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
     self.scope.check(target.refs())?;
-    let ((ident, annotation, body), free) =
-      self.framed(|me| me.listener_body::<E, F>(param, handler))?;
-    let listener = crate::domain::ts_module::expr::Expr::arrow(
-      std::vec![crate::domain::ts_module::binding::Binding::typed(
-        ident, annotation
-      )],
-      <crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type(),
-      body,
-    );
+    let listener = self.void_arrow1::<E::Event, F>(param, handler)?;
     let call = crate::domain::ts_module::expr::Expr::method_call(
       target.expr().clone(),
       crate::domain::ts_module::member_name::MemberName::new(
@@ -643,12 +637,11 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       )?,
       std::vec![
         crate::domain::ts_module::expr::Expr::string(<E as crate::rust::event_key::EventKey>::NAME),
-        listener,
+        listener.expr().clone(),
         crate::domain::ts_module::expr::Expr::boolean(capture),
       ],
     );
-    let mut refs = target.refs().to_vec();
-    refs.extend(free);
+    let refs = [target.refs(), listener.refs()].concat();
     self.push(
       crate::domain::ts_module::stmt::Stmt::Expression(call),
       &refs,
@@ -741,37 +734,209 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     })
   }
 
-  /// Declares the listener's parameter in the open frame and runs the handler over a `void` block.
-  fn listener_body<E, F>(
+  /// Declares a parameter named `name` of type `A` in the open frame, and returns its binding,
+  /// annotated from `A`, with its handle. A type the model cannot spell yet is refused as
+  /// `Unannotatable`, naming the parameter.
+  fn parameter<A: crate::rust::ty::Ty>(
     &mut self,
-    param: &str,
-    handler: F,
+    name: &str,
   ) -> std::result::Result<
     (
-      crate::domain::js_literal::js_ident::JsIdent,
-      crate::domain::ts_module::types::TsType,
-      std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+      crate::domain::ts_module::binding::Binding,
+      crate::rust::var::Var<'s, A>,
     ),
     crate::error::build_error::BuildError,
-  >
-  where
-    E: crate::rust::event_key::EventKey,
-    F: FnOnce(
-      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
-      &crate::rust::var::Var<'s, E::Event>,
-    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
-  {
-    let (ident, id) = self.scope.declare(param)?;
-    let annotation = <E::Event as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
+  > {
+    let (ident, id) = self.scope.declare(name)?;
+    let annotation = <A as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
       crate::error::build_error::BuildError::Unannotatable {
         ident: std::string::String::from(ident.as_str()),
       }
     })?;
-    let event: crate::rust::var::Var<'s, E::Event> =
-      crate::rust::var::Var::declared(ident.clone(), id);
-    let mut inner = self.child::<crate::rust::ts_void::TsVoid>();
-    handler(&mut inner, &event)?;
-    std::result::Result::Ok((ident, annotation, inner.stmts))
+    let handle = crate::rust::var::Var::declared(ident.clone(), id);
+    std::result::Result::Ok((
+      crate::domain::ts_module::binding::Binding::typed(ident, annotation),
+      handle,
+    ))
+  }
+
+  /// `(params): void => { stmts }`, an arrow that reads the outer declarations in `free`.
+  fn void_arrow_of<T: crate::rust::ty::Ty>(
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+    free: std::vec::Vec<crate::rust::decl_ref::DeclRef>,
+  ) -> crate::rust::ex::Ex<'s, T> {
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::arrow(
+        params,
+        <crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type(),
+        stmts,
+      ),
+      free,
+    )
+  }
+
+  /// `(a: A): void => { body }`: a function of one parameter that returns nothing. The parameter is
+  /// annotated from `A`; a type the model cannot spell yet is refused as `Unannotatable`.
+  /// `add_event_listener` builds its listener with it.
+  pub fn void_arrow1<A, F>(
+    &mut self,
+    param: &str,
+    body: F,
+  ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn1::Fn1<A, crate::rust::ts_void::TsVoid>>
+  where
+    A: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let ((params, stmts), free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(param)?;
+      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
+      body(&mut inner, &a)?;
+      std::result::Result::Ok((std::vec![a_param], inner.stmts))
+    })?;
+    std::result::Result::Ok(Self::void_arrow_of(params, stmts, free))
+  }
+
+  /// `(a: A, b: B): void => { body }`: a function of two parameters that returns nothing, named by
+  /// `params` in order. Each parameter is annotated from its type; a type the model cannot spell
+  /// yet is refused as `Unannotatable`, and a name given twice is refused as the scope refuses it.
+  pub fn void_arrow2<A, B, F>(
+    &mut self,
+    params: [&str; 2],
+    body: F,
+  ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn2::Fn2<A, B, crate::rust::ts_void::TsVoid>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let [a_name, b_name] = params;
+    let ((params, stmts), free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(a_name)?;
+      let (b_param, b) = me.parameter::<B>(b_name)?;
+      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
+      body(&mut inner, &a, &b)?;
+      std::result::Result::Ok((std::vec![a_param, b_param], inner.stmts))
+    })?;
+    std::result::Result::Ok(Self::void_arrow_of(params, stmts, free))
+  }
+
+  /// `(a: A, b: B, c: C): void => { body }`: a function of three parameters that returns nothing,
+  /// named by `params` in order. Each parameter is annotated from its type; a type the model cannot
+  /// spell yet is refused as `Unannotatable`, and a name given twice is refused as the scope
+  /// refuses it.
+  pub fn void_arrow3<A, B, C, F>(
+    &mut self,
+    params: [&str; 3],
+    body: F,
+  ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn3::Fn3<A, B, C, crate::rust::ts_void::TsVoid>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let [a_name, b_name, c_name] = params;
+    let ((params, stmts), free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(a_name)?;
+      let (b_param, b) = me.parameter::<B>(b_name)?;
+      let (c_param, c) = me.parameter::<C>(c_name)?;
+      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
+      body(&mut inner, &a, &b, &c)?;
+      std::result::Result::Ok((std::vec![a_param, b_param, c_param], inner.stmts))
+    })?;
+    std::result::Result::Ok(Self::void_arrow_of(params, stmts, free))
+  }
+
+  /// `(a: A, b: B, c: C, d: D): void => { body }`: a function of four parameters that returns
+  /// nothing, named by `params` in order. Each parameter is annotated from its type; a type the
+  /// model cannot spell yet is refused as `Unannotatable`, and a name given twice is refused as the
+  /// scope refuses it.
+  pub fn void_arrow4<A, B, C, D, F>(
+    &mut self,
+    params: [&str; 4],
+    body: F,
+  ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn4::Fn4<A, B, C, D, crate::rust::ts_void::TsVoid>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let [a_name, b_name, c_name, d_name] = params;
+    let ((params, stmts), free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(a_name)?;
+      let (b_param, b) = me.parameter::<B>(b_name)?;
+      let (c_param, c) = me.parameter::<C>(c_name)?;
+      let (d_param, d) = me.parameter::<D>(d_name)?;
+      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
+      body(&mut inner, &a, &b, &c, &d)?;
+      std::result::Result::Ok((std::vec![a_param, b_param, c_param, d_param], inner.stmts))
+    })?;
+    std::result::Result::Ok(Self::void_arrow_of(params, stmts, free))
+  }
+
+  /// `(a: A, b: B, c: C, d: D, e: E): void => { body }`: a function of five parameters that returns
+  /// nothing, named by `params` in order. Each parameter is annotated from its type; a type the
+  /// model cannot spell yet is refused as `Unannotatable`, and a name given twice is refused as the
+  /// scope refuses it.
+  pub fn void_arrow5<A, B, C, D, E, F>(
+    &mut self,
+    params: [&str; 5],
+    body: F,
+  ) -> crate::rust::arrow::Arrow<
+    's,
+    crate::rust::fn5::Fn5<A, B, C, D, E, crate::rust::ts_void::TsVoid>,
+  >
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    E: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+      &crate::rust::var::Var<'s, E>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let [a_name, b_name, c_name, d_name, e_name] = params;
+    let ((params, stmts), free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(a_name)?;
+      let (b_param, b) = me.parameter::<B>(b_name)?;
+      let (c_param, c) = me.parameter::<C>(c_name)?;
+      let (d_param, d) = me.parameter::<D>(d_name)?;
+      let (e_param, e) = me.parameter::<E>(e_name)?;
+      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
+      body(&mut inner, &a, &b, &c, &d, &e)?;
+      std::result::Result::Ok((
+        std::vec![a_param, b_param, c_param, d_param, e_param],
+        inner.stmts,
+      ))
+    })?;
+    std::result::Result::Ok(Self::void_arrow_of(params, stmts, free))
   }
 }
 
@@ -1401,5 +1566,212 @@ mod tests {
       },
     );
     std::assert!(built.is_ok(), "{built:?}");
+  }
+
+  #[test]
+  fn the_arrows_of_one_to_five_parameters_annotate_each_parameter_in_order()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `void_arrow1` to `void_arrow5` print their parameters in order, each annotated from its
+    // type, with a `void` return; each body reads its last parameter. JavaScript keeps the names and
+    // drops the annotations.
+    // Justification: a member that takes a function names its parameter types, and an arrow whose
+    // annotations or order differed from them would print a script TypeScript refuses or one that
+    // reads the wrong argument.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let one = b.void_arrow1::<crate::rust::ts_number::TsNumber, _>("a", |h, a| {
+          h.constant("seen", a)?;
+          std::result::Result::Ok(())
+        })?;
+        b.constant("one", &one)?;
+        let two = b
+          .void_arrow2::<crate::rust::ts_number::TsNumber, crate::rust::ts_string::TsString, _>(
+            ["a", "b"],
+            |h, _a, b| {
+              h.constant("seen", b)?;
+              std::result::Result::Ok(())
+            },
+          )?;
+        b.constant("two", &two)?;
+        let three = b.void_arrow3::<
+          crate::rust::ts_number::TsNumber,
+          crate::rust::ts_string::TsString,
+          crate::rust::ts_boolean::TsBoolean,
+          _,
+        >(["a", "b", "c"], |h, _a, _b, c| {
+          h.constant("seen", c)?;
+          std::result::Result::Ok(())
+        })?;
+        b.constant("three", &three)?;
+        let four = b.void_arrow4::<
+          crate::rust::ts_number::TsNumber,
+          crate::rust::ts_string::TsString,
+          crate::rust::ts_boolean::TsBoolean,
+          crate::rust::ts_number::TsNumber,
+          _,
+        >(["a", "b", "c", "d"], |h, _a, _b, _c, d| {
+          h.constant("seen", d)?;
+          std::result::Result::Ok(())
+        })?;
+        b.constant("four", &four)?;
+        let five = b.void_arrow5::<
+          crate::rust::ts_number::TsNumber,
+          crate::rust::ts_string::TsString,
+          crate::rust::ts_boolean::TsBoolean,
+          crate::rust::ts_number::TsNumber,
+          crate::rust::ts_string::TsString,
+          _,
+        >(["a", "b", "c", "d", "e"], |h, _a, _b, _c, _d, e| {
+          h.constant("seen", e)?;
+          std::result::Result::Ok(())
+        })?;
+        b.constant("five", &five)?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    std::assert_eq!(
+      artifact.ts(),
+      "(function () {\n  const one = (a: number): void => {\n    const seen = a;\n  };\n  const two = (a: number, b: string): void => {\n    const seen = b;\n  };\n  const three = (a: number, b: string, c: boolean): void => {\n    const seen = c;\n  };\n  const four = (a: number, b: string, c: boolean, d: number): void => {\n    const seen = d;\n  };\n  const five = (a: number, b: string, c: boolean, d: number, e: string): void => {\n    const seen = e;\n  };\n})();\n"
+    );
+    std::assert_eq!(
+      artifact.js(),
+      "(function () {\n  const one = (a) => {\n    const seen = a;\n  };\n  const two = (a, b) => {\n    const seen = b;\n  };\n  const three = (a, b, c) => {\n    const seen = c;\n  };\n  const four = (a, b, c, d) => {\n    const seen = d;\n  };\n  const five = (a, b, c, d, e) => {\n    const seen = e;\n  };\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn an_arrow_parameter_the_model_cannot_spell_or_a_name_given_twice_is_refused() {
+    // Test: a parameter of `EventTarget`, which has no spelling, is refused as `Unannotatable`
+    // naming it; two parameters both named `a` are refused as `Redeclared`.
+    // Justification: an annotation is derived or the arrow is refused, never printed bare; and
+    // TypeScript refuses a duplicate parameter name, so the arrow must not print one.
+    let unspelled = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let _ = b.void_arrow1::<crate::rust::event_target::EventTarget, _>("target", |_, _| {
+          std::result::Result::Ok(())
+        })?;
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert_eq!(
+      unspelled,
+      std::result::Result::Err(crate::error::build_error::BuildError::Unannotatable {
+        ident: std::string::String::from("target"),
+      })
+    );
+    let twice = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let _ = b
+          .void_arrow2::<crate::rust::ts_number::TsNumber, crate::rust::ts_number::TsNumber, _>(
+            ["a", "a"],
+            |_, _, _| std::result::Result::Ok(()),
+          )?;
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert_eq!(
+      twice,
+      std::result::Result::Err(crate::error::build_error::BuildError::Redeclared {
+        ident: std::string::String::from("a"),
+      })
+    );
+  }
+
+  #[test]
+  fn an_arrow_that_reads_a_declaration_cannot_outlive_it() {
+    // Test: an arrow built inside an `if` body that reads the body's `x`, kept and declared after
+    // the body closed, is refused as `OutOfScope` naming `x`.
+    // Justification: the arrow carries what it reads from outside it, so a function value can never
+    // close over a name that no longer exists where it is used.
+    let built = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let yes = b.boolean(true);
+        let mut escaped = std::option::Option::None;
+        b.if_(&yes, |h| {
+          let one = h.number(1.0);
+          let x = h.constant("x", &one)?;
+          escaped = std::option::Option::Some(
+            h.void_arrow1::<crate::rust::ts_number::TsNumber, _>("n", |inner, _n| {
+              inner.run(&x)?;
+              std::result::Result::Ok(())
+            })?,
+          );
+          std::result::Result::Ok(())
+        })?;
+        match escaped {
+          std::option::Option::Some(arrow) => {
+            b.constant("late", &arrow)?;
+            std::result::Result::Ok(())
+          }
+          std::option::Option::None => std::result::Result::Ok(()),
+        }
+      },
+    );
+    std::assert_eq!(
+      built,
+      std::result::Result::Err(crate::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("x"),
+      })
+    );
+  }
+
+  #[test]
+  fn a_listener_that_reads_a_declaration_keeps_its_enclosing_arrow_from_outliving_it() {
+    // Test: an arrow built inside an `if` body whose own body registers a listener that reads the
+    // body's `x`, kept and declared after the body closed, is refused as `OutOfScope` naming `x`.
+    // Justification: the listener's reads become its statement's reads, so they reach every frame
+    // around it; an arrow that registers such a listener reads `x` as surely as one that reads it
+    // itself.
+    let built = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let yes = b.boolean(true);
+        let mut escaped = std::option::Option::None;
+        b.if_(&yes, |h| {
+          let one = h.number(1.0);
+          let x = h.constant("x", &one)?;
+          escaped = std::option::Option::Some(
+            h.void_arrow1::<crate::rust::ts_number::TsNumber, _>("n", |inner, _n| {
+              let document = inner.document();
+              inner.add_event_listener(
+                &document,
+                crate::rust::click::Click,
+                "ev",
+                false,
+                |listener, _ev| {
+                  listener.run(&x)?;
+                  std::result::Result::Ok(())
+                },
+              )
+            })?,
+          );
+          std::result::Result::Ok(())
+        })?;
+        match escaped {
+          std::option::Option::Some(arrow) => {
+            b.constant("late", &arrow)?;
+            std::result::Result::Ok(())
+          }
+          std::option::Option::None => std::result::Result::Ok(()),
+        }
+      },
+    );
+    std::assert_eq!(
+      built,
+      std::result::Result::Err(crate::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("x"),
+      })
+    );
   }
 }

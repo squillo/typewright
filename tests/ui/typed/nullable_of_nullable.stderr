@@ -14,12 +14,12 @@ error[E0277]: the trait bound `Nullable<typewright::rust::element::Element>: typ
    = help: the following other types implement trait `typewright::rust::non_null::NonNull`:
              AnyFunction
              Fn0<R>
+             Fn1<A, R>
+             Fn2<A, B, R>
+             Fn3<A, B, C, R>
+             Fn4<A, B, C, D, R>
+             Fn5<A, B, C, D, E, R>
              GlobalThis
-             Promise<T>
-             TsBoolean
-             TsNumber
-             TsString
-             typewright::rust::document::Document
            and $N others
    = note: required for `Nullable<Nullable<typewright::rust::element::Element>>` to implement `Ty`
 note: required by a bound in `Ex`

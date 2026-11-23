@@ -5,6 +5,8 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 
 /// The DOM's `DataTransferItem`.
 #[derive(Debug)]
@@ -62,6 +64,20 @@ pub trait DataTransferItemMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getAsString(callback)` (lib.dom.d.ts line 12307).
+  fn get_as_string<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::ts_string::TsString, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    callback: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.webkitGetAsEntry()` (lib.dom.d.ts line 12313).
   #[cfg(feature = "dom-files-storage")]
   fn webkit_get_as_entry(
@@ -109,6 +125,25 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("getAsFile", std::vec::Vec::new(), &[])
+  }
+  fn get_as_string<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<crate::rust::ts_string::TsString, crate::rust::ts_void::TsVoid>,
+        >,
+      >,
+  >(
+    &self,
+    callback: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getAsString",
+      std::vec![callback.expr().clone()],
+      callback.refs(),
+    )
   }
   #[cfg(feature = "dom-files-storage")]
   fn webkit_get_as_entry(

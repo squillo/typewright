@@ -556,3 +556,14 @@ X552-a-lib-generic-is-a-type-name	src/domain/ts_module/type_name.rs	.any(|generi
 X553-a-page-lib-type-is-spelled-empty	src/domain/ts_module/page.rs	crate::domain::ts_module::lib_type::LibType::text(*ty)	""	1	-
 X554-a-lib-type-prints-empty	src/domain/ts_module/type_printer.rs	TsType::Lib(lib) => writer.fixed(V::lib_type_text(lib)),	TsType::Lib(_) => writer.fixed(""),	1	-
 X555-a-lib-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, V::lib_type_text(lib))	std::result::Result::Ok(())	1	-
+X556-an-unannotatable-parameter-names-another-binding	src/rust/block.rs	ident: std::string::String::from(ident.as_str()),	ident: std::string::String::from("parameter"),	1	-
+X557-an-arrow-parameter-is-not-annotated	src/rust/block.rs	crate::domain::ts_module::binding::Binding::typed(ident, annotation),	crate::domain::ts_module::binding::Binding::untyped(ident),	1	-
+X558-an-arrow-keeps-no-reads	src/rust/block.rs	      free,	      std::vec::Vec::new(),	1	-
+X559-an-arrow-returns-unannotated	src/rust/block.rs	<crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type(),	std::option::Option::None,	2	-
+X560-a-listener-keeps-no-reads	src/rust/block.rs	let refs = [target.refs(), listener.refs()].concat();	let refs = target.refs().to_vec();	1	-
+X561-a-listener-is-null	src/rust/block.rs	listener.expr().clone(),	crate::domain::ts_module::expr::Expr::null(),	1	-
+X562-a-one-parameter-arrow-drops-it	src/rust/block.rs	std::vec![a_param]	std::vec::Vec::new()	1	-
+X563-a-two-parameter-arrow-drops-its-last	src/rust/block.rs	std::vec![a_param, b_param]	std::vec![a_param]	1	-
+X564-a-three-parameter-arrow-drops-its-last	src/rust/block.rs	std::vec![a_param, b_param, c_param]	std::vec![a_param, b_param]	1	-
+X565-a-four-parameter-arrow-drops-its-last	src/rust/block.rs	std::vec![a_param, b_param, c_param, d_param]	std::vec![a_param, b_param, c_param]	1	-
+X566-a-five-parameter-arrow-drops-its-last	src/rust/block.rs	std::vec![a_param, b_param, c_param, d_param, e_param]	std::vec![a_param, b_param, c_param, d_param]	1	-

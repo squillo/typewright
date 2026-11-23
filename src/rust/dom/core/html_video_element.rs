@@ -8,6 +8,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 
 #[cfg(feature = "dom-html")]
 impl crate::rust::extends::Extends<crate::rust::dom::html::html_media_element::HtmlMediaElement>
@@ -110,6 +111,74 @@ pub trait HtmlVideoElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     R: crate::rust::ty::Ty,
     At: crate::rust::place::Place,
     V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onenterpictureinpicture` (lib.dom.d.ts line 21731).
+  #[cfg(feature = "dom-window")]
+  fn onenterpictureinpicture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::picture_in_picture_event::PictureInPictureEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onenterpictureinpicture = value;` (lib.dom.d.ts line 21731).
+  #[cfg(feature = "dom-window")]
+  fn set_onenterpictureinpicture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::picture_in_picture_event::PictureInPictureEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.onleavepictureinpicture` (lib.dom.d.ts line 21733).
+  #[cfg(feature = "dom-window")]
+  fn onleavepictureinpicture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::picture_in_picture_event::PictureInPictureEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.onleavepictureinpicture = value;` (lib.dom.d.ts line 21733).
+  #[cfg(feature = "dom-window")]
+  fn set_onleavepictureinpicture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::picture_in_picture_event::PictureInPictureEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
   >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
@@ -243,6 +312,78 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::html_video_element::HtmlV
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "height", value)
+  }
+  #[cfg(feature = "dom-window")]
+  fn onenterpictureinpicture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::picture_in_picture_event::PictureInPictureEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onenterpictureinpicture")
+  }
+  #[cfg(feature = "dom-window")]
+  fn set_onenterpictureinpicture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::picture_in_picture_event::PictureInPictureEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onenterpictureinpicture", value)
+  }
+  #[cfg(feature = "dom-window")]
+  fn onleavepictureinpicture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::picture_in_picture_event::PictureInPictureEvent,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("onleavepictureinpicture")
+  }
+  #[cfg(feature = "dom-window")]
+  fn set_onleavepictureinpicture<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::picture_in_picture_event::PictureInPictureEvent,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "onleavepictureinpicture", value)
   }
   fn plays_inline(
     &self,

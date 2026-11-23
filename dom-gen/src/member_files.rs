@@ -20,6 +20,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
 //! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): every marker reaches all its lib ancestors, and a hand marker's members file opens with its generated `Extends` impls and the (c)-4 revision line, and exists whenever it has either; a test pins the impls.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): a hand members file's header also carries the `function_line` of its items, after the (c)-4 line.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker), the areas' direct `dependencies` and the lib-to-Rust
@@ -240,7 +241,8 @@ pub fn member_files(
           &places[&marker.lib].0,
           line,
           &(std::string::String::from(crate::assignable_line::assignable_line(&items))
-            + edges_line),
+            + edges_line
+            + crate::function_line::function_line(&items)),
         ) + &items,
       ));
     }

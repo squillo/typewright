@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the areas and the generated markers, appended last.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the member traits, the exclusions and the prelude, appended last.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): `assignable_line` declared, appended LAST.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): `map_function` and `function_line` declared, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -155,3 +156,7 @@ pub mod render_prelude;
 pub mod render_shared_members;
 // TW-7 (c)-3, appended LAST: the revision line of a generated file whose members take `Assignable` arguments.
 pub mod assignable_line;
+// TW-7 (c) FnN, appended LAST: a function signature as its `FnN` marker, and the revision line of a generated file
+// whose members name one.
+pub mod function_line;
+pub mod map_function;

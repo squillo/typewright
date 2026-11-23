@@ -2,6 +2,7 @@
 //! they name, and a type two owners offer one name on gets an inherent method that settles which one is meant.
 //! (c)-3: an argument is any value `Assignable` to its parameter, a subtype or a non-null value where `T | null` is
 //! wanted. (c)-4: a hand type reaches the traits of its generated lib ancestors and passes where one is wanted.
+//! FnN: a member that takes or returns a function takes a typed arrow of its exact type.
 //!
 //! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
@@ -12,6 +13,7 @@
 //! - 2026-11-21T22:51:49Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T01:03:12Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): the argument rule's test, appended LAST.
 //! - 2026-11-22T02:01:21Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the hand `Element`'s test, appended LAST.
+//! - 2026-11-22T22:30:59Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): the function members' tests, appended LAST, each writing its program to the oracle's corpus (`mod corpus`, with `dom-all`).
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -38,6 +40,10 @@ extern crate serde_reflection as _;
 // The typed layer is used only by the gated tests.
 #[cfg(not(feature = "dom-all"))]
 extern crate typewright as _;
+
+// The FnN tests write their programs to the corpus the independent oracle verifies; only they use it.
+#[cfg(feature = "dom-all")]
+mod corpus;
 
 /// The member trait program's TypeScript projection, byte for byte.
 #[cfg(feature = "dom-all")]
@@ -276,5 +282,143 @@ fn a_hand_type_reaches_its_generated_ancestors_and_passes_where_one_is_wanted()
     typewright::domain::compile_native::compile_native(&module).ts(),
     HAND_TS
   );
+  std::result::Result::Ok(())
+}
+
+/// The handler property's program, byte for byte.
+#[cfg(feature = "dom-all")]
+const HANDLER_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof HTMLDivElement)) {
+      return;
+    }
+    const old = target.onclick;
+    target.onclick = (ev: PointerEvent): void => {
+      const kind = ev.pointerType;
+    };
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_handler_property_is_read_and_written_with_a_typed_arrow()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: on a click target narrowed to the generated `HtmlDivElement`, `GlobalEventHandlersMembers` reads
+  // `onclick` and writes it with a `void_arrow1` over `PointerEvent`, whose body reads the event's `pointerType`; the
+  // arrow prints annotated and `void`, as the assignment's value.
+  // Justification: `onclick` is `((this: GlobalEventHandlers, ev: PointerEvent) => any) | null`; with `this:`
+  // dropped and `any` narrowed to `void` it is `Nullable<Fn1<PointerEvent, TsVoid>>`, and a non-null arrow of exactly
+  // that type is what the write takes.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let div = h
+            .guard_instance_of::<_, typewright::rust::dom::html::html_div_element::HtmlDivElement>(
+              &target,
+            )?;
+          let read =
+            typewright::rust::dom::core::global_event_handlers::GlobalEventHandlersMembers::onclick(
+              &*div,
+            )?;
+          h.constant("old", &read)?;
+          let handler = h
+            .void_arrow1::<typewright::rust::dom::ui_events::pointer_event::PointerEvent, _>(
+              "ev",
+              |inner, ev| {
+                let kind =
+                  typewright::rust::dom::ui_events::pointer_event::PointerEventMembers::pointer_type(
+                    &**ev,
+                  )?;
+                inner.constant("kind", &kind)?;
+                std::result::Result::Ok(())
+              },
+            )?;
+          typewright::rust::dom::core::global_event_handlers::GlobalEventHandlersMembers::set_onclick(
+            &*div, h, &handler,
+          )?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), HANDLER_TS);
+  let (typescript, javascript) = corpus::emit("member_handler", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The callback parameter's program, byte for byte.
+#[cfg(feature = "dom-all")]
+const CALLBACK_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof Window)) {
+      return;
+    }
+    const frame = target.requestAnimationFrame((time: number): void => {
+      const now = time;
+    });
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_callback_parameter_takes_an_arrow_of_its_call_signature()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: on a click target narrowed to the generated `Window`, `AnimationFrameProviderMembers` calls
+  // `requestAnimationFrame` with a `void_arrow1` over `TsNumber`, whose body reads its parameter; the arrow prints as
+  // the call's argument.
+  // Justification: the parameter is the callback interface `FrameRequestCallback`, `(time: DOMHighResTimeStamp):
+  // void`; mapped structurally it is `Fn1<TsNumber, TsVoid>`, so any arrow of that shape passes, as in TypeScript.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let window = h.guard_instance_of::<_, typewright::rust::dom::window::Window>(&target)?;
+          let tick = h.void_arrow1::<typewright::rust::ts_number::TsNumber, _>(
+            "time",
+            |inner, time| {
+              inner.constant("now", time)?;
+              std::result::Result::Ok(())
+            },
+          )?;
+          let frame = typewright::rust::dom::core::animation_frame_provider::AnimationFrameProviderMembers::request_animation_frame(
+            &*window, &tick,
+          )?;
+          h.constant("frame", &frame)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), CALLBACK_TS);
+  let (typescript, javascript) = corpus::emit("member_callback", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
