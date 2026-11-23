@@ -14,6 +14,7 @@
 //! - 2026-11-22T01:03:12Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): the argument rule's test, appended LAST.
 //! - 2026-11-22T02:01:21Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the hand `Element`'s test, appended LAST.
 //! - 2026-11-22T22:30:59Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): the function members' tests, appended LAST, each writing its program to the oracle's corpus (`mod corpus`, with `dom-all`).
+//! - 2026-11-23T00:12:16Z @AI(PRD-875-EXT TW-7 (c)-2..(c)-4, the plan's "oracle pins for each"): the four earlier member tests also write their programs to the oracle's corpus (`member_traits`, `member_shared`, `member_assignable`, `member_hand`), as the FnN tests do; no expected text changes.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -41,7 +42,7 @@ extern crate serde_reflection as _;
 #[cfg(not(feature = "dom-all"))]
 extern crate typewright as _;
 
-// The FnN tests write their programs to the corpus the independent oracle verifies; only they use it.
+// Every test here writes its program to the corpus the independent oracle verifies.
 #[cfg(feature = "dom-all")]
 mod corpus;
 
@@ -93,7 +94,7 @@ const SHARED_TS: &str = r#"(function () {
 #[cfg(feature = "dom-all")]
 #[test]
 fn a_member_traits_read_write_and_calls_print_the_members_they_name()
--> std::result::Result<(), typewright::error::build_error::BuildError> {
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
   // Test: on a click target narrowed to the generated `HtmlDivElement`, `ElementMembers` (the trait of the hand
   // `Element`, reached through `Extends<Element>`) reads `className`, writes `id`, and calls `hasAttributes()` with
   // no argument and `hasAttribute('title')` with one, each printing the member it names. A full-path call takes the
@@ -132,17 +133,18 @@ fn a_member_traits_read_write_and_calls_print_the_members_they_name()
       )
     },
   )?;
-  std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).ts(),
-    MEMBERS_TS
-  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), MEMBERS_TS);
+  let (typescript, javascript) = corpus::emit("member_traits", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 #[cfg(feature = "dom-all")]
 #[test]
 fn a_name_two_owners_offer_is_an_inherent_method_of_the_type_that_reaches_both()
--> std::result::Result<(), typewright::error::build_error::BuildError> {
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
   // Test: `SVGPathElement` and `SVGGeometryElement` both declare `getTotalLength`, so a narrowed `SvgPathElement`
   // calls it as a plain method (no trait in scope) and prints `target.getTotalLength()`.
   // Justification: with both traits in scope through the prelude, the method call would be ambiguous; the inherent
@@ -171,17 +173,18 @@ fn a_name_two_owners_offer_is_an_inherent_method_of_the_type_that_reaches_both()
       )
     },
   )?;
-  std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).ts(),
-    SHARED_TS
-  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), SHARED_TS);
+  let (typescript, javascript) = corpus::emit("member_shared", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 #[cfg(feature = "dom-all")]
 #[test]
 fn an_argument_is_any_value_assignable_to_its_parameter()
--> std::result::Result<(), typewright::error::build_error::BuildError> {
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
   // Test: `dispatchEvent(event: Event)` takes the click's `MouseEvent`; `isEqualNode(otherNode: Node | null)` takes
   // the non-null `HTMLDivElement` and the `ShadowRoot | null` its `shadowRoot` reads; each prints the argument as
   // written.
@@ -220,10 +223,11 @@ fn an_argument_is_any_value_assignable_to_its_parameter()
       )
     },
   )?;
-  std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).ts(),
-    ASSIGNABLE_TS
-  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), ASSIGNABLE_TS);
+  let (typescript, javascript) = corpus::emit("member_assignable", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
@@ -245,7 +249,7 @@ const HAND_TS: &str = r#"(function () {
 #[cfg(feature = "dom-all")]
 #[test]
 fn a_hand_type_reaches_its_generated_ancestors_and_passes_where_one_is_wanted()
--> std::result::Result<(), typewright::error::build_error::BuildError> {
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
   // Test: on a click target narrowed to the hand `Element`, `NodeMembers` (the trait of the generated `Node`) reads
   // `nodeName`, and `isEqualNode(otherNode: Node | null)` takes the `Element | null` the hand `querySelector`
   // returns; each prints the member and the argument as written.
@@ -278,10 +282,11 @@ fn a_hand_type_reaches_its_generated_ancestors_and_passes_where_one_is_wanted()
       )
     },
   )?;
-  std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).ts(),
-    HAND_TS
-  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), HAND_TS);
+  let (typescript, javascript) = corpus::emit("member_hand", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
