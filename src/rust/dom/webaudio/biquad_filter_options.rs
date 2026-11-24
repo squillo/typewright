@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `BiquadFilterOptions`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for BiquadFilterOptions {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::BiquadFilterOptions,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -68,6 +73,18 @@ pub trait BiquadFilterOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 341).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webaudio::biquad_filter_type::BiquadFilterType,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -124,6 +141,19 @@ impl<
   > {
     self.read_member("gain")
   }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webaudio::biquad_filter_type::BiquadFilterType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
+  }
 }
 
 impl crate::rust::dom::webaudio::biquad_filter_options::BiquadFilterOptions {
@@ -145,6 +175,28 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(0, "channelCount", value)
+  }
+  /// Sets `channelCountMode` (lib.dom.d.ts line 190).
+  pub fn channel_count_mode<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::channel_count_mode::ChannelCountMode,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "channelCountMode", value)
+  }
+  /// Sets `channelInterpretation` (lib.dom.d.ts line 191).
+  pub fn channel_interpretation<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::channel_interpretation::ChannelInterpretation,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "channelInterpretation", value)
   }
   /// Sets `Q` (lib.dom.d.ts line 337).
   pub fn q<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
@@ -173,5 +225,16 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(6, "gain", value)
+  }
+  /// Sets `type` (lib.dom.d.ts line 341).
+  pub fn type_<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::biquad_filter_type::BiquadFilterType,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(7, "type", value)
   }
 }

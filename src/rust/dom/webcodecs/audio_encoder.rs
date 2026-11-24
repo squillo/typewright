@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `AudioEncoder`.
 #[derive(Debug)]
@@ -75,6 +76,13 @@ pub trait AudioEncoderMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.state` (lib.dom.d.ts line 4262).
+  fn state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webcodecs::codec_state::CodecState>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.close()` (lib.dom.d.ts line 4268).
   fn close(
     &self,
@@ -151,6 +159,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webcodecs::audio_enc
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ondequeue", value)
+  }
+  fn state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webcodecs::codec_state::CodecState>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("state")
   }
   fn close(
     &self,

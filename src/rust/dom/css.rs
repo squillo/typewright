@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 pub mod css_animation;
 pub mod css_condition_rule;
@@ -27,6 +28,7 @@ pub mod css_math_invert;
 pub mod css_math_max;
 pub mod css_math_min;
 pub mod css_math_negate;
+pub mod css_math_operator;
 pub mod css_math_product;
 pub mod css_math_sum;
 pub mod css_math_value;
@@ -36,6 +38,7 @@ pub mod css_media_rule;
 pub mod css_namespace_rule;
 pub mod css_nested_declarations;
 pub mod css_numeric_array;
+pub mod css_numeric_base_type;
 pub mod css_numeric_type;
 pub mod css_numeric_value;
 pub mod css_page_descriptors;
@@ -69,13 +72,17 @@ pub mod css_unit_value;
 pub mod css_unparsed_value;
 pub mod css_variable_reference_value;
 pub mod css_view_transition_rule;
+pub mod font_display;
 pub mod font_face;
 pub mod font_face_descriptors;
+pub mod font_face_load_status;
 pub mod font_face_set;
 pub mod font_face_set_load_event;
 pub mod font_face_set_load_event_init;
+pub mod font_face_set_load_status;
 pub mod highlight;
 pub mod highlight_registry;
+pub mod highlight_type;
 pub mod media_list;
 pub mod media_query_list;
 pub mod media_query_list_event;

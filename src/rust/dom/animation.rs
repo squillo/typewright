@@ -9,18 +9,23 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 pub mod animation_effect;
 pub mod animation_event;
 pub mod animation_event_init;
+pub mod animation_play_state;
 pub mod animation_playback_event;
 pub mod animation_playback_event_init;
+pub mod animation_replace_state;
 pub mod animation_timeline;
 pub mod computed_effect_timing;
+pub mod computed_keyframe;
 pub mod document_timeline;
 pub mod document_timeline_options;
 pub mod keyframe_effect;
 pub mod optional_effect_timing;
+pub mod scroll_axis;
 pub mod scroll_timeline;
 pub mod scroll_timeline_options;
 pub mod transition_event;
@@ -216,6 +221,13 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.playState` (lib.dom.d.ts line 3620).
+  fn play_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::animation::animation_play_state::AnimationPlayState>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.playbackRate` (lib.dom.d.ts line 3626).
   fn playback_rate(
     &self,
@@ -233,6 +245,16 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.replaceState` (lib.dom.d.ts line 3638).
+  fn replace_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::animation::animation_replace_state::AnimationReplaceState,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.timeline` (lib.dom.d.ts line 3650).
   fn timeline(
     &self,
@@ -488,6 +510,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation
   > {
     self.read_member("pending")
   }
+  fn play_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::animation::animation_play_state::AnimationPlayState>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("playState")
+  }
   fn playback_rate(
     &self,
   ) -> std::result::Result<
@@ -506,6 +536,17 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "playbackRate", value)
+  }
+  fn replace_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::animation::animation_replace_state::AnimationReplaceState,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("replaceState")
   }
   fn timeline(
     &self,

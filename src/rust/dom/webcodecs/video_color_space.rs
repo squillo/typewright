@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `VideoColorSpace`.
 #[derive(Debug)]
@@ -45,6 +46,42 @@ pub trait VideoColorSpaceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_boolean::TsBoolean>>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.matrix` (lib.dom.d.ts line 37796).
+  fn matrix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webcodecs::video_matrix_coefficients::VideoMatrixCoefficients,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.primaries` (lib.dom.d.ts line 37802).
+  fn primaries(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webcodecs::video_color_primaries::VideoColorPrimaries,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.transfer` (lib.dom.d.ts line 37808).
+  fn transfer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webcodecs::video_transfer_characteristics::VideoTransferCharacteristics,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.toJSON()` (lib.dom.d.ts line 37814).
   fn to_json(
     &self,
@@ -69,6 +106,45 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("fullRange")
+  }
+  fn matrix(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webcodecs::video_matrix_coefficients::VideoMatrixCoefficients,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("matrix")
+  }
+  fn primaries(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webcodecs::video_color_primaries::VideoColorPrimaries,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("primaries")
+  }
+  fn transfer(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webcodecs::video_transfer_characteristics::VideoTransferCharacteristics,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("transfer")
   }
   fn to_json(
     &self,

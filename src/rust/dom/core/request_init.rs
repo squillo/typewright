@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `RequestInit`.
 #[derive(Debug)]
@@ -19,6 +20,10 @@ impl crate::rust::ty::Ty for RequestInit {
       crate::domain::ts_module::lib_type::LibType::RequestInit,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for RequestInit {}
@@ -26,6 +31,28 @@ impl crate::rust::non_null::NonNull for RequestInit {}
 /// The generated members of `RequestInit`, for every value whose type extends it. Call one by its full path
 /// (`RequestInitMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait RequestInitMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.cache` (lib.dom.d.ts line 2556).
+  fn cache(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::core::request_cache::RequestCache>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.credentials` (lib.dom.d.ts line 2558).
+  fn credentials(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::request_credentials::RequestCredentials,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.integrity` (lib.dom.d.ts line 2562).
   fn integrity(
     &self,
@@ -56,6 +83,40 @@ pub trait RequestInitMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.mode` (lib.dom.d.ts line 2568).
+  fn mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::core::request_mode::RequestMode>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.priority` (lib.dom.d.ts line 2569).
+  fn priority(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::request_priority::RequestPriority,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.redirect` (lib.dom.d.ts line 2571).
+  fn redirect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::request_redirect::RequestRedirect,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.referrer` (lib.dom.d.ts line 2573).
   fn referrer(
     &self,
@@ -66,11 +127,47 @@ pub trait RequestInitMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.referrerPolicy` (lib.dom.d.ts line 2575).
+  fn referrer_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::referrer_policy::ReferrerPolicy,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::request_init::RequestInit>>
   RequestInitMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn cache(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::core::request_cache::RequestCache>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cache")
+  }
+  fn credentials(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::request_credentials::RequestCredentials,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("credentials")
+  }
   fn integrity(
     &self,
   ) -> std::result::Result<
@@ -104,6 +201,43 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::request_init::
   > {
     self.read_member("method")
   }
+  fn mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::core::request_mode::RequestMode>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("mode")
+  }
+  fn priority(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::request_priority::RequestPriority,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("priority")
+  }
+  fn redirect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::request_redirect::RequestRedirect,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("redirect")
+  }
   fn referrer(
     &self,
   ) -> std::result::Result<
@@ -114,6 +248,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::request_init::
     crate::error::build_error::BuildError,
   > {
     self.read_member("referrer")
+  }
+  fn referrer_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::referrer_policy::ReferrerPolicy,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("referrerPolicy")
   }
 }
 
@@ -127,6 +274,26 @@ impl crate::rust::dom::core::request_init::RequestInit {
 impl<'s>
   crate::rust::dictionary::Dictionary<'s, crate::rust::dom::core::request_init::RequestInit>
 {
+  /// Sets `cache` (lib.dom.d.ts line 2556).
+  pub fn cache<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::core::request_cache::RequestCache>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "cache", value)
+  }
+  /// Sets `credentials` (lib.dom.d.ts line 2558).
+  pub fn credentials<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::request_credentials::RequestCredentials,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "credentials", value)
+  }
   /// Sets `integrity` (lib.dom.d.ts line 2562).
   pub fn integrity<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     self,
@@ -148,12 +315,48 @@ impl<'s>
   ) -> Self {
     self.member(6, "method", value)
   }
+  /// Sets `mode` (lib.dom.d.ts line 2568).
+  pub fn mode<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::core::request_mode::RequestMode>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(7, "mode", value)
+  }
+  /// Sets `priority` (lib.dom.d.ts line 2569).
+  pub fn priority<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::core::request_priority::RequestPriority>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(8, "priority", value)
+  }
+  /// Sets `redirect` (lib.dom.d.ts line 2571).
+  pub fn redirect<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::core::request_redirect::RequestRedirect>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(9, "redirect", value)
+  }
   /// Sets `referrer` (lib.dom.d.ts line 2573).
   pub fn referrer<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     self,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(10, "referrer", value)
+  }
+  /// Sets `referrerPolicy` (lib.dom.d.ts line 2575).
+  pub fn referrer_policy<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::core::referrer_policy::ReferrerPolicy>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(11, "referrerPolicy", value)
   }
   /// Sets `signal` (lib.dom.d.ts line 2577).
   pub fn signal<

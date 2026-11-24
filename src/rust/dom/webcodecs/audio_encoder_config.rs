@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `AudioEncoderConfig`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for AudioEncoderConfig {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::AudioEncoderConfig,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -45,6 +50,18 @@ pub trait AudioEncoderConfigMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.bitrateMode` (lib.dom.d.ts line 171).
+  fn bitrate_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::bitrate_mode::BitrateMode,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -113,6 +130,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("bitrate")
+  }
+  fn bitrate_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::bitrate_mode::BitrateMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("bitrateMode")
   }
   fn codec(
     &self,
@@ -195,6 +225,15 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(1, "bitrate", value)
+  }
+  /// Sets `bitrateMode` (lib.dom.d.ts line 171).
+  pub fn bitrate_mode<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::webcodecs::bitrate_mode::BitrateMode>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "bitrateMode", value)
   }
   /// Sets `opus` (lib.dom.d.ts line 174).
   pub fn opus<

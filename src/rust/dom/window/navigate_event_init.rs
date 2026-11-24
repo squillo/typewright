@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `NavigateEventInit`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for NavigateEventInit {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::NavigateEventInit,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -68,6 +73,18 @@ pub trait NavigateEventInitMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_boolean::TsBoolean>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.navigationType` (lib.dom.d.ts line 1697).
+  fn navigation_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::navigation_type::NavigationType,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -138,6 +155,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("hashChange")
+  }
+  fn navigation_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::navigation_type::NavigationType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("navigationType")
   }
   fn signal(
     &self,
@@ -252,6 +282,15 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(8, "hashChange", value)
+  }
+  /// Sets `navigationType` (lib.dom.d.ts line 1697).
+  pub fn navigation_type<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::window::navigation_type::NavigationType>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(10, "navigationType", value)
   }
   /// Sets `sourceElement` (lib.dom.d.ts line 1699).
   pub fn source_element<

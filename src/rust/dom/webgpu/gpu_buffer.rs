@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `GPUBuffer`.
 #[derive(Debug)]
@@ -42,6 +43,13 @@ impl crate::rust::instance_class::InstanceClass for GpuBuffer {
 /// The generated members of `GPUBuffer`, for every value whose type extends it. Call one by its full path
 /// (`GpuBufferMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait GpuBufferMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.mapState` (lib.dom.d.ts line 15289).
+  fn map_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_buffer_map_state::GpuBufferMapState>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.size` (lib.dom.d.ts line 15295).
   fn size(
     &self,
@@ -75,6 +83,14 @@ pub trait GpuBufferMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>>
   GpuBufferMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn map_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_buffer_map_state::GpuBufferMapState>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("mapState")
+  }
   fn size(
     &self,
   ) -> std::result::Result<

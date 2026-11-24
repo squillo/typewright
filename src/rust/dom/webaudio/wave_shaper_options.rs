@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `WaveShaperOptions`.
 #[derive(Debug)]
@@ -19,6 +20,10 @@ impl crate::rust::ty::Ty for WaveShaperOptions {
       crate::domain::ts_module::lib_type::LibType::WaveShaperOptions,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for WaveShaperOptions {}
@@ -26,6 +31,43 @@ impl crate::rust::non_null::NonNull for WaveShaperOptions {}
 impl crate::rust::extends::Extends<crate::rust::dom::webaudio::audio_node_options::AudioNodeOptions>
   for WaveShaperOptions
 {
+}
+
+/// The generated members of `WaveShaperOptions`, for every value whose type extends it. Call one by its full path
+/// (`WaveShaperOptionsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait WaveShaperOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.oversample` (lib.dom.d.ts line 3112).
+  fn oversample(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webaudio::over_sample_type::OverSampleType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webaudio::wave_shaper_options::WaveShaperOptions>,
+> WaveShaperOptionsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn oversample(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webaudio::over_sample_type::OverSampleType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oversample")
+  }
 }
 
 impl crate::rust::dom::webaudio::wave_shaper_options::WaveShaperOptions {
@@ -47,5 +89,38 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(0, "channelCount", value)
+  }
+  /// Sets `channelCountMode` (lib.dom.d.ts line 190).
+  pub fn channel_count_mode<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::channel_count_mode::ChannelCountMode,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "channelCountMode", value)
+  }
+  /// Sets `channelInterpretation` (lib.dom.d.ts line 191).
+  pub fn channel_interpretation<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::channel_interpretation::ChannelInterpretation,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "channelInterpretation", value)
+  }
+  /// Sets `oversample` (lib.dom.d.ts line 3112).
+  pub fn oversample<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::over_sample_type::OverSampleType,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(4, "oversample", value)
   }
 }

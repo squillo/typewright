@@ -1,0 +1,27 @@
+error[E0277]: the trait bound `typewright::rust::dom::core::slot_assignment_mode::SlotAssignmentMode: Assignable<typewright::rust::dom::core::shadow_root_mode::ShadowRootMode>` is not satisfied
+  --> tests/ui/dom/literal_of_another_type.rs:10:85
+   |
+10 |         let init = typewright::rust::dom::core::shadow_root_init::ShadowRootInit::new(&b.literal(
+   |  __________________------------------------------------------------------------------_^
+   | |                  |
+   | |                  required by a bound introduced by this call
+11 | |         typewright::rust::dom::core::slot_assignment_mode::SlotAssignmentMode::Manual,
+12 | |       ))
+   | |_______^ unsatisfied trait bound
+   |
+help: the trait `Extends<typewright::rust::dom::core::shadow_root_mode::ShadowRootMode>` is not implemented for `typewright::rust::dom::core::slot_assignment_mode::SlotAssignmentMode`
+      but trait `Extends<TsString>` is implemented for it
+  --> src/rust/dom/core/slot_assignment_mode.rs
+   |
+   | impl crate::rust::extends::Extends<crate::rust::ts_string::TsString> for SlotAssignmentMode {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `TsString`, found `typewright::rust::dom::core::shadow_root_mode::ShadowRootMode`
+   = note: required for `typewright::rust::dom::core::slot_assignment_mode::SlotAssignmentMode` to implement `Assignable<typewright::rust::dom::core::shadow_root_mode::ShadowRootMode>`
+note: required by a bound in `typewright::rust::dom::core::shadow_root_init::ShadowRootInit::new`
+  --> src/rust/dom/core/shadow_root_init.rs
+   |
+   |   pub fn new<
+   |          --- required by a bound in this associated function
+   |     's,
+   |     A0: crate::rust::assignable::Assignable<crate::rust::dom::core::shadow_root_mode::ShadowRootMode>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ShadowRootInit::new`

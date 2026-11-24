@@ -571,3 +571,8 @@ X567-a-member-is-set-at-the-next-place	src/rust/dictionary.rs	place,	self.member
 X568-a-member-keeps-no-reads	src/rust/dictionary.rs	value.refs().to_vec()	std::vec::Vec::new()	1	-
 X569-the-literal-reads-nothing	src/rust/dictionary.rs	refs.extend(reads);	std::mem::drop(reads);	1	-
 X570-the-literal-is-in-reverse-order	src/rust/dictionary.rs	self.members.into_values()	self.members.into_values().rev()	1	-
+X571-a-literal-prints-no-text	src/rust/block.rs	crate::domain::ts_module::expr::Expr::string(value.text()),	crate::domain::ts_module::expr::Expr::string(""),	1	-
+X580-every-fresh-literal-const-is-annotated	src/rust/block.rs	let annotation = if fresh && <T as crate::rust::ty::Ty>::widens() {	let annotation = if fresh {	1	-
+X581-every-widening-const-is-annotated	src/rust/block.rs	let annotation = if fresh && <T as crate::rust::ty::Ty>::widens() {	let annotation = if <T as crate::rust::ty::Ty>::widens() {	1	-
+X582-an-array-never-widens	src/rust/ts_array.rs	<T as crate::rust::ty::Ty>::widens()	false	1	-
+X583-every-type-widens	src/rust/ty.rs	    false	    true	1	-

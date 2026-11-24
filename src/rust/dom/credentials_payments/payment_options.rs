@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `PaymentOptions`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for PaymentOptions {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::PaymentOptions,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -63,6 +68,18 @@ pub trait PaymentOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_boolean::TsBoolean>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shippingType` (lib.dom.d.ts line 1879).
+  fn shipping_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::credentials_payments::payment_shipping_type::PaymentShippingType,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -119,6 +136,19 @@ impl<
   > {
     self.read_member("requestShipping")
   }
+  fn shipping_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::credentials_payments::payment_shipping_type::PaymentShippingType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("shippingType")
+  }
 }
 
 impl crate::rust::dom::credentials_payments::payment_options::PaymentOptions {
@@ -169,5 +199,16 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(3, "requestShipping", value)
+  }
+  /// Sets `shippingType` (lib.dom.d.ts line 1879).
+  pub fn shipping_type<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::credentials_payments::payment_shipping_type::PaymentShippingType,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(4, "shippingType", value)
   }
 }

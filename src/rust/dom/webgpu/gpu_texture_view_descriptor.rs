@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `GPUTextureViewDescriptor`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for GpuTextureViewDescriptor {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::GpuTextureViewDescriptor,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -43,6 +48,18 @@ pub trait GpuTextureViewDescriptorMembers<'s>: crate::rust::member_seal::MemberS
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.aspect` (lib.dom.d.ts line 1158).
+  fn aspect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_texture_aspect::GpuTextureAspect,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.baseArrayLayer` (lib.dom.d.ts line 1159).
   fn base_array_layer(
     &self,
@@ -60,6 +77,30 @@ pub trait GpuTextureViewDescriptorMembers<'s>: crate::rust::member_seal::MemberS
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.dimension` (lib.dom.d.ts line 1161).
+  fn dimension(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_texture_view_dimension::GpuTextureViewDimension,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.format` (lib.dom.d.ts line 1162).
+  fn format(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_texture_format::GpuTextureFormat,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -103,6 +144,19 @@ impl<
   > {
     self.read_member("arrayLayerCount")
   }
+  fn aspect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_texture_aspect::GpuTextureAspect,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("aspect")
+  }
   fn base_array_layer(
     &self,
   ) -> std::result::Result<
@@ -124,6 +178,32 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("baseMipLevel")
+  }
+  fn dimension(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_texture_view_dimension::GpuTextureViewDimension,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("dimension")
+  }
+  fn format(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_texture_format::GpuTextureFormat,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("format")
   }
   fn mip_level_count(
     &self,
@@ -178,6 +258,17 @@ impl<'s>
   ) -> Self {
     self.member(1, "arrayLayerCount", value)
   }
+  /// Sets `aspect` (lib.dom.d.ts line 1158).
+  pub fn aspect<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webgpu::gpu_texture_aspect::GpuTextureAspect,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "aspect", value)
+  }
   /// Sets `baseArrayLayer` (lib.dom.d.ts line 1159).
   pub fn base_array_layer<
     V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
@@ -195,6 +286,28 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(4, "baseMipLevel", value)
+  }
+  /// Sets `dimension` (lib.dom.d.ts line 1161).
+  pub fn dimension<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webgpu::gpu_texture_view_dimension::GpuTextureViewDimension,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(5, "dimension", value)
+  }
+  /// Sets `format` (lib.dom.d.ts line 1162).
+  pub fn format<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webgpu::gpu_texture_format::GpuTextureFormat,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(6, "format", value)
   }
   /// Sets `mipLevelCount` (lib.dom.d.ts line 1163).
   pub fn mip_level_count<

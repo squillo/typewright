@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `LockOptions`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for LockOptions {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::LockOptions,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -33,6 +38,16 @@ pub trait LockOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_boolean::TsBoolean>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.mode` (lib.dom.d.ts line 1421).
+  fn mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::window::lock_mode::LockMode>,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -71,6 +86,17 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::lock_options
     crate::error::build_error::BuildError,
   > {
     self.read_member("ifAvailable")
+  }
+  fn mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::window::lock_mode::LockMode>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("mode")
   }
   fn signal(
     &self,
@@ -114,6 +140,15 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(0, "ifAvailable", value)
+  }
+  /// Sets `mode` (lib.dom.d.ts line 1421).
+  pub fn mode<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::window::lock_mode::LockMode>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "mode", value)
   }
   /// Sets `signal` (lib.dom.d.ts line 1422).
   pub fn signal<

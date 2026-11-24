@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `CSSNumericType`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for CssNumericType {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::CssNumericType,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -73,6 +78,18 @@ pub trait CssNumericTypeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.percentHint` (lib.dom.d.ts line 364).
+  fn percent_hint(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::css::css_numeric_base_type::CssNumericBaseType,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -156,6 +173,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_numeric_typ
   > {
     self.read_member("percent")
   }
+  fn percent_hint(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::css::css_numeric_base_type::CssNumericBaseType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("percentHint")
+  }
   fn resolution(
     &self,
   ) -> std::result::Result<
@@ -224,6 +254,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(4, "percent", value)
+  }
+  /// Sets `percentHint` (lib.dom.d.ts line 364).
+  pub fn percent_hint<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::css::css_numeric_base_type::CssNumericBaseType,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(5, "percentHint", value)
   }
   /// Sets `resolution` (lib.dom.d.ts line 365).
   pub fn resolution<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(

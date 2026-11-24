@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 pub mod analyser_node;
 pub mod analyser_options;
@@ -14,7 +15,9 @@ pub mod audio_buffer_options;
 pub mod audio_buffer_source_node;
 pub mod audio_buffer_source_options;
 pub mod audio_context;
+pub mod audio_context_latency_category;
 pub mod audio_context_options;
+pub mod audio_context_state;
 pub mod audio_destination_node;
 pub mod audio_listener;
 pub mod audio_node;
@@ -28,9 +31,13 @@ pub mod audio_timestamp;
 pub mod audio_worklet;
 pub mod audio_worklet_node;
 pub mod audio_worklet_node_options;
+pub mod automation_rate;
 pub mod base_audio_context;
 pub mod biquad_filter_node;
 pub mod biquad_filter_options;
+pub mod biquad_filter_type;
+pub mod channel_count_mode;
+pub mod channel_interpretation;
 pub mod channel_merger_node;
 pub mod channel_merger_options;
 pub mod channel_splitter_node;
@@ -41,6 +48,7 @@ pub mod convolver_node;
 pub mod convolver_options;
 pub mod delay_node;
 pub mod delay_options;
+pub mod distance_model_type;
 pub mod dynamics_compressor_node;
 pub mod dynamics_compressor_options;
 pub mod gain_node;
@@ -57,8 +65,11 @@ pub mod offline_audio_context;
 pub mod offline_audio_context_options;
 pub mod oscillator_node;
 pub mod oscillator_options;
+pub mod oscillator_type;
+pub mod over_sample_type;
 pub mod panner_node;
 pub mod panner_options;
+pub mod panning_model_type;
 pub mod periodic_wave;
 pub mod periodic_wave_constraints;
 pub mod periodic_wave_options;

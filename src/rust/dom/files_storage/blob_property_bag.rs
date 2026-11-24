@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `BlobPropertyBag`.
 #[derive(Debug)]
@@ -19,6 +20,10 @@ impl crate::rust::ty::Ty for BlobPropertyBag {
       crate::domain::ts_module::lib_type::LibType::BlobPropertyBag,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for BlobPropertyBag {}
@@ -26,6 +31,18 @@ impl crate::rust::non_null::NonNull for BlobPropertyBag {}
 /// The generated members of `BlobPropertyBag`, for every value whose type extends it. Call one by its full path
 /// (`BlobPropertyBagMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait BlobPropertyBagMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.endings` (lib.dom.d.ts line 350).
+  fn endings(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::files_storage::ending_type::EndingType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.type` (lib.dom.d.ts line 351).
   fn type_(
     &self,
@@ -45,6 +62,19 @@ impl<
     >,
 > BlobPropertyBagMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn endings(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::files_storage::ending_type::EndingType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("endings")
+  }
   fn type_(
     &self,
   ) -> std::result::Result<
@@ -71,6 +101,15 @@ impl<'s>
     crate::rust::dom::files_storage::blob_property_bag::BlobPropertyBag,
   >
 {
+  /// Sets `endings` (lib.dom.d.ts line 350).
+  pub fn endings<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::ending_type::EndingType>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "endings", value)
+  }
   /// Sets `type` (lib.dom.d.ts line 351).
   pub fn type_<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     self,

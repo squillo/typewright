@@ -5,6 +5,9 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `GPUCanvasContext`.
 #[derive(Debug)]
@@ -37,6 +40,30 @@ impl crate::rust::instance_class::InstanceClass for GpuCanvasContext {
 /// The generated members of `GPUCanvasContext`, for every value whose type extends it. Call one by its full path
 /// (`GpuCanvasContextMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait GpuCanvasContextMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.configure(configuration)` (lib.dom.d.ts line 15351).
+  fn configure<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webgpu::gpu_canvas_configuration::GpuCanvasConfiguration,
+      >,
+  >(
+    &self,
+    configuration: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getConfiguration()` (lib.dom.d.ts line 15357).
+  fn get_configuration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webgpu::gpu_canvas_configuration::GpuCanvasConfiguration,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getCurrentTexture()` (lib.dom.d.ts line 15363).
   fn get_current_texture(
     &self,
@@ -58,6 +85,36 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_canvas_context::GpuCanvasContext>,
 > GpuCanvasContextMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn configure<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webgpu::gpu_canvas_configuration::GpuCanvasConfiguration,
+      >,
+  >(
+    &self,
+    configuration: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "configure",
+      std::vec![configuration.expr().clone()],
+      configuration.refs(),
+    )
+  }
+  fn get_configuration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webgpu::gpu_canvas_configuration::GpuCanvasConfiguration,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getConfiguration", std::vec::Vec::new(), &[])
+  }
   fn get_current_texture(
     &self,
   ) -> std::result::Result<

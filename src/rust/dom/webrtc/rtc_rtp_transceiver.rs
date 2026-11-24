@@ -5,6 +5,8 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `RTCRtpTransceiver`.
 #[derive(Debug)]
@@ -37,6 +39,40 @@ impl crate::rust::instance_class::InstanceClass for RtcRtpTransceiver {
 /// The generated members of `RTCRtpTransceiver`, for every value whose type extends it. Call one by its full path
 /// (`RtcRtpTransceiverMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait RtcRtpTransceiverMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.currentDirection` (lib.dom.d.ts line 29835).
+  fn current_direction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_rtp_transceiver_direction::RtcRtpTransceiverDirection,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.direction` (lib.dom.d.ts line 29841).
+  fn direction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webrtc::rtc_rtp_transceiver_direction::RtcRtpTransceiverDirection,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.direction = value;` (lib.dom.d.ts line 29841).
+  fn set_direction<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_rtp_transceiver_direction::RtcRtpTransceiverDirection,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.mid` (lib.dom.d.ts line 29847).
   fn mid(
     &self,
@@ -72,6 +108,43 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_rtp_transceiver::RtcRtpTransceiver>,
 > RtcRtpTransceiverMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn current_direction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_rtp_transceiver_direction::RtcRtpTransceiverDirection,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("currentDirection")
+  }
+  fn direction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webrtc::rtc_rtp_transceiver_direction::RtcRtpTransceiverDirection,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("direction")
+  }
+  fn set_direction<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_rtp_transceiver_direction::RtcRtpTransceiverDirection,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "direction", value)
+  }
   fn mid(
     &self,
   ) -> std::result::Result<

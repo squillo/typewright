@@ -11,8 +11,13 @@
 //! `AudioDecoderConfig` out of webcodecs. They keep their say over a dictionary they extend, because an heir in the
 //! core must not extend an ancestor in another area, which every area's feature already depends on.
 //!
+//! A string-literal type is placed by the same rule, in the same call (Scott's ruling "Apply rule 5"): the
+//! dictionaries are among its referrers, so it waits for them, and one that went to the core for want of a referrer
+//! has no say in its area. It is not an interface, so it mentions nothing.
+//!
 //! Revision History
 //! - 2026-11-23T00:39:17Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): the doc says the literal types are placed by this rule too, in the same call as the dictionaries, which are among their referrers (Scott's ruling "Apply rule 5"; doc only; no behaviour change).
 
 /// The area of each dictionary in `buildable`, given the file's `lines`, the markers' areas `placed`, the hand
 /// markers `hand` and the `core` area.

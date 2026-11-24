@@ -9,6 +9,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::document::Document
@@ -400,6 +401,13 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.readyState` (lib.dom.d.ts line 12811).
+  fn ready_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_ready_state::DocumentReadyState>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.referrer` (lib.dom.d.ts line 12817).
   fn referrer(
     &self,
@@ -439,6 +447,16 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.visibilityState` (lib.dom.d.ts line 12854).
+  fn visibility_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::document_visibility_state::DocumentVisibilityState,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.close()` (lib.dom.d.ts line 12893).
   fn close(
     &self,
@@ -942,6 +960,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.read_member("pictureInPictureEnabled")
   }
+  fn ready_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::document_ready_state::DocumentReadyState>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("readyState")
+  }
   fn referrer(
     &self,
   ) -> std::result::Result<
@@ -985,6 +1011,17 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "title", value)
+  }
+  fn visibility_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::document_visibility_state::DocumentVisibilityState,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("visibilityState")
   }
   fn close(
     &self,

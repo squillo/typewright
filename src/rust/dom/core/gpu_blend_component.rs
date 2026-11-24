@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `GPUBlendComponent`.
 #[derive(Debug)]
@@ -19,13 +20,141 @@ impl crate::rust::ty::Ty for GpuBlendComponent {
       crate::domain::ts_module::lib_type::LibType::GpuBlendComponent,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for GpuBlendComponent {}
+
+/// The generated members of `GPUBlendComponent`, for every value whose type extends it. Call one by its full path
+/// (`GpuBlendComponentMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuBlendComponentMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.dstFactor` (lib.dom.d.ts line 849).
+  fn dst_factor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::gpu_blend_factor::GpuBlendFactor,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.operation` (lib.dom.d.ts line 850).
+  fn operation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::gpu_blend_operation::GpuBlendOperation,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.srcFactor` (lib.dom.d.ts line 851).
+  fn src_factor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::gpu_blend_factor::GpuBlendFactor,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::core::gpu_blend_component::GpuBlendComponent>,
+> GpuBlendComponentMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn dst_factor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::gpu_blend_factor::GpuBlendFactor,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("dstFactor")
+  }
+  fn operation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::gpu_blend_operation::GpuBlendOperation,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("operation")
+  }
+  fn src_factor(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::gpu_blend_factor::GpuBlendFactor,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("srcFactor")
+  }
+}
 
 impl crate::rust::dom::core::gpu_blend_component::GpuBlendComponent {
   /// A new `GPUBlendComponent` from its required members, the parameters in declaration order (lib.dom.d.ts line 848). Each setter adds an optional member, and `build` gives the value.
   pub fn new<'s>() -> crate::rust::dictionary::Dictionary<'s, Self> {
     crate::rust::dictionary::Dictionary::empty()
+  }
+}
+
+impl<'s>
+  crate::rust::dictionary::Dictionary<
+    's,
+    crate::rust::dom::core::gpu_blend_component::GpuBlendComponent,
+  >
+{
+  /// Sets `dstFactor` (lib.dom.d.ts line 849).
+  pub fn dst_factor<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::core::gpu_blend_factor::GpuBlendFactor>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "dstFactor", value)
+  }
+  /// Sets `operation` (lib.dom.d.ts line 850).
+  pub fn operation<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::gpu_blend_operation::GpuBlendOperation,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "operation", value)
+  }
+  /// Sets `srcFactor` (lib.dom.d.ts line 851).
+  pub fn src_factor<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::core::gpu_blend_factor::GpuBlendFactor>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "srcFactor", value)
   }
 }

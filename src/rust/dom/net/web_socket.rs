@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `WebSocket`.
 #[derive(Debug)]
@@ -41,6 +42,23 @@ impl crate::rust::instance_class::InstanceClass for WebSocket {
 /// The generated members of `WebSocket`, for every value whose type extends it. Call one by its full path
 /// (`WebSocketMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait WebSocketMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.binaryType` (lib.dom.d.ts line 40874).
+  fn binary_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::binary_type::BinaryType>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.binaryType = value;` (lib.dom.d.ts line 40874).
+  fn set_binary_type<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::dom::core::binary_type::BinaryType>,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.bufferedAmount` (lib.dom.d.ts line 40880).
   fn buffered_amount(
     &self,
@@ -192,6 +210,25 @@ pub trait WebSocketMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::web_socket::WebSocket>>
   WebSocketMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn binary_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::binary_type::BinaryType>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("binaryType")
+  }
+  fn set_binary_type<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::dom::core::binary_type::BinaryType>,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "binaryType", value)
+  }
   fn buffered_amount(
     &self,
   ) -> std::result::Result<

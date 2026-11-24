@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `AudioNode`.
 #[derive(Debug)]
@@ -57,6 +58,47 @@ pub trait AudioNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.channelCountMode` (lib.dom.d.ts line 4408).
+  fn channel_count_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::channel_count_mode::ChannelCountMode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.channelCountMode = value;` (lib.dom.d.ts line 4408).
+  fn set_channel_count_mode<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::channel_count_mode::ChannelCountMode,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.channelInterpretation` (lib.dom.d.ts line 4414).
+  fn channel_interpretation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webaudio::channel_interpretation::ChannelInterpretation,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.channelInterpretation = value;` (lib.dom.d.ts line 4414).
+  fn set_channel_interpretation<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::channel_interpretation::ChannelInterpretation,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.context` (lib.dom.d.ts line 4420).
   fn context(
     &self,
@@ -101,6 +143,51 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::audio_node
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "channelCount", value)
+  }
+  fn channel_count_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::channel_count_mode::ChannelCountMode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("channelCountMode")
+  }
+  fn set_channel_count_mode<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::channel_count_mode::ChannelCountMode,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "channelCountMode", value)
+  }
+  fn channel_interpretation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webaudio::channel_interpretation::ChannelInterpretation,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("channelInterpretation")
+  }
+  fn set_channel_interpretation<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::channel_interpretation::ChannelInterpretation,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "channelInterpretation", value)
   }
   fn context(
     &self,

@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 pub mod address_errors;
 pub mod authentication_extensions_client_inputs_json;
@@ -25,6 +26,7 @@ pub mod authenticator_attestation_response;
 pub mod authenticator_response;
 pub mod credential;
 pub mod credential_creation_options;
+pub mod credential_mediation_requirement;
 pub mod credential_properties_output;
 pub mod credential_request_options;
 pub mod credentials_container;
@@ -32,6 +34,7 @@ pub mod current_user_details_options;
 pub mod digital_credential;
 pub mod payer_errors;
 pub mod payment_address;
+pub mod payment_complete;
 pub mod payment_currency_amount;
 pub mod payment_details_base;
 pub mod payment_details_init;
@@ -47,6 +50,7 @@ pub mod payment_request_update_event;
 pub mod payment_request_update_event_init;
 pub mod payment_response;
 pub mod payment_shipping_option;
+pub mod payment_shipping_type;
 pub mod payment_validation_errors;
 pub mod public_key_credential;
 pub mod public_key_credential_descriptor_json;

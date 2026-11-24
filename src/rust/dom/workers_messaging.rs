@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 pub mod abstract_worker;
 pub mod broadcast_channel;
@@ -14,7 +15,10 @@ pub mod message_channel;
 pub mod message_event;
 pub mod message_port;
 pub mod notification;
+pub mod notification_direction;
 pub mod notification_options;
+pub mod notification_permission;
+pub mod push_encryption_key_name;
 pub mod push_manager;
 pub mod push_manager_attribute;
 pub mod push_subscription;
@@ -25,8 +29,11 @@ pub mod registration_options;
 pub mod service_worker;
 pub mod service_worker_container;
 pub mod service_worker_registration;
+pub mod service_worker_state;
+pub mod service_worker_update_via_cache;
 pub mod shared_worker;
 pub mod worker;
 pub mod worker_options;
+pub mod worker_type;
 pub mod worklet;
 pub mod worklet_options;

@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `VideoFrameCopyToOptions`.
 #[derive(Debug)]
@@ -19,6 +20,10 @@ impl crate::rust::ty::Ty for VideoFrameCopyToOptions {
       crate::domain::ts_module::lib_type::LibType::VideoFrameCopyToOptions,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for VideoFrameCopyToOptions {}
@@ -26,6 +31,30 @@ impl crate::rust::non_null::NonNull for VideoFrameCopyToOptions {}
 /// The generated members of `VideoFrameCopyToOptions`, for every value whose type extends it. Call one by its full path
 /// (`VideoFrameCopyToOptionsMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait VideoFrameCopyToOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.colorSpace` (lib.dom.d.ts line 3089).
+  fn color_space(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::predefined_color_space::PredefinedColorSpace,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.format` (lib.dom.d.ts line 3090).
+  fn format(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::video_pixel_format::VideoPixelFormat,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.rect` (lib.dom.d.ts line 3092).
   fn rect(
     &self,
@@ -45,6 +74,32 @@ impl<
     >,
 > VideoFrameCopyToOptionsMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn color_space(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::predefined_color_space::PredefinedColorSpace,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("colorSpace")
+  }
+  fn format(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::video_pixel_format::VideoPixelFormat,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("format")
+  }
   fn rect(
     &self,
   ) -> std::result::Result<
@@ -71,6 +126,28 @@ impl<'s>
     crate::rust::dom::webcodecs::video_frame_copy_to_options::VideoFrameCopyToOptions,
   >
 {
+  /// Sets `colorSpace` (lib.dom.d.ts line 3089).
+  pub fn color_space<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::predefined_color_space::PredefinedColorSpace,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "colorSpace", value)
+  }
+  /// Sets `format` (lib.dom.d.ts line 3090).
+  pub fn format<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webcodecs::video_pixel_format::VideoPixelFormat,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "format", value)
+  }
   /// Sets `rect` (lib.dom.d.ts line 3092).
   pub fn rect<
     V: crate::rust::assignable::Assignable<crate::rust::dom::core::dom_rect_init::DomRectInit>,

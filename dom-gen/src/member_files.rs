@@ -25,6 +25,7 @@
 //! - 2026-11-23T00:41:38Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Read trait" and "Skip unmapped"): the buildable `dictionaries`, a parameter appended LAST, are owners whose members are `dictionary_reads`, and a hand members file that names one carries the `dictionary_line`; the tests pass none.
 //! - 2026-11-23T06:38:40Z @AI(PRD-875-EXT TW-7 (c) dictionaries): the `rust_names` parameter is dropped, so the eight parameters are seven again (clippy's `too_many_arguments`): an owner's trait is named for the last segment of its path, which is its Rust name for a generated marker and a hand one alike; the tests no longer build the map, and no expected value changes.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): each buildable dictionary's member code ends with its `dictionary_builder`, gated against its own area's closure.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): the places that are type aliases are the literal types, and a hand members file that names one carries the `literal_enum_line`.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -50,6 +51,11 @@ pub fn member_files(
   let dictionary_paths: std::vec::Vec<std::string::String> = dictionaries
     .iter()
     .filter_map(|name| places.get(name).map(|(path, _)| path.clone()))
+    .collect();
+  let literal_paths: std::vec::Vec<std::string::String> = places
+    .iter()
+    .filter(|(name, _)| dom.type_aliases.contains_key(*name))
+    .map(|(_, (path, _))| path.clone())
     .collect();
   let core = std::string::String::from("core");
   let area_of = |lib: &str| {
@@ -265,7 +271,8 @@ pub fn member_files(
           &(std::string::String::from(crate::assignable_line::assignable_line(&items))
             + edges_line
             + crate::function_line::function_line(&items)
-            + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)),
+            + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)
+            + crate::literal_enum_line::literal_enum_line(&items, &literal_paths, false)),
         ) + &items,
       ));
     }

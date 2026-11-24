@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `VideoFrameInit`.
 #[derive(Debug)]
@@ -19,6 +20,10 @@ impl crate::rust::ty::Ty for VideoFrameInit {
       crate::domain::ts_module::lib_type::LibType::VideoFrameInit,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for VideoFrameInit {}
@@ -26,6 +31,18 @@ impl crate::rust::non_null::NonNull for VideoFrameInit {}
 /// The generated members of `VideoFrameInit`, for every value whose type extends it. Call one by its full path
 /// (`VideoFrameInitMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait VideoFrameInitMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.alpha` (lib.dom.d.ts line 3096).
+  fn alpha(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::alpha_option::AlphaOption,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.displayHeight` (lib.dom.d.ts line 3097).
   fn display_height(
     &self,
@@ -83,6 +100,19 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::webcodecs::video_frame_init::VideoFrameInit>,
 > VideoFrameInitMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn alpha(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::alpha_option::AlphaOption,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("alpha")
+  }
   fn display_height(
     &self,
   ) -> std::result::Result<
@@ -153,6 +183,15 @@ impl<'s>
     crate::rust::dom::webcodecs::video_frame_init::VideoFrameInit,
   >
 {
+  /// Sets `alpha` (lib.dom.d.ts line 3096).
+  pub fn alpha<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::webcodecs::alpha_option::AlphaOption>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "alpha", value)
+  }
   /// Sets `displayHeight` (lib.dom.d.ts line 3097).
   pub fn display_height<
     V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,

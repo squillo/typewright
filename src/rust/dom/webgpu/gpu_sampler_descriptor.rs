@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `GPUSamplerDescriptor`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for GpuSamplerDescriptor {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::GpuSamplerDescriptor,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -33,6 +38,42 @@ impl
 /// The generated members of `GPUSamplerDescriptor`, for every value whose type extends it. Call one by its full path
 /// (`GpuSamplerDescriptorMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait GpuSamplerDescriptorMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.addressModeU` (lib.dom.d.ts line 1094).
+  fn address_mode_u(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_address_mode::GpuAddressMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.addressModeV` (lib.dom.d.ts line 1095).
+  fn address_mode_v(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_address_mode::GpuAddressMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.addressModeW` (lib.dom.d.ts line 1096).
+  fn address_mode_w(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_address_mode::GpuAddressMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.lodMaxClamp` (lib.dom.d.ts line 1098).
   fn lod_max_clamp(
     &self,
@@ -53,6 +94,18 @@ pub trait GpuSamplerDescriptorMembers<'s>: crate::rust::member_seal::MemberSeal 
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.magFilter` (lib.dom.d.ts line 1100).
+  fn mag_filter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_filter_mode::GpuFilterMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.maxAnisotropy` (lib.dom.d.ts line 1101).
   fn max_anisotropy(
     &self,
@@ -60,6 +113,30 @@ pub trait GpuSamplerDescriptorMembers<'s>: crate::rust::member_seal::MemberSeal 
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.minFilter` (lib.dom.d.ts line 1102).
+  fn min_filter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_filter_mode::GpuFilterMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.mipmapFilter` (lib.dom.d.ts line 1103).
+  fn mipmap_filter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_mipmap_filter_mode::GpuMipmapFilterMode,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -72,6 +149,45 @@ impl<
     >,
 > GpuSamplerDescriptorMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn address_mode_u(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_address_mode::GpuAddressMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("addressModeU")
+  }
+  fn address_mode_v(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_address_mode::GpuAddressMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("addressModeV")
+  }
+  fn address_mode_w(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_address_mode::GpuAddressMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("addressModeW")
+  }
   fn lod_max_clamp(
     &self,
   ) -> std::result::Result<
@@ -94,6 +210,19 @@ impl<
   > {
     self.read_member("lodMinClamp")
   }
+  fn mag_filter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_filter_mode::GpuFilterMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("magFilter")
+  }
   fn max_anisotropy(
     &self,
   ) -> std::result::Result<
@@ -104,6 +233,32 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("maxAnisotropy")
+  }
+  fn min_filter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_filter_mode::GpuFilterMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("minFilter")
+  }
+  fn mipmap_filter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_mipmap_filter_mode::GpuMipmapFilterMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("mipmapFilter")
   }
 }
 
@@ -127,6 +282,44 @@ impl<'s>
   ) -> Self {
     self.member(0, "label", value)
   }
+  /// Sets `addressModeU` (lib.dom.d.ts line 1094).
+  pub fn address_mode_u<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_address_mode::GpuAddressMode>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "addressModeU", value)
+  }
+  /// Sets `addressModeV` (lib.dom.d.ts line 1095).
+  pub fn address_mode_v<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_address_mode::GpuAddressMode>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "addressModeV", value)
+  }
+  /// Sets `addressModeW` (lib.dom.d.ts line 1096).
+  pub fn address_mode_w<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_address_mode::GpuAddressMode>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(3, "addressModeW", value)
+  }
+  /// Sets `compare` (lib.dom.d.ts line 1097).
+  pub fn compare<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webgpu::gpu_compare_function::GpuCompareFunction,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(4, "compare", value)
+  }
   /// Sets `lodMaxClamp` (lib.dom.d.ts line 1098).
   pub fn lod_max_clamp<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     self,
@@ -141,6 +334,15 @@ impl<'s>
   ) -> Self {
     self.member(6, "lodMinClamp", value)
   }
+  /// Sets `magFilter` (lib.dom.d.ts line 1100).
+  pub fn mag_filter<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_filter_mode::GpuFilterMode>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(7, "magFilter", value)
+  }
   /// Sets `maxAnisotropy` (lib.dom.d.ts line 1101).
   pub fn max_anisotropy<
     V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
@@ -149,5 +351,25 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(8, "maxAnisotropy", value)
+  }
+  /// Sets `minFilter` (lib.dom.d.ts line 1102).
+  pub fn min_filter<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_filter_mode::GpuFilterMode>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(9, "minFilter", value)
+  }
+  /// Sets `mipmapFilter` (lib.dom.d.ts line 1103).
+  pub fn mipmap_filter<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webgpu::gpu_mipmap_filter_mode::GpuMipmapFilterMode,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(10, "mipmapFilter", value)
   }
 }

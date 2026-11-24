@@ -1,0 +1,105 @@
+//! `LiteralEnum`: a DOM string-literal type whose values are the variants of its Rust enum.
+//!
+//! lib.dom.d.ts declares 239 types as unions of string literals (`type AudioSampleFormat = "f32" | "f32-planar" |
+//! ...`). Each is generated as one Rust enum that is both its marker and its closed set of values (Scott's ruling
+//! "Enum is the marker"): `AudioSampleFormat::F32` is a value, and `Block::literal` makes it an
+//! `Ex<'s, AudioSampleFormat>` printed `'f32'`. The marker extends `TsString`, so a literal passes where a string is
+//! wanted, and nothing makes a plain string pass where the literal type is wanted. A literal type `widens`, so a
+//! `const` holding an array or object literal of one is annotated (Scott's ruling "Annotate the const"). `Ty` is sealed, so only the
+//! generated enums are literal types. It is compiled with `dom-core`, which every `dom-*` area turns on, because only
+//! the generated enums implement it.
+//!
+//! Revision History
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): NEW.
+//! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): the stand-in widens, as every generated literal type does, and a test that a `const` holding an array of literals is annotated while one holding a literal or a read is not.
+
+/// A string-literal type whose values are `Self`'s variants.
+pub trait LiteralEnum: crate::rust::non_null::NonNull {
+  /// The text of the literal `self`, as lib.dom.d.ts spells it.
+  fn text(self) -> &'static str;
+}
+
+#[cfg(test)]
+mod tests {
+  /// A literal type of two literals, standing in for a generated one.
+  #[derive(Clone, Copy)]
+  enum Probe {
+    First,
+    SecondOne,
+  }
+
+  impl crate::rust::seal::Seal for Probe {}
+
+  impl crate::rust::ty::Ty for Probe {
+    fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::String)
+    }
+
+    fn widens() -> bool {
+      true
+    }
+  }
+
+  impl crate::rust::non_null::NonNull for Probe {}
+
+  impl super::LiteralEnum for Probe {
+    fn text(self) -> &'static str {
+      match self {
+        Probe::First => "first",
+        Probe::SecondOne => "second-one",
+      }
+    }
+  }
+
+  #[test]
+  fn a_literal_prints_as_its_text_and_reads_nothing()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `literal(Probe::SecondOne)` is an expression that reads no declaration and prints as the string
+    // `'second-one'`, its text; `Probe::First` prints `'first'`.
+    // Justification: a literal type's value is its text, so the printed program must carry exactly that text; and a
+    // literal reads nothing, so it may be used in any scope.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let second = b.literal(Probe::SecondOne);
+        std::assert!(second.refs().is_empty(), "{second:?}");
+        b.constant("second", &second)?;
+        b.constant("first", &b.literal(Probe::First))?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).js(),
+      "(function () {\n  const second = 'second-one';\n  const first = 'first';\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_const_of_an_array_of_literals_is_annotated_and_one_of_a_literal_or_a_read_is_not()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `both` holds the array literal `['first', 'second-one']` and is annotated with its type (the stand-in
+    // spells `string`, so `string[]`); `again` holds a read of `both` and `one` holds a single literal, and neither is
+    // annotated.
+    // Justification: TypeScript infers `string[]` for an unannotated array of literals, which a parameter of the
+    // literal type's array refuses, so the `const` must say its type (Scott's ruling "Annotate the const"); a read
+    // keeps the type it was declared with and a `const` keeps a single literal's type, so nothing else changes.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let array = b.array(&b.literal(Probe::First), &[&b.literal(Probe::SecondOne)]);
+        let both = b.constant("both", &array)?;
+        b.constant("again", &*both)?;
+        b.constant("one", &b.literal(Probe::First))?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).ts(),
+      "(function () {\n  const both: string[] = ['first', 'second-one'];\n  const again = both;\n  const one = 'first';\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+}

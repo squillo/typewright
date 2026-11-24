@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `SchedulerPostTaskOptions`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for SchedulerPostTaskOptions {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::SchedulerPostTaskOptions,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -33,6 +38,16 @@ pub trait SchedulerPostTaskOptionsMembers<'s>: crate::rust::member_seal::MemberS
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.priority` (lib.dom.d.ts line 2662).
+  fn priority(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::window::task_priority::TaskPriority>,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -66,6 +81,17 @@ impl<
   > {
     self.read_member("delay")
   }
+  fn priority(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::window::task_priority::TaskPriority>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("priority")
+  }
   fn signal(
     &self,
   ) -> std::result::Result<
@@ -98,6 +124,15 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(0, "delay", value)
+  }
+  /// Sets `priority` (lib.dom.d.ts line 2662).
+  pub fn priority<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::window::task_priority::TaskPriority>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "priority", value)
   }
   /// Sets `signal` (lib.dom.d.ts line 2663).
   pub fn signal<

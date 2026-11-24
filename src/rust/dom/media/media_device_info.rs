@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `MediaDeviceInfo`.
 #[derive(Debug)]
@@ -51,6 +52,13 @@ pub trait MediaDeviceInfoMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.kind` (lib.dom.d.ts line 23813).
+  fn kind(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_device_kind::MediaDeviceKind>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.label` (lib.dom.d.ts line 23819).
   fn label(
     &self,
@@ -80,6 +88,14 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("groupId")
+  }
+  fn kind(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_device_kind::MediaDeviceKind>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("kind")
   }
   fn label(
     &self,

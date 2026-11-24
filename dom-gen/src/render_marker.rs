@@ -2,19 +2,22 @@
 //!
 //! A marker is an uninhabited enum with the typed layer's marker impls: `Seal`, `Ty` (spelling the lib name
 //! through its table), `NonNull`, one `Extends` per ancestor that has a marker, and `InstanceClass` when the name
-//! has a class. rustfmt lays the text out, so the renderer does not track widths. The items go in the marker's own
+//! has a class. A dictionary that holds a literal type also says `Ty::widens`, so a `const` holding a literal of it is
+//! annotated (Scott's ruling "Annotate the const"). rustfmt lays the text out, so the renderer does not track widths. The items go in the marker's own
 //! file after `render_marker_doc`, or in its area's module file when the two would share a name.
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
+//! - 2026-11-23T17:45:01Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "Annotate the const"): a LAST parameter `widens`, which gives the `Ty` impl `widens() -> true`, and its test.
 
 /// The items of the marker `rust` for the lib name `lib`, spelt by `spelling`, extending each of the marker paths
-/// `extends` in order.
+/// `extends` in order, whose `Ty` says it `widens` when `widens` is set.
 pub fn render_marker(
   lib: &str,
   rust: &str,
   spelling: &crate::marker_spelling::MarkerSpelling,
   extends: &[std::string::String],
+  widens: bool,
 ) -> std::string::String {
   let interface = |variant: &str| {
     std::format!("crate::domain::ts_module::dom_interface::DomInterface::{variant}")
@@ -43,8 +46,13 @@ pub fn render_marker(
       std::option::Option::None,
     ),
   };
+  let widening = if widens {
+    "\n  fn widens() -> bool {\n    true\n  }\n"
+  } else {
+    ""
+  };
   let mut text = std::format!(
-    "/// The DOM's `{lib}`.\n#[derive(Debug)]\npub enum {rust} {{}}\n\nimpl crate::rust::seal::Seal for {rust} {{}}\n\nimpl crate::rust::ty::Ty for {rust} {{\n  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {{\n    std::option::Option::Some({ts_type})\n  }}\n}}\n\nimpl crate::rust::non_null::NonNull for {rust} {{}}\n"
+    "/// The DOM's `{lib}`.\n#[derive(Debug)]\npub enum {rust} {{}}\n\nimpl crate::rust::seal::Seal for {rust} {{}}\n\nimpl crate::rust::ty::Ty for {rust} {{\n  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {{\n    std::option::Option::Some({ts_type})\n  }}\n{widening}}}\n\nimpl crate::rust::non_null::NonNull for {rust} {{}}\n"
   );
   for parent in extends {
     text.push_str(&std::format!(
@@ -75,6 +83,7 @@ mod tests {
         std::string::String::from("crate::rust::html_element::HtmlElement"),
         std::string::String::from("crate::rust::dom::core::node::Node"),
       ],
+      false,
     );
     std::assert_eq!(
       text,
@@ -93,6 +102,7 @@ mod tests {
       "HtmlFormElement",
       &crate::marker_spelling::MarkerSpelling::Hand(std::string::String::from("HtmlFormElement")),
       &[],
+      false,
     );
     std::assert!(form.contains("std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(crate::domain::ts_module::dom_interface::DomInterface::HtmlFormElement))\n"));
     std::assert!(form.contains("crate::domain::ts_module::expr::Expr::dom_class(crate::domain::ts_module::dom_interface::DomInterface::HtmlFormElement)\n"));
@@ -101,10 +111,26 @@ mod tests {
       "ParentNode",
       &crate::marker_spelling::MarkerSpelling::Type(std::string::String::from("ParentNode")),
       &[],
+      false,
     );
     std::assert!(parent.contains("std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(crate::domain::ts_module::lib_type::LibType::ParentNode))\n"));
     std::assert!(!parent.contains("Extends"));
     std::assert!(!parent.contains("InstanceClass"));
     std::assert!(parent.ends_with("impl crate::rust::non_null::NonNull for ParentNode {}\n"));
+  }
+
+  #[test]
+  fn a_widening_marker_says_so_in_its_ty_impl() {
+    // Test: with `widens`, the `Ty` impl of `ShadowRootInit` also has `fn widens() -> bool { true }`, after `ts_type`;
+    // without it, the impl has `ts_type` only.
+    // Justification: a dictionary that holds a literal type widens in an unannotated object literal, so its marker
+    // must say so for `Block::constant` to annotate the `const` (Scott's ruling "Annotate the const").
+    let spelling =
+      crate::marker_spelling::MarkerSpelling::Type(std::string::String::from("ShadowRootInit"));
+    std::assert!(super::render_marker("ShadowRootInit", "ShadowRootInit", &spelling, &[], true).contains("crate::domain::ts_module::lib_type::LibType::ShadowRootInit))\n  }\n\n  fn widens() -> bool {\n    true\n  }\n}\n"));
+    std::assert!(
+      !super::render_marker("ShadowRootInit", "ShadowRootInit", &spelling, &[], false)
+        .contains("widens")
+    );
   }
 }

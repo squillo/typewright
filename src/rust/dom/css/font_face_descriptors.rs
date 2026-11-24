@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `FontFaceDescriptors`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for FontFaceDescriptors {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::FontFaceDescriptors,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -43,6 +48,16 @@ pub trait FontFaceDescriptorsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.display` (lib.dom.d.ts line 802).
+  fn display(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::css::font_display::FontDisplay>,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -144,6 +159,17 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("descentOverride")
+  }
+  fn display(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::css::font_display::FontDisplay>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("display")
   }
   fn feature_settings(
     &self,
@@ -254,6 +280,15 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(1, "descentOverride", value)
+  }
+  /// Sets `display` (lib.dom.d.ts line 802).
+  pub fn display<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::css::font_display::FontDisplay>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "display", value)
   }
   /// Sets `featureSettings` (lib.dom.d.ts line 803).
   pub fn feature_settings<

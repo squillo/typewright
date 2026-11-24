@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `RegistrationOptions`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for RegistrationOptions {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::RegistrationOptions,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -36,6 +41,20 @@ pub trait RegistrationOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.type` (lib.dom.d.ts line 2525).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::workers_messaging::worker_type::WorkerType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.updateViaCache` (lib.dom.d.ts line 2526).
+  fn update_via_cache(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::dom::workers_messaging::service_worker_update_via_cache::ServiceWorkerUpdateViaCache>>, crate::error::build_error::BuildError>;
 }
 
 impl<
@@ -55,6 +74,22 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("scope")
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::workers_messaging::worker_type::WorkerType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
+  }
+  fn update_via_cache(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::dom::workers_messaging::service_worker_update_via_cache::ServiceWorkerUpdateViaCache>>, crate::error::build_error::BuildError>{
+    self.read_member("updateViaCache")
   }
 }
 
@@ -77,5 +112,20 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(0, "scope", value)
+  }
+  /// Sets `type` (lib.dom.d.ts line 2525).
+  pub fn type_<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::workers_messaging::worker_type::WorkerType,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "type", value)
+  }
+  /// Sets `updateViaCache` (lib.dom.d.ts line 2526).
+  pub fn update_via_cache<V: crate::rust::assignable::Assignable<crate::rust::dom::workers_messaging::service_worker_update_via_cache::ServiceWorkerUpdateViaCache>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self{
+    self.member(2, "updateViaCache", value)
   }
 }

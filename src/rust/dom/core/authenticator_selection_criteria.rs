@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `AuthenticatorSelectionCriteria`.
 #[derive(Debug)]
@@ -19,6 +20,10 @@ impl crate::rust::ty::Ty for AuthenticatorSelectionCriteria {
       crate::domain::ts_module::lib_type::LibType::AuthenticatorSelectionCriteria,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for AuthenticatorSelectionCriteria {}
@@ -26,6 +31,18 @@ impl crate::rust::non_null::NonNull for AuthenticatorSelectionCriteria {}
 /// The generated members of `AuthenticatorSelectionCriteria`, for every value whose type extends it. Call one by its full path
 /// (`AuthenticatorSelectionCriteriaMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait AuthenticatorSelectionCriteriaMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.authenticatorAttachment` (lib.dom.d.ts line 326).
+  fn authenticator_attachment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::authenticator_attachment::AuthenticatorAttachment,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.requireResidentKey` (lib.dom.d.ts line 327).
   fn require_resident_key(
     &self,
@@ -33,6 +50,30 @@ pub trait AuthenticatorSelectionCriteriaMembers<'s>: crate::rust::member_seal::M
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_boolean::TsBoolean>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.residentKey` (lib.dom.d.ts line 328).
+  fn resident_key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::resident_key_requirement::ResidentKeyRequirement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.userVerification` (lib.dom.d.ts line 329).
+  fn user_verification(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::user_verification_requirement::UserVerificationRequirement,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -45,6 +86,19 @@ impl<
     >,
 > AuthenticatorSelectionCriteriaMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn authenticator_attachment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::authenticator_attachment::AuthenticatorAttachment,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("authenticatorAttachment")
+  }
   fn require_resident_key(
     &self,
   ) -> std::result::Result<
@@ -55,6 +109,32 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("requireResidentKey")
+  }
+  fn resident_key(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::resident_key_requirement::ResidentKeyRequirement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("residentKey")
+  }
+  fn user_verification(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::user_verification_requirement::UserVerificationRequirement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("userVerification")
   }
 }
 
@@ -71,6 +151,17 @@ impl<'s>
     crate::rust::dom::core::authenticator_selection_criteria::AuthenticatorSelectionCriteria,
   >
 {
+  /// Sets `authenticatorAttachment` (lib.dom.d.ts line 326).
+  pub fn authenticator_attachment<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::authenticator_attachment::AuthenticatorAttachment,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "authenticatorAttachment", value)
+  }
   /// Sets `requireResidentKey` (lib.dom.d.ts line 327).
   pub fn require_resident_key<
     V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
@@ -79,5 +170,27 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(1, "requireResidentKey", value)
+  }
+  /// Sets `residentKey` (lib.dom.d.ts line 328).
+  pub fn resident_key<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::resident_key_requirement::ResidentKeyRequirement,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "residentKey", value)
+  }
+  /// Sets `userVerification` (lib.dom.d.ts line 329).
+  pub fn user_verification<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::user_verification_requirement::UserVerificationRequirement,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(3, "userVerification", value)
   }
 }

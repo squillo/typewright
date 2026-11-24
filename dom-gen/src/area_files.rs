@@ -11,6 +11,10 @@
 //! Each marker's file also holds its member code (`member_files`); a hand marker's member code is its own module
 //! in the core area, named for its lib name; and `src/rust/dom/prelude.rs` re-exports every member trait.
 //!
+//! Every dictionary a script can build, and every string-literal type, has a file of its own too, placed by
+//! `dictionary_areas` in one call: with the declarations that mention it when they agree, in the core otherwise. A
+//! literal type's file holds its Rust enum, which is also its marker.
+//!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): each marker's member code, the hand markers' member modules in the core area, and the prelude; and its first test, that a hand members module at a generated marker's path is refused.
@@ -19,6 +23,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): every buildable dictionary is placed (`dictionary_areas`) and gets a marker file with its own doc; the area dependencies and the member files see them; a marker file and an area module that name a dictionary marker carry the `dictionary_line`.
 //! - 2026-11-23T06:38:40Z @AI(PRD-875-EXT TW-7 (c) dictionaries): `member_files` no longer takes `rust_names` (each path ends in its marker's Rust name), so it is not passed.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): a dictionary file's history is its NEW line and the builder line, which every dictionary file gets. It no longer takes the `assignable_line` and `function_line` of its text: those mechanisms came before dictionary files existed. That fixes forward f6b83fc, which gave `AudioDecoderInit` and `VideoDecoderInit` the FnN line for their callback reads.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): every literal type (`literal_aliases`) is a marker while the buildable dictionaries are found, is placed in the same call as the dictionaries, so one that went to the core for want of a referrer has no say (Scott's ruling "Apply rule 5"), and gets a file of its Rust enum (`render_literal_enum`, `render_literal_enum_doc`); a dictionary that holds a literal type says `Ty::widens` (`widening_dictionaries`, Scott's ruling "Annotate the const"); a dictionary the literal types made buildable is NEW with them; and a marker file, dictionary file and area module that name a literal type, or a dictionary the literal types made buildable or moved, carry the `literal_enum_line`.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names`, the area table `table` and the `exclusions`.
@@ -86,12 +91,35 @@ pub fn area_files(
         >>()
     };
   let core = table.area.first().map(|area| area.name.clone());
-  let dictionaries =
-    crate::buildable_dictionaries::buildable_dictionaries(dom, &place(&paths, &placed));
+  let literals = crate::literal_aliases::literal_aliases(dom);
+  let literal_names: std::collections::BTreeSet<std::string::String> =
+    literals.keys().cloned().collect();
+  let mut known = place(&paths, &placed);
+  known.extend(
+    literal_names
+      .iter()
+      .map(|name| (name.clone(), (name.clone(), std::option::Option::None))),
+  );
+  let dictionaries = crate::buildable_dictionaries::buildable_dictionaries(dom, &known);
+  // The dictionaries as they were without the literal types: one the literal types made buildable, or moved to
+  // another area, changed every file that names it, which then carries the literal enums line.
+  let before = crate::buildable_dictionaries::buildable_dictionaries(dom, &place(&paths, &placed));
+  let before_areas = crate::dictionary_areas::dictionary_areas(
+    dom,
+    lines,
+    &before,
+    &placed,
+    &hand,
+    core.as_deref().unwrap_or_default(),
+  );
+  // The literal types are placed in the same call as the dictionaries, so a dictionary that went to the core for
+  // want of a referrer has no say in a literal type's area either (Scott's ruling "Apply rule 5").
+  let placeable: std::collections::BTreeSet<std::string::String> =
+    dictionaries.union(&literal_names).cloned().collect();
   for (name, area) in crate::dictionary_areas::dictionary_areas(
     dom,
     lines,
-    &dictionaries,
+    &placeable,
     &placed,
     &hand,
     core.as_deref().unwrap_or_default(),
@@ -102,6 +130,20 @@ pub fn area_files(
   let dictionary_paths: std::vec::Vec<std::string::String> = dictionaries
     .iter()
     .filter_map(|name| paths.get(name).cloned())
+    .collect();
+  let literal_paths: std::vec::Vec<std::string::String> = literal_names
+    .iter()
+    .filter_map(|name| paths.get(name).cloned())
+    .collect();
+  let literal_enum_paths: std::vec::Vec<std::string::String> = literal_paths
+    .iter()
+    .cloned()
+    .chain(
+      dictionaries
+        .iter()
+        .filter(|name| before_areas.get(*name) != placed.get(*name))
+        .filter_map(|name| paths.get(name).cloned()),
+    )
     .collect();
   let dependencies = crate::area_dependencies::area_dependencies(dom, table, &placed)?;
   let places = place(&paths, &placed);
@@ -114,6 +156,12 @@ pub fn area_files(
     &dependencies,
     &dictionaries,
   )?;
+  let widening = crate::widening_dictionaries::widening_dictionaries(
+    &dictionaries,
+    &code.items,
+    &literal_paths,
+    &paths,
+  );
   let spelled: std::collections::BTreeMap<&str, &str> = surface
     .dom_interfaces
     .iter()
@@ -130,6 +178,7 @@ pub fn area_files(
     let names: std::vec::Vec<&std::string::String> = markers
       .iter()
       .chain(&dictionaries)
+      .chain(&literal_names)
       .collect::<std::collections::BTreeSet<_>>()
       .into_iter()
       .filter(|name| placed.get(*name) == std::option::Option::Some(area))
@@ -153,8 +202,20 @@ pub fn area_files(
         .filter_map(|ancestor| paths.get(ancestor).cloned())
         .collect();
       let members = code.items.get(*name);
-      let items = crate::render_marker::render_marker(name, &rust, &spelling, &extends)
-        + members.map(std::string::String::as_str).unwrap_or_default();
+      let items = match literals.get(*name) {
+        std::option::Option::Some(texts) => {
+          crate::render_literal_enum::render_literal_enum(name, &rust, texts)
+        }
+        std::option::Option::None => {
+          crate::render_marker::render_marker(
+            name,
+            &rust,
+            &spelling,
+            &extends,
+            widening.contains(*name),
+          ) + members.map(std::string::String::as_str).unwrap_or_default()
+        }
+      };
       let file = crate::fold_member_name::fold_member_name(name);
       if file == module {
         eponym = std::option::Option::Some(items);
@@ -165,17 +226,34 @@ pub fn area_files(
         .interfaces
         .get(*name)
         .and_then(|interface| interface.lines.first().copied())
+        .or_else(|| dom.type_aliases.get(*name).map(|alias| alias.line))
         .unwrap_or_default();
       let later = std::string::String::from(crate::assignable_line::assignable_line(&items))
         + crate::function_line::function_line(&items);
       own_files.push((
         std::format!("src/rust/dom/{module}/{file}.rs"),
-        if dictionaries.contains(*name) {
+        if literals.contains_key(*name) {
+          crate::render_literal_enum_doc::render_literal_enum_doc(name, &rust, line)
+        } else if dictionaries.contains(*name) && !before.contains(*name) {
           crate::render_dictionary_doc::render_dictionary_doc(
             name,
             &rust,
             line,
-            "//! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling \"Plan's builder\"): its builder, `new` and a setter per optional member, generated.\n",
+            "",
+            "//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings \"Enum is the marker\" and \"N prefix, Empty\"): NEW, generated: a dictionary a script can build now that its members' literal types map, with its reads and its builder.\n",
+          )
+        } else if dictionaries.contains(*name) {
+          crate::render_dictionary_doc::render_dictionary_doc(
+            name,
+            &rust,
+            line,
+            &(std::string::String::from("//! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling \"Plan's builder\"): its builder, `new` and a setter per optional member, generated.\n")
+              + crate::literal_enum_line::literal_enum_line(
+                &items,
+                &literal_enum_paths,
+                widening.contains(*name),
+              )),
+            "//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings \"Plan's builder\", \"Read trait\", \"Extends edges\" and \"Skip unmapped\"): NEW, generated.\n",
           )
         } else {
           crate::render_marker_doc::render_marker_doc(
@@ -183,7 +261,9 @@ pub fn area_files(
             &rust,
             line,
             members.is_some(),
-            &(later + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)),
+            &(later
+              + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)
+              + crate::literal_enum_line::literal_enum_line(&items, &literal_enum_paths, false)),
           )
         } + &items,
       ));
@@ -213,7 +293,7 @@ pub fn area_files(
     let eponym_items = eponym.as_deref().unwrap_or_default();
     let listing: std::string::String = names
       .iter()
-      .filter(|name| dictionaries.contains(**name))
+      .filter(|name| dictionaries.contains(**name) || literals.contains_key(**name))
       .filter_map(|name| paths.get(*name))
       .map(|path| path.clone() + "\n")
       .collect::<std::string::String>()
@@ -227,7 +307,8 @@ pub fn area_files(
         altered,
         &(std::string::String::from(crate::assignable_line::assignable_line(eponym_items))
           + crate::function_line::function_line(eponym_items)
-          + crate::dictionary_line::dictionary_line(&listing, &dictionary_paths)),
+          + crate::dictionary_line::dictionary_line(&listing, &dictionary_paths)
+          + crate::literal_enum_line::literal_enum_line(&listing, &literal_enum_paths, false)),
       ),
     ));
     files.extend(own_files);

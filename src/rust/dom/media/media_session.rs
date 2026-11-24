@@ -6,6 +6,9 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `MediaSession`.
 #[derive(Debug)]
@@ -60,6 +63,49 @@ pub trait MediaSessionMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.playbackState` (lib.dom.d.ts line 24439).
+  fn playback_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::media_session_playback_state::MediaSessionPlaybackState,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.playbackState = value;` (lib.dom.d.ts line 24439).
+  fn set_playback_state<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_session_playback_state::MediaSessionPlaybackState,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.setActionHandler(action, handler)` (lib.dom.d.ts line 24445).
+  fn set_action_handler<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_session_action::MediaSessionAction,
+      >,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::core::media_session_action_details::MediaSessionActionDetails,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    action: &crate::rust::ex::Ex<'s, A0>,
+    handler: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_session::MediaSession>>
@@ -88,5 +134,55 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_session
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "metadata", value)
+  }
+  fn playback_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::media::media_session_playback_state::MediaSessionPlaybackState,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("playbackState")
+  }
+  fn set_playback_state<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_session_playback_state::MediaSessionPlaybackState,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "playbackState", value)
+  }
+  fn set_action_handler<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_session_action::MediaSessionAction,
+      >,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::core::media_session_action_details::MediaSessionActionDetails,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+  >(
+    &self,
+    action: &crate::rust::ex::Ex<'s, A0>,
+    handler: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setActionHandler",
+      std::vec![action.expr().clone(), handler.expr().clone()],
+      &[action.refs(), handler.refs()].concat(),
+    )
   }
 }

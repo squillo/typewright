@@ -9,6 +9,8 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::element::Element
@@ -349,6 +351,16 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.attachShadow(init)` (lib.dom.d.ts line 13654).
+  fn attach_shadow<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::shadow_root_init::ShadowRootInit>,
+  >(
+    &self,
+    init: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::shadow_root::ShadowRoot>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.computedStyleMap()` (lib.dom.d.ts line 13675).
   #[cfg(feature = "dom-css")]
   fn computed_style_map(
@@ -455,6 +467,18 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     pointer_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.insertAdjacentElement(where_, element)` (lib.dom.d.ts line 13779).
+  fn insert_adjacent_element<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::insert_position::InsertPosition>,
+    A1: crate::rust::assignable::Assignable<crate::rust::element::Element>,
+  >(
+    &self,
+    where_: &crate::rust::ex::Ex<'s, A0>,
+    element: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.releasePointerCapture(pointer_id)` (lib.dom.d.ts line 13806).
@@ -855,6 +879,17 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.read_member("tagName")
   }
+  fn attach_shadow<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::shadow_root_init::ShadowRootInit>,
+  >(
+    &self,
+    init: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::shadow_root::ShadowRoot>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("attachShadow", std::vec![init.expr().clone()], init.refs())
+  }
   #[cfg(feature = "dom-css")]
   fn computed_style_map(
     &self,
@@ -1002,6 +1037,23 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       "hasPointerCapture",
       std::vec![pointer_id.expr().clone()],
       pointer_id.refs(),
+    )
+  }
+  fn insert_adjacent_element<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::insert_position::InsertPosition>,
+    A1: crate::rust::assignable::Assignable<crate::rust::element::Element>,
+  >(
+    &self,
+    where_: &crate::rust::ex::Ex<'s, A0>,
+    element: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "insertAdjacentElement",
+      std::vec![where_.expr().clone(), element.expr().clone()],
+      &[where_.refs(), element.refs()].concat(),
     )
   }
   fn release_pointer_capture<

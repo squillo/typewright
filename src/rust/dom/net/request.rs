@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `Request`.
 #[derive(Debug)]
@@ -39,6 +40,27 @@ impl crate::rust::instance_class::InstanceClass for Request {
 /// The generated members of `Request`, for every value whose type extends it. Call one by its full path
 /// (`RequestMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait RequestMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.cache` (lib.dom.d.ts line 30510).
+  fn cache(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::request_cache::RequestCache>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.credentials` (lib.dom.d.ts line 30516).
+  fn credentials(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::request_credentials::RequestCredentials>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.destination` (lib.dom.d.ts line 30522).
+  fn destination(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::request_destination::RequestDestination>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.headers` (lib.dom.d.ts line 30528).
   fn headers(
     &self,
@@ -67,11 +89,32 @@ pub trait RequestMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.mode` (lib.dom.d.ts line 30552).
+  fn mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::request_mode::RequestMode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.redirect` (lib.dom.d.ts line 30558).
+  fn redirect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::request_redirect::RequestRedirect>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.referrer` (lib.dom.d.ts line 30564).
   fn referrer(
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.referrerPolicy` (lib.dom.d.ts line 30570).
+  fn referrer_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::referrer_policy::ReferrerPolicy>,
     crate::error::build_error::BuildError,
   >;
   /// `self.signal` (lib.dom.d.ts line 30576).
@@ -93,6 +136,30 @@ pub trait RequestMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::request::Request>>
   RequestMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn cache(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::request_cache::RequestCache>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cache")
+  }
+  fn credentials(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::request_credentials::RequestCredentials>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("credentials")
+  }
+  fn destination(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::request_destination::RequestDestination>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("destination")
+  }
   fn headers(
     &self,
   ) -> std::result::Result<
@@ -125,6 +192,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::request::Reques
   > {
     self.read_member("method")
   }
+  fn mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::request_mode::RequestMode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("mode")
+  }
+  fn redirect(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::request_redirect::RequestRedirect>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("redirect")
+  }
   fn referrer(
     &self,
   ) -> std::result::Result<
@@ -132,6 +215,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::request::Reques
     crate::error::build_error::BuildError,
   > {
     self.read_member("referrer")
+  }
+  fn referrer_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::referrer_policy::ReferrerPolicy>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("referrerPolicy")
   }
   fn signal(
     &self,

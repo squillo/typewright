@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `NavigationCurrentEntryChangeEventInit`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for NavigationCurrentEntryChangeEventInit {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::NavigationCurrentEntryChangeEventInit,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -70,5 +75,9 @@ impl<'s> crate::rust::dictionary::Dictionary<'s, crate::rust::dom::window::navig
   /// Sets `composed` (lib.dom.d.ts line 737).
   pub fn composed<V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {
     self.member(2, "composed", value)
+  }
+  /// Sets `navigationType` (lib.dom.d.ts line 1705).
+  pub fn navigation_type<V: crate::rust::assignable::Assignable<crate::rust::nullable::Nullable<crate::rust::dom::window::navigation_type::NavigationType>>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {
+    self.member(4, "navigationType", value)
   }
 }

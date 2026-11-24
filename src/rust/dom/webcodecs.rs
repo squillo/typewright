@@ -6,8 +6,11 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
+pub mod aac_bitstream_format;
 pub mod aac_encoder_config;
+pub mod alpha_option;
 pub mod audio_data;
 pub mod audio_data_copy_to_options;
 pub mod audio_decoder;
@@ -17,11 +20,20 @@ pub mod audio_decoder_support;
 pub mod audio_encoder;
 pub mod audio_encoder_config;
 pub mod audio_encoder_support;
+pub mod audio_sample_format;
+pub mod avc_bitstream_format;
 pub mod avc_encoder_config;
+pub mod bitrate_mode;
+pub mod codec_state;
 pub mod encoded_audio_chunk;
+pub mod encoded_audio_chunk_type;
 pub mod encoded_video_chunk;
+pub mod hardware_acceleration;
+pub mod latency_mode;
+pub mod opus_bitstream_format;
 pub mod opus_encoder_config;
 pub mod plane_layout;
+pub mod video_color_primaries;
 pub mod video_color_space;
 pub mod video_color_space_init;
 pub mod video_decoder;
@@ -29,11 +41,16 @@ pub mod video_decoder_config;
 pub mod video_decoder_init;
 pub mod video_decoder_support;
 pub mod video_encoder;
+pub mod video_encoder_bitrate_mode;
 pub mod video_encoder_config;
 pub mod video_encoder_encode_options;
 pub mod video_encoder_encode_options_for_avc;
 pub mod video_encoder_support;
 pub mod video_frame;
+pub mod video_frame_buffer_init;
 pub mod video_frame_copy_to_options;
 pub mod video_frame_init;
+pub mod video_matrix_coefficients;
+pub mod video_pixel_format;
 pub mod video_playback_quality;
+pub mod video_transfer_characteristics;

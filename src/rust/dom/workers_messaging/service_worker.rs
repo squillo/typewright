@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `ServiceWorker`.
 #[derive(Debug)]
@@ -81,6 +82,16 @@ pub trait ServiceWorkerMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.state` (lib.dom.d.ts line 35089).
+  fn state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::workers_messaging::service_worker_state::ServiceWorkerState,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -123,5 +134,16 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("scriptURL")
+  }
+  fn state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::workers_messaging::service_worker_state::ServiceWorkerState,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("state")
   }
 }

@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `GPUPrimitiveState`.
 #[derive(Debug)]
@@ -19,6 +20,10 @@ impl crate::rust::ty::Ty for GpuPrimitiveState {
       crate::domain::ts_module::lib_type::LibType::GpuPrimitiveState,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for GpuPrimitiveState {}
@@ -26,6 +31,51 @@ impl crate::rust::non_null::NonNull for GpuPrimitiveState {}
 /// The generated members of `GPUPrimitiveState`, for every value whose type extends it. Call one by its full path
 /// (`GpuPrimitiveStateMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait GpuPrimitiveStateMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.cullMode` (lib.dom.d.ts line 1006).
+  fn cull_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::core::gpu_cull_mode::GpuCullMode>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.frontFace` (lib.dom.d.ts line 1007).
+  fn front_face(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::core::gpu_front_face::GpuFrontFace>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.stripIndexFormat` (lib.dom.d.ts line 1008).
+  #[cfg(feature = "dom-webgpu")]
+  fn strip_index_format(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_index_format::GpuIndexFormat,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.topology` (lib.dom.d.ts line 1009).
+  fn topology(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::gpu_primitive_topology::GpuPrimitiveTopology,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.unclippedDepth` (lib.dom.d.ts line 1010).
   fn unclipped_depth(
     &self,
@@ -43,6 +93,55 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::core::gpu_primitive_state::GpuPrimitiveState>,
 > GpuPrimitiveStateMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn cull_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::core::gpu_cull_mode::GpuCullMode>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("cullMode")
+  }
+  fn front_face(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::dom::core::gpu_front_face::GpuFrontFace>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("frontFace")
+  }
+  #[cfg(feature = "dom-webgpu")]
+  fn strip_index_format(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_index_format::GpuIndexFormat,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("stripIndexFormat")
+  }
+  fn topology(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::gpu_primitive_topology::GpuPrimitiveTopology,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("topology")
+  }
   fn unclipped_depth(
     &self,
   ) -> std::result::Result<
@@ -69,6 +168,45 @@ impl<'s>
     crate::rust::dom::core::gpu_primitive_state::GpuPrimitiveState,
   >
 {
+  /// Sets `cullMode` (lib.dom.d.ts line 1006).
+  pub fn cull_mode<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::core::gpu_cull_mode::GpuCullMode>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "cullMode", value)
+  }
+  /// Sets `frontFace` (lib.dom.d.ts line 1007).
+  pub fn front_face<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::core::gpu_front_face::GpuFrontFace>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "frontFace", value)
+  }
+  /// Sets `stripIndexFormat` (lib.dom.d.ts line 1008).
+  #[cfg(feature = "dom-webgpu")]
+  pub fn strip_index_format<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_index_format::GpuIndexFormat>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "stripIndexFormat", value)
+  }
+  /// Sets `topology` (lib.dom.d.ts line 1009).
+  pub fn topology<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::gpu_primitive_topology::GpuPrimitiveTopology,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(3, "topology", value)
+  }
   /// Sets `unclippedDepth` (lib.dom.d.ts line 1010).
   pub fn unclipped_depth<
     V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,

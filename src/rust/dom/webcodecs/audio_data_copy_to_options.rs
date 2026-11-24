@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `AudioDataCopyToOptions`.
 #[derive(Debug)]
@@ -19,6 +20,10 @@ impl crate::rust::ty::Ty for AudioDataCopyToOptions {
       crate::domain::ts_module::lib_type::LibType::AudioDataCopyToOptions,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for AudioDataCopyToOptions {}
@@ -26,6 +31,18 @@ impl crate::rust::non_null::NonNull for AudioDataCopyToOptions {}
 /// The generated members of `AudioDataCopyToOptions`, for every value whose type extends it. Call one by its full path
 /// (`AudioDataCopyToOptionsMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait AudioDataCopyToOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.format` (lib.dom.d.ts line 135).
+  fn format(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::audio_sample_format::AudioSampleFormat,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.frameCount` (lib.dom.d.ts line 136).
   fn frame_count(
     &self,
@@ -62,6 +79,19 @@ impl<
     >,
 > AudioDataCopyToOptionsMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn format(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::audio_sample_format::AudioSampleFormat,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("format")
+  }
   fn frame_count(
     &self,
   ) -> std::result::Result<
@@ -109,6 +139,17 @@ impl<'s>
     crate::rust::dom::webcodecs::audio_data_copy_to_options::AudioDataCopyToOptions,
   >
 {
+  /// Sets `format` (lib.dom.d.ts line 135).
+  pub fn format<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webcodecs::audio_sample_format::AudioSampleFormat,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "format", value)
+  }
   /// Sets `frameCount` (lib.dom.d.ts line 136).
   pub fn frame_count<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     self,

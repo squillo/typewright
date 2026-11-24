@@ -637,7 +637,7 @@ DG630-a-hand-members-doc-names-the-last-line	dom-gen/src/member_files.rs	.and_th
 DG631-the-places-have-no-area	dom-gen/src/area_files.rs	.map(|(lib, path)| (lib.clone(), (path.clone(), placed.get(lib).cloned())))	.map(|(lib, path)| (lib.clone(), (path.clone(), std::option::Option::None)))	1	-
 DG632-the-core-area-is-the-last	dom-gen/src/area_files.rs	let core = table.area.first().map(|area| area.name.clone());	let core = table.area.last().map(|area| area.name.clone());	1	-
 DG633-the-dom-module-has-no-prelude	dom-gen/src/area_files.rs	crate::render_dom_module::render_dom_module(&areas, true),	crate::render_dom_module::render_dom_module(&areas, false),	1	-
-DG634-a-marker-gets-no-members	dom-gen/src/area_files.rs	+ members.map(std::string::String::as_str).unwrap_or_default();	;	1	-
+DG634-a-marker-gets-no-members	dom-gen/src/area_files.rs	+ members.map(std::string::String::as_str).unwrap_or_default()	+ ""	1	-
 DG635-an-eponym-with-members-is-unaltered	dom-gen/src/area_files.rs	altered |= members.is_some();	altered |= members.is_none();	1	-
 DG636-every-marker-doc-has-members	dom-gen/src/area_files.rs	members.is_some(),	true,	1	-
 DG637-the-hand-files-go-to-every-other-area	dom-gen/src/area_files.rs	if core.as_ref() == std::option::Option::Some(area) {	if core.as_ref() != std::option::Option::Some(area) {	1	-
@@ -721,11 +721,11 @@ DG714-an-optional-member-reads-as-its-type	dom-gen/src/dictionary_reads.rs	ty: i
 DG715-an-optional-read-needs-no-area	dom-gen/src/dictionary_reads.rs	areas: mapped.areas,	areas: std::collections::BTreeSet::new(),	1	-
 DG716-every-file-gets-the-dictionary-line	dom-gen/src/dictionary_line.rs	if dictionaries.iter().any(|path| text.contains(path.as_str())) {	if true {	1	-
 DG717-no-file-gets-the-dictionary-line	dom-gen/src/dictionary_line.rs	if dictionaries.iter().any(|path| text.contains(path.as_str())) {	if false {	1	-
-DG718-a-marker-file-has-no-dictionary-line	dom-gen/src/area_files.rs	&(later + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)),	&later,	1	-
+DG718-a-marker-file-has-no-dictionary-line	dom-gen/src/area_files.rs	+ crate::dictionary_line::dictionary_line(&items, &dictionary_paths)	+ ""	1	-
 DG719-an-area-file-has-no-dictionary-line	dom-gen/src/area_files.rs	+ crate::dictionary_line::dictionary_line(&listing, &dictionary_paths)	+ ""	1	-
 DG720-a-hand-members-file-has-no-dictionary-line	dom-gen/src/member_files.rs	+ crate::dictionary_line::dictionary_line(&items, &dictionary_paths)	+ ""	1	-
 DG721-a-dictionary-owner-gets-interface-members	dom-gen/src/member_files.rs	if dictionaries.contains(owner) {	if false {	1	-
-DG722-no-dictionary-is-buildable	dom-gen/src/area_files.rs	crate::buildable_dictionaries::buildable_dictionaries(dom, &place(&paths, &placed));	std::collections::BTreeSet::new();	1	-
+DG722-no-dictionary-is-buildable	dom-gen/src/area_files.rs	crate::buildable_dictionaries::buildable_dictionaries(dom, &known);	std::collections::BTreeSet::new();	1	-
 DG723-a-dictionary-file-has-the-marker-doc	dom-gen/src/area_files.rs	if dictionaries.contains(*name) {	if false {	1	-
 DG724-no-area-lists-its-dictionaries	dom-gen/src/area_files.rs	.chain(&dictionaries)	.chain(dictionaries.iter().take(0))	1	-
 DG725-a-trait-is-named-for-the-paths-root	dom-gen/src/member_files.rs	let rust = path.rsplit("::").next().unwrap_or_default();	let rust = path.split("::").next().unwrap_or_default();	1	-
@@ -744,3 +744,42 @@ DG737-every-parameter-is-the-first-argument	dom-gen/src/dictionary_builder.rs	Ex
 DG738-a-dictionary-has-no-builder	dom-gen/src/member_files.rs	for owner in dictionaries {	for owner in dictionaries.iter().take(0) {	1	-
 DG739-a-builder-is-gated-on-its-own-area	dom-gen/src/member_files.rs	&closure(area_of(owner)),	&std::collections::BTreeSet::new(),	1	-
 DG740-a-dictionary-file-has-no-builder-line	dom-gen/src/area_files.rs	): its builder, 	): 	1	-
+DG741-no-literal-types	dom-gen/src/area_files.rs	let literals = crate::literal_aliases::literal_aliases(dom);	let literals = std::collections::BTreeMap::<std::string::String, std::vec::Vec<std::string::String>>::new();	1	-
+DG742-a-literal-member-is-unmapped-for-buildable	dom-gen/src/area_files.rs	.map(|name| (name.clone(), (name.clone(), std::option::Option::None))),	.filter(|_| false).map(|name| (name.clone(), (name.clone(), std::option::Option::None))),	1	-
+DG743-literal-types-are-not-placed	dom-gen/src/area_files.rs	dictionaries.union(&literal_names).cloned().collect();	dictionaries.iter().cloned().collect();	1	-
+DG744-no-literal-paths	dom-gen/src/area_files.rs	.filter_map(|name| paths.get(name).cloned())	.filter_map(|name| paths.get(name).cloned().filter(|_| false))	2	-
+DG745-literal-types-get-no-file	dom-gen/src/area_files.rs	.chain(&literal_names)	.chain(literal_names.iter().filter(|_| false))	1	-
+DG746-a-literal-type-renders-as-a-marker	dom-gen/src/area_files.rs	let items = match literals.get(*name) {	let items = match std::option::Option::<&std::vec::Vec<std::string::String>>::None {	1	-
+DG747-a-literal-file-has-no-line	dom-gen/src/area_files.rs	.or_else(|| dom.type_aliases.get(*name).map(|alias| alias.line))	.or_else(|| std::option::Option::None)	1	-
+DG748-a-literal-file-has-a-marker-doc	dom-gen/src/area_files.rs	if literals.contains_key(*name) {	if false {	1	-
+DG749-a-dictionary-file-has-no-literal-line	dom-gen/src/area_files.rs	&literal_enum_paths,	&[],	1	-
+DG750-a-marker-file-has-no-literal-line	dom-gen/src/area_files.rs	(&items, &literal_enum_paths, false)	(&items, &[], false)	1	-
+DG751-an-area-module-lists-no-literal-type	dom-gen/src/area_files.rs	 || literals.contains_key(**name))	)	1	-
+DG752-an-area-module-has-no-literal-line	dom-gen/src/area_files.rs	(&listing, &literal_enum_paths, false)	(&listing, &[], false)	1	-
+DG753-a-hand-file-has-no-literal-line	dom-gen/src/member_files.rs	(&items, &literal_paths, false)	(&items, &[], false)	1	-
+DG754-every-path-is-a-literal-path	dom-gen/src/member_files.rs	.filter(|(name, _)| dom.type_aliases.contains_key(*name))	.filter(|(name, _)| !dom.type_aliases.contains_key(*name))	1	-
+DG755-a-lone-literal-is-not-a-literal-type	dom-gen/src/literal_aliases.rs	single => std::vec![single],	single => std::vec![],	1	-
+DG756-any-member-is-a-literal	dom-gen/src/literal_aliases.rs	_ => std::option::Option::None,	_ => std::option::Option::Some(std::string::String::new()),	1	-
+DG757-only-the-first-union-member-counts	dom-gen/src/literal_aliases.rs	crate::lib_type::LibType::Union(members) => members.iter().collect(),	crate::lib_type::LibType::Union(members) => members.iter().take(1).collect(),	1	-
+DG758-a-non-identifier-character-stays	dom-gen/src/literal_variant.rs	!character.is_ascii_alphanumeric()	character == '_'	1	-
+DG759-the-empty-literal-is-unnamed	dom-gen/src/literal_variant.rs	if folded.is_empty() {	if false {	1	-
+DG760-a-leading-digit-gets-no-n	dom-gen/src/literal_variant.rs	std::format!("N{folded}")	folded	1	-
+DG761-an-arm-text-is-unescaped	dom-gen/src/render_literal_enum.rs	"      {rust}::{} => {text:?},\n",	"      {rust}::{} => \"{text}\",\n",	1	-
+DG762-a-variant-doc-is-unescaped	dom-gen/src/render_literal_enum.rs	"  /// `{text:?}`.\n  {},\n",	"  /// `\"{text}\"`.\n  {},\n",	1	-
+DG763-a-literal-is-a-number	dom-gen/src/render_literal_enum.rs	impl crate::rust::extends::Extends<crate::rust::ts_string::TsString> for {rust} {{}}	impl crate::rust::extends::Extends<crate::rust::ts_number::TsNumber> for {rust} {{}}	1	-
+DG764-a-literal-doc-names-no-line	dom-gen/src/render_literal_enum_doc.rs	lib.dom.d.ts line {line}.	lib.dom.d.ts line 0.	1	-
+DG765-every-path-names-a-literal	dom-gen/src/literal_enum_line.rs	literals.iter().any(|path| text.contains(path.as_str()))	literals.iter().all(|path| text.contains(path.as_str()))	1	-
+DG766-a-text-naming-none-gets-the-line	dom-gen/src/literal_enum_line.rs	literals.iter().any(|path| text.contains(path.as_str()))	literals.iter().any(|path| !text.contains(path.as_str()))	1	-
+DG816-before-is-the-literal-set	dom-gen/src/area_files.rs	let before = crate::buildable_dictionaries::buildable_dictionaries(dom, &place(&paths, &placed));	let before = dictionaries.clone();	1	-
+DG817-a-moved-dictionary-is-not-counted	dom-gen/src/area_files.rs	.filter(|name| before_areas.get(*name) != placed.get(*name))	.filter(|name| !before.contains(*name))	1	-
+DG818-a-literal-enabled-dictionary-is-not-new	dom-gen/src/area_files.rs	} else if dictionaries.contains(*name) && !before.contains(*name) {	} else if false {	1	-
+DG819-no-dictionary-widens	dom-gen/src/area_files.rs	widening.contains(*name),	false,	1	-
+DG820-a-widening-dictionary-has-no-line	dom-gen/src/area_files.rs	widening.contains(*name),	false,	2	-
+DG821-widening-does-not-nest	dom-gen/src/widening_dictionaries.rs	.chain(widening.iter().filter_map(|name| paths.get(name)))	.chain(std::iter::empty::<&std::string::String>())	1	-
+DG822-a-dictionary-must-name-every-path	dom-gen/src/widening_dictionaries.rs	.is_some_and(|code| named.iter().any(|path| code.contains(path.as_str())))	.is_some_and(|code| named.iter().all(|path| code.contains(path.as_str())))	1	-
+DG823-a-widening-file-gets-no-line	dom-gen/src/literal_enum_line.rs	} else if widens {	} else if false {	1	-
+DG824-a-generic-alias-is-a-literal-type	dom-gen/src/literal_aliases.rs	.filter(|alias| alias.type_parameters.is_empty())	.filter(|_| true)	1	-
+DG825-a-marker-never-widens	dom-gen/src/render_marker.rs	let widening = if widens {	let widening = if false {	1	-
+DG826-a-literal-enum-does-not-widen	dom-gen/src/render_literal_enum.rs	fn widens() -> bool {{\n    true\n  }}	fn widens() -> bool {{\n    false\n  }}	1	-
+DG827-a-dictionary-doc-drops-its-first-line	dom-gen/src/render_dictionary_doc.rs	{born}{later}	{later}	1	-
+DG828-the-prelude-has-no-literal-line	dom-gen/src/render_prelude.rs	\n//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings \"Enum is the marker\" and \"N prefix, Empty\"): the traits of the owners and dictionaries whose members literal types made mappable, and the moved dictionaries' paths, generated.\n";	\n";	1	-

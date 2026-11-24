@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `NavigationInterceptOptions`.
 #[derive(Debug)]
@@ -19,13 +20,111 @@ impl crate::rust::ty::Ty for NavigationInterceptOptions {
       crate::domain::ts_module::lib_type::LibType::NavigationInterceptOptions,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for NavigationInterceptOptions {}
+
+/// The generated members of `NavigationInterceptOptions`, for every value whose type extends it. Call one by its full path
+/// (`NavigationInterceptOptionsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigationInterceptOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.focusReset` (lib.dom.d.ts line 1709).
+  fn focus_reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::navigation_focus_reset::NavigationFocusReset,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scroll` (lib.dom.d.ts line 1712).
+  fn scroll(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::navigation_scroll_behavior::NavigationScrollBehavior,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::window::navigation_intercept_options::NavigationInterceptOptions,
+    >,
+> NavigationInterceptOptionsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn focus_reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::navigation_focus_reset::NavigationFocusReset,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("focusReset")
+  }
+  fn scroll(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::navigation_scroll_behavior::NavigationScrollBehavior,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scroll")
+  }
+}
 
 impl crate::rust::dom::window::navigation_intercept_options::NavigationInterceptOptions {
   /// A new `NavigationInterceptOptions` from its required members, the parameters in declaration order (lib.dom.d.ts line 1708). Each setter adds an optional member, and `build` gives the value.
   pub fn new<'s>() -> crate::rust::dictionary::Dictionary<'s, Self> {
     crate::rust::dictionary::Dictionary::empty()
+  }
+}
+
+impl<'s>
+  crate::rust::dictionary::Dictionary<
+    's,
+    crate::rust::dom::window::navigation_intercept_options::NavigationInterceptOptions,
+  >
+{
+  /// Sets `focusReset` (lib.dom.d.ts line 1709).
+  pub fn focus_reset<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::window::navigation_focus_reset::NavigationFocusReset,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "focusReset", value)
+  }
+  /// Sets `scroll` (lib.dom.d.ts line 1712).
+  pub fn scroll<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::window::navigation_scroll_behavior::NavigationScrollBehavior,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(3, "scroll", value)
   }
 }

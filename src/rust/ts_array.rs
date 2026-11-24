@@ -21,6 +21,7 @@
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): NEW.
 //! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `push`, the one way an array grows; a write to an element goes through a checked slot (`slot`).
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): an array widens when its element does.
 
 /// `T[]`.
 #[derive(Debug)]
@@ -31,6 +32,10 @@ impl<T: crate::rust::ty::Ty> crate::rust::seal::Seal for TsArray<T> {}
 impl<T: crate::rust::ty::Ty> crate::rust::ty::Ty for TsArray<T> {
   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
     <T as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::array)
+  }
+
+  fn widens() -> bool {
+    <T as crate::rust::ty::Ty>::widens()
   }
 }
 

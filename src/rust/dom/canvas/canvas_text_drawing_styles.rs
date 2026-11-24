@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `CanvasTextDrawingStyles`.
 #[derive(Debug)]
@@ -26,6 +27,25 @@ impl crate::rust::non_null::NonNull for CanvasTextDrawingStyles {}
 /// The generated members of `CanvasTextDrawingStyles`, for every value whose type extends it. Call one by its full path
 /// (`CanvasTextDrawingStylesMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait CanvasTextDrawingStylesMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.direction` (lib.dom.d.ts line 10488).
+  fn direction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_direction::CanvasDirection>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.direction = value;` (lib.dom.d.ts line 10488).
+  fn set_direction<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_direction::CanvasDirection,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.font` (lib.dom.d.ts line 10490).
   fn font(
     &self,
@@ -43,6 +63,66 @@ pub trait CanvasTextDrawingStylesMembers<'s>: crate::rust::member_seal::MemberSe
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.fontKerning` (lib.dom.d.ts line 10492).
+  fn font_kerning(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_font_kerning::CanvasFontKerning>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fontKerning = value;` (lib.dom.d.ts line 10492).
+  fn set_font_kerning<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_font_kerning::CanvasFontKerning,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.fontStretch` (lib.dom.d.ts line 10494).
+  fn font_stretch(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_font_stretch::CanvasFontStretch>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fontStretch = value;` (lib.dom.d.ts line 10494).
+  fn set_font_stretch<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_font_stretch::CanvasFontStretch,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.fontVariantCaps` (lib.dom.d.ts line 10496).
+  fn font_variant_caps(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::canvas::canvas_font_variant_caps::CanvasFontVariantCaps,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fontVariantCaps = value;` (lib.dom.d.ts line 10496).
+  fn set_font_variant_caps<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_font_variant_caps::CanvasFontVariantCaps,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.letterSpacing` (lib.dom.d.ts line 10498).
   fn letter_spacing(
     &self,
@@ -55,6 +135,63 @@ pub trait CanvasTextDrawingStylesMembers<'s>: crate::rust::member_seal::MemberSe
     R: crate::rust::ty::Ty,
     At: crate::rust::place::Place,
     V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.textAlign` (lib.dom.d.ts line 10500).
+  fn text_align(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_text_align::CanvasTextAlign>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.textAlign = value;` (lib.dom.d.ts line 10500).
+  fn set_text_align<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_text_align::CanvasTextAlign,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.textBaseline` (lib.dom.d.ts line 10502).
+  fn text_baseline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_text_baseline::CanvasTextBaseline>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.textBaseline = value;` (lib.dom.d.ts line 10502).
+  fn set_text_baseline<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_text_baseline::CanvasTextBaseline,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.textRendering` (lib.dom.d.ts line 10504).
+  fn text_rendering(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_text_rendering::CanvasTextRendering>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.textRendering = value;` (lib.dom.d.ts line 10504).
+  fn set_text_rendering<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_text_rendering::CanvasTextRendering,
+      >,
   >(
     &self,
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
@@ -86,6 +223,27 @@ impl<
     >,
 > CanvasTextDrawingStylesMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn direction(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_direction::CanvasDirection>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("direction")
+  }
+  fn set_direction<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_direction::CanvasDirection,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "direction", value)
+  }
   fn font(
     &self,
   ) -> std::result::Result<
@@ -105,6 +263,72 @@ impl<
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "font", value)
   }
+  fn font_kerning(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_font_kerning::CanvasFontKerning>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fontKerning")
+  }
+  fn set_font_kerning<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_font_kerning::CanvasFontKerning,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "fontKerning", value)
+  }
+  fn font_stretch(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_font_stretch::CanvasFontStretch>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fontStretch")
+  }
+  fn set_font_stretch<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_font_stretch::CanvasFontStretch,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "fontStretch", value)
+  }
+  fn font_variant_caps(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::canvas::canvas_font_variant_caps::CanvasFontVariantCaps,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fontVariantCaps")
+  }
+  fn set_font_variant_caps<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_font_variant_caps::CanvasFontVariantCaps,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "fontVariantCaps", value)
+  }
   fn letter_spacing(
     &self,
   ) -> std::result::Result<
@@ -123,6 +347,69 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "letterSpacing", value)
+  }
+  fn text_align(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_text_align::CanvasTextAlign>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textAlign")
+  }
+  fn set_text_align<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_text_align::CanvasTextAlign,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "textAlign", value)
+  }
+  fn text_baseline(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_text_baseline::CanvasTextBaseline>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textBaseline")
+  }
+  fn set_text_baseline<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_text_baseline::CanvasTextBaseline,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "textBaseline", value)
+  }
+  fn text_rendering(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::canvas_text_rendering::CanvasTextRendering>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("textRendering")
+  }
+  fn set_text_rendering<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::canvas_text_rendering::CanvasTextRendering,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "textRendering", value)
   }
   fn word_spacing(
     &self,

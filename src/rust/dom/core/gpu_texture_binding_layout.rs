@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `GPUTextureBindingLayout`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for GpuTextureBindingLayout {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::GpuTextureBindingLayout,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -33,6 +38,31 @@ pub trait GpuTextureBindingLayoutMembers<'s>: crate::rust::member_seal::MemberSe
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_boolean::TsBoolean>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.sampleType` (lib.dom.d.ts line 1142).
+  fn sample_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::gpu_texture_sample_type::GpuTextureSampleType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.viewDimension` (lib.dom.d.ts line 1143).
+  #[cfg(feature = "dom-webgpu")]
+  fn view_dimension(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_texture_view_dimension::GpuTextureViewDimension,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -55,6 +85,33 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("multisampled")
+  }
+  fn sample_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::gpu_texture_sample_type::GpuTextureSampleType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("sampleType")
+  }
+  #[cfg(feature = "dom-webgpu")]
+  fn view_dimension(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webgpu::gpu_texture_view_dimension::GpuTextureViewDimension,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("viewDimension")
   }
 }
 
@@ -79,5 +136,28 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(0, "multisampled", value)
+  }
+  /// Sets `sampleType` (lib.dom.d.ts line 1142).
+  pub fn sample_type<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::gpu_texture_sample_type::GpuTextureSampleType,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "sampleType", value)
+  }
+  /// Sets `viewDimension` (lib.dom.d.ts line 1143).
+  #[cfg(feature = "dom-webgpu")]
+  pub fn view_dimension<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webgpu::gpu_texture_view_dimension::GpuTextureViewDimension,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "viewDimension", value)
   }
 }

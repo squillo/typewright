@@ -9,6 +9,8 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): `map_function` and `function_line` declared, appended LAST.
 //! - 2026-11-23T00:41:38Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): `buildable_dictionaries`, `dictionary_areas`, `dictionary_line`, `dictionary_members`, `dictionary_reads`, `mentions` and `render_dictionary_doc`, appended LAST.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): `dictionary_builder`, appended LAST.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): `literal_aliases`, `literal_enum_line`, `literal_variant`, `render_literal_enum` and `render_literal_enum_doc`, appended LAST.
+//! - 2026-11-23T17:45:01Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): `widening_dictionaries`, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -173,3 +175,13 @@ pub mod mentions;
 pub mod render_dictionary_doc;
 // TW-7 (c) dictionaries, piece 2, appended LAST: a dictionary's builder.
 pub mod dictionary_builder;
+// TW-7 (c) literal enums, appended LAST: the string-literal types, their variants, their files and the revision line
+// of a file that names one.
+pub mod literal_aliases;
+pub mod literal_enum_line;
+pub mod literal_variant;
+pub mod render_literal_enum;
+pub mod render_literal_enum_doc;
+// TW-7 (c) literal enums, appended LAST on Scott's ruling "Annotate the const": the dictionaries that hold a
+// literal type.
+pub mod widening_dictionaries;

@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `WebGLContextAttributes`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for WebGlContextAttributes {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::WebGlContextAttributes,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -73,6 +78,18 @@ pub trait WebGlContextAttributesMembers<'s>: crate::rust::member_seal::MemberSea
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_boolean::TsBoolean>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.powerPreference` (lib.dom.d.ts line 3121).
+  fn power_preference(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::web_gl_power_preference::WebGlPowerPreference,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -180,6 +197,19 @@ impl<
   > {
     self.read_member("failIfMajorPerformanceCaveat")
   }
+  fn power_preference(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::web_gl_power_preference::WebGlPowerPreference,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("powerPreference")
+  }
   fn premultiplied_alpha(
     &self,
   ) -> std::result::Result<
@@ -277,6 +307,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(4, "failIfMajorPerformanceCaveat", value)
+  }
+  /// Sets `powerPreference` (lib.dom.d.ts line 3121).
+  pub fn power_preference<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::web_gl_power_preference::WebGlPowerPreference,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(5, "powerPreference", value)
   }
   /// Sets `premultipliedAlpha` (lib.dom.d.ts line 3122).
   pub fn premultiplied_alpha<

@@ -36,6 +36,8 @@
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-22T22:13:51Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): `void_arrow1` to `void_arrow5` (`(a: A, ...): void => { body }`, typed `Fn1` to `Fn5`) over one `parameter` helper, appended LAST; `add_event_listener` builds its listener with `void_arrow1`, which replaces `listener_body` (no printed byte changes); their tests, appended LAST.
 //! - 2026-11-22T23:51:45Z @AI(PRD-875-EXT TW-7 (c) FnN, mutant X560): the test that a listener's reads reach the arrow around it, appended LAST.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): `literal`, appended LAST with `dom-core`: a literal type's value as an expression.
+//! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): `constant` annotates a `const` whose value is an object or array literal of a type that `widens`, so TypeScript keeps a literal type it holds; `array`'s doc says so.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -254,7 +256,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `[first, rest...]`: an array of `T`. At least one element, so TypeScript infers `T[]` for the unannotated
-  /// `const` that holds it.
+  /// `const` that holds it, unless `T` widens (a literal type, or what holds one), when `constant` annotates it.
   pub fn array<T: crate::rust::ty::Ty>(
     &self,
     first: &crate::rust::ex::Ex<'s, T>,
@@ -531,15 +533,39 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `const name = init;`: declares `name` (refused when already visible) and returns its handle.
-  /// A constant is never annotated: TypeScript infers it, which is the shipped convention.
+  /// A constant is not annotated: TypeScript infers it, which is the shipped convention. The one exception is an
+  /// object or array literal of a type that `widens` (Scott's ruling "Annotate the const"): TypeScript would infer
+  /// `{ mode: string }` for `{ mode: 'open' }`, which a `ShadowRootInit` parameter refuses, so the `const` is
+  /// annotated with the type, derived from the marker. A type with no spelling there is `Unannotatable`.
   pub fn constant<T: crate::rust::ty::Ty>(
     &mut self,
     name: &str,
     init: &crate::rust::ex::Ex<'s, T>,
   ) -> std::result::Result<crate::rust::var::Var<'s, T>, crate::error::build_error::BuildError> {
     self.scope.check(init.refs())?;
+    let fresh = std::matches!(
+      init.expr(),
+      crate::domain::ts_module::expr::Expr::Object(_)
+        | crate::domain::ts_module::expr::Expr::Array(_)
+    );
+    let annotation = if fresh && <T as crate::rust::ty::Ty>::widens() {
+      std::option::Option::Some(<T as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
+        crate::error::build_error::BuildError::Unannotatable {
+          ident: std::string::String::from(name),
+        }
+      })?)
+    } else {
+      std::option::Option::None
+    };
     let (ident, id) = self.scope.declare(name)?;
-    let binding = crate::domain::ts_module::binding::Binding::untyped(ident.clone());
+    let binding = match annotation {
+      std::option::Option::Some(ty) => {
+        crate::domain::ts_module::binding::Binding::typed(ident.clone(), ty)
+      }
+      std::option::Option::None => {
+        crate::domain::ts_module::binding::Binding::untyped(ident.clone())
+      }
+    };
     self.push(
       crate::domain::ts_module::stmt::Stmt::Const {
         binding,
@@ -937,6 +963,19 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       ))
     })?;
     std::result::Result::Ok(Self::void_arrow_of(params, stmts, free))
+  }
+
+  /// The literal `value` of a DOM string-literal type, printed as its text: `literal(AudioSampleFormat::F32)` is
+  /// `'f32'`, an `Ex<'s, AudioSampleFormat>` (Scott's ruling "Enum is the marker").
+  #[cfg(feature = "dom-core")]
+  pub fn literal<L: crate::rust::literal_enum::LiteralEnum>(
+    &self,
+    value: L,
+  ) -> crate::rust::ex::Ex<'s, L> {
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::string(value.text()),
+      std::vec::Vec::new(),
+    )
   }
 }
 

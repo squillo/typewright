@@ -6,8 +6,10 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 pub mod byte_length_queuing_strategy;
+pub mod compression_format;
 pub mod compression_stream;
 pub mod count_queuing_strategy;
 pub mod decompression_stream;
@@ -23,6 +25,7 @@ pub mod readable_stream_default_reader;
 pub mod readable_stream_generic_reader;
 pub mod readable_stream_get_reader_options;
 pub mod readable_stream_iterator_options;
+pub mod readable_stream_reader_mode;
 pub mod stream_pipe_options;
 pub mod text_decoder_stream;
 pub mod text_encoder_stream;

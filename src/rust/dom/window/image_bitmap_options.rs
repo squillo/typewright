@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `ImageBitmapOptions`.
 #[derive(Debug)]
@@ -19,6 +20,10 @@ impl crate::rust::ty::Ty for ImageBitmapOptions {
       crate::domain::ts_module::lib_type::LibType::ImageBitmapOptions,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for ImageBitmapOptions {}
@@ -26,6 +31,42 @@ impl crate::rust::non_null::NonNull for ImageBitmapOptions {}
 /// The generated members of `ImageBitmapOptions`, for every value whose type extends it. Call one by its full path
 /// (`ImageBitmapOptionsMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait ImageBitmapOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.colorSpaceConversion` (lib.dom.d.ts line 1285).
+  fn color_space_conversion(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::color_space_conversion::ColorSpaceConversion,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.imageOrientation` (lib.dom.d.ts line 1286).
+  fn image_orientation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::image_orientation::ImageOrientation,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.premultiplyAlpha` (lib.dom.d.ts line 1287).
+  fn premultiply_alpha(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::premultiply_alpha::PremultiplyAlpha,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.resizeHeight` (lib.dom.d.ts line 1288).
   fn resize_height(
     &self,
@@ -33,6 +74,18 @@ pub trait ImageBitmapOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.resizeQuality` (lib.dom.d.ts line 1289).
+  fn resize_quality(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::resize_quality::ResizeQuality,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -53,6 +106,45 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::window::image_bitmap_options::ImageBitmapOptions>,
 > ImageBitmapOptionsMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn color_space_conversion(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::color_space_conversion::ColorSpaceConversion,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("colorSpaceConversion")
+  }
+  fn image_orientation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::image_orientation::ImageOrientation,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("imageOrientation")
+  }
+  fn premultiply_alpha(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::premultiply_alpha::PremultiplyAlpha,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("premultiplyAlpha")
+  }
   fn resize_height(
     &self,
   ) -> std::result::Result<
@@ -63,6 +155,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("resizeHeight")
+  }
+  fn resize_quality(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::window::resize_quality::ResizeQuality,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("resizeQuality")
   }
   fn resize_width(
     &self,
@@ -90,12 +195,54 @@ impl<'s>
     crate::rust::dom::window::image_bitmap_options::ImageBitmapOptions,
   >
 {
+  /// Sets `colorSpaceConversion` (lib.dom.d.ts line 1285).
+  pub fn color_space_conversion<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::window::color_space_conversion::ColorSpaceConversion,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "colorSpaceConversion", value)
+  }
+  /// Sets `imageOrientation` (lib.dom.d.ts line 1286).
+  pub fn image_orientation<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::window::image_orientation::ImageOrientation,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "imageOrientation", value)
+  }
+  /// Sets `premultiplyAlpha` (lib.dom.d.ts line 1287).
+  pub fn premultiply_alpha<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::window::premultiply_alpha::PremultiplyAlpha,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "premultiplyAlpha", value)
+  }
   /// Sets `resizeHeight` (lib.dom.d.ts line 1288).
   pub fn resize_height<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     self,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(3, "resizeHeight", value)
+  }
+  /// Sets `resizeQuality` (lib.dom.d.ts line 1289).
+  pub fn resize_quality<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::window::resize_quality::ResizeQuality>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(4, "resizeQuality", value)
   }
   /// Sets `resizeWidth` (lib.dom.d.ts line 1290).
   pub fn resize_width<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(

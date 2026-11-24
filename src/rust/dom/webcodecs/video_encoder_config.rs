@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `VideoEncoderConfig`.
 #[derive(Debug)]
@@ -19,6 +20,10 @@ impl crate::rust::ty::Ty for VideoEncoderConfig {
       crate::domain::ts_module::lib_type::LibType::VideoEncoderConfig,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for VideoEncoderConfig {}
@@ -26,6 +31,18 @@ impl crate::rust::non_null::NonNull for VideoEncoderConfig {}
 /// The generated members of `VideoEncoderConfig`, for every value whose type extends it. Call one by its full path
 /// (`VideoEncoderConfigMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait VideoEncoderConfigMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.alpha` (lib.dom.d.ts line 3027).
+  fn alpha(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::alpha_option::AlphaOption,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.avc` (lib.dom.d.ts line 3028).
   fn avc(
     &self,
@@ -45,6 +62,18 @@ pub trait VideoEncoderConfigMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.bitrateMode` (lib.dom.d.ts line 3030).
+  fn bitrate_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::video_encoder_bitrate_mode::VideoEncoderBitrateMode,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -95,11 +124,35 @@ pub trait VideoEncoderConfigMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.hardwareAcceleration` (lib.dom.d.ts line 3036).
+  fn hardware_acceleration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::hardware_acceleration::HardwareAcceleration,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.height` (lib.dom.d.ts line 3037).
   fn height(
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.latencyMode` (lib.dom.d.ts line 3038).
+  fn latency_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::latency_mode::LatencyMode,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.scalabilityMode` (lib.dom.d.ts line 3039).
@@ -128,6 +181,19 @@ impl<
     >,
 > VideoEncoderConfigMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn alpha(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::alpha_option::AlphaOption,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("alpha")
+  }
   fn avc(
     &self,
   ) -> std::result::Result<
@@ -151,6 +217,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("bitrate")
+  }
+  fn bitrate_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::video_encoder_bitrate_mode::VideoEncoderBitrateMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("bitrateMode")
   }
   fn codec(
     &self,
@@ -204,6 +283,19 @@ impl<
   > {
     self.read_member("framerate")
   }
+  fn hardware_acceleration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::hardware_acceleration::HardwareAcceleration,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("hardwareAcceleration")
+  }
   fn height(
     &self,
   ) -> std::result::Result<
@@ -211,6 +303,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("height")
+  }
+  fn latency_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webcodecs::latency_mode::LatencyMode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("latencyMode")
   }
   fn scalability_mode(
     &self,
@@ -258,6 +363,15 @@ impl<'s>
     crate::rust::dom::webcodecs::video_encoder_config::VideoEncoderConfig,
   >
 {
+  /// Sets `alpha` (lib.dom.d.ts line 3027).
+  pub fn alpha<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::webcodecs::alpha_option::AlphaOption>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "alpha", value)
+  }
   /// Sets `avc` (lib.dom.d.ts line 3028).
   pub fn avc<
     V: crate::rust::assignable::Assignable<
@@ -275,6 +389,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(2, "bitrate", value)
+  }
+  /// Sets `bitrateMode` (lib.dom.d.ts line 3030).
+  pub fn bitrate_mode<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webcodecs::video_encoder_bitrate_mode::VideoEncoderBitrateMode,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(3, "bitrateMode", value)
   }
   /// Sets `contentHint` (lib.dom.d.ts line 3032).
   pub fn content_hint<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
@@ -305,6 +430,26 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(8, "framerate", value)
+  }
+  /// Sets `hardwareAcceleration` (lib.dom.d.ts line 3036).
+  pub fn hardware_acceleration<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webcodecs::hardware_acceleration::HardwareAcceleration,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(9, "hardwareAcceleration", value)
+  }
+  /// Sets `latencyMode` (lib.dom.d.ts line 3038).
+  pub fn latency_mode<
+    V: crate::rust::assignable::Assignable<crate::rust::dom::webcodecs::latency_mode::LatencyMode>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(11, "latencyMode", value)
   }
   /// Sets `scalabilityMode` (lib.dom.d.ts line 3039).
   pub fn scalability_mode<

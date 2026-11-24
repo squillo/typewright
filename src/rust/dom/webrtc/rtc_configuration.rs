@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `RTCConfiguration`.
 #[derive(Debug)]
@@ -19,6 +20,10 @@ impl crate::rust::ty::Ty for RtcConfiguration {
       crate::domain::ts_module::lib_type::LibType::RtcConfiguration,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for RtcConfiguration {}
@@ -26,6 +31,18 @@ impl crate::rust::non_null::NonNull for RtcConfiguration {}
 /// The generated members of `RTCConfiguration`, for every value whose type extends it. Call one by its full path
 /// (`RtcConfigurationMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait RtcConfigurationMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.bundlePolicy` (lib.dom.d.ts line 2128).
+  fn bundle_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webrtc::rtc_bundle_policy::RtcBundlePolicy,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.iceCandidatePoolSize` (lib.dom.d.ts line 2130).
   fn ice_candidate_pool_size(
     &self,
@@ -36,6 +53,30 @@ pub trait RtcConfigurationMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.iceTransportPolicy` (lib.dom.d.ts line 2132).
+  fn ice_transport_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webrtc::rtc_ice_transport_policy::RtcIceTransportPolicy,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.rtcpMuxPolicy` (lib.dom.d.ts line 2133).
+  fn rtcp_mux_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webrtc::rtc_rtcp_mux_policy::RtcRtcpMuxPolicy,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -43,6 +84,19 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_configuration::RtcConfiguration>,
 > RtcConfigurationMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn bundle_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webrtc::rtc_bundle_policy::RtcBundlePolicy,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("bundlePolicy")
+  }
   fn ice_candidate_pool_size(
     &self,
   ) -> std::result::Result<
@@ -53,6 +107,32 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("iceCandidatePoolSize")
+  }
+  fn ice_transport_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webrtc::rtc_ice_transport_policy::RtcIceTransportPolicy,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("iceTransportPolicy")
+  }
+  fn rtcp_mux_policy(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webrtc::rtc_rtcp_mux_policy::RtcRtcpMuxPolicy,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("rtcpMuxPolicy")
   }
 }
 
@@ -69,6 +149,17 @@ impl<'s>
     crate::rust::dom::webrtc::rtc_configuration::RtcConfiguration,
   >
 {
+  /// Sets `bundlePolicy` (lib.dom.d.ts line 2128).
+  pub fn bundle_policy<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_bundle_policy::RtcBundlePolicy,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "bundlePolicy", value)
+  }
   /// Sets `iceCandidatePoolSize` (lib.dom.d.ts line 2130).
   pub fn ice_candidate_pool_size<
     V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
@@ -77,5 +168,27 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(2, "iceCandidatePoolSize", value)
+  }
+  /// Sets `iceTransportPolicy` (lib.dom.d.ts line 2132).
+  pub fn ice_transport_policy<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_ice_transport_policy::RtcIceTransportPolicy,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(4, "iceTransportPolicy", value)
+  }
+  /// Sets `rtcpMuxPolicy` (lib.dom.d.ts line 2133).
+  pub fn rtcp_mux_policy<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_rtcp_mux_policy::RtcRtcpMuxPolicy,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(5, "rtcpMuxPolicy", value)
   }
 }

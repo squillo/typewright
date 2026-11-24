@@ -6,15 +6,23 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 pub mod canvas_compositing;
+pub mod canvas_direction;
 pub mod canvas_draw_image;
 pub mod canvas_draw_path;
+pub mod canvas_fill_rule;
 pub mod canvas_fill_stroke_styles;
 pub mod canvas_filters;
+pub mod canvas_font_kerning;
+pub mod canvas_font_stretch;
+pub mod canvas_font_variant_caps;
 pub mod canvas_gradient;
 pub mod canvas_image_data;
 pub mod canvas_image_smoothing;
+pub mod canvas_line_cap;
+pub mod canvas_line_join;
 pub mod canvas_path;
 pub mod canvas_path_drawing_styles;
 pub mod canvas_pattern;
@@ -24,15 +32,22 @@ pub mod canvas_settings;
 pub mod canvas_shadow_styles;
 pub mod canvas_state;
 pub mod canvas_text;
+pub mod canvas_text_align;
+pub mod canvas_text_baseline;
 pub mod canvas_text_drawing_styles;
+pub mod canvas_text_rendering;
 pub mod canvas_transform;
 pub mod canvas_user_interface;
+pub mod global_composite_operation;
 pub mod image_bitmap;
 pub mod image_bitmap_rendering_context;
 pub mod image_data;
+pub mod image_data_pixel_format;
 pub mod image_data_settings;
 pub mod image_encode_options;
+pub mod image_smoothing_quality;
 pub mod offscreen_canvas;
 pub mod offscreen_canvas_rendering_context_2d;
+pub mod offscreen_rendering_context_id;
 pub mod path_2d;
 pub mod text_metrics;

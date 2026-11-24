@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `KeyframeEffect`.
 #[derive(Debug)]
@@ -43,6 +44,47 @@ impl crate::rust::instance_class::InstanceClass for KeyframeEffect {
 /// The generated members of `KeyframeEffect`, for every value whose type extends it. Call one by its full path
 /// (`KeyframeEffectMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait KeyframeEffectMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.composite` (lib.dom.d.ts line 23262).
+  fn composite(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::composite_operation::CompositeOperation>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.composite = value;` (lib.dom.d.ts line 23262).
+  fn set_composite<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::composite_operation::CompositeOperation,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.iterationComposite` (lib.dom.d.ts line 23268).
+  fn iteration_composite(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::iteration_composite_operation::IterationCompositeOperation,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.iterationComposite = value;` (lib.dom.d.ts line 23268).
+  fn set_iteration_composite<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::iteration_composite_operation::IterationCompositeOperation,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.pseudoElement` (lib.dom.d.ts line 23274).
   fn pseudo_element(
     &self,
@@ -88,6 +130,51 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::animation::keyframe_effect::KeyframeEffect>,
 > KeyframeEffectMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn composite(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::composite_operation::CompositeOperation>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("composite")
+  }
+  fn set_composite<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::composite_operation::CompositeOperation,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "composite", value)
+  }
+  fn iteration_composite(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::iteration_composite_operation::IterationCompositeOperation,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("iterationComposite")
+  }
+  fn set_iteration_composite<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::iteration_composite_operation::IterationCompositeOperation,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "iterationComposite", value)
+  }
   fn pseudo_element(
     &self,
   ) -> std::result::Result<

@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `RTCIceCandidate`.
 #[derive(Debug)]
@@ -52,6 +53,16 @@ pub trait RtcIceCandidateMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.component` (lib.dom.d.ts line 29257).
+  fn component(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webrtc::rtc_ice_component::RtcIceComponent>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.foundation` (lib.dom.d.ts line 29263).
   fn foundation(
     &self,
@@ -71,6 +82,16 @@ pub trait RtcIceCandidateMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.protocol` (lib.dom.d.ts line 29281).
+  fn protocol(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webrtc::rtc_ice_protocol::RtcIceProtocol>,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.relatedAddress` (lib.dom.d.ts line 29287).
@@ -99,6 +120,30 @@ pub trait RtcIceCandidateMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.tcpType` (lib.dom.d.ts line 29311).
+  fn tcp_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_ice_tcp_candidate_type::RtcIceTcpCandidateType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 29317).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_ice_candidate_type::RtcIceCandidateType,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.usernameFragment` (lib.dom.d.ts line 29323).
@@ -138,6 +183,17 @@ impl<
   > {
     self.read_member("candidate")
   }
+  fn component(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webrtc::rtc_ice_component::RtcIceComponent>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("component")
+  }
   fn foundation(
     &self,
   ) -> std::result::Result<
@@ -161,6 +217,17 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("priority")
+  }
+  fn protocol(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::webrtc::rtc_ice_protocol::RtcIceProtocol>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("protocol")
   }
   fn related_address(
     &self,
@@ -193,6 +260,32 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("sdpMid")
+  }
+  fn tcp_type(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_ice_tcp_candidate_type::RtcIceTcpCandidateType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("tcpType")
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_ice_candidate_type::RtcIceCandidateType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
   }
   fn username_fragment(
     &self,

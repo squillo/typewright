@@ -5,6 +5,9 @@
 //! FnN: a member that takes or returns a function takes a typed arrow of its exact type. Dictionaries: a dictionary a
 //! member returns is read through its read trait and its ancestors', an optional member as `T | undefined`; and a
 //! dictionary's builder makes one, printed as an object literal in declaration order whatever order it was set in.
+//! Literal enums: a string-literal type is a Rust enum whose variant prints its literal, read, compared, passed
+//! where a string is wanted, and set in a dictionary; and a `const` holding a dictionary or an array that holds one is
+//! annotated, so TypeScript does not widen it.
 //!
 //! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
@@ -19,6 +22,8 @@
 //! - 2026-11-23T00:12:16Z @AI(PRD-875-EXT TW-7 (c)-2..(c)-4, the plan's "oracle pins for each"): the four earlier member tests also write their programs to the oracle's corpus (`member_traits`, `member_shared`, `member_assignable`, `member_hand`), as the FnN tests do; no expected text changes.
 //! - 2026-11-23T00:58:46Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Read trait" and "Extends edges"): the returned dictionary's test, appended LAST.
 //! - 2026-11-23T07:01:26Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): the builder's two tests, appended LAST, writing `member_builder` and `member_builder_order` to the oracle's corpus.
+//! - 2026-11-23T14:37:56Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): the literal types' test, appended LAST, writing `member_literal` to the oracle's corpus.
+//! - 2026-11-23T17:59:38Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): the annotated `const`s' test, appended LAST, writing `member_literal_const` to the oracle's corpus.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -633,6 +638,143 @@ fn a_dictionary_prints_in_declaration_order_with_its_ancestors_setters_and_the_l
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), BUILDER_ORDER_TS);
   let (typescript, javascript) = corpus::emit("member_builder_order", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The literal types' program, byte for byte.
+#[cfg(feature = "dom-all")]
+const LITERAL_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+    const state = document.visibilityState;
+    const hidden = state === 'hidden';
+    target.id = state;
+    const shadow = target.attachShadow({ mode: 'open', slotAssignment: 'manual' });
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_literal_type_is_an_enum_whose_variant_prints_its_literal()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `document.visibilityState` reads a `DocumentVisibilityState`, compared with its `Hidden` variant, which
+  // prints 'hidden'; the read is set as the clicked element's `id`, a string; and `attachShadow` takes a
+  // `ShadowRootInit` built from `ShadowRootMode::Open` and set to `SlotAssignmentMode::Manual`.
+  // Justification: a literal type is a closed set of strings, so a script names one of its values by variant and
+  // TypeScript sees the literal; a literal is a string, so it passes where one is wanted; and a dictionary whose
+  // required member is a literal type is one a script can build only now.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let element = h.guard_instance_of::<_, typewright::rust::element::Element>(&target)?;
+          let read = typewright::rust::dom::core::document::DocumentMembers::visibility_state(
+            &*h.document(),
+          )?;
+          let state = h.constant("state", &read)?;
+          let hidden = state.strict_eq(&h.literal(
+            typewright::rust::dom::core::document_visibility_state::DocumentVisibilityState::Hidden,
+          ));
+          h.constant("hidden", &hidden)?;
+          typewright::rust::dom::core::element::ElementMembers::set_id(&*element, h, &*state)?;
+          let init =
+            typewright::rust::dom::core::shadow_root_init::ShadowRootInit::new(
+              &h.literal(typewright::rust::dom::core::shadow_root_mode::ShadowRootMode::Open),
+            )
+            .slot_assignment(&h.literal(
+              typewright::rust::dom::core::slot_assignment_mode::SlotAssignmentMode::Manual,
+            ))
+            .build()?;
+          let shadow =
+            typewright::rust::dom::core::element::ElementMembers::attach_shadow(&*element, &init)?;
+          h.constant("shadow", &shadow)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), LITERAL_TS);
+  let (typescript, javascript) = corpus::emit("member_literal", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The annotated `const`s' program, byte for byte.
+#[cfg(feature = "dom-all")]
+const LITERAL_CONST_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+    const modes: ShadowRootMode[] = ['open', 'closed'];
+    const init: ShadowRootInit = { mode: 'open' };
+    const shadow = target.attachShadow(init);
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_const_holding_a_literal_in_an_object_or_array_is_annotated()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `modes` holds the array of `ShadowRootMode::Open` and `Closed`, and `init` the `ShadowRootInit` built from
+  // `Open`; each `const` is annotated with its type, and `attachShadow` takes `init`.
+  // Justification: TypeScript infers `string[]` and `{ mode: string }` for the unannotated literals, and
+  // `attachShadow` refuses the second, though Rust typed it `ShadowRootInit`; the annotation, derived from the
+  // marker, keeps the literal types (Scott's ruling "Annotate the const").
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let element = h.guard_instance_of::<_, typewright::rust::element::Element>(&target)?;
+          let modes = h.array(
+            &h.literal(typewright::rust::dom::core::shadow_root_mode::ShadowRootMode::Open),
+            &[&h.literal(typewright::rust::dom::core::shadow_root_mode::ShadowRootMode::Closed)],
+          );
+          h.constant("modes", &modes)?;
+          let built = typewright::rust::dom::core::shadow_root_init::ShadowRootInit::new(
+            &h.literal(typewright::rust::dom::core::shadow_root_mode::ShadowRootMode::Open),
+          )
+          .build()?;
+          let init = h.constant("init", &built)?;
+          let shadow =
+            typewright::rust::dom::core::element::ElementMembers::attach_shadow(&*element, &*init)?;
+          h.constant("shadow", &shadow)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), LITERAL_CONST_TS);
+  let (typescript, javascript) = corpus::emit("member_literal_const", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

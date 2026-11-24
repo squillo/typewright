@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `RTCError`.
 #[derive(Debug)]
@@ -42,6 +43,13 @@ impl crate::rust::instance_class::InstanceClass for RtcError {
 /// The generated members of `RTCError`, for every value whose type extends it. Call one by its full path
 /// (`RtcErrorMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait RtcErrorMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.errorDetail` (lib.dom.d.ts line 29183).
+  fn error_detail(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_error_detail_type::RtcErrorDetailType>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.receivedAlert` (lib.dom.d.ts line 29189).
   fn received_alert(
     &self,
@@ -75,6 +83,14 @@ pub trait RtcErrorMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_error::RtcError>>
   RtcErrorMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn error_detail(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_error_detail_type::RtcErrorDetailType>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("errorDetail")
+  }
   fn received_alert(
     &self,
   ) -> std::result::Result<

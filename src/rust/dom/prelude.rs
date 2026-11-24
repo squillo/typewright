@@ -8,6 +8,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude" and "Generated pub use file"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) FnN, fixed forward with the dictionaries): the traits of the owners whose first members take or return functions, re-exported in 7757e7d, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's ruling "Read trait"): the dictionaries' read traits, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): the traits of the owners and dictionaries whose members literal types made mappable, and the moved dictionaries' paths, generated.
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::AnimationMembers;
@@ -22,6 +23,9 @@ pub use crate::rust::dom::animation::animation_event::AnimationEventMembers;
 pub use crate::rust::dom::animation::animation_event_init::AnimationEventInitMembers;
 
 #[cfg(feature = "dom-animation")]
+pub use crate::rust::dom::animation::computed_keyframe::ComputedKeyframeMembers;
+
+#[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::document_timeline_options::DocumentTimelineOptionsMembers;
 
 #[cfg(feature = "dom-animation")]
@@ -32,6 +36,9 @@ pub use crate::rust::dom::animation::optional_effect_timing::OptionalEffectTimin
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::scroll_timeline::ScrollTimelineMembers;
+
+#[cfg(feature = "dom-animation")]
+pub use crate::rust::dom::animation::scroll_timeline_options::ScrollTimelineOptionsMembers;
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::transition_event::TransitionEventMembers;
@@ -106,6 +113,9 @@ pub use crate::rust::dom::canvas::image_bitmap_rendering_context::ImageBitmapRen
 pub use crate::rust::dom::canvas::image_data::ImageDataMembers;
 
 #[cfg(feature = "dom-canvas")]
+pub use crate::rust::dom::canvas::image_data_settings::ImageDataSettingsMembers;
+
+#[cfg(feature = "dom-canvas")]
 pub use crate::rust::dom::canvas::image_encode_options::ImageEncodeOptionsMembers;
 
 #[cfg(feature = "dom-canvas")]
@@ -137,9 +147,6 @@ pub use crate::rust::dom::core::aria_mixin::AriaMixinMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::attr::AttrMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::audio_configuration::AudioConfigurationMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::authentication_extensions_client_inputs::AuthenticationExtensionsClientInputsMembers;
@@ -298,6 +305,9 @@ pub use crate::rust::dom::core::focus_options::FocusOptionsMembers;
 pub use crate::rust::dom::core::font_face_source::FontFaceSourceMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::fullscreen_options::FullscreenOptionsMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::get_animations_options::GetAnimationsOptionsMembers;
 
 #[cfg(feature = "dom-core")]
@@ -313,6 +323,9 @@ pub use crate::rust::dom::core::global_event_handlers::GlobalEventHandlersMember
 pub use crate::rust::dom::core::gpu_bind_group_layout_entry::GpuBindGroupLayoutEntryMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::gpu_blend_component::GpuBlendComponentMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::gpu_blend_state::GpuBlendStateMembers;
 
 #[cfg(feature = "dom-core")]
@@ -323,6 +336,12 @@ pub use crate::rust::dom::core::gpu_buffer_binding_layout::GpuBufferBindingLayou
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::gpu_color_dict::GpuColorDictMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::gpu_color_target_state::GpuColorTargetStateMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::gpu_depth_stencil_state::GpuDepthStencilStateMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::gpu_extent_3d_dict::GpuExtent3dDictMembers;
@@ -346,7 +365,19 @@ pub use crate::rust::dom::core::gpu_programmable_stage::GpuProgrammableStageMemb
 pub use crate::rust::dom::core::gpu_render_pass_timestamp_writes::GpuRenderPassTimestampWritesMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::gpu_sampler_binding_layout::GpuSamplerBindingLayoutMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::gpu_stencil_face_state::GpuStencilFaceStateMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::gpu_storage_texture_binding_layout::GpuStorageTextureBindingLayoutMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::gpu_texture_binding_layout::GpuTextureBindingLayoutMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::gpu_vertex_attribute::GpuVertexAttributeMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::hmac_key_algorithm::HmacKeyAlgorithmMembers;
@@ -373,28 +404,25 @@ pub use crate::rust::dom::core::import_meta::ImportMetaMembers;
 pub use crate::rust::dom::core::import_node_options::ImportNodeOptionsMembers;
 
 #[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::key_system_track_configuration::KeySystemTrackConfigurationMembers;
-
-#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::keyframe::KeyframeMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::keyframe_animation_options::KeyframeAnimationOptionsMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::keyframe_effect_options::KeyframeEffectOptionsMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::link_style::LinkStyleMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::media_capabilities_key_system_configuration::MediaCapabilitiesKeySystemConfigurationMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::media_configuration::MediaConfigurationMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::media_key_system_configuration::MediaKeySystemConfigurationMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::media_key_system_media_capability::MediaKeySystemMediaCapabilityMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::media_session_action_details::MediaSessionActionDetailsMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::mouse_event::MouseEventMembers;
@@ -442,6 +470,9 @@ pub use crate::rust::dom::core::processing_instruction::ProcessingInstructionMem
 pub use crate::rust::dom::core::property_definition::PropertyDefinitionMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::public_key_credential_parameters::PublicKeyCredentialParametersMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::public_key_credential_rp_entity::PublicKeyCredentialRpEntityMembers;
 
 #[cfg(feature = "dom-core")]
@@ -460,6 +491,18 @@ pub use crate::rust::dom::core::request_init::RequestInitMembers;
 pub use crate::rust::dom::core::rtc_certificate_expiration::RtcCertificateExpirationMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::rtc_ice_candidate_pair_stats::RtcIceCandidatePairStatsMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::rtc_inbound_rtp_stream_stats::RtcInboundRtpStreamStatsMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::rtc_outbound_rtp_stream_stats::RtcOutboundRtpStreamStatsMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::rtc_received_rtp_stream_stats::RtcReceivedRtpStreamStatsMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::rtc_rtcp_parameters::RtcRtcpParametersMembers;
 
 #[cfg(feature = "dom-core")]
@@ -475,6 +518,24 @@ pub use crate::rust::dom::core::rtc_rtp_header_extension_capability::RtcRtpHeade
 pub use crate::rust::dom::core::rtc_rtp_header_extension_parameters::RtcRtpHeaderExtensionParametersMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::rtc_rtp_stream_stats::RtcRtpStreamStatsMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::rtc_sent_rtp_stream_stats::RtcSentRtpStreamStatsMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::rtc_stats::RtcStatsMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::rtc_transport_stats::RtcTransportStatsMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptionsMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::scroll_options::ScrollOptionsMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::scroll_to_options::ScrollToOptionsMembers;
 
 #[cfg(feature = "dom-core")]
@@ -482,6 +543,9 @@ pub use crate::rust::dom::core::selection::SelectionMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::shadow_root::ShadowRootMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::shadow_root_init::ShadowRootInitMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::show_popover_options::ShowPopoverOptionsMembers;
@@ -532,9 +596,6 @@ pub use crate::rust::dom::core::ui_event_init::UiEventInitMembers;
 pub use crate::rust::dom::core::url_pattern_init::UrlPatternInitMembers;
 
 #[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::video_configuration::VideoConfigurationMembers;
-
-#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::video_frame_callback_metadata::VideoFrameCallbackMetadataMembers;
 
 #[cfg(feature = "dom-core")]
@@ -542,6 +603,9 @@ pub use crate::rust::dom::core::web_gl_context_attributes::WebGlContextAttribute
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::window_event_handlers::WindowEventHandlersMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::write_params::WriteParamsMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
 pub use crate::rust::dom::credentials_payments::address_errors::AddressErrorsMembers;
@@ -752,6 +816,9 @@ pub use crate::rust::dom::css::css_math_product::CssMathProductMembers;
 
 #[cfg(feature = "dom-css")]
 pub use crate::rust::dom::css::css_math_sum::CssMathSumMembers;
+
+#[cfg(feature = "dom-css")]
+pub use crate::rust::dom::css::css_math_value::CssMathValueMembers;
 
 #[cfg(feature = "dom-css")]
 pub use crate::rust::dom::css::css_matrix_component::CssMatrixComponentMembers;
@@ -980,6 +1047,9 @@ pub use crate::rust::dom::files_storage::file_system_get_directory_options::File
 
 #[cfg(feature = "dom-files-storage")]
 pub use crate::rust::dom::files_storage::file_system_get_file_options::FileSystemGetFileOptionsMembers;
+
+#[cfg(feature = "dom-files-storage")]
+pub use crate::rust::dom::files_storage::file_system_handle::FileSystemHandleMembers;
 
 #[cfg(feature = "dom-files-storage")]
 pub use crate::rust::dom::files_storage::file_system_remove_options::FileSystemRemoveOptionsMembers;
@@ -1243,10 +1313,16 @@ pub use crate::rust::dom::indexeddb::idb_request::IdbRequestMembers;
 pub use crate::rust::dom::indexeddb::idb_transaction::IdbTransactionMembers;
 
 #[cfg(feature = "dom-indexeddb")]
+pub use crate::rust::dom::indexeddb::idb_transaction_options::IdbTransactionOptionsMembers;
+
+#[cfg(feature = "dom-indexeddb")]
 pub use crate::rust::dom::indexeddb::idb_version_change_event::IdbVersionChangeEventMembers;
 
 #[cfg(feature = "dom-indexeddb")]
 pub use crate::rust::dom::indexeddb::idb_version_change_event_init::IdbVersionChangeEventInitMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::audio_configuration::AudioConfigurationMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::canvas_capture_media_stream_track::CanvasCaptureMediaStreamTrackMembers;
@@ -1273,16 +1349,31 @@ pub use crate::rust::dom::media::image_track_list::ImageTrackListMembers;
 pub use crate::rust::dom::media::input_device_info::InputDeviceInfoMembers;
 
 #[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::key_system_track_configuration::KeySystemTrackConfigurationMembers;
+
+#[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_capabilities_decoding_info::MediaCapabilitiesDecodingInfoMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_capabilities_info::MediaCapabilitiesInfoMembers;
 
 #[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::media_capabilities_key_system_configuration::MediaCapabilitiesKeySystemConfigurationMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::media_configuration::MediaConfigurationMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::media_decoding_configuration::MediaDecodingConfigurationMembers;
+
+#[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_device_info::MediaDeviceInfoMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_devices::MediaDevicesMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::media_encoding_configuration::MediaEncodingConfigurationMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_encrypted_event::MediaEncryptedEventMembers;
@@ -1295,6 +1386,9 @@ pub use crate::rust::dom::media::media_error::MediaErrorMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_image::MediaImageMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::media_key_message_event::MediaKeyMessageEventMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_key_session::MediaKeySessionMembers;
@@ -1381,6 +1475,9 @@ pub use crate::rust::dom::media::speech_recognition_alternative::SpeechRecogniti
 pub use crate::rust::dom::media::speech_recognition_error_event::SpeechRecognitionErrorEventMembers;
 
 #[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::speech_recognition_error_event_init::SpeechRecognitionErrorEventInitMembers;
+
+#[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::speech_recognition_event::SpeechRecognitionEventMembers;
 
 #[cfg(feature = "dom-media")]
@@ -1394,6 +1491,12 @@ pub use crate::rust::dom::media::speech_recognition_result_list::SpeechRecogniti
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::speech_synthesis::SpeechSynthesisMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::speech_synthesis_error_event::SpeechSynthesisErrorEventMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::speech_synthesis_error_event_init::SpeechSynthesisErrorEventInitMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::speech_synthesis_event::SpeechSynthesisEventMembers;
@@ -1424,6 +1527,9 @@ pub use crate::rust::dom::media::time_ranges::TimeRangesMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::track_event::TrackEventMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::video_configuration::VideoConfigurationMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::vtt_cue::VttCueMembers;
@@ -1528,6 +1634,9 @@ pub use crate::rust::dom::net::web_transport_datagram_duplex_stream::WebTranspor
 pub use crate::rust::dom::net::web_transport_error::WebTransportErrorMembers;
 
 #[cfg(feature = "dom-net")]
+pub use crate::rust::dom::net::web_transport_error_options::WebTransportErrorOptionsMembers;
+
+#[cfg(feature = "dom-net")]
 pub use crate::rust::dom::net::web_transport_options::WebTransportOptionsMembers;
 
 #[cfg(feature = "dom-net")]
@@ -1553,6 +1662,9 @@ pub use crate::rust::dom::observers::resize_observer::ResizeObserverMembers;
 
 #[cfg(feature = "dom-observers")]
 pub use crate::rust::dom::observers::resize_observer_entry::ResizeObserverEntryMembers;
+
+#[cfg(feature = "dom-observers")]
+pub use crate::rust::dom::observers::resize_observer_options::ResizeObserverOptionsMembers;
 
 #[cfg(feature = "dom-observers")]
 pub use crate::rust::dom::observers::resize_observer_size::ResizeObserverSizeMembers;
@@ -1625,6 +1737,9 @@ pub use crate::rust::dom::streams::readable_stream_default_controller::ReadableS
 
 #[cfg(feature = "dom-streams")]
 pub use crate::rust::dom::streams::readable_stream_default_reader::ReadableStreamDefaultReaderMembers;
+
+#[cfg(feature = "dom-streams")]
+pub use crate::rust::dom::streams::readable_stream_get_reader_options::ReadableStreamGetReaderOptionsMembers;
 
 #[cfg(feature = "dom-streams")]
 pub use crate::rust::dom::streams::readable_stream_iterator_options::ReadableStreamIteratorOptionsMembers;
@@ -2079,6 +2194,15 @@ pub use crate::rust::dom::webaudio::stereo_panner_node::StereoPannerNodeMembers;
 #[cfg(feature = "dom-webaudio")]
 pub use crate::rust::dom::webaudio::stereo_panner_options::StereoPannerOptionsMembers;
 
+#[cfg(feature = "dom-webaudio")]
+pub use crate::rust::dom::webaudio::wave_shaper_node::WaveShaperNodeMembers;
+
+#[cfg(feature = "dom-webaudio")]
+pub use crate::rust::dom::webaudio::wave_shaper_options::WaveShaperOptionsMembers;
+
+#[cfg(feature = "dom-webcodecs")]
+pub use crate::rust::dom::webcodecs::aac_encoder_config::AacEncoderConfigMembers;
+
 #[cfg(feature = "dom-webcodecs")]
 pub use crate::rust::dom::webcodecs::audio_data::AudioDataMembers;
 
@@ -2105,6 +2229,9 @@ pub use crate::rust::dom::webcodecs::audio_encoder_config::AudioEncoderConfigMem
 
 #[cfg(feature = "dom-webcodecs")]
 pub use crate::rust::dom::webcodecs::audio_encoder_support::AudioEncoderSupportMembers;
+
+#[cfg(feature = "dom-webcodecs")]
+pub use crate::rust::dom::webcodecs::avc_encoder_config::AvcEncoderConfigMembers;
 
 #[cfg(feature = "dom-webcodecs")]
 pub use crate::rust::dom::webcodecs::encoded_audio_chunk::EncodedAudioChunkMembers;
@@ -2147,6 +2274,9 @@ pub use crate::rust::dom::webcodecs::video_encoder_support::VideoEncoderSupportM
 
 #[cfg(feature = "dom-webcodecs")]
 pub use crate::rust::dom::webcodecs::video_frame::VideoFrameMembers;
+
+#[cfg(feature = "dom-webcodecs")]
+pub use crate::rust::dom::webcodecs::video_frame_buffer_init::VideoFrameBufferInitMembers;
 
 #[cfg(feature = "dom-webcodecs")]
 pub use crate::rust::dom::webcodecs::video_frame_copy_to_options::VideoFrameCopyToOptionsMembers;
@@ -2209,7 +2339,13 @@ pub use crate::rust::dom::webgpu::gpu_buffer::GpuBufferMembers;
 pub use crate::rust::dom::webgpu::gpu_buffer_descriptor::GpuBufferDescriptorMembers;
 
 #[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_canvas_configuration::GpuCanvasConfigurationMembers;
+
+#[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_canvas_context::GpuCanvasContextMembers;
+
+#[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_canvas_tone_mapping::GpuCanvasToneMappingMembers;
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_command_encoder::GpuCommandEncoderMembers;
@@ -2254,7 +2390,16 @@ pub use crate::rust::dom::webgpu::gpu_object_descriptor_base::GpuObjectDescripto
 pub use crate::rust::dom::webgpu::gpu_pipeline_base::GpuPipelineBaseMembers;
 
 #[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_pipeline_error::GpuPipelineErrorMembers;
+
+#[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_pipeline_error_init::GpuPipelineErrorInitMembers;
+
+#[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_query_set::GpuQuerySetMembers;
+
+#[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_query_set_descriptor::GpuQuerySetDescriptorMembers;
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_render_commands_mixin::GpuRenderCommandsMixinMembers;
@@ -2344,6 +2489,9 @@ pub use crate::rust::dom::webrtc::rtc_error_event::RtcErrorEventMembers;
 pub use crate::rust::dom::webrtc::rtc_error_event_init::RtcErrorEventInitMembers;
 
 #[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_error_init::RtcErrorInitMembers;
+
+#[cfg(feature = "dom-webrtc")]
 pub use crate::rust::dom::webrtc::rtc_ice_candidate::RtcIceCandidateMembers;
 
 #[cfg(feature = "dom-webrtc")]
@@ -2392,10 +2540,16 @@ pub use crate::rust::dom::webrtc::rtc_rtp_sender::RtcRtpSenderMembers;
 pub use crate::rust::dom::webrtc::rtc_rtp_transceiver::RtcRtpTransceiverMembers;
 
 #[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_rtp_transceiver_init::RtcRtpTransceiverInitMembers;
+
+#[cfg(feature = "dom-webrtc")]
 pub use crate::rust::dom::webrtc::rtc_sctp_transport::RtcSctpTransportMembers;
 
 #[cfg(feature = "dom-webrtc")]
 pub use crate::rust::dom::webrtc::rtc_session_description::RtcSessionDescriptionMembers;
+
+#[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_session_description_init::RtcSessionDescriptionInitMembers;
 
 #[cfg(feature = "dom-webrtc")]
 pub use crate::rust::dom::webrtc::rtc_track_event::RtcTrackEventMembers;
@@ -2420,6 +2574,12 @@ pub use crate::rust::dom::window::bar_prop::BarPropMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::clipboard_event::ClipboardEventMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::clipboard_item::ClipboardItemMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::clipboard_item_options::ClipboardItemOptionsMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::geolocation::GeolocationMembers;
@@ -2455,6 +2615,9 @@ pub use crate::rust::dom::window::image_bitmap_options::ImageBitmapOptionsMember
 pub use crate::rust::dom::window::location::LocationMembers;
 
 #[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::lock::LockMembers;
+
+#[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::lock_info::LockInfoMembers;
 
 #[cfg(feature = "dom-window")]
@@ -2486,6 +2649,12 @@ pub use crate::rust::dom::window::navigation_destination::NavigationDestinationM
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntryMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::navigation_intercept_options::NavigationInterceptOptionsMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::navigation_navigate_options::NavigationNavigateOptionsMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::navigation_preload_state::NavigationPreloadStateMembers;
@@ -2572,6 +2741,18 @@ pub use crate::rust::dom::window::screen_orientation::ScreenOrientationMembers;
 pub use crate::rust::dom::window::share_data::ShareDataMembers;
 
 #[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::task_controller::TaskControllerMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::task_controller_init::TaskControllerInitMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::task_priority_change_event::TaskPriorityChangeEventMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::task_priority_change_event_init::TaskPriorityChangeEventInitMembers;
+
+#[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::task_signal::TaskSignalMembers;
 
 #[cfg(feature = "dom-window")]
@@ -2651,6 +2832,12 @@ pub use crate::rust::dom::workers_messaging::shared_worker::SharedWorkerMembers;
 
 #[cfg(feature = "dom-workers-messaging")]
 pub use crate::rust::dom::workers_messaging::worker::WorkerMembers;
+
+#[cfg(feature = "dom-workers-messaging")]
+pub use crate::rust::dom::workers_messaging::worker_options::WorkerOptionsMembers;
+
+#[cfg(feature = "dom-workers-messaging")]
+pub use crate::rust::dom::workers_messaging::worklet_options::WorkletOptionsMembers;
 
 #[cfg(feature = "dom-xml-xpath")]
 pub use crate::rust::dom::xml_xpath::x_path_result::XPathResultMembers;

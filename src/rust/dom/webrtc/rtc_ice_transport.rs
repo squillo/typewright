@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `RTCIceTransport`.
 #[derive(Debug)]
@@ -41,6 +42,13 @@ impl crate::rust::instance_class::InstanceClass for RtcIceTransport {
 /// The generated members of `RTCIceTransport`, for every value whose type extends it. Call one by its full path
 /// (`RtcIceTransportMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait RtcIceTransportMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.gatheringState` (lib.dom.d.ts line 29362).
+  fn gathering_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_gatherer_state::RtcIceGathererState>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.ongatheringstatechange` (lib.dom.d.ts line 29364).
   fn ongatheringstatechange(
     &self,
@@ -119,6 +127,16 @@ pub trait RtcIceTransportMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.state` (lib.dom.d.ts line 29374).
+  fn state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webrtc::rtc_ice_transport_state::RtcIceTransportState,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getSelectedCandidatePair()` (lib.dom.d.ts line 29380).
   fn get_selected_candidate_pair(
     &self,
@@ -138,6 +156,14 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_ice_transport::RtcIceTransport>,
 > RtcIceTransportMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn gathering_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_ice_gatherer_state::RtcIceGathererState>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("gatheringState")
+  }
   fn ongatheringstatechange(
     &self,
   ) -> std::result::Result<
@@ -221,6 +247,17 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "onstatechange", value)
+  }
+  fn state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webrtc::rtc_ice_transport_state::RtcIceTransportState,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("state")
   }
   fn get_selected_candidate_pair(
     &self,

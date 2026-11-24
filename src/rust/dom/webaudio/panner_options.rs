@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `PannerOptions`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for PannerOptions {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::PannerOptions,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -61,6 +66,18 @@ pub trait PannerOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.distanceModel` (lib.dom.d.ts line 1809).
+  fn distance_model(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webaudio::distance_model_type::DistanceModelType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.maxDistance` (lib.dom.d.ts line 1810).
   fn max_distance(
     &self,
@@ -98,6 +115,18 @@ pub trait PannerOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.panningModel` (lib.dom.d.ts line 1814).
+  fn panning_model(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webaudio::panning_model_type::PanningModelType,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -191,6 +220,19 @@ impl<
   > {
     self.read_member("coneOuterGain")
   }
+  fn distance_model(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webaudio::distance_model_type::DistanceModelType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("distanceModel")
+  }
   fn max_distance(
     &self,
   ) -> std::result::Result<
@@ -234,6 +276,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("orientationZ")
+  }
+  fn panning_model(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::webaudio::panning_model_type::PanningModelType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("panningModel")
   }
   fn position_x(
     &self,
@@ -309,6 +364,28 @@ impl<'s>
   ) -> Self {
     self.member(0, "channelCount", value)
   }
+  /// Sets `channelCountMode` (lib.dom.d.ts line 190).
+  pub fn channel_count_mode<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::channel_count_mode::ChannelCountMode,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "channelCountMode", value)
+  }
+  /// Sets `channelInterpretation` (lib.dom.d.ts line 191).
+  pub fn channel_interpretation<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::channel_interpretation::ChannelInterpretation,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "channelInterpretation", value)
+  }
   /// Sets `coneInnerAngle` (lib.dom.d.ts line 1806).
   pub fn cone_inner_angle<
     V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
@@ -335,6 +412,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(5, "coneOuterGain", value)
+  }
+  /// Sets `distanceModel` (lib.dom.d.ts line 1809).
+  pub fn distance_model<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::distance_model_type::DistanceModelType,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(6, "distanceModel", value)
   }
   /// Sets `maxDistance` (lib.dom.d.ts line 1810).
   pub fn max_distance<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
@@ -363,6 +451,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(10, "orientationZ", value)
+  }
+  /// Sets `panningModel` (lib.dom.d.ts line 1814).
+  pub fn panning_model<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::panning_model_type::PanningModelType,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(11, "panningModel", value)
   }
   /// Sets `positionX` (lib.dom.d.ts line 1815).
   pub fn position_x<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(

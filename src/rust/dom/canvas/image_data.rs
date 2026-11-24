@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `ImageData`.
 #[derive(Debug)]
@@ -37,6 +38,13 @@ impl crate::rust::instance_class::InstanceClass for ImageData {
 /// The generated members of `ImageData`, for every value whose type extends it. Call one by its full path
 /// (`ImageDataMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait ImageDataMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.colorSpace` (lib.dom.d.ts line 22790).
+  fn color_space(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::predefined_color_space::PredefinedColorSpace>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.height` (lib.dom.d.ts line 22802).
   fn height(
     &self,
@@ -56,6 +64,14 @@ pub trait ImageDataMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::canvas::image_data::ImageData>>
   ImageDataMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn color_space(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::predefined_color_space::PredefinedColorSpace>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("colorSpace")
+  }
   fn height(
     &self,
   ) -> std::result::Result<

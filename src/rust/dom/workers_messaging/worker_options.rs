@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `WorkerOptions`.
 #[derive(Debug)]
@@ -19,9 +20,75 @@ impl crate::rust::ty::Ty for WorkerOptions {
       crate::domain::ts_module::lib_type::LibType::WorkerOptions,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for WorkerOptions {}
+
+/// The generated members of `WorkerOptions`, for every value whose type extends it. Call one by its full path
+/// (`WorkerOptionsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait WorkerOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.credentials` (lib.dom.d.ts line 3174).
+  fn credentials(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::request_credentials::RequestCredentials,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 3176).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::workers_messaging::worker_type::WorkerType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::workers_messaging::worker_options::WorkerOptions>,
+> WorkerOptionsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn credentials(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::core::request_credentials::RequestCredentials,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("credentials")
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::dom::workers_messaging::worker_type::WorkerType,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
+  }
+}
 
 impl crate::rust::dom::workers_messaging::worker_options::WorkerOptions {
   /// A new `WorkerOptions` from its required members, the parameters in declaration order (lib.dom.d.ts line 3173). Each setter adds an optional member, and `build` gives the value.
@@ -36,11 +103,33 @@ impl<'s>
     crate::rust::dom::workers_messaging::worker_options::WorkerOptions,
   >
 {
+  /// Sets `credentials` (lib.dom.d.ts line 3174).
+  pub fn credentials<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::request_credentials::RequestCredentials,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "credentials", value)
+  }
   /// Sets `name` (lib.dom.d.ts line 3175).
   pub fn name<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     self,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(1, "name", value)
+  }
+  /// Sets `type` (lib.dom.d.ts line 3176).
+  pub fn type_<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::dom::workers_messaging::worker_type::WorkerType,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "type", value)
   }
 }

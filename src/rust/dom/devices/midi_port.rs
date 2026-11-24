@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 /// The DOM's `MIDIPort`.
 #[derive(Debug)]
@@ -41,6 +42,16 @@ impl crate::rust::instance_class::InstanceClass for MidiPort {
 /// The generated members of `MIDIPort`, for every value whose type extends it. Call one by its full path
 /// (`MidiPortMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait MidiPortMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.connection` (lib.dom.d.ts line 23682).
+  fn connection(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::devices::midi_port_connection_state::MidiPortConnectionState,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.id` (lib.dom.d.ts line 23688).
   fn id(
     &self,
@@ -87,6 +98,20 @@ pub trait MidiPortMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.state` (lib.dom.d.ts line 23708).
+  fn state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::devices::midi_port_device_state::MidiPortDeviceState>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.type` (lib.dom.d.ts line 23714).
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::devices::midi_port_type::MidiPortType>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.version` (lib.dom.d.ts line 23720).
   fn version(
     &self,
@@ -99,6 +124,17 @@ pub trait MidiPortMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::devices::midi_port::MidiPort>>
   MidiPortMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn connection(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::devices::midi_port_connection_state::MidiPortConnectionState,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("connection")
+  }
   fn id(
     &self,
   ) -> std::result::Result<
@@ -148,6 +184,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::devices::midi_port::
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "onstatechange", value)
+  }
+  fn state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::devices::midi_port_device_state::MidiPortDeviceState>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("state")
+  }
+  fn type_(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::devices::midi_port_type::MidiPortType>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("type")
   }
   fn version(
     &self,

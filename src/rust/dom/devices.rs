@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 
 pub mod device_motion_event;
 pub mod device_motion_event_acceleration;
@@ -21,6 +22,9 @@ pub mod gamepad_effect_parameters;
 pub mod gamepad_event;
 pub mod gamepad_event_init;
 pub mod gamepad_haptic_actuator;
+pub mod gamepad_haptic_effect_type;
+pub mod gamepad_haptics_result;
+pub mod gamepad_mapping_type;
 pub mod midi_access;
 pub mod midi_connection_event;
 pub mod midi_connection_event_init;
@@ -31,3 +35,6 @@ pub mod midi_message_event_init;
 pub mod midi_output;
 pub mod midi_output_map;
 pub mod midi_port;
+pub mod midi_port_connection_state;
+pub mod midi_port_device_state;
+pub mod midi_port_type;
