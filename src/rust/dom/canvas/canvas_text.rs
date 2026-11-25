@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `CanvasText`.
 #[derive(Debug)]
@@ -26,6 +27,22 @@ impl crate::rust::non_null::NonNull for CanvasText {}
 /// The generated members of `CanvasText`, for every value whose type extends it. Call one by its full path
 /// (`CanvasTextMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait CanvasTextMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.fillText(text, x, y, max_width?)` (lib.dom.d.ts line 10479).
+  fn fill_text<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    text: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+    max_width: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.measureText(text)` (lib.dom.d.ts line 10481).
   fn measure_text<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
@@ -34,11 +51,49 @@ pub trait CanvasTextMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::canvas::text_metrics::TextMetrics>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.strokeText(text, x, y, max_width?)` (lib.dom.d.ts line 10483).
+  fn stroke_text<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    text: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+    max_width: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_text::CanvasText>>
   CanvasTextMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn fill_text<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    text: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+    max_width: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "fillText",
+      std::vec![text.expr().clone(), x.expr().clone(), y.expr().clone()],
+      &[text.refs(), x.refs(), y.refs()].concat(),
+      [crate::rust::optional_parts::OptionalParts::parts(max_width)],
+    )
+  }
   fn measure_text<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
     text: &crate::rust::ex::Ex<'s, A0>,
@@ -47,5 +102,27 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_text:
     crate::error::build_error::BuildError,
   > {
     self.call_method("measureText", std::vec![text.expr().clone()], text.refs())
+  }
+  fn stroke_text<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    text: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+    max_width: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "strokeText",
+      std::vec![text.expr().clone(), x.expr().clone(), y.expr().clone()],
+      &[text.refs(), x.refs(), y.refs()].concat(),
+      [crate::rust::optional_parts::OptionalParts::parts(max_width)],
+    )
   }
 }

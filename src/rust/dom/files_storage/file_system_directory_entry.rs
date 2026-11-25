@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `FileSystemDirectoryEntry`.
 #[derive(Debug)]
@@ -53,6 +54,74 @@ pub trait FileSystemDirectoryEntryMembers<'s>: crate::rust::member_seal::MemberS
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getDirectory(path?, options?, success_callback?, error_callback?)` (lib.dom.d.ts line 14606).
+  fn get_directory<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::files_storage::file_system_flags::FileSystemFlags,
+      >,
+    O2: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::files_storage::file_system_entry::FileSystemEntry,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O3: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::core::dom_exception::DomException,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    path: O0,
+    options: O1,
+    success_callback: O2,
+    error_callback: O3,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getFile(path?, options?, success_callback?, error_callback?)` (lib.dom.d.ts line 14612).
+  fn get_file<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::files_storage::file_system_flags::FileSystemFlags,
+      >,
+    O2: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::files_storage::file_system_entry::FileSystemEntry,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O3: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::core::dom_exception::DomException,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    path: O0,
+    options: O1,
+    success_callback: O2,
+    error_callback: O3,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -72,5 +141,95 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("createReader", std::vec::Vec::new(), &[])
+  }
+  fn get_directory<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::files_storage::file_system_flags::FileSystemFlags,
+      >,
+    O2: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::files_storage::file_system_entry::FileSystemEntry,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O3: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::core::dom_exception::DomException,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    path: O0,
+    options: O1,
+    success_callback: O2,
+    error_callback: O3,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getDirectory",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(path),
+        crate::rust::optional_parts::OptionalParts::parts(options),
+        crate::rust::optional_parts::OptionalParts::parts(success_callback),
+        crate::rust::optional_parts::OptionalParts::parts(error_callback),
+      ],
+    )
+  }
+  fn get_file<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::files_storage::file_system_flags::FileSystemFlags,
+      >,
+    O2: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::files_storage::file_system_entry::FileSystemEntry,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O3: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::core::dom_exception::DomException,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    path: O0,
+    options: O1,
+    success_callback: O2,
+    error_callback: O3,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getFile",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(path),
+        crate::rust::optional_parts::OptionalParts::parts(options),
+        crate::rust::optional_parts::OptionalParts::parts(success_callback),
+        crate::rust::optional_parts::OptionalParts::parts(error_callback),
+      ],
+    )
   }
 }

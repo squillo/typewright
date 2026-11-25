@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `GPUComputePassEncoder`.
 #[derive(Debug)]
@@ -57,6 +58,20 @@ impl crate::rust::instance_class::InstanceClass for GpuComputePassEncoder {
 /// The generated members of `GPUComputePassEncoder`, for every value whose type extends it. Call one by its full path
 /// (`GpuComputePassEncoderMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait GpuComputePassEncoderMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.dispatchWorkgroups(workgroup_count_x, workgroup_count_y?, workgroup_count_z?)` (lib.dom.d.ts line 15542).
+  fn dispatch_workgroups<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    workgroup_count_x: &crate::rust::ex::Ex<'s, A0>,
+    workgroup_count_y: O0,
+    workgroup_count_z: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.dispatchWorkgroupsIndirect(indirect_buffer, indirect_offset)` (lib.dom.d.ts line 15548).
   fn dispatch_workgroups_indirect<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
@@ -97,6 +112,29 @@ impl<
     >,
 > GpuComputePassEncoderMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn dispatch_workgroups<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    workgroup_count_x: &crate::rust::ex::Ex<'s, A0>,
+    workgroup_count_y: O0,
+    workgroup_count_z: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "dispatchWorkgroups",
+      std::vec![workgroup_count_x.expr().clone()],
+      workgroup_count_x.refs(),
+      [
+        crate::rust::optional_parts::OptionalParts::parts(workgroup_count_y),
+        crate::rust::optional_parts::OptionalParts::parts(workgroup_count_z),
+      ],
+    )
+  }
   fn dispatch_workgroups_indirect<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
     A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,

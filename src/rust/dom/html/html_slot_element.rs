@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `HTMLSlotElement`.
 #[derive(Debug)]
@@ -113,6 +114,13 @@ pub trait HtmlSlotElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.assign()` (lib.dom.d.ts line 20659); it does not take `...nodes` yet.
+  fn assign(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -130,5 +138,13 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "name", value)
+  }
+  fn assign(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("assign", std::vec::Vec::new(), &[])
   }
 }

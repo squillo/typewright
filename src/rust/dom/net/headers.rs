@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `Headers`.
 #[derive(Debug)]
@@ -86,6 +87,23 @@ pub trait HeadersMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.forEach(callbackfn)` (lib.dom.d.ts line 21861); it does not take `this_arg?` yet.
+  fn for_each<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn3::Fn3<
+          crate::rust::ts_string::TsString,
+          crate::rust::ts_string::TsString,
+          crate::rust::dom::net::headers::Headers,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    callbackfn: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::headers::Headers>>
@@ -150,6 +168,28 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::headers::Header
       "set",
       std::vec![name.expr().clone(), value.expr().clone()],
       &[name.refs(), value.refs()].concat(),
+    )
+  }
+  fn for_each<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn3::Fn3<
+          crate::rust::ts_string::TsString,
+          crate::rust::ts_string::TsString,
+          crate::rust::dom::net::headers::Headers,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    callbackfn: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "forEach",
+      std::vec![callbackfn.expr().clone()],
+      callbackfn.refs(),
     )
   }
 }

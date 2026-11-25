@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `HTMLTextAreaElement`.
 #[derive(Debug)]
@@ -447,6 +448,27 @@ pub trait HtmlTextAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.setSelectionRange(start, end, direction?)` (lib.dom.d.ts line 21539).
+  fn set_selection_range<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::html::selection_direction::SelectionDirection,
+      >,
+  >(
+    &self,
+    start: &crate::rust::ex::Ex<'s, A0>,
+    end: &crate::rust::ex::Ex<'s, A1>,
+    direction: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -842,6 +864,33 @@ impl<
       "setCustomValidity",
       std::vec![error.expr().clone()],
       error.refs(),
+    )
+  }
+  fn set_selection_range<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::html::selection_direction::SelectionDirection,
+      >,
+  >(
+    &self,
+    start: &crate::rust::ex::Ex<'s, A0>,
+    end: &crate::rust::ex::Ex<'s, A1>,
+    direction: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "setSelectionRange",
+      std::vec![start.expr().clone(), end.expr().clone()],
+      &[start.refs(), end.refs()].concat(),
+      [crate::rust::optional_parts::OptionalParts::parts(direction)],
     )
   }
 }

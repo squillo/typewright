@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `DataTransfer`.
 #[derive(Debug)]
@@ -54,6 +55,14 @@ pub trait DataTransferMembers<'s>: crate::rust::member_seal::MemberSeal {
       's,
       crate::rust::dom::ui_events::data_transfer_item_list::DataTransferItemList,
     >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clearData(format?)` (lib.dom.d.ts line 12252).
+  fn clear_data<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    format: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getData(format)` (lib.dom.d.ts line 12258).
@@ -114,6 +123,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::ui_events::data_tran
     crate::error::build_error::BuildError,
   > {
     self.read_member("items")
+  }
+  fn clear_data<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    format: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "clearData",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(format)],
+    )
   }
   fn get_data<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,

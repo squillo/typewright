@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `GPURenderBundleEncoder`.
 #[derive(Debug)]
@@ -55,6 +56,54 @@ impl crate::rust::instance_class::InstanceClass for GpuRenderBundleEncoder {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::GpuRenderBundleEncoder,
       ),
+    )
+  }
+}
+
+/// The generated members of `GPURenderBundleEncoder`, for every value whose type extends it. Call one by its full path
+/// (`GpuRenderBundleEncoderMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuRenderBundleEncoderMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.finish(descriptor?)` (lib.dom.d.ts line 15987).
+  fn finish<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_render_bundle_descriptor::GpuRenderBundleDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_render_bundle::GpuRenderBundle>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webgpu::gpu_render_bundle_encoder::GpuRenderBundleEncoder,
+    >,
+> GpuRenderBundleEncoderMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn finish<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_render_bundle_descriptor::GpuRenderBundleDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_render_bundle::GpuRenderBundle>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "finish",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        descriptor,
+      )],
     )
   }
 }

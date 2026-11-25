@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `GPUCommandEncoder`.
 #[derive(Debug)]
@@ -50,6 +51,49 @@ impl crate::rust::instance_class::InstanceClass for GpuCommandEncoder {
 /// The generated members of `GPUCommandEncoder`, for every value whose type extends it. Call one by its full path
 /// (`GpuCommandEncoderMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait GpuCommandEncoderMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.beginComputePass(descriptor?)` (lib.dom.d.ts line 15403).
+  fn begin_compute_pass<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_compute_pass_descriptor::GpuComputePassDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webgpu::gpu_compute_pass_encoder::GpuComputePassEncoder,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clearBuffer(buffer, offset?, size?)` (lib.dom.d.ts line 15415).
+  fn clear_buffer<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    buffer: &crate::rust::ex::Ex<'s, A0>,
+    offset: O0,
+    size: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.finish(descriptor?)` (lib.dom.d.ts line 15446).
+  fn finish<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_command_buffer_descriptor::GpuCommandBufferDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_command_buffer::GpuCommandBuffer>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.resolveQuerySet(query_set, first_query, query_count, destination, destination_offset)` (lib.dom.d.ts line 15452).
   fn resolve_query_set<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_query_set::GpuQuerySet>,
@@ -75,6 +119,74 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_command_encoder::GpuCommandEncoder>,
 > GpuCommandEncoderMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn begin_compute_pass<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_compute_pass_descriptor::GpuComputePassDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webgpu::gpu_compute_pass_encoder::GpuComputePassEncoder,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "beginComputePass",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        descriptor,
+      )],
+    )
+  }
+  fn clear_buffer<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    buffer: &crate::rust::ex::Ex<'s, A0>,
+    offset: O0,
+    size: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "clearBuffer",
+      std::vec![buffer.expr().clone()],
+      buffer.refs(),
+      [
+        crate::rust::optional_parts::OptionalParts::parts(offset),
+        crate::rust::optional_parts::OptionalParts::parts(size),
+      ],
+    )
+  }
+  fn finish<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_command_buffer_descriptor::GpuCommandBufferDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_command_buffer::GpuCommandBuffer>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "finish",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        descriptor,
+      )],
+    )
+  }
   fn resolve_query_set<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_query_set::GpuQuerySet>,
     A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,

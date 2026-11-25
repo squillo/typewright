@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
 
 /// The DOM's `PluginArray`.
 #[derive(Debug)]
@@ -30,5 +31,32 @@ impl crate::rust::instance_class::InstanceClass for PluginArray {
         crate::domain::ts_module::lib_class::LibClass::PluginArray,
       ),
     )
+  }
+}
+
+/// The generated members of `PluginArray`, for every value whose type extends it. Call one by its full path
+/// (`PluginArrayMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PluginArrayMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line 28409).
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::dom::window::plugin::Plugin>,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::plugin_array::PluginArray>>
+  PluginArrayMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::dom::window::plugin::Plugin>,
+  > {
+    self.read_index(index)
   }
 }

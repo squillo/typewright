@@ -2,14 +2,18 @@
 //!
 //! A member is offered when every type it names maps (`map_type`), and it is none of these: marked `@deprecated`
 //! (a getter's mark covers its setter); excluded in `dom-gen/exclusions.toml` (a `write` entry drops only the write);
-//! optional; a method with overloads, type parameters, a `this` type, or an optional or rest parameter; a method of
-//! more than six parameters (with `&self` past the seven arguments clippy allows a function); a constant. Each of
-//! those waits for its mechanism or its ruling. A writable property gives a read and a write (`set_` and its
-//! name); a getter and setter pair gives the same. Two offered members whose Rust names fold together are refused,
-//! since one would hide the other.
+//! optional; a method with overloads, type parameters or a `this` type; a method of more than six parameters (with
+//! `&self` past the seven arguments clippy allows a function); a constant. Each of those waits for its mechanism or
+//! its ruling. A writable property gives a read and a write (`set_` and its name); a getter and setter pair gives the
+//! same. A method's optional and rest parameters are taken as `trailing_parameters` gives them, up to the first that
+//! does not map, so only its required parameters and its return must map. A `[index: number]: T` signature whose `T`
+//! maps and is not nullable gives an index read, `index`, after the named members; a string index signature gives
+//! none. Two offered members whose Rust names fold together are refused, since one would hide the other.
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Re-pin the two"): a method with optional or rest parameters is offered, its required parameters mapped as before and its trailing ones taken by `trailing_parameters`; the first test's expected list gains `tail` and `maybe_arg`, and the waiting-shapes test's gains `tail`, by that ruling; the trailing call's test, appended LAST.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): a number index signature whose type maps and is not nullable is an index read, after the named members; the first test's match names the variant; the index tests, appended LAST.
 
 /// The members of the interface `owner` of `dom` to generate, in the file's order, given the file's `lines`, the
 /// `exclusions` and the marker `places` (as `map_type` takes them).
@@ -116,15 +120,17 @@ pub fn owner_members(
       && signature.type_parameters.is_empty()
       && signature.this.is_none()
       && signature.parameters.len() <= 6
-      && signature
-        .parameters
-        .iter()
-        .all(|parameter| !parameter.optional && !parameter.rest)
     {
+      let (required, after) = signature.parameters.split_at(
+        signature
+          .parameters
+          .iter()
+          .take_while(|parameter| !parameter.optional && !parameter.rest)
+          .count(),
+      );
       let parameters: std::option::Option<
         std::vec::Vec<(std::string::String, crate::mapped_type::MappedType)>,
-      > = signature
-        .parameters
+      > = required
         .iter()
         .map(|parameter| {
           map(&parameter.ty).map(|ty| {
@@ -145,17 +151,36 @@ pub fn owner_members(
         }
         other => map(other),
       };
-      if let (std::option::Option::Some(parameters), std::option::Option::Some(returns)) =
-        (parameters, returns)
-      {
+      if let (
+        std::option::Option::Some(parameters),
+        std::option::Option::Some(returns),
+        std::option::Option::Some(trailing),
+      ) = (
+        parameters,
+        returns,
+        crate::trailing_parameters::trailing_parameters(dom, places, after),
+      ) {
         generated.push(crate::generated_member::GeneratedMember::Call {
           rust: rust.clone(),
           dom: std::string::String::from(name),
           parameters,
           returns,
           line,
+          trailing,
         });
       }
+    }
+  }
+  for member in &interface.members {
+    if let crate::member_kind::MemberKind::Index { key, value, .. } = &member.kind
+      && key.ty == crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number)
+      && !crate::is_deprecated::is_deprecated(lines, member.line)
+      && let std::option::Option::Some(value) = map(value).filter(|value| !value.nullable)
+    {
+      generated.push(crate::generated_member::GeneratedMember::Index {
+        value,
+        line: member.line,
+      });
     }
   }
   let mut seen = std::collections::BTreeMap::new();
@@ -207,11 +232,13 @@ mod tests {
   fn only_mapped_undeprecated_unexcluded_single_members_are_offered() {
     // Test: with `html`'s write and `run` excluded, the offered members are, in order: `id` (a read), `title` and
     // `size` (a read and a write each, the second from a getter and setter), `type` (`type_` and `set_type`),
-    // `has` (two parameters), `stop` (void), `find` (a nullable marker), and `html`'s read. Not offered: an optional
-    // property, two deprecated members (one a getter, which takes its setter with it), a constant, an overload, a
-    // generic, a rest parameter, an optional parameter, an optional method, a parameter or a property of a union
-    // type, and the excluded call.
-    // Justification: each skipped kind waits for a mechanism or a ruling, and an excluded write is a sink.
+    // `has` (two parameters), `stop` (void), `tail` (a rest parameter), `maybe_arg` (an optional parameter), `find`
+    // (a nullable marker), and `html`'s read. Not offered: an optional property, two deprecated members (one a
+    // getter, which takes its setter with it), a constant, an overload, a generic, an optional method, a parameter or
+    // a property of a union type, and the excluded call.
+    // Justification: each skipped kind waits for a mechanism or a ruling, and an excluded write is a sink; a rest or
+    // optional parameter of a type that maps no longer waits (Scott's ruling "Given or None", re-pinned by "Re-pin
+    // the two").
     let names: std::vec::Vec<(std::string::String, crate::hand_access::HandAccess, u32)> =
       match generated(
         "deprecated = \"old\"\n[[write]]\nowner = \"Probe\"\nmember = \"html\"\nreason = \"sink\"\n[[call]]\nowner = \"Probe\"\nmember = \"run\"\nreason = \"sink\"\n",
@@ -222,7 +249,8 @@ mod tests {
             let line = match member {
               crate::generated_member::GeneratedMember::Read { line, .. }
               | crate::generated_member::GeneratedMember::Write { line, .. }
-              | crate::generated_member::GeneratedMember::Call { line, .. } => *line,
+              | crate::generated_member::GeneratedMember::Call { line, .. }
+              | crate::generated_member::GeneratedMember::Index { line, .. } => *line,
             };
             (
               std::string::String::from(member.rust()),
@@ -248,6 +276,8 @@ mod tests {
         ("set_type", write, 6),
         ("has", call, 14),
         ("stop", call, 15),
+        ("tail", call, 19),
+        ("maybe_arg", call, 20),
         ("find", call, 22),
         ("html", read, 24),
       ]
@@ -397,11 +427,14 @@ mod tests {
 
   #[test]
   fn a_shape_that_waits_is_not_offered_even_when_its_types_map() {
-    // Test: an optional writable property, a generic method, a method with a `this` type and a method whose rest
-    // parameter's type maps are each not offered, though every type they name maps; `plain` beside them is called.
-    // Justification: each shape means something a plain member does not (a value that may be absent, a type
-    // argument, a receiver type, a spread), and the vendored file today gives none of them a type that maps, so
-    // only this test holds each guard to its rule until the mechanism for that shape lands.
+    // Test: an optional writable property, a generic method and a method with a `this` type are each not offered,
+    // though every type they name maps; `plain` beside them is called, and so is `tail`, whose rest parameter is not
+    // written as an array and is left out (`tail()`), as an unmapped trailing parameter is.
+    // Justification: each shape that waits means something a plain member does not (a value that may be absent, a
+    // type argument, a receiver type), and the vendored file today gives none of them a type that maps, so only this
+    // test holds each guard to its rule until the mechanism for that shape lands. A rest parameter no longer waits
+    // (Scott's ruling "Given or None", re-pinned by "Re-pin the two"); one the call cannot take is left out, and
+    // a call without it is one TypeScript accepts.
     let dom = match crate::parse_declarations::parse_declarations(
       "interface Probe { maybe?: string; same<T>(a: string): void; bound(this: Probe, a: string): void; tail(...rest: string): void; plain(a: string): void; }\n",
     ) {
@@ -427,7 +460,149 @@ mod tests {
     });
     std::assert_eq!(
       offered,
-      std::result::Result::Ok(std::vec![std::string::String::from("plain")])
+      std::result::Result::Ok(std::vec![
+        std::string::String::from("tail"),
+        std::string::String::from("plain")
+      ])
+    );
+  }
+
+  #[test]
+  fn a_call_takes_its_trailing_parameters_up_to_the_first_that_does_not_map() {
+    // Test: `scroll(x: number, y?: number, ...names: string[])` is a call of the required `x`, the optional `y` and
+    // the rest `names`, leaving none waiting; `cut(a?: any, b?: string)` is a call of none, since `a` does not map and
+    // ends them, so `a?` and `b?` wait; `late(a: any, b?: string)` is not offered, since a required parameter does
+    // not map; and `join(...parts: string[])` is a call of the rest `parts` alone.
+    // Justification: an optional or rest parameter may be left out, so the call stops at the first it cannot take,
+    // which TypeScript accepts; a required one cannot be left out, so the method waits for its type.
+    let dom = match crate::parse_declarations::parse_declarations(
+      "interface Probe { scroll(x: number, y?: number, ...names: string[]): void; cut(a?: any, b?: string): void; late(a: any, b?: string): void; join(...parts: string[]): void; }\n",
+    ) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let table = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let names = |list: &[(std::string::String, crate::mapped_type::MappedType)]| {
+      list
+        .iter()
+        .map(|(name, _)| name.as_str())
+        .collect::<std::vec::Vec<&str>>()
+        .join(", ")
+    };
+    let calls: std::result::Result<std::vec::Vec<std::string::String>, _> = super::owner_members(
+      &dom,
+      &[],
+      &table,
+      &std::collections::BTreeMap::new(),
+      "Probe",
+    )
+    .map(|members| {
+      members
+        .iter()
+        .filter_map(|member| match member {
+          crate::generated_member::GeneratedMember::Call {
+            rust,
+            parameters,
+            trailing,
+            ..
+          } => std::option::Option::Some(std::format!(
+            "{rust}: [{}] [{}] [{}] [{}]",
+            names(parameters),
+            names(&trailing.optional),
+            names(trailing.rest.as_slice()),
+            trailing.waiting.join(", ")
+          )),
+          _ => std::option::Option::None,
+        })
+        .collect()
+    });
+    std::assert_eq!(
+      calls,
+      std::result::Result::Ok(std::vec![
+        std::string::String::from("scroll: [x] [y] [names] []"),
+        std::string::String::from("cut: [] [] [] [a?, b?]"),
+        std::string::String::from("join: [] [] [parts] []"),
+      ])
+    );
+  }
+
+  const INDEXED: &str = "interface Probe {\n    [index: number]: Node;\n    [name: string]: string;\n}\ninterface Nulls { [index: number]: Node | null; }\ninterface Wide { [index: number]: string | number; }\ninterface Old {\n    /** @deprecated */\n    [index: number]: string;\n}\ninterface Node { a: string; }\n";
+
+  #[test]
+  fn a_number_index_signature_of_a_mapped_non_null_type_is_an_index_read() {
+    // Test: `Probe`'s `[index: number]: Node` (line 2) is an index read of `Node` with `Node`'s area, and its string
+    // index signature gives nothing; `Nulls` (a nullable value), `Wide` (a union) and `Old` (deprecated) give none.
+    // Justification: the read is `T | undefined`, which has no spelling when `T` is itself nullable; a value that
+    // does not map has no marker to read as; a string key is not a run-time index into a list; and a deprecated
+    // member is never generated.
+    let dom = match crate::parse_declarations::parse_declarations(INDEXED) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let table = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let places = std::collections::BTreeMap::from([(
+      std::string::String::from("Node"),
+      (
+        std::string::String::from("crate::rust::dom::core::node::Node"),
+        std::option::Option::Some(std::string::String::from("core")),
+      ),
+    )]);
+    let lines: std::vec::Vec<&str> = INDEXED.lines().collect();
+    let members = |owner: &str| super::owner_members(&dom, &lines, &table, &places, owner);
+    std::assert_eq!(
+      members("Probe"),
+      std::result::Result::Ok(std::vec![crate::generated_member::GeneratedMember::Index {
+        value: crate::mapped_type::MappedType {
+          rust: std::string::String::from("crate::rust::dom::core::node::Node"),
+          areas: std::collections::BTreeSet::from([std::string::String::from("core")]),
+          nullable: false,
+        },
+        line: 2,
+      }])
+    );
+    for owner in ["Nulls", "Wide", "Old"] {
+      std::assert_eq!(
+        members(owner),
+        std::result::Result::Ok(std::vec::Vec::new()),
+        "{owner}"
+      );
+    }
+  }
+
+  #[test]
+  fn an_index_read_beside_a_member_named_index_is_refused() {
+    // Test: an interface with both `[index: number]: string` and a method `index(name: string): string` is
+    // `Members`, naming the method and the index signature.
+    // Justification: both would be `index`, and one would hide the other.
+    let dom = match crate::parse_declarations::parse_declarations(
+      "interface Probe { [index: number]: string; index(name: string): string; }\n",
+    ) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let table = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    std::assert_eq!(
+      super::owner_members(
+        &dom,
+        &[],
+        &table,
+        &std::collections::BTreeMap::new(),
+        "Probe"
+      ),
+      std::result::Result::Err(crate::dom_gen_error::DomGenError::Members {
+        reason: std::string::String::from(
+          "`Probe.index` and `Probe.[number]` would both be `index`"
+        ),
+      })
     );
   }
 }

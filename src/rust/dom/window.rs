@@ -10,6 +10,8 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
 
 pub mod bar_prop;
 pub mod before_unload_event;
@@ -566,6 +568,13 @@ pub trait WindowMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.alert()` (lib.dom.d.ts line 41469); it does not take `message?` yet.
+  fn alert(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.cancelIdleCallback(handle)` (lib.dom.d.ts line 41482).
   fn cancel_idle_callback<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
@@ -583,11 +592,35 @@ pub trait WindowMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.confirm(message?)` (lib.dom.d.ts line 41501).
+  fn confirm<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    message: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.focus()` (lib.dom.d.ts line 41507).
   fn focus(
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getComputedStyle(elt, pseudo_elt?)` (lib.dom.d.ts line 41513).
+  #[cfg(feature = "dom-css")]
+  fn get_computed_style<
+    A0: crate::rust::assignable::Assignable<crate::rust::element::Element>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
+    &self,
+    elt: &crate::rust::ex::Ex<'s, A0>,
+    pseudo_elt: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_style_declaration::CssStyleDeclaration>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getSelection()` (lib.dom.d.ts line 41519).
@@ -640,6 +673,38 @@ pub trait WindowMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.prompt(message?, default?)` (lib.dom.d.ts line 41562).
+  fn prompt<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    message: O0,
+    default: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.requestIdleCallback(callback, options?)` (lib.dom.d.ts line 41575).
+  fn request_idle_callback<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::idle_deadline::IdleDeadline,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::idle_request_options::IdleRequestOptions,
+      >,
+  >(
+    &self,
+    callback: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.resizeBy(x, y)` (lib.dom.d.ts line 41581).
   fn resize_by<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
@@ -670,6 +735,14 @@ pub trait WindowMembers<'s>: crate::rust::member_seal::MemberSeal {
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
+  >;
+  /// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line 41619).
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::dom::window::Window>,
   >;
 }
 
@@ -1089,6 +1162,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
   > {
     self.read_member("visualViewport")
   }
+  fn alert(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("alert", std::vec::Vec::new(), &[])
+  }
   fn cancel_idle_callback<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
   >(
@@ -1112,6 +1193,20 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
   > {
     self.call_method("close", std::vec::Vec::new(), &[])
   }
+  fn confirm<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    message: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "confirm",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(message)],
+    )
+  }
   fn focus(
     &self,
   ) -> std::result::Result<
@@ -1119,6 +1214,30 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
     crate::error::build_error::BuildError,
   > {
     self.call_method("focus", std::vec::Vec::new(), &[])
+  }
+  #[cfg(feature = "dom-css")]
+  fn get_computed_style<
+    A0: crate::rust::assignable::Assignable<crate::rust::element::Element>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
+    &self,
+    elt: &crate::rust::ex::Ex<'s, A0>,
+    pseudo_elt: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_style_declaration::CssStyleDeclaration>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getComputedStyle",
+      std::vec![elt.expr().clone()],
+      elt.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(
+        pseudo_elt,
+      )],
+    )
   }
   fn get_selection(
     &self,
@@ -1183,6 +1302,53 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
   > {
     self.call_method("print", std::vec::Vec::new(), &[])
   }
+  fn prompt<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    message: O0,
+    default: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "prompt",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(message),
+        crate::rust::optional_parts::OptionalParts::parts(default),
+      ],
+    )
+  }
+  fn request_idle_callback<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::idle_deadline::IdleDeadline,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::idle_request_options::IdleRequestOptions,
+      >,
+  >(
+    &self,
+    callback: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "requestIdleCallback",
+      std::vec![callback.expr().clone()],
+      callback.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
   fn resize_by<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
     A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
@@ -1224,5 +1390,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
     crate::error::build_error::BuildError,
   > {
     self.call_method("stop", std::vec::Vec::new(), &[])
+  }
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::dom::window::Window>,
+  > {
+    self.read_index(index)
   }
 }

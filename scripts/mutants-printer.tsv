@@ -579,3 +579,10 @@ X583-every-type-widens	src/rust/ty.rs	    false	    true	1	-
 X584-a-class-constant-prints-another-name	src/rust/block.rs	MemberName::new(constant.name())?;	MemberName::new("NAME")?;	1	-
 X585-a-class-constant-is-read-from-a-number	src/rust/block.rs	<O as crate::rust::instance_class::InstanceClass>::class_read(),	crate::domain::ts_module::expr::Expr::number(0.0),	1	-
 X586-a-value-constant-prints-another-name	src/rust/dom_constant.rs	value.read_member(self.name)	value.read_member("name")	1	-
+X590-a-left-out-argument-at-the-end-prints-undefined	src/rust/ex.rs	while let std::option::Option::Some(std::option::Option::None) = trailing.last() {	while let std::option::Option::Some(std::option::Option::Some(_)) = trailing.last() {	1	-
+X591-a-given-trailing-argument-reads-nothing	src/rust/ex.rs	refs.extend(reads);	std::mem::drop(reads);	1	-
+X592-a-left-out-argument-holds-no-place	src/rust/ex.rs	std::option::Option::None => args.push(crate::domain::ts_module::expr::Expr::undefined()),	std::option::Option::None => {}	1	-
+X593-an-index-read-reads-no-index	src/rust/ex.rs	[self.refs(), index.refs()].concat(),	self.refs().to_vec(),	1	-
+X594-an-index-read-is-at-the-receiver	src/rust/ex.rs	IndexKey::computed(index.expr().clone()),	IndexKey::computed(self.expr.clone()),	1	-
+X595-a-given-optional-is-left-out	src/rust/optional_parts.rs	std::option::Option::Some((self.expr().clone(), self.refs().to_vec()))	std::option::Option::None	1	-
+X596-a-given-some-optional-is-left-out	src/rust/optional_parts.rs	self.and_then(OptionalParts::parts)	self.and(std::option::Option::None)	1	-

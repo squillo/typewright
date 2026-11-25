@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `FileSystemEntry`.
 #[derive(Debug)]
@@ -65,6 +66,30 @@ pub trait FileSystemEntryMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getParent(success_callback?, error_callback?)` (lib.dom.d.ts line 14719).
+  fn get_parent<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::files_storage::file_system_entry::FileSystemEntry,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::core::dom_exception::DomException,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    success_callback: O0,
+    error_callback: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -105,5 +130,38 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("isFile")
+  }
+  fn get_parent<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::files_storage::file_system_entry::FileSystemEntry,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::core::dom_exception::DomException,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    success_callback: O0,
+    error_callback: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getParent",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(success_callback),
+        crate::rust::optional_parts::OptionalParts::parts(error_callback),
+      ],
+    )
   }
 }

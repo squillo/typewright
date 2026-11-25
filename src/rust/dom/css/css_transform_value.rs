@@ -5,6 +5,8 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
 
 /// The DOM's `CSSTransformValue`.
 #[derive(Debug)]
@@ -63,6 +65,33 @@ pub trait CssTransformValueMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.forEach(callbackfn)` (lib.dom.d.ts line 9984); it does not take `this_arg?` yet.
+  fn for_each<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn3::Fn3<
+          crate::rust::dom::css::css_transform_component::CssTransformComponent,
+          crate::rust::ts_number::TsNumber,
+          crate::rust::dom::css::css_transform_value::CssTransformValue,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    callbackfn: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line 9985).
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<
+      crate::rust::dom::css::css_transform_component::CssTransformComponent,
+    >,
+  >;
 }
 
 impl<
@@ -93,5 +122,38 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("toMatrix", std::vec::Vec::new(), &[])
+  }
+  fn for_each<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn3::Fn3<
+          crate::rust::dom::css::css_transform_component::CssTransformComponent,
+          crate::rust::ts_number::TsNumber,
+          crate::rust::dom::css::css_transform_value::CssTransformValue,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    callbackfn: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "forEach",
+      std::vec![callbackfn.expr().clone()],
+      callbackfn.refs(),
+    )
+  }
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<
+      crate::rust::dom::css::css_transform_component::CssTransformComponent,
+    >,
+  > {
+    self.read_index(index)
   }
 }

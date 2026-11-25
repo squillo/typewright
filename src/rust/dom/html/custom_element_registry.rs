@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `CustomElementRegistry`.
 #[derive(Debug)]
@@ -38,6 +39,25 @@ impl crate::rust::instance_class::InstanceClass for CustomElementRegistry {
 /// The generated members of `CustomElementRegistry`, for every value whose type extends it. Call one by its full path
 /// (`CustomElementRegistryMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait CustomElementRegistryMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.define(name, constructor, options?)` (lib.dom.d.ts line 11237).
+  fn define<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::dom::html::custom_element_constructor::CustomElementConstructor,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::html::element_definition_options::ElementDefinitionOptions,
+      >,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    constructor: &crate::rust::ex::Ex<'s, A1>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getName(constructor)` (lib.dom.d.ts line 11249).
   fn get_name<
     A0: crate::rust::assignable::Assignable<
@@ -75,6 +95,31 @@ impl<
     >,
 > CustomElementRegistryMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn define<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::dom::html::custom_element_constructor::CustomElementConstructor,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::html::element_definition_options::ElementDefinitionOptions,
+      >,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    constructor: &crate::rust::ex::Ex<'s, A1>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "define",
+      std::vec![name.expr().clone(), constructor.expr().clone()],
+      &[name.refs(), constructor.refs()].concat(),
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
   fn get_name<
     A0: crate::rust::assignable::Assignable<
         crate::rust::dom::html::custom_element_constructor::CustomElementConstructor,

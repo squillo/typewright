@@ -11,6 +11,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::element::Element
@@ -361,6 +362,19 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::core::shadow_root::ShadowRoot>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.checkVisibility(options?)` (lib.dom.d.ts line 13660).
+  fn check_visibility<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::check_visibility_options::CheckVisibilityOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.computedStyleMap()` (lib.dom.d.ts line 13675).
   #[cfg(feature = "dom-css")]
   fn computed_style_map(
@@ -428,6 +442,19 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_list::DomRectList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getHTML(options?)` (lib.dom.d.ts line 13749).
+  fn get_html<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::get_html_options::GetHtmlOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
   /// `self.hasAttribute(qualified_name)` (lib.dom.d.ts line 13755).
@@ -521,6 +548,13 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     attr: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::attr::Attr>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollIntoView()` (lib.dom.d.ts line 13856); it does not take `arg?` yet.
+  fn scroll_into_view(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.setPointerCapture(pointer_id)` (lib.dom.d.ts line 13899).
@@ -890,6 +924,25 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   > {
     self.call_method("attachShadow", std::vec![init.expr().clone()], init.refs())
   }
+  fn check_visibility<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::check_visibility_options::CheckVisibilityOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "checkVisibility",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
   #[cfg(feature = "dom-css")]
   fn computed_style_map(
     &self,
@@ -983,6 +1036,25 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
     crate::error::build_error::BuildError,
   > {
     self.call_method("getClientRects", std::vec::Vec::new(), &[])
+  }
+  fn get_html<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::get_html_options::GetHtmlOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getHTML",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
   }
   fn has_attribute<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
@@ -1117,6 +1189,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       std::vec![attr.expr().clone()],
       attr.refs(),
     )
+  }
+  fn scroll_into_view(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("scrollIntoView", std::vec::Vec::new(), &[])
   }
   fn set_pointer_capture<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,

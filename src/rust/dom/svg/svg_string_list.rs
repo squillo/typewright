@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
 
 /// The DOM's `SVGStringList`.
 #[derive(Debug)]
@@ -115,6 +116,14 @@ pub trait SvgStringListMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line 34007).
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_string_list::SvgStringList>>
@@ -221,5 +230,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_string_list
       std::vec![new_item.expr().clone(), index.expr().clone()],
       &[new_item.refs(), index.refs()].concat(),
     )
+  }
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>,
+  > {
+    self.read_index(index)
   }
 }

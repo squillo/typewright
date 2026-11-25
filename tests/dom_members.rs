@@ -9,6 +9,9 @@
 //! where a string is wanted, and set in a dictionary; and a `const` holding a dictionary or an array that holds one is
 //! annotated, so TypeScript does not widen it.
 //! Constants: a constant is read by name, from its owner's class or from a value whose type extends the owner.
+//! Optional and rest arguments: an optional argument is `&value` or `None`, `undefined` holding the place of one left
+//! out before a later one, and a rest argument a slice. Index reads: `[index: number]: T` is `index(&i)`, read as
+//! `T | undefined`.
 //!
 //! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
@@ -26,6 +29,7 @@
 //! - 2026-11-23T14:37:56Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): the literal types' test, appended LAST, writing `member_literal` to the oracle's corpus.
 //! - 2026-11-23T17:59:38Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): the annotated `const`s' test, appended LAST, writing `member_literal_const` to the oracle's corpus.
 //! - 2026-11-24T16:08:33Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): the constants' test, appended LAST, writing `member_constants` to the oracle's corpus.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Exact rest slice" and "Plain Ex, like TsArray"): the optional, rest and index tests, appended LAST, writing `member_optional`, `member_rest` and `member_index` to the oracle's corpus.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -846,6 +850,260 @@ fn a_constant_is_read_by_name_from_its_class_or_from_a_value_of_its_type()
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), CONSTANTS_TS);
   let (typescript, javascript) = corpus::emit("member_constants", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The optional arguments' program, byte for byte.
+#[cfg(feature = "dom-all")]
+const OPTIONAL_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof HTMLCanvasElement)) {
+      return;
+    }
+    const plain = target.toDataURL();
+    const png = target.toDataURL('image/png');
+    const half = target.toDataURL(undefined, 0.5);
+    const copy = target.cloneNode(true);
+    target.scrollIntoView();
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn an_optional_argument_left_out_at_the_end_prints_nothing_and_before_a_given_one_prints_undefined()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: on a click target narrowed to `HTMLCanvasElement`, `toDataURL(type?, quality?)` is called with both left
+  // out, with `type` given, and with only `quality` given, printing `()`, `('image/png')` and `(undefined, 0.5)`;
+  // `cloneNode(subtree?)` takes `true`; and `scrollIntoView(arg?: boolean | ScrollIntoViewOptions)`, whose one
+  // parameter does not map yet, is offered without it.
+  // Justification: an optional parameter is passed by position, so one left out before a given one must hold its
+  // place with `undefined`, while one left out at the end prints nothing, as a script would write the call; and a
+  // call that stops before an unmapped optional parameter is one TypeScript accepts.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let canvas = h.guard_instance_of::<
+            _,
+            typewright::rust::dom::html::html_canvas_element::HtmlCanvasElement,
+          >(&target)?;
+          let plain =
+            typewright::rust::dom::html::html_canvas_element::HtmlCanvasElementMembers::to_data_url(
+              &*canvas,
+              std::option::Option::None,
+              std::option::Option::None,
+            )?;
+          h.constant("plain", &plain)?;
+          let png =
+            typewright::rust::dom::html::html_canvas_element::HtmlCanvasElementMembers::to_data_url(
+              &*canvas,
+              &h.string("image/png"),
+              std::option::Option::None,
+            )?;
+          h.constant("png", &png)?;
+          let half =
+            typewright::rust::dom::html::html_canvas_element::HtmlCanvasElementMembers::to_data_url(
+              &*canvas,
+              std::option::Option::None,
+              &h.number(0.5),
+            )?;
+          h.constant("half", &half)?;
+          let copy =
+            typewright::rust::dom::core::node::NodeMembers::clone_node(&*canvas, &h.boolean(true))?;
+          h.constant("copy", &copy)?;
+          let scrolled =
+            typewright::rust::dom::core::element::ElementMembers::scroll_into_view(&*canvas)?;
+          h.run(&scrolled)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), OPTIONAL_TS);
+  let (typescript, javascript) = corpus::emit("member_optional", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The rest arguments' program, byte for byte.
+#[cfg(feature = "dom-all")]
+const REST_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof HTMLButtonElement)) {
+      return;
+    }
+    const tokens = target.classList;
+    tokens.add('busy', 'sent');
+    tokens.add();
+    const opened = tokens.toggle('open', true);
+    const owner = target.form;
+    if (owner === null) {
+      return;
+    }
+    owner.requestSubmit(target);
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_rest_argument_is_a_slice_and_an_optional_argument_is_any_value_assignable_to_it()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: on a click target narrowed to `HTMLButtonElement`, `classList.add(...tokens)` takes two strings and then an
+  // empty slice, printing `('busy', 'sent')` and `()`; `toggle(token, force?)` takes `force`; and the button's
+  // `form`, guarded non-null, takes the button itself for `requestSubmit(submitter?: HTMLElement | null)`.
+  // Justification: a rest argument prints each item in order, and an empty one prints none, which a script may
+  // write; and an optional argument follows the argument rule of a required one, so a non-null subtype passes where
+  // `HTMLElement | null` is wanted, as TypeScript accepts it.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let button = h.guard_instance_of::<
+            _,
+            typewright::rust::dom::html::html_button_element::HtmlButtonElement,
+          >(&target)?;
+          let read_tokens =
+            typewright::rust::dom::core::element::ElementMembers::class_list(&*button)?;
+          let tokens = h.constant("tokens", &read_tokens)?;
+          let added = typewright::rust::dom::core::dom_token_list::DomTokenListMembers::add(
+            &*tokens,
+            &[&h.string("busy"), &h.string("sent")],
+          )?;
+          h.run(&added)?;
+          let none =
+            typewright::rust::dom::core::dom_token_list::DomTokenListMembers::add(&*tokens, &[])?;
+          h.run(&none)?;
+          let toggled = typewright::rust::dom::core::dom_token_list::DomTokenListMembers::toggle(
+            &*tokens,
+            &h.string("open"),
+            &h.boolean(true),
+          )?;
+          h.constant("opened", &toggled)?;
+          let read_form =
+            typewright::rust::dom::html::html_button_element::HtmlButtonElementMembers::form(
+              &*button,
+            )?;
+          let maybe = h.constant("owner", &read_form)?;
+          let owner = h.guard_not_null(&maybe)?;
+          let submitted =
+            typewright::rust::dom::html::html_form_element::HtmlFormElementMembers::request_submit(
+              &*owner, &*button,
+            )?;
+          h.run(&submitted)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), REST_TS);
+  let (typescript, javascript) = corpus::emit("member_rest", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The index reads' program, byte for byte (piece 2, index reads).
+#[cfg(feature = "dom-all")]
+const INDEX_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof HTMLFormElement)) {
+      return;
+    }
+    const field = target[0];
+    if (field === undefined) {
+      return;
+    }
+    const name = field.nodeName;
+    const tokens = target.classList;
+    const first = tokens[0];
+    if (first === undefined) {
+      return;
+    }
+    const token = first;
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn an_index_read_is_maybe_undefined_until_guarded()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: on a click target narrowed to `HTMLFormElement`, `[index: number]: Element` read at `0` prints `target[0]`,
+  // typed `Element | undefined`, and `guard_defined` narrows it to an `Element` whose `nodeName` is read; its
+  // `classList`, a `DOMTokenList` whose `[index: number]: string`, is read at `0` the same way.
+  // Justification: a form's controls and a token list are indexed by position, and a position past the end reads
+  // `undefined`, so the read must be guarded before it is used, as `TsArray::index`'s is.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let form = h.guard_instance_of::<
+            _,
+            typewright::rust::dom::html::html_form_element::HtmlFormElement,
+          >(&target)?;
+          let zero = h.number(0.0);
+          let read_field =
+            typewright::rust::dom::html::html_form_element::HtmlFormElementMembers::index(
+              &*form, &zero,
+            );
+          let maybe_field = h.constant("field", &read_field)?;
+          let field = h.guard_defined(&maybe_field)?;
+          let name = typewright::rust::dom::core::node::NodeMembers::node_name(&*field)?;
+          h.constant("name", &name)?;
+          let read_tokens =
+            typewright::rust::dom::core::element::ElementMembers::class_list(&*form)?;
+          let tokens = h.constant("tokens", &read_tokens)?;
+          let read_first = typewright::rust::dom::core::dom_token_list::DomTokenListMembers::index(
+            &*tokens, &zero,
+          );
+          let maybe_first = h.constant("first", &read_first)?;
+          let first = h.guard_defined(&maybe_first)?;
+          h.constant("token", &*first)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), INDEX_TS);
+  let (typescript, javascript) = corpus::emit("member_index", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

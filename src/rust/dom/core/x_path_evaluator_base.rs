@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `XPathEvaluatorBase`.
 #[derive(Debug)]
@@ -20,3 +21,71 @@ impl crate::rust::ty::Ty for XPathEvaluatorBase {
 }
 
 impl crate::rust::non_null::NonNull for XPathEvaluatorBase {}
+
+/// The generated members of `XPathEvaluatorBase`, for every value whose type extends it. Call one by its full path
+/// (`XPathEvaluatorBaseMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait XPathEvaluatorBaseMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.createExpression(expression)` (lib.dom.d.ts line 42171); it does not take `resolver?` yet.
+  #[cfg(feature = "dom-xml-xpath")]
+  fn create_expression<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    expression: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::xml_xpath::x_path_expression::XPathExpression>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.evaluate(expression, context_node)` (lib.dom.d.ts line 42179); it does not take `resolver?`, `type_?`, `result?` yet.
+  #[cfg(feature = "dom-xml-xpath")]
+  fn evaluate<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+  >(
+    &self,
+    expression: &crate::rust::ex::Ex<'s, A0>,
+    context_node: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::xml_xpath::x_path_result::XPathResult>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBase>,
+> XPathEvaluatorBaseMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-xml-xpath")]
+  fn create_expression<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    expression: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::xml_xpath::x_path_expression::XPathExpression>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createExpression",
+      std::vec![expression.expr().clone()],
+      expression.refs(),
+    )
+  }
+  #[cfg(feature = "dom-xml-xpath")]
+  fn evaluate<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+  >(
+    &self,
+    expression: &crate::rust::ex::Ex<'s, A0>,
+    context_node: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::xml_xpath::x_path_result::XPathResult>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "evaluate",
+      std::vec![expression.expr().clone(), context_node.expr().clone()],
+      &[expression.refs(), context_node.refs()].concat(),
+    )
+  }
+}

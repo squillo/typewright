@@ -6,6 +6,8 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
 
 /// The DOM's `CSSStyleDeclarationBase`.
 #[derive(Debug)]
@@ -93,6 +95,30 @@ pub trait CssStyleDeclarationBaseMembers<'s>: crate::rust::member_seal::MemberSe
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
+  >;
+  /// `self.setProperty(property, value, priority?)` (lib.dom.d.ts line 6588).
+  fn set_property<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    property: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
+    priority: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line 6589).
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>,
   >;
 }
 
@@ -192,5 +218,36 @@ impl<
       std::vec![property.expr().clone()],
       property.refs(),
     )
+  }
+  fn set_property<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    property: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
+    priority: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "setProperty",
+      std::vec![property.expr().clone(), value.expr().clone()],
+      &[property.refs(), value.refs()].concat(),
+      [crate::rust::optional_parts::OptionalParts::parts(priority)],
+    )
+  }
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>,
+  > {
+    self.read_index(index)
   }
 }

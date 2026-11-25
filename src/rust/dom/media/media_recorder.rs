@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `MediaRecorder`.
 #[derive(Debug)]
@@ -264,6 +265,14 @@ pub trait MediaRecorderMembers<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.resume()` (lib.dom.d.ts line 24392).
   fn resume(
     &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.start(timeslice?)` (lib.dom.d.ts line 24398).
+  fn start<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>>(
+    &self,
+    timeslice: O0,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -525,6 +534,20 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_recorde
     crate::error::build_error::BuildError,
   > {
     self.call_method("resume", std::vec::Vec::new(), &[])
+  }
+  fn start<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>>(
+    &self,
+    timeslice: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "start",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(timeslice)],
+    )
   }
   fn stop(
     &self,

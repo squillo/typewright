@@ -1,0 +1,27 @@
+error[E0277]: the trait bound `TsNumber: Extends<TsBoolean>` is not satisfied
+  --> tests/ui/dom/optional_argument_of_another_type.rs:12:81
+   |
+12 |         typewright::rust::dom::core::node::NodeMembers::clone_node(&*document, &b.number(1.0))?;
+   |         ----------------------------------------------------------              ^^^^^^^^^^^^^ the trait `Extends<TsBoolean>` is not implemented for `TsNumber`
+   |         |
+   |         required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `Extends<P>`:
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::document_or_shadow_root::DocumentOrShadowRoot>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::font_face_source::FontFaceSource>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::global_event_handlers::GlobalEventHandlers>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::node::Node>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::non_element_parent_node::NonElementParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::parent_node::ParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBase>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::event_target::EventTarget>`
+           and $N others
+   = note: required for `TsNumber` to implement `Assignable<TsBoolean>`
+   = note: required for `&Ex<'_, TsNumber>` to implement `OptionalArg<'_, TsBoolean>`
+note: required by a bound in `clone_node`
+  --> src/rust/dom/core/node.rs
+   |
+   |   fn clone_node<
+   |      ---------- required by a bound in this associated function
+   |     O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_boolean::TsBoolean>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `NodeMembers::clone_node`

@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `BaseAudioContext`.
 #[derive(Debug)]
@@ -151,6 +152,26 @@ pub trait BaseAudioContextMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.createChannelMerger(number_of_inputs?)` (lib.dom.d.ts line 4867).
+  fn create_channel_merger<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    number_of_inputs: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::channel_merger_node::ChannelMergerNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createChannelSplitter(number_of_outputs?)` (lib.dom.d.ts line 4873).
+  fn create_channel_splitter<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    number_of_outputs: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::channel_splitter_node::ChannelSplitterNode>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.createConstantSource()` (lib.dom.d.ts line 4879).
   fn create_constant_source(
     &self,
@@ -163,6 +184,16 @@ pub trait BaseAudioContextMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::convolver_node::ConvolverNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createDelay(max_delay_time?)` (lib.dom.d.ts line 4891).
+  fn create_delay<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    max_delay_time: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::delay_node::DelayNode>,
     crate::error::build_error::BuildError,
   >;
   /// `self.createDynamicsCompressor()` (lib.dom.d.ts line 4897).
@@ -346,6 +377,42 @@ impl<
   > {
     self.call_method("createBufferSource", std::vec::Vec::new(), &[])
   }
+  fn create_channel_merger<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    number_of_inputs: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::channel_merger_node::ChannelMergerNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createChannelMerger",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        number_of_inputs,
+      )],
+    )
+  }
+  fn create_channel_splitter<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    number_of_outputs: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::channel_splitter_node::ChannelSplitterNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createChannelSplitter",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        number_of_outputs,
+      )],
+    )
+  }
   fn create_constant_source(
     &self,
   ) -> std::result::Result<
@@ -361,6 +428,24 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("createConvolver", std::vec::Vec::new(), &[])
+  }
+  fn create_delay<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    max_delay_time: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::delay_node::DelayNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createDelay",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        max_delay_time,
+      )],
+    )
   }
   fn create_dynamics_compressor(
     &self,

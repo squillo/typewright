@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `AnimationEffect`.
 #[derive(Debug)]
@@ -55,6 +56,19 @@ pub trait AnimationEffectMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::core::effect_timing::EffectTiming>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.updateTiming(timing?)` (lib.dom.d.ts line 3733).
+  fn update_timing<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::animation::optional_effect_timing::OptionalEffectTiming,
+      >,
+  >(
+    &self,
+    timing: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -80,5 +94,24 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("getTiming", std::vec::Vec::new(), &[])
+  }
+  fn update_timing<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::animation::optional_effect_timing::OptionalEffectTiming,
+      >,
+  >(
+    &self,
+    timing: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "updateTiming",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(timing)],
+    )
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `MediaKeys`.
 #[derive(Debug)]
@@ -29,6 +30,50 @@ impl crate::rust::instance_class::InstanceClass for MediaKeys {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::MediaKeys,
       ),
+    )
+  }
+}
+
+/// The generated members of `MediaKeys`, for every value whose type extends it. Call one by its full path
+/// (`MediaKeysMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MediaKeysMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.createSession(session_type?)` (lib.dom.d.ts line 24142).
+  fn create_session<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::media_key_session_type::MediaKeySessionType,
+      >,
+  >(
+    &self,
+    session_type: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_key_session::MediaKeySession>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_keys::MediaKeys>>
+  MediaKeysMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn create_session<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::media_key_session_type::MediaKeySessionType,
+      >,
+  >(
+    &self,
+    session_type: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_key_session::MediaKeySession>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createSession",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        session_type,
+      )],
     )
   }
 }

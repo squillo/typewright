@@ -12,6 +12,7 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): `literal_aliases`, `literal_enum_line`, `literal_variant`, `render_literal_enum` and `render_literal_enum_doc`, appended LAST.
 //! - 2026-11-23T17:45:01Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): `widening_dictionaries`, appended LAST.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): `constant_line`, `generated_constant`, `owner_constants` and `render_constants`, appended LAST.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Plain Ex, like TsArray"): `trailing`, `trailing_line`, `trailing_parameters` and `index_line` declared, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -192,3 +193,10 @@ pub mod constant_line;
 pub mod generated_constant;
 pub mod owner_constants;
 pub mod render_constants;
+// TW-7 (c) optional and rest arguments, appended LAST: the optional and rest parameters a method's call takes, and
+// the revision line of a generated file whose members take them or leave them out.
+pub mod trailing;
+pub mod trailing_line;
+pub mod trailing_parameters;
+// TW-7 (c) index reads, appended LAST: the revision line of a generated file whose member is an index read.
+pub mod index_line;

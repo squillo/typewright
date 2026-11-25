@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `SVGTextContentElement`.
 #[derive(Debug)]
@@ -130,6 +131,19 @@ pub trait SvgTextContentElementMembers<'s>: crate::rust::member_seal::MemberSeal
     crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_length::SvgAnimatedLength>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getCharNumAtPosition(point?)` (lib.dom.d.ts line 34138).
+  fn get_char_num_at_position<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::dom_point_init::DomPointInit,
+      >,
+  >(
+    &self,
+    point: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getComputedTextLength()` (lib.dom.d.ts line 34144).
   fn get_computed_text_length(
     &self,
@@ -221,6 +235,25 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("textLength")
+  }
+  fn get_char_num_at_position<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::dom_point_init::DomPointInit,
+      >,
+  >(
+    &self,
+    point: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getCharNumAtPosition",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(point)],
+    )
   }
   fn get_computed_text_length(
     &self,

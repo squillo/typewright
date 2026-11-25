@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
 
 /// The DOM's `HTMLAllCollection`.
 #[derive(Debug)]
@@ -44,6 +45,11 @@ pub trait HtmlAllCollectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
+  /// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line 17019).
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::element::Element>>;
 }
 
 impl<
@@ -58,5 +64,12 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("length")
+  }
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::element::Element>>
+  {
+    self.read_index(index)
   }
 }

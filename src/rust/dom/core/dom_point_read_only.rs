@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `DOMPointReadOnly`.
 #[derive(Debug)]
@@ -65,6 +66,19 @@ pub trait DomPointReadOnlyMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.matrixTransform(matrix?)` (lib.dom.d.ts line 11869).
+  fn matrix_transform<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::dom_matrix_init::DomMatrixInit,
+      >,
+  >(
+    &self,
+    matrix: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -103,5 +117,24 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("z")
+  }
+  fn matrix_transform<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::dom_matrix_init::DomMatrixInit,
+      >,
+  >(
+    &self,
+    matrix: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_point::DomPoint>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "matrixTransform",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(matrix)],
+    )
   }
 }

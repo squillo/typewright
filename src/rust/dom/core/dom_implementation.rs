@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `DOMImplementation`.
 #[derive(Debug)]
@@ -38,6 +39,28 @@ impl crate::rust::instance_class::InstanceClass for DomImplementation {
 /// The generated members of `DOMImplementation`, for every value whose type extends it. Call one by its full path
 /// (`DomImplementationMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait DomImplementationMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.createDocument(namespace, qualified_name, doctype?)` (lib.dom.d.ts line 11403).
+  #[cfg(feature = "dom-xml-xpath")]
+  fn create_document<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<crate::rust::dom::core::document_type::DocumentType>,
+      >,
+  >(
+    &self,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    qualified_name: &crate::rust::ex::Ex<'s, A1>,
+    doctype: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::xml_xpath::xml_document::XmlDocument>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.createDocumentType(name, public_id, system_id)` (lib.dom.d.ts line 11409).
   fn create_document_type<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
@@ -52,6 +75,16 @@ pub trait DomImplementationMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::core::document_type::DocumentType>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.createHTMLDocument(title?)` (lib.dom.d.ts line 11415).
+  fn create_html_document<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    title: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -59,6 +92,34 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::core::dom_implementation::DomImplementation>,
 > DomImplementationMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  #[cfg(feature = "dom-xml-xpath")]
+  fn create_document<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<crate::rust::dom::core::document_type::DocumentType>,
+      >,
+  >(
+    &self,
+    namespace: &crate::rust::ex::Ex<'s, A0>,
+    qualified_name: &crate::rust::ex::Ex<'s, A1>,
+    doctype: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::xml_xpath::xml_document::XmlDocument>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createDocument",
+      std::vec![namespace.expr().clone(), qualified_name.expr().clone()],
+      &[namespace.refs(), qualified_name.refs()].concat(),
+      [crate::rust::optional_parts::OptionalParts::parts(doctype)],
+    )
+  }
   fn create_document_type<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
     A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
@@ -80,6 +141,22 @@ impl<
         system_id.expr().clone()
       ],
       &[name.refs(), public_id.refs(), system_id.refs()].concat(),
+    )
+  }
+  fn create_html_document<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    title: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createHTMLDocument",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(title)],
     )
   }
 }

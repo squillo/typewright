@@ -1,15 +1,24 @@
-//! `GeneratedMember`: one member a generated member trait offers, as a read, a write or a call.
+//! `GeneratedMember`: one member a generated member trait offers, as a read, a write, a call or an index read.
 //!
 //! Each renders its own doc line, signature and body. The body is the same primitive a hand member's ends in
 //! (`read_member`, `assign_member`, `call_method`), so a generated member prints exactly what a hand one would.
 //! A write's value and each argument of a call is generic over `Assignable` to its type, so a subtype, or a
 //! non-null value where `T | null` is wanted, passes as it does in TypeScript.
 //!
+//! A call's optional parameters each take an `OptionalArg` (`&value`, `Assignable` as a required argument is, or
+//! `None`), and its rest parameter a slice of its element type; such a call ends in `call_trailing`, which prints the
+//! arguments given and `undefined` for one left out before a later one. A call's doc names the trailing parameters it
+//! does not take yet. An index read is `index(&i)`, ending in `read_index`, typed `T | undefined` as `TsArray::index`
+//! is.
+//!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the two"): a write's value and a call's arguments are `Assignable` to their types; the write's and the two-argument call's pinned signatures are re-pinned by that ruling, and no other expected value changed.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): a call's `trailing` parameters, a field appended LAST, render as `OptionalArg` bounds and a rest slice, and its body as `call_trailing`; its doc names the trailing parameters it does not take yet; a call with none renders as before, byte for byte. The existing test gives its calls no trailing parameters, and no expected value changed; the trailing call's test, appended LAST.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): `Index`, a variant appended LAST: `index(&self, &i)`, ending in `read_index` and typed `OrUndefined`; its test, appended LAST.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's ruling "Earlier lines on earlier text"): `earlier`, appended LAST: whether an earlier mechanism already generated the member; its test, appended LAST.
 
-/// A read, a write or a call of one member, with the 1-based line that declares it.
+/// A read, a write, a call or an index read of one member, with the 1-based line that declares it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GeneratedMember {
   /// `self.name`, typed `ty`.
@@ -40,11 +49,20 @@ pub enum GeneratedMember {
     rust: std::string::String,
     /// The member's name in the file.
     dom: std::string::String,
-    /// Each parameter's Rust name and type.
+    /// Each required parameter's Rust name and type.
     parameters: std::vec::Vec<(std::string::String, crate::mapped_type::MappedType)>,
     /// The type it returns (`TsVoid` for `void`).
     returns: crate::mapped_type::MappedType,
     /// Where it is declared.
+    line: u32,
+    /// The optional and rest parameters it takes after `parameters`.
+    trailing: crate::trailing::Trailing,
+  },
+  /// `self[index]`, typed `value | undefined`.
+  Index {
+    /// The type of the value at an index.
+    value: crate::mapped_type::MappedType,
+    /// Where its index signature is declared.
     line: u32,
   },
 }
@@ -56,15 +74,17 @@ impl GeneratedMember {
       GeneratedMember::Read { rust, .. }
       | GeneratedMember::Write { rust, .. }
       | GeneratedMember::Call { rust, .. } => rust,
+      GeneratedMember::Index { .. } => "index",
     }
   }
 
-  /// The member's name in the file.
+  /// The member's name in the file (`[number]` for an index read, which has none).
   pub fn dom(&self) -> &str {
     match self {
       GeneratedMember::Read { dom, .. }
       | GeneratedMember::Write { dom, .. }
       | GeneratedMember::Call { dom, .. } => dom,
+      GeneratedMember::Index { .. } => "[number]",
     }
   }
 
@@ -74,6 +94,7 @@ impl GeneratedMember {
       GeneratedMember::Read { .. } => crate::hand_access::HandAccess::Read,
       GeneratedMember::Write { .. } => crate::hand_access::HandAccess::Write,
       GeneratedMember::Call { .. } => crate::hand_access::HandAccess::Call,
+      GeneratedMember::Index { .. } => crate::hand_access::HandAccess::Read,
     }
   }
 
@@ -84,13 +105,17 @@ impl GeneratedMember {
       GeneratedMember::Call {
         parameters,
         returns,
+        trailing,
         ..
       } => parameters
         .iter()
+        .chain(&trailing.optional)
+        .chain(&trailing.rest)
         .flat_map(|(_, ty)| ty.areas.iter())
         .chain(returns.areas.iter())
         .cloned()
         .collect(),
+      GeneratedMember::Index { value, .. } => value.areas.clone(),
     }
   }
 
@@ -107,14 +132,44 @@ impl GeneratedMember {
         dom,
         parameters,
         line,
+        trailing,
         ..
       } => {
-        let names: std::vec::Vec<&str> = parameters.iter().map(|(name, _)| name.as_str()).collect();
+        let names: std::vec::Vec<std::string::String> = parameters
+          .iter()
+          .map(|(name, _)| name.clone())
+          .chain(
+            trailing
+              .optional
+              .iter()
+              .map(|(name, _)| std::format!("{name}?")),
+          )
+          .chain(
+            trailing
+              .rest
+              .iter()
+              .map(|(name, _)| std::format!("...{name}")),
+          )
+          .collect();
+        let waiting = match trailing.waiting.as_slice() {
+          [] => std::string::String::new(),
+          left => std::format!(
+            "; it does not take {} yet",
+            left
+              .iter()
+              .map(|name| std::format!("`{name}`"))
+              .collect::<std::vec::Vec<_>>()
+              .join(", ")
+          ),
+        };
         std::format!(
-          "/// `self.{dom}({})` (lib.dom.d.ts line {line}).\n",
+          "/// `self.{dom}({})` (lib.dom.d.ts line {line}){waiting}.\n",
           names.join(", ")
         )
       }
+      GeneratedMember::Index { line, .. } => std::format!(
+        "/// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line {line}).\n"
+      ),
     }
   }
 
@@ -135,6 +190,7 @@ impl GeneratedMember {
         rust,
         parameters,
         returns,
+        trailing,
         ..
       } => {
         let bounds: std::vec::Vec<std::string::String> = parameters
@@ -143,6 +199,18 @@ impl GeneratedMember {
           .map(|(index, (_, ty))| {
             std::format!("A{index}: crate::rust::assignable::Assignable<{}>", ty.rust)
           })
+          .chain(
+            trailing
+              .optional
+              .iter()
+              .enumerate()
+              .map(|(index, (_, ty))| {
+                std::format!(
+                  "O{index}: crate::rust::optional_arg::OptionalArg<'s, {}>",
+                  ty.rust
+                )
+              }),
+          )
           .collect();
         let generics = match bounds.as_slice() {
           [] => std::string::String::new(),
@@ -152,6 +220,19 @@ impl GeneratedMember {
           .iter()
           .enumerate()
           .map(|(index, (name, _))| std::format!(", {name}: &crate::rust::ex::Ex<'s, A{index}>"))
+          .chain(
+            trailing
+              .optional
+              .iter()
+              .enumerate()
+              .map(|(index, (name, _))| std::format!(", {name}: O{index}")),
+          )
+          .chain(
+            trailing
+              .rest
+              .iter()
+              .map(|(name, ty)| std::format!(", {name}: &[&crate::rust::ex::Ex<'s, {}>]", ty.rust)),
+          )
           .collect();
         std::format!(
           "fn {rust}{generics}(&self{}) -> std::result::Result<{}, crate::error::build_error::BuildError>",
@@ -159,6 +240,10 @@ impl GeneratedMember {
           ex(returns)
         )
       }
+      GeneratedMember::Index { value, .. } => std::format!(
+        "fn index(&self, index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>) -> crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<{}>>",
+        value.rust
+      ),
     }
   }
 
@@ -170,7 +255,10 @@ impl GeneratedMember {
         std::format!("block.assign_member(self, \"{dom}\", value)")
       }
       GeneratedMember::Call {
-        dom, parameters, ..
+        dom,
+        parameters,
+        trailing,
+        ..
       } => {
         let arguments: std::vec::Vec<std::string::String> = parameters
           .iter()
@@ -194,8 +282,47 @@ impl GeneratedMember {
             std::format!("&[{}].concat()", refs.join(", ")),
           ),
         };
-        std::format!("self.call_method(\"{dom}\", {arguments}, {refs})")
+        let given: std::vec::Vec<std::string::String> = trailing
+          .optional
+          .iter()
+          .map(|(name, _)| {
+            std::format!("crate::rust::optional_parts::OptionalParts::parts({name})")
+          })
+          .collect();
+        let spread = trailing.rest.as_ref().map(|(name, _)| {
+          std::format!(
+            "{name}.iter().map(|item| crate::rust::optional_parts::OptionalParts::parts(*item))"
+          )
+        });
+        match (given.as_slice(), spread) {
+          ([], std::option::Option::None) => {
+            std::format!("self.call_method(\"{dom}\", {arguments}, {refs})")
+          }
+          ([], std::option::Option::Some(spread)) => {
+            std::format!("self.call_trailing(\"{dom}\", {arguments}, {refs}, {spread})")
+          }
+          (_, std::option::Option::None) => std::format!(
+            "self.call_trailing(\"{dom}\", {arguments}, {refs}, [{}])",
+            given.join(", ")
+          ),
+          (_, std::option::Option::Some(spread)) => std::format!(
+            "self.call_trailing(\"{dom}\", {arguments}, {refs}, [{}].into_iter().chain({spread}))",
+            given.join(", ")
+          ),
+        }
       }
+      GeneratedMember::Index { .. } => std::string::String::from("self.read_index(index)"),
+    }
+  }
+
+  /// Whether a mechanism before optional and rest arguments and index reads already generated it: a read, a write,
+  /// or a call with no trailing parameter, taken or left out. A file's earlier revision lines read only these
+  /// (Scott's ruling "Earlier lines on earlier text").
+  pub fn earlier(&self) -> bool {
+    match self {
+      GeneratedMember::Read { .. } | GeneratedMember::Write { .. } => true,
+      GeneratedMember::Call { trailing, .. } => *trailing == crate::trailing::Trailing::default(),
+      GeneratedMember::Index { .. } => false,
     }
   }
 }
@@ -273,6 +400,7 @@ mod tests {
         .collect(),
       returns: ty("B", &["html"]),
       line: 9,
+      trailing: crate::trailing::Trailing::default(),
     };
     std::assert_eq!(call(&[]).doc(), "/// `self.has()` (lib.dom.d.ts line 9).\n");
     std::assert_eq!(
@@ -306,6 +434,207 @@ mod tests {
         .map(std::string::String::from)
         .into_iter()
         .collect()
+    );
+  }
+
+  #[test]
+  fn a_call_takes_optional_args_and_a_rest_slice_after_its_required_arguments() {
+    // Test: `toDataURL(a, b?, c?, ...d)` documents `b` and `c` as optional and `d` as a rest; its signature bounds `a`
+    // by `Assignable`, `b` and `c` by `OptionalArg` at their own types, and takes `d` as a slice of `R`; its body
+    // passes `a` and then the parts of `b`, `c` and each item of `d` to `call_trailing`; and it needs the areas of
+    // every type, `media` from `b` and `net` from `d`. A call with only an optional parameter passes an array of its
+    // parts, and its doc names the parameters it does not take yet; one with only a rest parameter passes its items;
+    // and one that takes none of its trailing parameters is a plain `call_method`, its doc naming them.
+    // Justification: these strings are the generated Rust; an optional argument bound at another type, or a rest
+    // passed before the optional ones, compiles a call TypeScript refuses or prints its arguments out of place, and
+    // a member gated without a trailing type's area breaks the build without that area. A doc that did not name the
+    // parameters left out would present a shortened call as the whole member.
+    let s = std::string::String::from;
+    let call =
+      |parameters: std::vec::Vec<(std::string::String, crate::mapped_type::MappedType)>,
+       trailing: crate::trailing::Trailing| super::GeneratedMember::Call {
+        rust: s("to_data_url"),
+        dom: s("toDataURL"),
+        parameters,
+        returns: ty("B", &[]),
+        line: 9,
+        trailing,
+      };
+    let full = call(
+      std::vec![(s("a"), ty("S", &[]))],
+      crate::trailing::Trailing {
+        optional: std::vec![(s("b"), ty("N", &["media"])), (s("c"), ty("S", &[]))],
+        rest: std::option::Option::Some((s("d"), ty("R", &["net"]))),
+        waiting: std::vec::Vec::new(),
+      },
+    );
+    std::assert_eq!(
+      full.doc(),
+      "/// `self.toDataURL(a, b?, c?, ...d)` (lib.dom.d.ts line 9).\n"
+    );
+    std::assert_eq!(
+      full.signature(),
+      "fn to_data_url<A0: crate::rust::assignable::Assignable<S>, O0: crate::rust::optional_arg::OptionalArg<'s, N>, O1: crate::rust::optional_arg::OptionalArg<'s, S>>(&self, a: &crate::rust::ex::Ex<'s, A0>, b: O0, c: O1, d: &[&crate::rust::ex::Ex<'s, R>]) -> std::result::Result<crate::rust::ex::Ex<'s, B>, crate::error::build_error::BuildError>"
+    );
+    std::assert_eq!(
+      full.body(),
+      "self.call_trailing(\"toDataURL\", std::vec![a.expr().clone()], a.refs(), [crate::rust::optional_parts::OptionalParts::parts(b), crate::rust::optional_parts::OptionalParts::parts(c)].into_iter().chain(d.iter().map(|item| crate::rust::optional_parts::OptionalParts::parts(*item))))"
+    );
+    std::assert_eq!(
+      full.areas(),
+      ["media", "net"]
+        .map(std::string::String::from)
+        .into_iter()
+        .collect()
+    );
+    let optional = call(
+      std::vec::Vec::new(),
+      crate::trailing::Trailing {
+        optional: std::vec![(s("b"), ty("N", &[]))],
+        rest: std::option::Option::None,
+        waiting: std::vec![s("c?"), s("...d")],
+      },
+    );
+    std::assert_eq!(
+      optional.doc(),
+      "/// `self.toDataURL(b?)` (lib.dom.d.ts line 9); it does not take `c?`, `...d` yet.\n"
+    );
+    std::assert_eq!(
+      optional.signature(),
+      "fn to_data_url<O0: crate::rust::optional_arg::OptionalArg<'s, N>>(&self, b: O0) -> std::result::Result<crate::rust::ex::Ex<'s, B>, crate::error::build_error::BuildError>"
+    );
+    std::assert_eq!(
+      optional.body(),
+      "self.call_trailing(\"toDataURL\", std::vec::Vec::new(), &[], [crate::rust::optional_parts::OptionalParts::parts(b)])"
+    );
+    let rest = call(
+      std::vec::Vec::new(),
+      crate::trailing::Trailing {
+        optional: std::vec::Vec::new(),
+        rest: std::option::Option::Some((s("d"), ty("R", &[]))),
+        waiting: std::vec::Vec::new(),
+      },
+    );
+    std::assert_eq!(
+      rest.doc(),
+      "/// `self.toDataURL(...d)` (lib.dom.d.ts line 9).\n"
+    );
+    std::assert_eq!(
+      rest.signature(),
+      "fn to_data_url(&self, d: &[&crate::rust::ex::Ex<'s, R>]) -> std::result::Result<crate::rust::ex::Ex<'s, B>, crate::error::build_error::BuildError>"
+    );
+    std::assert_eq!(
+      rest.body(),
+      "self.call_trailing(\"toDataURL\", std::vec::Vec::new(), &[], d.iter().map(|item| crate::rust::optional_parts::OptionalParts::parts(*item)))"
+    );
+    let shortened = call(
+      std::vec::Vec::new(),
+      crate::trailing::Trailing {
+        optional: std::vec::Vec::new(),
+        rest: std::option::Option::None,
+        waiting: std::vec![s("arg?")],
+      },
+    );
+    std::assert_eq!(
+      shortened.doc(),
+      "/// `self.toDataURL()` (lib.dom.d.ts line 9); it does not take `arg?` yet.\n"
+    );
+    std::assert_eq!(
+      shortened.body(),
+      "self.call_method(\"toDataURL\", std::vec::Vec::new(), &[])"
+    );
+  }
+
+  #[test]
+  fn an_index_read_is_self_at_a_number_typed_maybe_undefined() {
+    // Test: an index read of `E` (area `html`, line 5) is `index`, named `[number]` in the file's terms, a read; its
+    // doc, signature and body are `self[index]` taking a `TsNumber` and giving `OrUndefined<E>` through `read_index`;
+    // and it needs `html`.
+    // Justification: an index may be past the end, so a read typed `E` would claim a value that may be absent; and
+    // the body is the one primitive every index read ends in, so a generated one prints what `TsArray::index` does.
+    let index = super::GeneratedMember::Index {
+      value: ty("E", &["html"]),
+      line: 5,
+    };
+    std::assert_eq!(
+      (index.rust(), index.dom(), index.access()),
+      ("index", "[number]", crate::hand_access::HandAccess::Read)
+    );
+    std::assert_eq!(
+      index.doc(),
+      "/// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line 5).\n"
+    );
+    std::assert_eq!(
+      index.signature(),
+      "fn index(&self, index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>) -> crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<E>>"
+    );
+    std::assert_eq!(index.body(), "self.read_index(index)");
+    std::assert_eq!(
+      index.areas(),
+      ["html"]
+        .map(std::string::String::from)
+        .into_iter()
+        .collect()
+    );
+  }
+
+  #[test]
+  fn only_a_read_a_write_and_a_call_without_trailing_parameters_are_earlier() {
+    // Test: a read, a write and a call with no trailing parameter are earlier; a call that takes an optional
+    // parameter, one that takes a rest parameter, one that only leaves a parameter out (`waiting`), and an index read
+    // are not.
+    // Justification: the earlier mechanisms' revision lines are derived from the earlier members only, so a member
+    // this mechanism added that counted as earlier would stamp a line those mechanisms never earned, and an earlier
+    // one that did not would drop a line they did.
+    let s = std::string::String::from;
+    let call = |trailing: crate::trailing::Trailing| super::GeneratedMember::Call {
+      rust: s("f"),
+      dom: s("f"),
+      parameters: std::vec::Vec::new(),
+      returns: ty("V", &[]),
+      line: 1,
+      trailing,
+    };
+    let trailing = |optional: bool, rest: bool, waiting: bool| crate::trailing::Trailing {
+      optional: if optional {
+        std::vec![(s("a"), ty("S", &[]))]
+      } else {
+        std::vec::Vec::new()
+      },
+      rest: rest.then(|| (s("b"), ty("S", &[]))),
+      waiting: if waiting {
+        std::vec![s("c?")]
+      } else {
+        std::vec::Vec::new()
+      },
+    };
+    let read = super::GeneratedMember::Read {
+      rust: s("a"),
+      dom: s("a"),
+      ty: ty("S", &[]),
+      line: 1,
+    };
+    let write = super::GeneratedMember::Write {
+      rust: s("set_a"),
+      dom: s("a"),
+      ty: ty("S", &[]),
+      line: 1,
+    };
+    std::assert_eq!(
+      [
+        read.earlier(),
+        write.earlier(),
+        call(crate::trailing::Trailing::default()).earlier(),
+        call(trailing(true, false, false)).earlier(),
+        call(trailing(false, true, false)).earlier(),
+        call(trailing(false, false, true)).earlier(),
+        super::GeneratedMember::Index {
+          value: ty("S", &[]),
+          line: 1
+        }
+        .earlier(),
+      ],
+      [true, true, true, false, false, false, false]
     );
   }
 }

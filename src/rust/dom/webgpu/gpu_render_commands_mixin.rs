@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `GPURenderCommandsMixin`.
 #[derive(Debug)]
@@ -26,6 +27,40 @@ impl crate::rust::non_null::NonNull for GpuRenderCommandsMixin {}
 /// The generated members of `GPURenderCommandsMixin`, for every value whose type extends it. Call one by its full path
 /// (`GpuRenderCommandsMixinMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait GpuRenderCommandsMixinMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.draw(vertex_count, instance_count?, first_vertex?, first_instance?)` (lib.dom.d.ts line 15997).
+  fn draw<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    vertex_count: &crate::rust::ex::Ex<'s, A0>,
+    instance_count: O0,
+    first_vertex: O1,
+    first_instance: O2,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.drawIndexed(index_count, instance_count?, first_index?, base_vertex?, first_instance?)` (lib.dom.d.ts line 15999).
+  fn draw_indexed<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O3: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    index_count: &crate::rust::ex::Ex<'s, A0>,
+    instance_count: O0,
+    first_index: O1,
+    base_vertex: O2,
+    first_instance: O3,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.drawIndexedIndirect(indirect_buffer, indirect_offset)` (lib.dom.d.ts line 16001).
   fn draw_indexed_indirect<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
@@ -50,6 +85,22 @@ pub trait GpuRenderCommandsMixinMembers<'s>: crate::rust::member_seal::MemberSea
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.setIndexBuffer(buffer, index_format, offset?, size?)` (lib.dom.d.ts line 16005).
+  fn set_index_buffer<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_index_format::GpuIndexFormat>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    buffer: &crate::rust::ex::Ex<'s, A0>,
+    index_format: &crate::rust::ex::Ex<'s, A1>,
+    offset: O0,
+    size: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.setPipeline(pipeline)` (lib.dom.d.ts line 16007).
   fn set_pipeline<
     A0: crate::rust::assignable::Assignable<
@@ -58,6 +109,24 @@ pub trait GpuRenderCommandsMixinMembers<'s>: crate::rust::member_seal::MemberSea
   >(
     &self,
     pipeline: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setVertexBuffer(slot, buffer, offset?, size?)` (lib.dom.d.ts line 16009).
+  fn set_vertex_buffer<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    slot: &crate::rust::ex::Ex<'s, A0>,
+    buffer: &crate::rust::ex::Ex<'s, A1>,
+    offset: O0,
+    size: O1,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -71,6 +140,61 @@ impl<
     >,
 > GpuRenderCommandsMixinMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn draw<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    vertex_count: &crate::rust::ex::Ex<'s, A0>,
+    instance_count: O0,
+    first_vertex: O1,
+    first_instance: O2,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "draw",
+      std::vec![vertex_count.expr().clone()],
+      vertex_count.refs(),
+      [
+        crate::rust::optional_parts::OptionalParts::parts(instance_count),
+        crate::rust::optional_parts::OptionalParts::parts(first_vertex),
+        crate::rust::optional_parts::OptionalParts::parts(first_instance),
+      ],
+    )
+  }
+  fn draw_indexed<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O3: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    index_count: &crate::rust::ex::Ex<'s, A0>,
+    instance_count: O0,
+    first_index: O1,
+    base_vertex: O2,
+    first_instance: O3,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "drawIndexed",
+      std::vec![index_count.expr().clone()],
+      index_count.refs(),
+      [
+        crate::rust::optional_parts::OptionalParts::parts(instance_count),
+        crate::rust::optional_parts::OptionalParts::parts(first_index),
+        crate::rust::optional_parts::OptionalParts::parts(base_vertex),
+        crate::rust::optional_parts::OptionalParts::parts(first_instance),
+      ],
+    )
+  }
   fn draw_indexed_indirect<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
     A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
@@ -111,6 +235,31 @@ impl<
       &[indirect_buffer.refs(), indirect_offset.refs()].concat(),
     )
   }
+  fn set_index_buffer<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_index_format::GpuIndexFormat>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    buffer: &crate::rust::ex::Ex<'s, A0>,
+    index_format: &crate::rust::ex::Ex<'s, A1>,
+    offset: O0,
+    size: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "setIndexBuffer",
+      std::vec![buffer.expr().clone(), index_format.expr().clone()],
+      &[buffer.refs(), index_format.refs()].concat(),
+      [
+        crate::rust::optional_parts::OptionalParts::parts(offset),
+        crate::rust::optional_parts::OptionalParts::parts(size),
+      ],
+    )
+  }
   fn set_pipeline<
     A0: crate::rust::assignable::Assignable<
         crate::rust::dom::webgpu::gpu_render_pipeline::GpuRenderPipeline,
@@ -126,6 +275,33 @@ impl<
       "setPipeline",
       std::vec![pipeline.expr().clone()],
       pipeline.refs(),
+    )
+  }
+  fn set_vertex_buffer<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    slot: &crate::rust::ex::Ex<'s, A0>,
+    buffer: &crate::rust::ex::Ex<'s, A1>,
+    offset: O0,
+    size: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "setVertexBuffer",
+      std::vec![slot.expr().clone(), buffer.expr().clone()],
+      &[slot.refs(), buffer.refs()].concat(),
+      [
+        crate::rust::optional_parts::OptionalParts::parts(offset),
+        crate::rust::optional_parts::OptionalParts::parts(size),
+      ],
     )
   }
 }

@@ -8,6 +8,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 impl
   crate::rust::extends::Extends<
@@ -359,6 +360,26 @@ pub trait HtmlElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.showPopover(options?)` (lib.dom.d.ts line 17879).
+  fn show_popover<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::show_popover_options::ShowPopoverOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.togglePopover()` (lib.dom.d.ts line 17885); it does not take `options?` yet.
+  fn toggle_popover(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::html_element::HtmlElement>>
@@ -682,5 +703,32 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::html_element::HtmlElement
     crate::error::build_error::BuildError,
   > {
     self.call_method("hidePopover", std::vec::Vec::new(), &[])
+  }
+  fn show_popover<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::show_popover_options::ShowPopoverOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "showPopover",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn toggle_popover(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("togglePopover", std::vec::Vec::new(), &[])
   }
 }

@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `Blob`.
 #[derive(Debug)]
@@ -51,6 +52,20 @@ pub trait BlobMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.slice(start?, end?, content_type?)` (lib.dom.d.ts line 5068).
+  fn slice<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    start: O0,
+    end: O1,
+    content_type: O2,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::files_storage::blob::Blob>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::files_storage::blob::Blob>>
@@ -71,5 +86,29 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::files_storage::blob:
     crate::error::build_error::BuildError,
   > {
     self.read_member("type")
+  }
+  fn slice<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    start: O0,
+    end: O1,
+    content_type: O2,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::files_storage::blob::Blob>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "slice",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(start),
+        crate::rust::optional_parts::OptionalParts::parts(end),
+        crate::rust::optional_parts::OptionalParts::parts(content_type),
+      ],
+    )
   }
 }

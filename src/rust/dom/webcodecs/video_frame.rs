@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `VideoFrame`.
 #[derive(Debug)]
@@ -119,6 +120,19 @@ pub trait VideoFrameMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.allocationSize(options?)` (lib.dom.d.ts line 38037).
+  fn allocation_size<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webcodecs::video_frame_copy_to_options::VideoFrameCopyToOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.close()` (lib.dom.d.ts line 38049).
   fn close(
     &self,
@@ -221,6 +235,25 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webcodecs::video_fra
     crate::error::build_error::BuildError,
   > {
     self.read_member("visibleRect")
+  }
+  fn allocation_size<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webcodecs::video_frame_copy_to_options::VideoFrameCopyToOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "allocationSize",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
   }
   fn close(
     &self,

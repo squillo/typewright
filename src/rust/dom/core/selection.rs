@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `Selection`.
 #[derive(Debug)]
@@ -102,6 +103,20 @@ pub trait SelectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.collapse(node, offset?)` (lib.dom.d.ts line 34972).
+  fn collapse<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    node: &crate::rust::ex::Ex<'s, A0>,
+    offset: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.collapseToEnd()` (lib.dom.d.ts line 34978).
   fn collapse_to_end(
     &self,
@@ -114,6 +129,18 @@ pub trait SelectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.containsNode(node, allow_partial_containment?)` (lib.dom.d.ts line 34990).
+  fn contains_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_boolean::TsBoolean>,
+  >(
+    &self,
+    node: &crate::rust::ex::Ex<'s, A0>,
+    allow_partial_containment: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
   /// `self.deleteFromDocument()` (lib.dom.d.ts line 34996).
@@ -130,12 +157,38 @@ pub trait SelectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.extend(node, offset?)` (lib.dom.d.ts line 35008).
+  fn extend<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    node: &crate::rust::ex::Ex<'s, A0>,
+    offset: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getRangeAt(index)` (lib.dom.d.ts line 35020).
   fn get_range_at<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
     index: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.modify(alter?, direction?, granularity?)` (lib.dom.d.ts line 35026).
+  fn modify<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    alter: O0,
+    direction: O1,
+    granularity: O2,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.removeAllRanges()` (lib.dom.d.ts line 35032).
@@ -175,6 +228,20 @@ pub trait SelectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     anchor_offset: &crate::rust::ex::Ex<'s, A1>,
     focus_node: &crate::rust::ex::Ex<'s, A2>,
     focus_offset: &crate::rust::ex::Ex<'s, A3>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setPosition(node, offset?)` (lib.dom.d.ts line 35056).
+  fn set_position<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    node: &crate::rust::ex::Ex<'s, A0>,
+    offset: O0,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -264,6 +331,26 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::selection::Sel
   > {
     self.call_method("addRange", std::vec![range.expr().clone()], range.refs())
   }
+  fn collapse<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    node: &crate::rust::ex::Ex<'s, A0>,
+    offset: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "collapse",
+      std::vec![node.expr().clone()],
+      node.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(offset)],
+    )
+  }
   fn collapse_to_end(
     &self,
   ) -> std::result::Result<
@@ -279,6 +366,26 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::selection::Sel
     crate::error::build_error::BuildError,
   > {
     self.call_method("collapseToStart", std::vec::Vec::new(), &[])
+  }
+  fn contains_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_boolean::TsBoolean>,
+  >(
+    &self,
+    node: &crate::rust::ex::Ex<'s, A0>,
+    allow_partial_containment: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "containsNode",
+      std::vec![node.expr().clone()],
+      node.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(
+        allow_partial_containment,
+      )],
+    )
   }
   fn delete_from_document(
     &self,
@@ -296,6 +403,24 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::selection::Sel
   > {
     self.call_method("empty", std::vec::Vec::new(), &[])
   }
+  fn extend<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    node: &crate::rust::ex::Ex<'s, A0>,
+    offset: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "extend",
+      std::vec![node.expr().clone()],
+      node.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(offset)],
+    )
+  }
   fn get_range_at<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
     index: &crate::rust::ex::Ex<'s, A0>,
@@ -304,6 +429,30 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::selection::Sel
     crate::error::build_error::BuildError,
   > {
     self.call_method("getRangeAt", std::vec![index.expr().clone()], index.refs())
+  }
+  fn modify<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    alter: O0,
+    direction: O1,
+    granularity: O2,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "modify",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(alter),
+        crate::rust::optional_parts::OptionalParts::parts(direction),
+        crate::rust::optional_parts::OptionalParts::parts(granularity),
+      ],
+    )
   }
   fn remove_all_ranges(
     &self,
@@ -367,6 +516,26 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::selection::Sel
         focus_offset.refs(),
       ]
       .concat(),
+    )
+  }
+  fn set_position<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    node: &crate::rust::ex::Ex<'s, A0>,
+    offset: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "setPosition",
+      std::vec![node.expr().clone()],
+      node.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(offset)],
     )
   }
   fn to_string(

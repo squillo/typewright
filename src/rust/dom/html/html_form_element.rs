@@ -7,6 +7,8 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
 
 /// The DOM's `HTMLFormElement`.
 #[derive(Debug)]
@@ -301,6 +303,19 @@ pub trait HtmlFormElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.requestSubmit(submitter?)` (lib.dom.d.ts line 18192).
+  fn request_submit<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<crate::rust::html_element::HtmlElement>,
+      >,
+  >(
+    &self,
+    submitter: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.reset()` (lib.dom.d.ts line 18198).
   fn reset(
     &self,
@@ -315,6 +330,11 @@ pub trait HtmlFormElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line 18209).
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::element::Element>>;
 }
 
 impl<
@@ -547,6 +567,25 @@ impl<
   > {
     self.call_method("reportValidity", std::vec::Vec::new(), &[])
   }
+  fn request_submit<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<crate::rust::html_element::HtmlElement>,
+      >,
+  >(
+    &self,
+    submitter: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "requestSubmit",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(submitter)],
+    )
+  }
   fn reset(
     &self,
   ) -> std::result::Result<
@@ -562,5 +601,12 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("submit", std::vec::Vec::new(), &[])
+  }
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::element::Element>>
+  {
+    self.read_index(index)
   }
 }

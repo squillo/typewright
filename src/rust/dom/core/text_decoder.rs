@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `TextDecoder`.
 #[derive(Debug)]
@@ -35,5 +36,30 @@ impl crate::rust::instance_class::InstanceClass for TextDecoder {
         crate::domain::ts_module::lib_class::LibClass::TextDecoder,
       ),
     )
+  }
+}
+
+/// The generated members of `TextDecoder`, for every value whose type extends it. Call one by its full path
+/// (`TextDecoderMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait TextDecoderMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.decode()` (lib.dom.d.ts line 36433); it does not take `input?`, `options?` yet.
+  fn decode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::text_decoder::TextDecoder>>
+  TextDecoderMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn decode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("decode", std::vec::Vec::new(), &[])
   }
 }

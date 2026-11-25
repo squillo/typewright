@@ -21,6 +21,11 @@
 //! member code in `MemberCode::constants`; a hand marker's close its members file, whose history then carries the
 //! `constant_line`. They need no gate: a constant names only the core's `DomConstant`.
 //!
+//! Each owner's items are also rendered without the members of the optional and rest arguments and index reads
+//! mechanisms, into `MemberCode::earlier`: its trait from its earlier members (`GeneratedMember::earlier`) and the
+//! inherent methods its earlier members settle. A hand members file's earlier revision lines are derived from that
+//! text, and only the lines of those two mechanisms from all of it (Scott's ruling "Earlier lines on earlier text").
+//!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
@@ -31,6 +36,7 @@
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): each buildable dictionary's member code ends with its `dictionary_builder`, gated against its own area's closure.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): the places that are type aliases are the literal types, and a hand members file that names one carries the `literal_enum_line`.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): every place's constants are rendered into `MemberCode::constants`; a hand marker's close its members file, with the `constant_line`; a test, appended LAST.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Earlier lines on earlier text"): each owner's items without those mechanisms' members go to `MemberCode::earlier`, a dictionary's builder included; a hand members file's (c)-3, FnN, dictionaries and literal enums lines are derived from them, and its `trailing_line` from all its items; two tests, appended LAST.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -156,6 +162,23 @@ pub fn member_files(
       .push_str(&crate::render_member_trait::render_member_trait(
         owner, &name, path, &gated,
       ));
+    let earlier: std::vec::Vec<(
+      crate::generated_member::GeneratedMember,
+      std::collections::BTreeSet<std::string::String>,
+    )> = gated
+      .iter()
+      .filter(|(member, _)| member.earlier())
+      .cloned()
+      .collect();
+    if !earlier.is_empty() {
+      code
+        .earlier
+        .entry(std::string::String::from(*owner))
+        .or_default()
+        .push_str(&crate::render_member_trait::render_member_trait(
+          owner, &name, path, &earlier,
+        ));
+    }
     let module = match (area, path.rsplit_once("::")) {
       (std::option::Option::Some(_), std::option::Option::Some((module, _))) => {
         std::string::String::from(module)
@@ -167,13 +190,21 @@ pub fn member_files(
     };
     prelude.push((area_of(owner), std::format!("{module}::{name}")));
   }
-  for (marker, owners) in &reach {
+  for ((marker, owners), only_earlier) in reach
+    .iter()
+    .flat_map(|reached| [(reached, false), (reached, true)])
+  {
     let mut by_name: std::collections::BTreeMap<
       &str,
       std::vec::Vec<(&str, &crate::generated_member::GeneratedMember)>,
     > = std::collections::BTreeMap::new();
     for owner in owners {
-      for member in kept.get(owner.as_str()).into_iter().flatten() {
+      for member in kept
+        .get(owner.as_str())
+        .into_iter()
+        .flatten()
+        .filter(|member| !only_earlier || member.earlier())
+      {
         by_name
           .entry(member.rust())
           .or_default()
@@ -210,9 +241,13 @@ pub fn member_files(
       ));
     }
     let text = crate::render_shared_members::render_shared_members(&places[*marker].0, &shared);
+    let target = if only_earlier {
+      &mut code.earlier
+    } else {
+      &mut code.items
+    };
     if !text.is_empty() {
-      code
-        .items
+      target
         .entry(std::string::String::from(*marker))
         .or_default()
         .push_str(&text);
@@ -229,6 +264,11 @@ pub fn member_files(
     );
     code
       .items
+      .entry(owner.clone())
+      .or_default()
+      .push_str(&builder);
+    code
+      .earlier
       .entry(owner.clone())
       .or_default()
       .push_str(&builder);
@@ -269,9 +309,10 @@ pub fn member_files(
     } else {
       "//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.\n"
     };
-    let items = edges
-      + &code.items.remove(&marker.lib).unwrap_or_default()
-      + &code.constants.remove(&marker.lib).unwrap_or_default();
+    let constants = code.constants.remove(&marker.lib).unwrap_or_default();
+    let earlier =
+      edges.clone() + &code.earlier.remove(&marker.lib).unwrap_or_default() + &constants;
+    let items = edges + &code.items.remove(&marker.lib).unwrap_or_default() + &constants;
     if !items.is_empty() {
       let line = dom
         .interfaces
@@ -284,12 +325,13 @@ pub fn member_files(
           &marker.lib,
           &places[&marker.lib].0,
           line,
-          &(std::string::String::from(crate::assignable_line::assignable_line(&items))
+          &(std::string::String::from(crate::assignable_line::assignable_line(&earlier))
             + edges_line
-            + crate::function_line::function_line(&items)
-            + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)
-            + crate::literal_enum_line::literal_enum_line(&items, &literal_paths, false)
-            + crate::constant_line::constant_line(&items)),
+            + crate::function_line::function_line(&earlier)
+            + crate::dictionary_line::dictionary_line(&earlier, &dictionary_paths)
+            + crate::literal_enum_line::literal_enum_line(&earlier, &literal_paths, false)
+            + crate::constant_line::constant_line(&items)
+            + crate::trailing_line::trailing_line(&items)),
         ) + &items,
       ));
     }
@@ -633,5 +675,135 @@ mod tests {
         )
       )]
     );
+  }
+
+  const EARLIER: &str = "interface Opts { quick?: boolean; }\ndeclare var d: D;\ninterface Probe { readonly id: string; focus(options?: Opts): void; [index: number]: string; }\ninterface Fresh { scroll(x?: number): void; }\ninterface One { readonly size: number; go(x?: number): void; }\ninterface Two { readonly size: number; go(x?: number): void; }\ninterface Both extends One, Two { }\ninterface Hand { readonly title: string; pick(token: string, callback: (value: string) => void, options?: Opts): void; }\n";
+
+  fn earlier_code() -> crate::member_code::MemberCode {
+    let dom = match crate::parse_declarations::parse_declarations(EARLIER) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let surface = crate::hand_surface::HandSurface {
+      markers: std::vec![crate::hand_marker::HandMarker {
+        name: std::string::String::from("HandMarker"),
+        lib: std::string::String::from("Hand"),
+        spelling: crate::hand_spelling::HandSpelling::Absent,
+        extends: std::vec::Vec::new(),
+        file: std::string::String::from("src/rust/hand.rs"),
+      }],
+      ..crate::hand_surface::HandSurface::default()
+    };
+    let mut places = std::collections::BTreeMap::new();
+    for lib in ["Opts", "Probe", "Fresh", "One", "Two", "Both"] {
+      places.insert(
+        std::string::String::from(lib),
+        (
+          std::format!(
+            "crate::rust::dom::core::{}::{lib}",
+            crate::fold_member_name::fold_member_name(lib)
+          ),
+          std::option::Option::Some(std::string::String::from("core")),
+        ),
+      );
+    }
+    places.insert(
+      std::string::String::from("Hand"),
+      (
+        std::string::String::from("crate::rust::hand::HandMarker"),
+        std::option::Option::None,
+      ),
+    );
+    let lines: std::vec::Vec<&str> = EARLIER.lines().collect();
+    match super::member_files(
+      &dom,
+      &lines,
+      &exclusions,
+      &surface,
+      &places,
+      &std::collections::BTreeMap::new(),
+      &std::collections::BTreeSet::from([std::string::String::from("Opts")]),
+    ) {
+      std::result::Result::Ok(code) => code,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    }
+  }
+
+  #[test]
+  fn an_owners_earlier_items_leave_out_its_trailing_calls_and_index_read() {
+    // Test: `Probe`'s items hold `id`, `focus` (an optional argument) and `index`, and its earlier items `id` alone;
+    // `Fresh`, whose one call takes an optional argument, has items and no earlier items; `Both` gets the inherent
+    // `size` and `go` that `One` and `Two` share in its items, and only `size` in its earlier items, since neither
+    // `go` is earlier; and the dictionary `Opts`'s earlier items are its items, its reads and its builder.
+    // Justification: a file's earlier revision lines are derived from its earlier items (Scott's ruling "Earlier
+    // lines on earlier text"), so a member this mechanism added that stayed in them would stamp a line its mechanism
+    // never earned, and a marker with no earlier member must not claim the (c)-2 members line.
+    let code = earlier_code();
+    let probe = code.items.get("Probe").cloned().unwrap_or_default();
+    std::assert!(
+      probe.contains("fn id(") && probe.contains("fn focus<") && probe.contains("fn index("),
+      "{probe}"
+    );
+    let earlier = code.earlier.get("Probe").cloned().unwrap_or_default();
+    std::assert!(
+      earlier.contains("fn id(") && !earlier.contains("fn focus") && !earlier.contains("fn index("),
+      "{earlier}"
+    );
+    std::assert!(
+      code.items.contains_key("Fresh") && !code.earlier.contains_key("Fresh"),
+      "{:?}",
+      code.earlier.keys()
+    );
+    let both = code.items.get("Both").cloned().unwrap_or_default();
+    std::assert!(
+      both.contains("pub fn size(") && both.contains("pub fn go<"),
+      "{both}"
+    );
+    let both = code.earlier.get("Both").cloned().unwrap_or_default();
+    std::assert!(
+      both.contains("pub fn size(") && !both.contains("fn go"),
+      "{both}"
+    );
+    std::assert_eq!(code.earlier.get("Opts"), code.items.get("Opts"));
+  }
+
+  #[test]
+  fn a_hand_members_files_earlier_lines_come_from_its_earlier_items() {
+    // Test: the hand `Hand` (line 8) has the earlier read `title` and `pick`, which takes a `string` (`Assignable`),
+    // a callback (`Fn1`) and the optional dictionary `Opts`. Its members file names all three, yet its history is
+    // the optional and rest arguments line alone: no (c)-3, FnN or dictionaries line, since its earlier items name
+    // none of them.
+    // Justification: those mechanisms never changed this file; a line derived from all its items would claim an edit
+    // they never made (Scott's ruling "Earlier lines on earlier text").
+    let code = earlier_code();
+    let [(file, text)] = code.hand_files.as_slice() else {
+      std::panic!("{:?}", code.hand_files)
+    };
+    std::assert_eq!(file, "hand");
+    std::assert!(
+      text.starts_with(&crate::render_members_doc::render_members_doc(
+        "Hand",
+        "crate::rust::hand::HandMarker",
+        8,
+        crate::trailing_line::trailing_line("self.call_trailing(")
+      )),
+      "{text}"
+    );
+    std::assert!(
+      [
+        "fn pick<",
+        "crate::rust::assignable::Assignable<",
+        "crate::rust::fn1::Fn1<",
+        "crate::rust::dom::core::opts::Opts",
+      ]
+      .iter()
+      .all(|named| text.contains(named)),
+      "{text}"
+    );
+    std::assert!(!text.contains("TW-7 (c) dictionaries"), "{text}");
   }
 }

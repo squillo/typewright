@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `Range`.
 #[derive(Debug)]
@@ -63,6 +64,14 @@ pub trait RangeMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::range::Range>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.collapse(to_start?)` (lib.dom.d.ts line 30056).
+  fn collapse<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_boolean::TsBoolean>>(
+    &self,
+    to_start: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.compareBoundaryPoints(how, source_range)` (lib.dom.d.ts line 30062).
@@ -264,6 +273,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::range::Range>>
     crate::error::build_error::BuildError,
   > {
     self.call_method("cloneRange", std::vec::Vec::new(), &[])
+  }
+  fn collapse<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_boolean::TsBoolean>,
+  >(
+    &self,
+    to_start: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "collapse",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(to_start)],
+    )
   }
   fn compare_boundary_points<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,

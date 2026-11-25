@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `DOMMatrix`.
 #[derive(Debug)]
@@ -424,10 +425,144 @@ pub trait DomMatrixMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.multiplySelf(other?)` (lib.dom.d.ts line 11491).
+  fn multiply_self<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::dom_matrix_init::DomMatrixInit,
+      >,
+  >(
+    &self,
+    other: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.preMultiplySelf(other?)` (lib.dom.d.ts line 11497).
+  fn pre_multiply_self<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::dom_matrix_init::DomMatrixInit,
+      >,
+  >(
+    &self,
+    other: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.rotateAxisAngleSelf(x?, y?, z?, angle?)` (lib.dom.d.ts line 11503).
+  fn rotate_axis_angle_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O3: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: O0,
+    y: O1,
+    z: O2,
+    angle: O3,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.rotateFromVectorSelf(x?, y?)` (lib.dom.d.ts line 11509).
+  fn rotate_from_vector_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: O0,
+    y: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.rotateSelf(rot_x?, rot_y?, rot_z?)` (lib.dom.d.ts line 11515).
+  fn rotate_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    rot_x: O0,
+    rot_y: O1,
+    rot_z: O2,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scale3dSelf(scale?, origin_x?, origin_y?, origin_z?)` (lib.dom.d.ts line 11521).
+  fn scale_3d_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O3: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    scale: O0,
+    origin_x: O1,
+    origin_y: O2,
+    origin_z: O3,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scaleSelf(scale_x?, scale_y?, scale_z?, origin_x?, origin_y?, origin_z?)` (lib.dom.d.ts line 11527).
+  fn scale_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O3: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O4: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O5: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    scale_x: O0,
+    scale_y: O1,
+    scale_z: O2,
+    origin_x: O3,
+    origin_y: O4,
+    origin_z: O5,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.setMatrixValue(transform_list)` (lib.dom.d.ts line 11533).
   fn set_matrix_value<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
     transform_list: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.skewXSelf(sx?)` (lib.dom.d.ts line 11539).
+  fn skew_x_self<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>>(
+    &self,
+    sx: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.skewYSelf(sy?)` (lib.dom.d.ts line 11545).
+  fn skew_y_self<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>>(
+    &self,
+    sy: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.translateSelf(tx?, ty?, tz?)` (lib.dom.d.ts line 11551).
+  fn translate_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    tx: O0,
+    ty: O1,
+    tz: O2,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
     crate::error::build_error::BuildError,
@@ -863,6 +998,176 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_matrix::Do
   > {
     self.call_method("invertSelf", std::vec::Vec::new(), &[])
   }
+  fn multiply_self<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::dom_matrix_init::DomMatrixInit,
+      >,
+  >(
+    &self,
+    other: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "multiplySelf",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(other)],
+    )
+  }
+  fn pre_multiply_self<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::dom_matrix_init::DomMatrixInit,
+      >,
+  >(
+    &self,
+    other: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "preMultiplySelf",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(other)],
+    )
+  }
+  fn rotate_axis_angle_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O3: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: O0,
+    y: O1,
+    z: O2,
+    angle: O3,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "rotateAxisAngleSelf",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(x),
+        crate::rust::optional_parts::OptionalParts::parts(y),
+        crate::rust::optional_parts::OptionalParts::parts(z),
+        crate::rust::optional_parts::OptionalParts::parts(angle),
+      ],
+    )
+  }
+  fn rotate_from_vector_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: O0,
+    y: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "rotateFromVectorSelf",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(x),
+        crate::rust::optional_parts::OptionalParts::parts(y),
+      ],
+    )
+  }
+  fn rotate_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    rot_x: O0,
+    rot_y: O1,
+    rot_z: O2,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "rotateSelf",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(rot_x),
+        crate::rust::optional_parts::OptionalParts::parts(rot_y),
+        crate::rust::optional_parts::OptionalParts::parts(rot_z),
+      ],
+    )
+  }
+  fn scale_3d_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O3: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    scale: O0,
+    origin_x: O1,
+    origin_y: O2,
+    origin_z: O3,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "scale3dSelf",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(scale),
+        crate::rust::optional_parts::OptionalParts::parts(origin_x),
+        crate::rust::optional_parts::OptionalParts::parts(origin_y),
+        crate::rust::optional_parts::OptionalParts::parts(origin_z),
+      ],
+    )
+  }
+  fn scale_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O3: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O4: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O5: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    scale_x: O0,
+    scale_y: O1,
+    scale_z: O2,
+    origin_x: O3,
+    origin_y: O4,
+    origin_z: O5,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "scaleSelf",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(scale_x),
+        crate::rust::optional_parts::OptionalParts::parts(scale_y),
+        crate::rust::optional_parts::OptionalParts::parts(scale_z),
+        crate::rust::optional_parts::OptionalParts::parts(origin_x),
+        crate::rust::optional_parts::OptionalParts::parts(origin_y),
+        crate::rust::optional_parts::OptionalParts::parts(origin_z),
+      ],
+    )
+  }
   fn set_matrix_value<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
     transform_list: &crate::rust::ex::Ex<'s, A0>,
@@ -874,6 +1179,62 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_matrix::Do
       "setMatrixValue",
       std::vec![transform_list.expr().clone()],
       transform_list.refs(),
+    )
+  }
+  fn skew_x_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    sx: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "skewXSelf",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(sx)],
+    )
+  }
+  fn skew_y_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    sy: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "skewYSelf",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(sy)],
+    )
+  }
+  fn translate_self<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O2: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    tx: O0,
+    ty: O1,
+    tz: O2,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix::DomMatrix>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "translateSelf",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(tx),
+        crate::rust::optional_parts::OptionalParts::parts(ty),
+        crate::rust::optional_parts::OptionalParts::parts(tz),
+      ],
     )
   }
 }

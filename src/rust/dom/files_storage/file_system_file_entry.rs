@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `FileSystemFileEntry`.
 #[derive(Debug)]
@@ -35,6 +36,74 @@ impl crate::rust::instance_class::InstanceClass for FileSystemFileEntry {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::FileSystemFileEntry,
       ),
+    )
+  }
+}
+
+/// The generated members of `FileSystemFileEntry`, for every value whose type extends it. Call one by its full path
+/// (`FileSystemFileEntryMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait FileSystemFileEntryMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.file(success_callback, error_callback?)` (lib.dom.d.ts line 14738).
+  fn file<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::files_storage::file::File,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::core::dom_exception::DomException,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    success_callback: &crate::rust::ex::Ex<'s, A0>,
+    error_callback: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::files_storage::file_system_file_entry::FileSystemFileEntry,
+    >,
+> FileSystemFileEntryMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn file<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::files_storage::file::File,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::core::dom_exception::DomException,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    success_callback: &crate::rust::ex::Ex<'s, A0>,
+    error_callback: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "file",
+      std::vec![success_callback.expr().clone()],
+      success_callback.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(
+        error_callback,
+      )],
     )
   }
 }

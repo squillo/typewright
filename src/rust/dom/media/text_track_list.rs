@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
 
 /// The DOM's `TextTrackList`.
 #[derive(Debug)]
@@ -149,6 +150,14 @@ pub trait TextTrackListMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line 36843).
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::dom::media::text_track::TextTrack>,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::text_track_list::TextTrackList>>
@@ -269,5 +278,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::text_track_li
     crate::error::build_error::BuildError,
   > {
     self.call_method("getTrackById", std::vec![id.expr().clone()], id.refs())
+  }
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::dom::media::text_track::TextTrack>,
+  > {
+    self.read_index(index)
   }
 }

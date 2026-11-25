@@ -10,6 +10,7 @@
 //! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::document::Document
@@ -457,6 +458,26 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.caretPositionFromPoint(x, y, options?)` (lib.dom.d.ts line 12875).
+  fn caret_position_from_point<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::caret_position_from_point_options::CaretPositionFromPointOptions,
+      >,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::caret_position::CaretPosition>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.close()` (lib.dom.d.ts line 12893).
   fn close(
     &self,
@@ -511,6 +532,18 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.createNodeIterator(root, what_to_show?)` (lib.dom.d.ts line 13029); it does not take `filter?` yet.
+  fn create_node_iterator<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    root: &crate::rust::ex::Ex<'s, A0>,
+    what_to_show: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node_iterator::NodeIterator>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.createProcessingInstruction(target, data)` (lib.dom.d.ts line 13035).
   fn create_processing_instruction<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
@@ -536,6 +569,18 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     data: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::text::Text>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createTreeWalker(root, what_to_show?)` (lib.dom.d.ts line 13053); it does not take `filter?` yet.
+  fn create_tree_walker<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    root: &crate::rust::ex::Ex<'s, A0>,
+    what_to_show: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::tree_walker::TreeWalker>,
     crate::error::build_error::BuildError,
   >;
   /// `self.exitPointerLock()` (lib.dom.d.ts line 13078).
@@ -571,6 +616,14 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.startViewTransition()` (lib.dom.d.ts line 13182); it does not take `callback_options?` yet.
+  #[cfg(feature = "dom-animation")]
+  fn start_view_transition(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::animation::view_transition::ViewTransition>,
     crate::error::build_error::BuildError,
   >;
 }
@@ -1023,6 +1076,32 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.read_member("visibilityState")
   }
+  fn caret_position_from_point<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::caret_position_from_point_options::CaretPositionFromPointOptions,
+      >,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::caret_position::CaretPosition>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "caretPositionFromPoint",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
   fn close(
     &self,
   ) -> std::result::Result<
@@ -1095,6 +1174,26 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.call_method("createDocumentFragment", std::vec::Vec::new(), &[])
   }
+  fn create_node_iterator<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    root: &crate::rust::ex::Ex<'s, A0>,
+    what_to_show: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node_iterator::NodeIterator>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createNodeIterator",
+      std::vec![root.expr().clone()],
+      root.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(
+        what_to_show,
+      )],
+    )
+  }
   fn create_processing_instruction<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
     A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
@@ -1131,6 +1230,26 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
       "createTextNode",
       std::vec![data.expr().clone()],
       data.refs(),
+    )
+  }
+  fn create_tree_walker<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    root: &crate::rust::ex::Ex<'s, A0>,
+    what_to_show: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::tree_walker::TreeWalker>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createTreeWalker",
+      std::vec![root.expr().clone()],
+      root.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(
+        what_to_show,
+      )],
     )
   }
   fn exit_pointer_lock(
@@ -1177,6 +1296,15 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
     crate::error::build_error::BuildError,
   > {
     self.call_method("hasFocus", std::vec::Vec::new(), &[])
+  }
+  #[cfg(feature = "dom-animation")]
+  fn start_view_transition(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::animation::view_transition::ViewTransition>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("startViewTransition", std::vec::Vec::new(), &[])
   }
 }
 

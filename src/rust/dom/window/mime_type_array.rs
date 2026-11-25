@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
 
 /// The DOM's `MimeTypeArray`.
 #[derive(Debug)]
@@ -30,5 +31,32 @@ impl crate::rust::instance_class::InstanceClass for MimeTypeArray {
         crate::domain::ts_module::lib_class::LibClass::MimeTypeArray,
       ),
     )
+  }
+}
+
+/// The generated members of `MimeTypeArray`, for every value whose type extends it. Call one by its full path
+/// (`MimeTypeArrayMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MimeTypeArrayMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line 25000).
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::dom::window::mime_type::MimeType>,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::mime_type_array::MimeTypeArray>>
+  MimeTypeArrayMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::dom::window::mime_type::MimeType>,
+  > {
+    self.read_index(index)
   }
 }

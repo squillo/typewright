@@ -327,3 +327,31 @@ reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads
 owner = "Attr"
 member = "textContent"
 reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads script"
+
+[[call]]
+owner = "Element"
+member = "toggleAttribute"
+reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads script"
+
+# Script and navigation sinks a later mechanism would open (TW-7 (c) optional and rest arguments, Scott's ruling
+# "Exclude and pre-list"): each waits today only on a union, so each is listed before that mechanism lands.
+
+[[call]]
+owner = "WindowOrWorkerGlobalScope"
+member = "setTimeout"
+reason = "a script sink: a string `TimerHandler` is compiled and run as script"
+
+[[call]]
+owner = "WindowOrWorkerGlobalScope"
+member = "setInterval"
+reason = "a script sink: a string `TimerHandler` is compiled and run as script"
+
+[[call]]
+owner = "Worklet"
+member = "addModule"
+reason = "a script-loading sink: the module at the URL is fetched and run"
+
+[[call]]
+owner = "Navigation"
+member = "navigate"
+reason = "a navigation sink: the page goes to any URL, as a `location.href` write does"

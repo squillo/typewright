@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `TransformStreamDefaultController`.
 #[derive(Debug)]
@@ -46,6 +47,20 @@ pub trait TransformStreamDefaultControllerMembers<'s>:
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.enqueue()` (lib.dom.d.ts line 37140); it does not take `chunk?` yet.
+  fn enqueue(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.error()` (lib.dom.d.ts line 37146); it does not take `reason?` yet.
+  fn error(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.terminate()` (lib.dom.d.ts line 37152).
   fn terminate(
     &self,
@@ -58,6 +73,12 @@ pub trait TransformStreamDefaultControllerMembers<'s>:
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::streams::transform_stream_default_controller::TransformStreamDefaultController>> TransformStreamDefaultControllerMembers<'s> for crate::rust::ex::Ex<'s, I> {
 fn desired_size(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>, crate::error::build_error::BuildError> {
 self.read_member("desiredSize")
+}
+fn enqueue(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>, crate::error::build_error::BuildError> {
+self.call_method("enqueue", std::vec::Vec::new(), &[])
+}
+fn error(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>, crate::error::build_error::BuildError> {
+self.call_method("error", std::vec::Vec::new(), &[])
 }
 fn terminate(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>, crate::error::build_error::BuildError> {
 self.call_method("terminate", std::vec::Vec::new(), &[])

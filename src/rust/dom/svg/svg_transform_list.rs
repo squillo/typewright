@@ -6,6 +6,8 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
 
 /// The DOM's `SVGTransformList`.
 #[derive(Debug)]
@@ -79,6 +81,19 @@ pub trait SvgTransformListMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.createSVGTransformFromMatrix(matrix?)` (lib.dom.d.ts line 34450).
+  fn create_svg_transform_from_matrix<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::dom_matrix_2d_init::DomMatrix2dInit,
+      >,
+  >(
+    &self,
+    matrix: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_transform::SvgTransform>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getItem(index)` (lib.dom.d.ts line 34456).
   fn get_item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
@@ -128,6 +143,14 @@ pub trait SvgTransformListMembers<'s>: crate::rust::member_seal::MemberSeal {
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_transform::SvgTransform>,
     crate::error::build_error::BuildError,
+  >;
+  /// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line 34481).
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::dom::svg::svg_transform::SvgTransform>,
   >;
 }
 
@@ -185,6 +208,25 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("consolidate", std::vec::Vec::new(), &[])
+  }
+  fn create_svg_transform_from_matrix<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::dom_matrix_2d_init::DomMatrix2dInit,
+      >,
+  >(
+    &self,
+    matrix: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_transform::SvgTransform>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createSVGTransformFromMatrix",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(matrix)],
+    )
   }
   fn get_item<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
@@ -252,5 +294,14 @@ impl<
       std::vec![new_item.expr().clone(), index.expr().clone()],
       &[new_item.refs(), index.refs()].concat(),
     )
+  }
+  fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<
+    's,
+    crate::rust::or_undefined::OrUndefined<crate::rust::dom::svg::svg_transform::SvgTransform>,
+  > {
+    self.read_index(index)
   }
 }

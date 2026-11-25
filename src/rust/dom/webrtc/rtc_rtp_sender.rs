@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `RTCRtpSender`.
 #[derive(Debug)]
@@ -99,6 +100,15 @@ pub trait RtcRtpSenderMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.setStreams(...streams)` (lib.dom.d.ts line 29810).
+  #[cfg(feature = "dom-media")]
+  fn set_streams(
+    &self,
+    streams: &[&crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream::MediaStream>],
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_rtp_sender::RtcRtpSender>>
@@ -169,5 +179,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_rtp_send
     crate::error::build_error::BuildError,
   > {
     self.read_member("transport")
+  }
+  #[cfg(feature = "dom-media")]
+  fn set_streams(
+    &self,
+    streams: &[&crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream::MediaStream>],
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "setStreams",
+      std::vec::Vec::new(),
+      &[],
+      streams
+        .iter()
+        .map(|item| crate::rust::optional_parts::OptionalParts::parts(*item)),
+    )
   }
 }

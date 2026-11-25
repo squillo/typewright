@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `CanvasPath`.
 #[derive(Debug)]
@@ -26,6 +27,26 @@ impl crate::rust::non_null::NonNull for CanvasPath {}
 /// The generated members of `CanvasPath`, for every value whose type extends it. Call one by its full path
 /// (`CanvasPathMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait CanvasPathMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.arc(x, y, radius, start_angle, end_angle, counterclockwise?)` (lib.dom.d.ts line 10365).
+  fn arc<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_boolean::TsBoolean>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    radius: &crate::rust::ex::Ex<'s, A2>,
+    start_angle: &crate::rust::ex::Ex<'s, A3>,
+    end_angle: &crate::rust::ex::Ex<'s, A4>,
+    counterclockwise: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.arcTo(x_1, y_1, x_2, y_2, radius)` (lib.dom.d.ts line 10367).
   fn arc_to<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
@@ -132,6 +153,47 @@ pub trait CanvasPathMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_path::CanvasPath>>
   CanvasPathMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn arc<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_boolean::TsBoolean>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    radius: &crate::rust::ex::Ex<'s, A2>,
+    start_angle: &crate::rust::ex::Ex<'s, A3>,
+    end_angle: &crate::rust::ex::Ex<'s, A4>,
+    counterclockwise: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "arc",
+      std::vec![
+        x.expr().clone(),
+        y.expr().clone(),
+        radius.expr().clone(),
+        start_angle.expr().clone(),
+        end_angle.expr().clone()
+      ],
+      &[
+        x.refs(),
+        y.refs(),
+        radius.refs(),
+        start_angle.refs(),
+        end_angle.refs(),
+      ]
+      .concat(),
+      [crate::rust::optional_parts::OptionalParts::parts(
+        counterclockwise,
+      )],
+    )
+  }
   fn arc_to<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
     A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,

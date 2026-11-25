@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `GPUDevice`.
 #[derive(Debug)]
@@ -120,6 +121,19 @@ pub trait GpuDeviceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.createCommandEncoder(descriptor?)` (lib.dom.d.ts line 15657).
+  fn create_command_encoder<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_command_encoder_descriptor::GpuCommandEncoderDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_command_encoder::GpuCommandEncoder>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.createQuerySet(descriptor)` (lib.dom.d.ts line 15681).
   fn create_query_set<
     A0: crate::rust::assignable::Assignable<
@@ -130,6 +144,19 @@ pub trait GpuDeviceMembers<'s>: crate::rust::member_seal::MemberSeal {
     descriptor: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_query_set::GpuQuerySet>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createSampler(descriptor?)` (lib.dom.d.ts line 15705).
+  fn create_sampler<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_sampler_descriptor::GpuSamplerDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_sampler::GpuSampler>,
     crate::error::build_error::BuildError,
   >;
   /// `self.createShaderModule(descriptor)` (lib.dom.d.ts line 15711).
@@ -249,6 +276,27 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_device::
       descriptor.refs(),
     )
   }
+  fn create_command_encoder<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_command_encoder_descriptor::GpuCommandEncoderDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_command_encoder::GpuCommandEncoder>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createCommandEncoder",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        descriptor,
+      )],
+    )
+  }
   fn create_query_set<
     A0: crate::rust::assignable::Assignable<
         crate::rust::dom::webgpu::gpu_query_set_descriptor::GpuQuerySetDescriptor,
@@ -264,6 +312,27 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_device::
       "createQuerySet",
       std::vec![descriptor.expr().clone()],
       descriptor.refs(),
+    )
+  }
+  fn create_sampler<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_sampler_descriptor::GpuSamplerDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_sampler::GpuSampler>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createSampler",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        descriptor,
+      )],
     )
   }
   fn create_shader_module<

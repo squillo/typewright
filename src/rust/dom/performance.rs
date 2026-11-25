@@ -10,6 +10,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 pub mod largest_contentful_paint;
 pub mod navigation_timing_type;
@@ -111,11 +112,52 @@ pub trait PerformanceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.clearMarks(mark_name?)` (lib.dom.d.ts line 27479).
+  fn clear_marks<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    mark_name: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clearMeasures(measure_name?)` (lib.dom.d.ts line 27485).
+  fn clear_measures<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    measure_name: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.clearResourceTimings()` (lib.dom.d.ts line 27491).
   fn clear_resource_timings(
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.mark(mark_name, mark_options?)` (lib.dom.d.ts line 27515).
+  fn mark<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::performance::performance_mark_options::PerformanceMarkOptions,
+      >,
+  >(
+    &self,
+    mark_name: &crate::rust::ex::Ex<'s, A0>,
+    mark_options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::performance::performance_mark::PerformanceMark>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.measure(measure_name)` (lib.dom.d.ts line 27521); it does not take `start_or_measure_options?`, `end_mark?` yet.
+  fn measure<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    measure_name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::performance::performance_measure::PerformanceMeasure>,
     crate::error::build_error::BuildError,
   >;
   /// `self.now()` (lib.dom.d.ts line 27527).
@@ -193,6 +235,40 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::performance::Perform
   > {
     self.read_member("timeOrigin")
   }
+  fn clear_marks<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    mark_name: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "clearMarks",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(mark_name)],
+    )
+  }
+  fn clear_measures<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    measure_name: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "clearMeasures",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        measure_name,
+      )],
+    )
+  }
   fn clear_resource_timings(
     &self,
   ) -> std::result::Result<
@@ -200,6 +276,42 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::performance::Perform
     crate::error::build_error::BuildError,
   > {
     self.call_method("clearResourceTimings", std::vec::Vec::new(), &[])
+  }
+  fn mark<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::performance::performance_mark_options::PerformanceMarkOptions,
+      >,
+  >(
+    &self,
+    mark_name: &crate::rust::ex::Ex<'s, A0>,
+    mark_options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::performance::performance_mark::PerformanceMark>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "mark",
+      std::vec![mark_name.expr().clone()],
+      mark_name.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(
+        mark_options,
+      )],
+    )
+  }
+  fn measure<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    measure_name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::performance::performance_measure::PerformanceMeasure>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "measure",
+      std::vec![measure_name.expr().clone()],
+      measure_name.refs(),
+    )
   }
   fn now(
     &self,

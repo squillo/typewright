@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `SVGGraphicsElement`.
 #[derive(Debug)]
@@ -113,6 +114,19 @@ pub trait SvgGraphicsElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getBBox(options?)` (lib.dom.d.ts line 32804).
+  fn get_b_box<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::svg::svg_bounding_box_options::SvgBoundingBoxOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getCTM()` (lib.dom.d.ts line 32810).
   fn get_ctm(
     &self,
@@ -150,6 +164,25 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("transform")
+  }
+  fn get_b_box<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::svg::svg_bounding_box_options::SvgBoundingBoxOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect::DomRect>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getBBox",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
   }
   fn get_ctm(
     &self,

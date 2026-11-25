@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `StylePropertyMap`.
 #[derive(Debug)]
@@ -45,6 +46,14 @@ impl crate::rust::instance_class::InstanceClass for StylePropertyMap {
 /// The generated members of `StylePropertyMap`, for every value whose type extends it. Call one by its full path
 /// (`StylePropertyMapMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait StylePropertyMapMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.append(property)` (lib.dom.d.ts line 36066); it does not take `...values` yet.
+  fn append<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    property: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.clear()` (lib.dom.d.ts line 36072).
   fn clear(
     &self,
@@ -60,6 +69,14 @@ pub trait StylePropertyMapMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.set(property)` (lib.dom.d.ts line 36084); it does not take `...values` yet.
+  fn set<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    property: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -67,6 +84,19 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::css::style_property_map::StylePropertyMap>,
 > StylePropertyMapMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn append<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    property: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "append",
+      std::vec![property.expr().clone()],
+      property.refs(),
+    )
+  }
   fn clear(
     &self,
   ) -> std::result::Result<
@@ -87,5 +117,14 @@ impl<
       std::vec![property.expr().clone()],
       property.refs(),
     )
+  }
+  fn set<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    property: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("set", std::vec![property.expr().clone()], property.refs())
   }
 }

@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `HTMLTableSectionElement`.
 #[derive(Debug)]
@@ -117,6 +118,14 @@ pub trait HtmlTableSectionElementMembers<'s>: crate::rust::member_seal::MemberSe
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.insertRow(index?)` (lib.dom.d.ts line 21293).
+  fn insert_row<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>>(
+    &self,
+    index: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::html_table_row_element::HtmlTableRowElement>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -134,5 +143,21 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("deleteRow", std::vec![index.expr().clone()], index.refs())
+  }
+  fn insert_row<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    index: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::html_table_row_element::HtmlTableRowElement>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "insertRow",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(index)],
+    )
   }
 }

@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `VideoEncoder`.
 #[derive(Debug)]
@@ -102,6 +103,21 @@ pub trait VideoEncoderMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.encode(frame, options?)` (lib.dom.d.ts line 37936).
+  fn encode<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webcodecs::video_frame::VideoFrame>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webcodecs::video_encoder_encode_options::VideoEncoderEncodeOptions,
+      >,
+  >(
+    &self,
+    frame: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.reset()` (lib.dom.d.ts line 37948).
   fn reset(
     &self,
@@ -178,6 +194,27 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webcodecs::video_enc
     crate::error::build_error::BuildError,
   > {
     self.call_method("configure", std::vec![config.expr().clone()], config.refs())
+  }
+  fn encode<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webcodecs::video_frame::VideoFrame>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webcodecs::video_encoder_encode_options::VideoEncoderEncodeOptions,
+      >,
+  >(
+    &self,
+    frame: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "encode",
+      std::vec![frame.expr().clone()],
+      frame.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
   }
   fn reset(
     &self,

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `CanvasImageData`.
 #[derive(Debug)]
@@ -20,3 +21,68 @@ impl crate::rust::ty::Ty for CanvasImageData {
 }
 
 impl crate::rust::non_null::NonNull for CanvasImageData {}
+
+/// The generated members of `CanvasImageData`, for every value whose type extends it. Call one by its full path
+/// (`CanvasImageDataMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CanvasImageDataMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.getImageData(sx, sy, sw, sh, settings?)` (lib.dom.d.ts line 10350).
+  fn get_image_data<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::canvas::image_data_settings::ImageDataSettings,
+      >,
+  >(
+    &self,
+    sx: &crate::rust::ex::Ex<'s, A0>,
+    sy: &crate::rust::ex::Ex<'s, A1>,
+    sw: &crate::rust::ex::Ex<'s, A2>,
+    sh: &crate::rust::ex::Ex<'s, A3>,
+    settings: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::image_data::ImageData>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_image_data::CanvasImageData>,
+> CanvasImageDataMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn get_image_data<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::canvas::image_data_settings::ImageDataSettings,
+      >,
+  >(
+    &self,
+    sx: &crate::rust::ex::Ex<'s, A0>,
+    sy: &crate::rust::ex::Ex<'s, A1>,
+    sw: &crate::rust::ex::Ex<'s, A2>,
+    sh: &crate::rust::ex::Ex<'s, A3>,
+    settings: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::image_data::ImageData>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getImageData",
+      std::vec![
+        sx.expr().clone(),
+        sy.expr().clone(),
+        sw.expr().clone(),
+        sh.expr().clone()
+      ],
+      &[sx.refs(), sy.refs(), sw.refs(), sh.refs()].concat(),
+      [crate::rust::optional_parts::OptionalParts::parts(settings)],
+    )
+  }
+}

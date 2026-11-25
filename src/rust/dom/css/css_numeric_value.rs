@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `CSSNumericValue`.
 #[derive(Debug)]
@@ -44,12 +45,69 @@ impl crate::rust::instance_class::InstanceClass for CssNumericValue {
 /// The generated members of `CSSNumericValue`, for every value whose type extends it. Call one by its full path
 /// (`CssNumericValueMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait CssNumericValueMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.add()` (lib.dom.d.ts line 5913); it does not take `...values` yet.
+  fn add(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.div()` (lib.dom.d.ts line 5919); it does not take `...values` yet.
+  fn div(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.equals()` (lib.dom.d.ts line 5925); it does not take `...value` yet.
+  fn equals(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.max()` (lib.dom.d.ts line 5931); it does not take `...values` yet.
+  fn max(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.min()` (lib.dom.d.ts line 5937); it does not take `...values` yet.
+  fn min(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.mul()` (lib.dom.d.ts line 5943); it does not take `...values` yet.
+  fn mul(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.sub()` (lib.dom.d.ts line 5949); it does not take `...values` yet.
+  fn sub(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.to(unit)` (lib.dom.d.ts line 5955).
   fn to<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
     unit: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_unit_value::CssUnitValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.toSum(...units)` (lib.dom.d.ts line 5961).
+  fn to_sum(
+    &self,
+    units: &[&crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>],
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_math_sum::CssMathSum>,
     crate::error::build_error::BuildError,
   >;
   /// `self.type()` (lib.dom.d.ts line 5967).
@@ -66,6 +124,62 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::css::css_numeric_value::CssNumericValue>,
 > CssNumericValueMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn add(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("add", std::vec::Vec::new(), &[])
+  }
+  fn div(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("div", std::vec::Vec::new(), &[])
+  }
+  fn equals(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("equals", std::vec::Vec::new(), &[])
+  }
+  fn max(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("max", std::vec::Vec::new(), &[])
+  }
+  fn min(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("min", std::vec::Vec::new(), &[])
+  }
+  fn mul(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("mul", std::vec::Vec::new(), &[])
+  }
+  fn sub(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("sub", std::vec::Vec::new(), &[])
+  }
   fn to<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
     unit: &crate::rust::ex::Ex<'s, A0>,
@@ -74,6 +188,22 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("to", std::vec![unit.expr().clone()], unit.refs())
+  }
+  fn to_sum(
+    &self,
+    units: &[&crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>],
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::css_math_sum::CssMathSum>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "toSum",
+      std::vec::Vec::new(),
+      &[],
+      units
+        .iter()
+        .map(|item| crate::rust::optional_parts::OptionalParts::parts(*item)),
+    )
   }
   fn type_(
     &self,

@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `CSSStyleSheet`.
 #[derive(Debug)]
@@ -68,6 +69,18 @@ pub trait CssStyleSheetMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.insertRule(rule, index?)` (lib.dom.d.ts line 9868).
+  fn insert_rule<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    rule: &crate::rust::ex::Ex<'s, A0>,
+    index: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.replaceSync(text)` (lib.dom.d.ts line 9887).
   fn replace_sync<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
@@ -108,6 +121,24 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_style_sheet
     crate::error::build_error::BuildError,
   > {
     self.call_method("deleteRule", std::vec![index.expr().clone()], index.refs())
+  }
+  fn insert_rule<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    rule: &crate::rust::ex::Ex<'s, A0>,
+    index: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "insertRule",
+      std::vec![rule.expr().clone()],
+      rule.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(index)],
+    )
   }
   fn replace_sync<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,

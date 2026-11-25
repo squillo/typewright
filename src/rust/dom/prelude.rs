@@ -9,6 +9,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) FnN, fixed forward with the dictionaries): the traits of the owners whose first members take or return functions, re-exported in 7757e7d, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's ruling "Read trait"): the dictionaries' read traits, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): the traits of the owners and dictionaries whose members literal types made mappable, and the moved dictionaries' paths, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Plain Ex, like TsArray"): the traits of the owners whose first members take optional or rest arguments, or read by index, generated.
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::AnimationMembers;
@@ -55,6 +56,9 @@ pub use crate::rust::dom::animation::view_timeline_options::ViewTimelineOptionsM
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::view_transition::ViewTransitionMembers;
 
+#[cfg(feature = "dom-animation")]
+pub use crate::rust::dom::animation::view_transition_type_set::ViewTransitionTypeSetMembers;
+
 #[cfg(feature = "dom-canvas")]
 pub use crate::rust::dom::canvas::canvas_compositing::CanvasCompositingMembers;
 
@@ -71,6 +75,9 @@ pub use crate::rust::dom::canvas::canvas_filters::CanvasFiltersMembers;
 pub use crate::rust::dom::canvas::canvas_gradient::CanvasGradientMembers;
 
 #[cfg(feature = "dom-canvas")]
+pub use crate::rust::dom::canvas::canvas_image_data::CanvasImageDataMembers;
+
+#[cfg(feature = "dom-canvas")]
 pub use crate::rust::dom::canvas::canvas_image_smoothing::CanvasImageSmoothingMembers;
 
 #[cfg(feature = "dom-canvas")]
@@ -78,6 +85,9 @@ pub use crate::rust::dom::canvas::canvas_path::CanvasPathMembers;
 
 #[cfg(feature = "dom-canvas")]
 pub use crate::rust::dom::canvas::canvas_path_drawing_styles::CanvasPathDrawingStylesMembers;
+
+#[cfg(feature = "dom-canvas")]
+pub use crate::rust::dom::canvas::canvas_pattern::CanvasPatternMembers;
 
 #[cfg(feature = "dom-canvas")]
 pub use crate::rust::dom::canvas::canvas_rect::CanvasRectMembers;
@@ -123,6 +133,9 @@ pub use crate::rust::dom::canvas::offscreen_canvas::OffscreenCanvasMembers;
 
 #[cfg(feature = "dom-canvas")]
 pub use crate::rust::dom::canvas::offscreen_canvas_rendering_context_2d::OffscreenCanvasRenderingContext2dMembers;
+
+#[cfg(feature = "dom-canvas")]
+pub use crate::rust::dom::canvas::path_2d::Path2dMembers;
 
 #[cfg(feature = "dom-canvas")]
 pub use crate::rust::dom::canvas::text_metrics::TextMetricsMembers;
@@ -566,6 +579,9 @@ pub use crate::rust::dom::core::text::TextMembers;
 pub use crate::rust::dom::core::text_decode_options::TextDecodeOptionsMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::text_decoder::TextDecoderMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::text_decoder_common::TextDecoderCommonMembers;
 
 #[cfg(feature = "dom-core")]
@@ -606,6 +622,9 @@ pub use crate::rust::dom::core::window_event_handlers::WindowEventHandlersMember
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::write_params::WriteParamsMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBaseMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
 pub use crate::rust::dom::credentials_payments::address_errors::AddressErrorsMembers;
@@ -935,6 +954,9 @@ pub use crate::rust::dom::css::font_face_set::FontFaceSetMembers;
 pub use crate::rust::dom::css::highlight::HighlightMembers;
 
 #[cfg(feature = "dom-css")]
+pub use crate::rust::dom::css::highlight_registry::HighlightRegistryMembers;
+
+#[cfg(feature = "dom-css")]
 pub use crate::rust::dom::css::media_list::MediaListMembers;
 
 #[cfg(feature = "dom-css")]
@@ -1001,6 +1023,12 @@ pub use crate::rust::dom::devices::midi_connection_event_init::MidiConnectionEve
 pub use crate::rust::dom::devices::midi_input::MidiInputMembers;
 
 #[cfg(feature = "dom-devices")]
+pub use crate::rust::dom::devices::midi_input_map::MidiInputMapMembers;
+
+#[cfg(feature = "dom-devices")]
+pub use crate::rust::dom::devices::midi_output_map::MidiOutputMapMembers;
+
+#[cfg(feature = "dom-devices")]
 pub use crate::rust::dom::devices::midi_port::MidiPortMembers;
 
 #[cfg(feature = "dom-files-storage")]
@@ -1038,6 +1066,9 @@ pub use crate::rust::dom::files_storage::file_system_directory_entry::FileSystem
 
 #[cfg(feature = "dom-files-storage")]
 pub use crate::rust::dom::files_storage::file_system_entry::FileSystemEntryMembers;
+
+#[cfg(feature = "dom-files-storage")]
+pub use crate::rust::dom::files_storage::file_system_file_entry::FileSystemFileEntryMembers;
 
 #[cfg(feature = "dom-files-storage")]
 pub use crate::rust::dom::files_storage::file_system_flags::FileSystemFlagsMembers;
@@ -1083,6 +1114,9 @@ pub use crate::rust::dom::html::content_visibility_auto_state_change_event_init:
 
 #[cfg(feature = "dom-html")]
 pub use crate::rust::dom::html::custom_element_registry::CustomElementRegistryMembers;
+
+#[cfg(feature = "dom-html")]
+pub use crate::rust::dom::html::custom_state_set::CustomStateSetMembers;
 
 #[cfg(feature = "dom-html")]
 pub use crate::rust::dom::html::element_content_editable::ElementContentEditableMembers;
@@ -1398,6 +1432,9 @@ pub use crate::rust::dom::media::media_key_status_map::MediaKeyStatusMapMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_key_system_access::MediaKeySystemAccessMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::media_keys::MediaKeysMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_keys_policy::MediaKeysPolicyMembers;
@@ -2006,6 +2043,9 @@ pub use crate::rust::dom::ui_events::data_transfer_item_list::DataTransferItemLi
 pub use crate::rust::dom::ui_events::drag_event::DragEventMembers;
 
 #[cfg(feature = "dom-ui-events")]
+pub use crate::rust::dom::ui_events::event_counts::EventCountsMembers;
+
+#[cfg(feature = "dom-ui-events")]
 pub use crate::rust::dom::ui_events::focus_event::FocusEventMembers;
 
 #[cfg(feature = "dom-ui-events")]
@@ -2085,6 +2125,9 @@ pub use crate::rust::dom::webaudio::audio_node_options::AudioNodeOptionsMembers;
 
 #[cfg(feature = "dom-webaudio")]
 pub use crate::rust::dom::webaudio::audio_param::AudioParamMembers;
+
+#[cfg(feature = "dom-webaudio")]
+pub use crate::rust::dom::webaudio::audio_param_map::AudioParamMapMembers;
 
 #[cfg(feature = "dom-webaudio")]
 pub use crate::rust::dom::webaudio::audio_processing_event_init::AudioProcessingEventInitMembers;
@@ -2402,6 +2445,9 @@ pub use crate::rust::dom::webgpu::gpu_query_set::GpuQuerySetMembers;
 pub use crate::rust::dom::webgpu::gpu_query_set_descriptor::GpuQuerySetDescriptorMembers;
 
 #[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_render_bundle_encoder::GpuRenderBundleEncoderMembers;
+
+#[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_render_commands_mixin::GpuRenderCommandsMixinMembers;
 
 #[cfg(feature = "dom-webgpu")]
@@ -2415,6 +2461,9 @@ pub use crate::rust::dom::webgpu::gpu_sampler_descriptor::GpuSamplerDescriptorMe
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_shader_module_descriptor::GpuShaderModuleDescriptorMembers;
+
+#[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_supported_features::GpuSupportedFeaturesMembers;
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_supported_limits::GpuSupportedLimitsMembers;
@@ -2439,6 +2488,9 @@ pub use crate::rust::dom::webgpu::gpu_uncaptured_error_event::GpuUncapturedError
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_uncaptured_error_event_init::GpuUncapturedErrorEventInitMembers;
+
+#[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::wgsl_language_features::WgslLanguageFeaturesMembers;
 
 #[cfg(feature = "dom-webrtc")]
 pub use crate::rust::dom::webrtc::rtc_certificate::RtcCertificateMembers;
@@ -2627,6 +2679,9 @@ pub use crate::rust::dom::window::lock_options::LockOptionsMembers;
 pub use crate::rust::dom::window::midi_options::MidiOptionsMembers;
 
 #[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::mime_type_array::MimeTypeArrayMembers;
+
+#[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::navigate_event::NavigateEventMembers;
 
 #[cfg(feature = "dom-window")]
@@ -2718,6 +2773,12 @@ pub use crate::rust::dom::window::picture_in_picture_event_init::PictureInPictur
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::picture_in_picture_window::PictureInPictureWindowMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::plugin::PluginMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::plugin_array::PluginArrayMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::pop_state_event::PopStateEventMembers;
@@ -2838,6 +2899,9 @@ pub use crate::rust::dom::workers_messaging::worker_options::WorkerOptionsMember
 
 #[cfg(feature = "dom-workers-messaging")]
 pub use crate::rust::dom::workers_messaging::worklet_options::WorkletOptionsMembers;
+
+#[cfg(feature = "dom-xml-xpath")]
+pub use crate::rust::dom::xml_xpath::x_path_expression::XPathExpressionMembers;
 
 #[cfg(feature = "dom-xml-xpath")]
 pub use crate::rust::dom::xml_xpath::x_path_result::XPathResultMembers;

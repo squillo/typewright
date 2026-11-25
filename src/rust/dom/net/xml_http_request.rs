@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `XMLHttpRequest`.
 #[derive(Debug)]
@@ -209,6 +210,13 @@ pub trait XmlHttpRequestMembers<'s>: crate::rust::member_seal::MemberSeal {
   fn override_mime_type<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
     mime: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.send()` (lib.dom.d.ts line 42058); it does not take `body?` yet.
+  fn send(
+    &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -421,6 +429,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::xml_http_reques
       std::vec![mime.expr().clone()],
       mime.refs(),
     )
+  }
+  fn send(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("send", std::vec::Vec::new(), &[])
   }
   fn set_request_header<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,

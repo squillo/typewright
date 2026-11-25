@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `WGSLLanguageFeatures`.
 #[derive(Debug)]
@@ -29,6 +30,59 @@ impl crate::rust::instance_class::InstanceClass for WgslLanguageFeatures {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::WgslLanguageFeatures,
       ),
+    )
+  }
+}
+
+/// The generated members of `WGSLLanguageFeatures`, for every value whose type extends it. Call one by its full path
+/// (`WgslLanguageFeaturesMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait WgslLanguageFeaturesMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.forEach(callbackfn)` (lib.dom.d.ts line 38514); it does not take `this_arg?` yet.
+  fn for_each<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn3::Fn3<
+          crate::rust::ts_string::TsString,
+          crate::rust::ts_string::TsString,
+          crate::rust::dom::webgpu::wgsl_language_features::WgslLanguageFeatures,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    callbackfn: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::webgpu::wgsl_language_features::WgslLanguageFeatures,
+    >,
+> WgslLanguageFeaturesMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn for_each<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn3::Fn3<
+          crate::rust::ts_string::TsString,
+          crate::rust::ts_string::TsString,
+          crate::rust::dom::webgpu::wgsl_language_features::WgslLanguageFeatures,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    callbackfn: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "forEach",
+      std::vec![callbackfn.expr().clone()],
+      callbackfn.refs(),
     )
   }
 }

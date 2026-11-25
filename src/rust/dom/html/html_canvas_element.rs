@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `HTMLCanvasElement`.
 #[derive(Debug)]
@@ -137,6 +138,49 @@ pub trait HtmlCanvasElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.captureStream(frame_request_rate?)` (lib.dom.d.ts line 17434).
+  #[cfg(feature = "dom-media")]
+  fn capture_stream<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    frame_request_rate: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream::MediaStream>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.toBlob(callback, type_?, quality?)` (lib.dom.d.ts line 17450).
+  #[cfg(feature = "dom-files-storage")]
+  fn to_blob<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<
+          crate::rust::nullable::Nullable<crate::rust::dom::files_storage::blob::Blob>,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    callback: &crate::rust::ex::Ex<'s, A0>,
+    type_: O0,
+    quality: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.toDataURL(type_?, quality?)` (lib.dom.d.ts line 17456).
+  fn to_data_url<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    type_: O0,
+    quality: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.transferControlToOffscreen()` (lib.dom.d.ts line 17462).
   #[cfg(feature = "dom-canvas")]
   fn transfer_control_to_offscreen(
@@ -189,6 +233,75 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "width", value)
+  }
+  #[cfg(feature = "dom-media")]
+  fn capture_stream<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    frame_request_rate: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream::MediaStream>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "captureStream",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        frame_request_rate,
+      )],
+    )
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn to_blob<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<
+          crate::rust::nullable::Nullable<crate::rust::dom::files_storage::blob::Blob>,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    callback: &crate::rust::ex::Ex<'s, A0>,
+    type_: O0,
+    quality: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "toBlob",
+      std::vec![callback.expr().clone()],
+      callback.refs(),
+      [
+        crate::rust::optional_parts::OptionalParts::parts(type_),
+        crate::rust::optional_parts::OptionalParts::parts(quality),
+      ],
+    )
+  }
+  fn to_data_url<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    type_: O0,
+    quality: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "toDataURL",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(type_),
+        crate::rust::optional_parts::OptionalParts::parts(quality),
+      ],
+    )
   }
   #[cfg(feature = "dom-canvas")]
   fn transfer_control_to_offscreen(

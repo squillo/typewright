@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `Geolocation`.
 #[derive(Debug)]
@@ -46,6 +47,66 @@ pub trait GeolocationMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getCurrentPosition(success_callback, error_callback?, options?)` (lib.dom.d.ts line 16514).
+  fn get_current_position<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::geolocation_position::GeolocationPosition,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::geolocation_position_error::GeolocationPositionError,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::position_options::PositionOptions,
+      >,
+  >(
+    &self,
+    success_callback: &crate::rust::ex::Ex<'s, A0>,
+    error_callback: O0,
+    options: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.watchPosition(success_callback, error_callback?, options?)` (lib.dom.d.ts line 16520).
+  fn watch_position<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::geolocation_position::GeolocationPosition,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::geolocation_position_error::GeolocationPositionError,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::position_options::PositionOptions,
+      >,
+  >(
+    &self,
+    success_callback: &crate::rust::ex::Ex<'s, A0>,
+    error_callback: O0,
+    options: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::geolocation::Geolocation>>
@@ -62,6 +123,84 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::geolocation:
       "clearWatch",
       std::vec![watch_id.expr().clone()],
       watch_id.refs(),
+    )
+  }
+  fn get_current_position<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::geolocation_position::GeolocationPosition,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::geolocation_position_error::GeolocationPositionError,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::position_options::PositionOptions,
+      >,
+  >(
+    &self,
+    success_callback: &crate::rust::ex::Ex<'s, A0>,
+    error_callback: O0,
+    options: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getCurrentPosition",
+      std::vec![success_callback.expr().clone()],
+      success_callback.refs(),
+      [
+        crate::rust::optional_parts::OptionalParts::parts(error_callback),
+        crate::rust::optional_parts::OptionalParts::parts(options),
+      ],
+    )
+  }
+  fn watch_position<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::window::geolocation_position::GeolocationPosition,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<
+          crate::rust::fn1::Fn1<
+            crate::rust::dom::window::geolocation_position_error::GeolocationPositionError,
+            crate::rust::ts_void::TsVoid,
+          >,
+        >,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::position_options::PositionOptions,
+      >,
+  >(
+    &self,
+    success_callback: &crate::rust::ex::Ex<'s, A0>,
+    error_callback: O0,
+    options: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "watchPosition",
+      std::vec![success_callback.expr().clone()],
+      success_callback.refs(),
+      [
+        crate::rust::optional_parts::OptionalParts::parts(error_callback),
+        crate::rust::optional_parts::OptionalParts::parts(options),
+      ],
     )
   }
 }

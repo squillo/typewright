@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `Console`.
 #[derive(Debug)]
@@ -25,8 +26,74 @@ impl crate::rust::non_null::NonNull for Console {}
 /// The generated members of `Console`, for every value whose type extends it. Call one by its full path
 /// (`ConsoleMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait ConsoleMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.assert(condition?)` (lib.dom.d.ts line 42792); it does not take `...data` yet.
+  fn assert<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_boolean::TsBoolean>>(
+    &self,
+    condition: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.clear()` (lib.dom.d.ts line 42798).
   fn clear(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.count(label?)` (lib.dom.d.ts line 42804).
+  fn count<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.countReset(label?)` (lib.dom.d.ts line 42810).
+  fn count_reset<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.debug()` (lib.dom.d.ts line 42816); it does not take `...data` yet.
+  fn debug(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.dir()` (lib.dom.d.ts line 42822); it does not take `item?`, `options?` yet.
+  fn dir(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.dirxml()` (lib.dom.d.ts line 42828); it does not take `...data` yet.
+  fn dirxml(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.error()` (lib.dom.d.ts line 42834); it does not take `...data` yet.
+  fn error(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.group()` (lib.dom.d.ts line 42840); it does not take `...data` yet.
+  fn group(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.groupCollapsed()` (lib.dom.d.ts line 42846); it does not take `...data` yet.
+  fn group_collapsed(
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
@@ -39,11 +106,92 @@ pub trait ConsoleMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.info()` (lib.dom.d.ts line 42858); it does not take `...data` yet.
+  fn info(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.log()` (lib.dom.d.ts line 42864); it does not take `...data` yet.
+  fn log(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.table()` (lib.dom.d.ts line 42870); it does not take `tabular_data?`, `properties?` yet.
+  fn table(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.time(label?)` (lib.dom.d.ts line 42876).
+  fn time<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.timeEnd(label?)` (lib.dom.d.ts line 42882).
+  fn time_end<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.timeLog(label?)` (lib.dom.d.ts line 42888); it does not take `...data` yet.
+  fn time_log<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.timeStamp(label?)` (lib.dom.d.ts line 42890).
+  fn time_stamp<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.trace()` (lib.dom.d.ts line 42896); it does not take `...data` yet.
+  fn trace(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.warn()` (lib.dom.d.ts line 42902); it does not take `...data` yet.
+  fn warn(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::console::Console>>
   ConsoleMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn assert<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_boolean::TsBoolean>>(
+    &self,
+    condition: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "assert",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(condition)],
+    )
+  }
   fn clear(
     &self,
   ) -> std::result::Result<
@@ -52,6 +200,84 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::console::Conso
   > {
     self.call_method("clear", std::vec::Vec::new(), &[])
   }
+  fn count<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "count",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(label)],
+    )
+  }
+  fn count_reset<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "countReset",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(label)],
+    )
+  }
+  fn debug(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("debug", std::vec::Vec::new(), &[])
+  }
+  fn dir(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("dir", std::vec::Vec::new(), &[])
+  }
+  fn dirxml(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("dirxml", std::vec::Vec::new(), &[])
+  }
+  fn error(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("error", std::vec::Vec::new(), &[])
+  }
+  fn group(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("group", std::vec::Vec::new(), &[])
+  }
+  fn group_collapsed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("groupCollapsed", std::vec::Vec::new(), &[])
+  }
   fn group_end(
     &self,
   ) -> std::result::Result<
@@ -59,5 +285,103 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::console::Conso
     crate::error::build_error::BuildError,
   > {
     self.call_method("groupEnd", std::vec::Vec::new(), &[])
+  }
+  fn info(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("info", std::vec::Vec::new(), &[])
+  }
+  fn log(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("log", std::vec::Vec::new(), &[])
+  }
+  fn table(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("table", std::vec::Vec::new(), &[])
+  }
+  fn time<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "time",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(label)],
+    )
+  }
+  fn time_end<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "timeEnd",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(label)],
+    )
+  }
+  fn time_log<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>>(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "timeLog",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(label)],
+    )
+  }
+  fn time_stamp<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    label: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "timeStamp",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(label)],
+    )
+  }
+  fn trace(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("trace", std::vec::Vec::new(), &[])
+  }
+  fn warn(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("warn", std::vec::Vec::new(), &[])
   }
 }

@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `Node`.
 #[derive(Debug)]
@@ -150,6 +151,16 @@ pub trait NodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.cloneNode(subtree?)` (lib.dom.d.ts line 26131).
+  fn clone_node<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_boolean::TsBoolean>,
+  >(
+    &self,
+    subtree: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.compareDocumentPosition(other)` (lib.dom.d.ts line 26137).
   fn compare_document_position<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
@@ -170,6 +181,19 @@ pub trait NodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     other: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getRootNode(options?)` (lib.dom.d.ts line 26149).
+  fn get_root_node<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::get_root_node_options::GetRootNodeOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
     crate::error::build_error::BuildError,
   >;
   /// `self.hasChildNodes()` (lib.dom.d.ts line 26155).
@@ -373,6 +397,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> N
   > {
     self.read_member("textContent")
   }
+  fn clone_node<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_boolean::TsBoolean>,
+  >(
+    &self,
+    subtree: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "cloneNode",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(subtree)],
+    )
+  }
   fn compare_document_position<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
   >(
@@ -400,6 +440,25 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> N
     crate::error::build_error::BuildError,
   > {
     self.call_method("contains", std::vec![other.expr().clone()], other.refs())
+  }
+  fn get_root_node<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::get_root_node_options::GetRootNodeOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::node::Node>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getRootNode",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
   }
   fn has_child_nodes(
     &self,

@@ -1,0 +1,13 @@
+error[E0308]: mismatched types
+  --> tests/ui/dom/index_read_is_maybe_undefined.rs:15:9
+   |
+14 |         let first: typewright::rust::ex::Ex<'_, typewright::rust::ts_string::TsString> =
+   |                    ------------------------------------------------------------------- expected due to this
+15 | /         typewright::rust::dom::core::dom_token_list::DomTokenListMembers::index(
+16 | |           &tokens,
+17 | |           &b.number(0.0),
+18 | |         );
+   | |_________^ expected `Ex<'_, TsString>`, found `Ex<'_, OrUndefined<TsString>>`
+   |
+   = note: expected struct `Ex<'_, TsString>`
+              found struct `Ex<'_, OrUndefined<TsString>>`

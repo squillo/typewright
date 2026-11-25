@@ -13,6 +13,11 @@
 //! `src/rust/dom/prelude.rs` re-exports every member trait. A marker file that holds constants carries the
 //! `constant_line`. An area module does not: no marker that holds a constant is its area's eponym.
 //!
+//! A file's (c)-2 members line and its (c)-3, FnN, dictionaries and literal enums lines are derived from its text as
+//! those mechanisms left it: the marker with its earlier items (`MemberCode::earlier`), without the members of the
+//! optional and rest arguments and index reads mechanisms. Those two mechanisms' own lines, `trailing_line` and
+//! `index_line`, are derived from all of it (Scott's ruling "Earlier lines on earlier text").
+//!
 //! Every dictionary a script can build, and every string-literal type, has a file of its own too, placed by
 //! `dictionary_areas` in one call: with the declarations that mention it when they agree, in the core otherwise. A
 //! literal type's file holds its Rust enum, which is also its marker.
@@ -27,6 +32,7 @@
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): a dictionary file's history is its NEW line and the builder line, which every dictionary file gets. It no longer takes the `assignable_line` and `function_line` of its text: those mechanisms came before dictionary files existed. That fixes forward f6b83fc, which gave `AudioDecoderInit` and `VideoDecoderInit` the FnN line for their callback reads.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): every literal type (`literal_aliases`) is a marker while the buildable dictionaries are found, is placed in the same call as the dictionaries, so one that went to the core for want of a referrer has no say (Scott's ruling "Apply rule 5"), and gets a file of its Rust enum (`render_literal_enum`, `render_literal_enum_doc`); a dictionary that holds a literal type says `Ty::widens` (`widening_dictionaries`, Scott's ruling "Annotate the const"); a dictionary the literal types made buildable is NEW with them; and a marker file, dictionary file and area module that name a literal type, or a dictionary the literal types made buildable or moved, carry the `literal_enum_line`.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): a marker file ends with its constants (`MemberCode::constants`) and carries the `constant_line`.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped", "Plain Ex, like TsArray" and "Earlier lines on earlier text"): a marker file and an area module carry the `trailing_line` and the `index_line` of their items, and derive their (c)-2, (c)-3, FnN, dictionaries and literal enums lines from their earlier text; a test, appended LAST.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names`, the area table `table` and the `exclusions`.
@@ -205,7 +211,8 @@ pub fn area_files(
         .filter_map(|ancestor| paths.get(ancestor).cloned())
         .collect();
       let members = code.items.get(*name);
-      let items = match literals.get(*name) {
+      let earlier_members = code.earlier.get(*name);
+      let text = |members: std::option::Option<&std::string::String>| match literals.get(*name) {
         std::option::Option::Some(texts) => {
           crate::render_literal_enum::render_literal_enum(name, &rust, texts)
         }
@@ -224,10 +231,12 @@ pub fn area_files(
               .unwrap_or_default()
         }
       };
+      let items = text(members);
+      let earlier = text(earlier_members);
       let file = crate::fold_member_name::fold_member_name(name);
       if file == module {
-        eponym = std::option::Option::Some(items);
-        altered |= members.is_some();
+        eponym = std::option::Option::Some((items, earlier));
+        altered |= earlier_members.is_some();
         continue;
       }
       let line = dom
@@ -236,8 +245,8 @@ pub fn area_files(
         .and_then(|interface| interface.lines.first().copied())
         .or_else(|| dom.type_aliases.get(*name).map(|alias| alias.line))
         .unwrap_or_default();
-      let later = std::string::String::from(crate::assignable_line::assignable_line(&items))
-        + crate::function_line::function_line(&items);
+      let later = std::string::String::from(crate::assignable_line::assignable_line(&earlier))
+        + crate::function_line::function_line(&earlier);
       own_files.push((
         std::format!("src/rust/dom/{module}/{file}.rs"),
         if literals.contains_key(*name) {
@@ -268,11 +277,13 @@ pub fn area_files(
             name,
             &rust,
             line,
-            members.is_some(),
+            earlier_members.is_some(),
             &(later
-              + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)
-              + crate::literal_enum_line::literal_enum_line(&items, &literal_enum_paths, false)
-              + crate::constant_line::constant_line(&items)),
+              + crate::dictionary_line::dictionary_line(&earlier, &dictionary_paths)
+              + crate::literal_enum_line::literal_enum_line(&earlier, &literal_enum_paths, false)
+              + crate::constant_line::constant_line(&items)
+              + crate::trailing_line::trailing_line(&items)
+              + crate::index_line::index_line(&items)),
           )
         } + &items,
       ));
@@ -299,25 +310,30 @@ pub fn area_files(
         altered = true;
       }
     }
-    let eponym_items = eponym.as_deref().unwrap_or_default();
+    let (eponym_items, eponym_earlier) = eponym
+      .as_ref()
+      .map(|(items, earlier)| (items.as_str(), earlier.as_str()))
+      .unwrap_or_default();
     let listing: std::string::String = names
       .iter()
       .filter(|name| dictionaries.contains(**name) || literals.contains_key(**name))
       .filter_map(|name| paths.get(*name))
       .map(|path| path.clone() + "\n")
       .collect::<std::string::String>()
-      + eponym_items;
+      + eponym_earlier;
     files.push((
       std::format!("src/rust/dom/{module}.rs"),
       crate::render_area_module::render_area_module(
         area,
         &own_modules,
-        eponym.as_deref(),
+        eponym.as_ref().map(|(items, _)| items.as_str()),
         altered,
-        &(std::string::String::from(crate::assignable_line::assignable_line(eponym_items))
-          + crate::function_line::function_line(eponym_items)
+        &(std::string::String::from(crate::assignable_line::assignable_line(eponym_earlier))
+          + crate::function_line::function_line(eponym_earlier)
           + crate::dictionary_line::dictionary_line(&listing, &dictionary_paths)
-          + crate::literal_enum_line::literal_enum_line(&listing, &literal_enum_paths, false)),
+          + crate::literal_enum_line::literal_enum_line(&listing, &literal_enum_paths, false)
+          + crate::trailing_line::trailing_line(eponym_items)
+          + crate::index_line::index_line(eponym_items)),
       ),
     ));
     files.extend(own_files);
@@ -408,6 +424,117 @@ mod tests {
           "the hand members' module `element` is also a marker's module in `core`"
         ),
       })
+    );
+  }
+
+  #[test]
+  fn a_files_earlier_lines_come_from_its_earlier_items() {
+    // Test: `Probe` (core, line 3) keeps its earlier read `id` (readonly, so no write takes an `Assignable`), and gains
+    // calls that take the dictionary `Opts`, a required `string` (`Assignable`), a callback (`Fn1`) and the literal
+    // type `Mode`, and an index read. Its history is the (c)-2 members line, then the optional and rest arguments line
+    // and the index reads line: no (c)-3, FnN, dictionaries or literal enums line, though its file names all four.
+    // `Fresh` (core, line 4), whose one member takes an optional argument, gets no (c)-2 members line. The area module
+    // of `html` holds its eponym `Html`, whose one member takes a `string`, a callback and `Opts` (placed in the core,
+    // since `Probe` names it too): its history is the optional and rest arguments line alone, with no (c)-2, (c)-3, FnN
+    // or dictionaries line.
+    // Justification: those mechanisms never changed these files, so a line derived from text this mechanism added would
+    // claim an edit they never made (Scott's ruling "Earlier lines on earlier text"); and a file this mechanism did
+    // change must say so.
+    let source = "interface Opts { quick?: boolean; }\ntype Mode = \"a\" | \"b\";\ninterface Probe { readonly id: string; focus(options?: Opts): void; toggle(token: string, force?: boolean): boolean; each(callback: (value: string) => void, thisArg?: any): void; pick(mode?: Mode): void; [index: number]: string; }\ninterface Fresh { scroll(x?: number): void; }\ninterface Html { blur(token: string, callback: (value: string) => void, options?: Opts): void; }\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let table = match crate::read_area_table::read_area_table(
+      "[[area]]\nname = \"core\"\nnames = [\"Fresh\", \"Probe\"]\n\n[[area]]\nname = \"html\"\nnames = [\"Html\"]\n",
+    ) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let rust_names = ["Opts", "Mode", "Probe", "Fresh", "Html"]
+      .into_iter()
+      .map(|lib| {
+        (
+          std::string::String::from(lib),
+          std::string::String::from(lib),
+        )
+      })
+      .collect();
+    let lines: std::vec::Vec<&str> = source.lines().collect();
+    let generated = match super::area_files(
+      &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),
+      &dom,
+      &lines,
+      &crate::hand_surface::HandSurface::default(),
+      &rust_names,
+      &table,
+      &exclusions,
+    ) {
+      std::result::Result::Ok(generated) => generated,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let file = |path: &str| {
+      generated
+        .files
+        .iter()
+        .find(|(written, _)| written == path)
+        .map(|(_, text)| text.clone())
+        .unwrap_or_default()
+    };
+    let trailing = crate::trailing_line::trailing_line("self.call_trailing(");
+    let probe = file("src/rust/dom/core/probe.rs");
+    std::assert!(
+      probe.starts_with(&crate::render_marker_doc::render_marker_doc(
+        "Probe",
+        "Probe",
+        3,
+        true,
+        &(std::string::String::from(trailing) + crate::index_line::index_line("self.read_index(")),
+      )),
+      "{probe}"
+    );
+    std::assert!(
+      [
+        "crate::rust::dom::core::opts::Opts",
+        "crate::rust::assignable::Assignable<",
+        "crate::rust::fn1::Fn1<",
+        "crate::rust::dom::core::mode::Mode",
+      ]
+      .iter()
+      .all(|named| probe.contains(named)),
+      "{probe}"
+    );
+    let fresh = file("src/rust/dom/core/fresh.rs");
+    std::assert!(
+      fresh.starts_with(&crate::render_marker_doc::render_marker_doc(
+        "Fresh", "Fresh", 4, false, trailing,
+      )),
+      "{fresh}"
+    );
+    let html = file("src/rust/dom/html.rs");
+    std::assert!(
+      html.starts_with(&crate::render_area_module::render_area_module(
+        "html",
+        &[],
+        std::option::Option::None,
+        false,
+        trailing,
+      )),
+      "{html}"
+    );
+    std::assert!(
+      [
+        "crate::rust::assignable::Assignable<",
+        "crate::rust::fn1::Fn1<",
+        "crate::rust::dom::core::opts::Opts",
+      ]
+      .iter()
+      .all(|named| html.contains(named)),
+      "{html}"
     );
   }
 }

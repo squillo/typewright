@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `Navigation`.
 #[derive(Debug)]
@@ -185,6 +186,60 @@ pub trait NavigationMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.back(options?)` (lib.dom.d.ts line 25468).
+  fn back<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::navigation_options::NavigationOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation_result::NavigationResult>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.forward(options?)` (lib.dom.d.ts line 25480).
+  fn forward<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::navigation_options::NavigationOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation_result::NavigationResult>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.reload(options?)` (lib.dom.d.ts line 25492).
+  fn reload<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::navigation_reload_options::NavigationReloadOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation_result::NavigationResult>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.traverseTo(key, options?)` (lib.dom.d.ts line 25498).
+  fn traverse_to<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::navigation_options::NavigationOptions,
+      >,
+  >(
+    &self,
+    key: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation_result::NavigationResult>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::navigation::Navigation>>
@@ -346,5 +401,83 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::navigation::
     crate::error::build_error::BuildError,
   > {
     self.read_member("transition")
+  }
+  fn back<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::navigation_options::NavigationOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation_result::NavigationResult>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "back",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn forward<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::navigation_options::NavigationOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation_result::NavigationResult>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "forward",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn reload<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::navigation_reload_options::NavigationReloadOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation_result::NavigationResult>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "reload",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn traverse_to<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::navigation_options::NavigationOptions,
+      >,
+  >(
+    &self,
+    key: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation_result::NavigationResult>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "traverseTo",
+      std::vec![key.expr().clone()],
+      key.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
   }
 }

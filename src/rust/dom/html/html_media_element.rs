@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `HTMLMediaElement`.
 #[derive(Debug)]
@@ -507,6 +508,21 @@ pub trait HtmlMediaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.addTextTrack(kind, label?, language?)` (lib.dom.d.ts line 19579).
+  #[cfg(feature = "dom-media")]
+  fn add_text_track<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::text_track_kind::TextTrackKind>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    kind: &crate::rust::ex::Ex<'s, A0>,
+    label: O0,
+    language: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::text_track::TextTrack>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.canPlayType(type_)` (lib.dom.d.ts line 19585).
   fn can_play_type<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
@@ -989,6 +1005,30 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "volume", value)
+  }
+  #[cfg(feature = "dom-media")]
+  fn add_text_track<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::text_track_kind::TextTrackKind>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    kind: &crate::rust::ex::Ex<'s, A0>,
+    label: O0,
+    language: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::text_track::TextTrack>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "addTextTrack",
+      std::vec![kind.expr().clone()],
+      kind.refs(),
+      [
+        crate::rust::optional_parts::OptionalParts::parts(label),
+        crate::rust::optional_parts::OptionalParts::parts(language),
+      ],
+    )
   }
   fn can_play_type<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,

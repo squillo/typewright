@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
+//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 
 /// The DOM's `FileReader`.
 #[derive(Debug)]
@@ -78,6 +79,18 @@ pub trait FileReaderMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.readAsText(blob, encoding?)` (lib.dom.d.ts line 14546).
+  fn read_as_text<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    blob: &crate::rust::ex::Ex<'s, A0>,
+    encoding: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::files_storage::file_reader::FileReader>>
@@ -127,6 +140,24 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::files_storage::file_
     crate::error::build_error::BuildError,
   > {
     self.call_method("readAsDataURL", std::vec![blob.expr().clone()], blob.refs())
+  }
+  fn read_as_text<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    blob: &crate::rust::ex::Ex<'s, A0>,
+    encoding: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "readAsText",
+      std::vec![blob.expr().clone()],
+      blob.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(encoding)],
+    )
   }
 }
 
