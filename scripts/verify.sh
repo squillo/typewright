@@ -15,7 +15,8 @@
 #   3  test         the crate, default features, serialised; also writes the corpus
 #   4  test         the crate, all features
 #   5  doc          rustdoc with warnings denied                (every root)
-#   6  wasm32       the library builds for wasm32-unknown-unknown and wasm32-wasip1 (the crate)
+#   6  wasm32       the library builds for wasm32-unknown-unknown and wasm32-wasip1 (the crate), with default
+#                   features and with every generated DOM area (`dom-all`)
 #   7  deny         advisories, bans, licenses, sources         (every root; policy in each deny.toml)
 #   8  oracle       the independent oxc check of the generated TypeScript/JavaScript corpus
 #   9  harness      round-trip vectors executed through the one Boa harness
@@ -23,6 +24,8 @@
 #                   mutation receipt's own tests (it must print `mutate receipt: N gate(s), M row(s), 0 skipped`)
 #  11  dom-gen      the generator's model of the vendored lib.dom.d.ts and the agreement check of the crate's hand
 #                   markers against it (it reads ../src)
+#  12  dom areas    the library checks with each generated DOM area alone (each `dom-*` feature `dom-all` lists, which
+#                   dom-gen's freshness test holds to its area table)
 #
 # NOT part of this run, because it is slow (one cargo test per mutant) and edits source files while it runs:
 # the mutation gates, which prove the tests above can FAIL. Run them all before any push that changes code, and WRITE
@@ -47,6 +50,7 @@
 # - 2026-11-18T14:11:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): step 8 also requires the `svelte corpus: N component(s) verified` line (N above zero): the oracle's reading of every printed Svelte component, which the generator's tests write into the same corpus directory.
 # - 2026-11-18T23:59:11Z @AI(PRD-875-EXT, on Scott's ruling "Plain tree, no git"): a comment says "fresh export" where it said "fresh clone"; the release gate no longer clones.
 # - 2026-11-20T21:09:34Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the fifth root `dom-gen/` (fmt, clippy, doc, deny via ROOTS) and step 11, its own tests; like the harness step, it requires a non-empty `test result` line.
+# - 2026-11-25T21:30:36Z @AI(PRD-875-EXT TW-7 step (d), the plan's §6 "feature matrix in verify.sh"): step 6 also builds wasm32 with `dom-all`, and step 12 checks the library with each DOM area alone; an empty area list is a failure.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -105,6 +109,8 @@ done
 run "wasm32"
 cargo check --lib --target wasm32-unknown-unknown --locked || die "wasm32-unknown-unknown"
 cargo check --lib --target wasm32-wasip1 --locked || die "wasm32-wasip1"
+cargo check --lib --target wasm32-unknown-unknown --features dom-all --locked || die "wasm32-unknown-unknown (dom-all)"
+cargo check --lib --target wasm32-wasip1 --features dom-all --locked || die "wasm32-wasip1 (dom-all)"
 
 run "deny ($ROOTS)"
 for root in $ROOTS; do in_root "$root" cargo deny --locked check || die "cargo deny ($root)"; done
@@ -150,5 +156,15 @@ in_root dom-gen cargo test --locked --no-fail-fast 2>&1 | tee "$log"
 # As with the harness: a run that ran no test has proven nothing.
 grep -qE 'test result: ok\. [1-9][0-9]* passed' "$log" || { rm -f "$log"; die "dom-gen ran no tests"; }
 rm -f "$log"
+
+run "dom areas, the library with each generated area alone"
+# The areas are the features `dom-all` lists in Cargo.toml; dom-gen's freshness test (step 11) holds that list to the
+# area table. A matrix over no area has proven nothing.
+areas=$(sed -n '/^dom-all = \[/,/^\]/p' Cargo.toml | grep -oE '"dom-[a-z-]+"' | tr -d '"')
+[ -n "$areas" ] || die "no dom area is listed in Cargo.toml's dom-all"
+for area in $areas; do
+  cargo check --lib --features "$area" --locked || die "the library with $area alone"
+done
+echo "dom areas: $(echo "$areas" | wc -l | tr -d ' ') area(s) checked alone"
 
 echo; echo "VERIFY OK: every step passed."
