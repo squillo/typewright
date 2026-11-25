@@ -11,11 +11,14 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 
 pub mod largest_contentful_paint;
 pub mod navigation_timing_type;
 pub mod paint_timing_mixin;
 pub mod performance_entry;
+pub mod performance_event_map;
 pub mod performance_event_timing;
 pub mod performance_mark;
 pub mod performance_mark_options;
@@ -336,4 +339,8 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::performance::Perform
       max_size.refs(),
     )
   }
+}
+
+impl crate::rust::listen_target::ListenTarget for crate::rust::dom::performance::Performance {
+  type Map = crate::rust::dom::performance::performance_event_map::PerformanceEventMap;
 }

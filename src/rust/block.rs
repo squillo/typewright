@@ -48,6 +48,7 @@
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): `class_constant`, appended LAST with `dom-core`: a DOM constant read from its owner's class (`Node.ELEMENT_NODE`); its tests are in `dom_constant.rs`, beside the type, as `literal`'s are in `literal_enum.rs`.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's rulings "Class handle", "DOM for now" and "Reserve read class names"): `class_of` (a class as a `ClassOf<C>`, asking `Has<Dom>`, with `dom-core`) and the private `read_class`, appended LAST; `if_instance_of`, `guard_instance_of`, `guard_instance_of_or` and `class_constant` read their class through `read_class`, which holds the class's name (`Scope::ambient`), so the script's own declaration of it, before or after, is `Redeclared`; `class_constant` takes `&mut self` for that; no printed byte changes; the doc says so and the E3 paragraph names the class; their tests, appended LAST.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals, on Scott's rulings "DOM unless shared" and "Read holds the name"): the crate-private `global_read` and `global_call` that the generated globals end in, appended LAST with `dom-core`; the E3 paragraph names the globals; their tests, appended LAST.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `listen`, appended LAST with `dom-core`: a listener on any target lib.dom.d.ts keys by an event map, its handler's event derived from the target's map and the key; `add_event_listener` is unchanged; its tests, over probe keys, a probe map and a probe target, appended LAST in a `dom-core` module.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -1086,6 +1087,58 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::domain::ts_module::expr::Expr::call(callee.expr().clone(), args),
       arg_refs.to_vec(),
     ))
+  }
+
+  /// `target.addEventListener('name', (param: Event): void => { handler }, capture);` on any target whose
+  /// `addEventListener` lib.dom.d.ts keys by an event map (`ListenTarget`): the key must be a name of that map
+  /// (`EventIn`), and the handler's parameter is the event the map delivers for it, so `Click` on an
+  /// `HTMLDivElement` hands it a `PointerEvent`, and `VisibilityChange` is no key of a div. The parameter is annotated
+  /// from its type; a type the model cannot spell yet is refused as `Unannotatable`. The statement's reads are the
+  /// target's and the listener's, so a target out of scope is refused as `OutOfScope`. `add_event_listener`, over the
+  /// hand `Document` and the hand keys, is unchanged beside it.
+  #[cfg(feature = "dom-core")]
+  pub fn listen<T, K, F>(
+    &mut self,
+    target: &crate::rust::ex::Ex<'s, T>,
+    _key: K,
+    param: &str,
+    capture: bool,
+    handler: F,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>
+  where
+    T: crate::rust::listen_target::ListenTarget,
+    K: crate::rust::event_in::EventIn<<T as crate::rust::listen_target::ListenTarget>::Map>,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<
+        's,
+        <K as crate::rust::event_in::EventIn<
+          <T as crate::rust::listen_target::ListenTarget>::Map,
+        >>::Event,
+      >,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let listener = self.void_arrow1::<<K as crate::rust::event_in::EventIn<
+      <T as crate::rust::listen_target::ListenTarget>::Map,
+    >>::Event, F>(param, handler)?;
+    let call = crate::domain::ts_module::expr::Expr::method_call(
+      target.expr().clone(),
+      crate::domain::ts_module::member_name::MemberName::new(
+        crate::domain::ts_module::host_member::ADD_EVENT_LISTENER,
+      )?,
+      std::vec![
+        crate::domain::ts_module::expr::Expr::string(
+          <K as crate::rust::event_name::EventName>::NAME
+        ),
+        listener.expr().clone(),
+        crate::domain::ts_module::expr::Expr::boolean(capture),
+      ],
+    );
+    let refs = [target.refs(), listener.refs()].concat();
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Expression(call),
+      &refs,
+    )
   }
 }
 
@@ -2187,5 +2240,197 @@ mod tests {
         ident: std::string::String::from("x"),
       })
     );
+  }
+
+  /// `listen` over probes standing in for a generated map, key and target, so its tests do not depend on the
+  /// generated files. Only this crate can write them: the key traits are sealed.
+  #[cfg(feature = "dom-core")]
+  mod listen {
+    /// An event map.
+    enum ProbeMap {}
+
+    impl crate::rust::key_seal::KeySeal for ProbeMap {}
+
+    impl crate::rust::event_map::EventMap for ProbeMap {}
+
+    /// A key of `ProbeMap`, delivering a `MouseEvent`.
+    struct Probe;
+
+    impl crate::rust::key_seal::KeySeal for Probe {}
+
+    impl crate::rust::event_name::EventName for Probe {
+      const NAME: &'static str = "probe";
+    }
+
+    impl crate::rust::event_in::EventIn<ProbeMap> for Probe {
+      type Event = crate::rust::mouse_event::MouseEvent;
+    }
+
+    /// A key of `ProbeMap` whose event the model cannot spell yet (`EventTarget` has no `DomInterface`).
+    struct Unspelled;
+
+    impl crate::rust::key_seal::KeySeal for Unspelled {}
+
+    impl crate::rust::event_name::EventName for Unspelled {
+      const NAME: &'static str = "unspelled";
+    }
+
+    impl crate::rust::event_in::EventIn<ProbeMap> for Unspelled {
+      type Event = crate::rust::event_target::EventTarget;
+    }
+
+    /// A target whose listener `ProbeMap` keys.
+    enum ProbeTarget {}
+
+    impl crate::rust::seal::Seal for ProbeTarget {}
+
+    impl crate::rust::ty::Ty for ProbeTarget {
+      fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
+        std::option::Option::None
+      }
+    }
+
+    impl crate::rust::non_null::NonNull for ProbeTarget {}
+
+    impl crate::rust::listen_target::ListenTarget for ProbeTarget {
+      type Map = ProbeMap;
+    }
+
+    /// `document`'s expression and reads, as a `ProbeTarget`.
+    fn target<'s>(
+      document: &crate::rust::ex::Ex<'s, crate::rust::document::Document>,
+    ) -> crate::rust::ex::Ex<'s, ProbeTarget> {
+      crate::rust::ex::Ex::from_parts(document.expr().clone(), document.refs().to_vec())
+    }
+
+    #[test]
+    fn a_listener_is_named_by_its_key_and_its_handler_takes_the_event_its_targets_map_delivers()
+    -> std::result::Result<(), crate::error::build_error::BuildError> {
+      // Test: `listen` on a `ProbeTarget` (keyed by `ProbeMap`) with `Probe` (which `ProbeMap` delivers as a
+      // `MouseEvent`) and capture on prints `addEventListener('probe', (ev: MouseEvent): void => { body }, true)`,
+      // the body reading the event; JavaScript drops the annotation.
+      // Justification: the event name is the key's `NAME`, the annotation is the map's event for the key, and the
+      // capture flag is passed through; a listener that named another event, typed another, dropped the handler or
+      // flipped the flag would print a script with another meaning.
+      let module = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let document = b.document();
+          b.listen(&target(&document), Probe, "ev", true, |h, ev| {
+            h.constant("seen", &**ev)?;
+            std::result::Result::Ok(())
+          })
+        },
+      )?;
+      let artifact = crate::domain::compile_native::compile_native(&module);
+      std::assert_eq!(
+        artifact.ts(),
+        "(function () {\n  document.addEventListener('probe', (ev: MouseEvent): void => {\n    const seen = ev;\n  }, true);\n})();\n"
+      );
+      std::assert_eq!(
+        artifact.js(),
+        "(function () {\n  document.addEventListener('probe', (ev) => {\n    const seen = ev;\n  }, true);\n})();\n"
+      );
+      std::result::Result::Ok(())
+    }
+
+    #[test]
+    fn a_listener_whose_event_the_model_cannot_spell_is_refused() {
+      // Test: `listen` with `Unspelled`, whose event is `EventTarget`, is `Unannotatable` naming the parameter.
+      // Justification: an annotation is always derived, never guessed or dropped, as for `add_event_listener`.
+      let built = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let document = b.document();
+          b.listen(&target(&document), Unspelled, "ev", false, |_h, _ev| {
+            std::result::Result::Ok(())
+          })
+        },
+      );
+      std::assert_eq!(
+        built,
+        std::result::Result::Err(crate::error::build_error::BuildError::Unannotatable {
+          ident: std::string::String::from("ev"),
+        })
+      );
+    }
+
+    #[test]
+    fn a_listener_on_a_target_out_of_scope_is_refused() {
+      // Test: a target made from an `if` body's `x`, kept and listened on after the body closed, is `OutOfScope`
+      // naming `x`.
+      // Justification: the statement reads its target, so a target can never be a name that no longer exists.
+      let built = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let yes = b.boolean(true);
+          let mut kept = std::option::Option::None;
+          b.if_(&yes, |h| {
+            let document = h.document();
+            let x = h.constant("x", &*document)?;
+            kept = std::option::Option::Some(target(&x));
+            std::result::Result::Ok(())
+          })?;
+          match kept {
+            std::option::Option::Some(late) => b.listen(&late, Probe, "ev", false, |_h, _ev| {
+              std::result::Result::Ok(())
+            }),
+            std::option::Option::None => std::result::Result::Ok(()),
+          }
+        },
+      );
+      std::assert_eq!(
+        built,
+        std::result::Result::Err(crate::error::build_error::BuildError::OutOfScope {
+          ident: std::string::String::from("x"),
+        })
+      );
+    }
+
+    #[test]
+    fn a_listener_that_reads_a_declaration_keeps_its_enclosing_arrow_from_outliving_it() {
+      // Test: an arrow built inside an `if` body whose body listens with a handler that reads the body's `x`, kept and
+      // declared after the body closed, is `OutOfScope` naming `x`.
+      // Justification: the listener's reads are its statement's reads, so they reach every frame around it, as
+      // `add_event_listener`'s do (X560).
+      let built = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let yes = b.boolean(true);
+          let mut escaped = std::option::Option::None;
+          b.if_(&yes, |h| {
+            let one = h.number(1.0);
+            let x = h.constant("x", &one)?;
+            escaped = std::option::Option::Some(
+              h.void_arrow1::<crate::rust::ts_number::TsNumber, _>("n", |inner, _n| {
+                let document = inner.document();
+                inner.listen(&target(&document), Probe, "ev", false, |listener, _ev| {
+                  listener.run(&x)?;
+                  std::result::Result::Ok(())
+                })
+              })?,
+            );
+            std::result::Result::Ok(())
+          })?;
+          match escaped {
+            std::option::Option::Some(arrow) => {
+              b.constant("late", &arrow)?;
+              std::result::Result::Ok(())
+            }
+            std::option::Option::None => std::result::Result::Ok(()),
+          }
+        },
+      );
+      std::assert_eq!(
+        built,
+        std::result::Result::Err(crate::error::build_error::BuildError::OutOfScope {
+          ident: std::string::String::from("x"),
+        })
+      );
+    }
   }
 }

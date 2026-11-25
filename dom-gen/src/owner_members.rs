@@ -10,14 +10,19 @@
 //! maps and is not nullable gives an index read, `index`, after the named members; a string index signature gives
 //! none. Two offered members whose Rust names fold together are refused, since one would hide the other.
 //!
+//! A member lib.dom.d.ts overloads per tag map is offered as one keyed call (`keyed_member`), unless excluded as a
+//! call, whatever its other overloads are: `createElement`'s deprecated overload, which would skip the name, is not
+//! one of its keyed ones.
+//!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Re-pin the two"): a method with optional or rest parameters is offered, its required parameters mapped as before and its trailing ones taken by `trailing_parameters`; the first test's expected list gains `tail` and `maybe_arg`, and the waiting-shapes test's gains `tail`, by that ruling; the trailing call's test, appended LAST.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): a number index signature whose type maps and is not nullable is an index read, after the named members; the first test's match names the variant; the index tests, appended LAST.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): a method's shape and types, its trailing parameters included, are mapped by `map_call`, where the rule moved whole so the class reads and the globals share it; no rule and no expected value changes.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag maps' `lookup` order, a parameter appended LAST; a keyed member is offered before the deprecated check, and the tests pass no lookup but the new one.
 
 /// The members of the interface `owner` of `dom` to generate, in the file's order, given the file's `lines`, the
-/// `exclusions` and the marker `places` (as `map_type` takes them).
+/// `exclusions`, the marker `places` (as `map_type` takes them) and the tag maps' `lookup` order.
 pub fn owner_members(
   dom: &crate::declarations::Declarations,
   lines: &[&str],
@@ -30,6 +35,7 @@ pub fn owner_members(
     ),
   >,
   owner: &str,
+  lookup: &[std::string::String],
 ) -> std::result::Result<
   std::vec::Vec<crate::generated_member::GeneratedMember>,
   crate::dom_gen_error::DomGenError,
@@ -60,6 +66,12 @@ pub fn owner_members(
         member.key == crate::member_key::MemberKey::Name(std::string::String::from(name))
       })
       .collect();
+    if let std::option::Option::Some(keyed) =
+      crate::keyed_member::keyed_member(lines, places, lookup, name, &declared)
+      && !excluded(exclusions.call.as_slice(), name)
+    {
+      generated.push(keyed);
+    }
     if declared
       .iter()
       .any(|member| crate::is_deprecated::is_deprecated(lines, member.line))
@@ -185,7 +197,7 @@ mod tests {
     ))
     .collect();
     let lines: std::vec::Vec<&str> = SOURCE.lines().collect();
-    super::owner_members(&dom, &lines, &table, &places, "Probe")
+    super::owner_members(&dom, &lines, &table, &places, "Probe", &[])
   }
 
   #[test]
@@ -210,7 +222,8 @@ mod tests {
               crate::generated_member::GeneratedMember::Read { line, .. }
               | crate::generated_member::GeneratedMember::Write { line, .. }
               | crate::generated_member::GeneratedMember::Call { line, .. }
-              | crate::generated_member::GeneratedMember::Index { line, .. } => *line,
+              | crate::generated_member::GeneratedMember::Index { line, .. }
+              | crate::generated_member::GeneratedMember::Keyed { line, .. } => *line,
             };
             (
               std::string::String::from(member.rust()),
@@ -316,7 +329,8 @@ mod tests {
         &[],
         &table,
         &std::collections::BTreeMap::new(),
-        "Missing"
+        "Missing",
+        &[]
       ),
       std::result::Result::Ok(std::vec::Vec::new())
     );
@@ -342,7 +356,8 @@ mod tests {
         &[],
         &table,
         &std::collections::BTreeMap::new(),
-        "Probe"
+        "Probe",
+        &[]
       ),
       std::result::Result::Err(crate::dom_gen_error::DomGenError::Members {
         reason: std::string::String::from("`Probe.x` and `Probe.setX` would both be `set_x`"),
@@ -372,6 +387,7 @@ mod tests {
       &table,
       &std::collections::BTreeMap::new(),
       "Probe",
+      &[],
     )
     .map(|members| {
       members
@@ -411,6 +427,7 @@ mod tests {
       &table,
       &std::collections::BTreeMap::new(),
       "Probe",
+      &[],
     )
     .map(|members| {
       members
@@ -458,6 +475,7 @@ mod tests {
       &table,
       &std::collections::BTreeMap::new(),
       "Probe",
+      &[],
     )
     .map(|members| {
       members
@@ -514,7 +532,7 @@ mod tests {
       ),
     )]);
     let lines: std::vec::Vec<&str> = INDEXED.lines().collect();
-    let members = |owner: &str| super::owner_members(&dom, &lines, &table, &places, owner);
+    let members = |owner: &str| super::owner_members(&dom, &lines, &table, &places, owner, &[]);
     std::assert_eq!(
       members("Probe"),
       std::result::Result::Ok(std::vec![crate::generated_member::GeneratedMember::Index {
@@ -556,13 +574,59 @@ mod tests {
         &[],
         &table,
         &std::collections::BTreeMap::new(),
-        "Probe"
+        "Probe",
+        &[]
       ),
       std::result::Result::Err(crate::dom_gen_error::DomGenError::Members {
         reason: std::string::String::from(
           "`Probe.index` and `Probe.[number]` would both be `index`"
         ),
       })
+    );
+  }
+
+  #[test]
+  fn a_keyed_member_is_offered_beside_a_deprecated_overload_and_an_excluded_one_is_not() {
+    // Test: `make`, keyed by the generated `ATagNameMap` beside a deprecated overload keyed by `OldTagNameMap` and an
+    // untyped one, is offered as one keyed member; with `make` excluded as a call, nothing is.
+    // Justification: `createElement` has exactly this shape, and its deprecated overload must not hide the keyed one;
+    // an excluded call is a sink, which no form of the member may reach.
+    let source = "interface ATagNameMap { \"a\": A; }\ninterface OldTagNameMap { \"x\": X; }\ninterface Probe {\n    make<K extends keyof ATagNameMap>(tag: K): ATagNameMap[K];\n    /** @deprecated */\n    make<K extends keyof OldTagNameMap>(tag: K): OldTagNameMap[K];\n    make(tag: string): A;\n}\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let lines: std::vec::Vec<&str> = source.lines().collect();
+    let s = std::string::String::from;
+    let places = std::iter::once((
+      s("ATagNameMap"),
+      (s("m::ATagNameMap"), std::option::Option::Some(s("core"))),
+    ))
+    .collect();
+    let lookup = [s("ATagNameMap")];
+    let offered = |exclusions: &str| {
+      let table = match crate::read_exclusions::read_exclusions(exclusions, &dom) {
+        std::result::Result::Ok(table) => table,
+        std::result::Result::Err(error) => std::panic!("{error}"),
+      };
+      match super::owner_members(&dom, &lines, &table, &places, "Probe", &lookup) {
+        std::result::Result::Ok(members) => members,
+        std::result::Result::Err(error) => std::panic!("{error}"),
+      }
+    };
+    let members = offered("deprecated = \"old\"\n");
+    std::assert!(
+      std::matches!(
+        members.as_slice(),
+        [crate::generated_member::GeneratedMember::Keyed { rust, line: 4, .. }] if rust == "make"
+      ),
+      "{members:?}"
+    );
+    std::assert_eq!(
+      offered(
+        "deprecated = \"old\"\n[[call]]\nowner = \"Probe\"\nmember = \"make\"\nreason = \"sink\"\n"
+      ),
+      std::vec::Vec::new()
     );
   }
 }

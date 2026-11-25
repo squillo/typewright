@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 
 /// The DOM's `MathMLElement`.
 #[derive(Debug)]
@@ -84,4 +85,10 @@ impl crate::rust::instance_class::InstanceClass for MathMlElement {
       ),
     )
   }
+}
+
+impl crate::rust::listen_target::ListenTarget
+  for crate::rust::dom::mathml::math_ml_element::MathMlElement
+{
+  type Map = crate::rust::dom::mathml::math_ml_element_event_map::MathMlElementEventMap;
 }

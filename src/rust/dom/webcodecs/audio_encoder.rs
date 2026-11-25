@@ -11,6 +11,7 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 
 /// The DOM's `AudioEncoder`.
 #[derive(Debug)]
@@ -257,4 +258,10 @@ impl<'s>
       config.refs(),
     )
   }
+}
+
+impl crate::rust::listen_target::ListenTarget
+  for crate::rust::dom::webcodecs::audio_encoder::AudioEncoder
+{
+  type Map = crate::rust::dom::webcodecs::audio_encoder_event_map::AudioEncoderEventMap;
 }

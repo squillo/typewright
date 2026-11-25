@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 
 /// The DOM's `SVGTextContentElement`.
 #[derive(Debug)]
@@ -360,4 +361,10 @@ impl crate::rust::dom::svg::svg_text_content_element::SvgTextContentElement {
   /// `readonly LENGTHADJUST_SPACINGANDGLYPHS: 2` (lib.dom.d.ts line 34185).
   pub const LENGTHADJUST_SPACINGANDGLYPHS: crate::rust::dom_constant::DomConstant<Self> =
     crate::rust::dom_constant::DomConstant::new("LENGTHADJUST_SPACINGANDGLYPHS");
+}
+
+impl crate::rust::listen_target::ListenTarget
+  for crate::rust::dom::svg::svg_text_content_element::SvgTextContentElement
+{
+  type Map = crate::rust::dom::svg::svg_element_event_map::SvgElementEventMap;
 }

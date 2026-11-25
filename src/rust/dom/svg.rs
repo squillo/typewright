@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
 
 pub mod svg_angle;
 pub mod svg_animate_element;
@@ -32,6 +33,7 @@ pub mod svg_component_transfer_function_element;
 pub mod svg_defs_element;
 pub mod svg_desc_element;
 pub mod svg_element;
+pub mod svg_element_event_map;
 pub mod svg_ellipse_element;
 pub mod svg_filter_element;
 pub mod svg_filter_primitive_standard_attributes;
@@ -105,5 +107,6 @@ pub mod svgfe_turbulence_element;
 pub mod svgg_element;
 pub mod svgm_path_element;
 pub mod svgsvg_element;
+pub mod svgsvg_element_event_map;
 pub mod svgt_span_element;
 pub mod svguri_reference;

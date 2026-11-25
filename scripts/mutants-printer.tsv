@@ -605,3 +605,9 @@ X615-a-global-is-never-held	src/rust/scope.rs	root.declare(id, name.clone());	le
 X616-a-global-read-twice-is-two-declarations	src/rust/scope.rs	self.ambients.iter().find(|global| *global.name() == name)	self.ambients.iter().find(|_| false)	1	-
 X617-a-global-under-a-declaration-is-read	src/rust/scope.rs	if self.frames.iter().any(|frame| frame.holds_name(&name)) {	if false {	2	-
 X618-a-global-is-never-recorded	src/rust/scope.rs	self.ambients.push(global.clone());	let _ = &global;	1	-
+X574-a-listener-names-another-event	src/rust/block.rs	<K as crate::rust::event_name::EventName>::NAME	"click"	1	-
+X575-a-listens-capture-flag-is-inverted	src/rust/block.rs	crate::domain::ts_module::expr::Expr::boolean(capture),	crate::domain::ts_module::expr::Expr::boolean(!capture),	2	-
+X576-a-listens-handler-is-null	src/rust/block.rs	listener.expr().clone(),	crate::domain::ts_module::expr::Expr::null(),	2	-
+X577-a-listen-keeps-no-handler-reads	src/rust/block.rs	let refs = [target.refs(), listener.refs()].concat();	let refs = target.refs().to_vec();	2	-
+X578-a-listen-keeps-no-target-reads	src/rust/block.rs	let refs = [target.refs(), listener.refs()].concat();	let refs = listener.refs().to_vec();	2	-
+X579-a-listen-calls-on-null	src/rust/block.rs	target.expr().clone(),	crate::domain::ts_module::expr::Expr::null(),	3	-

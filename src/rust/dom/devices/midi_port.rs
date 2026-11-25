@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 
 /// The DOM's `MIDIPort`.
 #[derive(Debug)]
@@ -252,4 +253,8 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::devices::midi_port::
   > {
     self.call_method("open", std::vec::Vec::new(), &[])
   }
+}
+
+impl crate::rust::listen_target::ListenTarget for crate::rust::dom::devices::midi_port::MidiPort {
+  type Map = crate::rust::dom::devices::midi_port_event_map::MidiPortEventMap;
 }

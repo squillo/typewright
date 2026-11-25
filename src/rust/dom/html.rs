@@ -7,6 +7,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
 
 pub mod assigned_nodes_options;
 pub mod auto_fill_base;
@@ -32,6 +33,7 @@ pub mod html_area_element;
 pub mod html_audio_element;
 pub mod html_base_element;
 pub mod html_body_element;
+pub mod html_body_element_event_map;
 pub mod html_button_element;
 pub mod html_canvas_element;
 pub mod html_data_element;
@@ -48,6 +50,7 @@ pub mod html_form_controls_collection;
 pub mod html_form_element;
 pub mod html_frame_element;
 pub mod html_frame_set_element;
+pub mod html_frame_set_element_event_map;
 pub mod html_head_element;
 pub mod html_heading_element;
 pub mod html_html_element;

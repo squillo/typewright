@@ -7,6 +7,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
 
 pub mod body;
 pub mod cache;
@@ -21,9 +22,11 @@ pub mod cookie_list_item;
 pub mod cookie_same_site;
 pub mod cookie_store;
 pub mod cookie_store_delete_options;
+pub mod cookie_store_event_map;
 pub mod cookie_store_get_options;
 pub mod cookie_store_manager;
 pub mod event_source;
+pub mod event_source_event_map;
 pub mod event_source_init;
 pub mod headers;
 pub mod multi_cache_query_options;
@@ -44,6 +47,7 @@ pub mod url_pattern;
 pub mod url_pattern_options;
 pub mod url_search_params;
 pub mod web_socket;
+pub mod web_socket_event_map;
 pub mod web_transport;
 pub mod web_transport_bidirectional_stream;
 pub mod web_transport_close_info;
@@ -56,6 +60,8 @@ pub mod web_transport_options;
 pub mod web_transport_send_options;
 pub mod web_transport_send_stream_options;
 pub mod xml_http_request;
+pub mod xml_http_request_event_map;
 pub mod xml_http_request_event_target;
+pub mod xml_http_request_event_target_event_map;
 pub mod xml_http_request_response_type;
 pub mod xml_http_request_upload;

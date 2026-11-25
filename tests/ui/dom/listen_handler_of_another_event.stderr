@@ -1,0 +1,30 @@
+error[E0631]: type mismatch in closure arguments
+  --> tests/ui/dom/listen_handler_of_another_event.rs:16:9
+   |
+16 |         b.listen(
+   |           ^^^^^^ expected due to this
+...
+21 | /         |_h,
+22 | |          _ev: &typewright::rust::var::Var<
+23 | |           '_,
+24 | |           typewright::rust::dom::ui_events::keyboard_event::KeyboardEvent,
+25 | |         >| std::result::Result::Ok(()),
+   | |__________- found signature defined here
+   |
+   = note: expected closure signature `for<'a, 'b, 'c> fn(&'a mut typewright::rust::block::Block<'_, 'b, TsVoid, InPage>, &'c Var<'_, typewright::rust::dom::ui_events::pointer_event::PointerEvent>) -> _`
+              found closure signature `fn(&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>, &Var<'_, typewright::rust::dom::ui_events::keyboard_event::KeyboardEvent>) -> _`
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::listen`
+  --> src/rust/block.rs
+   |
+   |     pub fn listen<T, K, F>(
+   |            ------ required by a bound in this associated function
+...
+   |       F: FnOnce(
+   |  ________^
+   | |       &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+   | |       &crate::rust::var::Var<
+   | |         's,
+...  |
+   | |       >,
+   | |     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+   | |_______________________________________________________________________^ required by this bound in `Block::<'s, 'b, R, At>::listen`

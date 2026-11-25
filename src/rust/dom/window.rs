@@ -13,6 +13,8 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): the globals its interface declares, as `Block` methods, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 
 pub mod bar_prop;
 pub mod before_unload_event;
@@ -53,9 +55,11 @@ pub mod navigation_activation;
 pub mod navigation_current_entry_change_event;
 pub mod navigation_current_entry_change_event_init;
 pub mod navigation_destination;
+pub mod navigation_event_map;
 pub mod navigation_focus_reset;
 pub mod navigation_history_behavior;
 pub mod navigation_history_entry;
+pub mod navigation_history_entry_event_map;
 pub mod navigation_intercept_options;
 pub mod navigation_navigate_options;
 pub mod navigation_options;
@@ -92,10 +96,12 @@ pub mod page_transition_event_init;
 pub mod permission_descriptor;
 pub mod permission_name;
 pub mod permission_status;
+pub mod permission_status_event_map;
 pub mod permissions;
 pub mod picture_in_picture_event;
 pub mod picture_in_picture_event_init;
 pub mod picture_in_picture_window;
+pub mod picture_in_picture_window_event_map;
 pub mod plugin;
 pub mod plugin_array;
 pub mod pop_state_event;
@@ -108,6 +114,7 @@ pub mod scheduler;
 pub mod scheduler_post_task_options;
 pub mod screen;
 pub mod screen_orientation;
+pub mod screen_orientation_event_map;
 pub mod scroll_restoration;
 pub mod share_data;
 pub mod task_controller;
@@ -117,11 +124,15 @@ pub mod task_priority_change_event;
 pub mod task_priority_change_event_init;
 pub mod task_signal;
 pub mod task_signal_any_init;
+pub mod task_signal_event_map;
 pub mod user_activation;
 pub mod visual_viewport;
+pub mod visual_viewport_event_map;
 pub mod wake_lock;
 pub mod wake_lock_sentinel;
+pub mod wake_lock_sentinel_event_map;
 pub mod wake_lock_type;
+pub mod window_event_map;
 pub mod window_local_storage;
 pub mod window_or_worker_global_scope;
 pub mod window_post_message_options;
@@ -2037,4 +2048,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   {
     self.global_call("stop", std::vec::Vec::new(), &[])
   }
+}
+
+impl crate::rust::listen_target::ListenTarget for crate::rust::dom::window::Window {
+  type Map = crate::rust::dom::window::window_event_map::WindowEventMap;
 }

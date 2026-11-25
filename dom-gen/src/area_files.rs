@@ -30,6 +30,14 @@
 //! `dictionary_areas` in one call: with the declarations that mention it when they agree, in the core otherwise. A
 //! literal type's file holds its Rust enum, which is also its marker.
 //!
+//! Every event map, and each tag map of the lookup order (`tag_lookup`), is placed by the same rule once the literal
+//! types are, after the areas' dependencies are fixed (a map's file names no ancestor, so it adds no feature edge),
+//! and gets a file of its key impls (`render_key_code`, documented by `render_map_doc`); the keys themselves are
+//! `src/rust/dom/events.rs` and `src/rust/dom/tags.rs`, declared in `dom.rs` with `dom-core`. A keyed target's
+//! marker file ends with its `ListenTarget` impl, after its class reads and globals, and neither it nor a keyed
+//! member is in the text the earlier lines are derived from. A file that holds one carries the `listen_line`, one with a keyed
+//! member the `tag_line`, and an area module that declares a map's module the `key_map_line`.
+//!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): each marker's member code, the hand markers' member modules in the core area, and the prelude; and its first test, that a hand members module at a generated marker's path is refused.
@@ -43,18 +51,21 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped", "Plain Ex, like TsArray" and "Earlier lines on earlier text"): a marker file and an area module carry the `trailing_line` and the `index_line` of their items, and derive their (c)-2, (c)-3, FnN, dictionaries and literal enums lines from their earlier text; a test, appended LAST.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals): a marker file holds its class reads and globals (`class_and_global_items`) after its member code and constants, and the earlier lines and the constants, optional and rest arguments and index reads lines are derived without them; a marker file and an area module carry the `promise_line`, `class_read_line` and `global_line` of their whole text, and a dictionary file the `promise_line`.
 //! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): a marker file's constants, optional-and-rest and index lines, and an area module's optional-and-rest and index lines, are derived from the text before promises (`MemberCode::before_promise`), which the eponym carries too; the earlier lines read `earlier`, which no longer holds a member that names a promise; so the class reads and globals stay out of those lines as the doc says.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): takes the three tables as one `Tables` (the key ledger is the third, past clippy's seven arguments otherwise); places the event maps after the dependencies, renders their files, `events.rs` and each keyed target's `ListenTarget` impl, with their revision lines; its three tests pass an empty ledger, and no expected value changes.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): places the tag maps of the lookup order with the event maps, and renders their files and `tags.rs`; a test of an area module whose eponym has a keyed member, appended LAST.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
-/// surface `surface`, the lib-to-Rust name map `rust_names`, the area table `table` and the `exclusions`.
+/// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
 pub fn area_files(
   crate_root: &std::path::Path,
   dom: &crate::declarations::Declarations,
   lines: &[&str],
   surface: &crate::hand_surface::HandSurface,
   rust_names: &std::collections::BTreeMap<std::string::String, std::string::String>,
-  table: &crate::area_table::AreaTable,
-  exclusions: &crate::exclusion_table::ExclusionTable,
+  tables: &crate::tables::Tables<'_>,
 ) -> std::result::Result<crate::generated::Generated, crate::dom_gen_error::DomGenError> {
+  let table = tables.areas;
+  let exclusions = tables.exclusions;
   let hand: std::collections::BTreeSet<std::string::String> = surface
     .markers
     .iter()
@@ -165,6 +176,30 @@ pub fn area_files(
     )
     .collect();
   let dependencies = crate::area_dependencies::area_dependencies(dom, table, &placed)?;
+  let lookup = crate::tag_lookup::tag_lookup(dom, lines)?;
+  let maps: std::collections::BTreeSet<std::string::String> = dom
+    .interfaces
+    .iter()
+    .filter(|(name, interface)| {
+      interface.class == crate::interface_class::InterfaceClass::EventMap || lookup.contains(*name)
+    })
+    .map(|(name, _)| name.clone())
+    .collect();
+  for (name, area) in crate::dictionary_areas::dictionary_areas(
+    dom,
+    lines,
+    &maps,
+    &placed,
+    &hand,
+    core.as_deref().unwrap_or_default(),
+  ) {
+    paths.insert(name.clone(), path_of(&name, &area)?);
+    placed.insert(name, area);
+  }
+  let map_paths: std::vec::Vec<std::string::String> = maps
+    .iter()
+    .filter_map(|name| paths.get(name).cloned())
+    .collect();
   let places = place(&paths, &placed);
   let code = crate::member_files::member_files(
     dom,
@@ -174,6 +209,15 @@ pub fn area_files(
     &places,
     &dependencies,
     &dictionaries,
+  )?;
+  let keys = crate::render_key_code::render_key_code(
+    dom,
+    surface,
+    rust_names,
+    tables.keys,
+    &places,
+    &dependencies,
+    &lookup,
   )?;
   let widening = crate::widening_dictionaries::widening_dictionaries(
     &dictionaries,
@@ -188,16 +232,24 @@ pub fn area_files(
     .collect();
   let areas: std::vec::Vec<std::string::String> =
     table.area.iter().map(|area| area.name.clone()).collect();
-  let mut files = std::vec![(
-    std::string::String::from("src/rust/dom.rs"),
-    crate::render_dom_module::render_dom_module(&areas, true),
-  )];
+  let mut files = std::vec![
+    (
+      std::string::String::from("src/rust/dom.rs"),
+      crate::render_dom_module::render_dom_module(&areas, true, &["events", "tags"]),
+    ),
+    (
+      std::string::String::from("src/rust/dom/events.rs"),
+      keys.events
+    ),
+    (std::string::String::from("src/rust/dom/tags.rs"), keys.tags),
+  ];
   for area in &areas {
     let module = crate::area_module::area_module(area);
     let names: std::vec::Vec<&std::string::String> = markers
       .iter()
       .chain(&dictionaries)
       .chain(&literal_names)
+      .chain(&maps)
       .collect::<std::collections::BTreeSet<_>>()
       .into_iter()
       .filter(|name| placed.get(*name) == std::option::Option::Some(area))
@@ -226,20 +278,23 @@ pub fn area_files(
         std::option::Option::Some(texts) => {
           crate::render_literal_enum::render_literal_enum(name, &rust, texts)
         }
-        std::option::Option::None => {
-          crate::render_marker::render_marker(
-            name,
-            &rust,
-            &spelling,
-            &extends,
-            widening.contains(*name),
-          ) + members.map(std::string::String::as_str).unwrap_or_default()
-            + code
-              .constants
-              .get(*name)
-              .map(std::string::String::as_str)
-              .unwrap_or_default()
-        }
+        std::option::Option::None => match keys.maps.get(*name) {
+          std::option::Option::Some(map) => map.clone(),
+          std::option::Option::None => {
+            crate::render_marker::render_marker(
+              name,
+              &rust,
+              &spelling,
+              &extends,
+              widening.contains(*name),
+            ) + members.map(std::string::String::as_str).unwrap_or_default()
+              + code
+                .constants
+                .get(*name)
+                .map(std::string::String::as_str)
+                .unwrap_or_default()
+          }
+        },
       };
       let items = text(members);
       let earlier = text(earlier_members);
@@ -247,6 +302,11 @@ pub fn area_files(
       let whole = items.clone()
         + code
           .class_and_global_items
+          .get(*name)
+          .map(std::string::String::as_str)
+          .unwrap_or_default()
+        + code
+          .targets
           .get(*name)
           .map(std::string::String::as_str)
           .unwrap_or_default();
@@ -268,6 +328,8 @@ pub fn area_files(
         std::format!("src/rust/dom/{module}/{file}.rs"),
         if literals.contains_key(*name) {
           crate::render_literal_enum_doc::render_literal_enum_doc(name, &rust, line)
+        } else if keys.maps.contains_key(*name) {
+          crate::render_map_doc::render_map_doc(name, &rust, line, lookup.contains(*name))
         } else if dictionaries.contains(*name) && !before.contains(*name) {
           crate::render_dictionary_doc::render_dictionary_doc(
             name,
@@ -304,7 +366,9 @@ pub fn area_files(
               + crate::index_line::index_line(&prior)
               + crate::promise_line::promise_line(&whole)
               + crate::class_read_line::class_read_line(&whole)
-              + crate::global_line::global_line(&whole)),
+              + crate::global_line::global_line(&whole)
+              + crate::listen_line::listen_line(&whole)
+              + crate::tag_line::tag_line(&whole)),
           )
         } + &whole,
       ));
@@ -335,6 +399,12 @@ pub fn area_files(
       .as_ref()
       .map(|(items, earlier, prior)| (items.as_str(), earlier.as_str(), prior.as_str()))
       .unwrap_or_default();
+    let map_listing: std::string::String = names
+      .iter()
+      .filter(|name| maps.contains(**name))
+      .filter_map(|name| paths.get(*name))
+      .map(|path| path.clone() + "\n")
+      .collect();
     let listing: std::string::String = names
       .iter()
       .filter(|name| dictionaries.contains(**name) || literals.contains_key(**name))
@@ -357,7 +427,10 @@ pub fn area_files(
           + crate::index_line::index_line(eponym_prior)
           + crate::promise_line::promise_line(eponym_items)
           + crate::class_read_line::class_read_line(eponym_items)
-          + crate::global_line::global_line(eponym_items)),
+          + crate::global_line::global_line(eponym_items)
+          + crate::key_map_line::key_map_line(&map_listing, &map_paths)
+          + crate::listen_line::listen_line(eponym_items)
+          + crate::tag_line::tag_line(eponym_items)),
       ),
     ));
     files.extend(own_files);
@@ -440,8 +513,11 @@ mod tests {
         &lines,
         &surface,
         &rust_names,
-        &table,
-        &exclusions,
+        &crate::tables::Tables {
+          areas: &table,
+          exclusions: &exclusions,
+          keys: &crate::key_ledger::KeyLedger::default(),
+        },
       ),
       std::result::Result::Err(crate::dom_gen_error::DomGenError::Members {
         reason: std::string::String::from(
@@ -495,8 +571,11 @@ mod tests {
       &lines,
       &crate::hand_surface::HandSurface::default(),
       &rust_names,
-      &table,
-      &exclusions,
+      &crate::tables::Tables {
+        areas: &table,
+        exclusions: &exclusions,
+        keys: &crate::key_ledger::KeyLedger::default(),
+      },
     ) {
       std::result::Result::Ok(generated) => generated,
       std::result::Result::Err(error) => std::panic!("{error}"),
@@ -604,8 +683,11 @@ mod tests {
       &lines,
       &crate::hand_surface::HandSurface::default(),
       &rust_names,
-      &table,
-      &exclusions,
+      &crate::tables::Tables {
+        areas: &table,
+        exclusions: &exclusions,
+        keys: &crate::key_ledger::KeyLedger::default(),
+      },
     ) {
       std::result::Result::Ok(generated) => generated,
       std::result::Result::Err(error) => std::panic!("{error}"),
@@ -645,5 +727,82 @@ mod tests {
       )) && html.contains("fn done<"),
       "{html}"
     );
+  }
+
+  #[test]
+  fn an_area_modules_eponym_with_a_keyed_member_carries_the_tag_line() {
+    // Test: `Html`, the eponym of `html`, declares `find` once per tag map (`ATagNameMap`, then `BTagNameMap`), so
+    // it is the lookup, and the area module offers `find` bounded by `TagKey` and carries the TagKey line; `A`, in
+    // the core, has no keyed member and no such line.
+    // Justification: an eponym's members are its area module's text, so a keyed one there must stamp the line a
+    // marker file would (TW-7 (c) TagKey); lib.dom.d.ts has no such eponym today, so only this test reaches it.
+    let source = "declare var d: D;\ninterface ATagNameMap { \"a\": A; }\ninterface BTagNameMap { \"b\": B; }\ninterface A { readonly id: string; }\ninterface B { readonly id: string; }\ninterface Html {\n    find<K extends keyof ATagNameMap>(selectors: K): ATagNameMap[K] | null;\n    find<K extends keyof BTagNameMap>(selectors: K): BTagNameMap[K] | null;\n}\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let table = match crate::read_area_table::read_area_table(
+      "[[area]]\nname = \"core\"\nnames = [\"A\", \"B\"]\n\n[[area]]\nname = \"html\"\nnames = [\"Html\"]\n",
+    ) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let rust_names = ["ATagNameMap", "BTagNameMap", "A", "B", "Html"]
+      .into_iter()
+      .map(|lib| {
+        (
+          std::string::String::from(lib),
+          std::string::String::from(lib),
+        )
+      })
+      .collect();
+    let keys = crate::key_ledger::KeyLedger {
+      tag: [("a", "A"), ("b", "B")]
+        .into_iter()
+        .map(|(dom, rust)| {
+          (
+            std::string::String::from(dom),
+            std::string::String::from(rust),
+          )
+        })
+        .collect(),
+      ..crate::key_ledger::KeyLedger::default()
+    };
+    let lines: std::vec::Vec<&str> = source.lines().collect();
+    let generated = match super::area_files(
+      &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),
+      &dom,
+      &lines,
+      &crate::hand_surface::HandSurface::default(),
+      &rust_names,
+      &crate::tables::Tables {
+        areas: &table,
+        exclusions: &exclusions,
+        keys: &keys,
+      },
+    ) {
+      std::result::Result::Ok(generated) => generated,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let file = |path: &str| {
+      generated
+        .files
+        .iter()
+        .find(|(written, _)| written == path)
+        .map(|(_, text)| text.clone())
+        .unwrap_or_default()
+    };
+    let tag = crate::tag_line::tag_line("as crate::rust::tag_name::TagName>::NAME");
+    let html = file("src/rust/dom/html.rs");
+    std::assert!(
+      html.contains(tag) && html.contains("fn find<K: crate::rust::tag_key::TagKey>"),
+      "{html}"
+    );
+    let a = file("src/rust/dom/core/a.rs");
+    std::assert!(!a.is_empty() && !a.contains(tag), "{a}");
   }
 }

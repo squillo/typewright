@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): its members keyed by a tag (`TagIn` for one map, `TagKey` for a lookup), generated.
 
 /// The DOM's `ParentNode`.
 #[derive(Debug)]
@@ -72,6 +73,17 @@ pub trait ParentNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.querySelector(selectors)`, keyed by a tag (lib.dom.d.ts line 27086).
+  fn query_selector<K: crate::rust::tag_key::TagKey>(
+    &self,
+    _key: K,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<<K as crate::rust::tag_key::TagKey>::Element>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::parent_node::ParentNode>>
@@ -126,6 +138,24 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::parent_node::P
       "moveBefore",
       std::vec![node.expr().clone(), child.expr().clone()],
       &[node.refs(), child.refs()].concat(),
+    )
+  }
+  fn query_selector<K: crate::rust::tag_key::TagKey>(
+    &self,
+    _key: K,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<<K as crate::rust::tag_key::TagKey>::Element>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "querySelector",
+      std::vec![crate::domain::ts_module::expr::Expr::string(
+        <K as crate::rust::tag_name::TagName>::NAME
+      )],
+      &[],
     )
   }
 }

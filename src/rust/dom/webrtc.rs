@@ -7,6 +7,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
 
 pub mod rtc_answer_options;
 pub mod rtc_bundle_policy;
@@ -15,10 +16,12 @@ pub mod rtc_configuration;
 pub mod rtc_data_channel;
 pub mod rtc_data_channel_event;
 pub mod rtc_data_channel_event_init;
+pub mod rtc_data_channel_event_map;
 pub mod rtc_data_channel_init;
 pub mod rtc_data_channel_state;
 pub mod rtc_dtls_fingerprint;
 pub mod rtc_dtls_transport;
+pub mod rtc_dtls_transport_event_map;
 pub mod rtc_dtls_transport_state;
 pub mod rtc_encoded_audio_frame;
 pub mod rtc_encoded_audio_frame_metadata;
@@ -41,6 +44,7 @@ pub mod rtc_ice_gathering_state;
 pub mod rtc_ice_protocol;
 pub mod rtc_ice_tcp_candidate_type;
 pub mod rtc_ice_transport;
+pub mod rtc_ice_transport_event_map;
 pub mod rtc_ice_transport_policy;
 pub mod rtc_ice_transport_state;
 pub mod rtc_local_ice_candidate_init;
@@ -48,6 +52,7 @@ pub mod rtc_local_session_description_init;
 pub mod rtc_offer_answer_options;
 pub mod rtc_offer_options;
 pub mod rtc_peer_connection;
+pub mod rtc_peer_connection_event_map;
 pub mod rtc_peer_connection_ice_error_event;
 pub mod rtc_peer_connection_ice_error_event_init;
 pub mod rtc_peer_connection_ice_event;
@@ -66,6 +71,7 @@ pub mod rtc_rtp_transceiver;
 pub mod rtc_rtp_transceiver_direction;
 pub mod rtc_rtp_transceiver_init;
 pub mod rtc_sctp_transport;
+pub mod rtc_sctp_transport_event_map;
 pub mod rtc_sctp_transport_state;
 pub mod rtc_sdp_type;
 pub mod rtc_session_description;
@@ -76,5 +82,6 @@ pub mod rtc_stats_report;
 pub mod rtc_track_event;
 pub mod rtc_track_event_init;
 pub mod rtcdtmf_sender;
+pub mod rtcdtmf_sender_event_map;
 pub mod rtcdtmf_tone_change_event;
 pub mod rtcdtmf_tone_change_event_init;

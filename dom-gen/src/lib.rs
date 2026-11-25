@@ -15,6 +15,8 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Plain Ex, like TsArray"): `trailing`, `trailing_line`, `trailing_parameters` and `index_line` declared, appended LAST.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals): `class_members`, `class_read_line`, `global_line`, `global_member`, `global_members`, `map_call`, `promise_line`, `render_class_reads` and `render_globals`, appended LAST.
 //! - 2026-11-25T18:23:38Z @AI(PRD-875-EXT TW-7 (c) class reads): `mapped_call`, in the block appended LAST for this mechanism: `map_call`'s result type.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `area_closure`, `hand_key_path`, `key_code`, `key_impl`, `key_impls`, `key_ledger`, `key_map_line`, `key_name`, `key_names`, `listen_line`, `listen_target_impl`, `map_entries`, `read_key_ledger`, `render_event_map`, `render_key_code`, `render_keys`, `render_map_doc`, `reserved_names` and `tables`, appended LAST.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `keyed_member`, `render_tag_map`, `tag_line` and `tag_lookup`, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -214,3 +216,29 @@ pub mod mapped_call;
 pub mod promise_line;
 pub mod render_class_reads;
 pub mod render_globals;
+// TW-7 (c) EventIn/listen, appended LAST: the key ledger and its check, the keys' names, each map's entries and impls,
+// their files, the listen targets, the revision lines of the files that hold them, and the three tables as one.
+pub mod area_closure;
+pub mod hand_key_path;
+pub mod key_code;
+pub mod key_impl;
+pub mod key_impls;
+pub mod key_ledger;
+pub mod key_map_line;
+pub mod key_name;
+pub mod key_names;
+pub mod listen_line;
+pub mod listen_target_impl;
+pub mod map_entries;
+pub mod read_key_ledger;
+pub mod render_event_map;
+pub mod render_key_code;
+pub mod render_keys;
+pub mod render_map_doc;
+pub mod reserved_names;
+pub mod tables;
+// TW-7 (c) TagKey, appended LAST: the tag maps' lookup order, their files, the keyed members and their revision line.
+pub mod keyed_member;
+pub mod render_tag_map;
+pub mod tag_line;
+pub mod tag_lookup;

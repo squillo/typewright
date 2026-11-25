@@ -10,6 +10,7 @@
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Order`, appended last: the lib-name order ledger refuses a name.
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): `Areas` and `Format`, appended last: the area table refuses, and rustfmt over the generated Rust fails.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): `Exclusions` and `Members`, appended last: the exclusion table refuses, and two generated members of one owner fold to one name.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `Keys`, appended last: the key ledger refuses, or a key cannot be named.
 
 /// A refusal from dom-gen.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -108,6 +109,13 @@ pub enum DomGenError {
   #[error("the generated members: {reason}")]
   Members {
     /// Which members, and where.
+    reason: std::string::String,
+  },
+  /// The key ledger (`dom-gen/keys.toml`) does not parse or names a key badly, misses a name the generated maps
+  /// declare or keeps one they do not, a key's name is taken, or two lookups try the tag maps in different orders.
+  #[error("the key names: {reason}")]
+  Keys {
+    /// What is wrong, and where.
     reason: std::string::String,
   },
 }

@@ -1,0 +1,44 @@
+error[E0277]: the trait bound `CircleTag: TagIn<typewright::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap>` is not satisfied
+  --> tests/ui/dom/create_element_of_another_map.rs:14:9
+   |
+12 |       let made = typewright::rust::dom::core::document::DocumentMembers::create_element(
+   |                  ---------------------------------------------------------------------- required by a bound introduced by this call
+13 |         &*document,
+14 |         typewright::rust::dom::tags::CircleTag,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagIn<typewright::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap>` is not implemented for `CircleTag`
+   |
+help: the trait `TagIn<typewright::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap>` is not implemented for `CircleTag`
+      but trait `TagIn<typewright::rust::dom::core::svg_element_tag_name_map::SvgElementTagNameMap>` is implemented for it
+  --> src/rust/dom/core/svg_element_tag_name_map.rs
+   |
+   | impl crate::rust::tag_in::TagIn<SvgElementTagNameMap> for crate::rust::dom::tags::CircleTag {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `typewright::rust::dom::core::svg_element_tag_name_map::SvgElementTagNameMap`, found `typewright::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap`
+note: required by a bound in `create_element`
+  --> src/rust/dom/core/document.rs
+   |
+   |     fn create_element<
+   |        -------------- required by a bound in this associated function
+   |       K: crate::rust::tag_in::TagIn<
+   |  ________^
+   | |         crate::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap,
+   | |       >,
+   | |_______^ required by this bound in `DocumentMembers::create_element`
+
+error[E0277]: the trait bound `CircleTag: TagIn<typewright::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap>` is not satisfied
+  --> tests/ui/dom/create_element_of_another_map.rs:12:18
+   |
+12 |         let made = typewright::rust::dom::core::document::DocumentMembers::create_element(
+   |  __________________^
+13 | |         &*document,
+14 | |         typewright::rust::dom::tags::CircleTag,
+15 | |       )?;
+   | |_______^ the trait `TagIn<typewright::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap>` is not implemented for `CircleTag`
+   |
+help: the trait `TagIn<typewright::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap>` is not implemented for `CircleTag`
+      but trait `TagIn<typewright::rust::dom::core::svg_element_tag_name_map::SvgElementTagNameMap>` is implemented for it
+  --> src/rust/dom/core/svg_element_tag_name_map.rs
+   |
+   | impl crate::rust::tag_in::TagIn<SvgElementTagNameMap> for crate::rust::dom::tags::CircleTag {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `typewright::rust::dom::core::svg_element_tag_name_map::SvgElementTagNameMap`, found `typewright::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap`

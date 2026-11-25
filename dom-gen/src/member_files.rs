@@ -35,6 +35,12 @@
 //! as members are and kept in `class_and_global_items`, out of `earlier`; a hand marker's members file takes its own
 //! after its constants, with the `promise_line` and `global_line` of its items.
 //!
+//! An event map or tag map among the places is no owner of anything (its keys are string literals, which no member
+//! reads), but it is where a target's `ListenTarget` impl points (`listen_target_impl`): a generated marker's impl
+//! goes to `MemberCode::targets`, a hand marker's into its members file. The tag maps' `lookup` order
+//! (`tag_lookup`) is passed to each owner's members, for the keyed ones. Neither a keyed member nor a
+//! `ListenTarget` impl is in `earlier` or `before_promise`, so no earlier line is derived from them.
+//!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
@@ -48,6 +54,8 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Earlier lines on earlier text"): each owner's items without those mechanisms' members go to `MemberCode::earlier`, a dictionary's builder included; a hand members file's (c)-3, FnN, dictionaries and literal enums lines are derived from them, and its `trailing_line` from all its items; two tests, appended LAST.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals, on Scott's rulings "Spell it", "Class handle", "DOM unless shared", "Reads and calls" and "Beside its member"): each generated class's statics (`class_members`) and the globals (`global_members`) are rendered into `class_and_global_items`; a hand members file takes its globals and carries the `promise_line` and `global_line` of its items; their tests, appended LAST.
 //! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): each owner's items are also rendered without the members that name a promise into `MemberCode::before_promise`, the owner's trait and the shared names in one loop over the views (`earlier`, `before_promise`; the shared names also `items`), and a dictionary's builder goes to it too; a hand members file's constants and optional-and-rest lines read that text; args' test fixture is `code_of`, parameterized, with no expected value changed; the class reads' test checks both views and its justification names them; the promise members' test, appended LAST.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): each keyed target's `ListenTarget` impl, in `targets` for a generated marker and in the members file for a hand one, whose header carries the `listen_line`; a test, appended LAST.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag maps' `lookup` order, passed to `owner_members`; a hand members file with a keyed member carries the `tag_line`.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -70,6 +78,7 @@ pub fn member_files(
   >,
   dictionaries: &std::collections::BTreeSet<std::string::String>,
 ) -> std::result::Result<crate::member_code::MemberCode, crate::dom_gen_error::DomGenError> {
+  let lookup = crate::tag_lookup::tag_lookup(dom, lines)?;
   let dictionary_paths: std::vec::Vec<std::string::String> = dictionaries
     .iter()
     .filter_map(|name| places.get(name).map(|(path, _)| path.clone()))
@@ -128,7 +137,7 @@ pub fn member_files(
     let members = if dictionaries.contains(owner) {
       crate::dictionary_reads::dictionary_reads(dom, lines, places, owner)
     } else {
-      crate::owner_members::owner_members(dom, lines, exclusions, places, owner)?
+      crate::owner_members::owner_members(dom, lines, exclusions, places, owner, &lookup)?
     }
     .into_iter()
     .filter(|member| {
@@ -359,6 +368,21 @@ pub fn member_files(
       .or_default()
       .push_str(&crate::render_globals::render_globals(&home, &gated));
   }
+  for (marker, (_, area)) in places {
+    if let std::option::Option::Some(text) =
+      crate::listen_target_impl::listen_target_impl(dom, places, marker, &closure(area_of(marker)))
+    {
+      if area.is_some() {
+        code.targets.insert(marker.clone(), text);
+      } else {
+        code
+          .items
+          .entry(marker.clone())
+          .or_default()
+          .push_str(&text);
+      }
+    }
+  }
   for marker in &surface.markers {
     let written: std::collections::BTreeSet<&str> = marker
       .extends
@@ -418,7 +442,9 @@ pub fn member_files(
             + crate::constant_line::constant_line(&prior)
             + crate::trailing_line::trailing_line(&prior)
             + crate::promise_line::promise_line(&items)
-            + crate::global_line::global_line(&items)),
+            + crate::global_line::global_line(&items)
+            + crate::listen_line::listen_line(&items)
+            + crate::tag_line::tag_line(&items)),
         ) + &items,
       ));
     }
@@ -1259,5 +1285,100 @@ mod tests {
     );
     std::assert!(text.contains("fn take<"), "{text}");
     std::assert_eq!(code.before_promise.get("Opts"), code.items.get("Opts"));
+  }
+
+  #[test]
+  fn a_keyed_target_gets_its_listen_target_impl_apart_from_its_members_and_a_hand_one_in_its_file()
+  {
+    // Test: with the event map `TMap` placed in core, the generated `T`, keyed by it, gets its `ListenTarget` impl in
+    // `targets` and not among its items (which hold its member trait for `id`); the hand `H`, keyed by it too and with
+    // no members, gets a members file of the impl alone, whose header carries the EventIn/listen line; `TMap` itself
+    // has no items.
+    // Justification: a generated marker's impl counted as member code would document a member trait it lacks; a hand
+    // marker has no generated file but its members file to hold the impl; and a map is no owner.
+    let source = "interface TMap { \"a\": T; }\ninterface T { addEventListener<K extends keyof TMap>(type: K): void; id: string; }\ninterface H { addEventListener<K extends keyof TMap>(type: K): void; }\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let surface = crate::hand_surface::HandSurface {
+      markers: std::vec![crate::hand_marker::HandMarker {
+        name: std::string::String::from("HMarker"),
+        lib: std::string::String::from("H"),
+        spelling: crate::hand_spelling::HandSpelling::Absent,
+        extends: std::vec::Vec::new(),
+        file: std::string::String::from("src/rust/h.rs"),
+      }],
+      ..crate::hand_surface::HandSurface::default()
+    };
+    let s = std::string::String::from;
+    let places = [
+      (
+        s("TMap"),
+        (
+          s("crate::rust::dom::core::t_map::TMap"),
+          std::option::Option::Some(s("core")),
+        ),
+      ),
+      (
+        s("T"),
+        (
+          s("crate::rust::dom::core::t::T"),
+          std::option::Option::Some(s("core")),
+        ),
+      ),
+      (
+        s("H"),
+        (s("crate::rust::h::HMarker"), std::option::Option::None),
+      ),
+    ]
+    .into_iter()
+    .collect();
+    let lines: std::vec::Vec<&str> = source.lines().collect();
+    let code = match super::member_files(
+      &dom,
+      &lines,
+      &exclusions,
+      &surface,
+      &places,
+      &std::collections::BTreeMap::new(),
+      &std::collections::BTreeSet::new(),
+    ) {
+      std::result::Result::Ok(code) => code,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    std::assert!(
+      !code.items.contains_key("TMap"),
+      "{:?}",
+      code.items.get("TMap")
+    );
+    std::assert_eq!(
+      code.targets.get("T").map(std::string::String::as_str),
+      std::option::Option::Some(
+        "\nimpl crate::rust::listen_target::ListenTarget for crate::rust::dom::core::t::T {\n  type Map = crate::rust::dom::core::t_map::TMap;\n}\n"
+      )
+    );
+    std::assert!(
+      !code.items["T"].contains("ListenTarget"),
+      "{}",
+      code.items["T"]
+    );
+    let [(file, text)] = code.hand_files.as_slice() else {
+      std::panic!("{:?}", code.hand_files)
+    };
+    std::assert_eq!(file, "h");
+    std::assert_eq!(
+      text,
+      &(crate::render_members_doc::render_members_doc(
+        "H",
+        "crate::rust::h::HMarker",
+        3,
+        crate::listen_line::listen_line("impl crate::rust::listen_target::ListenTarget for "),
+      ) + "\nimpl crate::rust::listen_target::ListenTarget for crate::rust::h::HMarker {\n  type Map = crate::rust::dom::core::t_map::TMap;\n}\n")
+    );
   }
 }

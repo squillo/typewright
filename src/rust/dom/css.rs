@@ -7,6 +7,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
 
 pub mod css_animation;
 pub mod css_condition_rule;
@@ -77,6 +78,7 @@ pub mod font_face;
 pub mod font_face_descriptors;
 pub mod font_face_load_status;
 pub mod font_face_set;
+pub mod font_face_set_event_map;
 pub mod font_face_set_load_event;
 pub mod font_face_set_load_event_init;
 pub mod font_face_set_load_status;
@@ -87,6 +89,7 @@ pub mod media_list;
 pub mod media_query_list;
 pub mod media_query_list_event;
 pub mod media_query_list_event_init;
+pub mod media_query_list_event_map;
 pub mod style_property_map;
 pub mod style_property_map_read_only;
 pub mod style_sheet;

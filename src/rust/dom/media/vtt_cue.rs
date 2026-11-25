@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 
 /// The DOM's `VTTCue`.
 #[derive(Debug)]
@@ -376,4 +377,8 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::vtt_cue::VttC
   > {
     self.call_method("getCueAsHTML", std::vec::Vec::new(), &[])
   }
+}
+
+impl crate::rust::listen_target::ListenTarget for crate::rust::dom::media::vtt_cue::VttCue {
+  type Map = crate::rust::dom::media::text_track_cue_event_map::TextTrackCueEventMap;
 }

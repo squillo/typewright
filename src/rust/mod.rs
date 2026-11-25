@@ -35,6 +35,8 @@
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): `dom_constant` declared, appended LAST, with `dom-core`: a DOM type's constant, read by name from its class or a value.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's ruling "Given or None"): `optional_arg` and `optional_parts` declared, appended LAST, with `dom-core`: what a generated member's optional parameter takes (`&value` or `None`), and, sealed, the parts it passes on.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's ruling "Class handle"): `class_of` declared, appended LAST, with `dom-core`: the class of a DOM type as a value, whose statics its generated class reads offer.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `key_seal`, `event_map`, `event_name`, `event_in` and `listen_target` declared, appended LAST, with `dom-core`: the event keys, their maps, and the targets `Block::listen` takes.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `tag_map`, `tag_name`, `tag_in` and `tag_key` declared, appended LAST, with `dom-core`: the tag keys and their maps.
 
 pub mod any_function;
 pub mod block;
@@ -139,3 +141,24 @@ pub(crate) mod optional_parts;
 // `literal_enum`, it is present exactly when a generated class read is.
 #[cfg(feature = "dom-core")]
 pub mod class_of;
+// PRD-875-EXT TW-7 (c) EventIn/listen (2026-11-23), the seal of the keys and maps, the event key traits and the
+// targets `Block::listen` takes, appended LAST; like `literal_enum`, present exactly when a generated map is.
+#[cfg(feature = "dom-core")]
+pub mod event_in;
+#[cfg(feature = "dom-core")]
+pub mod event_map;
+#[cfg(feature = "dom-core")]
+pub mod event_name;
+#[cfg(feature = "dom-core")]
+pub(crate) mod key_seal;
+#[cfg(feature = "dom-core")]
+pub mod listen_target;
+// PRD-875-EXT TW-7 (c) TagKey (2026-11-23), the tag key traits, appended LAST, with `dom-core`.
+#[cfg(feature = "dom-core")]
+pub mod tag_in;
+#[cfg(feature = "dom-core")]
+pub mod tag_key;
+#[cfg(feature = "dom-core")]
+pub mod tag_map;
+#[cfg(feature = "dom-core")]
+pub mod tag_name;

@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 
 /// The DOM's `EventSource`.
 #[derive(Debug)]
@@ -297,4 +298,8 @@ impl crate::rust::dom::net::event_source::EventSource {
   /// `readonly CLOSED: 2` (lib.dom.d.ts line 14352).
   pub const CLOSED: crate::rust::dom_constant::DomConstant<Self> =
     crate::rust::dom_constant::DomConstant::new("CLOSED");
+}
+
+impl crate::rust::listen_target::ListenTarget for crate::rust::dom::net::event_source::EventSource {
+  type Map = crate::rust::dom::net::event_source_event_map::EventSourceEventMap;
 }

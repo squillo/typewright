@@ -12,6 +12,8 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): its members keyed by a tag (`TagIn` for one map, `TagKey` for a lookup), generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::document::Document
@@ -531,6 +533,23 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::document_fragment::DocumentFragment>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createElement(tag_name)`, keyed by a tag (lib.dom.d.ts line 12929).
+  fn create_element<
+    K: crate::rust::tag_in::TagIn<
+        crate::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap,
+      >,
+  >(
+    &self,
+    _key: K,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      <K as crate::rust::tag_in::TagIn<
+        crate::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap,
+      >>::Element,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.createNodeIterator(root, what_to_show?)` (lib.dom.d.ts line 13029); it does not take `filter?` yet.
@@ -1203,6 +1222,30 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.call_method("createDocumentFragment", std::vec::Vec::new(), &[])
   }
+  fn create_element<
+    K: crate::rust::tag_in::TagIn<
+        crate::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap,
+      >,
+  >(
+    &self,
+    _key: K,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      <K as crate::rust::tag_in::TagIn<
+        crate::rust::dom::core::html_element_tag_name_map::HtmlElementTagNameMap,
+      >>::Element,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createElement",
+      std::vec![crate::domain::ts_module::expr::Expr::string(
+        <K as crate::rust::tag_name::TagName>::NAME
+      )],
+      &[],
+    )
+  }
   fn create_node_iterator<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
     O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
@@ -1391,4 +1434,8 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::document::Document> {
       element_id.refs(),
     )
   }
+}
+
+impl crate::rust::listen_target::ListenTarget for crate::rust::document::Document {
+  type Map = crate::rust::dom::core::document_event_map::DocumentEventMap;
 }

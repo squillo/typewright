@@ -1,4 +1,5 @@
-//! `GeneratedMember`: one member a generated member trait offers, as a read, a write, a call or an index read.
+//! `GeneratedMember`: one member a generated member trait offers, as a read, a write, a call, an index read or a
+//! keyed call.
 //!
 //! Each renders its own doc line, signature and body. The body is the same primitive a hand member's ends in
 //! (`read_member`, `assign_member`, `call_method`), so a generated member prints exactly what a hand one would.
@@ -11,6 +12,9 @@
 //! does not take yet. An index read is `index(&i)`, ending in `read_index`, typed `T | undefined` as `TsArray::index`
 //! is.
 //!
+//! A keyed call takes a tag key by value and passes its `NAME`, and its return type is the key's element in one map
+//! (`TagIn`) or in the lookup (`TagKey`), so the element is derived from the key, as an event is from an event key.
+//!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the two"): a write's value and a call's arguments are `Assignable` to their types; the write's and the two-argument call's pinned signatures are re-pinned by that ruling, and no other expected value changed.
@@ -18,8 +22,9 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): `Index`, a variant appended LAST: `index(&self, &i)`, ending in `read_index` and typed `OrUndefined`; its test, appended LAST.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's ruling "Earlier lines on earlier text"): `earlier`, appended LAST: whether an earlier mechanism already generated the member; its test, appended LAST.
 //! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): `before_promise`, appended LAST: whether a mechanism before Promise spelling generated the member (no type in its signature names `Promise`); `earlier` asks it too, so a member that names a promise is not earlier; the existing test's members name no promise and no expected value changed; the promise members' test, appended LAST.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `Keyed`, appended LAST: a call keyed by a tag; its arms in each method, and its test, appended LAST. A keyed member is neither `before_promise` nor `earlier`, a later mechanism's, so no earlier line is derived from it (Scott's ruling "Earlier lines on earlier text").
 
-/// A read, a write, a call or an index read of one member, with the 1-based line that declares it.
+/// A read, a write, a call, an index read or a keyed call of one member, with the 1-based line that declares it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GeneratedMember {
   /// `self.name`, typed `ty`.
@@ -66,6 +71,23 @@ pub enum GeneratedMember {
     /// Where its index signature is declared.
     line: u32,
   },
+  /// `self.name('tag')`, its one argument a tag key's `NAME`.
+  Keyed {
+    /// The method's name.
+    rust: std::string::String,
+    /// The member's name in the file.
+    dom: std::string::String,
+    /// The keyed parameter's Rust name, for the doc line.
+    parameter: std::string::String,
+    /// The path of the one tag map the key must be in (`TagIn`), or none for a lookup over every map (`TagKey`).
+    map: std::option::Option<std::string::String>,
+    /// Whether it returns `T | null`.
+    nullable: bool,
+    /// The areas its map needs.
+    areas: std::collections::BTreeSet<std::string::String>,
+    /// Where its first keyed overload is declared.
+    line: u32,
+  },
 }
 
 impl GeneratedMember {
@@ -76,6 +98,7 @@ impl GeneratedMember {
       | GeneratedMember::Write { rust, .. }
       | GeneratedMember::Call { rust, .. } => rust,
       GeneratedMember::Index { .. } => "index",
+      GeneratedMember::Keyed { rust, .. } => rust,
     }
   }
 
@@ -86,6 +109,7 @@ impl GeneratedMember {
       | GeneratedMember::Write { dom, .. }
       | GeneratedMember::Call { dom, .. } => dom,
       GeneratedMember::Index { .. } => "[number]",
+      GeneratedMember::Keyed { dom, .. } => dom,
     }
   }
 
@@ -96,6 +120,7 @@ impl GeneratedMember {
       GeneratedMember::Write { .. } => crate::hand_access::HandAccess::Write,
       GeneratedMember::Call { .. } => crate::hand_access::HandAccess::Call,
       GeneratedMember::Index { .. } => crate::hand_access::HandAccess::Read,
+      GeneratedMember::Keyed { .. } => crate::hand_access::HandAccess::Call,
     }
   }
 
@@ -117,6 +142,7 @@ impl GeneratedMember {
         .cloned()
         .collect(),
       GeneratedMember::Index { value, .. } => value.areas.clone(),
+      GeneratedMember::Keyed { areas, .. } => areas.clone(),
     }
   }
 
@@ -171,6 +197,14 @@ impl GeneratedMember {
       GeneratedMember::Index { line, .. } => std::format!(
         "/// `self[index]`, or `undefined` when there is none (lib.dom.d.ts line {line}).\n"
       ),
+      GeneratedMember::Keyed {
+        dom,
+        parameter,
+        line,
+        ..
+      } => {
+        std::format!("/// `self.{dom}({parameter})`, keyed by a tag (lib.dom.d.ts line {line}).\n")
+      }
     }
   }
 
@@ -245,6 +279,31 @@ impl GeneratedMember {
         "fn index(&self, index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>) -> crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<{}>>",
         value.rust
       ),
+      GeneratedMember::Keyed {
+        rust,
+        map,
+        nullable,
+        ..
+      } => {
+        let (bound, element) = match map {
+          std::option::Option::Some(map) => (
+            std::format!("crate::rust::tag_in::TagIn<{map}>"),
+            std::format!("<K as crate::rust::tag_in::TagIn<{map}>>::Element"),
+          ),
+          std::option::Option::None => (
+            std::string::String::from("crate::rust::tag_key::TagKey"),
+            std::string::String::from("<K as crate::rust::tag_key::TagKey>::Element"),
+          ),
+        };
+        let returns = if *nullable {
+          std::format!("crate::rust::nullable::Nullable<{element}>")
+        } else {
+          element
+        };
+        std::format!(
+          "fn {rust}<K: {bound}>(&self, _key: K) -> std::result::Result<crate::rust::ex::Ex<'s, {returns}>, crate::error::build_error::BuildError>"
+        )
+      }
     }
   }
 
@@ -313,26 +372,32 @@ impl GeneratedMember {
         }
       }
       GeneratedMember::Index { .. } => std::string::String::from("self.read_index(index)"),
+      GeneratedMember::Keyed { dom, .. } => std::format!(
+        "self.call_method(\"{dom}\", std::vec![crate::domain::ts_module::expr::Expr::string(<K as crate::rust::tag_name::TagName>::NAME)], &[])"
+      ),
     }
   }
 
   /// Whether a mechanism before optional and rest arguments and index reads already generated it: a read, a write,
-  /// or a call with no trailing parameter, taken or left out, that names no `Promise`. A file's earlier revision
-  /// lines read only these (Scott's rulings "Earlier lines on earlier text" and "Out of every earlier line").
+  /// or a call with no trailing parameter, taken or left out, that names no `Promise` and is not keyed by a tag. A
+  /// file's earlier revision lines read only these (Scott's rulings "Earlier lines on earlier text" and "Out of every
+  /// earlier line").
   pub fn earlier(&self) -> bool {
     self.before_promise()
       && match self {
         GeneratedMember::Read { .. } | GeneratedMember::Write { .. } => true,
         GeneratedMember::Call { trailing, .. } => *trailing == crate::trailing::Trailing::default(),
-        GeneratedMember::Index { .. } => false,
+        GeneratedMember::Index { .. } | GeneratedMember::Keyed { .. } => false,
       }
   }
 
-  /// Whether a mechanism before Promise spelling already generated it: no type in its signature names `Promise`,
-  /// which only that mechanism maps. The optional-and-rest and index lines read only these, as the earlier lines read
-  /// only the earlier ones (Scott's ruling "Out of every earlier line").
+  /// Whether a mechanism before Promise spelling already generated it: it is not keyed by a tag, which TagKey, a
+  /// later mechanism, generates, and no type in its signature names `Promise`, which only that mechanism maps. The
+  /// optional-and-rest and index lines read only these, as the earlier lines read only the earlier ones (Scott's
+  /// rulings "Out of every earlier line" and "Earlier lines on earlier text").
   pub fn before_promise(&self) -> bool {
-    !self.signature().contains("crate::rust::promise::Promise<")
+    !std::matches!(self, GeneratedMember::Keyed { .. })
+      && !self.signature().contains("crate::rust::promise::Promise<")
   }
 }
 
@@ -711,6 +776,63 @@ mod tests {
         (true, true),
         (true, false),
       ]
+    );
+  }
+
+  #[test]
+  fn a_keyed_member_takes_a_tag_key_and_calls_with_its_name() {
+    // Test: a keyed member of one map is bounded `TagIn<M>` and returns its `Element`; one of the lookup is bounded
+    // `TagKey` and returns `Nullable` of its `Element`; each passes the key's `NAME` as its one argument and reads
+    // nothing else, is a call, and needs its map's areas; and, a later mechanism's, it is neither `before_promise`
+    // nor `earlier`.
+    // Justification: these strings are the generated Rust; a keyed member that took a string, returned another
+    // element or passed another name would compile and print another script, and one counted in either view would
+    // stamp an earlier mechanism's revision line on a file it never changed (Scott's ruling "Earlier lines on earlier
+    // text").
+    let s = std::string::String::from;
+    let made = super::GeneratedMember::Keyed {
+      rust: s("create_element"),
+      dom: s("createElement"),
+      parameter: s("tag_name"),
+      map: std::option::Option::Some(s("m::HtmlMap")),
+      nullable: false,
+      areas: [s("core")].into_iter().collect(),
+      line: 12,
+    };
+    std::assert_eq!(
+      made.doc(),
+      "/// `self.createElement(tag_name)`, keyed by a tag (lib.dom.d.ts line 12).\n"
+    );
+    std::assert_eq!(
+      made.signature(),
+      "fn create_element<K: crate::rust::tag_in::TagIn<m::HtmlMap>>(&self, _key: K) -> std::result::Result<crate::rust::ex::Ex<'s, <K as crate::rust::tag_in::TagIn<m::HtmlMap>>::Element>, crate::error::build_error::BuildError>"
+    );
+    std::assert_eq!(
+      made.body(),
+      "self.call_method(\"createElement\", std::vec![crate::domain::ts_module::expr::Expr::string(<K as crate::rust::tag_name::TagName>::NAME)], &[])"
+    );
+    std::assert_eq!(
+      (made.rust(), made.dom(), made.access()),
+      (
+        "create_element",
+        "createElement",
+        crate::hand_access::HandAccess::Call
+      )
+    );
+    std::assert_eq!(made.areas(), [s("core")].into_iter().collect());
+    std::assert_eq!((made.before_promise(), made.earlier()), (false, false));
+    let found = super::GeneratedMember::Keyed {
+      rust: s("query_selector"),
+      dom: s("querySelector"),
+      parameter: s("selectors"),
+      map: std::option::Option::None,
+      nullable: true,
+      areas: std::collections::BTreeSet::new(),
+      line: 27,
+    };
+    std::assert_eq!(
+      found.signature(),
+      "fn query_selector<K: crate::rust::tag_key::TagKey>(&self, _key: K) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<<K as crate::rust::tag_key::TagKey>::Element>>, crate::error::build_error::BuildError>"
     );
   }
 }

@@ -15,7 +15,9 @@
 //! Promise: a member that gives a promise is read, and its `then` takes a handler of the promise's value. Class reads:
 //! a class's statics are read and called off `Block::class_of`. Globals: a global is a `Block` method that asks
 //! `Has<Dom>` unless every place has it, and a worker's script reaches the ones it has.
-//!
+//! EventIn/listen: `listen` takes any target lib.dom.d.ts keys by an event map, and its handler's event is the
+//! one that map delivers for the key. TagKey: `createElement` makes the element of its map's tag, and a lookup finds
+//! the element of the first map that declares its tag, or null.//!
 //! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
 //! repository calls them; the prelude is for consumers. The pinned text was read against the program it should
@@ -34,6 +36,8 @@
 //! - 2026-11-24T16:08:33Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): the constants' test, appended LAST, writing `member_constants` to the oracle's corpus.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Exact rest slice" and "Plain Ex, like TsArray"): the optional, rest and index tests, appended LAST, writing `member_optional`, `member_rest` and `member_index` to the oracle's corpus.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals): the promise, class read and global tests, appended LAST, writing `member_promise`, `member_promise_call`, `member_class_reads`, `member_globals` and (labelled `worker`) `member_globals_worker` to the oracle's corpus.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the listen test, appended LAST, writing `member_listen` to the oracle's corpus.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag keys' test, appended LAST, writing `member_tags` to the oracle's corpus.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1380,6 +1384,183 @@ fn a_workers_script_reaches_the_globals_every_place_has_and_the_audit_admits_the
     typewright::domain::environment::target_environment::Environment::Worker,
     &port,
   )?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The listen program, byte for byte.
+#[cfg(feature = "dom-all")]
+const LISTEN_TS: &str = r#"(function () {
+  document.addEventListener('visibilitychange', (ev: Event): void => {
+    const seen = ev;
+  }, false);
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof HTMLDivElement)) {
+      return;
+    }
+    target.addEventListener('click', (ev: PointerEvent): void => {
+      const kind = ev.pointerType;
+    }, false);
+    target.addEventListener('keydown', (ev: KeyboardEvent): void => {
+      const key = ev.key;
+    }, true);
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_listener_on_any_keyed_target_takes_the_event_its_map_delivers_for_the_key()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `listen` on `document` with `VisibilityChange` hands its handler an `Event`; on a click target narrowed to
+  // the generated `HtmlDivElement`, `listen` with the hand `Click` hands it a `PointerEvent`, whose `pointerType` is
+  // read, and with `KeyDown` (capture on) a `KeyboardEvent`, whose `key` is read; each prints its name, its annotated
+  // handler and its flag.
+  // Justification: lib.dom.d.ts keys a target's `addEventListener` by its event map, so the event is the map's for the
+  // key: `click` is a `MouseEvent` on `document` (the hand `add_event_listener`, unchanged) but a `PointerEvent` on a
+  // div, and `visibilitychange` is a key of `document` alone.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.listen(
+        &*document,
+        typewright::rust::dom::events::VisibilityChange,
+        "ev",
+        false,
+        |h, ev| {
+          let _seen: typewright::rust::var::Var<'_, typewright::rust::event::Event> =
+            h.constant("seen", &**ev)?;
+          std::result::Result::Ok(())
+        },
+      )?;
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let div = h
+            .guard_instance_of::<_, typewright::rust::dom::html::html_div_element::HtmlDivElement>(
+              &target,
+            )?;
+          h.listen(
+            &*div,
+            typewright::rust::click::Click,
+            "ev",
+            false,
+            |inner, ev| {
+              let kind =
+                typewright::rust::dom::ui_events::pointer_event::PointerEventMembers::pointer_type(
+                  &**ev,
+                )?;
+              inner.constant("kind", &kind)?;
+              std::result::Result::Ok(())
+            },
+          )?;
+          h.listen(
+            &*div,
+            typewright::rust::dom::events::KeyDown,
+            "ev",
+            true,
+            |inner, ev| {
+              let key =
+                typewright::rust::dom::ui_events::keyboard_event::KeyboardEventMembers::key(&**ev)?;
+              inner.constant("key", &key)?;
+              std::result::Result::Ok(())
+            },
+          )
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), LISTEN_TS);
+  let (typescript, javascript) = corpus::emit("member_listen", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The tag keys' program, byte for byte.
+#[cfg(feature = "dom-all")]
+const TAGS_TS: &str = r#"(function () {
+  const made = document.createElement('div');
+  const found = document.querySelector('video');
+  if (found === null) {
+    return;
+  }
+  const video = found;
+  const circle = document.querySelector('circle');
+  const near = made.closest('a');
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_tag_key_makes_its_maps_element_and_a_lookup_finds_the_first_maps()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `createElement` with `DivTag` makes an `HtmlDivElement`; `querySelector` with `VideoTag` finds a
+  // `Nullable` of the hand `HtmlVideoElement`, guarded non-null; with `CircleTag` it finds a `Nullable` of
+  // `SvgCircleElement`; and `closest` on the made div with `ATag` finds a `Nullable` of `HtmlAnchorElement`, not
+  // `SvgaElement`. Each prints the member with the tag as a string.
+  // Justification: TypeScript types `createElement` by `HTMLElementTagNameMap` alone, and a lookup by its first
+  // overload whose map has the tag (HTML, then SVG, then MathML), so `'circle'` is SVG's and `'a'`, which all three
+  // maps declare, is HTML's; the element is derived from the key, never written by the script.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      let create = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*document,
+        typewright::rust::dom::tags::DivTag,
+      )?;
+      let made: typewright::rust::var::Var<
+        '_,
+        typewright::rust::dom::html::html_div_element::HtmlDivElement,
+      > = b.constant("made", &create)?;
+      let lookup = typewright::rust::dom::core::parent_node::ParentNodeMembers::query_selector(
+        &*document,
+        typewright::rust::dom::tags::VideoTag,
+      )?;
+      let found = b.constant("found", &lookup)?;
+      let video: typewright::rust::var::Var<
+        '_,
+        typewright::rust::html_video_element::HtmlVideoElement,
+      > = b.guard_not_null(&found)?;
+      b.constant("video", &*video)?;
+      let svg = typewright::rust::dom::core::parent_node::ParentNodeMembers::query_selector(
+        &*document,
+        typewright::rust::dom::tags::CircleTag,
+      )?;
+      let _circle: typewright::rust::var::Var<
+        '_,
+        typewright::rust::nullable::Nullable<
+          typewright::rust::dom::svg::svg_circle_element::SvgCircleElement,
+        >,
+      > = b.constant("circle", &svg)?;
+      let closest = typewright::rust::dom::core::element::ElementMembers::closest(
+        &*made,
+        typewright::rust::dom::tags::ATag,
+      )?;
+      let _near: typewright::rust::var::Var<
+        '_,
+        typewright::rust::nullable::Nullable<
+          typewright::rust::dom::html::html_anchor_element::HtmlAnchorElement,
+        >,
+      > = b.constant("near", &closest)?;
+      std::result::Result::Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), TAGS_TS);
+  let (typescript, javascript) = corpus::emit("member_tags", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

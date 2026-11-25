@@ -7,6 +7,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
 
 pub mod analyser_node;
 pub mod analyser_options;
@@ -27,12 +28,15 @@ pub mod audio_param_map;
 pub mod audio_processing_event;
 pub mod audio_processing_event_init;
 pub mod audio_scheduled_source_node;
+pub mod audio_scheduled_source_node_event_map;
 pub mod audio_timestamp;
 pub mod audio_worklet;
 pub mod audio_worklet_node;
+pub mod audio_worklet_node_event_map;
 pub mod audio_worklet_node_options;
 pub mod automation_rate;
 pub mod base_audio_context;
+pub mod base_audio_context_event_map;
 pub mod biquad_filter_node;
 pub mod biquad_filter_options;
 pub mod biquad_filter_type;
@@ -62,6 +66,7 @@ pub mod media_stream_audio_source_options;
 pub mod offline_audio_completion_event;
 pub mod offline_audio_completion_event_init;
 pub mod offline_audio_context;
+pub mod offline_audio_context_event_map;
 pub mod offline_audio_context_options;
 pub mod oscillator_node;
 pub mod oscillator_options;
@@ -74,6 +79,7 @@ pub mod periodic_wave;
 pub mod periodic_wave_constraints;
 pub mod periodic_wave_options;
 pub mod script_processor_node;
+pub mod script_processor_node_event_map;
 pub mod stereo_panner_node;
 pub mod stereo_panner_options;
 pub mod wave_shaper_node;

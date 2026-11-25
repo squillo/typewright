@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 
 /// The DOM's `SVGFEConvolveMatrixElement`.
 #[derive(Debug)]
@@ -317,4 +318,10 @@ impl crate::rust::dom::svg::svgfe_convolve_matrix_element::SvgfeConvolveMatrixEl
   /// `readonly SVG_EDGEMODE_NONE: 3` (lib.dom.d.ts line 31852).
   pub const SVG_EDGEMODE_NONE: crate::rust::dom_constant::DomConstant<Self> =
     crate::rust::dom_constant::DomConstant::new("SVG_EDGEMODE_NONE");
+}
+
+impl crate::rust::listen_target::ListenTarget
+  for crate::rust::dom::svg::svgfe_convolve_matrix_element::SvgfeConvolveMatrixElement
+{
+  type Map = crate::rust::dom::svg::svg_element_event_map::SvgElementEventMap;
 }

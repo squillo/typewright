@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 
 /// The DOM's `SVGUseElement`.
 #[derive(Debug)]
@@ -172,4 +173,10 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_use_element
   > {
     self.read_member("y")
   }
+}
+
+impl crate::rust::listen_target::ListenTarget
+  for crate::rust::dom::svg::svg_use_element::SvgUseElement
+{
+  type Map = crate::rust::dom::svg::svg_element_event_map::SvgElementEventMap;
 }

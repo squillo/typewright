@@ -7,6 +7,7 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's ruling "Earlier lines on earlier text"): `earlier`, appended LAST: the items as the earlier mechanisms left them, from which a file's earlier revision lines are derived.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads and gated globals): `class_and_global_items`, appended LAST: the class reads and the globals of each file, apart from its member code.
 //! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): `before_promise`, appended LAST: the items without the members that name a promise, from which the optional-and-rest, index and constants lines are derived; `earlier` leaves those members out too (doc).
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `targets`, appended LAST: each generated marker's `ListenTarget` impl, apart from its member code.
 
 /// What `member_files` renders.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -37,4 +38,7 @@ pub struct MemberCode {
   /// promise does not claim them (Scott's ruling "Out of every earlier line"). A marker with no such member has no
   /// entry.
   pub before_promise: std::collections::BTreeMap<std::string::String, std::string::String>,
+  /// Each generated marker's lib name, mapped to its `ListenTarget` impl, kept apart from `items` so a marker with
+  /// no members is not documented as having a member trait; a hand marker's impl is in its members file.
+  pub targets: std::collections::BTreeMap<std::string::String, std::string::String>,
 }

@@ -13,6 +13,8 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): its members keyed by a tag (`TagIn` for one map, `TagKey` for a lookup), generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::element::Element
@@ -374,6 +376,17 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     options: O0,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.closest(selector)`, keyed by a tag (lib.dom.d.ts line 13666).
+  fn closest<K: crate::rust::tag_key::TagKey>(
+    &self,
+    _key: K,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<<K as crate::rust::tag_key::TagKey>::Element>,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.computedStyleMap()` (lib.dom.d.ts line 13675).
@@ -970,6 +983,24 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       [crate::rust::optional_parts::OptionalParts::parts(options)],
     )
   }
+  fn closest<K: crate::rust::tag_key::TagKey>(
+    &self,
+    _key: K,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<<K as crate::rust::tag_key::TagKey>::Element>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "closest",
+      std::vec![crate::domain::ts_module::expr::Expr::string(
+        <K as crate::rust::tag_name::TagName>::NAME
+      )],
+      &[],
+    )
+  }
   #[cfg(feature = "dom-css")]
   fn computed_style_map(
     &self,
@@ -1311,4 +1342,8 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::element::Element> {
   > {
     self.read_member("textContent")
   }
+}
+
+impl crate::rust::listen_target::ListenTarget for crate::rust::element::Element {
+  type Map = crate::rust::dom::core::element_event_map::ElementEventMap;
 }

@@ -7,6 +7,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
 
 pub mod address_errors;
 pub mod authentication_extensions_client_inputs_json;
@@ -46,9 +47,11 @@ pub mod payment_method_change_event_init;
 pub mod payment_method_data;
 pub mod payment_options;
 pub mod payment_request;
+pub mod payment_request_event_map;
 pub mod payment_request_update_event;
 pub mod payment_request_update_event_init;
 pub mod payment_response;
+pub mod payment_response_event_map;
 pub mod payment_shipping_option;
 pub mod payment_shipping_type;
 pub mod payment_validation_errors;

@@ -10,6 +10,7 @@
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): returns `Generated`, the area files after the tables, with the `dom-*` features.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): reads `dom-gen/exclusions.toml` and keeps the file's lines for the member code.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): reads `dom-gen/keys.toml`, and passes the three tables to `area_files` as one `Tables`.
 
 /// The ledger's path, relative to the crate root.
 const LEDGER: &str = "dom-gen/lib-names.txt";
@@ -19,6 +20,9 @@ const AREAS: &str = "dom-gen/areas.toml";
 
 /// The exclusion table, relative to the crate root.
 const EXCLUSIONS: &str = "dom-gen/exclusions.toml";
+
+/// The key ledger, relative to the crate root.
+const KEYS: &str = "dom-gen/keys.toml";
 
 /// The module documentation of `lib_class.rs`, ending with the enum's own line.
 const LIB_CLASS_DOC: &str = "//! `LibClass`: every type name of lib.dom.d.ts that has a global class, apart from the ten `DomInterface` names\n\
@@ -117,14 +121,22 @@ pub fn generated_files(
       reason: std::format!("{EXCLUSIONS} is unreadable: {error}"),
     }
   })?;
+  let keys = std::fs::read_to_string(crate_root.join(KEYS)).map_err(|error| {
+    crate::dom_gen_error::DomGenError::Keys {
+      reason: std::format!("{KEYS} is unreadable: {error}"),
+    }
+  })?;
   let mut generated = crate::area_files::area_files(
     crate_root,
     &dom,
     &lines,
     &surface,
     &rust_names,
-    &crate::read_area_table::read_area_table(&areas)?,
-    &crate::read_exclusions::read_exclusions(&exclusions, &dom)?,
+    &crate::tables::Tables {
+      areas: &crate::read_area_table::read_area_table(&areas)?,
+      exclusions: &crate::read_exclusions::read_exclusions(&exclusions, &dom)?,
+      keys: &crate::read_key_ledger::read_key_ledger(&keys)?,
+    },
   )?;
   let tables = std::vec![
     (

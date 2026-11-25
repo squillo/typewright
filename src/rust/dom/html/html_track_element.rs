@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 
 /// The DOM's `HTMLTrackElement`.
 #[derive(Debug)]
@@ -338,4 +339,10 @@ impl crate::rust::dom::html::html_track_element::HtmlTrackElement {
   /// `readonly ERROR: 3` (lib.dom.d.ts line 21648).
   pub const ERROR: crate::rust::dom_constant::DomConstant<Self> =
     crate::rust::dom_constant::DomConstant::new("ERROR");
+}
+
+impl crate::rust::listen_target::ListenTarget
+  for crate::rust::dom::html::html_track_element::HtmlTrackElement
+{
+  type Map = crate::rust::dom::core::html_element_event_map::HtmlElementEventMap;
 }

@@ -636,7 +636,7 @@ DG629-an-empty-shared-impl-is-kept	dom-gen/src/member_files.rs	if !text.is_empty
 DG630-a-hand-members-doc-names-the-last-line	dom-gen/src/member_files.rs	.and_then(|interface| interface.lines.first().copied())	.and_then(|interface| interface.lines.last().copied())	1	-
 DG631-the-places-have-no-area	dom-gen/src/area_files.rs	.map(|(lib, path)| (lib.clone(), (path.clone(), placed.get(lib).cloned())))	.map(|(lib, path)| (lib.clone(), (path.clone(), std::option::Option::None)))	1	-
 DG632-the-core-area-is-the-last	dom-gen/src/area_files.rs	let core = table.area.first().map(|area| area.name.clone());	let core = table.area.last().map(|area| area.name.clone());	1	-
-DG633-the-dom-module-has-no-prelude	dom-gen/src/area_files.rs	crate::render_dom_module::render_dom_module(&areas, true),	crate::render_dom_module::render_dom_module(&areas, false),	1	-
+DG633-the-dom-module-has-no-prelude	dom-gen/src/area_files.rs	crate::render_dom_module::render_dom_module(&areas, true,	crate::render_dom_module::render_dom_module(&areas, false,	1	-
 DG634-a-marker-gets-no-members	dom-gen/src/area_files.rs	+ members.map(std::string::String::as_str).unwrap_or_default()	+ ""	1	-
 DG635-an-eponym-with-members-is-unaltered	dom-gen/src/area_files.rs	altered |= earlier_members.is_some();	altered |= earlier_members.is_none();	1	-
 DG636-every-marker-doc-has-members	dom-gen/src/area_files.rs	earlier_members.is_some(),	true,	1	-
@@ -820,7 +820,7 @@ DG859-the-rest-goes-before-the-optionals	dom-gen/src/generated_member.rs	"self.c
 DG860-an-optional-needs-no-area	dom-gen/src/generated_member.rs	.chain(&trailing.optional)	.chain(&std::vec::Vec::new())	1	-
 DG861-an-index-returns-its-value	dom-gen/src/generated_member.rs	-> crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<{}>>",	-> crate::rust::ex::Ex<'s, {}>",	1	-
 DG862-an-index-reads-a-member	dom-gen/src/generated_member.rs	std::string::String::from("self.read_index(index)")	std::string::String::from("self.read_member(\"index\")")	1	-
-DG863-an-index-read-is-earlier	dom-gen/src/generated_member.rs	GeneratedMember::Index { .. } => false,	GeneratedMember::Index { .. } => true,	1	-
+DG863-an-index-read-is-earlier	dom-gen/src/generated_member.rs	GeneratedMember::Index { .. } | GeneratedMember::Keyed { .. } => false,	GeneratedMember::Index { .. } | GeneratedMember::Keyed { .. } => true,	1	-
 DG864-every-call-is-earlier	dom-gen/src/generated_member.rs	GeneratedMember::Call { trailing, .. } => *trailing == crate::trailing::Trailing::default(),	GeneratedMember::Call { .. } => true,	1	-
 DG865-a-shortened-call-gets-no-line	dom-gen/src/trailing_line.rs	|| items.contains("; it does not take `")	|| false	1	-
 DG866-a-hand-members-file-has-no-trailing-line	dom-gen/src/member_files.rs	+ crate::trailing_line::trailing_line(&prior)	+ ""	1	-
@@ -859,7 +859,7 @@ DG898-a-hand-marker-gets-class-reads	dom-gen/src/member_files.rs	if area.is_none
 DG899-a-class-read-is-ungated	dom-gen/src/member_files.rs	let areas = member.areas().difference(&owned).cloned().collect();	let areas = member.areas().difference(&owned).cloned().take(0).collect();	1	-
 DG900-a-global-is-ungated	dom-gen/src/member_files.rs	let areas = member.areas().difference(&owned).cloned().collect();	let areas = member.areas().difference(&owned).cloned().take(0).collect();	2	-
 DG901-a-hand-file-drops-its-globals	dom-gen/src/member_files.rs	.remove(&marker.lib)	.remove("")	4	-
-DG902-a-hand-file-has-no-global-line	dom-gen/src/member_files.rs	+ crate::global_line::global_line(&items)),	+ ""),	1	-
+DG902-a-hand-file-has-no-global-line	dom-gen/src/member_files.rs	+ crate::global_line::global_line(&items)	+ ""	1	-
 DG903-a-global-is-homed-past-a-placeless-declarer	dom-gen/src/global_members.rs	.filter(|interface| places.contains_key(interface.as_str()))	.filter(|_| true)	1	-
 DG904-a-handler-global-is-read	dom-gen/src/global_members.rs	.starts_with("crate::rust::nullable::Nullable<crate::rust::fn")	.is_empty()	1	-
 DG905-a-hand-block-name-is-generated	dom-gen/src/global_members.rs	if hand.contains(&rust) || crate::is_deprecated::is_deprecated(lines, global.line) {	if crate::is_deprecated::is_deprecated(lines, global.line) {	1	-
@@ -885,3 +885,62 @@ DG924-an-area-modules-optional-line-reads-its-promises	dom-gen/src/area_files.rs
 DG925-a-marker-files-index-line-reads-its-promises	dom-gen/src/area_files.rs	+ crate::index_line::index_line(&prior)	+ crate::index_line::index_line(&items)	1	-
 DG926-an-area-modules-index-line-reads-its-promises	dom-gen/src/area_files.rs	+ crate::index_line::index_line(eponym_prior)	+ crate::index_line::index_line(eponym_items)	1	-
 DG927-a-hand-members-files-optional-line-reads-its-promises	dom-gen/src/member_files.rs	+ crate::trailing_line::trailing_line(&prior)	+ crate::trailing_line::trailing_line(&items)	1	-
+DG767-a-lowercase-first-letter-is-camel	dom-gen/src/read_key_ledger.rs	.is_some_and(|first| first.is_ascii_uppercase())	.is_some_and(|first| first.is_ascii_alphabetic())	1	-
+DG768-any-later-character-is-camel	dom-gen/src/read_key_ledger.rs	|| !chars.all(|rest| rest.is_ascii_alphanumeric())	|| !chars.all(|_| true)	1	-
+DG769-a-hyphen-is-a-letter	dom-gen/src/read_key_ledger.rs	rust.eq_ignore_ascii_case(&dom.replace('-', ""))	rust.eq_ignore_ascii_case(dom)	1	-
+DG770-case-counts-in-the-letters	dom-gen/src/read_key_ledger.rs	if !rust.eq_ignore_ascii_case(&dom.replace('-', "")) {	if *rust != dom.replace('-', "") {	1	-
+DG771-a-ledger-name-may-be-given-twice	dom-gen/src/read_key_ledger.rs	seen.insert(rust.as_str(), dom.as_str())	seen.insert(rust.as_str(), dom.as_str()).filter(|_| false)	1	-
+DG772-a-stale-ledger-entry-is-kept	dom-gen/src/key_names.rs	table.keys().find(|dom| !declared.contains(*dom))	table.keys().find(|_| false)	1	-
+DG773-a-hand-key-is-any-dom-name	dom-gen/src/key_names.rs	if hand_dom == dom => crate::key_name::KeyName {	if hand_dom == dom || !path.is_empty() => crate::key_name::KeyName {	1	-
+DG774-a-taken-name-gains-no-key-suffix	dom-gen/src/key_names.rs	let rust = if taken.contains(&named) {	let rust = if false {	1	-
+DG775-a-name-taken-even-so-is-kept	dom-gen/src/key_names.rs	if taken.contains(&rust) {	if false {	1	-
+DG776-two-keys-may-share-a-name	dom-gen/src/key_names.rs	seen.insert(name.rust.clone(), dom.clone())	seen.insert(name.rust.clone(), dom.clone()).filter(|_| false)	1	-
+DG777-an-unreached-hand-key-is-kept	dom-gen/src/key_names.rs	hand.keys().find(|rust| !seen.contains_key(*rust))	hand.keys().find(|_| false)	1	-
+DG778-a-key-gets-no-suffix	dom-gen/src/key_names.rs	let named = std::format!("{base}{suffix}");	let named = std::format!("{base}{}", &suffix[..0]);	1	-
+DG779-a-map-inherits-no-names	dom-gen/src/map_entries.rs	walk.extend(crate::ancestors::ancestors(dom, map));	walk.extend(std::vec::Vec::<std::string::String>::new());	1	-
+DG780-a-named-member-is-a-map-entry	dom-gen/src/map_entries.rs	crate::member_key::MemberKey::Text(name) => std::option::Option::Some(name.clone()),	crate::member_key::MemberKey::Text(name) | crate::member_key::MemberKey::Name(name) => std::option::Option::Some(name.clone()),	1	-
+DG781-a-closure-is-one-step-deep	dom-gen/src/area_closure.rs	queue.push(need.clone());	std::mem::drop(need.clone());	1	-
+DG782-a-nullable-event-is-a-key-impl	dom-gen/src/key_impls.rs	.filter(|mapped| !mapped.nullable)	.filter(|_| true)	1	-
+DG783-a-key-impl-is-gated-on-the-maps-own-areas	dom-gen/src/key_impls.rs	gate: value.areas.difference(owned).cloned().collect(),	gate: value.areas.union(owned).cloned().collect(),	1	-
+DG784-an-event-impl-is-ungated	dom-gen/src/render_event_map.rs	crate::render_cfg::render_cfg(&one.gate),	std::string::String::new(),	1	-
+DG785-an-event-impl-is-for-its-event-type	dom-gen/src/render_event_map.rs	      one.key,	      one.value,	1	-
+DG786-a-tag-key-impl-in-every-map	dom-gen/src/render_tag_map.rs	if first.contains(&one.dom) {	if first.contains(&one.dom) || one.line > 0 {	1	-
+DG787-a-tag-impl-is-ungated	dom-gen/src/render_tag_map.rs	let gate = crate::render_cfg::render_cfg(&one.gate);	let gate = std::string::String::new();	1	-
+DG788-a-tag-maps-doc-is-an-event-maps	dom-gen/src/render_map_doc.rs	let (what, mechanism) = if tags {	let (what, mechanism) = if !tags {	1	-
+DG789-a-hand-key-is-declared-again	dom-gen/src/render_keys.rs	let (target, name) = if key.hand {	let (target, name) = if false {	1	-
+DG790-a-key-is-named-by-its-rust-name	dom-gen/src/render_keys.rs	(key.rust.clone(), std::format!("{dom:?}"))	(key.rust.clone(), std::format!("{:?}", key.rust))	1	-
+DG791-a-target-impl-is-gated-on-its-own-areas	dom-gen/src/listen_target_impl.rs	.filter(|area| !owned.contains(*area))	.filter(|area| owned.contains(*area))	1	-
+DG792-a-target-impl-is-always-gated	dom-gen/src/listen_target_impl.rs	.filter(|area| !owned.contains(*area))	.filter(|area| !area.is_empty() || owned.is_empty())	1	-
+DG793-naming-the-trait-is-implementing-it	dom-gen/src/listen_line.rs	text.contains("impl crate::rust::listen_target::ListenTarget for ")	text.contains("crate::rust::listen_target::ListenTarget")	1	-
+DG794-no-prelude-name-is-taken	dom-gen/src/render_key_code.rs	crate::reserved_names::RESERVED_NAMES	crate::reserved_names::RESERVED_NAMES[..0]	1	-
+DG795-every-tag-map-gets-a-tag-key-impl	dom-gen/src/render_key_code.rs	let first = names.difference(&earlier).cloned().collect();	let first = names.iter().cloned().collect();	1	-
+DG796-no-tag-map-is-earlier	dom-gen/src/render_key_code.rs	earlier.extend(names);	earlier.extend(names.into_iter().filter(|_| false));	1	-
+DG797-a-deprecated-overload-is-a-lookup	dom-gen/src/tag_lookup.rs	&& !crate::is_deprecated::is_deprecated(lines, member.line)	&& !lines.is_empty()	1	-
+DG798-a-key-in-a-later-parameter-is-a-lookup	dom-gen/src/tag_lookup.rs	.is_some_and(|parameter| parameter.ty == key))	.is_some_and(|parameter| parameter.ty == key || !parameter.rest))	1	-
+DG799-one-keyed-overload-is-a-lookup	dom-gen/src/tag_lookup.rs	if maps.len() < 2 {	if maps.is_empty() {	1	-
+DG800-two-lookups-may-disagree	dom-gen/src/tag_lookup.rs	if *order != maps {	if *order != maps && maps.is_empty() {	1	-
+DG801-a-deprecated-overload-is-keyed	dom-gen/src/keyed_member.rs	if crate::is_deprecated::is_deprecated(lines, member.line) {	if lines.is_empty() {	1	-
+DG802-a-map-outside-the-lookup-is-keyed	dom-gen/src/keyed_member.rs	if !arguments.is_empty() || !lookup.contains(map) {	if !arguments.is_empty() {	1	-
+DG803-a-required-later-parameter-is-dropped	dom-gen/src/keyed_member.rs	|| rest.iter().any(|later| !later.optional)	|| rest.iter().any(|later| later.rest)	1	-
+DG804-a-keyed-lookup-may-be-undefined	dom-gen/src/keyed_member.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Null),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Undefined),	1	-
+DG805-overloads-may-disagree-on-null	dom-gen/src/keyed_member.rs	if *was != nullable {	if *was && !*was {	1	-
+DG806-any-maps-are-a-lookup	dom-gen/src/keyed_member.rs	_ if maps.as_slice() == lookup => std::option::Option::None,	_ if !maps.is_empty() => std::option::Option::None,	1	-
+DG807-a-tag-key-bound-is-a-keyed-member	dom-gen/src/tag_line.rs	text.contains("as crate::rust::tag_name::TagName>::NAME")	text.contains("crate::rust::tag_")	1	-
+DG808-a-listing-naming-no-map-gets-the-line	dom-gen/src/key_map_line.rs	maps.iter().any(|path| text.contains(path.as_str()))	maps.iter().any(|path| !text.contains(path.as_str()))	1	-
+DG809-every-map-must-be-listed	dom-gen/src/key_map_line.rs	maps.iter().any(|path| text.contains(path.as_str()))	maps.iter().all(|path| text.contains(path.as_str()))	1	-
+DG810-a-lookup-is-never-null-and-a-make-always	dom-gen/src/generated_member.rs	let returns = if *nullable {	let returns = if !*nullable {	1	-
+DG811-a-keyed-call-passes-no-tag	dom-gen/src/generated_member.rs	std::vec![crate::domain::ts_module::expr::Expr::string(<K as crate::rust::tag_name::TagName>::NAME)], &[])	std::vec::Vec::new(), &[])	1	-
+DG812-a-keyed-member-is-a-read	dom-gen/src/generated_member.rs	GeneratedMember::Keyed { .. } => crate::hand_access::HandAccess::Call,	GeneratedMember::Keyed { .. } => crate::hand_access::HandAccess::Read,	1	-
+DG813-an-excluded-call-is-still-keyed	dom-gen/src/owner_members.rs	!excluded(exclusions.call.as_slice(), name)	!excluded(exclusions.write.as_slice(), name)	1	-
+DG814-a-hand-targets-impl-is-lost	dom-gen/src/member_files.rs	if area.is_some() {	if !marker.is_empty() {	1	-
+DG815-a-key-module-is-ungated	dom-gen/src/render_dom_module.rs	\n#[cfg(feature = \"dom-core\")]\npub mod {module};	\npub mod {module};	1	-
+DG928-a-keyed-member-is-before-promise	dom-gen/src/generated_member.rs	!std::matches!(self, GeneratedMember::Keyed { .. })	true	1	-
+DG929-a-marker-file-has-no-listen-line	dom-gen/src/area_files.rs	+ crate::listen_line::listen_line(&whole)	+ ""	1	-
+DG930-a-marker-file-has-no-tag-line	dom-gen/src/area_files.rs	+ crate::tag_line::tag_line(&whole)	+ ""	1	-
+DG931-an-area-module-has-no-key-map-line	dom-gen/src/area_files.rs	+ crate::key_map_line::key_map_line(&map_listing, &map_paths)	+ ""	1	-
+DG932-an-area-module-has-no-listen-line	dom-gen/src/area_files.rs	+ crate::listen_line::listen_line(eponym_items)	+ ""	1	-
+DG933-an-area-module-has-no-tag-line	dom-gen/src/area_files.rs	+ crate::tag_line::tag_line(eponym_items)	+ ""	1	-
+DG934-a-hand-file-has-no-listen-line	dom-gen/src/member_files.rs	+ crate::listen_line::listen_line(&items)	+ ""	1	-
+DG935-a-hand-file-has-no-tag-line	dom-gen/src/member_files.rs	+ crate::tag_line::tag_line(&items)	+ ""	1	-
+DG936-a-marker-file-has-no-listen-target-impl	dom-gen/src/area_files.rs	.targets	.constants	1	-
+DG937-a-map-file-has-no-key-impls	dom-gen/src/area_files.rs	std::option::Option::Some(map) => map.clone(),	std::option::Option::Some(_) => std::string::String::new(),	1	-
