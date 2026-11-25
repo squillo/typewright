@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `EXT_blend_minmax`.
 #[derive(Debug)]
@@ -20,3 +21,12 @@ impl crate::rust::ty::Ty for ExtBlendMinmax {
 }
 
 impl crate::rust::non_null::NonNull for ExtBlendMinmax {}
+
+impl crate::rust::dom::webgl::ext_blend_minmax::ExtBlendMinmax {
+  /// `readonly MIN_EXT: 0x8007` (lib.dom.d.ts line 13388).
+  pub const MIN_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MIN_EXT");
+  /// `readonly MAX_EXT: 0x8008` (lib.dom.d.ts line 13389).
+  pub const MAX_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_EXT");
+}

@@ -1,0 +1,22 @@
+error[E0277]: the trait bound `typewright::rust::element::Element: Extends<typewright::rust::event::Event>` is not satisfied
+  --> tests/ui/dom/constant_of_another_type.rs:16:64
+   |
+16 |       let phase = typewright::rust::event::Event::AT_TARGET.of(&*element)?;
+   |                                                             -- ^^^^^^^^^ the trait `Extends<typewright::rust::event::Event>` is not implemented for `typewright::rust::element::Element`
+   |                                                             |
+   |                                                             required by a bound introduced by this call
+   |
+   = help: `typewright::rust::element::Element` implements trait `Extends<P>`:
+             Extends<typewright::rust::dom::core::animatable::Animatable>
+             Extends<typewright::rust::dom::core::aria_mixin::AriaMixin>
+             Extends<typewright::rust::dom::core::child_node::ChildNode>
+             Extends<typewright::rust::dom::core::node::Node>
+             Extends<typewright::rust::dom::core::non_document_type_child_node::NonDocumentTypeChildNode>
+             Extends<typewright::rust::dom::core::parent_node::ParentNode>
+             Extends<typewright::rust::dom::core::slottable::Slottable>
+             Extends<typewright::rust::event_target::EventTarget>
+note: required by a bound in `DomConstant::<O>::of`
+  --> src/rust/dom_constant.rs
+   |
+   |   pub fn of<'s, I: crate::rust::extends::Extends<O>>(
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `DomConstant::<O>::of`

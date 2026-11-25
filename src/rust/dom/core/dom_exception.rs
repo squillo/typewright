@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `DOMException`.
 #[derive(Debug)]
@@ -57,4 +58,82 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_exception:
   > {
     self.read_member("message")
   }
+}
+
+impl crate::rust::dom::core::dom_exception::DomException {
+  /// `readonly INDEX_SIZE_ERR: 1` (lib.dom.d.ts line 11335).
+  pub const INDEX_SIZE_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INDEX_SIZE_ERR");
+  /// `readonly DOMSTRING_SIZE_ERR: 2` (lib.dom.d.ts line 11336).
+  pub const DOMSTRING_SIZE_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOMSTRING_SIZE_ERR");
+  /// `readonly HIERARCHY_REQUEST_ERR: 3` (lib.dom.d.ts line 11337).
+  pub const HIERARCHY_REQUEST_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("HIERARCHY_REQUEST_ERR");
+  /// `readonly WRONG_DOCUMENT_ERR: 4` (lib.dom.d.ts line 11338).
+  pub const WRONG_DOCUMENT_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("WRONG_DOCUMENT_ERR");
+  /// `readonly INVALID_CHARACTER_ERR: 5` (lib.dom.d.ts line 11339).
+  pub const INVALID_CHARACTER_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INVALID_CHARACTER_ERR");
+  /// `readonly NO_DATA_ALLOWED_ERR: 6` (lib.dom.d.ts line 11340).
+  pub const NO_DATA_ALLOWED_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NO_DATA_ALLOWED_ERR");
+  /// `readonly NO_MODIFICATION_ALLOWED_ERR: 7` (lib.dom.d.ts line 11341).
+  pub const NO_MODIFICATION_ALLOWED_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NO_MODIFICATION_ALLOWED_ERR");
+  /// `readonly NOT_FOUND_ERR: 8` (lib.dom.d.ts line 11342).
+  pub const NOT_FOUND_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NOT_FOUND_ERR");
+  /// `readonly NOT_SUPPORTED_ERR: 9` (lib.dom.d.ts line 11343).
+  pub const NOT_SUPPORTED_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NOT_SUPPORTED_ERR");
+  /// `readonly INUSE_ATTRIBUTE_ERR: 10` (lib.dom.d.ts line 11344).
+  pub const INUSE_ATTRIBUTE_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INUSE_ATTRIBUTE_ERR");
+  /// `readonly INVALID_STATE_ERR: 11` (lib.dom.d.ts line 11345).
+  pub const INVALID_STATE_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INVALID_STATE_ERR");
+  /// `readonly SYNTAX_ERR: 12` (lib.dom.d.ts line 11346).
+  pub const SYNTAX_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SYNTAX_ERR");
+  /// `readonly INVALID_MODIFICATION_ERR: 13` (lib.dom.d.ts line 11347).
+  pub const INVALID_MODIFICATION_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INVALID_MODIFICATION_ERR");
+  /// `readonly NAMESPACE_ERR: 14` (lib.dom.d.ts line 11348).
+  pub const NAMESPACE_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NAMESPACE_ERR");
+  /// `readonly INVALID_ACCESS_ERR: 15` (lib.dom.d.ts line 11349).
+  pub const INVALID_ACCESS_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INVALID_ACCESS_ERR");
+  /// `readonly VALIDATION_ERR: 16` (lib.dom.d.ts line 11350).
+  pub const VALIDATION_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VALIDATION_ERR");
+  /// `readonly TYPE_MISMATCH_ERR: 17` (lib.dom.d.ts line 11351).
+  pub const TYPE_MISMATCH_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TYPE_MISMATCH_ERR");
+  /// `readonly SECURITY_ERR: 18` (lib.dom.d.ts line 11352).
+  pub const SECURITY_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SECURITY_ERR");
+  /// `readonly NETWORK_ERR: 19` (lib.dom.d.ts line 11353).
+  pub const NETWORK_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NETWORK_ERR");
+  /// `readonly ABORT_ERR: 20` (lib.dom.d.ts line 11354).
+  pub const ABORT_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ABORT_ERR");
+  /// `readonly URL_MISMATCH_ERR: 21` (lib.dom.d.ts line 11355).
+  pub const URL_MISMATCH_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("URL_MISMATCH_ERR");
+  /// `readonly QUOTA_EXCEEDED_ERR: 22` (lib.dom.d.ts line 11356).
+  pub const QUOTA_EXCEEDED_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("QUOTA_EXCEEDED_ERR");
+  /// `readonly TIMEOUT_ERR: 23` (lib.dom.d.ts line 11357).
+  pub const TIMEOUT_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TIMEOUT_ERR");
+  /// `readonly INVALID_NODE_TYPE_ERR: 24` (lib.dom.d.ts line 11358).
+  pub const INVALID_NODE_TYPE_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INVALID_NODE_TYPE_ERR");
+  /// `readonly DATA_CLONE_ERR: 25` (lib.dom.d.ts line 11359).
+  pub const DATA_CLONE_ERR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DATA_CLONE_ERR");
 }

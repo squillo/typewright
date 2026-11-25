@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGComponentTransferFunctionElement`.
 #[derive(Debug)]
@@ -185,4 +186,19 @@ self.read_member("tableValues")
 fn type_(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::svg::svg_animated_enumeration::SvgAnimatedEnumeration>, crate::error::build_error::BuildError> {
 self.read_member("type")
 }
+}
+
+impl crate::rust::dom::svg::svg_component_transfer_function_element::SvgComponentTransferFunctionElement {
+  /// `readonly SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN: 0` (lib.dom.d.ts line 31429).
+  pub const SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> = crate::rust::dom_constant::DomConstant::new("SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN");
+  /// `readonly SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY: 1` (lib.dom.d.ts line 31430).
+  pub const SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY: crate::rust::dom_constant::DomConstant<Self> = crate::rust::dom_constant::DomConstant::new("SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY");
+  /// `readonly SVG_FECOMPONENTTRANSFER_TYPE_TABLE: 2` (lib.dom.d.ts line 31431).
+  pub const SVG_FECOMPONENTTRANSFER_TYPE_TABLE: crate::rust::dom_constant::DomConstant<Self> = crate::rust::dom_constant::DomConstant::new("SVG_FECOMPONENTTRANSFER_TYPE_TABLE");
+  /// `readonly SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE: 3` (lib.dom.d.ts line 31432).
+  pub const SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE: crate::rust::dom_constant::DomConstant<Self> = crate::rust::dom_constant::DomConstant::new("SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE");
+  /// `readonly SVG_FECOMPONENTTRANSFER_TYPE_LINEAR: 4` (lib.dom.d.ts line 31433).
+  pub const SVG_FECOMPONENTTRANSFER_TYPE_LINEAR: crate::rust::dom_constant::DomConstant<Self> = crate::rust::dom_constant::DomConstant::new("SVG_FECOMPONENTTRANSFER_TYPE_LINEAR");
+  /// `readonly SVG_FECOMPONENTTRANSFER_TYPE_GAMMA: 5` (lib.dom.d.ts line 31434).
+  pub const SVG_FECOMPONENTTRANSFER_TYPE_GAMMA: crate::rust::dom_constant::DomConstant<Self> = crate::rust::dom_constant::DomConstant::new("SVG_FECOMPONENTTRANSFER_TYPE_GAMMA");
 }

@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGFETurbulenceElement`.
 #[derive(Debug)]
@@ -214,4 +215,25 @@ impl<
   > {
     self.read_member("type")
   }
+}
+
+impl crate::rust::dom::svg::svgfe_turbulence_element::SvgfeTurbulenceElement {
+  /// `readonly SVG_TURBULENCE_TYPE_UNKNOWN: 0` (lib.dom.d.ts line 32543).
+  pub const SVG_TURBULENCE_TYPE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_TURBULENCE_TYPE_UNKNOWN");
+  /// `readonly SVG_TURBULENCE_TYPE_FRACTALNOISE: 1` (lib.dom.d.ts line 32544).
+  pub const SVG_TURBULENCE_TYPE_FRACTALNOISE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_TURBULENCE_TYPE_FRACTALNOISE");
+  /// `readonly SVG_TURBULENCE_TYPE_TURBULENCE: 2` (lib.dom.d.ts line 32545).
+  pub const SVG_TURBULENCE_TYPE_TURBULENCE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_TURBULENCE_TYPE_TURBULENCE");
+  /// `readonly SVG_STITCHTYPE_UNKNOWN: 0` (lib.dom.d.ts line 32546).
+  pub const SVG_STITCHTYPE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_STITCHTYPE_UNKNOWN");
+  /// `readonly SVG_STITCHTYPE_STITCH: 1` (lib.dom.d.ts line 32547).
+  pub const SVG_STITCHTYPE_STITCH: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_STITCHTYPE_STITCH");
+  /// `readonly SVG_STITCHTYPE_NOSTITCH: 2` (lib.dom.d.ts line 32548).
+  pub const SVG_STITCHTYPE_NOSTITCH: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_STITCHTYPE_NOSTITCH");
 }

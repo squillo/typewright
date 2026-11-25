@@ -17,6 +17,10 @@
 //! that area turns on). A buildable dictionary's code ends with its builder (`dictionary_builder`), gated the same
 //! way.
 //!
+//! Every marker's constants (`owner_constants`) are one inherent impl (`render_constants`), kept apart from its
+//! member code in `MemberCode::constants`; a hand marker's close its members file, whose history then carries the
+//! `constant_line`. They need no gate: a constant names only the core's `DomConstant`.
+//!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
@@ -26,6 +30,7 @@
 //! - 2026-11-23T06:38:40Z @AI(PRD-875-EXT TW-7 (c) dictionaries): the `rust_names` parameter is dropped, so the eight parameters are seven again (clippy's `too_many_arguments`): an owner's trait is named for the last segment of its path, which is its Rust name for a generated marker and a hand one alike; the tests no longer build the map, and no expected value changes.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): each buildable dictionary's member code ends with its `dictionary_builder`, gated against its own area's closure.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): the places that are type aliases are the literal types, and a hand members file that names one carries the `literal_enum_line`.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): every place's constants are rendered into `MemberCode::constants`; a hand marker's close its members file, with the `constant_line`; a test, appended LAST.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -228,6 +233,15 @@ pub fn member_files(
       .or_default()
       .push_str(&builder);
   }
+  for (owner, (path, _)) in places {
+    let constants = crate::owner_constants::owner_constants(dom, lines, owner)?;
+    if !constants.is_empty() {
+      code.constants.insert(
+        owner.clone(),
+        crate::render_constants::render_constants(path, &constants),
+      );
+    }
+  }
   for marker in &surface.markers {
     let written: std::collections::BTreeSet<&str> = marker
       .extends
@@ -255,7 +269,9 @@ pub fn member_files(
     } else {
       "//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.\n"
     };
-    let items = edges + &code.items.remove(&marker.lib).unwrap_or_default();
+    let items = edges
+      + &code.items.remove(&marker.lib).unwrap_or_default()
+      + &code.constants.remove(&marker.lib).unwrap_or_default();
     if !items.is_empty() {
       let line = dom
         .interfaces
@@ -272,7 +288,8 @@ pub fn member_files(
             + edges_line
             + crate::function_line::function_line(&items)
             + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)
-            + crate::literal_enum_line::literal_enum_line(&items, &literal_paths, false)),
+            + crate::literal_enum_line::literal_enum_line(&items, &literal_paths, false)
+            + crate::constant_line::constant_line(&items)),
         ) + &items,
       ));
     }
@@ -489,6 +506,132 @@ mod tests {
           ) + "\n#[cfg(feature = \"dom-html\")]\nimpl crate::rust::extends::Extends<crate::rust::dom::html::far::Far> for crate::rust::leaf::LeafMarker {}\n\nimpl crate::rust::extends::Extends<crate::rust::dom::core::base::Base> for crate::rust::leaf::LeafMarker {}\n"
         ),
       ]
+    );
+  }
+
+  const CONSTANTS: &str = "interface Node {\n    readonly ELEMENT_NODE: 1;\n}\ndeclare var Node: {\n    readonly ELEMENT_NODE: 1;\n};\ninterface Ext {\n    readonly ONLY: 0x1;\n}\ninterface Plain {\n    readonly id: string;\n}\ninterface Hand {\n    readonly AT_TARGET: 2;\n}\ndeclare var Hand: {\n    readonly AT_TARGET: 2;\n};\n";
+
+  #[test]
+  fn a_markers_constants_are_kept_apart_from_its_members_and_a_hand_markers_close_its_members_file()
+  {
+    // Test: the generated `Node` (with a class) and `Ext` (classless) each get the impl of their constants in
+    // `constants`, and neither gets member items, since neither has a member; `Plain`, with a member and no
+    // constant, gets items and no constants. The hand `Hand`'s constant is not left in `constants`: it closes the
+    // hand members file (declared on line 13, the constant on line 14), whose history carries the constants line.
+    // Justification: a marker file's member-trait history line is keyed on its member items, so constants among them
+    // would give 24 lib.dom markers a line for an edit they never had; and a hand marker has no generated marker
+    // file, so its constants must land in the file dom-gen does write for it, or they would not exist.
+    let dom = match crate::parse_declarations::parse_declarations(CONSTANTS) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let surface = crate::hand_surface::HandSurface {
+      markers: std::vec![crate::hand_marker::HandMarker {
+        name: std::string::String::from("HandMarker"),
+        lib: std::string::String::from("Hand"),
+        spelling: crate::hand_spelling::HandSpelling::Absent,
+        extends: std::vec::Vec::new(),
+        file: std::string::String::from("src/rust/hand.rs"),
+      }],
+      ..crate::hand_surface::HandSurface::default()
+    };
+    let mut places = std::collections::BTreeMap::new();
+    for (lib, path, area) in [
+      (
+        "Node",
+        "crate::rust::dom::core::node::Node",
+        std::option::Option::Some("core"),
+      ),
+      (
+        "Ext",
+        "crate::rust::dom::webgl::ext::Ext",
+        std::option::Option::Some("webgl"),
+      ),
+      (
+        "Plain",
+        "crate::rust::dom::core::plain::Plain",
+        std::option::Option::Some("core"),
+      ),
+      (
+        "Hand",
+        "crate::rust::hand::HandMarker",
+        std::option::Option::None,
+      ),
+    ] {
+      places.insert(
+        std::string::String::from(lib),
+        (
+          std::string::String::from(path),
+          area.map(std::string::String::from),
+        ),
+      );
+    }
+    let lines: std::vec::Vec<&str> = CONSTANTS.lines().collect();
+    let code = match super::member_files(
+      &dom,
+      &lines,
+      &exclusions,
+      &surface,
+      &places,
+      &std::collections::BTreeMap::new(),
+      &std::collections::BTreeSet::new(),
+    ) {
+      std::result::Result::Ok(code) => code,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let constant =
+      |name: &str, value: &str, line: u32| crate::generated_constant::GeneratedConstant {
+        rust: std::string::String::from(name),
+        dom: std::string::String::from(name),
+        value: std::string::String::from(value),
+        line,
+      };
+    std::assert_eq!(
+      code.constants,
+      [
+        (
+          "Ext",
+          crate::render_constants::render_constants(
+            "crate::rust::dom::webgl::ext::Ext",
+            &[constant("ONLY", "0x1", 8)]
+          )
+        ),
+        (
+          "Node",
+          crate::render_constants::render_constants(
+            "crate::rust::dom::core::node::Node",
+            &[constant("ELEMENT_NODE", "1", 2)]
+          )
+        ),
+      ]
+      .into_iter()
+      .map(|(lib, text)| (std::string::String::from(lib), text))
+      .collect()
+    );
+    std::assert!(
+      !code.items.contains_key("Node") && !code.items.contains_key("Ext"),
+      "{:?}",
+      code.items.keys()
+    );
+    std::assert!(code.items.contains_key("Plain"), "{:?}", code.items.keys());
+    std::assert_eq!(
+      code.hand_files,
+      std::vec![(
+        std::string::String::from("hand"),
+        crate::render_members_doc::render_members_doc(
+          "Hand",
+          "crate::rust::hand::HandMarker",
+          13,
+          crate::constant_line::constant_line("crate::rust::dom_constant::DomConstant<")
+        ) + &crate::render_constants::render_constants(
+          "crate::rust::hand::HandMarker",
+          &[constant("AT_TARGET", "2", 14)]
+        )
+      )]
     );
   }
 }

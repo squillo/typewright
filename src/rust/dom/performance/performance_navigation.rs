@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `PerformanceNavigation`.
 #[derive(Debug)]
@@ -31,4 +32,19 @@ impl crate::rust::instance_class::InstanceClass for PerformanceNavigation {
       ),
     )
   }
+}
+
+impl crate::rust::dom::performance::performance_navigation::PerformanceNavigation {
+  /// `readonly TYPE_NAVIGATE: 0` (lib.dom.d.ts line 27709).
+  pub const TYPE_NAVIGATE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TYPE_NAVIGATE");
+  /// `readonly TYPE_RELOAD: 1` (lib.dom.d.ts line 27710).
+  pub const TYPE_RELOAD: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TYPE_RELOAD");
+  /// `readonly TYPE_BACK_FORWARD: 2` (lib.dom.d.ts line 27711).
+  pub const TYPE_BACK_FORWARD: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TYPE_BACK_FORWARD");
+  /// `readonly TYPE_RESERVED: 255` (lib.dom.d.ts line 27712).
+  pub const TYPE_RESERVED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TYPE_RESERVED");
 }

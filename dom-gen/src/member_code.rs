@@ -3,6 +3,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): `constants`, appended LAST, apart from `items` so a marker with constants and no member gets no member-trait history line.
 
 /// What `member_files` renders.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -14,4 +15,7 @@ pub struct MemberCode {
   pub hand_files: std::vec::Vec<(std::string::String, std::string::String)>,
   /// `src/rust/dom/prelude.rs`.
   pub prelude: std::string::String,
+  /// Each generated marker's lib name, mapped to the inherent impl that holds its constants (`render_constants`),
+  /// for a marker that holds any. A hand marker's close its file in `hand_files` instead.
+  pub constants: std::collections::BTreeMap<std::string::String, std::string::String>,
 }

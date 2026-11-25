@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `EXT_color_buffer_half_float`.
 #[derive(Debug)]
@@ -20,3 +21,19 @@ impl crate::rust::ty::Ty for ExtColorBufferHalfFloat {
 }
 
 impl crate::rust::non_null::NonNull for ExtColorBufferHalfFloat {}
+
+impl crate::rust::dom::webgl::ext_color_buffer_half_float::ExtColorBufferHalfFloat {
+  /// `readonly RGBA16F_EXT: 0x881A` (lib.dom.d.ts line 13406).
+  pub const RGBA16F_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA16F_EXT");
+  /// `readonly RGB16F_EXT: 0x881B` (lib.dom.d.ts line 13407).
+  pub const RGB16F_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB16F_EXT");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE_EXT: 0x8211` (lib.dom.d.ts line 13408).
+  pub const FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE_EXT: crate::rust::dom_constant::DomConstant<
+    Self,
+  > = crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE_EXT");
+  /// `readonly UNSIGNED_NORMALIZED_EXT: 0x8C17` (lib.dom.d.ts line 13409).
+  pub const UNSIGNED_NORMALIZED_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_NORMALIZED_EXT");
+}

@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGFEConvolveMatrixElement`.
 #[derive(Debug)]
@@ -301,4 +302,19 @@ impl<
   > {
     self.read_member("targetY")
   }
+}
+
+impl crate::rust::dom::svg::svgfe_convolve_matrix_element::SvgfeConvolveMatrixElement {
+  /// `readonly SVG_EDGEMODE_UNKNOWN: 0` (lib.dom.d.ts line 31849).
+  pub const SVG_EDGEMODE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_EDGEMODE_UNKNOWN");
+  /// `readonly SVG_EDGEMODE_DUPLICATE: 1` (lib.dom.d.ts line 31850).
+  pub const SVG_EDGEMODE_DUPLICATE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_EDGEMODE_DUPLICATE");
+  /// `readonly SVG_EDGEMODE_WRAP: 2` (lib.dom.d.ts line 31851).
+  pub const SVG_EDGEMODE_WRAP: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_EDGEMODE_WRAP");
+  /// `readonly SVG_EDGEMODE_NONE: 3` (lib.dom.d.ts line 31852).
+  pub const SVG_EDGEMODE_NONE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_EDGEMODE_NONE");
 }

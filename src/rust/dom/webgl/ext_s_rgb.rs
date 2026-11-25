@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `EXT_sRGB`.
 #[derive(Debug)]
@@ -20,3 +21,19 @@ impl crate::rust::ty::Ty for ExtSRgb {
 }
 
 impl crate::rust::non_null::NonNull for ExtSRgb {}
+
+impl crate::rust::dom::webgl::ext_s_rgb::ExtSRgb {
+  /// `readonly SRGB_EXT: 0x8C40` (lib.dom.d.ts line 13434).
+  pub const SRGB_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SRGB_EXT");
+  /// `readonly SRGB_ALPHA_EXT: 0x8C42` (lib.dom.d.ts line 13435).
+  pub const SRGB_ALPHA_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SRGB_ALPHA_EXT");
+  /// `readonly SRGB8_ALPHA8_EXT: 0x8C43` (lib.dom.d.ts line 13436).
+  pub const SRGB8_ALPHA8_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SRGB8_ALPHA8_EXT");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING_EXT: 0x8210` (lib.dom.d.ts line 13437).
+  pub const FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING_EXT: crate::rust::dom_constant::DomConstant<
+    Self,
+  > = crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING_EXT");
+}

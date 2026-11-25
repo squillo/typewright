@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `XPathResult`.
 #[derive(Debug)]
@@ -184,4 +185,37 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::xml_xpath::x_path_re
       index.refs(),
     )
   }
+}
+
+impl crate::rust::dom::xml_xpath::x_path_result::XPathResult {
+  /// `readonly ANY_TYPE: 0` (lib.dom.d.ts line 42261).
+  pub const ANY_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ANY_TYPE");
+  /// `readonly NUMBER_TYPE: 1` (lib.dom.d.ts line 42262).
+  pub const NUMBER_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NUMBER_TYPE");
+  /// `readonly STRING_TYPE: 2` (lib.dom.d.ts line 42263).
+  pub const STRING_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STRING_TYPE");
+  /// `readonly BOOLEAN_TYPE: 3` (lib.dom.d.ts line 42264).
+  pub const BOOLEAN_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BOOLEAN_TYPE");
+  /// `readonly UNORDERED_NODE_ITERATOR_TYPE: 4` (lib.dom.d.ts line 42265).
+  pub const UNORDERED_NODE_ITERATOR_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNORDERED_NODE_ITERATOR_TYPE");
+  /// `readonly ORDERED_NODE_ITERATOR_TYPE: 5` (lib.dom.d.ts line 42266).
+  pub const ORDERED_NODE_ITERATOR_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ORDERED_NODE_ITERATOR_TYPE");
+  /// `readonly UNORDERED_NODE_SNAPSHOT_TYPE: 6` (lib.dom.d.ts line 42267).
+  pub const UNORDERED_NODE_SNAPSHOT_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNORDERED_NODE_SNAPSHOT_TYPE");
+  /// `readonly ORDERED_NODE_SNAPSHOT_TYPE: 7` (lib.dom.d.ts line 42268).
+  pub const ORDERED_NODE_SNAPSHOT_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ORDERED_NODE_SNAPSHOT_TYPE");
+  /// `readonly ANY_UNORDERED_NODE_TYPE: 8` (lib.dom.d.ts line 42269).
+  pub const ANY_UNORDERED_NODE_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ANY_UNORDERED_NODE_TYPE");
+  /// `readonly FIRST_ORDERED_NODE_TYPE: 9` (lib.dom.d.ts line 42270).
+  pub const FIRST_ORDERED_NODE_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FIRST_ORDERED_NODE_TYPE");
 }

@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `KeyboardEvent`.
 #[derive(Debug)]
@@ -206,4 +207,19 @@ impl<
       key_arg.refs(),
     )
   }
+}
+
+impl crate::rust::dom::ui_events::keyboard_event::KeyboardEvent {
+  /// `readonly DOM_KEY_LOCATION_STANDARD: 0x00` (lib.dom.d.ts line 23236).
+  pub const DOM_KEY_LOCATION_STANDARD: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOM_KEY_LOCATION_STANDARD");
+  /// `readonly DOM_KEY_LOCATION_LEFT: 0x01` (lib.dom.d.ts line 23237).
+  pub const DOM_KEY_LOCATION_LEFT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOM_KEY_LOCATION_LEFT");
+  /// `readonly DOM_KEY_LOCATION_RIGHT: 0x02` (lib.dom.d.ts line 23238).
+  pub const DOM_KEY_LOCATION_RIGHT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOM_KEY_LOCATION_RIGHT");
+  /// `readonly DOM_KEY_LOCATION_NUMPAD: 0x03` (lib.dom.d.ts line 23239).
+  pub const DOM_KEY_LOCATION_NUMPAD: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOM_KEY_LOCATION_NUMPAD");
 }

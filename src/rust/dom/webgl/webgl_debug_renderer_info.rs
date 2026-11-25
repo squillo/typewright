@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `WEBGL_debug_renderer_info`.
 #[derive(Debug)]
@@ -20,3 +21,12 @@ impl crate::rust::ty::Ty for WebglDebugRendererInfo {
 }
 
 impl crate::rust::non_null::NonNull for WebglDebugRendererInfo {}
+
+impl crate::rust::dom::webgl::webgl_debug_renderer_info::WebglDebugRendererInfo {
+  /// `readonly UNMASKED_VENDOR_WEBGL: 0x9245` (lib.dom.d.ts line 38380).
+  pub const UNMASKED_VENDOR_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNMASKED_VENDOR_WEBGL");
+  /// `readonly UNMASKED_RENDERER_WEBGL: 0x9246` (lib.dom.d.ts line 38381).
+  pub const UNMASKED_RENDERER_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNMASKED_RENDERER_WEBGL");
+}

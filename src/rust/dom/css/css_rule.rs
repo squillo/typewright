@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `CSSRule`.
 #[derive(Debug)]
@@ -121,4 +122,46 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_rule::CssRu
   > {
     self.read_member("parentStyleSheet")
   }
+}
+
+impl crate::rust::dom::css::css_rule::CssRule {
+  /// `readonly STYLE_RULE: 1` (lib.dom.d.ts line 6344).
+  pub const STYLE_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STYLE_RULE");
+  /// `readonly CHARSET_RULE: 2` (lib.dom.d.ts line 6345).
+  pub const CHARSET_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CHARSET_RULE");
+  /// `readonly IMPORT_RULE: 3` (lib.dom.d.ts line 6346).
+  pub const IMPORT_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("IMPORT_RULE");
+  /// `readonly MEDIA_RULE: 4` (lib.dom.d.ts line 6347).
+  pub const MEDIA_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MEDIA_RULE");
+  /// `readonly FONT_FACE_RULE: 5` (lib.dom.d.ts line 6348).
+  pub const FONT_FACE_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FONT_FACE_RULE");
+  /// `readonly PAGE_RULE: 6` (lib.dom.d.ts line 6349).
+  pub const PAGE_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("PAGE_RULE");
+  /// `readonly MARGIN_RULE: 9` (lib.dom.d.ts line 6350).
+  pub const MARGIN_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MARGIN_RULE");
+  /// `readonly NAMESPACE_RULE: 10` (lib.dom.d.ts line 6351).
+  pub const NAMESPACE_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NAMESPACE_RULE");
+  /// `readonly KEYFRAMES_RULE: 7` (lib.dom.d.ts line 6352).
+  pub const KEYFRAMES_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("KEYFRAMES_RULE");
+  /// `readonly KEYFRAME_RULE: 8` (lib.dom.d.ts line 6353).
+  pub const KEYFRAME_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("KEYFRAME_RULE");
+  /// `readonly SUPPORTS_RULE: 12` (lib.dom.d.ts line 6354).
+  pub const SUPPORTS_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SUPPORTS_RULE");
+  /// `readonly COUNTER_STYLE_RULE: 11` (lib.dom.d.ts line 6355).
+  pub const COUNTER_STYLE_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COUNTER_STYLE_RULE");
+  /// `readonly FONT_FEATURE_VALUES_RULE: 14` (lib.dom.d.ts line 6356).
+  pub const FONT_FEATURE_VALUES_RULE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FONT_FEATURE_VALUES_RULE");
 }

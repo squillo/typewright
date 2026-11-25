@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGMarkerElement`.
 #[derive(Debug)]
@@ -268,4 +269,28 @@ impl<
   > {
     self.call_method("setOrientToAuto", std::vec::Vec::new(), &[])
   }
+}
+
+impl crate::rust::dom::svg::svg_marker_element::SvgMarkerElement {
+  /// `readonly SVG_MARKERUNITS_UNKNOWN: 0` (lib.dom.d.ts line 33179).
+  pub const SVG_MARKERUNITS_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_MARKERUNITS_UNKNOWN");
+  /// `readonly SVG_MARKERUNITS_USERSPACEONUSE: 1` (lib.dom.d.ts line 33180).
+  pub const SVG_MARKERUNITS_USERSPACEONUSE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_MARKERUNITS_USERSPACEONUSE");
+  /// `readonly SVG_MARKERUNITS_STROKEWIDTH: 2` (lib.dom.d.ts line 33181).
+  pub const SVG_MARKERUNITS_STROKEWIDTH: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_MARKERUNITS_STROKEWIDTH");
+  /// `readonly SVG_MARKER_ORIENT_UNKNOWN: 0` (lib.dom.d.ts line 33182).
+  pub const SVG_MARKER_ORIENT_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_MARKER_ORIENT_UNKNOWN");
+  /// `readonly SVG_MARKER_ORIENT_AUTO: 1` (lib.dom.d.ts line 33183).
+  pub const SVG_MARKER_ORIENT_AUTO: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_MARKER_ORIENT_AUTO");
+  /// `readonly SVG_MARKER_ORIENT_ANGLE: 2` (lib.dom.d.ts line 33184).
+  pub const SVG_MARKER_ORIENT_ANGLE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_MARKER_ORIENT_ANGLE");
+  /// `readonly SVG_MARKER_ORIENT_AUTO_START_REVERSE: 3` (lib.dom.d.ts line 33185).
+  pub const SVG_MARKER_ORIENT_AUTO_START_REVERSE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_MARKER_ORIENT_AUTO_START_REVERSE");
 }

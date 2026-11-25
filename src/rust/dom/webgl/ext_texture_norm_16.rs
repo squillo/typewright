@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `EXT_texture_norm16`.
 #[derive(Debug)]
@@ -20,3 +21,30 @@ impl crate::rust::ty::Ty for ExtTextureNorm16 {
 }
 
 impl crate::rust::non_null::NonNull for ExtTextureNorm16 {}
+
+impl crate::rust::dom::webgl::ext_texture_norm_16::ExtTextureNorm16 {
+  /// `readonly R16_EXT: 0x822A` (lib.dom.d.ts line 13488).
+  pub const R16_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R16_EXT");
+  /// `readonly RG16_EXT: 0x822C` (lib.dom.d.ts line 13489).
+  pub const RG16_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG16_EXT");
+  /// `readonly RGB16_EXT: 0x8054` (lib.dom.d.ts line 13490).
+  pub const RGB16_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB16_EXT");
+  /// `readonly RGBA16_EXT: 0x805B` (lib.dom.d.ts line 13491).
+  pub const RGBA16_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA16_EXT");
+  /// `readonly R16_SNORM_EXT: 0x8F98` (lib.dom.d.ts line 13492).
+  pub const R16_SNORM_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R16_SNORM_EXT");
+  /// `readonly RG16_SNORM_EXT: 0x8F99` (lib.dom.d.ts line 13493).
+  pub const RG16_SNORM_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG16_SNORM_EXT");
+  /// `readonly RGB16_SNORM_EXT: 0x8F9A` (lib.dom.d.ts line 13494).
+  pub const RGB16_SNORM_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB16_SNORM_EXT");
+  /// `readonly RGBA16_SNORM_EXT: 0x8F9B` (lib.dom.d.ts line 13495).
+  pub const RGBA16_SNORM_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA16_SNORM_EXT");
+}

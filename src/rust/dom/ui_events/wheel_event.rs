@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `WheelEvent`.
 #[derive(Debug)]
@@ -108,4 +109,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::ui_events::wheel_eve
   > {
     self.read_member("deltaZ")
   }
+}
+
+impl crate::rust::dom::ui_events::wheel_event::WheelEvent {
+  /// `readonly DOM_DELTA_PIXEL: 0x00` (lib.dom.d.ts line 41144).
+  pub const DOM_DELTA_PIXEL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOM_DELTA_PIXEL");
+  /// `readonly DOM_DELTA_LINE: 0x01` (lib.dom.d.ts line 41145).
+  pub const DOM_DELTA_LINE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOM_DELTA_LINE");
+  /// `readonly DOM_DELTA_PAGE: 0x02` (lib.dom.d.ts line 41146).
+  pub const DOM_DELTA_PAGE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOM_DELTA_PAGE");
 }

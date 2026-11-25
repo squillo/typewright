@@ -32,6 +32,7 @@
 //! - 2026-11-22T22:25:22Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's ruling "Fn1 through Fn5 now"): `arrow` declared, appended LAST: the result of building one of their arrows.
 //! - 2026-11-23T06:51:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): `dictionary` declared, appended LAST, with `dom-core`: a generated dictionary's value being built.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): `literal_enum` declared, appended LAST, with `dom-core`: a DOM string-literal type's values.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): `dom_constant` declared, appended LAST, with `dom-core`: a DOM type's constant, read by name from its class or a value.
 
 pub mod any_function;
 pub mod block;
@@ -121,3 +122,7 @@ pub mod dictionary;
 // `dictionary`, it is present exactly when a generated literal type is.
 #[cfg(feature = "dom-core")]
 pub mod literal_enum;
+// PRD-875-EXT TW-7 (c) constants (2026-11-24), a DOM type's constant read by name, appended LAST; like
+// `dictionary`, it is present exactly when a generated marker that holds one is (the core's `Node` does).
+#[cfg(feature = "dom-core")]
+pub mod dom_constant;

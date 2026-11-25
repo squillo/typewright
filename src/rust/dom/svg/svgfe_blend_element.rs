@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGFEBlendElement`.
 #[derive(Debug)]
@@ -158,4 +159,58 @@ impl<
   > {
     self.read_member("mode")
   }
+}
+
+impl crate::rust::dom::svg::svgfe_blend_element::SvgfeBlendElement {
+  /// `readonly SVG_FEBLEND_MODE_UNKNOWN: 0` (lib.dom.d.ts line 31585).
+  pub const SVG_FEBLEND_MODE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_UNKNOWN");
+  /// `readonly SVG_FEBLEND_MODE_NORMAL: 1` (lib.dom.d.ts line 31586).
+  pub const SVG_FEBLEND_MODE_NORMAL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_NORMAL");
+  /// `readonly SVG_FEBLEND_MODE_MULTIPLY: 2` (lib.dom.d.ts line 31587).
+  pub const SVG_FEBLEND_MODE_MULTIPLY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_MULTIPLY");
+  /// `readonly SVG_FEBLEND_MODE_SCREEN: 3` (lib.dom.d.ts line 31588).
+  pub const SVG_FEBLEND_MODE_SCREEN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_SCREEN");
+  /// `readonly SVG_FEBLEND_MODE_DARKEN: 4` (lib.dom.d.ts line 31589).
+  pub const SVG_FEBLEND_MODE_DARKEN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_DARKEN");
+  /// `readonly SVG_FEBLEND_MODE_LIGHTEN: 5` (lib.dom.d.ts line 31590).
+  pub const SVG_FEBLEND_MODE_LIGHTEN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_LIGHTEN");
+  /// `readonly SVG_FEBLEND_MODE_OVERLAY: 6` (lib.dom.d.ts line 31591).
+  pub const SVG_FEBLEND_MODE_OVERLAY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_OVERLAY");
+  /// `readonly SVG_FEBLEND_MODE_COLOR_DODGE: 7` (lib.dom.d.ts line 31592).
+  pub const SVG_FEBLEND_MODE_COLOR_DODGE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_COLOR_DODGE");
+  /// `readonly SVG_FEBLEND_MODE_COLOR_BURN: 8` (lib.dom.d.ts line 31593).
+  pub const SVG_FEBLEND_MODE_COLOR_BURN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_COLOR_BURN");
+  /// `readonly SVG_FEBLEND_MODE_HARD_LIGHT: 9` (lib.dom.d.ts line 31594).
+  pub const SVG_FEBLEND_MODE_HARD_LIGHT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_HARD_LIGHT");
+  /// `readonly SVG_FEBLEND_MODE_SOFT_LIGHT: 10` (lib.dom.d.ts line 31595).
+  pub const SVG_FEBLEND_MODE_SOFT_LIGHT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_SOFT_LIGHT");
+  /// `readonly SVG_FEBLEND_MODE_DIFFERENCE: 11` (lib.dom.d.ts line 31596).
+  pub const SVG_FEBLEND_MODE_DIFFERENCE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_DIFFERENCE");
+  /// `readonly SVG_FEBLEND_MODE_EXCLUSION: 12` (lib.dom.d.ts line 31597).
+  pub const SVG_FEBLEND_MODE_EXCLUSION: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_EXCLUSION");
+  /// `readonly SVG_FEBLEND_MODE_HUE: 13` (lib.dom.d.ts line 31598).
+  pub const SVG_FEBLEND_MODE_HUE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_HUE");
+  /// `readonly SVG_FEBLEND_MODE_SATURATION: 14` (lib.dom.d.ts line 31599).
+  pub const SVG_FEBLEND_MODE_SATURATION: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_SATURATION");
+  /// `readonly SVG_FEBLEND_MODE_COLOR: 15` (lib.dom.d.ts line 31600).
+  pub const SVG_FEBLEND_MODE_COLOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_COLOR");
+  /// `readonly SVG_FEBLEND_MODE_LUMINOSITY: 16` (lib.dom.d.ts line 31601).
+  pub const SVG_FEBLEND_MODE_LUMINOSITY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FEBLEND_MODE_LUMINOSITY");
 }

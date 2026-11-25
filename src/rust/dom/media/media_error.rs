@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `MediaError`.
 #[derive(Debug)]
@@ -72,4 +73,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_error::
   > {
     self.read_member("message")
   }
+}
+
+impl crate::rust::dom::media::media_error::MediaError {
+  /// `readonly MEDIA_ERR_ABORTED: 1` (lib.dom.d.ts line 23943).
+  pub const MEDIA_ERR_ABORTED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MEDIA_ERR_ABORTED");
+  /// `readonly MEDIA_ERR_NETWORK: 2` (lib.dom.d.ts line 23944).
+  pub const MEDIA_ERR_NETWORK: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MEDIA_ERR_NETWORK");
+  /// `readonly MEDIA_ERR_DECODE: 3` (lib.dom.d.ts line 23945).
+  pub const MEDIA_ERR_DECODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MEDIA_ERR_DECODE");
+  /// `readonly MEDIA_ERR_SRC_NOT_SUPPORTED: 4` (lib.dom.d.ts line 23946).
+  pub const MEDIA_ERR_SRC_NOT_SUPPORTED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MEDIA_ERR_SRC_NOT_SUPPORTED");
 }

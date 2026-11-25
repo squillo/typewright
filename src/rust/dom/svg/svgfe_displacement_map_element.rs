@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGFEDisplacementMapElement`.
 #[derive(Debug)]
@@ -202,4 +203,22 @@ impl<
   > {
     self.read_member("yChannelSelector")
   }
+}
+
+impl crate::rust::dom::svg::svgfe_displacement_map_element::SvgfeDisplacementMapElement {
+  /// `readonly SVG_CHANNEL_UNKNOWN: 0` (lib.dom.d.ts line 31951).
+  pub const SVG_CHANNEL_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_CHANNEL_UNKNOWN");
+  /// `readonly SVG_CHANNEL_R: 1` (lib.dom.d.ts line 31952).
+  pub const SVG_CHANNEL_R: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_CHANNEL_R");
+  /// `readonly SVG_CHANNEL_G: 2` (lib.dom.d.ts line 31953).
+  pub const SVG_CHANNEL_G: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_CHANNEL_G");
+  /// `readonly SVG_CHANNEL_B: 3` (lib.dom.d.ts line 31954).
+  pub const SVG_CHANNEL_B: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_CHANNEL_B");
+  /// `readonly SVG_CHANNEL_A: 4` (lib.dom.d.ts line 31955).
+  pub const SVG_CHANNEL_A: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_CHANNEL_A");
 }

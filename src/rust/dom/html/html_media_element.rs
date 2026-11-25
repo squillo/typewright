@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `HTMLMediaElement`.
 #[derive(Debug)]
@@ -1023,4 +1024,34 @@ impl<
   > {
     self.call_method("pause", std::vec::Vec::new(), &[])
   }
+}
+
+impl crate::rust::dom::html::html_media_element::HtmlMediaElement {
+  /// `readonly NETWORK_EMPTY: 0` (lib.dom.d.ts line 19624).
+  pub const NETWORK_EMPTY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NETWORK_EMPTY");
+  /// `readonly NETWORK_IDLE: 1` (lib.dom.d.ts line 19625).
+  pub const NETWORK_IDLE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NETWORK_IDLE");
+  /// `readonly NETWORK_LOADING: 2` (lib.dom.d.ts line 19626).
+  pub const NETWORK_LOADING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NETWORK_LOADING");
+  /// `readonly NETWORK_NO_SOURCE: 3` (lib.dom.d.ts line 19627).
+  pub const NETWORK_NO_SOURCE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NETWORK_NO_SOURCE");
+  /// `readonly HAVE_NOTHING: 0` (lib.dom.d.ts line 19628).
+  pub const HAVE_NOTHING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("HAVE_NOTHING");
+  /// `readonly HAVE_METADATA: 1` (lib.dom.d.ts line 19629).
+  pub const HAVE_METADATA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("HAVE_METADATA");
+  /// `readonly HAVE_CURRENT_DATA: 2` (lib.dom.d.ts line 19630).
+  pub const HAVE_CURRENT_DATA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("HAVE_CURRENT_DATA");
+  /// `readonly HAVE_FUTURE_DATA: 3` (lib.dom.d.ts line 19631).
+  pub const HAVE_FUTURE_DATA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("HAVE_FUTURE_DATA");
+  /// `readonly HAVE_ENOUGH_DATA: 4` (lib.dom.d.ts line 19632).
+  pub const HAVE_ENOUGH_DATA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("HAVE_ENOUGH_DATA");
 }

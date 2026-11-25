@@ -38,6 +38,7 @@
 //! - 2026-11-22T23:51:45Z @AI(PRD-875-EXT TW-7 (c) FnN, mutant X560): the test that a listener's reads reach the arrow around it, appended LAST.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): `literal`, appended LAST with `dom-core`: a literal type's value as an expression.
 //! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): `constant` annotates a `const` whose value is an object or array literal of a type that `widens`, so TypeScript keeps a literal type it holds; `array`'s doc says so.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): `class_constant`, appended LAST with `dom-core`: a DOM constant read from its owner's class (`Node.ELEMENT_NODE`); its tests are in `dom_constant.rs`, beside the type, as `literal`'s are in `literal_enum.rs`.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -976,6 +977,33 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::domain::ts_module::expr::Expr::string(value.text()),
       std::vec::Vec::new(),
     )
+  }
+
+  /// `Owner.NAME`: the constant `constant` read from its owner's global class, as a number:
+  /// `class_constant(Node::ELEMENT_NODE)` is `Node.ELEMENT_NODE` (Scott's ruling "Read by name"). The owner must have
+  /// a class (`InstanceClass`); a constant of a mixin or a WebGL extension, which has none, is read from a value with
+  /// `DomConstant::of`. It reads nothing the script declares.
+  ///
+  /// # Errors
+  ///
+  /// None for a generated constant, whose name is a plain identifier: the error is the member-name check every
+  /// member read makes.
+  #[cfg(feature = "dom-core")]
+  pub fn class_constant<O: crate::rust::instance_class::InstanceClass>(
+    &self,
+    constant: crate::rust::dom_constant::DomConstant<O>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    let name = crate::domain::ts_module::member_name::MemberName::new(constant.name())?;
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::member(
+        <O as crate::rust::instance_class::InstanceClass>::class_read(),
+        name,
+      ),
+      std::vec::Vec::new(),
+    ))
   }
 }
 

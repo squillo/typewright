@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `Node`.
 #[derive(Debug)]
@@ -501,4 +502,62 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> N
   > {
     self.call_method("normalize", std::vec::Vec::new(), &[])
   }
+}
+
+impl crate::rust::dom::core::node::Node {
+  /// `readonly ELEMENT_NODE: 1` (lib.dom.d.ts line 26211).
+  pub const ELEMENT_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ELEMENT_NODE");
+  /// `readonly ATTRIBUTE_NODE: 2` (lib.dom.d.ts line 26212).
+  pub const ATTRIBUTE_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ATTRIBUTE_NODE");
+  /// `readonly TEXT_NODE: 3` (lib.dom.d.ts line 26214).
+  pub const TEXT_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXT_NODE");
+  /// `readonly CDATA_SECTION_NODE: 4` (lib.dom.d.ts line 26216).
+  pub const CDATA_SECTION_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CDATA_SECTION_NODE");
+  /// `readonly ENTITY_REFERENCE_NODE: 5` (lib.dom.d.ts line 26217).
+  pub const ENTITY_REFERENCE_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ENTITY_REFERENCE_NODE");
+  /// `readonly ENTITY_NODE: 6` (lib.dom.d.ts line 26218).
+  pub const ENTITY_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ENTITY_NODE");
+  /// `readonly PROCESSING_INSTRUCTION_NODE: 7` (lib.dom.d.ts line 26220).
+  pub const PROCESSING_INSTRUCTION_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("PROCESSING_INSTRUCTION_NODE");
+  /// `readonly COMMENT_NODE: 8` (lib.dom.d.ts line 26222).
+  pub const COMMENT_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMMENT_NODE");
+  /// `readonly DOCUMENT_NODE: 9` (lib.dom.d.ts line 26224).
+  pub const DOCUMENT_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOCUMENT_NODE");
+  /// `readonly DOCUMENT_TYPE_NODE: 10` (lib.dom.d.ts line 26226).
+  pub const DOCUMENT_TYPE_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOCUMENT_TYPE_NODE");
+  /// `readonly DOCUMENT_FRAGMENT_NODE: 11` (lib.dom.d.ts line 26228).
+  pub const DOCUMENT_FRAGMENT_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOCUMENT_FRAGMENT_NODE");
+  /// `readonly NOTATION_NODE: 12` (lib.dom.d.ts line 26229).
+  pub const NOTATION_NODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NOTATION_NODE");
+  /// `readonly DOCUMENT_POSITION_DISCONNECTED: 0x01` (lib.dom.d.ts line 26231).
+  pub const DOCUMENT_POSITION_DISCONNECTED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOCUMENT_POSITION_DISCONNECTED");
+  /// `readonly DOCUMENT_POSITION_PRECEDING: 0x02` (lib.dom.d.ts line 26233).
+  pub const DOCUMENT_POSITION_PRECEDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOCUMENT_POSITION_PRECEDING");
+  /// `readonly DOCUMENT_POSITION_FOLLOWING: 0x04` (lib.dom.d.ts line 26235).
+  pub const DOCUMENT_POSITION_FOLLOWING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOCUMENT_POSITION_FOLLOWING");
+  /// `readonly DOCUMENT_POSITION_CONTAINS: 0x08` (lib.dom.d.ts line 26237).
+  pub const DOCUMENT_POSITION_CONTAINS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOCUMENT_POSITION_CONTAINS");
+  /// `readonly DOCUMENT_POSITION_CONTAINED_BY: 0x10` (lib.dom.d.ts line 26239).
+  pub const DOCUMENT_POSITION_CONTAINED_BY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DOCUMENT_POSITION_CONTAINED_BY");
+  /// `readonly DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC: 0x20` (lib.dom.d.ts line 26240).
+  pub const DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC: crate::rust::dom_constant::DomConstant<
+    Self,
+  > = crate::rust::dom_constant::DomConstant::new("DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC");
 }

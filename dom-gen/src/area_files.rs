@@ -8,8 +8,10 @@
 //! generated or hand; an ancestor with none (`Error`, from the ES library, or a generic) is left out, which only
 //! narrows. Each area's feature turns on the core and the area of every ancestor; `dom-all` turns on every area.
 //!
-//! Each marker's file also holds its member code (`member_files`); a hand marker's member code is its own module
-//! in the core area, named for its lib name; and `src/rust/dom/prelude.rs` re-exports every member trait.
+//! Each marker's file also holds its member code (`member_files`), then the impl of its constants, if it holds any;
+//! a hand marker's member code and constants are their own module in the core area, named for its lib name; and
+//! `src/rust/dom/prelude.rs` re-exports every member trait. A marker file that holds constants carries the
+//! `constant_line`. An area module does not: no marker that holds a constant is its area's eponym.
 //!
 //! Every dictionary a script can build, and every string-literal type, has a file of its own too, placed by
 //! `dictionary_areas` in one call: with the declarations that mention it when they agree, in the core otherwise. A
@@ -24,6 +26,7 @@
 //! - 2026-11-23T06:38:40Z @AI(PRD-875-EXT TW-7 (c) dictionaries): `member_files` no longer takes `rust_names` (each path ends in its marker's Rust name), so it is not passed.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): a dictionary file's history is its NEW line and the builder line, which every dictionary file gets. It no longer takes the `assignable_line` and `function_line` of its text: those mechanisms came before dictionary files existed. That fixes forward f6b83fc, which gave `AudioDecoderInit` and `VideoDecoderInit` the FnN line for their callback reads.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): every literal type (`literal_aliases`) is a marker while the buildable dictionaries are found, is placed in the same call as the dictionaries, so one that went to the core for want of a referrer has no say (Scott's ruling "Apply rule 5"), and gets a file of its Rust enum (`render_literal_enum`, `render_literal_enum_doc`); a dictionary that holds a literal type says `Ty::widens` (`widening_dictionaries`, Scott's ruling "Annotate the const"); a dictionary the literal types made buildable is NEW with them; and a marker file, dictionary file and area module that name a literal type, or a dictionary the literal types made buildable or moved, carry the `literal_enum_line`.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): a marker file ends with its constants (`MemberCode::constants`) and carries the `constant_line`.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names`, the area table `table` and the `exclusions`.
@@ -214,6 +217,11 @@ pub fn area_files(
             &extends,
             widening.contains(*name),
           ) + members.map(std::string::String::as_str).unwrap_or_default()
+            + code
+              .constants
+              .get(*name)
+              .map(std::string::String::as_str)
+              .unwrap_or_default()
         }
       };
       let file = crate::fold_member_name::fold_member_name(name);
@@ -263,7 +271,8 @@ pub fn area_files(
             members.is_some(),
             &(later
               + crate::dictionary_line::dictionary_line(&items, &dictionary_paths)
-              + crate::literal_enum_line::literal_enum_line(&items, &literal_enum_paths, false)),
+              + crate::literal_enum_line::literal_enum_line(&items, &literal_enum_paths, false)
+              + crate::constant_line::constant_line(&items)),
           )
         } + &items,
       ));

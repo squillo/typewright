@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGGradientElement`.
 #[derive(Debug)]
@@ -173,4 +174,19 @@ impl<
   > {
     self.read_member("spreadMethod")
   }
+}
+
+impl crate::rust::dom::svg::svg_gradient_element::SvgGradientElement {
+  /// `readonly SVG_SPREADMETHOD_UNKNOWN: 0` (lib.dom.d.ts line 32768).
+  pub const SVG_SPREADMETHOD_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_SPREADMETHOD_UNKNOWN");
+  /// `readonly SVG_SPREADMETHOD_PAD: 1` (lib.dom.d.ts line 32769).
+  pub const SVG_SPREADMETHOD_PAD: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_SPREADMETHOD_PAD");
+  /// `readonly SVG_SPREADMETHOD_REFLECT: 2` (lib.dom.d.ts line 32770).
+  pub const SVG_SPREADMETHOD_REFLECT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_SPREADMETHOD_REFLECT");
+  /// `readonly SVG_SPREADMETHOD_REPEAT: 3` (lib.dom.d.ts line 32771).
+  pub const SVG_SPREADMETHOD_REPEAT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_SPREADMETHOD_REPEAT");
 }

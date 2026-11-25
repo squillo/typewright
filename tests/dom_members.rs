@@ -8,6 +8,7 @@
 //! Literal enums: a string-literal type is a Rust enum whose variant prints its literal, read, compared, passed
 //! where a string is wanted, and set in a dictionary; and a `const` holding a dictionary or an array that holds one is
 //! annotated, so TypeScript does not widen it.
+//! Constants: a constant is read by name, from its owner's class or from a value whose type extends the owner.
 //!
 //! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
@@ -24,6 +25,7 @@
 //! - 2026-11-23T07:01:26Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): the builder's two tests, appended LAST, writing `member_builder` and `member_builder_order` to the oracle's corpus.
 //! - 2026-11-23T14:37:56Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): the literal types' test, appended LAST, writing `member_literal` to the oracle's corpus.
 //! - 2026-11-23T17:59:38Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): the annotated `const`s' test, appended LAST, writing `member_literal_const` to the oracle's corpus.
+//! - 2026-11-24T16:08:33Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): the constants' test, appended LAST, writing `member_constants` to the oracle's corpus.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -775,6 +777,75 @@ fn a_const_holding_a_literal_in_an_object_or_array_is_annotated()
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), LITERAL_CONST_TS);
   let (typescript, javascript) = corpus::emit("member_literal_const", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The constants' program, byte for byte.
+#[cfg(feature = "dom-all")]
+const CONSTANTS_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+    const kind = target.nodeType;
+    const isElement = kind === Node.ELEMENT_NODE;
+    const text = target.TEXT_NODE;
+    const atTarget = event.eventPhase === Event.AT_TARGET;
+    const mat = WebGL2RenderingContext.FLOAT_MAT2x3;
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_constant_is_read_by_name_from_its_class_or_from_a_value_of_its_type()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: on a click target narrowed to the hand `Element`, `nodeType` is compared with the class read
+  // `Node.ELEMENT_NODE`; `Node::TEXT_NODE` is read from the target itself (`target.TEXT_NODE`), which reaches `Node`
+  // through its generated `Extends`; the click's `eventPhase` is compared with the hand `Event`'s
+  // `Event.AT_TARGET`; and `WebGl2RenderingContext::FLOAT_MAT2X3`, a constant only the class declares, prints the
+  // file's `FLOAT_MAT2x3`.
+  // Justification: a constant is one name read two ways, and each must print the class or the value and the exact
+  // name the file declares, or the script would read `undefined` and compare a number with it; the lower-case `x`
+  // is the one place the Rust name and the printed name differ.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let element = h.guard_instance_of::<_, typewright::rust::element::Element>(&target)?;
+          let read = typewright::rust::dom::core::node::NodeMembers::node_type(&*element)?;
+          let kind = h.constant("kind", &read)?;
+          let named = h.class_constant(typewright::rust::dom::core::node::Node::ELEMENT_NODE)?;
+          h.constant("isElement", &kind.strict_eq(&named))?;
+          let text = typewright::rust::dom::core::node::Node::TEXT_NODE.of(&*element)?;
+          h.constant("text", &text)?;
+          let phase = typewright::rust::dom::core::event::EventMembers::event_phase(&**event)?;
+          let at = h.class_constant(typewright::rust::event::Event::AT_TARGET)?;
+          h.constant("atTarget", &phase.strict_eq(&at))?;
+          let mat = h.class_constant(
+            typewright::rust::dom::webgl::web_gl_2_rendering_context::WebGl2RenderingContext::FLOAT_MAT2X3,
+          )?;
+          h.constant("mat", &mat)?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), CONSTANTS_TS);
+  let (typescript, javascript) = corpus::emit("member_constants", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

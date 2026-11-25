@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGTextPathElement`.
 #[derive(Debug)]
@@ -184,4 +185,25 @@ impl<
   > {
     self.read_member("startOffset")
   }
+}
+
+impl crate::rust::dom::svg::svg_text_path_element::SvgTextPathElement {
+  /// `readonly TEXTPATH_METHODTYPE_UNKNOWN: 0` (lib.dom.d.ts line 34241).
+  pub const TEXTPATH_METHODTYPE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTPATH_METHODTYPE_UNKNOWN");
+  /// `readonly TEXTPATH_METHODTYPE_ALIGN: 1` (lib.dom.d.ts line 34242).
+  pub const TEXTPATH_METHODTYPE_ALIGN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTPATH_METHODTYPE_ALIGN");
+  /// `readonly TEXTPATH_METHODTYPE_STRETCH: 2` (lib.dom.d.ts line 34243).
+  pub const TEXTPATH_METHODTYPE_STRETCH: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTPATH_METHODTYPE_STRETCH");
+  /// `readonly TEXTPATH_SPACINGTYPE_UNKNOWN: 0` (lib.dom.d.ts line 34244).
+  pub const TEXTPATH_SPACINGTYPE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTPATH_SPACINGTYPE_UNKNOWN");
+  /// `readonly TEXTPATH_SPACINGTYPE_AUTO: 1` (lib.dom.d.ts line 34245).
+  pub const TEXTPATH_SPACINGTYPE_AUTO: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTPATH_SPACINGTYPE_AUTO");
+  /// `readonly TEXTPATH_SPACINGTYPE_EXACT: 2` (lib.dom.d.ts line 34246).
+  pub const TEXTPATH_SPACINGTYPE_EXACT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTPATH_SPACINGTYPE_EXACT");
 }

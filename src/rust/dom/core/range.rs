@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `Range`.
 #[derive(Debug)]
@@ -496,4 +497,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::range::Range>>
   > {
     self.call_method("toString", std::vec::Vec::new(), &[])
   }
+}
+
+impl crate::rust::dom::core::range::Range {
+  /// `readonly START_TO_START: 0` (lib.dom.d.ts line 30179).
+  pub const START_TO_START: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("START_TO_START");
+  /// `readonly START_TO_END: 1` (lib.dom.d.ts line 30180).
+  pub const START_TO_END: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("START_TO_END");
+  /// `readonly END_TO_END: 2` (lib.dom.d.ts line 30181).
+  pub const END_TO_END: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("END_TO_END");
+  /// `readonly END_TO_START: 3` (lib.dom.d.ts line 30182).
+  pub const END_TO_START: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("END_TO_START");
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `WEBGL_compressed_texture_etc`.
 #[derive(Debug)]
@@ -20,3 +21,37 @@ impl crate::rust::ty::Ty for WebglCompressedTextureEtc {
 }
 
 impl crate::rust::non_null::NonNull for WebglCompressedTextureEtc {}
+
+impl crate::rust::dom::webgl::webgl_compressed_texture_etc::WebglCompressedTextureEtc {
+  /// `readonly COMPRESSED_R11_EAC: 0x9270` (lib.dom.d.ts line 38317).
+  pub const COMPRESSED_R11_EAC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_R11_EAC");
+  /// `readonly COMPRESSED_SIGNED_R11_EAC: 0x9271` (lib.dom.d.ts line 38318).
+  pub const COMPRESSED_SIGNED_R11_EAC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SIGNED_R11_EAC");
+  /// `readonly COMPRESSED_RG11_EAC: 0x9272` (lib.dom.d.ts line 38319).
+  pub const COMPRESSED_RG11_EAC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RG11_EAC");
+  /// `readonly COMPRESSED_SIGNED_RG11_EAC: 0x9273` (lib.dom.d.ts line 38320).
+  pub const COMPRESSED_SIGNED_RG11_EAC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SIGNED_RG11_EAC");
+  /// `readonly COMPRESSED_RGB8_ETC2: 0x9274` (lib.dom.d.ts line 38321).
+  pub const COMPRESSED_RGB8_ETC2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGB8_ETC2");
+  /// `readonly COMPRESSED_SRGB8_ETC2: 0x9275` (lib.dom.d.ts line 38322).
+  pub const COMPRESSED_SRGB8_ETC2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ETC2");
+  /// `readonly COMPRESSED_RGB8_PUNCHTHROUGH_ALPHA1_ETC2: 0x9276` (lib.dom.d.ts line 38323).
+  pub const COMPRESSED_RGB8_PUNCHTHROUGH_ALPHA1_ETC2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGB8_PUNCHTHROUGH_ALPHA1_ETC2");
+  /// `readonly COMPRESSED_SRGB8_PUNCHTHROUGH_ALPHA1_ETC2: 0x9277` (lib.dom.d.ts line 38324).
+  pub const COMPRESSED_SRGB8_PUNCHTHROUGH_ALPHA1_ETC2: crate::rust::dom_constant::DomConstant<
+    Self,
+  > = crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_PUNCHTHROUGH_ALPHA1_ETC2");
+  /// `readonly COMPRESSED_RGBA8_ETC2_EAC: 0x9278` (lib.dom.d.ts line 38325).
+  pub const COMPRESSED_RGBA8_ETC2_EAC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA8_ETC2_EAC");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ETC2_EAC: 0x9279` (lib.dom.d.ts line 38326).
+  pub const COMPRESSED_SRGB8_ALPHA8_ETC2_EAC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ETC2_EAC");
+}

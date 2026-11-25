@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `WEBGL_compressed_texture_astc`.
 #[derive(Debug)]
@@ -20,3 +21,90 @@ impl crate::rust::ty::Ty for WebglCompressedTextureAstc {
 }
 
 impl crate::rust::non_null::NonNull for WebglCompressedTextureAstc {}
+
+impl crate::rust::dom::webgl::webgl_compressed_texture_astc::WebglCompressedTextureAstc {
+  /// `readonly COMPRESSED_RGBA_ASTC_4x4_KHR: 0x93B0` (lib.dom.d.ts line 38281).
+  pub const COMPRESSED_RGBA_ASTC_4X4_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_4x4_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_5x4_KHR: 0x93B1` (lib.dom.d.ts line 38282).
+  pub const COMPRESSED_RGBA_ASTC_5X4_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_5x4_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_5x5_KHR: 0x93B2` (lib.dom.d.ts line 38283).
+  pub const COMPRESSED_RGBA_ASTC_5X5_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_5x5_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_6x5_KHR: 0x93B3` (lib.dom.d.ts line 38284).
+  pub const COMPRESSED_RGBA_ASTC_6X5_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_6x5_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_6x6_KHR: 0x93B4` (lib.dom.d.ts line 38285).
+  pub const COMPRESSED_RGBA_ASTC_6X6_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_6x6_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_8x5_KHR: 0x93B5` (lib.dom.d.ts line 38286).
+  pub const COMPRESSED_RGBA_ASTC_8X5_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_8x5_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_8x6_KHR: 0x93B6` (lib.dom.d.ts line 38287).
+  pub const COMPRESSED_RGBA_ASTC_8X6_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_8x6_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_8x8_KHR: 0x93B7` (lib.dom.d.ts line 38288).
+  pub const COMPRESSED_RGBA_ASTC_8X8_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_8x8_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_10x5_KHR: 0x93B8` (lib.dom.d.ts line 38289).
+  pub const COMPRESSED_RGBA_ASTC_10X5_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_10x5_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_10x6_KHR: 0x93B9` (lib.dom.d.ts line 38290).
+  pub const COMPRESSED_RGBA_ASTC_10X6_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_10x6_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_10x8_KHR: 0x93BA` (lib.dom.d.ts line 38291).
+  pub const COMPRESSED_RGBA_ASTC_10X8_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_10x8_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_10x10_KHR: 0x93BB` (lib.dom.d.ts line 38292).
+  pub const COMPRESSED_RGBA_ASTC_10X10_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_10x10_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_12x10_KHR: 0x93BC` (lib.dom.d.ts line 38293).
+  pub const COMPRESSED_RGBA_ASTC_12X10_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_12x10_KHR");
+  /// `readonly COMPRESSED_RGBA_ASTC_12x12_KHR: 0x93BD` (lib.dom.d.ts line 38294).
+  pub const COMPRESSED_RGBA_ASTC_12X12_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_ASTC_12x12_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_4x4_KHR: 0x93D0` (lib.dom.d.ts line 38295).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_4X4_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_4x4_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_5x4_KHR: 0x93D1` (lib.dom.d.ts line 38296).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_5X4_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_5x4_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_5x5_KHR: 0x93D2` (lib.dom.d.ts line 38297).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_5X5_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_5x5_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_6x5_KHR: 0x93D3` (lib.dom.d.ts line 38298).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_6X5_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_6x5_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_6x6_KHR: 0x93D4` (lib.dom.d.ts line 38299).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_6X6_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_6x6_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_8x5_KHR: 0x93D5` (lib.dom.d.ts line 38300).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_8X5_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_8x5_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_8x6_KHR: 0x93D6` (lib.dom.d.ts line 38301).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_8X6_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_8x6_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_8x8_KHR: 0x93D7` (lib.dom.d.ts line 38302).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_8X8_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_8x8_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_10x5_KHR: 0x93D8` (lib.dom.d.ts line 38303).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_10X5_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_10x5_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_10x6_KHR: 0x93D9` (lib.dom.d.ts line 38304).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_10X6_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_10x6_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_10x8_KHR: 0x93DA` (lib.dom.d.ts line 38305).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_10X8_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_10x8_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_10x10_KHR: 0x93DB` (lib.dom.d.ts line 38306).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_10X10_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_10x10_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_12x10_KHR: 0x93DC` (lib.dom.d.ts line 38307).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_12X10_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_12x10_KHR");
+  /// `readonly COMPRESSED_SRGB8_ALPHA8_ASTC_12x12_KHR: 0x93DD` (lib.dom.d.ts line 38308).
+  pub const COMPRESSED_SRGB8_ALPHA8_ASTC_12X12_KHR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_SRGB8_ALPHA8_ASTC_12x12_KHR");
+}

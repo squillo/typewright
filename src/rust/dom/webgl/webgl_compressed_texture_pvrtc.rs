@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `WEBGL_compressed_texture_pvrtc`.
 #[derive(Debug)]
@@ -20,3 +21,18 @@ impl crate::rust::ty::Ty for WebglCompressedTexturePvrtc {
 }
 
 impl crate::rust::non_null::NonNull for WebglCompressedTexturePvrtc {}
+
+impl crate::rust::dom::webgl::webgl_compressed_texture_pvrtc::WebglCompressedTexturePvrtc {
+  /// `readonly COMPRESSED_RGB_PVRTC_4BPPV1_IMG: 0x8C00` (lib.dom.d.ts line 38344).
+  pub const COMPRESSED_RGB_PVRTC_4BPPV1_IMG: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGB_PVRTC_4BPPV1_IMG");
+  /// `readonly COMPRESSED_RGB_PVRTC_2BPPV1_IMG: 0x8C01` (lib.dom.d.ts line 38345).
+  pub const COMPRESSED_RGB_PVRTC_2BPPV1_IMG: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGB_PVRTC_2BPPV1_IMG");
+  /// `readonly COMPRESSED_RGBA_PVRTC_4BPPV1_IMG: 0x8C02` (lib.dom.d.ts line 38346).
+  pub const COMPRESSED_RGBA_PVRTC_4BPPV1_IMG: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_PVRTC_4BPPV1_IMG");
+  /// `readonly COMPRESSED_RGBA_PVRTC_2BPPV1_IMG: 0x8C03` (lib.dom.d.ts line 38347).
+  pub const COMPRESSED_RGBA_PVRTC_2BPPV1_IMG: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_PVRTC_2BPPV1_IMG");
+}

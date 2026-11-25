@@ -11,6 +11,7 @@
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): `dictionary_builder`, appended LAST.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): `literal_aliases`, `literal_enum_line`, `literal_variant`, `render_literal_enum` and `render_literal_enum_doc`, appended LAST.
 //! - 2026-11-23T17:45:01Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): `widening_dictionaries`, appended LAST.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): `constant_line`, `generated_constant`, `owner_constants` and `render_constants`, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -185,3 +186,9 @@ pub mod render_literal_enum_doc;
 // TW-7 (c) literal enums, appended LAST on Scott's ruling "Annotate the const": the dictionaries that hold a
 // literal type.
 pub mod widening_dictionaries;
+// TW-7 (c) constants, appended LAST: a marker's constants, each one's item, the impl that holds them and the
+// revision line of a file that holds one.
+pub mod constant_line;
+pub mod generated_constant;
+pub mod owner_constants;
+pub mod render_constants;

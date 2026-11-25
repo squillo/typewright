@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGTextContentElement`.
 #[derive(Debug)]
@@ -314,4 +315,16 @@ impl<
       &[charnum.refs(), nchars.refs()].concat(),
     )
   }
+}
+
+impl crate::rust::dom::svg::svg_text_content_element::SvgTextContentElement {
+  /// `readonly LENGTHADJUST_UNKNOWN: 0` (lib.dom.d.ts line 34183).
+  pub const LENGTHADJUST_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LENGTHADJUST_UNKNOWN");
+  /// `readonly LENGTHADJUST_SPACING: 1` (lib.dom.d.ts line 34184).
+  pub const LENGTHADJUST_SPACING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LENGTHADJUST_SPACING");
+  /// `readonly LENGTHADJUST_SPACINGANDGLYPHS: 2` (lib.dom.d.ts line 34185).
+  pub const LENGTHADJUST_SPACINGANDGLYPHS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LENGTHADJUST_SPACINGANDGLYPHS");
 }

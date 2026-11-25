@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `WebGL2RenderingContext`.
 #[derive(Debug)]
@@ -52,4 +53,1690 @@ impl crate::rust::instance_class::InstanceClass for WebGl2RenderingContext {
       ),
     )
   }
+}
+
+impl crate::rust::dom::webgl::web_gl_2_rendering_context::WebGl2RenderingContext {
+  /// `readonly READ_BUFFER: 0x0C02` (lib.dom.d.ts line 38620).
+  pub const READ_BUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("READ_BUFFER");
+  /// `readonly UNPACK_ROW_LENGTH: 0x0CF2` (lib.dom.d.ts line 38621).
+  pub const UNPACK_ROW_LENGTH: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNPACK_ROW_LENGTH");
+  /// `readonly UNPACK_SKIP_ROWS: 0x0CF3` (lib.dom.d.ts line 38622).
+  pub const UNPACK_SKIP_ROWS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNPACK_SKIP_ROWS");
+  /// `readonly UNPACK_SKIP_PIXELS: 0x0CF4` (lib.dom.d.ts line 38623).
+  pub const UNPACK_SKIP_PIXELS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNPACK_SKIP_PIXELS");
+  /// `readonly PACK_ROW_LENGTH: 0x0D02` (lib.dom.d.ts line 38624).
+  pub const PACK_ROW_LENGTH: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("PACK_ROW_LENGTH");
+  /// `readonly PACK_SKIP_ROWS: 0x0D03` (lib.dom.d.ts line 38625).
+  pub const PACK_SKIP_ROWS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("PACK_SKIP_ROWS");
+  /// `readonly PACK_SKIP_PIXELS: 0x0D04` (lib.dom.d.ts line 38626).
+  pub const PACK_SKIP_PIXELS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("PACK_SKIP_PIXELS");
+  /// `readonly COLOR: 0x1800` (lib.dom.d.ts line 38627).
+  pub const COLOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR");
+  /// `readonly DEPTH: 0x1801` (lib.dom.d.ts line 38628).
+  pub const DEPTH: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH");
+  /// `readonly STENCIL: 0x1802` (lib.dom.d.ts line 38629).
+  pub const STENCIL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL");
+  /// `readonly RED: 0x1903` (lib.dom.d.ts line 38630).
+  pub const RED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RED");
+  /// `readonly RGB8: 0x8051` (lib.dom.d.ts line 38631).
+  pub const RGB8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB8");
+  /// `readonly RGB10_A2: 0x8059` (lib.dom.d.ts line 38632).
+  pub const RGB10_A2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB10_A2");
+  /// `readonly TEXTURE_BINDING_3D: 0x806A` (lib.dom.d.ts line 38633).
+  pub const TEXTURE_BINDING_3D: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_BINDING_3D");
+  /// `readonly UNPACK_SKIP_IMAGES: 0x806D` (lib.dom.d.ts line 38634).
+  pub const UNPACK_SKIP_IMAGES: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNPACK_SKIP_IMAGES");
+  /// `readonly UNPACK_IMAGE_HEIGHT: 0x806E` (lib.dom.d.ts line 38635).
+  pub const UNPACK_IMAGE_HEIGHT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNPACK_IMAGE_HEIGHT");
+  /// `readonly TEXTURE_3D: 0x806F` (lib.dom.d.ts line 38636).
+  pub const TEXTURE_3D: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_3D");
+  /// `readonly TEXTURE_WRAP_R: 0x8072` (lib.dom.d.ts line 38637).
+  pub const TEXTURE_WRAP_R: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_WRAP_R");
+  /// `readonly MAX_3D_TEXTURE_SIZE: 0x8073` (lib.dom.d.ts line 38638).
+  pub const MAX_3D_TEXTURE_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_3D_TEXTURE_SIZE");
+  /// `readonly UNSIGNED_INT_2_10_10_10_REV: 0x8368` (lib.dom.d.ts line 38639).
+  pub const UNSIGNED_INT_2_10_10_10_REV: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_2_10_10_10_REV");
+  /// `readonly MAX_ELEMENTS_VERTICES: 0x80E8` (lib.dom.d.ts line 38640).
+  pub const MAX_ELEMENTS_VERTICES: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_ELEMENTS_VERTICES");
+  /// `readonly MAX_ELEMENTS_INDICES: 0x80E9` (lib.dom.d.ts line 38641).
+  pub const MAX_ELEMENTS_INDICES: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_ELEMENTS_INDICES");
+  /// `readonly TEXTURE_MIN_LOD: 0x813A` (lib.dom.d.ts line 38642).
+  pub const TEXTURE_MIN_LOD: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_MIN_LOD");
+  /// `readonly TEXTURE_MAX_LOD: 0x813B` (lib.dom.d.ts line 38643).
+  pub const TEXTURE_MAX_LOD: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_MAX_LOD");
+  /// `readonly TEXTURE_BASE_LEVEL: 0x813C` (lib.dom.d.ts line 38644).
+  pub const TEXTURE_BASE_LEVEL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_BASE_LEVEL");
+  /// `readonly TEXTURE_MAX_LEVEL: 0x813D` (lib.dom.d.ts line 38645).
+  pub const TEXTURE_MAX_LEVEL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_MAX_LEVEL");
+  /// `readonly MIN: 0x8007` (lib.dom.d.ts line 38646).
+  pub const MIN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MIN");
+  /// `readonly MAX: 0x8008` (lib.dom.d.ts line 38647).
+  pub const MAX: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX");
+  /// `readonly DEPTH_COMPONENT24: 0x81A6` (lib.dom.d.ts line 38648).
+  pub const DEPTH_COMPONENT24: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_COMPONENT24");
+  /// `readonly MAX_TEXTURE_LOD_BIAS: 0x84FD` (lib.dom.d.ts line 38649).
+  pub const MAX_TEXTURE_LOD_BIAS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_TEXTURE_LOD_BIAS");
+  /// `readonly TEXTURE_COMPARE_MODE: 0x884C` (lib.dom.d.ts line 38650).
+  pub const TEXTURE_COMPARE_MODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_COMPARE_MODE");
+  /// `readonly TEXTURE_COMPARE_FUNC: 0x884D` (lib.dom.d.ts line 38651).
+  pub const TEXTURE_COMPARE_FUNC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_COMPARE_FUNC");
+  /// `readonly CURRENT_QUERY: 0x8865` (lib.dom.d.ts line 38652).
+  pub const CURRENT_QUERY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CURRENT_QUERY");
+  /// `readonly QUERY_RESULT: 0x8866` (lib.dom.d.ts line 38653).
+  pub const QUERY_RESULT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("QUERY_RESULT");
+  /// `readonly QUERY_RESULT_AVAILABLE: 0x8867` (lib.dom.d.ts line 38654).
+  pub const QUERY_RESULT_AVAILABLE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("QUERY_RESULT_AVAILABLE");
+  /// `readonly STREAM_READ: 0x88E1` (lib.dom.d.ts line 38655).
+  pub const STREAM_READ: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STREAM_READ");
+  /// `readonly STREAM_COPY: 0x88E2` (lib.dom.d.ts line 38656).
+  pub const STREAM_COPY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STREAM_COPY");
+  /// `readonly STATIC_READ: 0x88E5` (lib.dom.d.ts line 38657).
+  pub const STATIC_READ: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STATIC_READ");
+  /// `readonly STATIC_COPY: 0x88E6` (lib.dom.d.ts line 38658).
+  pub const STATIC_COPY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STATIC_COPY");
+  /// `readonly DYNAMIC_READ: 0x88E9` (lib.dom.d.ts line 38659).
+  pub const DYNAMIC_READ: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DYNAMIC_READ");
+  /// `readonly DYNAMIC_COPY: 0x88EA` (lib.dom.d.ts line 38660).
+  pub const DYNAMIC_COPY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DYNAMIC_COPY");
+  /// `readonly MAX_DRAW_BUFFERS: 0x8824` (lib.dom.d.ts line 38661).
+  pub const MAX_DRAW_BUFFERS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_DRAW_BUFFERS");
+  /// `readonly DRAW_BUFFER0: 0x8825` (lib.dom.d.ts line 38662).
+  pub const DRAW_BUFFER0: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER0");
+  /// `readonly DRAW_BUFFER1: 0x8826` (lib.dom.d.ts line 38663).
+  pub const DRAW_BUFFER1: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER1");
+  /// `readonly DRAW_BUFFER2: 0x8827` (lib.dom.d.ts line 38664).
+  pub const DRAW_BUFFER2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER2");
+  /// `readonly DRAW_BUFFER3: 0x8828` (lib.dom.d.ts line 38665).
+  pub const DRAW_BUFFER3: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER3");
+  /// `readonly DRAW_BUFFER4: 0x8829` (lib.dom.d.ts line 38666).
+  pub const DRAW_BUFFER4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER4");
+  /// `readonly DRAW_BUFFER5: 0x882A` (lib.dom.d.ts line 38667).
+  pub const DRAW_BUFFER5: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER5");
+  /// `readonly DRAW_BUFFER6: 0x882B` (lib.dom.d.ts line 38668).
+  pub const DRAW_BUFFER6: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER6");
+  /// `readonly DRAW_BUFFER7: 0x882C` (lib.dom.d.ts line 38669).
+  pub const DRAW_BUFFER7: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER7");
+  /// `readonly DRAW_BUFFER8: 0x882D` (lib.dom.d.ts line 38670).
+  pub const DRAW_BUFFER8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER8");
+  /// `readonly DRAW_BUFFER9: 0x882E` (lib.dom.d.ts line 38671).
+  pub const DRAW_BUFFER9: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER9");
+  /// `readonly DRAW_BUFFER10: 0x882F` (lib.dom.d.ts line 38672).
+  pub const DRAW_BUFFER10: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER10");
+  /// `readonly DRAW_BUFFER11: 0x8830` (lib.dom.d.ts line 38673).
+  pub const DRAW_BUFFER11: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER11");
+  /// `readonly DRAW_BUFFER12: 0x8831` (lib.dom.d.ts line 38674).
+  pub const DRAW_BUFFER12: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER12");
+  /// `readonly DRAW_BUFFER13: 0x8832` (lib.dom.d.ts line 38675).
+  pub const DRAW_BUFFER13: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER13");
+  /// `readonly DRAW_BUFFER14: 0x8833` (lib.dom.d.ts line 38676).
+  pub const DRAW_BUFFER14: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER14");
+  /// `readonly DRAW_BUFFER15: 0x8834` (lib.dom.d.ts line 38677).
+  pub const DRAW_BUFFER15: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER15");
+  /// `readonly MAX_FRAGMENT_UNIFORM_COMPONENTS: 0x8B49` (lib.dom.d.ts line 38678).
+  pub const MAX_FRAGMENT_UNIFORM_COMPONENTS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_FRAGMENT_UNIFORM_COMPONENTS");
+  /// `readonly MAX_VERTEX_UNIFORM_COMPONENTS: 0x8B4A` (lib.dom.d.ts line 38679).
+  pub const MAX_VERTEX_UNIFORM_COMPONENTS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_VERTEX_UNIFORM_COMPONENTS");
+  /// `readonly SAMPLER_3D: 0x8B5F` (lib.dom.d.ts line 38680).
+  pub const SAMPLER_3D: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLER_3D");
+  /// `readonly SAMPLER_2D_SHADOW: 0x8B62` (lib.dom.d.ts line 38681).
+  pub const SAMPLER_2D_SHADOW: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLER_2D_SHADOW");
+  /// `readonly FRAGMENT_SHADER_DERIVATIVE_HINT: 0x8B8B` (lib.dom.d.ts line 38682).
+  pub const FRAGMENT_SHADER_DERIVATIVE_HINT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAGMENT_SHADER_DERIVATIVE_HINT");
+  /// `readonly PIXEL_PACK_BUFFER: 0x88EB` (lib.dom.d.ts line 38683).
+  pub const PIXEL_PACK_BUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("PIXEL_PACK_BUFFER");
+  /// `readonly PIXEL_UNPACK_BUFFER: 0x88EC` (lib.dom.d.ts line 38684).
+  pub const PIXEL_UNPACK_BUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("PIXEL_UNPACK_BUFFER");
+  /// `readonly PIXEL_PACK_BUFFER_BINDING: 0x88ED` (lib.dom.d.ts line 38685).
+  pub const PIXEL_PACK_BUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("PIXEL_PACK_BUFFER_BINDING");
+  /// `readonly PIXEL_UNPACK_BUFFER_BINDING: 0x88EF` (lib.dom.d.ts line 38686).
+  pub const PIXEL_UNPACK_BUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("PIXEL_UNPACK_BUFFER_BINDING");
+  /// `readonly FLOAT_MAT2x3: 0x8B65` (lib.dom.d.ts line 38687).
+  pub const FLOAT_MAT2X3: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_MAT2x3");
+  /// `readonly FLOAT_MAT2x4: 0x8B66` (lib.dom.d.ts line 38688).
+  pub const FLOAT_MAT2X4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_MAT2x4");
+  /// `readonly FLOAT_MAT3x2: 0x8B67` (lib.dom.d.ts line 38689).
+  pub const FLOAT_MAT3X2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_MAT3x2");
+  /// `readonly FLOAT_MAT3x4: 0x8B68` (lib.dom.d.ts line 38690).
+  pub const FLOAT_MAT3X4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_MAT3x4");
+  /// `readonly FLOAT_MAT4x2: 0x8B69` (lib.dom.d.ts line 38691).
+  pub const FLOAT_MAT4X2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_MAT4x2");
+  /// `readonly FLOAT_MAT4x3: 0x8B6A` (lib.dom.d.ts line 38692).
+  pub const FLOAT_MAT4X3: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_MAT4x3");
+  /// `readonly SRGB: 0x8C40` (lib.dom.d.ts line 38693).
+  pub const SRGB: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SRGB");
+  /// `readonly SRGB8: 0x8C41` (lib.dom.d.ts line 38694).
+  pub const SRGB8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SRGB8");
+  /// `readonly SRGB8_ALPHA8: 0x8C43` (lib.dom.d.ts line 38695).
+  pub const SRGB8_ALPHA8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SRGB8_ALPHA8");
+  /// `readonly COMPARE_REF_TO_TEXTURE: 0x884E` (lib.dom.d.ts line 38696).
+  pub const COMPARE_REF_TO_TEXTURE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPARE_REF_TO_TEXTURE");
+  /// `readonly RGBA32F: 0x8814` (lib.dom.d.ts line 38697).
+  pub const RGBA32F: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA32F");
+  /// `readonly RGB32F: 0x8815` (lib.dom.d.ts line 38698).
+  pub const RGB32F: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB32F");
+  /// `readonly RGBA16F: 0x881A` (lib.dom.d.ts line 38699).
+  pub const RGBA16F: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA16F");
+  /// `readonly RGB16F: 0x881B` (lib.dom.d.ts line 38700).
+  pub const RGB16F: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB16F");
+  /// `readonly VERTEX_ATTRIB_ARRAY_INTEGER: 0x88FD` (lib.dom.d.ts line 38701).
+  pub const VERTEX_ATTRIB_ARRAY_INTEGER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_ATTRIB_ARRAY_INTEGER");
+  /// `readonly MAX_ARRAY_TEXTURE_LAYERS: 0x88FF` (lib.dom.d.ts line 38702).
+  pub const MAX_ARRAY_TEXTURE_LAYERS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_ARRAY_TEXTURE_LAYERS");
+  /// `readonly MIN_PROGRAM_TEXEL_OFFSET: 0x8904` (lib.dom.d.ts line 38703).
+  pub const MIN_PROGRAM_TEXEL_OFFSET: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MIN_PROGRAM_TEXEL_OFFSET");
+  /// `readonly MAX_PROGRAM_TEXEL_OFFSET: 0x8905` (lib.dom.d.ts line 38704).
+  pub const MAX_PROGRAM_TEXEL_OFFSET: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_PROGRAM_TEXEL_OFFSET");
+  /// `readonly MAX_VARYING_COMPONENTS: 0x8B4B` (lib.dom.d.ts line 38705).
+  pub const MAX_VARYING_COMPONENTS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_VARYING_COMPONENTS");
+  /// `readonly TEXTURE_2D_ARRAY: 0x8C1A` (lib.dom.d.ts line 38706).
+  pub const TEXTURE_2D_ARRAY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_2D_ARRAY");
+  /// `readonly TEXTURE_BINDING_2D_ARRAY: 0x8C1D` (lib.dom.d.ts line 38707).
+  pub const TEXTURE_BINDING_2D_ARRAY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_BINDING_2D_ARRAY");
+  /// `readonly R11F_G11F_B10F: 0x8C3A` (lib.dom.d.ts line 38708).
+  pub const R11F_G11F_B10F: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R11F_G11F_B10F");
+  /// `readonly UNSIGNED_INT_10F_11F_11F_REV: 0x8C3B` (lib.dom.d.ts line 38709).
+  pub const UNSIGNED_INT_10F_11F_11F_REV: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_10F_11F_11F_REV");
+  /// `readonly RGB9_E5: 0x8C3D` (lib.dom.d.ts line 38710).
+  pub const RGB9_E5: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB9_E5");
+  /// `readonly UNSIGNED_INT_5_9_9_9_REV: 0x8C3E` (lib.dom.d.ts line 38711).
+  pub const UNSIGNED_INT_5_9_9_9_REV: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_5_9_9_9_REV");
+  /// `readonly TRANSFORM_FEEDBACK_BUFFER_MODE: 0x8C7F` (lib.dom.d.ts line 38712).
+  pub const TRANSFORM_FEEDBACK_BUFFER_MODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRANSFORM_FEEDBACK_BUFFER_MODE");
+  /// `readonly MAX_TRANSFORM_FEEDBACK_SEPARATE_COMPONENTS: 0x8C80` (lib.dom.d.ts line 38713).
+  pub const MAX_TRANSFORM_FEEDBACK_SEPARATE_COMPONENTS: crate::rust::dom_constant::DomConstant<
+    Self,
+  > = crate::rust::dom_constant::DomConstant::new("MAX_TRANSFORM_FEEDBACK_SEPARATE_COMPONENTS");
+  /// `readonly TRANSFORM_FEEDBACK_VARYINGS: 0x8C83` (lib.dom.d.ts line 38714).
+  pub const TRANSFORM_FEEDBACK_VARYINGS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRANSFORM_FEEDBACK_VARYINGS");
+  /// `readonly TRANSFORM_FEEDBACK_BUFFER_START: 0x8C84` (lib.dom.d.ts line 38715).
+  pub const TRANSFORM_FEEDBACK_BUFFER_START: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRANSFORM_FEEDBACK_BUFFER_START");
+  /// `readonly TRANSFORM_FEEDBACK_BUFFER_SIZE: 0x8C85` (lib.dom.d.ts line 38716).
+  pub const TRANSFORM_FEEDBACK_BUFFER_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRANSFORM_FEEDBACK_BUFFER_SIZE");
+  /// `readonly TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN: 0x8C88` (lib.dom.d.ts line 38717).
+  pub const TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN");
+  /// `readonly RASTERIZER_DISCARD: 0x8C89` (lib.dom.d.ts line 38718).
+  pub const RASTERIZER_DISCARD: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RASTERIZER_DISCARD");
+  /// `readonly MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS: 0x8C8A` (lib.dom.d.ts line 38719).
+  pub const MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS: crate::rust::dom_constant::DomConstant<
+    Self,
+  > = crate::rust::dom_constant::DomConstant::new("MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS");
+  /// `readonly MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS: 0x8C8B` (lib.dom.d.ts line 38720).
+  pub const MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS");
+  /// `readonly INTERLEAVED_ATTRIBS: 0x8C8C` (lib.dom.d.ts line 38721).
+  pub const INTERLEAVED_ATTRIBS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INTERLEAVED_ATTRIBS");
+  /// `readonly SEPARATE_ATTRIBS: 0x8C8D` (lib.dom.d.ts line 38722).
+  pub const SEPARATE_ATTRIBS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SEPARATE_ATTRIBS");
+  /// `readonly TRANSFORM_FEEDBACK_BUFFER: 0x8C8E` (lib.dom.d.ts line 38723).
+  pub const TRANSFORM_FEEDBACK_BUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRANSFORM_FEEDBACK_BUFFER");
+  /// `readonly TRANSFORM_FEEDBACK_BUFFER_BINDING: 0x8C8F` (lib.dom.d.ts line 38724).
+  pub const TRANSFORM_FEEDBACK_BUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRANSFORM_FEEDBACK_BUFFER_BINDING");
+  /// `readonly RGBA32UI: 0x8D70` (lib.dom.d.ts line 38725).
+  pub const RGBA32UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA32UI");
+  /// `readonly RGB32UI: 0x8D71` (lib.dom.d.ts line 38726).
+  pub const RGB32UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB32UI");
+  /// `readonly RGBA16UI: 0x8D76` (lib.dom.d.ts line 38727).
+  pub const RGBA16UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA16UI");
+  /// `readonly RGB16UI: 0x8D77` (lib.dom.d.ts line 38728).
+  pub const RGB16UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB16UI");
+  /// `readonly RGBA8UI: 0x8D7C` (lib.dom.d.ts line 38729).
+  pub const RGBA8UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA8UI");
+  /// `readonly RGB8UI: 0x8D7D` (lib.dom.d.ts line 38730).
+  pub const RGB8UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB8UI");
+  /// `readonly RGBA32I: 0x8D82` (lib.dom.d.ts line 38731).
+  pub const RGBA32I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA32I");
+  /// `readonly RGB32I: 0x8D83` (lib.dom.d.ts line 38732).
+  pub const RGB32I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB32I");
+  /// `readonly RGBA16I: 0x8D88` (lib.dom.d.ts line 38733).
+  pub const RGBA16I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA16I");
+  /// `readonly RGB16I: 0x8D89` (lib.dom.d.ts line 38734).
+  pub const RGB16I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB16I");
+  /// `readonly RGBA8I: 0x8D8E` (lib.dom.d.ts line 38735).
+  pub const RGBA8I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA8I");
+  /// `readonly RGB8I: 0x8D8F` (lib.dom.d.ts line 38736).
+  pub const RGB8I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB8I");
+  /// `readonly RED_INTEGER: 0x8D94` (lib.dom.d.ts line 38737).
+  pub const RED_INTEGER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RED_INTEGER");
+  /// `readonly RGB_INTEGER: 0x8D98` (lib.dom.d.ts line 38738).
+  pub const RGB_INTEGER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB_INTEGER");
+  /// `readonly RGBA_INTEGER: 0x8D99` (lib.dom.d.ts line 38739).
+  pub const RGBA_INTEGER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA_INTEGER");
+  /// `readonly SAMPLER_2D_ARRAY: 0x8DC1` (lib.dom.d.ts line 38740).
+  pub const SAMPLER_2D_ARRAY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLER_2D_ARRAY");
+  /// `readonly SAMPLER_2D_ARRAY_SHADOW: 0x8DC4` (lib.dom.d.ts line 38741).
+  pub const SAMPLER_2D_ARRAY_SHADOW: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLER_2D_ARRAY_SHADOW");
+  /// `readonly SAMPLER_CUBE_SHADOW: 0x8DC5` (lib.dom.d.ts line 38742).
+  pub const SAMPLER_CUBE_SHADOW: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLER_CUBE_SHADOW");
+  /// `readonly UNSIGNED_INT_VEC2: 0x8DC6` (lib.dom.d.ts line 38743).
+  pub const UNSIGNED_INT_VEC2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_VEC2");
+  /// `readonly UNSIGNED_INT_VEC3: 0x8DC7` (lib.dom.d.ts line 38744).
+  pub const UNSIGNED_INT_VEC3: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_VEC3");
+  /// `readonly UNSIGNED_INT_VEC4: 0x8DC8` (lib.dom.d.ts line 38745).
+  pub const UNSIGNED_INT_VEC4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_VEC4");
+  /// `readonly INT_SAMPLER_2D: 0x8DCA` (lib.dom.d.ts line 38746).
+  pub const INT_SAMPLER_2D: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INT_SAMPLER_2D");
+  /// `readonly INT_SAMPLER_3D: 0x8DCB` (lib.dom.d.ts line 38747).
+  pub const INT_SAMPLER_3D: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INT_SAMPLER_3D");
+  /// `readonly INT_SAMPLER_CUBE: 0x8DCC` (lib.dom.d.ts line 38748).
+  pub const INT_SAMPLER_CUBE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INT_SAMPLER_CUBE");
+  /// `readonly INT_SAMPLER_2D_ARRAY: 0x8DCF` (lib.dom.d.ts line 38749).
+  pub const INT_SAMPLER_2D_ARRAY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INT_SAMPLER_2D_ARRAY");
+  /// `readonly UNSIGNED_INT_SAMPLER_2D: 0x8DD2` (lib.dom.d.ts line 38750).
+  pub const UNSIGNED_INT_SAMPLER_2D: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_SAMPLER_2D");
+  /// `readonly UNSIGNED_INT_SAMPLER_3D: 0x8DD3` (lib.dom.d.ts line 38751).
+  pub const UNSIGNED_INT_SAMPLER_3D: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_SAMPLER_3D");
+  /// `readonly UNSIGNED_INT_SAMPLER_CUBE: 0x8DD4` (lib.dom.d.ts line 38752).
+  pub const UNSIGNED_INT_SAMPLER_CUBE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_SAMPLER_CUBE");
+  /// `readonly UNSIGNED_INT_SAMPLER_2D_ARRAY: 0x8DD7` (lib.dom.d.ts line 38753).
+  pub const UNSIGNED_INT_SAMPLER_2D_ARRAY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_SAMPLER_2D_ARRAY");
+  /// `readonly DEPTH_COMPONENT32F: 0x8CAC` (lib.dom.d.ts line 38754).
+  pub const DEPTH_COMPONENT32F: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_COMPONENT32F");
+  /// `readonly DEPTH32F_STENCIL8: 0x8CAD` (lib.dom.d.ts line 38755).
+  pub const DEPTH32F_STENCIL8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH32F_STENCIL8");
+  /// `readonly FLOAT_32_UNSIGNED_INT_24_8_REV: 0x8DAD` (lib.dom.d.ts line 38756).
+  pub const FLOAT_32_UNSIGNED_INT_24_8_REV: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_32_UNSIGNED_INT_24_8_REV");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING: 0x8210` (lib.dom.d.ts line 38757).
+  pub const FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE: 0x8211` (lib.dom.d.ts line 38758).
+  pub const FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_RED_SIZE: 0x8212` (lib.dom.d.ts line 38759).
+  pub const FRAMEBUFFER_ATTACHMENT_RED_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_RED_SIZE");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_GREEN_SIZE: 0x8213` (lib.dom.d.ts line 38760).
+  pub const FRAMEBUFFER_ATTACHMENT_GREEN_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_GREEN_SIZE");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_BLUE_SIZE: 0x8214` (lib.dom.d.ts line 38761).
+  pub const FRAMEBUFFER_ATTACHMENT_BLUE_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_BLUE_SIZE");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE: 0x8215` (lib.dom.d.ts line 38762).
+  pub const FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE: 0x8216` (lib.dom.d.ts line 38763).
+  pub const FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE: 0x8217` (lib.dom.d.ts line 38764).
+  pub const FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE");
+  /// `readonly FRAMEBUFFER_DEFAULT: 0x8218` (lib.dom.d.ts line 38765).
+  pub const FRAMEBUFFER_DEFAULT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_DEFAULT");
+  /// `readonly UNSIGNED_INT_24_8: 0x84FA` (lib.dom.d.ts line 38766).
+  pub const UNSIGNED_INT_24_8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_24_8");
+  /// `readonly DEPTH24_STENCIL8: 0x88F0` (lib.dom.d.ts line 38767).
+  pub const DEPTH24_STENCIL8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH24_STENCIL8");
+  /// `readonly UNSIGNED_NORMALIZED: 0x8C17` (lib.dom.d.ts line 38768).
+  pub const UNSIGNED_NORMALIZED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_NORMALIZED");
+  /// `readonly DRAW_FRAMEBUFFER_BINDING: 0x8CA6` (lib.dom.d.ts line 38769).
+  pub const DRAW_FRAMEBUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_FRAMEBUFFER_BINDING");
+  /// `readonly READ_FRAMEBUFFER: 0x8CA8` (lib.dom.d.ts line 38770).
+  pub const READ_FRAMEBUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("READ_FRAMEBUFFER");
+  /// `readonly DRAW_FRAMEBUFFER: 0x8CA9` (lib.dom.d.ts line 38771).
+  pub const DRAW_FRAMEBUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_FRAMEBUFFER");
+  /// `readonly READ_FRAMEBUFFER_BINDING: 0x8CAA` (lib.dom.d.ts line 38772).
+  pub const READ_FRAMEBUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("READ_FRAMEBUFFER_BINDING");
+  /// `readonly RENDERBUFFER_SAMPLES: 0x8CAB` (lib.dom.d.ts line 38773).
+  pub const RENDERBUFFER_SAMPLES: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER_SAMPLES");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_TEXTURE_LAYER: 0x8CD4` (lib.dom.d.ts line 38774).
+  pub const FRAMEBUFFER_ATTACHMENT_TEXTURE_LAYER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_TEXTURE_LAYER");
+  /// `readonly MAX_COLOR_ATTACHMENTS: 0x8CDF` (lib.dom.d.ts line 38775).
+  pub const MAX_COLOR_ATTACHMENTS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_COLOR_ATTACHMENTS");
+  /// `readonly COLOR_ATTACHMENT1: 0x8CE1` (lib.dom.d.ts line 38776).
+  pub const COLOR_ATTACHMENT1: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT1");
+  /// `readonly COLOR_ATTACHMENT2: 0x8CE2` (lib.dom.d.ts line 38777).
+  pub const COLOR_ATTACHMENT2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT2");
+  /// `readonly COLOR_ATTACHMENT3: 0x8CE3` (lib.dom.d.ts line 38778).
+  pub const COLOR_ATTACHMENT3: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT3");
+  /// `readonly COLOR_ATTACHMENT4: 0x8CE4` (lib.dom.d.ts line 38779).
+  pub const COLOR_ATTACHMENT4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT4");
+  /// `readonly COLOR_ATTACHMENT5: 0x8CE5` (lib.dom.d.ts line 38780).
+  pub const COLOR_ATTACHMENT5: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT5");
+  /// `readonly COLOR_ATTACHMENT6: 0x8CE6` (lib.dom.d.ts line 38781).
+  pub const COLOR_ATTACHMENT6: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT6");
+  /// `readonly COLOR_ATTACHMENT7: 0x8CE7` (lib.dom.d.ts line 38782).
+  pub const COLOR_ATTACHMENT7: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT7");
+  /// `readonly COLOR_ATTACHMENT8: 0x8CE8` (lib.dom.d.ts line 38783).
+  pub const COLOR_ATTACHMENT8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT8");
+  /// `readonly COLOR_ATTACHMENT9: 0x8CE9` (lib.dom.d.ts line 38784).
+  pub const COLOR_ATTACHMENT9: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT9");
+  /// `readonly COLOR_ATTACHMENT10: 0x8CEA` (lib.dom.d.ts line 38785).
+  pub const COLOR_ATTACHMENT10: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT10");
+  /// `readonly COLOR_ATTACHMENT11: 0x8CEB` (lib.dom.d.ts line 38786).
+  pub const COLOR_ATTACHMENT11: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT11");
+  /// `readonly COLOR_ATTACHMENT12: 0x8CEC` (lib.dom.d.ts line 38787).
+  pub const COLOR_ATTACHMENT12: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT12");
+  /// `readonly COLOR_ATTACHMENT13: 0x8CED` (lib.dom.d.ts line 38788).
+  pub const COLOR_ATTACHMENT13: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT13");
+  /// `readonly COLOR_ATTACHMENT14: 0x8CEE` (lib.dom.d.ts line 38789).
+  pub const COLOR_ATTACHMENT14: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT14");
+  /// `readonly COLOR_ATTACHMENT15: 0x8CEF` (lib.dom.d.ts line 38790).
+  pub const COLOR_ATTACHMENT15: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT15");
+  /// `readonly FRAMEBUFFER_INCOMPLETE_MULTISAMPLE: 0x8D56` (lib.dom.d.ts line 38791).
+  pub const FRAMEBUFFER_INCOMPLETE_MULTISAMPLE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_INCOMPLETE_MULTISAMPLE");
+  /// `readonly MAX_SAMPLES: 0x8D57` (lib.dom.d.ts line 38792).
+  pub const MAX_SAMPLES: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_SAMPLES");
+  /// `readonly HALF_FLOAT: 0x140B` (lib.dom.d.ts line 38793).
+  pub const HALF_FLOAT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("HALF_FLOAT");
+  /// `readonly RG: 0x8227` (lib.dom.d.ts line 38794).
+  pub const RG: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG");
+  /// `readonly RG_INTEGER: 0x8228` (lib.dom.d.ts line 38795).
+  pub const RG_INTEGER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG_INTEGER");
+  /// `readonly R8: 0x8229` (lib.dom.d.ts line 38796).
+  pub const R8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R8");
+  /// `readonly RG8: 0x822B` (lib.dom.d.ts line 38797).
+  pub const RG8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG8");
+  /// `readonly R16F: 0x822D` (lib.dom.d.ts line 38798).
+  pub const R16F: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R16F");
+  /// `readonly R32F: 0x822E` (lib.dom.d.ts line 38799).
+  pub const R32F: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R32F");
+  /// `readonly RG16F: 0x822F` (lib.dom.d.ts line 38800).
+  pub const RG16F: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG16F");
+  /// `readonly RG32F: 0x8230` (lib.dom.d.ts line 38801).
+  pub const RG32F: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG32F");
+  /// `readonly R8I: 0x8231` (lib.dom.d.ts line 38802).
+  pub const R8I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R8I");
+  /// `readonly R8UI: 0x8232` (lib.dom.d.ts line 38803).
+  pub const R8UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R8UI");
+  /// `readonly R16I: 0x8233` (lib.dom.d.ts line 38804).
+  pub const R16I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R16I");
+  /// `readonly R16UI: 0x8234` (lib.dom.d.ts line 38805).
+  pub const R16UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R16UI");
+  /// `readonly R32I: 0x8235` (lib.dom.d.ts line 38806).
+  pub const R32I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R32I");
+  /// `readonly R32UI: 0x8236` (lib.dom.d.ts line 38807).
+  pub const R32UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R32UI");
+  /// `readonly RG8I: 0x8237` (lib.dom.d.ts line 38808).
+  pub const RG8I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG8I");
+  /// `readonly RG8UI: 0x8238` (lib.dom.d.ts line 38809).
+  pub const RG8UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG8UI");
+  /// `readonly RG16I: 0x8239` (lib.dom.d.ts line 38810).
+  pub const RG16I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG16I");
+  /// `readonly RG16UI: 0x823A` (lib.dom.d.ts line 38811).
+  pub const RG16UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG16UI");
+  /// `readonly RG32I: 0x823B` (lib.dom.d.ts line 38812).
+  pub const RG32I: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG32I");
+  /// `readonly RG32UI: 0x823C` (lib.dom.d.ts line 38813).
+  pub const RG32UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG32UI");
+  /// `readonly VERTEX_ARRAY_BINDING: 0x85B5` (lib.dom.d.ts line 38814).
+  pub const VERTEX_ARRAY_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_ARRAY_BINDING");
+  /// `readonly R8_SNORM: 0x8F94` (lib.dom.d.ts line 38815).
+  pub const R8_SNORM: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("R8_SNORM");
+  /// `readonly RG8_SNORM: 0x8F95` (lib.dom.d.ts line 38816).
+  pub const RG8_SNORM: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RG8_SNORM");
+  /// `readonly RGB8_SNORM: 0x8F96` (lib.dom.d.ts line 38817).
+  pub const RGB8_SNORM: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB8_SNORM");
+  /// `readonly RGBA8_SNORM: 0x8F97` (lib.dom.d.ts line 38818).
+  pub const RGBA8_SNORM: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA8_SNORM");
+  /// `readonly SIGNED_NORMALIZED: 0x8F9C` (lib.dom.d.ts line 38819).
+  pub const SIGNED_NORMALIZED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SIGNED_NORMALIZED");
+  /// `readonly COPY_READ_BUFFER: 0x8F36` (lib.dom.d.ts line 38820).
+  pub const COPY_READ_BUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COPY_READ_BUFFER");
+  /// `readonly COPY_WRITE_BUFFER: 0x8F37` (lib.dom.d.ts line 38821).
+  pub const COPY_WRITE_BUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COPY_WRITE_BUFFER");
+  /// `readonly COPY_READ_BUFFER_BINDING: 0x8F36` (lib.dom.d.ts line 38822).
+  pub const COPY_READ_BUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COPY_READ_BUFFER_BINDING");
+  /// `readonly COPY_WRITE_BUFFER_BINDING: 0x8F37` (lib.dom.d.ts line 38823).
+  pub const COPY_WRITE_BUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COPY_WRITE_BUFFER_BINDING");
+  /// `readonly UNIFORM_BUFFER: 0x8A11` (lib.dom.d.ts line 38824).
+  pub const UNIFORM_BUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_BUFFER");
+  /// `readonly UNIFORM_BUFFER_BINDING: 0x8A28` (lib.dom.d.ts line 38825).
+  pub const UNIFORM_BUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_BUFFER_BINDING");
+  /// `readonly UNIFORM_BUFFER_START: 0x8A29` (lib.dom.d.ts line 38826).
+  pub const UNIFORM_BUFFER_START: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_BUFFER_START");
+  /// `readonly UNIFORM_BUFFER_SIZE: 0x8A2A` (lib.dom.d.ts line 38827).
+  pub const UNIFORM_BUFFER_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_BUFFER_SIZE");
+  /// `readonly MAX_VERTEX_UNIFORM_BLOCKS: 0x8A2B` (lib.dom.d.ts line 38828).
+  pub const MAX_VERTEX_UNIFORM_BLOCKS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_VERTEX_UNIFORM_BLOCKS");
+  /// `readonly MAX_FRAGMENT_UNIFORM_BLOCKS: 0x8A2D` (lib.dom.d.ts line 38829).
+  pub const MAX_FRAGMENT_UNIFORM_BLOCKS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_FRAGMENT_UNIFORM_BLOCKS");
+  /// `readonly MAX_COMBINED_UNIFORM_BLOCKS: 0x8A2E` (lib.dom.d.ts line 38830).
+  pub const MAX_COMBINED_UNIFORM_BLOCKS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_COMBINED_UNIFORM_BLOCKS");
+  /// `readonly MAX_UNIFORM_BUFFER_BINDINGS: 0x8A2F` (lib.dom.d.ts line 38831).
+  pub const MAX_UNIFORM_BUFFER_BINDINGS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_UNIFORM_BUFFER_BINDINGS");
+  /// `readonly MAX_UNIFORM_BLOCK_SIZE: 0x8A30` (lib.dom.d.ts line 38832).
+  pub const MAX_UNIFORM_BLOCK_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_UNIFORM_BLOCK_SIZE");
+  /// `readonly MAX_COMBINED_VERTEX_UNIFORM_COMPONENTS: 0x8A31` (lib.dom.d.ts line 38833).
+  pub const MAX_COMBINED_VERTEX_UNIFORM_COMPONENTS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_COMBINED_VERTEX_UNIFORM_COMPONENTS");
+  /// `readonly MAX_COMBINED_FRAGMENT_UNIFORM_COMPONENTS: 0x8A33` (lib.dom.d.ts line 38834).
+  pub const MAX_COMBINED_FRAGMENT_UNIFORM_COMPONENTS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_COMBINED_FRAGMENT_UNIFORM_COMPONENTS");
+  /// `readonly UNIFORM_BUFFER_OFFSET_ALIGNMENT: 0x8A34` (lib.dom.d.ts line 38835).
+  pub const UNIFORM_BUFFER_OFFSET_ALIGNMENT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_BUFFER_OFFSET_ALIGNMENT");
+  /// `readonly ACTIVE_UNIFORM_BLOCKS: 0x8A36` (lib.dom.d.ts line 38836).
+  pub const ACTIVE_UNIFORM_BLOCKS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ACTIVE_UNIFORM_BLOCKS");
+  /// `readonly UNIFORM_TYPE: 0x8A37` (lib.dom.d.ts line 38837).
+  pub const UNIFORM_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_TYPE");
+  /// `readonly UNIFORM_SIZE: 0x8A38` (lib.dom.d.ts line 38838).
+  pub const UNIFORM_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_SIZE");
+  /// `readonly UNIFORM_BLOCK_INDEX: 0x8A3A` (lib.dom.d.ts line 38839).
+  pub const UNIFORM_BLOCK_INDEX: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_BLOCK_INDEX");
+  /// `readonly UNIFORM_OFFSET: 0x8A3B` (lib.dom.d.ts line 38840).
+  pub const UNIFORM_OFFSET: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_OFFSET");
+  /// `readonly UNIFORM_ARRAY_STRIDE: 0x8A3C` (lib.dom.d.ts line 38841).
+  pub const UNIFORM_ARRAY_STRIDE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_ARRAY_STRIDE");
+  /// `readonly UNIFORM_MATRIX_STRIDE: 0x8A3D` (lib.dom.d.ts line 38842).
+  pub const UNIFORM_MATRIX_STRIDE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_MATRIX_STRIDE");
+  /// `readonly UNIFORM_IS_ROW_MAJOR: 0x8A3E` (lib.dom.d.ts line 38843).
+  pub const UNIFORM_IS_ROW_MAJOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_IS_ROW_MAJOR");
+  /// `readonly UNIFORM_BLOCK_BINDING: 0x8A3F` (lib.dom.d.ts line 38844).
+  pub const UNIFORM_BLOCK_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_BLOCK_BINDING");
+  /// `readonly UNIFORM_BLOCK_DATA_SIZE: 0x8A40` (lib.dom.d.ts line 38845).
+  pub const UNIFORM_BLOCK_DATA_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_BLOCK_DATA_SIZE");
+  /// `readonly UNIFORM_BLOCK_ACTIVE_UNIFORMS: 0x8A42` (lib.dom.d.ts line 38846).
+  pub const UNIFORM_BLOCK_ACTIVE_UNIFORMS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_BLOCK_ACTIVE_UNIFORMS");
+  /// `readonly UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES: 0x8A43` (lib.dom.d.ts line 38847).
+  pub const UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES");
+  /// `readonly UNIFORM_BLOCK_REFERENCED_BY_VERTEX_SHADER: 0x8A44` (lib.dom.d.ts line 38848).
+  pub const UNIFORM_BLOCK_REFERENCED_BY_VERTEX_SHADER: crate::rust::dom_constant::DomConstant<
+    Self,
+  > = crate::rust::dom_constant::DomConstant::new("UNIFORM_BLOCK_REFERENCED_BY_VERTEX_SHADER");
+  /// `readonly UNIFORM_BLOCK_REFERENCED_BY_FRAGMENT_SHADER: 0x8A46` (lib.dom.d.ts line 38849).
+  pub const UNIFORM_BLOCK_REFERENCED_BY_FRAGMENT_SHADER: crate::rust::dom_constant::DomConstant<
+    Self,
+  > = crate::rust::dom_constant::DomConstant::new("UNIFORM_BLOCK_REFERENCED_BY_FRAGMENT_SHADER");
+  /// `readonly INVALID_INDEX: 0xFFFFFFFF` (lib.dom.d.ts line 38850).
+  pub const INVALID_INDEX: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INVALID_INDEX");
+  /// `readonly MAX_VERTEX_OUTPUT_COMPONENTS: 0x9122` (lib.dom.d.ts line 38851).
+  pub const MAX_VERTEX_OUTPUT_COMPONENTS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_VERTEX_OUTPUT_COMPONENTS");
+  /// `readonly MAX_FRAGMENT_INPUT_COMPONENTS: 0x9125` (lib.dom.d.ts line 38852).
+  pub const MAX_FRAGMENT_INPUT_COMPONENTS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_FRAGMENT_INPUT_COMPONENTS");
+  /// `readonly MAX_SERVER_WAIT_TIMEOUT: 0x9111` (lib.dom.d.ts line 38853).
+  pub const MAX_SERVER_WAIT_TIMEOUT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_SERVER_WAIT_TIMEOUT");
+  /// `readonly OBJECT_TYPE: 0x9112` (lib.dom.d.ts line 38854).
+  pub const OBJECT_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("OBJECT_TYPE");
+  /// `readonly SYNC_CONDITION: 0x9113` (lib.dom.d.ts line 38855).
+  pub const SYNC_CONDITION: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SYNC_CONDITION");
+  /// `readonly SYNC_STATUS: 0x9114` (lib.dom.d.ts line 38856).
+  pub const SYNC_STATUS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SYNC_STATUS");
+  /// `readonly SYNC_FLAGS: 0x9115` (lib.dom.d.ts line 38857).
+  pub const SYNC_FLAGS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SYNC_FLAGS");
+  /// `readonly SYNC_FENCE: 0x9116` (lib.dom.d.ts line 38858).
+  pub const SYNC_FENCE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SYNC_FENCE");
+  /// `readonly SYNC_GPU_COMMANDS_COMPLETE: 0x9117` (lib.dom.d.ts line 38859).
+  pub const SYNC_GPU_COMMANDS_COMPLETE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SYNC_GPU_COMMANDS_COMPLETE");
+  /// `readonly UNSIGNALED: 0x9118` (lib.dom.d.ts line 38860).
+  pub const UNSIGNALED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNALED");
+  /// `readonly SIGNALED: 0x9119` (lib.dom.d.ts line 38861).
+  pub const SIGNALED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SIGNALED");
+  /// `readonly ALREADY_SIGNALED: 0x911A` (lib.dom.d.ts line 38862).
+  pub const ALREADY_SIGNALED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ALREADY_SIGNALED");
+  /// `readonly TIMEOUT_EXPIRED: 0x911B` (lib.dom.d.ts line 38863).
+  pub const TIMEOUT_EXPIRED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TIMEOUT_EXPIRED");
+  /// `readonly CONDITION_SATISFIED: 0x911C` (lib.dom.d.ts line 38864).
+  pub const CONDITION_SATISFIED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CONDITION_SATISFIED");
+  /// `readonly WAIT_FAILED: 0x911D` (lib.dom.d.ts line 38865).
+  pub const WAIT_FAILED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("WAIT_FAILED");
+  /// `readonly SYNC_FLUSH_COMMANDS_BIT: 0x00000001` (lib.dom.d.ts line 38866).
+  pub const SYNC_FLUSH_COMMANDS_BIT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SYNC_FLUSH_COMMANDS_BIT");
+  /// `readonly VERTEX_ATTRIB_ARRAY_DIVISOR: 0x88FE` (lib.dom.d.ts line 38867).
+  pub const VERTEX_ATTRIB_ARRAY_DIVISOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_ATTRIB_ARRAY_DIVISOR");
+  /// `readonly ANY_SAMPLES_PASSED: 0x8C2F` (lib.dom.d.ts line 38868).
+  pub const ANY_SAMPLES_PASSED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ANY_SAMPLES_PASSED");
+  /// `readonly ANY_SAMPLES_PASSED_CONSERVATIVE: 0x8D6A` (lib.dom.d.ts line 38869).
+  pub const ANY_SAMPLES_PASSED_CONSERVATIVE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ANY_SAMPLES_PASSED_CONSERVATIVE");
+  /// `readonly SAMPLER_BINDING: 0x8919` (lib.dom.d.ts line 38870).
+  pub const SAMPLER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLER_BINDING");
+  /// `readonly RGB10_A2UI: 0x906F` (lib.dom.d.ts line 38871).
+  pub const RGB10_A2UI: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB10_A2UI");
+  /// `readonly INT_2_10_10_10_REV: 0x8D9F` (lib.dom.d.ts line 38872).
+  pub const INT_2_10_10_10_REV: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INT_2_10_10_10_REV");
+  /// `readonly TRANSFORM_FEEDBACK: 0x8E22` (lib.dom.d.ts line 38873).
+  pub const TRANSFORM_FEEDBACK: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRANSFORM_FEEDBACK");
+  /// `readonly TRANSFORM_FEEDBACK_PAUSED: 0x8E23` (lib.dom.d.ts line 38874).
+  pub const TRANSFORM_FEEDBACK_PAUSED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRANSFORM_FEEDBACK_PAUSED");
+  /// `readonly TRANSFORM_FEEDBACK_ACTIVE: 0x8E24` (lib.dom.d.ts line 38875).
+  pub const TRANSFORM_FEEDBACK_ACTIVE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRANSFORM_FEEDBACK_ACTIVE");
+  /// `readonly TRANSFORM_FEEDBACK_BINDING: 0x8E25` (lib.dom.d.ts line 38876).
+  pub const TRANSFORM_FEEDBACK_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRANSFORM_FEEDBACK_BINDING");
+  /// `readonly TEXTURE_IMMUTABLE_FORMAT: 0x912F` (lib.dom.d.ts line 38877).
+  pub const TEXTURE_IMMUTABLE_FORMAT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_IMMUTABLE_FORMAT");
+  /// `readonly MAX_ELEMENT_INDEX: 0x8D6B` (lib.dom.d.ts line 38878).
+  pub const MAX_ELEMENT_INDEX: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_ELEMENT_INDEX");
+  /// `readonly TEXTURE_IMMUTABLE_LEVELS: 0x82DF` (lib.dom.d.ts line 38879).
+  pub const TEXTURE_IMMUTABLE_LEVELS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_IMMUTABLE_LEVELS");
+  /// `readonly TIMEOUT_IGNORED: -1` (lib.dom.d.ts line 38880).
+  pub const TIMEOUT_IGNORED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TIMEOUT_IGNORED");
+  /// `readonly MAX_CLIENT_WAIT_TIMEOUT_WEBGL: 0x9247` (lib.dom.d.ts line 38881).
+  pub const MAX_CLIENT_WAIT_TIMEOUT_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_CLIENT_WAIT_TIMEOUT_WEBGL");
+  /// `readonly DEPTH_BUFFER_BIT: 0x00000100` (lib.dom.d.ts line 38882).
+  pub const DEPTH_BUFFER_BIT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_BUFFER_BIT");
+  /// `readonly STENCIL_BUFFER_BIT: 0x00000400` (lib.dom.d.ts line 38883).
+  pub const STENCIL_BUFFER_BIT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_BUFFER_BIT");
+  /// `readonly COLOR_BUFFER_BIT: 0x00004000` (lib.dom.d.ts line 38884).
+  pub const COLOR_BUFFER_BIT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_BUFFER_BIT");
+  /// `readonly POINTS: 0x0000` (lib.dom.d.ts line 38885).
+  pub const POINTS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("POINTS");
+  /// `readonly LINES: 0x0001` (lib.dom.d.ts line 38886).
+  pub const LINES: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LINES");
+  /// `readonly LINE_LOOP: 0x0002` (lib.dom.d.ts line 38887).
+  pub const LINE_LOOP: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LINE_LOOP");
+  /// `readonly LINE_STRIP: 0x0003` (lib.dom.d.ts line 38888).
+  pub const LINE_STRIP: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LINE_STRIP");
+  /// `readonly TRIANGLES: 0x0004` (lib.dom.d.ts line 38889).
+  pub const TRIANGLES: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRIANGLES");
+  /// `readonly TRIANGLE_STRIP: 0x0005` (lib.dom.d.ts line 38890).
+  pub const TRIANGLE_STRIP: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRIANGLE_STRIP");
+  /// `readonly TRIANGLE_FAN: 0x0006` (lib.dom.d.ts line 38891).
+  pub const TRIANGLE_FAN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TRIANGLE_FAN");
+  /// `readonly ZERO: 0` (lib.dom.d.ts line 38892).
+  pub const ZERO: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ZERO");
+  /// `readonly ONE: 1` (lib.dom.d.ts line 38893).
+  pub const ONE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ONE");
+  /// `readonly SRC_COLOR: 0x0300` (lib.dom.d.ts line 38894).
+  pub const SRC_COLOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SRC_COLOR");
+  /// `readonly ONE_MINUS_SRC_COLOR: 0x0301` (lib.dom.d.ts line 38895).
+  pub const ONE_MINUS_SRC_COLOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ONE_MINUS_SRC_COLOR");
+  /// `readonly SRC_ALPHA: 0x0302` (lib.dom.d.ts line 38896).
+  pub const SRC_ALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SRC_ALPHA");
+  /// `readonly ONE_MINUS_SRC_ALPHA: 0x0303` (lib.dom.d.ts line 38897).
+  pub const ONE_MINUS_SRC_ALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ONE_MINUS_SRC_ALPHA");
+  /// `readonly DST_ALPHA: 0x0304` (lib.dom.d.ts line 38898).
+  pub const DST_ALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DST_ALPHA");
+  /// `readonly ONE_MINUS_DST_ALPHA: 0x0305` (lib.dom.d.ts line 38899).
+  pub const ONE_MINUS_DST_ALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ONE_MINUS_DST_ALPHA");
+  /// `readonly DST_COLOR: 0x0306` (lib.dom.d.ts line 38900).
+  pub const DST_COLOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DST_COLOR");
+  /// `readonly ONE_MINUS_DST_COLOR: 0x0307` (lib.dom.d.ts line 38901).
+  pub const ONE_MINUS_DST_COLOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ONE_MINUS_DST_COLOR");
+  /// `readonly SRC_ALPHA_SATURATE: 0x0308` (lib.dom.d.ts line 38902).
+  pub const SRC_ALPHA_SATURATE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SRC_ALPHA_SATURATE");
+  /// `readonly FUNC_ADD: 0x8006` (lib.dom.d.ts line 38903).
+  pub const FUNC_ADD: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FUNC_ADD");
+  /// `readonly BLEND_EQUATION: 0x8009` (lib.dom.d.ts line 38904).
+  pub const BLEND_EQUATION: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BLEND_EQUATION");
+  /// `readonly BLEND_EQUATION_RGB: 0x8009` (lib.dom.d.ts line 38905).
+  pub const BLEND_EQUATION_RGB: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BLEND_EQUATION_RGB");
+  /// `readonly BLEND_EQUATION_ALPHA: 0x883D` (lib.dom.d.ts line 38906).
+  pub const BLEND_EQUATION_ALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BLEND_EQUATION_ALPHA");
+  /// `readonly FUNC_SUBTRACT: 0x800A` (lib.dom.d.ts line 38907).
+  pub const FUNC_SUBTRACT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FUNC_SUBTRACT");
+  /// `readonly FUNC_REVERSE_SUBTRACT: 0x800B` (lib.dom.d.ts line 38908).
+  pub const FUNC_REVERSE_SUBTRACT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FUNC_REVERSE_SUBTRACT");
+  /// `readonly BLEND_DST_RGB: 0x80C8` (lib.dom.d.ts line 38909).
+  pub const BLEND_DST_RGB: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BLEND_DST_RGB");
+  /// `readonly BLEND_SRC_RGB: 0x80C9` (lib.dom.d.ts line 38910).
+  pub const BLEND_SRC_RGB: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BLEND_SRC_RGB");
+  /// `readonly BLEND_DST_ALPHA: 0x80CA` (lib.dom.d.ts line 38911).
+  pub const BLEND_DST_ALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BLEND_DST_ALPHA");
+  /// `readonly BLEND_SRC_ALPHA: 0x80CB` (lib.dom.d.ts line 38912).
+  pub const BLEND_SRC_ALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BLEND_SRC_ALPHA");
+  /// `readonly CONSTANT_COLOR: 0x8001` (lib.dom.d.ts line 38913).
+  pub const CONSTANT_COLOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CONSTANT_COLOR");
+  /// `readonly ONE_MINUS_CONSTANT_COLOR: 0x8002` (lib.dom.d.ts line 38914).
+  pub const ONE_MINUS_CONSTANT_COLOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ONE_MINUS_CONSTANT_COLOR");
+  /// `readonly CONSTANT_ALPHA: 0x8003` (lib.dom.d.ts line 38915).
+  pub const CONSTANT_ALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CONSTANT_ALPHA");
+  /// `readonly ONE_MINUS_CONSTANT_ALPHA: 0x8004` (lib.dom.d.ts line 38916).
+  pub const ONE_MINUS_CONSTANT_ALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ONE_MINUS_CONSTANT_ALPHA");
+  /// `readonly BLEND_COLOR: 0x8005` (lib.dom.d.ts line 38917).
+  pub const BLEND_COLOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BLEND_COLOR");
+  /// `readonly ARRAY_BUFFER: 0x8892` (lib.dom.d.ts line 38918).
+  pub const ARRAY_BUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ARRAY_BUFFER");
+  /// `readonly ELEMENT_ARRAY_BUFFER: 0x8893` (lib.dom.d.ts line 38919).
+  pub const ELEMENT_ARRAY_BUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ELEMENT_ARRAY_BUFFER");
+  /// `readonly ARRAY_BUFFER_BINDING: 0x8894` (lib.dom.d.ts line 38920).
+  pub const ARRAY_BUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ARRAY_BUFFER_BINDING");
+  /// `readonly ELEMENT_ARRAY_BUFFER_BINDING: 0x8895` (lib.dom.d.ts line 38921).
+  pub const ELEMENT_ARRAY_BUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ELEMENT_ARRAY_BUFFER_BINDING");
+  /// `readonly STREAM_DRAW: 0x88E0` (lib.dom.d.ts line 38922).
+  pub const STREAM_DRAW: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STREAM_DRAW");
+  /// `readonly STATIC_DRAW: 0x88E4` (lib.dom.d.ts line 38923).
+  pub const STATIC_DRAW: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STATIC_DRAW");
+  /// `readonly DYNAMIC_DRAW: 0x88E8` (lib.dom.d.ts line 38924).
+  pub const DYNAMIC_DRAW: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DYNAMIC_DRAW");
+  /// `readonly BUFFER_SIZE: 0x8764` (lib.dom.d.ts line 38925).
+  pub const BUFFER_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BUFFER_SIZE");
+  /// `readonly BUFFER_USAGE: 0x8765` (lib.dom.d.ts line 38926).
+  pub const BUFFER_USAGE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BUFFER_USAGE");
+  /// `readonly CURRENT_VERTEX_ATTRIB: 0x8626` (lib.dom.d.ts line 38927).
+  pub const CURRENT_VERTEX_ATTRIB: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CURRENT_VERTEX_ATTRIB");
+  /// `readonly FRONT: 0x0404` (lib.dom.d.ts line 38928).
+  pub const FRONT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRONT");
+  /// `readonly BACK: 0x0405` (lib.dom.d.ts line 38929).
+  pub const BACK: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BACK");
+  /// `readonly FRONT_AND_BACK: 0x0408` (lib.dom.d.ts line 38930).
+  pub const FRONT_AND_BACK: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRONT_AND_BACK");
+  /// `readonly CULL_FACE: 0x0B44` (lib.dom.d.ts line 38931).
+  pub const CULL_FACE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CULL_FACE");
+  /// `readonly BLEND: 0x0BE2` (lib.dom.d.ts line 38932).
+  pub const BLEND: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BLEND");
+  /// `readonly DITHER: 0x0BD0` (lib.dom.d.ts line 38933).
+  pub const DITHER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DITHER");
+  /// `readonly STENCIL_TEST: 0x0B90` (lib.dom.d.ts line 38934).
+  pub const STENCIL_TEST: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_TEST");
+  /// `readonly DEPTH_TEST: 0x0B71` (lib.dom.d.ts line 38935).
+  pub const DEPTH_TEST: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_TEST");
+  /// `readonly SCISSOR_TEST: 0x0C11` (lib.dom.d.ts line 38936).
+  pub const SCISSOR_TEST: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SCISSOR_TEST");
+  /// `readonly POLYGON_OFFSET_FILL: 0x8037` (lib.dom.d.ts line 38937).
+  pub const POLYGON_OFFSET_FILL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("POLYGON_OFFSET_FILL");
+  /// `readonly SAMPLE_ALPHA_TO_COVERAGE: 0x809E` (lib.dom.d.ts line 38938).
+  pub const SAMPLE_ALPHA_TO_COVERAGE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLE_ALPHA_TO_COVERAGE");
+  /// `readonly SAMPLE_COVERAGE: 0x80A0` (lib.dom.d.ts line 38939).
+  pub const SAMPLE_COVERAGE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLE_COVERAGE");
+  /// `readonly NO_ERROR: 0` (lib.dom.d.ts line 38940).
+  pub const NO_ERROR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NO_ERROR");
+  /// `readonly INVALID_ENUM: 0x0500` (lib.dom.d.ts line 38941).
+  pub const INVALID_ENUM: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INVALID_ENUM");
+  /// `readonly INVALID_VALUE: 0x0501` (lib.dom.d.ts line 38942).
+  pub const INVALID_VALUE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INVALID_VALUE");
+  /// `readonly INVALID_OPERATION: 0x0502` (lib.dom.d.ts line 38943).
+  pub const INVALID_OPERATION: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INVALID_OPERATION");
+  /// `readonly OUT_OF_MEMORY: 0x0505` (lib.dom.d.ts line 38944).
+  pub const OUT_OF_MEMORY: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("OUT_OF_MEMORY");
+  /// `readonly CW: 0x0900` (lib.dom.d.ts line 38945).
+  pub const CW: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CW");
+  /// `readonly CCW: 0x0901` (lib.dom.d.ts line 38946).
+  pub const CCW: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CCW");
+  /// `readonly LINE_WIDTH: 0x0B21` (lib.dom.d.ts line 38947).
+  pub const LINE_WIDTH: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LINE_WIDTH");
+  /// `readonly ALIASED_POINT_SIZE_RANGE: 0x846D` (lib.dom.d.ts line 38948).
+  pub const ALIASED_POINT_SIZE_RANGE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ALIASED_POINT_SIZE_RANGE");
+  /// `readonly ALIASED_LINE_WIDTH_RANGE: 0x846E` (lib.dom.d.ts line 38949).
+  pub const ALIASED_LINE_WIDTH_RANGE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ALIASED_LINE_WIDTH_RANGE");
+  /// `readonly CULL_FACE_MODE: 0x0B45` (lib.dom.d.ts line 38950).
+  pub const CULL_FACE_MODE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CULL_FACE_MODE");
+  /// `readonly FRONT_FACE: 0x0B46` (lib.dom.d.ts line 38951).
+  pub const FRONT_FACE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRONT_FACE");
+  /// `readonly DEPTH_RANGE: 0x0B70` (lib.dom.d.ts line 38952).
+  pub const DEPTH_RANGE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_RANGE");
+  /// `readonly DEPTH_WRITEMASK: 0x0B72` (lib.dom.d.ts line 38953).
+  pub const DEPTH_WRITEMASK: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_WRITEMASK");
+  /// `readonly DEPTH_CLEAR_VALUE: 0x0B73` (lib.dom.d.ts line 38954).
+  pub const DEPTH_CLEAR_VALUE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_CLEAR_VALUE");
+  /// `readonly DEPTH_FUNC: 0x0B74` (lib.dom.d.ts line 38955).
+  pub const DEPTH_FUNC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_FUNC");
+  /// `readonly STENCIL_CLEAR_VALUE: 0x0B91` (lib.dom.d.ts line 38956).
+  pub const STENCIL_CLEAR_VALUE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_CLEAR_VALUE");
+  /// `readonly STENCIL_FUNC: 0x0B92` (lib.dom.d.ts line 38957).
+  pub const STENCIL_FUNC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_FUNC");
+  /// `readonly STENCIL_FAIL: 0x0B94` (lib.dom.d.ts line 38958).
+  pub const STENCIL_FAIL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_FAIL");
+  /// `readonly STENCIL_PASS_DEPTH_FAIL: 0x0B95` (lib.dom.d.ts line 38959).
+  pub const STENCIL_PASS_DEPTH_FAIL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_PASS_DEPTH_FAIL");
+  /// `readonly STENCIL_PASS_DEPTH_PASS: 0x0B96` (lib.dom.d.ts line 38960).
+  pub const STENCIL_PASS_DEPTH_PASS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_PASS_DEPTH_PASS");
+  /// `readonly STENCIL_REF: 0x0B97` (lib.dom.d.ts line 38961).
+  pub const STENCIL_REF: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_REF");
+  /// `readonly STENCIL_VALUE_MASK: 0x0B93` (lib.dom.d.ts line 38962).
+  pub const STENCIL_VALUE_MASK: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_VALUE_MASK");
+  /// `readonly STENCIL_WRITEMASK: 0x0B98` (lib.dom.d.ts line 38963).
+  pub const STENCIL_WRITEMASK: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_WRITEMASK");
+  /// `readonly STENCIL_BACK_FUNC: 0x8800` (lib.dom.d.ts line 38964).
+  pub const STENCIL_BACK_FUNC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_BACK_FUNC");
+  /// `readonly STENCIL_BACK_FAIL: 0x8801` (lib.dom.d.ts line 38965).
+  pub const STENCIL_BACK_FAIL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_BACK_FAIL");
+  /// `readonly STENCIL_BACK_PASS_DEPTH_FAIL: 0x8802` (lib.dom.d.ts line 38966).
+  pub const STENCIL_BACK_PASS_DEPTH_FAIL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_BACK_PASS_DEPTH_FAIL");
+  /// `readonly STENCIL_BACK_PASS_DEPTH_PASS: 0x8803` (lib.dom.d.ts line 38967).
+  pub const STENCIL_BACK_PASS_DEPTH_PASS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_BACK_PASS_DEPTH_PASS");
+  /// `readonly STENCIL_BACK_REF: 0x8CA3` (lib.dom.d.ts line 38968).
+  pub const STENCIL_BACK_REF: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_BACK_REF");
+  /// `readonly STENCIL_BACK_VALUE_MASK: 0x8CA4` (lib.dom.d.ts line 38969).
+  pub const STENCIL_BACK_VALUE_MASK: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_BACK_VALUE_MASK");
+  /// `readonly STENCIL_BACK_WRITEMASK: 0x8CA5` (lib.dom.d.ts line 38970).
+  pub const STENCIL_BACK_WRITEMASK: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_BACK_WRITEMASK");
+  /// `readonly VIEWPORT: 0x0BA2` (lib.dom.d.ts line 38971).
+  pub const VIEWPORT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VIEWPORT");
+  /// `readonly SCISSOR_BOX: 0x0C10` (lib.dom.d.ts line 38972).
+  pub const SCISSOR_BOX: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SCISSOR_BOX");
+  /// `readonly COLOR_CLEAR_VALUE: 0x0C22` (lib.dom.d.ts line 38973).
+  pub const COLOR_CLEAR_VALUE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_CLEAR_VALUE");
+  /// `readonly COLOR_WRITEMASK: 0x0C23` (lib.dom.d.ts line 38974).
+  pub const COLOR_WRITEMASK: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_WRITEMASK");
+  /// `readonly UNPACK_ALIGNMENT: 0x0CF5` (lib.dom.d.ts line 38975).
+  pub const UNPACK_ALIGNMENT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNPACK_ALIGNMENT");
+  /// `readonly PACK_ALIGNMENT: 0x0D05` (lib.dom.d.ts line 38976).
+  pub const PACK_ALIGNMENT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("PACK_ALIGNMENT");
+  /// `readonly MAX_TEXTURE_SIZE: 0x0D33` (lib.dom.d.ts line 38977).
+  pub const MAX_TEXTURE_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_TEXTURE_SIZE");
+  /// `readonly MAX_VIEWPORT_DIMS: 0x0D3A` (lib.dom.d.ts line 38978).
+  pub const MAX_VIEWPORT_DIMS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_VIEWPORT_DIMS");
+  /// `readonly SUBPIXEL_BITS: 0x0D50` (lib.dom.d.ts line 38979).
+  pub const SUBPIXEL_BITS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SUBPIXEL_BITS");
+  /// `readonly RED_BITS: 0x0D52` (lib.dom.d.ts line 38980).
+  pub const RED_BITS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RED_BITS");
+  /// `readonly GREEN_BITS: 0x0D53` (lib.dom.d.ts line 38981).
+  pub const GREEN_BITS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("GREEN_BITS");
+  /// `readonly BLUE_BITS: 0x0D54` (lib.dom.d.ts line 38982).
+  pub const BLUE_BITS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BLUE_BITS");
+  /// `readonly ALPHA_BITS: 0x0D55` (lib.dom.d.ts line 38983).
+  pub const ALPHA_BITS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ALPHA_BITS");
+  /// `readonly DEPTH_BITS: 0x0D56` (lib.dom.d.ts line 38984).
+  pub const DEPTH_BITS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_BITS");
+  /// `readonly STENCIL_BITS: 0x0D57` (lib.dom.d.ts line 38985).
+  pub const STENCIL_BITS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_BITS");
+  /// `readonly POLYGON_OFFSET_UNITS: 0x2A00` (lib.dom.d.ts line 38986).
+  pub const POLYGON_OFFSET_UNITS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("POLYGON_OFFSET_UNITS");
+  /// `readonly POLYGON_OFFSET_FACTOR: 0x8038` (lib.dom.d.ts line 38987).
+  pub const POLYGON_OFFSET_FACTOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("POLYGON_OFFSET_FACTOR");
+  /// `readonly TEXTURE_BINDING_2D: 0x8069` (lib.dom.d.ts line 38988).
+  pub const TEXTURE_BINDING_2D: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_BINDING_2D");
+  /// `readonly SAMPLE_BUFFERS: 0x80A8` (lib.dom.d.ts line 38989).
+  pub const SAMPLE_BUFFERS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLE_BUFFERS");
+  /// `readonly SAMPLES: 0x80A9` (lib.dom.d.ts line 38990).
+  pub const SAMPLES: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLES");
+  /// `readonly SAMPLE_COVERAGE_VALUE: 0x80AA` (lib.dom.d.ts line 38991).
+  pub const SAMPLE_COVERAGE_VALUE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLE_COVERAGE_VALUE");
+  /// `readonly SAMPLE_COVERAGE_INVERT: 0x80AB` (lib.dom.d.ts line 38992).
+  pub const SAMPLE_COVERAGE_INVERT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLE_COVERAGE_INVERT");
+  /// `readonly COMPRESSED_TEXTURE_FORMATS: 0x86A3` (lib.dom.d.ts line 38993).
+  pub const COMPRESSED_TEXTURE_FORMATS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_TEXTURE_FORMATS");
+  /// `readonly DONT_CARE: 0x1100` (lib.dom.d.ts line 38994).
+  pub const DONT_CARE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DONT_CARE");
+  /// `readonly FASTEST: 0x1101` (lib.dom.d.ts line 38995).
+  pub const FASTEST: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FASTEST");
+  /// `readonly NICEST: 0x1102` (lib.dom.d.ts line 38996).
+  pub const NICEST: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NICEST");
+  /// `readonly GENERATE_MIPMAP_HINT: 0x8192` (lib.dom.d.ts line 38997).
+  pub const GENERATE_MIPMAP_HINT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("GENERATE_MIPMAP_HINT");
+  /// `readonly BYTE: 0x1400` (lib.dom.d.ts line 38998).
+  pub const BYTE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BYTE");
+  /// `readonly UNSIGNED_BYTE: 0x1401` (lib.dom.d.ts line 38999).
+  pub const UNSIGNED_BYTE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_BYTE");
+  /// `readonly SHORT: 0x1402` (lib.dom.d.ts line 39000).
+  pub const SHORT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SHORT");
+  /// `readonly UNSIGNED_SHORT: 0x1403` (lib.dom.d.ts line 39001).
+  pub const UNSIGNED_SHORT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_SHORT");
+  /// `readonly INT: 0x1404` (lib.dom.d.ts line 39002).
+  pub const INT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INT");
+  /// `readonly UNSIGNED_INT: 0x1405` (lib.dom.d.ts line 39003).
+  pub const UNSIGNED_INT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT");
+  /// `readonly FLOAT: 0x1406` (lib.dom.d.ts line 39004).
+  pub const FLOAT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT");
+  /// `readonly DEPTH_COMPONENT: 0x1902` (lib.dom.d.ts line 39005).
+  pub const DEPTH_COMPONENT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_COMPONENT");
+  /// `readonly ALPHA: 0x1906` (lib.dom.d.ts line 39006).
+  pub const ALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ALPHA");
+  /// `readonly RGB: 0x1907` (lib.dom.d.ts line 39007).
+  pub const RGB: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB");
+  /// `readonly RGBA: 0x1908` (lib.dom.d.ts line 39008).
+  pub const RGBA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA");
+  /// `readonly LUMINANCE: 0x1909` (lib.dom.d.ts line 39009).
+  pub const LUMINANCE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LUMINANCE");
+  /// `readonly LUMINANCE_ALPHA: 0x190A` (lib.dom.d.ts line 39010).
+  pub const LUMINANCE_ALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LUMINANCE_ALPHA");
+  /// `readonly UNSIGNED_SHORT_4_4_4_4: 0x8033` (lib.dom.d.ts line 39011).
+  pub const UNSIGNED_SHORT_4_4_4_4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_SHORT_4_4_4_4");
+  /// `readonly UNSIGNED_SHORT_5_5_5_1: 0x8034` (lib.dom.d.ts line 39012).
+  pub const UNSIGNED_SHORT_5_5_5_1: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_SHORT_5_5_5_1");
+  /// `readonly UNSIGNED_SHORT_5_6_5: 0x8363` (lib.dom.d.ts line 39013).
+  pub const UNSIGNED_SHORT_5_6_5: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_SHORT_5_6_5");
+  /// `readonly FRAGMENT_SHADER: 0x8B30` (lib.dom.d.ts line 39014).
+  pub const FRAGMENT_SHADER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAGMENT_SHADER");
+  /// `readonly VERTEX_SHADER: 0x8B31` (lib.dom.d.ts line 39015).
+  pub const VERTEX_SHADER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_SHADER");
+  /// `readonly MAX_VERTEX_ATTRIBS: 0x8869` (lib.dom.d.ts line 39016).
+  pub const MAX_VERTEX_ATTRIBS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_VERTEX_ATTRIBS");
+  /// `readonly MAX_VERTEX_UNIFORM_VECTORS: 0x8DFB` (lib.dom.d.ts line 39017).
+  pub const MAX_VERTEX_UNIFORM_VECTORS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_VERTEX_UNIFORM_VECTORS");
+  /// `readonly MAX_VARYING_VECTORS: 0x8DFC` (lib.dom.d.ts line 39018).
+  pub const MAX_VARYING_VECTORS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_VARYING_VECTORS");
+  /// `readonly MAX_COMBINED_TEXTURE_IMAGE_UNITS: 0x8B4D` (lib.dom.d.ts line 39019).
+  pub const MAX_COMBINED_TEXTURE_IMAGE_UNITS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_COMBINED_TEXTURE_IMAGE_UNITS");
+  /// `readonly MAX_VERTEX_TEXTURE_IMAGE_UNITS: 0x8B4C` (lib.dom.d.ts line 39020).
+  pub const MAX_VERTEX_TEXTURE_IMAGE_UNITS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_VERTEX_TEXTURE_IMAGE_UNITS");
+  /// `readonly MAX_TEXTURE_IMAGE_UNITS: 0x8872` (lib.dom.d.ts line 39021).
+  pub const MAX_TEXTURE_IMAGE_UNITS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_TEXTURE_IMAGE_UNITS");
+  /// `readonly MAX_FRAGMENT_UNIFORM_VECTORS: 0x8DFD` (lib.dom.d.ts line 39022).
+  pub const MAX_FRAGMENT_UNIFORM_VECTORS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_FRAGMENT_UNIFORM_VECTORS");
+  /// `readonly SHADER_TYPE: 0x8B4F` (lib.dom.d.ts line 39023).
+  pub const SHADER_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SHADER_TYPE");
+  /// `readonly DELETE_STATUS: 0x8B80` (lib.dom.d.ts line 39024).
+  pub const DELETE_STATUS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DELETE_STATUS");
+  /// `readonly LINK_STATUS: 0x8B82` (lib.dom.d.ts line 39025).
+  pub const LINK_STATUS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LINK_STATUS");
+  /// `readonly VALIDATE_STATUS: 0x8B83` (lib.dom.d.ts line 39026).
+  pub const VALIDATE_STATUS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VALIDATE_STATUS");
+  /// `readonly ATTACHED_SHADERS: 0x8B85` (lib.dom.d.ts line 39027).
+  pub const ATTACHED_SHADERS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ATTACHED_SHADERS");
+  /// `readonly ACTIVE_UNIFORMS: 0x8B86` (lib.dom.d.ts line 39028).
+  pub const ACTIVE_UNIFORMS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ACTIVE_UNIFORMS");
+  /// `readonly ACTIVE_ATTRIBUTES: 0x8B89` (lib.dom.d.ts line 39029).
+  pub const ACTIVE_ATTRIBUTES: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ACTIVE_ATTRIBUTES");
+  /// `readonly SHADING_LANGUAGE_VERSION: 0x8B8C` (lib.dom.d.ts line 39030).
+  pub const SHADING_LANGUAGE_VERSION: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SHADING_LANGUAGE_VERSION");
+  /// `readonly CURRENT_PROGRAM: 0x8B8D` (lib.dom.d.ts line 39031).
+  pub const CURRENT_PROGRAM: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CURRENT_PROGRAM");
+  /// `readonly NEVER: 0x0200` (lib.dom.d.ts line 39032).
+  pub const NEVER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NEVER");
+  /// `readonly LESS: 0x0201` (lib.dom.d.ts line 39033).
+  pub const LESS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LESS");
+  /// `readonly EQUAL: 0x0202` (lib.dom.d.ts line 39034).
+  pub const EQUAL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("EQUAL");
+  /// `readonly LEQUAL: 0x0203` (lib.dom.d.ts line 39035).
+  pub const LEQUAL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LEQUAL");
+  /// `readonly GREATER: 0x0204` (lib.dom.d.ts line 39036).
+  pub const GREATER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("GREATER");
+  /// `readonly NOTEQUAL: 0x0205` (lib.dom.d.ts line 39037).
+  pub const NOTEQUAL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NOTEQUAL");
+  /// `readonly GEQUAL: 0x0206` (lib.dom.d.ts line 39038).
+  pub const GEQUAL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("GEQUAL");
+  /// `readonly ALWAYS: 0x0207` (lib.dom.d.ts line 39039).
+  pub const ALWAYS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ALWAYS");
+  /// `readonly KEEP: 0x1E00` (lib.dom.d.ts line 39040).
+  pub const KEEP: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("KEEP");
+  /// `readonly REPLACE: 0x1E01` (lib.dom.d.ts line 39041).
+  pub const REPLACE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("REPLACE");
+  /// `readonly INCR: 0x1E02` (lib.dom.d.ts line 39042).
+  pub const INCR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INCR");
+  /// `readonly DECR: 0x1E03` (lib.dom.d.ts line 39043).
+  pub const DECR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DECR");
+  /// `readonly INVERT: 0x150A` (lib.dom.d.ts line 39044).
+  pub const INVERT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INVERT");
+  /// `readonly INCR_WRAP: 0x8507` (lib.dom.d.ts line 39045).
+  pub const INCR_WRAP: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INCR_WRAP");
+  /// `readonly DECR_WRAP: 0x8508` (lib.dom.d.ts line 39046).
+  pub const DECR_WRAP: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DECR_WRAP");
+  /// `readonly VENDOR: 0x1F00` (lib.dom.d.ts line 39047).
+  pub const VENDOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VENDOR");
+  /// `readonly RENDERER: 0x1F01` (lib.dom.d.ts line 39048).
+  pub const RENDERER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERER");
+  /// `readonly VERSION: 0x1F02` (lib.dom.d.ts line 39049).
+  pub const VERSION: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERSION");
+  /// `readonly NEAREST: 0x2600` (lib.dom.d.ts line 39050).
+  pub const NEAREST: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NEAREST");
+  /// `readonly LINEAR: 0x2601` (lib.dom.d.ts line 39051).
+  pub const LINEAR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LINEAR");
+  /// `readonly NEAREST_MIPMAP_NEAREST: 0x2700` (lib.dom.d.ts line 39052).
+  pub const NEAREST_MIPMAP_NEAREST: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NEAREST_MIPMAP_NEAREST");
+  /// `readonly LINEAR_MIPMAP_NEAREST: 0x2701` (lib.dom.d.ts line 39053).
+  pub const LINEAR_MIPMAP_NEAREST: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LINEAR_MIPMAP_NEAREST");
+  /// `readonly NEAREST_MIPMAP_LINEAR: 0x2702` (lib.dom.d.ts line 39054).
+  pub const NEAREST_MIPMAP_LINEAR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NEAREST_MIPMAP_LINEAR");
+  /// `readonly LINEAR_MIPMAP_LINEAR: 0x2703` (lib.dom.d.ts line 39055).
+  pub const LINEAR_MIPMAP_LINEAR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LINEAR_MIPMAP_LINEAR");
+  /// `readonly TEXTURE_MAG_FILTER: 0x2800` (lib.dom.d.ts line 39056).
+  pub const TEXTURE_MAG_FILTER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_MAG_FILTER");
+  /// `readonly TEXTURE_MIN_FILTER: 0x2801` (lib.dom.d.ts line 39057).
+  pub const TEXTURE_MIN_FILTER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_MIN_FILTER");
+  /// `readonly TEXTURE_WRAP_S: 0x2802` (lib.dom.d.ts line 39058).
+  pub const TEXTURE_WRAP_S: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_WRAP_S");
+  /// `readonly TEXTURE_WRAP_T: 0x2803` (lib.dom.d.ts line 39059).
+  pub const TEXTURE_WRAP_T: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_WRAP_T");
+  /// `readonly TEXTURE_2D: 0x0DE1` (lib.dom.d.ts line 39060).
+  pub const TEXTURE_2D: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_2D");
+  /// `readonly TEXTURE: 0x1702` (lib.dom.d.ts line 39061).
+  pub const TEXTURE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE");
+  /// `readonly TEXTURE_CUBE_MAP: 0x8513` (lib.dom.d.ts line 39062).
+  pub const TEXTURE_CUBE_MAP: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_CUBE_MAP");
+  /// `readonly TEXTURE_BINDING_CUBE_MAP: 0x8514` (lib.dom.d.ts line 39063).
+  pub const TEXTURE_BINDING_CUBE_MAP: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_BINDING_CUBE_MAP");
+  /// `readonly TEXTURE_CUBE_MAP_POSITIVE_X: 0x8515` (lib.dom.d.ts line 39064).
+  pub const TEXTURE_CUBE_MAP_POSITIVE_X: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_CUBE_MAP_POSITIVE_X");
+  /// `readonly TEXTURE_CUBE_MAP_NEGATIVE_X: 0x8516` (lib.dom.d.ts line 39065).
+  pub const TEXTURE_CUBE_MAP_NEGATIVE_X: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_CUBE_MAP_NEGATIVE_X");
+  /// `readonly TEXTURE_CUBE_MAP_POSITIVE_Y: 0x8517` (lib.dom.d.ts line 39066).
+  pub const TEXTURE_CUBE_MAP_POSITIVE_Y: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_CUBE_MAP_POSITIVE_Y");
+  /// `readonly TEXTURE_CUBE_MAP_NEGATIVE_Y: 0x8518` (lib.dom.d.ts line 39067).
+  pub const TEXTURE_CUBE_MAP_NEGATIVE_Y: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_CUBE_MAP_NEGATIVE_Y");
+  /// `readonly TEXTURE_CUBE_MAP_POSITIVE_Z: 0x8519` (lib.dom.d.ts line 39068).
+  pub const TEXTURE_CUBE_MAP_POSITIVE_Z: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_CUBE_MAP_POSITIVE_Z");
+  /// `readonly TEXTURE_CUBE_MAP_NEGATIVE_Z: 0x851A` (lib.dom.d.ts line 39069).
+  pub const TEXTURE_CUBE_MAP_NEGATIVE_Z: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_CUBE_MAP_NEGATIVE_Z");
+  /// `readonly MAX_CUBE_MAP_TEXTURE_SIZE: 0x851C` (lib.dom.d.ts line 39070).
+  pub const MAX_CUBE_MAP_TEXTURE_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_CUBE_MAP_TEXTURE_SIZE");
+  /// `readonly TEXTURE0: 0x84C0` (lib.dom.d.ts line 39071).
+  pub const TEXTURE0: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE0");
+  /// `readonly TEXTURE1: 0x84C1` (lib.dom.d.ts line 39072).
+  pub const TEXTURE1: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE1");
+  /// `readonly TEXTURE2: 0x84C2` (lib.dom.d.ts line 39073).
+  pub const TEXTURE2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE2");
+  /// `readonly TEXTURE3: 0x84C3` (lib.dom.d.ts line 39074).
+  pub const TEXTURE3: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE3");
+  /// `readonly TEXTURE4: 0x84C4` (lib.dom.d.ts line 39075).
+  pub const TEXTURE4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE4");
+  /// `readonly TEXTURE5: 0x84C5` (lib.dom.d.ts line 39076).
+  pub const TEXTURE5: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE5");
+  /// `readonly TEXTURE6: 0x84C6` (lib.dom.d.ts line 39077).
+  pub const TEXTURE6: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE6");
+  /// `readonly TEXTURE7: 0x84C7` (lib.dom.d.ts line 39078).
+  pub const TEXTURE7: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE7");
+  /// `readonly TEXTURE8: 0x84C8` (lib.dom.d.ts line 39079).
+  pub const TEXTURE8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE8");
+  /// `readonly TEXTURE9: 0x84C9` (lib.dom.d.ts line 39080).
+  pub const TEXTURE9: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE9");
+  /// `readonly TEXTURE10: 0x84CA` (lib.dom.d.ts line 39081).
+  pub const TEXTURE10: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE10");
+  /// `readonly TEXTURE11: 0x84CB` (lib.dom.d.ts line 39082).
+  pub const TEXTURE11: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE11");
+  /// `readonly TEXTURE12: 0x84CC` (lib.dom.d.ts line 39083).
+  pub const TEXTURE12: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE12");
+  /// `readonly TEXTURE13: 0x84CD` (lib.dom.d.ts line 39084).
+  pub const TEXTURE13: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE13");
+  /// `readonly TEXTURE14: 0x84CE` (lib.dom.d.ts line 39085).
+  pub const TEXTURE14: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE14");
+  /// `readonly TEXTURE15: 0x84CF` (lib.dom.d.ts line 39086).
+  pub const TEXTURE15: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE15");
+  /// `readonly TEXTURE16: 0x84D0` (lib.dom.d.ts line 39087).
+  pub const TEXTURE16: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE16");
+  /// `readonly TEXTURE17: 0x84D1` (lib.dom.d.ts line 39088).
+  pub const TEXTURE17: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE17");
+  /// `readonly TEXTURE18: 0x84D2` (lib.dom.d.ts line 39089).
+  pub const TEXTURE18: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE18");
+  /// `readonly TEXTURE19: 0x84D3` (lib.dom.d.ts line 39090).
+  pub const TEXTURE19: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE19");
+  /// `readonly TEXTURE20: 0x84D4` (lib.dom.d.ts line 39091).
+  pub const TEXTURE20: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE20");
+  /// `readonly TEXTURE21: 0x84D5` (lib.dom.d.ts line 39092).
+  pub const TEXTURE21: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE21");
+  /// `readonly TEXTURE22: 0x84D6` (lib.dom.d.ts line 39093).
+  pub const TEXTURE22: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE22");
+  /// `readonly TEXTURE23: 0x84D7` (lib.dom.d.ts line 39094).
+  pub const TEXTURE23: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE23");
+  /// `readonly TEXTURE24: 0x84D8` (lib.dom.d.ts line 39095).
+  pub const TEXTURE24: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE24");
+  /// `readonly TEXTURE25: 0x84D9` (lib.dom.d.ts line 39096).
+  pub const TEXTURE25: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE25");
+  /// `readonly TEXTURE26: 0x84DA` (lib.dom.d.ts line 39097).
+  pub const TEXTURE26: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE26");
+  /// `readonly TEXTURE27: 0x84DB` (lib.dom.d.ts line 39098).
+  pub const TEXTURE27: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE27");
+  /// `readonly TEXTURE28: 0x84DC` (lib.dom.d.ts line 39099).
+  pub const TEXTURE28: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE28");
+  /// `readonly TEXTURE29: 0x84DD` (lib.dom.d.ts line 39100).
+  pub const TEXTURE29: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE29");
+  /// `readonly TEXTURE30: 0x84DE` (lib.dom.d.ts line 39101).
+  pub const TEXTURE30: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE30");
+  /// `readonly TEXTURE31: 0x84DF` (lib.dom.d.ts line 39102).
+  pub const TEXTURE31: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE31");
+  /// `readonly ACTIVE_TEXTURE: 0x84E0` (lib.dom.d.ts line 39103).
+  pub const ACTIVE_TEXTURE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("ACTIVE_TEXTURE");
+  /// `readonly REPEAT: 0x2901` (lib.dom.d.ts line 39104).
+  pub const REPEAT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("REPEAT");
+  /// `readonly CLAMP_TO_EDGE: 0x812F` (lib.dom.d.ts line 39105).
+  pub const CLAMP_TO_EDGE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CLAMP_TO_EDGE");
+  /// `readonly MIRRORED_REPEAT: 0x8370` (lib.dom.d.ts line 39106).
+  pub const MIRRORED_REPEAT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MIRRORED_REPEAT");
+  /// `readonly FLOAT_VEC2: 0x8B50` (lib.dom.d.ts line 39107).
+  pub const FLOAT_VEC2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_VEC2");
+  /// `readonly FLOAT_VEC3: 0x8B51` (lib.dom.d.ts line 39108).
+  pub const FLOAT_VEC3: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_VEC3");
+  /// `readonly FLOAT_VEC4: 0x8B52` (lib.dom.d.ts line 39109).
+  pub const FLOAT_VEC4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_VEC4");
+  /// `readonly INT_VEC2: 0x8B53` (lib.dom.d.ts line 39110).
+  pub const INT_VEC2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INT_VEC2");
+  /// `readonly INT_VEC3: 0x8B54` (lib.dom.d.ts line 39111).
+  pub const INT_VEC3: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INT_VEC3");
+  /// `readonly INT_VEC4: 0x8B55` (lib.dom.d.ts line 39112).
+  pub const INT_VEC4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INT_VEC4");
+  /// `readonly BOOL: 0x8B56` (lib.dom.d.ts line 39113).
+  pub const BOOL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BOOL");
+  /// `readonly BOOL_VEC2: 0x8B57` (lib.dom.d.ts line 39114).
+  pub const BOOL_VEC2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BOOL_VEC2");
+  /// `readonly BOOL_VEC3: 0x8B58` (lib.dom.d.ts line 39115).
+  pub const BOOL_VEC3: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BOOL_VEC3");
+  /// `readonly BOOL_VEC4: 0x8B59` (lib.dom.d.ts line 39116).
+  pub const BOOL_VEC4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BOOL_VEC4");
+  /// `readonly FLOAT_MAT2: 0x8B5A` (lib.dom.d.ts line 39117).
+  pub const FLOAT_MAT2: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_MAT2");
+  /// `readonly FLOAT_MAT3: 0x8B5B` (lib.dom.d.ts line 39118).
+  pub const FLOAT_MAT3: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_MAT3");
+  /// `readonly FLOAT_MAT4: 0x8B5C` (lib.dom.d.ts line 39119).
+  pub const FLOAT_MAT4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FLOAT_MAT4");
+  /// `readonly SAMPLER_2D: 0x8B5E` (lib.dom.d.ts line 39120).
+  pub const SAMPLER_2D: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLER_2D");
+  /// `readonly SAMPLER_CUBE: 0x8B60` (lib.dom.d.ts line 39121).
+  pub const SAMPLER_CUBE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SAMPLER_CUBE");
+  /// `readonly VERTEX_ATTRIB_ARRAY_ENABLED: 0x8622` (lib.dom.d.ts line 39122).
+  pub const VERTEX_ATTRIB_ARRAY_ENABLED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_ATTRIB_ARRAY_ENABLED");
+  /// `readonly VERTEX_ATTRIB_ARRAY_SIZE: 0x8623` (lib.dom.d.ts line 39123).
+  pub const VERTEX_ATTRIB_ARRAY_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_ATTRIB_ARRAY_SIZE");
+  /// `readonly VERTEX_ATTRIB_ARRAY_STRIDE: 0x8624` (lib.dom.d.ts line 39124).
+  pub const VERTEX_ATTRIB_ARRAY_STRIDE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_ATTRIB_ARRAY_STRIDE");
+  /// `readonly VERTEX_ATTRIB_ARRAY_TYPE: 0x8625` (lib.dom.d.ts line 39125).
+  pub const VERTEX_ATTRIB_ARRAY_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_ATTRIB_ARRAY_TYPE");
+  /// `readonly VERTEX_ATTRIB_ARRAY_NORMALIZED: 0x886A` (lib.dom.d.ts line 39126).
+  pub const VERTEX_ATTRIB_ARRAY_NORMALIZED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_ATTRIB_ARRAY_NORMALIZED");
+  /// `readonly VERTEX_ATTRIB_ARRAY_POINTER: 0x8645` (lib.dom.d.ts line 39127).
+  pub const VERTEX_ATTRIB_ARRAY_POINTER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_ATTRIB_ARRAY_POINTER");
+  /// `readonly VERTEX_ATTRIB_ARRAY_BUFFER_BINDING: 0x889F` (lib.dom.d.ts line 39128).
+  pub const VERTEX_ATTRIB_ARRAY_BUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_ATTRIB_ARRAY_BUFFER_BINDING");
+  /// `readonly IMPLEMENTATION_COLOR_READ_TYPE: 0x8B9A` (lib.dom.d.ts line 39129).
+  pub const IMPLEMENTATION_COLOR_READ_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("IMPLEMENTATION_COLOR_READ_TYPE");
+  /// `readonly IMPLEMENTATION_COLOR_READ_FORMAT: 0x8B9B` (lib.dom.d.ts line 39130).
+  pub const IMPLEMENTATION_COLOR_READ_FORMAT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("IMPLEMENTATION_COLOR_READ_FORMAT");
+  /// `readonly COMPILE_STATUS: 0x8B81` (lib.dom.d.ts line 39131).
+  pub const COMPILE_STATUS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPILE_STATUS");
+  /// `readonly LOW_FLOAT: 0x8DF0` (lib.dom.d.ts line 39132).
+  pub const LOW_FLOAT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LOW_FLOAT");
+  /// `readonly MEDIUM_FLOAT: 0x8DF1` (lib.dom.d.ts line 39133).
+  pub const MEDIUM_FLOAT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MEDIUM_FLOAT");
+  /// `readonly HIGH_FLOAT: 0x8DF2` (lib.dom.d.ts line 39134).
+  pub const HIGH_FLOAT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("HIGH_FLOAT");
+  /// `readonly LOW_INT: 0x8DF3` (lib.dom.d.ts line 39135).
+  pub const LOW_INT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LOW_INT");
+  /// `readonly MEDIUM_INT: 0x8DF4` (lib.dom.d.ts line 39136).
+  pub const MEDIUM_INT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MEDIUM_INT");
+  /// `readonly HIGH_INT: 0x8DF5` (lib.dom.d.ts line 39137).
+  pub const HIGH_INT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("HIGH_INT");
+  /// `readonly FRAMEBUFFER: 0x8D40` (lib.dom.d.ts line 39138).
+  pub const FRAMEBUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER");
+  /// `readonly RENDERBUFFER: 0x8D41` (lib.dom.d.ts line 39139).
+  pub const RENDERBUFFER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER");
+  /// `readonly RGBA4: 0x8056` (lib.dom.d.ts line 39140).
+  pub const RGBA4: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA4");
+  /// `readonly RGB5_A1: 0x8057` (lib.dom.d.ts line 39141).
+  pub const RGB5_A1: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB5_A1");
+  /// `readonly RGBA8: 0x8058` (lib.dom.d.ts line 39142).
+  pub const RGBA8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGBA8");
+  /// `readonly RGB565: 0x8D62` (lib.dom.d.ts line 39143).
+  pub const RGB565: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RGB565");
+  /// `readonly DEPTH_COMPONENT16: 0x81A5` (lib.dom.d.ts line 39144).
+  pub const DEPTH_COMPONENT16: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_COMPONENT16");
+  /// `readonly STENCIL_INDEX8: 0x8D48` (lib.dom.d.ts line 39145).
+  pub const STENCIL_INDEX8: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_INDEX8");
+  /// `readonly DEPTH_STENCIL: 0x84F9` (lib.dom.d.ts line 39146).
+  pub const DEPTH_STENCIL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_STENCIL");
+  /// `readonly RENDERBUFFER_WIDTH: 0x8D42` (lib.dom.d.ts line 39147).
+  pub const RENDERBUFFER_WIDTH: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER_WIDTH");
+  /// `readonly RENDERBUFFER_HEIGHT: 0x8D43` (lib.dom.d.ts line 39148).
+  pub const RENDERBUFFER_HEIGHT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER_HEIGHT");
+  /// `readonly RENDERBUFFER_INTERNAL_FORMAT: 0x8D44` (lib.dom.d.ts line 39149).
+  pub const RENDERBUFFER_INTERNAL_FORMAT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER_INTERNAL_FORMAT");
+  /// `readonly RENDERBUFFER_RED_SIZE: 0x8D50` (lib.dom.d.ts line 39150).
+  pub const RENDERBUFFER_RED_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER_RED_SIZE");
+  /// `readonly RENDERBUFFER_GREEN_SIZE: 0x8D51` (lib.dom.d.ts line 39151).
+  pub const RENDERBUFFER_GREEN_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER_GREEN_SIZE");
+  /// `readonly RENDERBUFFER_BLUE_SIZE: 0x8D52` (lib.dom.d.ts line 39152).
+  pub const RENDERBUFFER_BLUE_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER_BLUE_SIZE");
+  /// `readonly RENDERBUFFER_ALPHA_SIZE: 0x8D53` (lib.dom.d.ts line 39153).
+  pub const RENDERBUFFER_ALPHA_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER_ALPHA_SIZE");
+  /// `readonly RENDERBUFFER_DEPTH_SIZE: 0x8D54` (lib.dom.d.ts line 39154).
+  pub const RENDERBUFFER_DEPTH_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER_DEPTH_SIZE");
+  /// `readonly RENDERBUFFER_STENCIL_SIZE: 0x8D55` (lib.dom.d.ts line 39155).
+  pub const RENDERBUFFER_STENCIL_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER_STENCIL_SIZE");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE: 0x8CD0` (lib.dom.d.ts line 39156).
+  pub const FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_OBJECT_NAME: 0x8CD1` (lib.dom.d.ts line 39157).
+  pub const FRAMEBUFFER_ATTACHMENT_OBJECT_NAME: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_OBJECT_NAME");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL: 0x8CD2` (lib.dom.d.ts line 39158).
+  pub const FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_TEXTURE_CUBE_MAP_FACE: 0x8CD3` (lib.dom.d.ts line 39159).
+  pub const FRAMEBUFFER_ATTACHMENT_TEXTURE_CUBE_MAP_FACE: crate::rust::dom_constant::DomConstant<
+    Self,
+  > = crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_TEXTURE_CUBE_MAP_FACE");
+  /// `readonly COLOR_ATTACHMENT0: 0x8CE0` (lib.dom.d.ts line 39160).
+  pub const COLOR_ATTACHMENT0: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT0");
+  /// `readonly DEPTH_ATTACHMENT: 0x8D00` (lib.dom.d.ts line 39161).
+  pub const DEPTH_ATTACHMENT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_ATTACHMENT");
+  /// `readonly STENCIL_ATTACHMENT: 0x8D20` (lib.dom.d.ts line 39162).
+  pub const STENCIL_ATTACHMENT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("STENCIL_ATTACHMENT");
+  /// `readonly DEPTH_STENCIL_ATTACHMENT: 0x821A` (lib.dom.d.ts line 39163).
+  pub const DEPTH_STENCIL_ATTACHMENT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DEPTH_STENCIL_ATTACHMENT");
+  /// `readonly NONE: 0` (lib.dom.d.ts line 39164).
+  pub const NONE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NONE");
+  /// `readonly FRAMEBUFFER_COMPLETE: 0x8CD5` (lib.dom.d.ts line 39165).
+  pub const FRAMEBUFFER_COMPLETE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_COMPLETE");
+  /// `readonly FRAMEBUFFER_INCOMPLETE_ATTACHMENT: 0x8CD6` (lib.dom.d.ts line 39166).
+  pub const FRAMEBUFFER_INCOMPLETE_ATTACHMENT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_INCOMPLETE_ATTACHMENT");
+  /// `readonly FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT: 0x8CD7` (lib.dom.d.ts line 39167).
+  pub const FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT: crate::rust::dom_constant::DomConstant<
+    Self,
+  > = crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT");
+  /// `readonly FRAMEBUFFER_INCOMPLETE_DIMENSIONS: 0x8CD9` (lib.dom.d.ts line 39168).
+  pub const FRAMEBUFFER_INCOMPLETE_DIMENSIONS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_INCOMPLETE_DIMENSIONS");
+  /// `readonly FRAMEBUFFER_UNSUPPORTED: 0x8CDD` (lib.dom.d.ts line 39169).
+  pub const FRAMEBUFFER_UNSUPPORTED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_UNSUPPORTED");
+  /// `readonly FRAMEBUFFER_BINDING: 0x8CA6` (lib.dom.d.ts line 39170).
+  pub const FRAMEBUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_BINDING");
+  /// `readonly RENDERBUFFER_BINDING: 0x8CA7` (lib.dom.d.ts line 39171).
+  pub const RENDERBUFFER_BINDING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("RENDERBUFFER_BINDING");
+  /// `readonly MAX_RENDERBUFFER_SIZE: 0x84E8` (lib.dom.d.ts line 39172).
+  pub const MAX_RENDERBUFFER_SIZE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_RENDERBUFFER_SIZE");
+  /// `readonly INVALID_FRAMEBUFFER_OPERATION: 0x0506` (lib.dom.d.ts line 39173).
+  pub const INVALID_FRAMEBUFFER_OPERATION: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("INVALID_FRAMEBUFFER_OPERATION");
+  /// `readonly UNPACK_FLIP_Y_WEBGL: 0x9240` (lib.dom.d.ts line 39174).
+  pub const UNPACK_FLIP_Y_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNPACK_FLIP_Y_WEBGL");
+  /// `readonly UNPACK_PREMULTIPLY_ALPHA_WEBGL: 0x9241` (lib.dom.d.ts line 39175).
+  pub const UNPACK_PREMULTIPLY_ALPHA_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNPACK_PREMULTIPLY_ALPHA_WEBGL");
+  /// `readonly CONTEXT_LOST_WEBGL: 0x9242` (lib.dom.d.ts line 39176).
+  pub const CONTEXT_LOST_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CONTEXT_LOST_WEBGL");
+  /// `readonly UNPACK_COLORSPACE_CONVERSION_WEBGL: 0x9243` (lib.dom.d.ts line 39177).
+  pub const UNPACK_COLORSPACE_CONVERSION_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNPACK_COLORSPACE_CONVERSION_WEBGL");
+  /// `readonly BROWSER_DEFAULT_WEBGL: 0x9244` (lib.dom.d.ts line 39178).
+  pub const BROWSER_DEFAULT_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BROWSER_DEFAULT_WEBGL");
 }

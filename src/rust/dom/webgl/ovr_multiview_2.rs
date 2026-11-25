@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `OVR_multiview2`.
 #[derive(Debug)]
@@ -95,4 +96,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgl::ovr_multiview
       .concat(),
     )
   }
+}
+
+impl crate::rust::dom::webgl::ovr_multiview_2::OvrMultiview2 {
+  /// `readonly FRAMEBUFFER_ATTACHMENT_TEXTURE_NUM_VIEWS_OVR: 0x9630` (lib.dom.d.ts line 26655).
+  pub const FRAMEBUFFER_ATTACHMENT_TEXTURE_NUM_VIEWS_OVR: crate::rust::dom_constant::DomConstant<
+    Self,
+  > = crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_ATTACHMENT_TEXTURE_NUM_VIEWS_OVR");
+  /// `readonly FRAMEBUFFER_ATTACHMENT_TEXTURE_BASE_VIEW_INDEX_OVR: 0x9632` (lib.dom.d.ts line 26656).
+  pub const FRAMEBUFFER_ATTACHMENT_TEXTURE_BASE_VIEW_INDEX_OVR:
+    crate::rust::dom_constant::DomConstant<Self> = crate::rust::dom_constant::DomConstant::new(
+    "FRAMEBUFFER_ATTACHMENT_TEXTURE_BASE_VIEW_INDEX_OVR",
+  );
+  /// `readonly MAX_VIEWS_OVR: 0x9631` (lib.dom.d.ts line 26657).
+  pub const MAX_VIEWS_OVR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_VIEWS_OVR");
+  /// `readonly FRAMEBUFFER_INCOMPLETE_VIEW_TARGETS_OVR: 0x9633` (lib.dom.d.ts line 26658).
+  pub const FRAMEBUFFER_INCOMPLETE_VIEW_TARGETS_OVR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("FRAMEBUFFER_INCOMPLETE_VIEW_TARGETS_OVR");
 }

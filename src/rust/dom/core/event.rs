@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The generated members of `Event`, for every value whose type extends it. Call one by its full path
 /// (`EventMembers::member(&value)`), or bring the trait into scope with the prelude.
@@ -222,4 +223,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::event::Event>> EventMembe
   > {
     self.call_method("stopPropagation", std::vec::Vec::new(), &[])
   }
+}
+
+impl crate::rust::event::Event {
+  /// `readonly NONE: 0` (lib.dom.d.ts line 14271).
+  pub const NONE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("NONE");
+  /// `readonly CAPTURING_PHASE: 1` (lib.dom.d.ts line 14272).
+  pub const CAPTURING_PHASE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CAPTURING_PHASE");
+  /// `readonly AT_TARGET: 2` (lib.dom.d.ts line 14273).
+  pub const AT_TARGET: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("AT_TARGET");
+  /// `readonly BUBBLING_PHASE: 3` (lib.dom.d.ts line 14274).
+  pub const BUBBLING_PHASE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("BUBBLING_PHASE");
 }

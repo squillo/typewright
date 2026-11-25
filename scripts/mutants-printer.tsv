@@ -576,3 +576,6 @@ X580-every-fresh-literal-const-is-annotated	src/rust/block.rs	let annotation = i
 X581-every-widening-const-is-annotated	src/rust/block.rs	let annotation = if fresh && <T as crate::rust::ty::Ty>::widens() {	let annotation = if <T as crate::rust::ty::Ty>::widens() {	1	-
 X582-an-array-never-widens	src/rust/ts_array.rs	<T as crate::rust::ty::Ty>::widens()	false	1	-
 X583-every-type-widens	src/rust/ty.rs	    false	    true	1	-
+X584-a-class-constant-prints-another-name	src/rust/block.rs	MemberName::new(constant.name())?;	MemberName::new("NAME")?;	1	-
+X585-a-class-constant-is-read-from-a-number	src/rust/block.rs	<O as crate::rust::instance_class::InstanceClass>::class_read(),	crate::domain::ts_module::expr::Expr::number(0.0),	1	-
+X586-a-value-constant-prints-another-name	src/rust/dom_constant.rs	value.read_member(self.name)	value.read_member("name")	1	-

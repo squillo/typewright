@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `WEBGL_compressed_texture_s3tc`.
 #[derive(Debug)]
@@ -20,3 +21,18 @@ impl crate::rust::ty::Ty for WebglCompressedTextureS3tc {
 }
 
 impl crate::rust::non_null::NonNull for WebglCompressedTextureS3tc {}
+
+impl crate::rust::dom::webgl::webgl_compressed_texture_s_3tc::WebglCompressedTextureS3tc {
+  /// `readonly COMPRESSED_RGB_S3TC_DXT1_EXT: 0x83F0` (lib.dom.d.ts line 38356).
+  pub const COMPRESSED_RGB_S3TC_DXT1_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGB_S3TC_DXT1_EXT");
+  /// `readonly COMPRESSED_RGBA_S3TC_DXT1_EXT: 0x83F1` (lib.dom.d.ts line 38357).
+  pub const COMPRESSED_RGBA_S3TC_DXT1_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_S3TC_DXT1_EXT");
+  /// `readonly COMPRESSED_RGBA_S3TC_DXT3_EXT: 0x83F2` (lib.dom.d.ts line 38358).
+  pub const COMPRESSED_RGBA_S3TC_DXT3_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_S3TC_DXT3_EXT");
+  /// `readonly COMPRESSED_RGBA_S3TC_DXT5_EXT: 0x83F3` (lib.dom.d.ts line 38359).
+  pub const COMPRESSED_RGBA_S3TC_DXT5_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COMPRESSED_RGBA_S3TC_DXT5_EXT");
+}

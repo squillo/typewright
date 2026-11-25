@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGAngle`.
 #[derive(Debug)]
@@ -223,4 +224,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_angle::SvgA
       &[unit_type.refs(), value_in_specified_units.refs()].concat(),
     )
   }
+}
+
+impl crate::rust::dom::svg::svg_angle::SvgAngle {
+  /// `readonly SVG_ANGLETYPE_UNKNOWN: 0` (lib.dom.d.ts line 30877).
+  pub const SVG_ANGLETYPE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_ANGLETYPE_UNKNOWN");
+  /// `readonly SVG_ANGLETYPE_UNSPECIFIED: 1` (lib.dom.d.ts line 30878).
+  pub const SVG_ANGLETYPE_UNSPECIFIED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_ANGLETYPE_UNSPECIFIED");
+  /// `readonly SVG_ANGLETYPE_DEG: 2` (lib.dom.d.ts line 30879).
+  pub const SVG_ANGLETYPE_DEG: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_ANGLETYPE_DEG");
+  /// `readonly SVG_ANGLETYPE_RAD: 3` (lib.dom.d.ts line 30880).
+  pub const SVG_ANGLETYPE_RAD: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_ANGLETYPE_RAD");
+  /// `readonly SVG_ANGLETYPE_GRAD: 4` (lib.dom.d.ts line 30881).
+  pub const SVG_ANGLETYPE_GRAD: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_ANGLETYPE_GRAD");
 }

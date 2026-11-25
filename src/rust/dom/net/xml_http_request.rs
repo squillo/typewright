@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `XMLHttpRequest`.
 #[derive(Debug)]
@@ -438,4 +439,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::xml_http_reques
       &[name.refs(), value.refs()].concat(),
     )
   }
+}
+
+impl crate::rust::dom::net::xml_http_request::XmlHttpRequest {
+  /// `readonly UNSENT: 0` (lib.dom.d.ts line 42065).
+  pub const UNSENT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSENT");
+  /// `readonly OPENED: 1` (lib.dom.d.ts line 42066).
+  pub const OPENED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("OPENED");
+  /// `readonly HEADERS_RECEIVED: 2` (lib.dom.d.ts line 42067).
+  pub const HEADERS_RECEIVED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("HEADERS_RECEIVED");
+  /// `readonly LOADING: 3` (lib.dom.d.ts line 42068).
+  pub const LOADING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("LOADING");
+  /// `readonly DONE: 4` (lib.dom.d.ts line 42069).
+  pub const DONE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DONE");
 }

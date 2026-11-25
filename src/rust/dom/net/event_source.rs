@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `EventSource`.
 #[derive(Debug)]
@@ -284,4 +285,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::event_source::E
   > {
     self.call_method("close", std::vec::Vec::new(), &[])
   }
+}
+
+impl crate::rust::dom::net::event_source::EventSource {
+  /// `readonly CONNECTING: 0` (lib.dom.d.ts line 14350).
+  pub const CONNECTING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CONNECTING");
+  /// `readonly OPEN: 1` (lib.dom.d.ts line 14351).
+  pub const OPEN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("OPEN");
+  /// `readonly CLOSED: 2` (lib.dom.d.ts line 14352).
+  pub const CLOSED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CLOSED");
 }

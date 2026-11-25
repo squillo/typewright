@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGFECompositeElement`.
 #[derive(Debug)]
@@ -223,4 +224,28 @@ impl<
   > {
     self.read_member("operator")
   }
+}
+
+impl crate::rust::dom::svg::svgfe_composite_element::SvgfeCompositeElement {
+  /// `readonly SVG_FECOMPOSITE_OPERATOR_UNKNOWN: 0` (lib.dom.d.ts line 31746).
+  pub const SVG_FECOMPOSITE_OPERATOR_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOMPOSITE_OPERATOR_UNKNOWN");
+  /// `readonly SVG_FECOMPOSITE_OPERATOR_OVER: 1` (lib.dom.d.ts line 31747).
+  pub const SVG_FECOMPOSITE_OPERATOR_OVER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOMPOSITE_OPERATOR_OVER");
+  /// `readonly SVG_FECOMPOSITE_OPERATOR_IN: 2` (lib.dom.d.ts line 31748).
+  pub const SVG_FECOMPOSITE_OPERATOR_IN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOMPOSITE_OPERATOR_IN");
+  /// `readonly SVG_FECOMPOSITE_OPERATOR_OUT: 3` (lib.dom.d.ts line 31749).
+  pub const SVG_FECOMPOSITE_OPERATOR_OUT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOMPOSITE_OPERATOR_OUT");
+  /// `readonly SVG_FECOMPOSITE_OPERATOR_ATOP: 4` (lib.dom.d.ts line 31750).
+  pub const SVG_FECOMPOSITE_OPERATOR_ATOP: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOMPOSITE_OPERATOR_ATOP");
+  /// `readonly SVG_FECOMPOSITE_OPERATOR_XOR: 5` (lib.dom.d.ts line 31751).
+  pub const SVG_FECOMPOSITE_OPERATOR_XOR: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOMPOSITE_OPERATOR_XOR");
+  /// `readonly SVG_FECOMPOSITE_OPERATOR_ARITHMETIC: 6` (lib.dom.d.ts line 31752).
+  pub const SVG_FECOMPOSITE_OPERATOR_ARITHMETIC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOMPOSITE_OPERATOR_ARITHMETIC");
 }

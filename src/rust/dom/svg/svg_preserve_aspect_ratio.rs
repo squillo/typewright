@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGPreserveAspectRatio`.
 #[derive(Debug)]
@@ -119,4 +120,49 @@ impl<
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "meetOrSlice", value)
   }
+}
+
+impl crate::rust::dom::svg::svg_preserve_aspect_ratio::SvgPreserveAspectRatio {
+  /// `readonly SVG_PRESERVEASPECTRATIO_UNKNOWN: 0` (lib.dom.d.ts line 33575).
+  pub const SVG_PRESERVEASPECTRATIO_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_PRESERVEASPECTRATIO_UNKNOWN");
+  /// `readonly SVG_PRESERVEASPECTRATIO_NONE: 1` (lib.dom.d.ts line 33576).
+  pub const SVG_PRESERVEASPECTRATIO_NONE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_PRESERVEASPECTRATIO_NONE");
+  /// `readonly SVG_PRESERVEASPECTRATIO_XMINYMIN: 2` (lib.dom.d.ts line 33577).
+  pub const SVG_PRESERVEASPECTRATIO_XMINYMIN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_PRESERVEASPECTRATIO_XMINYMIN");
+  /// `readonly SVG_PRESERVEASPECTRATIO_XMIDYMIN: 3` (lib.dom.d.ts line 33578).
+  pub const SVG_PRESERVEASPECTRATIO_XMIDYMIN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_PRESERVEASPECTRATIO_XMIDYMIN");
+  /// `readonly SVG_PRESERVEASPECTRATIO_XMAXYMIN: 4` (lib.dom.d.ts line 33579).
+  pub const SVG_PRESERVEASPECTRATIO_XMAXYMIN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_PRESERVEASPECTRATIO_XMAXYMIN");
+  /// `readonly SVG_PRESERVEASPECTRATIO_XMINYMID: 5` (lib.dom.d.ts line 33580).
+  pub const SVG_PRESERVEASPECTRATIO_XMINYMID: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_PRESERVEASPECTRATIO_XMINYMID");
+  /// `readonly SVG_PRESERVEASPECTRATIO_XMIDYMID: 6` (lib.dom.d.ts line 33581).
+  pub const SVG_PRESERVEASPECTRATIO_XMIDYMID: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_PRESERVEASPECTRATIO_XMIDYMID");
+  /// `readonly SVG_PRESERVEASPECTRATIO_XMAXYMID: 7` (lib.dom.d.ts line 33582).
+  pub const SVG_PRESERVEASPECTRATIO_XMAXYMID: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_PRESERVEASPECTRATIO_XMAXYMID");
+  /// `readonly SVG_PRESERVEASPECTRATIO_XMINYMAX: 8` (lib.dom.d.ts line 33583).
+  pub const SVG_PRESERVEASPECTRATIO_XMINYMAX: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_PRESERVEASPECTRATIO_XMINYMAX");
+  /// `readonly SVG_PRESERVEASPECTRATIO_XMIDYMAX: 9` (lib.dom.d.ts line 33584).
+  pub const SVG_PRESERVEASPECTRATIO_XMIDYMAX: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_PRESERVEASPECTRATIO_XMIDYMAX");
+  /// `readonly SVG_PRESERVEASPECTRATIO_XMAXYMAX: 10` (lib.dom.d.ts line 33585).
+  pub const SVG_PRESERVEASPECTRATIO_XMAXYMAX: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_PRESERVEASPECTRATIO_XMAXYMAX");
+  /// `readonly SVG_MEETORSLICE_UNKNOWN: 0` (lib.dom.d.ts line 33586).
+  pub const SVG_MEETORSLICE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_MEETORSLICE_UNKNOWN");
+  /// `readonly SVG_MEETORSLICE_MEET: 1` (lib.dom.d.ts line 33587).
+  pub const SVG_MEETORSLICE_MEET: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_MEETORSLICE_MEET");
+  /// `readonly SVG_MEETORSLICE_SLICE: 2` (lib.dom.d.ts line 33588).
+  pub const SVG_MEETORSLICE_SLICE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_MEETORSLICE_SLICE");
 }

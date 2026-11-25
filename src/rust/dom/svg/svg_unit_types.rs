@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGUnitTypes`.
 #[derive(Debug)]
@@ -31,4 +32,16 @@ impl crate::rust::instance_class::InstanceClass for SvgUnitTypes {
       ),
     )
   }
+}
+
+impl crate::rust::dom::svg::svg_unit_types::SvgUnitTypes {
+  /// `readonly SVG_UNIT_TYPE_UNKNOWN: 0` (lib.dom.d.ts line 34500).
+  pub const SVG_UNIT_TYPE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_UNIT_TYPE_UNKNOWN");
+  /// `readonly SVG_UNIT_TYPE_USERSPACEONUSE: 1` (lib.dom.d.ts line 34501).
+  pub const SVG_UNIT_TYPE_USERSPACEONUSE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_UNIT_TYPE_USERSPACEONUSE");
+  /// `readonly SVG_UNIT_TYPE_OBJECTBOUNDINGBOX: 2` (lib.dom.d.ts line 34502).
+  pub const SVG_UNIT_TYPE_OBJECTBOUNDINGBOX: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_UNIT_TYPE_OBJECTBOUNDINGBOX");
 }

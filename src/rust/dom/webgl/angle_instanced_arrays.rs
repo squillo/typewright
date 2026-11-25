@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `ANGLE_instanced_arrays`.
 #[derive(Debug)]
@@ -160,4 +161,10 @@ impl<
       &[index.refs(), divisor.refs()].concat(),
     )
   }
+}
+
+impl crate::rust::dom::webgl::angle_instanced_arrays::AngleInstancedArrays {
+  /// `readonly VERTEX_ATTRIB_ARRAY_DIVISOR_ANGLE: 0x88FE` (lib.dom.d.ts line 3237).
+  pub const VERTEX_ATTRIB_ARRAY_DIVISOR_ANGLE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("VERTEX_ATTRIB_ARRAY_DIVISOR_ANGLE");
 }

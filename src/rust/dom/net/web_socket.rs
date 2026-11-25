@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `WebSocket`.
 #[derive(Debug)]
@@ -387,4 +388,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::web_socket::Web
   > {
     self.read_member("url")
   }
+}
+
+impl crate::rust::dom::net::web_socket::WebSocket {
+  /// `readonly CONNECTING: 0` (lib.dom.d.ts line 40925).
+  pub const CONNECTING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CONNECTING");
+  /// `readonly OPEN: 1` (lib.dom.d.ts line 40926).
+  pub const OPEN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("OPEN");
+  /// `readonly CLOSING: 2` (lib.dom.d.ts line 40927).
+  pub const CLOSING: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CLOSING");
+  /// `readonly CLOSED: 3` (lib.dom.d.ts line 40928).
+  pub const CLOSED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("CLOSED");
 }

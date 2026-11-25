@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGFEColorMatrixElement`.
 #[derive(Debug)]
@@ -163,4 +164,22 @@ impl<
   > {
     self.read_member("values")
   }
+}
+
+impl crate::rust::dom::svg::svgfe_color_matrix_element::SvgfeColorMatrixElement {
+  /// `readonly SVG_FECOLORMATRIX_TYPE_UNKNOWN: 0` (lib.dom.d.ts line 31654).
+  pub const SVG_FECOLORMATRIX_TYPE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOLORMATRIX_TYPE_UNKNOWN");
+  /// `readonly SVG_FECOLORMATRIX_TYPE_MATRIX: 1` (lib.dom.d.ts line 31655).
+  pub const SVG_FECOLORMATRIX_TYPE_MATRIX: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOLORMATRIX_TYPE_MATRIX");
+  /// `readonly SVG_FECOLORMATRIX_TYPE_SATURATE: 2` (lib.dom.d.ts line 31656).
+  pub const SVG_FECOLORMATRIX_TYPE_SATURATE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOLORMATRIX_TYPE_SATURATE");
+  /// `readonly SVG_FECOLORMATRIX_TYPE_HUEROTATE: 3` (lib.dom.d.ts line 31657).
+  pub const SVG_FECOLORMATRIX_TYPE_HUEROTATE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOLORMATRIX_TYPE_HUEROTATE");
+  /// `readonly SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA: 4` (lib.dom.d.ts line 31658).
+  pub const SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA");
 }

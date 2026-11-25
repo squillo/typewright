@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `WEBGL_depth_texture`.
 #[derive(Debug)]
@@ -20,3 +21,9 @@ impl crate::rust::ty::Ty for WebglDepthTexture {
 }
 
 impl crate::rust::non_null::NonNull for WebglDepthTexture {}
+
+impl crate::rust::dom::webgl::webgl_depth_texture::WebglDepthTexture {
+  /// `readonly UNSIGNED_INT_24_8_WEBGL: 0x84FA` (lib.dom.d.ts line 38404).
+  pub const UNSIGNED_INT_24_8_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("UNSIGNED_INT_24_8_WEBGL");
+}

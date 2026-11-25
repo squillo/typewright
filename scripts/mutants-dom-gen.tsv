@@ -668,7 +668,7 @@ DG661-an-edge-names-its-own-type	dom-gen/src/member_files.rs	places[ancestor].0,
 DG662-no-hand-marker-has-lib-ancestors	dom-gen/src/member_files.rs	let edges: std::string::String = crate::ancestors::ancestors(dom, &marker.lib)	let edges: std::string::String = std::vec::Vec::<std::string::String>::new()	1	-
 DG663-the-edges-line-is-never-written	dom-gen/src/member_files.rs	let edges_line = if edges.is_empty() {	let edges_line = if true {	1	-
 DG664-the-edges-line-is-always-written	dom-gen/src/member_files.rs	let edges_line = if edges.is_empty() {	let edges_line = if false {	1	-
-DG665-the-edges-are-dropped	dom-gen/src/member_files.rs	let items = edges + &code.items.remove(&marker.lib).unwrap_or_default();	let items = std::string::String::new() + &code.items.remove(&marker.lib).unwrap_or_default();	1	-
+DG665-the-edges-are-dropped	dom-gen/src/member_files.rs	    let items = edges	    let items = std::string::String::new()	1	-
 DG666-an-empty-hand-members-file-is-kept	dom-gen/src/member_files.rs	if !items.is_empty() {	if true {	1	-
 DG667-an-any-return-does-not-map	dom-gen/src/map_function.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Void | crate::keyword::Keyword::Any)	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Void)	1	-
 DG668-a-void-return-does-not-map	dom-gen/src/map_function.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Void | crate::keyword::Keyword::Any)	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Any)	1	-
@@ -783,3 +783,27 @@ DG825-a-marker-never-widens	dom-gen/src/render_marker.rs	let widening = if widen
 DG826-a-literal-enum-does-not-widen	dom-gen/src/render_literal_enum.rs	fn widens() -> bool {{\n    true\n  }}	fn widens() -> bool {{\n    false\n  }}	1	-
 DG827-a-dictionary-doc-drops-its-first-line	dom-gen/src/render_dictionary_doc.rs	{born}{later}	{later}	1	-
 DG828-the-prelude-has-no-literal-line	dom-gen/src/render_prelude.rs	\n//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings \"Enum is the marker\" and \"N prefix, Empty\"): the traits of the owners and dictionaries whose members literal types made mappable, and the moved dictionaries' paths, generated.\n";	\n";	1	-
+DG950-a-constant-agrees-whatever-its-value	dom-gen/src/owner_constants.rs	.any(|(other, text, _)| other == name && text == value)	.any(|(other, text, _)| other == name && !text.is_empty())	1	-
+DG951-an-instance-constant-the-class-lacks-passes	dom-gen/src/owner_constants.rs	.find(|(name, value, _)| !has(&class, name, value))	.find(|(name, value, _)| !has(&class, name, value) && false)	1	-
+DG952-a-constant-on-both-sides-must-also-be-inherited	dom-gen/src/owner_constants.rs	if has(&found, &name, &value) {	if false {	1	-
+DG953-a-class-constant-no-instance-has-passes	dom-gen/src/owner_constants.rs	if !has(&inherited, &name, &value) {	if false {	1	-
+DG954-an-ancestors-constant-reaches-no-instance	dom-gen/src/owner_constants.rs	.filter_map(|ancestor| dom.interfaces.get(ancestor))	.filter_map(|ancestor| dom.interfaces.get(ancestor).filter(|_| false))	1	-
+DG955-a-class-only-constant-is-at-line-0	dom-gen/src/owner_constants.rs	found.push((name, value, line));	found.push((name, value, 0));	1	-
+DG956-a-class-only-constant-is-dropped	dom-gen/src/owner_constants.rs	found.push((name, value, line));	std::mem::drop((name, value, line));	1	-
+DG957-a-deprecated-constant-is-generated	dom-gen/src/owner_constants.rs	if crate::is_deprecated::is_deprecated(lines, line) {	if false {	1	-
+DG958-a-lower-case-name-is-kept	dom-gen/src/owner_constants.rs	let rust = name.to_ascii_uppercase();	let rust = name.clone();	1	-
+DG959-two-names-are-told-apart-by-their-spelling	dom-gen/src/owner_constants.rs	seen.insert(rust.clone(), name.clone())	seen.insert(name.clone(), name.clone())	1	-
+DG960-a-class-declares-no-constant	dom-gen/src/owner_constants.rs	let class = constants(&constructor.members);	let class = constants(&[]);	1	-
+DG961-an-interface-declares-no-constant	dom-gen/src/owner_constants.rs	.map(|interface| constants(&interface.members))	.map(|interface| constants(&interface.members[..0]))	1	-
+DG962-the-const-is-named-as-the-file-spells-it	dom-gen/src/generated_constant.rs	pub const {rust}:	pub const {dom}:	1	-
+DG963-a-read-prints-the-rust-name	dom-gen/src/generated_constant.rs	DomConstant::new(\"{dom}\")	DomConstant::new(\"{rust}\")	1	-
+DG964-the-doc-quotes-the-rust-name	dom-gen/src/generated_constant.rs	`readonly {dom}: {value}`	`readonly {rust}: {value}`	1	-
+DG965-an-impl-holds-only-its-first-constant	dom-gen/src/render_constants.rs	.map(crate::generated_constant::GeneratedConstant::item)	.map(crate::generated_constant::GeneratedConstant::item).take(1)	1	-
+DG966-every-file-gets-the-constants-line	dom-gen/src/constant_line.rs	if items.contains("crate::rust::dom_constant::DomConstant<") {	if true {	1	-
+DG967-no-file-gets-the-constants-line	dom-gen/src/constant_line.rs	if items.contains("crate::rust::dom_constant::DomConstant<") {	if false {	1	-
+DG968-no-marker-holds-a-constant	dom-gen/src/member_files.rs	let constants = crate::owner_constants::owner_constants(dom, lines, owner)?;	let constants: std::vec::Vec<crate::generated_constant::GeneratedConstant> = std::vec::Vec::new();	1	-
+DG969-a-marker-without-constants-gets-an-empty-impl	dom-gen/src/member_files.rs	if !constants.is_empty() {	if true {	1	-
+DG970-a-hand-markers-constants-stay-behind	dom-gen/src/member_files.rs	+ &code.constants.remove(&marker.lib).unwrap_or_default();	;	1	-
+DG971-a-hand-members-file-has-no-constants-line	dom-gen/src/member_files.rs	+ crate::constant_line::constant_line(&items)),	),	1	-
+DG972-a-marker-file-holds-its-members-again	dom-gen/src/area_files.rs	.constants	.items	1	-
+DG973-a-marker-file-has-no-constants-line	dom-gen/src/area_files.rs	+ crate::constant_line::constant_line(&items)),	),	1	-

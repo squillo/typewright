@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `EXT_texture_filter_anisotropic`.
 #[derive(Debug)]
@@ -20,3 +21,12 @@ impl crate::rust::ty::Ty for ExtTextureFilterAnisotropic {
 }
 
 impl crate::rust::non_null::NonNull for ExtTextureFilterAnisotropic {}
+
+impl crate::rust::dom::webgl::ext_texture_filter_anisotropic::ExtTextureFilterAnisotropic {
+  /// `readonly TEXTURE_MAX_ANISOTROPY_EXT: 0x84FE` (lib.dom.d.ts line 13478).
+  pub const TEXTURE_MAX_ANISOTROPY_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TEXTURE_MAX_ANISOTROPY_EXT");
+  /// `readonly MAX_TEXTURE_MAX_ANISOTROPY_EXT: 0x84FF` (lib.dom.d.ts line 13479).
+  pub const MAX_TEXTURE_MAX_ANISOTROPY_EXT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_TEXTURE_MAX_ANISOTROPY_EXT");
+}

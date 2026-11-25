@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `SVGLength`.
 #[derive(Debug)]
@@ -223,4 +224,40 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::svg::svg_length::Svg
       &[unit_type.refs(), value_in_specified_units.refs()].concat(),
     )
   }
+}
+
+impl crate::rust::dom::svg::svg_length::SvgLength {
+  /// `readonly SVG_LENGTHTYPE_UNKNOWN: 0` (lib.dom.d.ts line 32923).
+  pub const SVG_LENGTHTYPE_UNKNOWN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_LENGTHTYPE_UNKNOWN");
+  /// `readonly SVG_LENGTHTYPE_NUMBER: 1` (lib.dom.d.ts line 32924).
+  pub const SVG_LENGTHTYPE_NUMBER: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_LENGTHTYPE_NUMBER");
+  /// `readonly SVG_LENGTHTYPE_PERCENTAGE: 2` (lib.dom.d.ts line 32925).
+  pub const SVG_LENGTHTYPE_PERCENTAGE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_LENGTHTYPE_PERCENTAGE");
+  /// `readonly SVG_LENGTHTYPE_EMS: 3` (lib.dom.d.ts line 32926).
+  pub const SVG_LENGTHTYPE_EMS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_LENGTHTYPE_EMS");
+  /// `readonly SVG_LENGTHTYPE_EXS: 4` (lib.dom.d.ts line 32927).
+  pub const SVG_LENGTHTYPE_EXS: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_LENGTHTYPE_EXS");
+  /// `readonly SVG_LENGTHTYPE_PX: 5` (lib.dom.d.ts line 32928).
+  pub const SVG_LENGTHTYPE_PX: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_LENGTHTYPE_PX");
+  /// `readonly SVG_LENGTHTYPE_CM: 6` (lib.dom.d.ts line 32929).
+  pub const SVG_LENGTHTYPE_CM: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_LENGTHTYPE_CM");
+  /// `readonly SVG_LENGTHTYPE_MM: 7` (lib.dom.d.ts line 32930).
+  pub const SVG_LENGTHTYPE_MM: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_LENGTHTYPE_MM");
+  /// `readonly SVG_LENGTHTYPE_IN: 8` (lib.dom.d.ts line 32931).
+  pub const SVG_LENGTHTYPE_IN: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_LENGTHTYPE_IN");
+  /// `readonly SVG_LENGTHTYPE_PT: 9` (lib.dom.d.ts line 32932).
+  pub const SVG_LENGTHTYPE_PT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_LENGTHTYPE_PT");
+  /// `readonly SVG_LENGTHTYPE_PC: 10` (lib.dom.d.ts line 32933).
+  pub const SVG_LENGTHTYPE_PC: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("SVG_LENGTHTYPE_PC");
 }

@@ -1,0 +1,23 @@
+error[E0277]: the trait bound `typewright::rust::dom::webgl::web_gl_rendering_context_base::WebGlRenderingContextBase: InstanceClass` is not satisfied
+  --> tests/ui/dom/class_constant_without_a_class.rs:11:38
+   |
+11 | ... = b.class_constant(typewright::rust::dom::webgl::web_gl_rendering_context_base::WebGlRenderingContextBase::TEXTURE_2D)?;
+   |         -------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `InstanceClass` is not implemented for `typewright::rust::dom::webgl::web_gl_rendering_context_base::WebGlRenderingContextBase`
+   |         |
+   |         required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `InstanceClass`:
+             typewright::rust::dom::animation::Animation
+             typewright::rust::dom::animation::animation_effect::AnimationEffect
+             typewright::rust::dom::animation::animation_event::AnimationEvent
+             typewright::rust::dom::animation::animation_playback_event::AnimationPlaybackEvent
+             typewright::rust::dom::animation::animation_timeline::AnimationTimeline
+             typewright::rust::dom::animation::document_timeline::DocumentTimeline
+             typewright::rust::dom::animation::keyframe_effect::KeyframeEffect
+             typewright::rust::dom::animation::scroll_timeline::ScrollTimeline
+           and $N others
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::class_constant`
+  --> src/rust/block.rs
+   |
+   |   pub fn class_constant<O: crate::rust::instance_class::InstanceClass>(
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::class_constant`

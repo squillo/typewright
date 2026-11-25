@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `GeolocationPositionError`.
 #[derive(Debug)]
@@ -76,4 +77,16 @@ impl<
   > {
     self.read_member("message")
   }
+}
+
+impl crate::rust::dom::window::geolocation_position_error::GeolocationPositionError {
+  /// `readonly PERMISSION_DENIED: 1` (lib.dom.d.ts line 16640).
+  pub const PERMISSION_DENIED: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("PERMISSION_DENIED");
+  /// `readonly POSITION_UNAVAILABLE: 2` (lib.dom.d.ts line 16641).
+  pub const POSITION_UNAVAILABLE: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("POSITION_UNAVAILABLE");
+  /// `readonly TIMEOUT: 3` (lib.dom.d.ts line 16642).
+  pub const TIMEOUT: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("TIMEOUT");
 }

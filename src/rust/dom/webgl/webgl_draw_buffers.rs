@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 
 /// The DOM's `WEBGL_draw_buffers`.
 #[derive(Debug)]
@@ -20,3 +21,108 @@ impl crate::rust::ty::Ty for WebglDrawBuffers {
 }
 
 impl crate::rust::non_null::NonNull for WebglDrawBuffers {}
+
+impl crate::rust::dom::webgl::webgl_draw_buffers::WebglDrawBuffers {
+  /// `readonly COLOR_ATTACHMENT0_WEBGL: 0x8CE0` (lib.dom.d.ts line 38419).
+  pub const COLOR_ATTACHMENT0_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT0_WEBGL");
+  /// `readonly COLOR_ATTACHMENT1_WEBGL: 0x8CE1` (lib.dom.d.ts line 38420).
+  pub const COLOR_ATTACHMENT1_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT1_WEBGL");
+  /// `readonly COLOR_ATTACHMENT2_WEBGL: 0x8CE2` (lib.dom.d.ts line 38421).
+  pub const COLOR_ATTACHMENT2_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT2_WEBGL");
+  /// `readonly COLOR_ATTACHMENT3_WEBGL: 0x8CE3` (lib.dom.d.ts line 38422).
+  pub const COLOR_ATTACHMENT3_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT3_WEBGL");
+  /// `readonly COLOR_ATTACHMENT4_WEBGL: 0x8CE4` (lib.dom.d.ts line 38423).
+  pub const COLOR_ATTACHMENT4_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT4_WEBGL");
+  /// `readonly COLOR_ATTACHMENT5_WEBGL: 0x8CE5` (lib.dom.d.ts line 38424).
+  pub const COLOR_ATTACHMENT5_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT5_WEBGL");
+  /// `readonly COLOR_ATTACHMENT6_WEBGL: 0x8CE6` (lib.dom.d.ts line 38425).
+  pub const COLOR_ATTACHMENT6_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT6_WEBGL");
+  /// `readonly COLOR_ATTACHMENT7_WEBGL: 0x8CE7` (lib.dom.d.ts line 38426).
+  pub const COLOR_ATTACHMENT7_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT7_WEBGL");
+  /// `readonly COLOR_ATTACHMENT8_WEBGL: 0x8CE8` (lib.dom.d.ts line 38427).
+  pub const COLOR_ATTACHMENT8_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT8_WEBGL");
+  /// `readonly COLOR_ATTACHMENT9_WEBGL: 0x8CE9` (lib.dom.d.ts line 38428).
+  pub const COLOR_ATTACHMENT9_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT9_WEBGL");
+  /// `readonly COLOR_ATTACHMENT10_WEBGL: 0x8CEA` (lib.dom.d.ts line 38429).
+  pub const COLOR_ATTACHMENT10_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT10_WEBGL");
+  /// `readonly COLOR_ATTACHMENT11_WEBGL: 0x8CEB` (lib.dom.d.ts line 38430).
+  pub const COLOR_ATTACHMENT11_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT11_WEBGL");
+  /// `readonly COLOR_ATTACHMENT12_WEBGL: 0x8CEC` (lib.dom.d.ts line 38431).
+  pub const COLOR_ATTACHMENT12_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT12_WEBGL");
+  /// `readonly COLOR_ATTACHMENT13_WEBGL: 0x8CED` (lib.dom.d.ts line 38432).
+  pub const COLOR_ATTACHMENT13_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT13_WEBGL");
+  /// `readonly COLOR_ATTACHMENT14_WEBGL: 0x8CEE` (lib.dom.d.ts line 38433).
+  pub const COLOR_ATTACHMENT14_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT14_WEBGL");
+  /// `readonly COLOR_ATTACHMENT15_WEBGL: 0x8CEF` (lib.dom.d.ts line 38434).
+  pub const COLOR_ATTACHMENT15_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("COLOR_ATTACHMENT15_WEBGL");
+  /// `readonly DRAW_BUFFER0_WEBGL: 0x8825` (lib.dom.d.ts line 38435).
+  pub const DRAW_BUFFER0_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER0_WEBGL");
+  /// `readonly DRAW_BUFFER1_WEBGL: 0x8826` (lib.dom.d.ts line 38436).
+  pub const DRAW_BUFFER1_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER1_WEBGL");
+  /// `readonly DRAW_BUFFER2_WEBGL: 0x8827` (lib.dom.d.ts line 38437).
+  pub const DRAW_BUFFER2_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER2_WEBGL");
+  /// `readonly DRAW_BUFFER3_WEBGL: 0x8828` (lib.dom.d.ts line 38438).
+  pub const DRAW_BUFFER3_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER3_WEBGL");
+  /// `readonly DRAW_BUFFER4_WEBGL: 0x8829` (lib.dom.d.ts line 38439).
+  pub const DRAW_BUFFER4_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER4_WEBGL");
+  /// `readonly DRAW_BUFFER5_WEBGL: 0x882A` (lib.dom.d.ts line 38440).
+  pub const DRAW_BUFFER5_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER5_WEBGL");
+  /// `readonly DRAW_BUFFER6_WEBGL: 0x882B` (lib.dom.d.ts line 38441).
+  pub const DRAW_BUFFER6_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER6_WEBGL");
+  /// `readonly DRAW_BUFFER7_WEBGL: 0x882C` (lib.dom.d.ts line 38442).
+  pub const DRAW_BUFFER7_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER7_WEBGL");
+  /// `readonly DRAW_BUFFER8_WEBGL: 0x882D` (lib.dom.d.ts line 38443).
+  pub const DRAW_BUFFER8_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER8_WEBGL");
+  /// `readonly DRAW_BUFFER9_WEBGL: 0x882E` (lib.dom.d.ts line 38444).
+  pub const DRAW_BUFFER9_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER9_WEBGL");
+  /// `readonly DRAW_BUFFER10_WEBGL: 0x882F` (lib.dom.d.ts line 38445).
+  pub const DRAW_BUFFER10_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER10_WEBGL");
+  /// `readonly DRAW_BUFFER11_WEBGL: 0x8830` (lib.dom.d.ts line 38446).
+  pub const DRAW_BUFFER11_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER11_WEBGL");
+  /// `readonly DRAW_BUFFER12_WEBGL: 0x8831` (lib.dom.d.ts line 38447).
+  pub const DRAW_BUFFER12_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER12_WEBGL");
+  /// `readonly DRAW_BUFFER13_WEBGL: 0x8832` (lib.dom.d.ts line 38448).
+  pub const DRAW_BUFFER13_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER13_WEBGL");
+  /// `readonly DRAW_BUFFER14_WEBGL: 0x8833` (lib.dom.d.ts line 38449).
+  pub const DRAW_BUFFER14_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER14_WEBGL");
+  /// `readonly DRAW_BUFFER15_WEBGL: 0x8834` (lib.dom.d.ts line 38450).
+  pub const DRAW_BUFFER15_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("DRAW_BUFFER15_WEBGL");
+  /// `readonly MAX_COLOR_ATTACHMENTS_WEBGL: 0x8CDF` (lib.dom.d.ts line 38451).
+  pub const MAX_COLOR_ATTACHMENTS_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_COLOR_ATTACHMENTS_WEBGL");
+  /// `readonly MAX_DRAW_BUFFERS_WEBGL: 0x8824` (lib.dom.d.ts line 38452).
+  pub const MAX_DRAW_BUFFERS_WEBGL: crate::rust::dom_constant::DomConstant<Self> =
+    crate::rust::dom_constant::DomConstant::new("MAX_DRAW_BUFFERS_WEBGL");
+}
