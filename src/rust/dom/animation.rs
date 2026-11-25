@@ -10,6 +10,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 pub mod animation_effect;
 pub mod animation_event;
@@ -94,6 +95,13 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.finished` (lib.dom.d.ts line 3590).
+  fn finished(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::animation::Animation>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.id` (lib.dom.d.ts line 3596).
   fn id(
     &self,
@@ -245,6 +253,13 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ready` (lib.dom.d.ts line 3632).
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::animation::Animation>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.replaceState` (lib.dom.d.ts line 3638).
   fn replace_state(
     &self,
@@ -372,6 +387,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "effect", value)
+  }
+  fn finished(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::animation::Animation>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("finished")
   }
   fn id(
     &self,
@@ -536,6 +559,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "playbackRate", value)
+  }
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::animation::Animation>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ready")
   }
   fn replace_state(
     &self,

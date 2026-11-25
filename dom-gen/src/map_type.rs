@@ -4,13 +4,15 @@
 //! alias with no type parameters is what it names (`DOMHighResTimeStamp` is `number`, `WindowProxy` is `Window`);
 //! and `T | null` is `Nullable<T>` when `T` maps and is not itself nullable. A function type is the `FnN` that
 //! `map_function` gives it, and so is the name of a callback interface, through its one call signature (Scott's
-//! ruling "Map structurally": `FrameRequestCallback` is `Fn1<TsNumber, TsVoid>`). Every other type (a literal, a
-//! wider union, an array, a generic, `any`) waits for the mechanism that gives it a marker, and its member is not
-//! generated until then.
+//! ruling "Map structurally": `FrameRequestCallback` is `Fn1<TsNumber, TsVoid>`). `Promise<T>` is `Promise<V>`, with
+//! `T`'s areas, when `T` maps to `V`, and `Promise<void>` is `Promise<TsVoid>` (Scott's ruling "Spell it"). Every
+//! other type (a literal, a wider union, an array, any other generic, `any`) waits for the mechanism that gives it a
+//! marker, and its member is not generated until then.
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): a function type, and a callback interface's name, map through `map_function`; a generic alias still maps to nothing, now by its own arm; the callback test, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Spell it"): `Promise<T>` maps by its own arm, before the last; its test, appended LAST.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).
@@ -90,6 +92,25 @@ pub fn map_type(
     }
     crate::lib_type::LibType::Function(signature) => {
       crate::map_function::map_function(dom, places, signature)
+    }
+    crate::lib_type::LibType::Reference { name, arguments } if name == "Promise" => {
+      match arguments.as_slice() {
+        [crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Void)] => {
+          std::option::Option::Some(crate::mapped_type::MappedType {
+            rust: std::string::String::from(
+              "crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>",
+            ),
+            areas: std::collections::BTreeSet::new(),
+            nullable: false,
+          })
+        }
+        [value] => map_type(dom, places, value).map(|value| crate::mapped_type::MappedType {
+          rust: std::format!("crate::rust::promise::Promise<{}>", value.rust),
+          areas: value.areas,
+          nullable: false,
+        }),
+        _ => std::option::Option::None,
+      }
     }
     _ => std::option::Option::None,
   }
@@ -239,6 +260,81 @@ mod tests {
         std::option::Option::Some(std::string::String::from(
           "crate::rust::fn1::Fn1<crate::rust::ts_number::TsNumber, crate::rust::ts_void::TsVoid>"
         )),
+        std::option::Option::None,
+        std::option::Option::None,
+        std::option::Option::None,
+      ]
+    );
+  }
+
+  #[test]
+  fn a_promise_maps_to_the_promise_of_its_value_and_no_other_generic_does() {
+    // Test: `Promise<void>` maps to `Promise<TsVoid>`, `Promise<Node>` to `Promise<Node>` with `Node`'s area, and
+    // `Promise<Node | null>` to `Promise<Nullable<Node>>`, not itself nullable; `Promise<any>`, `Promise<string[]>`,
+    // a `Promise` of two arguments and `PromiseLike<string>` do not map.
+    // Justification: a promise is as typed as its value, so one whose value does not map must not map, or `then`
+    // would hand its handler a type the value does not have; a promise is never null, whatever its value; and a
+    // look-alike generic is not a promise.
+    let source = "interface Node { a: string; }\ninterface Probe { a: Promise<void>; b: Promise<Node>; c: Promise<Node | null>; d: Promise<any>; e: Promise<string[]>; f: Promise<string, number>; g: PromiseLike<string>; }\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let places = std::collections::BTreeMap::from([(
+      std::string::String::from("Node"),
+      (
+        std::string::String::from("crate::rust::dom::core::node::Node"),
+        std::option::Option::Some(std::string::String::from("core")),
+      ),
+    )]);
+    let mapped: std::vec::Vec<
+      std::option::Option<(
+        std::string::String,
+        std::vec::Vec<std::string::String>,
+        bool,
+      )>,
+    > = dom.interfaces["Probe"]
+      .members
+      .iter()
+      .map(|member| match &member.kind {
+        crate::member_kind::MemberKind::WritableProperty { ty, .. } => {
+          super::map_type(&dom, &places, ty).map(|mapped| {
+            (
+              mapped.rust,
+              mapped.areas.into_iter().collect(),
+              mapped.nullable,
+            )
+          })
+        }
+        other => std::panic!("{other:?}"),
+      })
+      .collect();
+    let some = |rust: &str, areas: &[&str]| {
+      std::option::Option::Some((
+        std::string::String::from(rust),
+        areas
+          .iter()
+          .map(|area| std::string::String::from(*area))
+          .collect(),
+        false,
+      ))
+    };
+    std::assert_eq!(
+      mapped,
+      [
+        some(
+          "crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>",
+          &[]
+        ),
+        some(
+          "crate::rust::promise::Promise<crate::rust::dom::core::node::Node>",
+          &["core"]
+        ),
+        some(
+          "crate::rust::promise::Promise<crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>",
+          &["core"]
+        ),
+        std::option::Option::None,
         std::option::Option::None,
         std::option::Option::None,
         std::option::Option::None,

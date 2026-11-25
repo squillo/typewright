@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `FileSystemDirectoryHandle`.
 #[derive(Debug)]
@@ -36,6 +37,112 @@ impl crate::rust::instance_class::InstanceClass for FileSystemDirectoryHandle {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::FileSystemDirectoryHandle,
       ),
+    )
+  }
+}
+
+/// The generated members of `FileSystemDirectoryHandle`, for every value whose type extends it. Call one by its full path
+/// (`FileSystemDirectoryHandleMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait FileSystemDirectoryHandleMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.getDirectoryHandle(name, options?)` (lib.dom.d.ts line 14633).
+  fn get_directory_handle<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>, O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::files_storage::file_system_get_directory_options::FileSystemGetDirectoryOptions>>(&self, name: &crate::rust::ex::Ex<'s, A0>, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::files_storage::file_system_directory_handle::FileSystemDirectoryHandle>>, crate::error::build_error::BuildError>;
+  /// `self.getFileHandle(name, options?)` (lib.dom.d.ts line 14639).
+  fn get_file_handle<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::files_storage::file_system_get_file_options::FileSystemGetFileOptions,
+      >,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::files_storage::file_system_file_handle::FileSystemFileHandle,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.removeEntry(name, options?)` (lib.dom.d.ts line 14645).
+  fn remove_entry<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::files_storage::file_system_remove_options::FileSystemRemoveOptions,
+      >,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::files_storage::file_system_directory_handle::FileSystemDirectoryHandle,
+    >,
+> FileSystemDirectoryHandleMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn get_directory_handle<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>, O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::files_storage::file_system_get_directory_options::FileSystemGetDirectoryOptions>>(&self, name: &crate::rust::ex::Ex<'s, A0>, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::files_storage::file_system_directory_handle::FileSystemDirectoryHandle>>, crate::error::build_error::BuildError>{
+    self.call_trailing(
+      "getDirectoryHandle",
+      std::vec![name.expr().clone()],
+      name.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn get_file_handle<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::files_storage::file_system_get_file_options::FileSystemGetFileOptions,
+      >,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::files_storage::file_system_file_handle::FileSystemFileHandle,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getFileHandle",
+      std::vec![name.expr().clone()],
+      name.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn remove_entry<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::files_storage::file_system_remove_options::FileSystemRemoveOptions,
+      >,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "removeEntry",
+      std::vec![name.expr().clone()],
+      name.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
     )
   }
 }

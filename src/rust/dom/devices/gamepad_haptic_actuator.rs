@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `GamepadHapticActuator`.
 #[derive(Debug)]
@@ -30,5 +31,94 @@ impl crate::rust::instance_class::InstanceClass for GamepadHapticActuator {
         crate::domain::ts_module::lib_class::LibClass::GamepadHapticActuator,
       ),
     )
+  }
+}
+
+/// The generated members of `GamepadHapticActuator`, for every value whose type extends it. Call one by its full path
+/// (`GamepadHapticActuatorMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GamepadHapticActuatorMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.playEffect(type_, params?)` (lib.dom.d.ts line 16476).
+  fn play_effect<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::devices::gamepad_haptic_effect_type::GamepadHapticEffectType,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::devices::gamepad_effect_parameters::GamepadEffectParameters,
+      >,
+  >(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, A0>,
+    params: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::devices::gamepad_haptics_result::GamepadHapticsResult,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.reset()` (lib.dom.d.ts line 16482).
+  fn reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::devices::gamepad_haptics_result::GamepadHapticsResult,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::devices::gamepad_haptic_actuator::GamepadHapticActuator,
+    >,
+> GamepadHapticActuatorMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn play_effect<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::devices::gamepad_haptic_effect_type::GamepadHapticEffectType,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::devices::gamepad_effect_parameters::GamepadEffectParameters,
+      >,
+  >(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, A0>,
+    params: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::devices::gamepad_haptics_result::GamepadHapticsResult,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "playEffect",
+      std::vec![type_.expr().clone()],
+      type_.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(params)],
+    )
+  }
+  fn reset(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::devices::gamepad_haptics_result::GamepadHapticsResult,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("reset", std::vec::Vec::new(), &[])
   }
 }

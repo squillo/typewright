@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `NavigationPreloadManager`.
 #[derive(Debug)]
@@ -29,6 +30,96 @@ impl crate::rust::instance_class::InstanceClass for NavigationPreloadManager {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::NavigationPreloadManager,
       ),
+    )
+  }
+}
+
+/// The generated members of `NavigationPreloadManager`, for every value whose type extends it. Call one by its full path
+/// (`NavigationPreloadManagerMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigationPreloadManagerMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.disable()` (lib.dom.d.ts line 25717).
+  fn disable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.enable()` (lib.dom.d.ts line 25723).
+  fn enable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getState()` (lib.dom.d.ts line 25729).
+  fn get_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::window::navigation_preload_state::NavigationPreloadState,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setHeaderValue(value)` (lib.dom.d.ts line 25735).
+  fn set_header_value<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    value: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::window::navigation_preload_manager::NavigationPreloadManager,
+    >,
+> NavigationPreloadManagerMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn disable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("disable", std::vec::Vec::new(), &[])
+  }
+  fn enable(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("enable", std::vec::Vec::new(), &[])
+  }
+  fn get_state(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::window::navigation_preload_state::NavigationPreloadState,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getState", std::vec::Vec::new(), &[])
+  }
+  fn set_header_value<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    value: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setHeaderValue",
+      std::vec![value.expr().clone()],
+      value.refs(),
     )
   }
 }

@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `ServiceWorkerContainer`.
 #[derive(Debug)]
@@ -146,6 +147,18 @@ pub trait ServiceWorkerContainerMembers<'s>: crate::rust::member_seal::MemberSea
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.ready` (lib.dom.d.ts line 35138).
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::workers_messaging::service_worker_registration::ServiceWorkerRegistration,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.startMessages()` (lib.dom.d.ts line 35162).
   fn start_messages(
     &self,
@@ -270,6 +283,19 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "onmessageerror", value)
+  }
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::workers_messaging::service_worker_registration::ServiceWorkerRegistration,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ready")
   }
   fn start_messages(
     &self,

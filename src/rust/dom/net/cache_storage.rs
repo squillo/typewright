@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `CacheStorage`.
 #[derive(Debug)]
@@ -29,6 +30,79 @@ impl crate::rust::instance_class::InstanceClass for CacheStorage {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::CacheStorage,
       ),
+    )
+  }
+}
+
+/// The generated members of `CacheStorage`, for every value whose type extends it. Call one by its full path
+/// (`CacheStorageMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CacheStorageMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.delete(cache_name)` (lib.dom.d.ts line 10211).
+  fn delete<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    cache_name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.has(cache_name)` (lib.dom.d.ts line 10217).
+  fn has<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    cache_name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.open(cache_name)` (lib.dom.d.ts line 10235).
+  fn open<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    cache_name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::net::cache::Cache>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::cache_storage::CacheStorage>>
+  CacheStorageMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn delete<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    cache_name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "delete",
+      std::vec![cache_name.expr().clone()],
+      cache_name.refs(),
+    )
+  }
+  fn has<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    cache_name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "has",
+      std::vec![cache_name.expr().clone()],
+      cache_name.refs(),
+    )
+  }
+  fn open<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    cache_name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::net::cache::Cache>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "open",
+      std::vec![cache_name.expr().clone()],
+      cache_name.refs(),
     )
   }
 }

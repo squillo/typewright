@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `ImageTrackList`.
 #[derive(Debug)]
@@ -43,6 +44,13 @@ pub trait ImageTrackListMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ready` (lib.dom.d.ts line 22935).
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.selectedIndex` (lib.dom.d.ts line 22941).
@@ -84,6 +92,14 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("length")
+  }
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ready")
   }
   fn selected_index(
     &self,

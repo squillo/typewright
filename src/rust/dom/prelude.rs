@@ -681,6 +681,9 @@ pub use crate::rust::dom::credentials_payments::credential_properties_output::Cr
 pub use crate::rust::dom::credentials_payments::credential_request_options::CredentialRequestOptionsMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
+pub use crate::rust::dom::credentials_payments::credentials_container::CredentialsContainerMembers;
+
+#[cfg(feature = "dom-credentials-payments")]
 pub use crate::rust::dom::credentials_payments::current_user_details_options::CurrentUserDetailsOptionsMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
@@ -1011,6 +1014,9 @@ pub use crate::rust::dom::devices::gamepad_effect_parameters::GamepadEffectParam
 pub use crate::rust::dom::devices::gamepad_event::GamepadEventMembers;
 
 #[cfg(feature = "dom-devices")]
+pub use crate::rust::dom::devices::gamepad_haptic_actuator::GamepadHapticActuatorMembers;
+
+#[cfg(feature = "dom-devices")]
 pub use crate::rust::dom::devices::midi_access::MidiAccessMembers;
 
 #[cfg(feature = "dom-devices")]
@@ -1065,10 +1071,16 @@ pub use crate::rust::dom::files_storage::file_system_create_writable_options::Fi
 pub use crate::rust::dom::files_storage::file_system_directory_entry::FileSystemDirectoryEntryMembers;
 
 #[cfg(feature = "dom-files-storage")]
+pub use crate::rust::dom::files_storage::file_system_directory_handle::FileSystemDirectoryHandleMembers;
+
+#[cfg(feature = "dom-files-storage")]
 pub use crate::rust::dom::files_storage::file_system_entry::FileSystemEntryMembers;
 
 #[cfg(feature = "dom-files-storage")]
 pub use crate::rust::dom::files_storage::file_system_file_entry::FileSystemFileEntryMembers;
+
+#[cfg(feature = "dom-files-storage")]
+pub use crate::rust::dom::files_storage::file_system_file_handle::FileSystemFileHandleMembers;
 
 #[cfg(feature = "dom-files-storage")]
 pub use crate::rust::dom::files_storage::file_system_flags::FileSystemFlagsMembers;
@@ -1086,6 +1098,9 @@ pub use crate::rust::dom::files_storage::file_system_handle::FileSystemHandleMem
 pub use crate::rust::dom::files_storage::file_system_remove_options::FileSystemRemoveOptionsMembers;
 
 #[cfg(feature = "dom-files-storage")]
+pub use crate::rust::dom::files_storage::file_system_writable_file_stream::FileSystemWritableFileStreamMembers;
+
+#[cfg(feature = "dom-files-storage")]
 pub use crate::rust::dom::files_storage::storage::StorageMembers;
 
 #[cfg(feature = "dom-files-storage")]
@@ -1096,6 +1111,9 @@ pub use crate::rust::dom::files_storage::storage_event::StorageEventMembers;
 
 #[cfg(feature = "dom-files-storage")]
 pub use crate::rust::dom::files_storage::storage_event_init::StorageEventInitMembers;
+
+#[cfg(feature = "dom-files-storage")]
+pub use crate::rust::dom::files_storage::storage_manager::StorageManagerMembers;
 
 #[cfg(feature = "dom-html")]
 pub use crate::rust::dom::html::assigned_nodes_options::AssignedNodesOptionsMembers;
@@ -1386,6 +1404,9 @@ pub use crate::rust::dom::media::input_device_info::InputDeviceInfoMembers;
 pub use crate::rust::dom::media::key_system_track_configuration::KeySystemTrackConfigurationMembers;
 
 #[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::media_capabilities::MediaCapabilitiesMembers;
+
+#[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_capabilities_decoding_info::MediaCapabilitiesDecodingInfoMembers;
 
 #[cfg(feature = "dom-media")]
@@ -1581,6 +1602,9 @@ pub use crate::rust::dom::net::body::BodyMembers;
 pub use crate::rust::dom::net::cache_query_options::CacheQueryOptionsMembers;
 
 #[cfg(feature = "dom-net")]
+pub use crate::rust::dom::net::cache_storage::CacheStorageMembers;
+
+#[cfg(feature = "dom-net")]
 pub use crate::rust::dom::net::close_event::CloseEventMembers;
 
 #[cfg(feature = "dom-net")]
@@ -1774,6 +1798,9 @@ pub use crate::rust::dom::streams::readable_stream_default_controller::ReadableS
 
 #[cfg(feature = "dom-streams")]
 pub use crate::rust::dom::streams::readable_stream_default_reader::ReadableStreamDefaultReaderMembers;
+
+#[cfg(feature = "dom-streams")]
+pub use crate::rust::dom::streams::readable_stream_generic_reader::ReadableStreamGenericReaderMembers;
 
 #[cfg(feature = "dom-streams")]
 pub use crate::rust::dom::streams::readable_stream_get_reader_options::ReadableStreamGetReaderOptionsMembers;
@@ -2445,6 +2472,9 @@ pub use crate::rust::dom::webgpu::gpu_query_set::GpuQuerySetMembers;
 pub use crate::rust::dom::webgpu::gpu_query_set_descriptor::GpuQuerySetDescriptorMembers;
 
 #[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_queue::GpuQueueMembers;
+
+#[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_render_bundle_encoder::GpuRenderBundleEncoderMembers;
 
 #[cfg(feature = "dom-webgpu")]
@@ -2458,6 +2488,9 @@ pub use crate::rust::dom::webgpu::gpu_request_adapter_options::GpuRequestAdapter
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_sampler_descriptor::GpuSamplerDescriptorMembers;
+
+#[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_shader_module::GpuShaderModuleMembers;
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_shader_module_descriptor::GpuShaderModuleDescriptorMembers;
@@ -2625,6 +2658,9 @@ pub use crate::rust::dom::window::WindowMembers;
 pub use crate::rust::dom::window::bar_prop::BarPropMembers;
 
 #[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::clipboard::ClipboardMembers;
+
+#[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::clipboard_event::ClipboardEventMembers;
 
 #[cfg(feature = "dom-window")]
@@ -2673,6 +2709,9 @@ pub use crate::rust::dom::window::lock::LockMembers;
 pub use crate::rust::dom::window::lock_info::LockInfoMembers;
 
 #[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::lock_manager::LockManagerMembers;
+
+#[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::lock_options::LockOptionsMembers;
 
 #[cfg(feature = "dom-window")]
@@ -2712,7 +2751,13 @@ pub use crate::rust::dom::window::navigation_intercept_options::NavigationInterc
 pub use crate::rust::dom::window::navigation_navigate_options::NavigationNavigateOptionsMembers;
 
 #[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::navigation_preload_manager::NavigationPreloadManagerMembers;
+
+#[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::navigation_preload_state::NavigationPreloadStateMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::navigation_result::NavigationResultMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::navigation_transition::NavigationTransitionMembers;
@@ -2722,6 +2767,9 @@ pub use crate::rust::dom::window::navigator::NavigatorMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::navigator_automation_information::NavigatorAutomationInformationMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::navigator_badge::NavigatorBadgeMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::navigator_concurrent_hardware::NavigatorConcurrentHardwareMembers;
@@ -2740,6 +2788,9 @@ pub use crate::rust::dom::window::navigator_language::NavigatorLanguageMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::navigator_locks::NavigatorLocksMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::navigator_login::NavigatorLoginMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::navigator_on_line::NavigatorOnLineMembers;
@@ -2766,6 +2817,9 @@ pub use crate::rust::dom::window::page_transition_event_init::PageTransitionEven
 pub use crate::rust::dom::window::permission_status::PermissionStatusMembers;
 
 #[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::permissions::PermissionsMembers;
+
+#[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::picture_in_picture_event::PictureInPictureEventMembers;
 
 #[cfg(feature = "dom-window")]
@@ -2788,6 +2842,9 @@ pub use crate::rust::dom::window::pop_state_event_init::PopStateEventInitMembers
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::position_options::PositionOptionsMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::scheduler::SchedulerMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::scheduler_post_task_options::SchedulerPostTaskOptionsMembers;
@@ -2821,6 +2878,9 @@ pub use crate::rust::dom::window::user_activation::UserActivationMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::visual_viewport::VisualViewportMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::wake_lock::WakeLockMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::wake_lock_sentinel::WakeLockSentinelMembers;
@@ -2860,6 +2920,9 @@ pub use crate::rust::dom::workers_messaging::notification::NotificationMembers;
 
 #[cfg(feature = "dom-workers-messaging")]
 pub use crate::rust::dom::workers_messaging::notification_options::NotificationOptionsMembers;
+
+#[cfg(feature = "dom-workers-messaging")]
+pub use crate::rust::dom::workers_messaging::push_manager::PushManagerMembers;
 
 #[cfg(feature = "dom-workers-messaging")]
 pub use crate::rust::dom::workers_messaging::push_manager_attribute::PushManagerAttributeMembers;

@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `RTCRtpSender`.
 #[derive(Debug)]
@@ -100,6 +101,31 @@ pub trait RtcRtpSenderMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getStats()` (lib.dom.d.ts line 29792).
+  fn get_stats(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::webrtc::rtc_stats_report::RtcStatsReport>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.replaceTrack(with_track)` (lib.dom.d.ts line 29798).
+  #[cfg(feature = "dom-media")]
+  fn replace_track<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::media::media_stream_track::MediaStreamTrack,
+        >,
+      >,
+  >(
+    &self,
+    with_track: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.setStreams(...streams)` (lib.dom.d.ts line 29810).
   #[cfg(feature = "dom-media")]
   fn set_streams(
@@ -179,6 +205,37 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_rtp_send
     crate::error::build_error::BuildError,
   > {
     self.read_member("transport")
+  }
+  fn get_stats(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::webrtc::rtc_stats_report::RtcStatsReport>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getStats", std::vec::Vec::new(), &[])
+  }
+  #[cfg(feature = "dom-media")]
+  fn replace_track<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::media::media_stream_track::MediaStreamTrack,
+        >,
+      >,
+  >(
+    &self,
+    with_track: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "replaceTrack",
+      std::vec![with_track.expr().clone()],
+      with_track.refs(),
+    )
   }
   #[cfg(feature = "dom-media")]
   fn set_streams(

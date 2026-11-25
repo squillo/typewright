@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `LockManager`.
 #[derive(Debug)]
@@ -30,5 +31,40 @@ impl crate::rust::instance_class::InstanceClass for LockManager {
         crate::domain::ts_module::lib_class::LibClass::LockManager,
       ),
     )
+  }
+}
+
+/// The generated members of `LockManager`, for every value whose type extends it. Call one by its full path
+/// (`LockManagerMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait LockManagerMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.query()` (lib.dom.d.ts line 23491).
+  fn query(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::window::lock_manager_snapshot::LockManagerSnapshot,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::lock_manager::LockManager>>
+  LockManagerMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn query(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::window::lock_manager_snapshot::LockManagerSnapshot,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("query", std::vec::Vec::new(), &[])
   }
 }

@@ -15,8 +15,16 @@
 //!
 //! A file's (c)-2 members line and its (c)-3, FnN, dictionaries and literal enums lines are derived from its text as
 //! those mechanisms left it: the marker with its earlier items (`MemberCode::earlier`), without the members of the
-//! optional and rest arguments and index reads mechanisms. Those two mechanisms' own lines, `trailing_line` and
-//! `index_line`, are derived from all of it (Scott's ruling "Earlier lines on earlier text").
+//! optional and rest arguments, index reads and Promise spelling mechanisms. The constants line and those two
+//! mechanisms' own lines, `trailing_line` and `index_line`, are derived from its text as they left it: the marker with
+//! its items without the members that name a promise (`MemberCode::before_promise`), its constants with them (Scott's
+//! rulings "Earlier lines on earlier text" and "Out of every earlier line").
+//!
+//! A generated class's statics (its class reads) and the globals an interface declares (`class_and_global_items`)
+//! end its marker file, after its constants. The lines named above are derived without them, and the
+//! `promise_line`, `class_read_line` and `global_line` from the whole file; a dictionary file carries the
+//! `promise_line` of its items. An area module's eponym is its whole text, with its earlier text and its text before
+//! promises for the lines read from them.
 //!
 //! Every dictionary a script can build, and every string-literal type, has a file of its own too, placed by
 //! `dictionary_areas` in one call: with the declarations that mention it when they agree, in the core otherwise. A
@@ -33,6 +41,8 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): every literal type (`literal_aliases`) is a marker while the buildable dictionaries are found, is placed in the same call as the dictionaries, so one that went to the core for want of a referrer has no say (Scott's ruling "Apply rule 5"), and gets a file of its Rust enum (`render_literal_enum`, `render_literal_enum_doc`); a dictionary that holds a literal type says `Ty::widens` (`widening_dictionaries`, Scott's ruling "Annotate the const"); a dictionary the literal types made buildable is NEW with them; and a marker file, dictionary file and area module that name a literal type, or a dictionary the literal types made buildable or moved, carry the `literal_enum_line`.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): a marker file ends with its constants (`MemberCode::constants`) and carries the `constant_line`.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped", "Plain Ex, like TsArray" and "Earlier lines on earlier text"): a marker file and an area module carry the `trailing_line` and the `index_line` of their items, and derive their (c)-2, (c)-3, FnN, dictionaries and literal enums lines from their earlier text; a test, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals): a marker file holds its class reads and globals (`class_and_global_items`) after its member code and constants, and the earlier lines and the constants, optional and rest arguments and index reads lines are derived without them; a marker file and an area module carry the `promise_line`, `class_read_line` and `global_line` of their whole text, and a dictionary file the `promise_line`.
+//! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): a marker file's constants, optional-and-rest and index lines, and an area module's optional-and-rest and index lines, are derived from the text before promises (`MemberCode::before_promise`), which the eponym carries too; the earlier lines read `earlier`, which no longer holds a member that names a promise; so the class reads and globals stay out of those lines as the doc says.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names`, the area table `table` and the `exclusions`.
@@ -233,9 +243,16 @@ pub fn area_files(
       };
       let items = text(members);
       let earlier = text(earlier_members);
+      let prior = text(code.before_promise.get(*name));
+      let whole = items.clone()
+        + code
+          .class_and_global_items
+          .get(*name)
+          .map(std::string::String::as_str)
+          .unwrap_or_default();
       let file = crate::fold_member_name::fold_member_name(name);
       if file == module {
-        eponym = std::option::Option::Some((items, earlier));
+        eponym = std::option::Option::Some((whole, earlier, prior));
         altered |= earlier_members.is_some();
         continue;
       }
@@ -256,7 +273,7 @@ pub fn area_files(
             name,
             &rust,
             line,
-            "",
+            crate::promise_line::promise_line(&items),
             "//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings \"Enum is the marker\" and \"N prefix, Empty\"): NEW, generated: a dictionary a script can build now that its members' literal types map, with its reads and its builder.\n",
           )
         } else if dictionaries.contains(*name) {
@@ -269,7 +286,8 @@ pub fn area_files(
                 &items,
                 &literal_enum_paths,
                 widening.contains(*name),
-              )),
+              )
+              + crate::promise_line::promise_line(&items)),
             "//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings \"Plan's builder\", \"Read trait\", \"Extends edges\" and \"Skip unmapped\"): NEW, generated.\n",
           )
         } else {
@@ -281,11 +299,14 @@ pub fn area_files(
             &(later
               + crate::dictionary_line::dictionary_line(&earlier, &dictionary_paths)
               + crate::literal_enum_line::literal_enum_line(&earlier, &literal_enum_paths, false)
-              + crate::constant_line::constant_line(&items)
-              + crate::trailing_line::trailing_line(&items)
-              + crate::index_line::index_line(&items)),
+              + crate::constant_line::constant_line(&prior)
+              + crate::trailing_line::trailing_line(&prior)
+              + crate::index_line::index_line(&prior)
+              + crate::promise_line::promise_line(&whole)
+              + crate::class_read_line::class_read_line(&whole)
+              + crate::global_line::global_line(&whole)),
           )
-        } + &items,
+        } + &whole,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names
@@ -310,9 +331,9 @@ pub fn area_files(
         altered = true;
       }
     }
-    let (eponym_items, eponym_earlier) = eponym
+    let (eponym_items, eponym_earlier, eponym_prior) = eponym
       .as_ref()
-      .map(|(items, earlier)| (items.as_str(), earlier.as_str()))
+      .map(|(items, earlier, prior)| (items.as_str(), earlier.as_str(), prior.as_str()))
       .unwrap_or_default();
     let listing: std::string::String = names
       .iter()
@@ -326,14 +347,17 @@ pub fn area_files(
       crate::render_area_module::render_area_module(
         area,
         &own_modules,
-        eponym.as_ref().map(|(items, _)| items.as_str()),
+        eponym.as_ref().map(|(items, _, _)| items.as_str()),
         altered,
         &(std::string::String::from(crate::assignable_line::assignable_line(eponym_earlier))
           + crate::function_line::function_line(eponym_earlier)
           + crate::dictionary_line::dictionary_line(&listing, &dictionary_paths)
           + crate::literal_enum_line::literal_enum_line(&listing, &literal_enum_paths, false)
-          + crate::trailing_line::trailing_line(eponym_items)
-          + crate::index_line::index_line(eponym_items)),
+          + crate::trailing_line::trailing_line(eponym_prior)
+          + crate::index_line::index_line(eponym_prior)
+          + crate::promise_line::promise_line(eponym_items)
+          + crate::class_read_line::class_read_line(eponym_items)
+          + crate::global_line::global_line(eponym_items)),
       ),
     ));
     files.extend(own_files);
@@ -534,6 +558,91 @@ mod tests {
       ]
       .iter()
       .all(|named| html.contains(named)),
+      "{html}"
+    );
+  }
+
+  #[test]
+  fn a_member_that_names_a_promise_claims_no_earlier_or_optional_line() {
+    // Test: `Probe` (core, line 2) keeps its earlier read `id` and gains `ready()` and `load(x?)`, both returning a
+    // promise: its history is the (c)-2 members line and the promise line, with no optional and rest arguments line.
+    // `Waiting` (core, line 3), whose call takes a `string` (`Assignable`) and an optional argument and returns a
+    // promise, and whose index read gives one, has the promise line alone: no (c)-2, (c)-3, optional and rest
+    // arguments or index reads line. The area module of `html`, whose eponym `Html` has only such a call and such an
+    // index read, has the promise line alone too.
+    // Justification: no mechanism before Promise spelling generated those members, so a line derived from them would
+    // claim an edit that mechanism never made (Scott's ruling "Out of every earlier line"); and a file Promise
+    // spelling did change must say so.
+    let source = "declare var d: D;\ninterface Probe { readonly id: string; ready(): Promise<void>; load(x?: number): Promise<void>; }\ninterface Waiting { load(token: string, x?: number): Promise<void>; [index: number]: Promise<void>; }\ninterface Html { done(token: string, x?: number): Promise<void>; [index: number]: Promise<void>; }\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let table = match crate::read_area_table::read_area_table(
+      "[[area]]\nname = \"core\"\nnames = [\"Probe\", \"Waiting\"]\n\n[[area]]\nname = \"html\"\nnames = [\"Html\"]\n",
+    ) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let rust_names = ["Probe", "Waiting", "Html"]
+      .into_iter()
+      .map(|lib| {
+        (
+          std::string::String::from(lib),
+          std::string::String::from(lib),
+        )
+      })
+      .collect();
+    let lines: std::vec::Vec<&str> = source.lines().collect();
+    let generated = match super::area_files(
+      &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),
+      &dom,
+      &lines,
+      &crate::hand_surface::HandSurface::default(),
+      &rust_names,
+      &table,
+      &exclusions,
+    ) {
+      std::result::Result::Ok(generated) => generated,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let file = |path: &str| {
+      generated
+        .files
+        .iter()
+        .find(|(written, _)| written == path)
+        .map(|(_, text)| text.clone())
+        .unwrap_or_default()
+    };
+    let promise = crate::promise_line::promise_line("crate::rust::promise::Promise<");
+    let probe = file("src/rust/dom/core/probe.rs");
+    std::assert!(
+      probe.starts_with(&crate::render_marker_doc::render_marker_doc(
+        "Probe", "Probe", 2, true, promise,
+      )) && probe.contains("fn ready(")
+        && probe.contains("fn load<"),
+      "{probe}"
+    );
+    let waiting = file("src/rust/dom/core/waiting.rs");
+    std::assert!(
+      waiting.starts_with(&crate::render_marker_doc::render_marker_doc(
+        "Waiting", "Waiting", 3, false, promise,
+      )) && waiting.contains("crate::rust::assignable::Assignable<"),
+      "{waiting}"
+    );
+    let html = file("src/rust/dom/html.rs");
+    std::assert!(
+      html.starts_with(&crate::render_area_module::render_area_module(
+        "html",
+        &[],
+        std::option::Option::None,
+        false,
+        promise,
+      )) && html.contains("fn done<"),
       "{html}"
     );
   }

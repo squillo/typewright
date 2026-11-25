@@ -34,6 +34,7 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): `literal_enum` declared, appended LAST, with `dom-core`: a DOM string-literal type's values.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): `dom_constant` declared, appended LAST, with `dom-core`: a DOM type's constant, read by name from its class or a value.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's ruling "Given or None"): `optional_arg` and `optional_parts` declared, appended LAST, with `dom-core`: what a generated member's optional parameter takes (`&value` or `None`), and, sealed, the parts it passes on.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's ruling "Class handle"): `class_of` declared, appended LAST, with `dom-core`: the class of a DOM type as a value, whose statics its generated class reads offer.
 
 pub mod any_function;
 pub mod block;
@@ -134,3 +135,7 @@ pub mod dom_constant;
 pub mod optional_arg;
 #[cfg(feature = "dom-core")]
 pub(crate) mod optional_parts;
+// PRD-875-EXT TW-7 (c) class reads (2026-11-23), the class of a DOM type as a value, appended LAST; like
+// `literal_enum`, it is present exactly when a generated class read is.
+#[cfg(feature = "dom-core")]
+pub mod class_of;

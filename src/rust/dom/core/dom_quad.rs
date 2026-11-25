@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 
 /// The DOM's `DOMQuad`.
 #[derive(Debug)]
@@ -116,5 +117,45 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::dom_quad::DomQ
     crate::error::build_error::BuildError,
   > {
     self.call_method("getBounds", std::vec::Vec::new(), &[])
+  }
+}
+
+// The statics of `DOMQuad`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<'s, crate::rust::class_of::ClassOf<crate::rust::dom::core::dom_quad::DomQuad>>
+{
+  /// `self.fromQuad(other?)` (lib.dom.d.ts line 11941).
+  pub fn from_quad<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::core::dom_quad_init::DomQuadInit>,
+  >(
+    &self,
+    other: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_quad::DomQuad>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "fromQuad",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(other)],
+    )
+  }
+  /// `self.fromRect(other?)` (lib.dom.d.ts line 11947).
+  pub fn from_rect<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::core::dom_rect_init::DomRectInit>,
+  >(
+    &self,
+    other: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_quad::DomQuad>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "fromRect",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(other)],
+    )
   }
 }

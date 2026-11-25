@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `PushManager`.
 #[derive(Debug)]
@@ -29,6 +30,67 @@ impl crate::rust::instance_class::InstanceClass for PushManager {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::PushManager,
       ),
+    )
+  }
+}
+
+/// The generated members of `PushManager`, for every value whose type extends it. Call one by its full path
+/// (`PushManagerMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PushManagerMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.getSubscription()` (lib.dom.d.ts line 28734).
+  fn get_subscription(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::workers_messaging::push_subscription::PushSubscription,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.permissionState(options?)` (lib.dom.d.ts line 28740).
+  fn permission_state<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::workers_messaging::push_subscription_options_init::PushSubscriptionOptionsInit>>(&self, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::core::permission_state::PermissionState>>, crate::error::build_error::BuildError>;
+  /// `self.subscribe(options?)` (lib.dom.d.ts line 28746).
+  fn subscribe<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::workers_messaging::push_subscription_options_init::PushSubscriptionOptionsInit>>(&self, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::workers_messaging::push_subscription::PushSubscription>>, crate::error::build_error::BuildError>;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::workers_messaging::push_manager::PushManager>,
+> PushManagerMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn get_subscription(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::workers_messaging::push_subscription::PushSubscription,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getSubscription", std::vec::Vec::new(), &[])
+  }
+  fn permission_state<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::workers_messaging::push_subscription_options_init::PushSubscriptionOptionsInit>>(&self, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::core::permission_state::PermissionState>>, crate::error::build_error::BuildError>{
+    self.call_trailing(
+      "permissionState",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn subscribe<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::workers_messaging::push_subscription_options_init::PushSubscriptionOptionsInit>>(&self, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::workers_messaging::push_subscription::PushSubscription>>, crate::error::build_error::BuildError>{
+    self.call_trailing(
+      "subscribe",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
     )
   }
 }

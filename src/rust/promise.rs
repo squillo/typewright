@@ -1,13 +1,17 @@
 //! `Promise<T>`: TypeScript's `Promise<T>`, and its one handled-rejection form.
 //!
-//! `ts_type` is `None` (the model has no generic type). `catch` is offered for `Promise<void>` with a
-//! `() => void` handler only, the form whose result type is exactly `Promise<void>`; a wider
-//! `catch` needs a union result and is a later addition.
+//! `ts_type` is `Promise<T>` when `T` has a spelling and `None` when it has none (Scott's ruling "Spell it"), so a
+//! promise is annotated exactly when its value can be. `then` is offered for every `Promise<T>` with a
+//! `(value: T) => void` handler only (Scott's ruling "Exact `then`"); its result is exactly `Promise<void>`, the
+//! promise `catch` is offered on. `catch` is offered for `Promise<void>` with a `() => void` handler only, the form
+//! whose result type is exactly `Promise<void>`. A wider `then` or `catch` needs a value-returning arrow or a union
+//! result and is a later addition. A promise never `widens` (`Ty`'s default): it is never an object or array literal.
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `catch` for `Promise<void>`.
 //! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): the same annotation-contract test.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's rulings "Spell it" and "Exact `then`"): `ts_type` spells `Promise<T>` from `T`'s spelling; `then`, appended LAST; the spelling test is re-pinned by the first ruling and renamed for what it now pins; the `then` tests, appended LAST.
 
 /// `Promise<T>`.
 #[derive(Debug)]
@@ -17,7 +21,7 @@ impl<T: crate::rust::ty::Ty> crate::rust::seal::Seal for Promise<T> {}
 
 impl<T: crate::rust::ty::Ty> crate::rust::ty::Ty for Promise<T> {
   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::None
+    <T as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::promise)
   }
 }
 
@@ -36,17 +40,118 @@ impl<'s> crate::rust::ex::Ex<'s, Promise<crate::rust::ts_void::TsVoid>> {
   }
 }
 
+impl<'s, T: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, Promise<T>> {
+  /// `self.then(on_fulfilled)`: `on_fulfilled` runs with the promise's value once it is fulfilled. The handler is
+  /// exactly `(value: T) => void` (Scott's ruling "Exact `then`"), so the result is a `Promise<void>`, which `catch`
+  /// handles.
+  pub fn then(
+    &self,
+    on_fulfilled: &crate::rust::ex::Ex<'s, crate::rust::fn1::Fn1<T, crate::rust::ts_void::TsVoid>>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      crate::domain::ts_module::host_member::PROMISE_THEN,
+      std::vec![on_fulfilled.expr().clone()],
+      on_fulfilled.refs(),
+    )
+  }
+}
+
 #[cfg(test)]
 mod tests {
   #[test]
-  fn the_marker_has_no_spelling_so_a_parameter_of_it_is_refused_as_unannotatable() {
-    // Test: the marker reports no spelling.
-    // Justification: an annotation is always derived, never guessed: a type the model cannot spell must
-    // read `None` so that declaring a parameter of it fails as `Unannotatable` and forces a model
-    // addition. A marker that silently claimed a spelling would print a type TypeScript never checked.
+  fn a_promise_spells_its_value_type_and_an_unspelled_value_spells_nothing() {
+    // Test: `Promise<TsVoid>` spells `Promise<void>` and `Promise<TsNumber>` `Promise<number>`; `Promise<EventTarget>`,
+    // whose value has no spelling, reports none.
+    // Justification: an annotation is always derived, never guessed. A promise is spelled from its value's spelling
+    // (Scott's ruling "Spell it"), so a promise of a type the model cannot spell must still read `None`, and declaring
+    // a parameter of it must still fail as `Unannotatable`. A marker that claimed a spelling would print a type
+    // TypeScript never checked.
     std::assert_eq!(
       <super::Promise<crate::rust::ts_void::TsVoid> as crate::rust::ty::Ty>::ts_type(),
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::promise(
+        crate::domain::ts_module::types::TsType::Void
+      ))
+    );
+    std::assert_eq!(
+      <super::Promise<crate::rust::ts_number::TsNumber> as crate::rust::ty::Ty>::ts_type(),
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::promise(
+        crate::domain::ts_module::types::TsType::Number
+      ))
+    );
+    std::assert_eq!(
+      <super::Promise<crate::rust::event_target::EventTarget> as crate::rust::ty::Ty>::ts_type(),
       std::option::Option::None
+    );
+  }
+
+  #[test]
+  fn then_hands_its_handler_the_value_and_gives_the_promise_catch_handles()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `document.exitPictureInPicture()`'s `then` with a `(done: void): void` arrow, then `catch` with the
+    // swallow handler, prints the chained call as one statement.
+    // Justification: `then` is one member call on the promise whose argument is the arrow it was given, and its
+    // result is the `Promise<void>` that `catch` is offered on; a wrong member name or a dropped argument would print
+    // a script that compiles and does something else.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let exited = b.document().exit_picture_in_picture()?;
+        let done = b.void_arrow1::<crate::rust::ts_void::TsVoid, _>("done", |_, _| {
+          std::result::Result::Ok(())
+        })?;
+        let swallow = b.void_arrow(|_| std::result::Result::Ok(()))?;
+        b.run(&exited.then(&done)?.catch(&swallow)?)
+      },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).ts(),
+      "(function () {\n  document.exitPictureInPicture().then((done: void): void => {}).catch((): void => {});\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_then_handler_that_reads_a_closed_declaration_is_refused() {
+    // Test: an arrow built in an `if` body that reads the body's `x`, kept and passed to `then` after the body closed,
+    // makes the statement `OutOfScope` naming `x`.
+    // Justification: `then` must carry its handler's reads into the call it builds, or a handler could close over a
+    // name that no longer exists where the promise settles.
+    let built = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let yes = b.boolean(true);
+        let mut escaped = std::option::Option::None;
+        b.if_(&yes, |h| {
+          let one = h.number(1.0);
+          let x = h.constant("x", &one)?;
+          escaped = std::option::Option::Some(h.void_arrow1::<crate::rust::ts_void::TsVoid, _>(
+            "done",
+            |inner, _done| {
+              inner.run(&x)?;
+              std::result::Result::Ok(())
+            },
+          )?);
+          std::result::Result::Ok(())
+        })?;
+        match escaped {
+          std::option::Option::Some(handler) => {
+            let exited = b.document().exit_picture_in_picture()?;
+            b.run(&exited.then(&handler)?)
+          }
+          std::option::Option::None => std::result::Result::Ok(()),
+        }
+      },
+    );
+    std::assert_eq!(
+      built,
+      std::result::Result::Err(crate::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("x"),
+      })
     );
   }
 }

@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `WritableStreamDefaultWriter`.
 #[derive(Debug)]
@@ -37,6 +38,13 @@ impl crate::rust::instance_class::InstanceClass for WritableStreamDefaultWriter 
 /// The generated members of `WritableStreamDefaultWriter`, for every value whose type extends it. Call one by its full path
 /// (`WritableStreamDefaultWriterMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait WritableStreamDefaultWriterMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.closed` (lib.dom.d.ts line 41883).
+  fn closed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.desiredSize` (lib.dom.d.ts line 41889).
   fn desired_size(
     &self,
@@ -44,11 +52,39 @@ pub trait WritableStreamDefaultWriterMembers<'s>: crate::rust::member_seal::Memb
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber>>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.ready` (lib.dom.d.ts line 41895).
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.abort()` (lib.dom.d.ts line 41901); it does not take `reason?` yet.
+  fn abort(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.close()` (lib.dom.d.ts line 41907).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.releaseLock()` (lib.dom.d.ts line 41913).
   fn release_lock(
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.write()` (lib.dom.d.ts line 41919); it does not take `chunk?` yet.
+  fn write(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
     crate::error::build_error::BuildError,
   >;
 }
@@ -60,6 +96,14 @@ impl<
     >,
 > WritableStreamDefaultWriterMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn closed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("closed")
+  }
   fn desired_size(
     &self,
   ) -> std::result::Result<
@@ -68,6 +112,30 @@ impl<
   > {
     self.read_member("desiredSize")
   }
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ready")
+  }
+  fn abort(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("abort", std::vec::Vec::new(), &[])
+  }
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
+  }
   fn release_lock(
     &self,
   ) -> std::result::Result<
@@ -75,5 +143,13 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("releaseLock", std::vec::Vec::new(), &[])
+  }
+  fn write(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("write", std::vec::Vec::new(), &[])
   }
 }

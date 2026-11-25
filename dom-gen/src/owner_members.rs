@@ -14,6 +14,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Re-pin the two"): a method with optional or rest parameters is offered, its required parameters mapped as before and its trailing ones taken by `trailing_parameters`; the first test's expected list gains `tail` and `maybe_arg`, and the waiting-shapes test's gains `tail`, by that ruling; the trailing call's test, appended LAST.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): a number index signature whose type maps and is not nullable is an index read, after the named members; the first test's match names the variant; the index tests, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): a method's shape and types, its trailing parameters included, are mapped by `map_call`, where the rule moved whole so the class reads and the globals share it; no rule and no expected value changes.
 
 /// The members of the interface `owner` of `dom` to generate, in the file's order, given the file's `lines`, the
 /// `exclusions` and the marker `places` (as `map_type` takes them).
@@ -117,58 +118,17 @@ pub fn owner_members(
     }
     if let [(signature, false)] = methods.as_slice()
       && !excluded(&exclusions.call, name)
-      && signature.type_parameters.is_empty()
-      && signature.this.is_none()
-      && signature.parameters.len() <= 6
+      && let std::option::Option::Some((parameters, returns, trailing)) =
+        crate::map_call::map_call(dom, places, signature)
     {
-      let (required, after) = signature.parameters.split_at(
-        signature
-          .parameters
-          .iter()
-          .take_while(|parameter| !parameter.optional && !parameter.rest)
-          .count(),
-      );
-      let parameters: std::option::Option<
-        std::vec::Vec<(std::string::String, crate::mapped_type::MappedType)>,
-      > = required
-        .iter()
-        .map(|parameter| {
-          map(&parameter.ty).map(|ty| {
-            (
-              crate::fold_member_name::fold_member_name(&parameter.name),
-              ty,
-            )
-          })
-        })
-        .collect();
-      let returns = match &signature.returns {
-        crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Void) => {
-          std::option::Option::Some(crate::mapped_type::MappedType {
-            rust: std::string::String::from("crate::rust::ts_void::TsVoid"),
-            areas: std::collections::BTreeSet::new(),
-            nullable: false,
-          })
-        }
-        other => map(other),
-      };
-      if let (
-        std::option::Option::Some(parameters),
-        std::option::Option::Some(returns),
-        std::option::Option::Some(trailing),
-      ) = (
+      generated.push(crate::generated_member::GeneratedMember::Call {
+        rust: rust.clone(),
+        dom: std::string::String::from(name),
         parameters,
         returns,
-        crate::trailing_parameters::trailing_parameters(dom, places, after),
-      ) {
-        generated.push(crate::generated_member::GeneratedMember::Call {
-          rust: rust.clone(),
-          dom: std::string::String::from(name),
-          parameters,
-          returns,
-          line,
-          trailing,
-        });
-      }
+        line,
+        trailing,
+      });
     }
   }
   for member in &interface.members {

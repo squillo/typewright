@@ -12,6 +12,9 @@
 //! Optional and rest arguments: an optional argument is `&value` or `None`, `undefined` holding the place of one left
 //! out before a later one, and a rest argument a slice. Index reads: `[index: number]: T` is `index(&i)`, read as
 //! `T | undefined`.
+//! Promise: a member that gives a promise is read, and its `then` takes a handler of the promise's value. Class reads:
+//! a class's statics are read and called off `Block::class_of`. Globals: a global is a `Block` method that asks
+//! `Has<Dom>` unless every place has it, and a worker's script reaches the ones it has.
 //!
 //! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
@@ -30,6 +33,7 @@
 //! - 2026-11-23T17:59:38Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): the annotated `const`s' test, appended LAST, writing `member_literal_const` to the oracle's corpus.
 //! - 2026-11-24T16:08:33Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): the constants' test, appended LAST, writing `member_constants` to the oracle's corpus.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Exact rest slice" and "Plain Ex, like TsArray"): the optional, rest and index tests, appended LAST, writing `member_optional`, `member_rest` and `member_index` to the oracle's corpus.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals): the promise, class read and global tests, appended LAST, writing `member_promise`, `member_promise_call`, `member_class_reads`, `member_globals` and (labelled `worker`) `member_globals_worker` to the oracle's corpus.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -60,6 +64,10 @@ extern crate typewright as _;
 // Every test here writes its program to the corpus the independent oracle verifies.
 #[cfg(feature = "dom-all")]
 mod corpus;
+// The worker's globals are written with their environment's label, as `typed_script.rs` writes its places' scripts.
+#[cfg(feature = "dom-all")]
+#[path = "corpus/environment.rs"]
+mod corpus_environment;
 
 /// The member trait program's TypeScript projection, byte for byte.
 #[cfg(feature = "dom-all")]
@@ -1104,6 +1112,274 @@ fn an_index_read_is_maybe_undefined_until_guarded()
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), INDEX_TS);
   let (typescript, javascript) = corpus::emit("member_index", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The promise member's program, byte for byte.
+#[cfg(feature = "dom-all")]
+const PROMISE_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof Animation)) {
+      return;
+    }
+    target.finished.then((done: Animation): void => {
+      const name = done.id;
+    }).catch((): void => {});
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_promise_member_is_read_and_its_then_takes_a_handler_of_its_value()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: on a click target narrowed to the generated `Animation`, `AnimationMembers::finished` reads `finished`, a
+  // `Promise<Animation>`. Its `then` takes a `void_arrow1` over `Animation` whose body reads the value's `id`, and
+  // `catch` handles the `Promise<void>` that `then` gives; the chain prints as one statement.
+  // Justification: `finished` is `Promise<Animation>` in lib.dom.d.ts and maps to `Promise<Animation>` (Scott's
+  // ruling "Spell it"). `then` hands its handler that value, so the handler is exactly `Fn1<Animation, TsVoid>`
+  // (Scott's ruling "Exact `then`"), and its result is the promise the swallow handler is offered on.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let animation =
+            h.guard_instance_of::<_, typewright::rust::dom::animation::Animation>(&target)?;
+          let finished = typewright::rust::dom::animation::AnimationMembers::finished(&*animation)?;
+          let done = h.void_arrow1::<typewright::rust::dom::animation::Animation, _>(
+            "done",
+            |inner, done| {
+              let name = typewright::rust::dom::animation::AnimationMembers::id(&**done)?;
+              inner.constant("name", &name)?;
+              std::result::Result::Ok(())
+            },
+          )?;
+          let swallow = h.void_arrow(|_| std::result::Result::Ok(()))?;
+          h.run(&finished.then(&done)?.catch(&swallow)?)
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), PROMISE_TS);
+  let (typescript, javascript) = corpus::emit("member_promise", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The promise call's program, byte for byte.
+#[cfg(feature = "dom-all")]
+const PROMISE_CALL_TS: &str = r#"(function () {
+  document.hasStorageAccess().then((granted: boolean): void => {
+    const allowed = granted;
+  }).catch((): void => {});
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_call_that_gives_a_promise_is_settled_with_then_and_catch()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `DocumentMembers::has_storage_access`, a call giving `Promise<boolean>`, is settled with `then` over a
+  // `void_arrow1` of `TsBoolean` and `catch`, printing the chain as one statement.
+  // Justification: a call's return maps as a read's type does, so `Promise<boolean>` is `Promise<TsBoolean>` and its
+  // handler is annotated `boolean`, the type TypeScript infers for the value.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      let access =
+        typewright::rust::dom::core::document::DocumentMembers::has_storage_access(&*document)?;
+      let granted = b.void_arrow1::<typewright::rust::ts_boolean::TsBoolean, _>(
+        "granted",
+        |inner, granted| {
+          inner.constant("allowed", granted)?;
+          std::result::Result::Ok(())
+        },
+      )?;
+      let swallow = b.void_arrow(|_| std::result::Result::Ok(()))?;
+      b.run(&access.then(&granted)?.catch(&swallow)?)
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), PROMISE_CALL_TS);
+  let (typescript, javascript) = corpus::emit("member_promise_call", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The class reads' program, byte for byte.
+#[cfg(feature = "dom-all")]
+const CLASS_READS_TS: &str = r#"(function () {
+  const signal = AbortSignal.timeout(5000);
+  const playable = MediaRecorder.isTypeSupported('video/webm');
+  const offWindow = MediaSource.canConstructInDedicatedWorker;
+  URL.revokeObjectURL('blob:null/0');
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_classs_statics_are_read_and_called_off_its_class()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: in a page, `class_of` gives `AbortSignal`, `MediaRecorder`, `MediaSource` and `URL`. Their generated
+  // statics `timeout(5000)`, `isTypeSupported('video/webm')`, `canConstructInDedicatedWorker` (a read) and
+  // `revokeObjectURL(...)` (a `void` call, run as a statement) print as member reads and calls on the class's name.
+  // Justification: a static is a member of the constructor object, so it must print on the class name and nowhere
+  // else. `URL`'s marker is `Url`, so the class read must print the lib name, not the Rust one.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let ms = b.number(5000.0);
+      let signal = b
+        .class_of::<typewright::rust::dom::core::abort_signal::AbortSignal>()?
+        .timeout(&ms)?;
+      b.constant("signal", &signal)?;
+      let webm = b.string("video/webm");
+      let playable = b
+        .class_of::<typewright::rust::dom::media::media_recorder::MediaRecorder>()?
+        .is_type_supported(&webm)?;
+      b.constant("playable", &playable)?;
+      let off_window = b
+        .class_of::<typewright::rust::dom::media::media_source::MediaSource>()?
+        .can_construct_in_dedicated_worker()?;
+      b.constant("offWindow", &off_window)?;
+      let blob = b.string("blob:null/0");
+      let revoked = b
+        .class_of::<typewright::rust::dom::net::url::Url>()?
+        .revoke_object_url(&blob)?;
+      b.run(&revoked)
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), CLASS_READS_TS);
+  let (typescript, javascript) = corpus::emit("member_class_reads", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The page globals' program, byte for byte.
+#[cfg(feature = "dom-all")]
+const GLOBALS_TS: &str = r#"(function () {
+  const agent = navigator.userAgent;
+  const wide = innerWidth;
+  queueMicrotask((): void => {
+    const encoded = btoa('typewright');
+  });
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_global_is_a_block_method_that_reads_or_calls_its_name()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: in a page, `navigator` (a `Navigator`, whose `NavigatorIdMembers::user_agent` reads `userAgent`) and
+  // `innerWidth` are read, and `queueMicrotask` is called with a `void_arrow` whose body calls `btoa`; each prints its
+  // bare global name.
+  // Justification: a global is its name, read or called, with no receiver. `navigator` is a DOM value and so asks
+  // `Has<Dom>`, which a page has. `queueMicrotask`'s `VoidFunction` maps structurally to `Fn0<TsVoid>`, so the arrow
+  // is its exact argument.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let navigator = b.navigator()?;
+      let agent =
+        typewright::rust::dom::window::navigator_id::NavigatorIdMembers::user_agent(&navigator)?;
+      b.constant("agent", &agent)?;
+      let wide = b.inner_width()?;
+      b.constant("wide", &wide)?;
+      let task = b.void_arrow(|inner| {
+        let text = inner.string("typewright");
+        let encoded = inner.btoa(&text)?;
+        inner.constant("encoded", &encoded)?;
+        std::result::Result::Ok(())
+      })?;
+      let queued = b.queue_microtask(&task)?;
+      b.run(&queued)
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), GLOBALS_TS);
+  let (typescript, javascript) = corpus::emit("member_globals", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The worker globals' program, byte for byte.
+#[cfg(feature = "dom-all")]
+const GLOBALS_WORKER_TS: &str = r#"(function () {
+  const secure = isSecureContext;
+  queueMicrotask((): void => {
+    const decoded = atob('dHc=');
+  });
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn a_workers_script_reaches_the_globals_every_place_has_and_the_audit_admits_them_everywhere()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a `Script::worker_iife` reads `isSecureContext` and calls `queueMicrotask` with an arrow that calls `atob`,
+  // all DOM-free members of `WindowOrWorkerGlobalScope`. The module passes the capability audit for a page, a
+  // content script, a service worker and a worker, and is written with its `worker` label.
+  // Justification: these globals ask no `Has<Dom>` (Scott's ruling "DOM unless shared"), so a worker's block, which
+  // lacks it, compiles them. That is sound only if every place really has them: the audit admits them in all four,
+  // and the labelled pair lets the oracle check them against `lib.webworker`.
+  let module = typewright::rust::script::Script::worker_iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let secure = b.is_secure_context()?;
+      b.constant("secure", &secure)?;
+      let task = b.void_arrow(|inner| {
+        let text = inner.string("dHc=");
+        let decoded = inner.atob(&text)?;
+        inner.constant("decoded", &decoded)?;
+        std::result::Result::Ok(())
+      })?;
+      let queued = b.queue_microtask(&task)?;
+      b.run(&queued)
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), GLOBALS_WORKER_TS);
+  let port = typewright::adapters::chromium_scripting::ChromiumScripting;
+  for environment in [
+    typewright::domain::environment::target_environment::Environment::Page,
+    typewright::domain::environment::target_environment::Environment::ContentScript,
+    typewright::domain::environment::target_environment::Environment::ServiceWorker,
+    typewright::domain::environment::target_environment::Environment::Worker,
+  ] {
+    std::assert!(
+      typewright::domain::environment::audit::audit(&module, environment, &port).is_ok(),
+      "{environment:?}"
+    );
+  }
+  let (typescript, javascript) = corpus_environment::emit_for_environment(
+    "member_globals_worker",
+    &module,
+    typewright::domain::environment::target_environment::Environment::Worker,
+    &port,
+  )?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

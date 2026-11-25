@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `CSSStyleSheet`.
 #[derive(Debug)]
@@ -81,6 +82,17 @@ pub trait CssStyleSheetMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.replace(text)` (lib.dom.d.ts line 9881).
+  fn replace<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    text: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::css::css_style_sheet::CssStyleSheet>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.replaceSync(text)` (lib.dom.d.ts line 9887).
   fn replace_sync<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
@@ -139,6 +151,18 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_style_sheet
       rule.refs(),
       [crate::rust::optional_parts::OptionalParts::parts(index)],
     )
+  }
+  fn replace<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    text: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::css::css_style_sheet::CssStyleSheet>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("replace", std::vec![text.expr().clone()], text.refs())
   }
   fn replace_sync<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,

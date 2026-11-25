@@ -5,6 +5,8 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 
 /// The DOM's `ImageDecoder`.
 #[derive(Debug)]
@@ -44,6 +46,13 @@ pub trait ImageDecoderMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.completed` (lib.dom.d.ts line 22835).
+  fn completed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.tracks` (lib.dom.d.ts line 22841).
   fn tracks(
     &self,
@@ -65,6 +74,24 @@ pub trait ImageDecoderMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.decode(options?)` (lib.dom.d.ts line 22859).
+  fn decode<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::image_decode_options::ImageDecodeOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::media::image_decode_result::ImageDecodeResult,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.reset()` (lib.dom.d.ts line 22865).
   fn reset(
     &self,
@@ -84,6 +111,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::image_decoder
     crate::error::build_error::BuildError,
   > {
     self.read_member("complete")
+  }
+  fn completed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("completed")
   }
   fn tracks(
     &self,
@@ -109,6 +144,30 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::image_decoder
   > {
     self.call_method("close", std::vec::Vec::new(), &[])
   }
+  fn decode<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::image_decode_options::ImageDecodeOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::media::image_decode_result::ImageDecodeResult,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "decode",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
   fn reset(
     &self,
   ) -> std::result::Result<
@@ -116,5 +175,30 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::image_decoder
     crate::error::build_error::BuildError,
   > {
     self.call_method("reset", std::vec::Vec::new(), &[])
+  }
+}
+
+// The statics of `ImageDecoder`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<crate::rust::dom::media::image_decoder::ImageDecoder>,
+  >
+{
+  /// `self.isTypeSupported(type_)` (lib.dom.d.ts line 22876).
+  pub fn is_type_supported<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isTypeSupported",
+      std::vec![type_.expr().clone()],
+      type_.refs(),
+    )
   }
 }

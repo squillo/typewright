@@ -11,6 +11,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::document::Document
@@ -583,6 +584,20 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::core::tree_walker::TreeWalker>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.exitFullscreen()` (lib.dom.d.ts line 13066).
+  fn exit_fullscreen(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.exitPictureInPicture()` (lib.dom.d.ts line 13072).
+  fn exit_picture_in_picture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.exitPointerLock()` (lib.dom.d.ts line 13078).
   fn exit_pointer_lock(
     &self,
@@ -616,6 +631,20 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.hasStorageAccess()` (lib.dom.d.ts line 13130).
+  fn has_storage_access(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.requestStorageAccess()` (lib.dom.d.ts line 13176).
+  fn request_storage_access(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.startViewTransition()` (lib.dom.d.ts line 13182); it does not take `callback_options?` yet.
@@ -1252,6 +1281,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
       )],
     )
   }
+  fn exit_fullscreen(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("exitFullscreen", std::vec::Vec::new(), &[])
+  }
+  fn exit_picture_in_picture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("exitPictureInPicture", std::vec::Vec::new(), &[])
+  }
   fn exit_pointer_lock(
     &self,
   ) -> std::result::Result<
@@ -1296,6 +1341,22 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
     crate::error::build_error::BuildError,
   > {
     self.call_method("hasFocus", std::vec::Vec::new(), &[])
+  }
+  fn has_storage_access(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("hasStorageAccess", std::vec::Vec::new(), &[])
+  }
+  fn request_storage_access(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("requestStorageAccess", std::vec::Vec::new(), &[])
   }
   #[cfg(feature = "dom-animation")]
   fn start_view_transition(

@@ -10,6 +10,7 @@
 //! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 #[cfg(feature = "dom-html")]
 impl crate::rust::extends::Extends<crate::rust::dom::html::html_media_element::HtmlMediaElement>
@@ -271,6 +272,19 @@ pub trait HtmlVideoElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.requestPictureInPicture()` (lib.dom.d.ts line 21776).
+  #[cfg(feature = "dom-window")]
+  fn request_picture_in_picture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::window::picture_in_picture_window::PictureInPictureWindow,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.requestVideoFrameCallback(callback)` (lib.dom.d.ts line 21782).
   fn request_video_frame_callback<
     A0: crate::rust::assignable::Assignable<
@@ -501,6 +515,20 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::html_video_element::HtmlV
     crate::error::build_error::BuildError,
   > {
     self.call_method("getVideoPlaybackQuality", std::vec::Vec::new(), &[])
+  }
+  #[cfg(feature = "dom-window")]
+  fn request_picture_in_picture(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::window::picture_in_picture_window::PictureInPictureWindow,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("requestPictureInPicture", std::vec::Vec::new(), &[])
   }
   fn request_video_frame_callback<
     A0: crate::rust::assignable::Assignable<

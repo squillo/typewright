@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `MediaStreamTrack`.
 #[derive(Debug)]
@@ -191,6 +192,19 @@ pub trait MediaStreamTrackMembers<'s>: crate::rust::member_seal::MemberSeal {
       's,
       crate::rust::dom::media::media_stream_track_state::MediaStreamTrackState,
     >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.applyConstraints(constraints?)` (lib.dom.d.ts line 24764).
+  fn apply_constraints<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+      >,
+  >(
+    &self,
+    constraints: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.getCapabilities()` (lib.dom.d.ts line 24776).
@@ -398,6 +412,27 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("readyState")
+  }
+  fn apply_constraints<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+      >,
+  >(
+    &self,
+    constraints: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "applyConstraints",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        constraints,
+      )],
+    )
   }
   fn get_capabilities(
     &self,

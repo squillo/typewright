@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 
 /// The DOM's `HTMLScriptElement`.
 #[derive(Debug)]
@@ -431,5 +432,24 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "type", value)
+  }
+}
+
+// The statics of `HTMLScriptElement`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<crate::rust::dom::html::html_script_element::HtmlScriptElement>,
+  >
+{
+  /// `self.supports(type_)` (lib.dom.d.ts line 20470).
+  pub fn supports<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("supports", std::vec![type_.expr().clone()], type_.refs())
   }
 }

@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 
 /// The DOM's `AbortSignal`.
 #[derive(Debug)]
@@ -129,5 +130,37 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::abort_signal::
     crate::error::build_error::BuildError,
   > {
     self.call_method("throwIfAborted", std::vec::Vec::new(), &[])
+  }
+}
+
+// The statics of `AbortSignal`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<crate::rust::dom::core::abort_signal::AbortSignal>,
+  >
+{
+  /// `self.abort()` (lib.dom.d.ts line 3416); it does not take `reason?` yet.
+  pub fn abort(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::abort_signal::AbortSignal>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("abort", std::vec::Vec::new(), &[])
+  }
+  /// `self.timeout(milliseconds)` (lib.dom.d.ts line 3428).
+  pub fn timeout<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
+    &self,
+    milliseconds: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::abort_signal::AbortSignal>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "timeout",
+      std::vec![milliseconds.expr().clone()],
+      milliseconds.refs(),
+    )
   }
 }

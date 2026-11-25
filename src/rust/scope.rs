@@ -4,7 +4,10 @@
 //! (no re-declaration, no shadowing), and refuses a statement that reads a declaration whose scope
 //! has closed. The root frame declares the seven ambient globals the typed scripts model: `document`,
 //! `globalThis`, `Reflect`, `Function`, `Object`, `Map` and `Number`. They are declarations with ids, not
-//! free names, so none can be re-declared or shadowed. The brand `'s` ties every handle to this scope's script.
+//! free names, so none can be re-declared or shadowed. A global the script reads by its name joins them on its
+//! first read (`ambient`): a class (`instanceof C`, `C.timeout(..)`) or, with `dom-core`, a generated global of
+//! lib.dom.d.ts (`innerWidth`). The read is refused while one of the script's own declarations holds the name, and
+//! from then on the name cannot be declared either. The brand `'s` ties every handle to this scope's script.
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
@@ -19,6 +22,7 @@
 //!   declares `Number` as well (the checked slot calls `Number.isInteger`), last, with `number_ref`; the ambient test
 //!   names it.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads and gated globals, on Scott's rulings "Reserve read class names" and "Read holds the name"): `ambients`, a field appended LAST, and `ambient`, appended LAST: a global read by its name (a class, a generated global) is declared in the root frame on its first read, and refused while the script's own declaration holds the name; their tests, appended LAST.
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {
@@ -31,6 +35,9 @@ pub(crate) struct Scope<'s> {
   object: crate::rust::decl_ref::DeclRef,
   map: crate::rust::decl_ref::DeclRef,
   number: crate::rust::decl_ref::DeclRef,
+  /// The globals read by their names so far (a class, a generated global), each declared in the root frame by its
+  /// first read.
+  ambients: std::vec::Vec<crate::rust::decl_ref::DeclRef>,
 }
 
 impl<'s> Scope<'s> {
@@ -70,6 +77,7 @@ impl<'s> Scope<'s> {
       object: crate::rust::decl_ref::DeclRef::new(ids[4], object),
       map: crate::rust::decl_ref::DeclRef::new(ids[5], map),
       number: crate::rust::decl_ref::DeclRef::new(ids[6], number),
+      ambients: std::vec::Vec::new(),
     })
   }
 
@@ -189,6 +197,36 @@ impl<'s> Scope<'s> {
     self.next = self.next.saturating_add(1);
     id
   }
+
+  /// A read of the global `candidate` by its name: a class (`instanceof C`, `C.timeout(..)`, `C.NAME`) or a generated
+  /// global of lib.dom.d.ts (`innerWidth`). Its first read declares it in the root frame, and every later read is that
+  /// declaration, so once it is read the script cannot declare the name in any frame. Refused as `Redeclared` while
+  /// one of the script's own declarations holds the name, since the name would then read that declaration and not
+  /// the global.
+  pub(crate) fn ambient(
+    &mut self,
+    candidate: &str,
+  ) -> std::result::Result<crate::rust::decl_ref::DeclRef, crate::error::build_error::BuildError>
+  {
+    let name = crate::domain::js_literal::js_ident::JsIdent::new(candidate)?;
+    if let std::option::Option::Some(global) =
+      self.ambients.iter().find(|global| *global.name() == name)
+    {
+      return std::result::Result::Ok(global.clone());
+    }
+    if self.frames.iter().any(|frame| frame.holds_name(&name)) {
+      return std::result::Result::Err(crate::error::build_error::BuildError::Redeclared {
+        ident: std::string::String::from(candidate),
+      });
+    }
+    let id = self.allocate();
+    if let std::option::Option::Some(root) = self.frames.first_mut() {
+      root.declare(id, name.clone());
+    }
+    let global = crate::rust::decl_ref::DeclRef::new(id, name);
+    self.ambients.push(global.clone());
+    std::result::Result::Ok(global)
+  }
 }
 
 #[cfg(test)]
@@ -290,5 +328,64 @@ mod tests {
     let mut scope = script_scope();
     std::assert!(scope.pop_frame().is_empty());
     std::assert!(scope.declare("document").is_err());
+  }
+
+  #[test]
+  fn a_name_read_as_a_global_is_declared_by_its_first_read_and_is_the_same_declaration_after()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a read of `Element` inside an inner frame is the root read's declaration; that frame cannot declare
+    // `Element`; after the frame closes the read is still in scope; and the root cannot declare `Element` either.
+    // Justification: a global read by its name (a class, a generated global) is one binding wherever it is read, and
+    // it lives in the root, so a read inside an arrow stays valid after the arrow's frame closes. A script declaration
+    // of the name after a read would turn the read into a read of that declaration (Scott's rulings "Reserve read
+    // class names" and "Read holds the name").
+    let mut scope = script_scope();
+    let first = scope.ambient("Element")?;
+    scope.push_frame();
+    let inner = scope.ambient("Element")?;
+    std::assert_eq!(
+      scope.declare("Element"),
+      std::result::Result::Err(crate::error::build_error::BuildError::Redeclared {
+        ident: std::string::String::from("Element"),
+      })
+    );
+    scope.pop_frame();
+    std::assert_eq!(first, inner);
+    std::assert_eq!(scope.check(&[first]), std::result::Result::Ok(()));
+    std::assert_eq!(
+      scope.declare("Element"),
+      std::result::Result::Err(crate::error::build_error::BuildError::Redeclared {
+        ident: std::string::String::from("Element"),
+      })
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_global_whose_name_the_script_holds_is_refused_and_one_it_released_is_not()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: with `origin` declared, reading the global `origin` is `Redeclared`; `inner`, declared in a frame that
+    // has closed, reads as a global; and `document`, a root ambient, cannot be read through `ambient`.
+    // Justification: a name the script's own declaration holds would read that declaration, not the global, so
+    // printing it as the global would be a lie; a released name is free again, as `declare` treats it.
+    let mut scope = script_scope();
+    scope.declare("origin")?;
+    std::assert_eq!(
+      scope.ambient("origin").err(),
+      std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+        ident: std::string::String::from("origin"),
+      })
+    );
+    scope.push_frame();
+    scope.declare("inner")?;
+    scope.pop_frame();
+    scope.ambient("inner")?;
+    std::assert_eq!(
+      scope.ambient("document").err(),
+      std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+        ident: std::string::String::from("document"),
+      })
+    );
+    std::result::Result::Ok(())
   }
 }

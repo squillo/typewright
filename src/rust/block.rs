@@ -7,11 +7,18 @@
 //! type; the early-return guards exist only in a `void` block, so `return;` can never contradict a
 //! signature.
 //!
+//! A global the script reads by its name holds that name from its first read: a class (`instanceof C`, `class_of`,
+//! `class_constant`) and, with `dom-core`, a generated global (`innerWidth`). The script cannot declare the name
+//! afterwards, and a read while one of the script's own declarations holds it is `Redeclared`, since the name would
+//! read that declaration (Scott's rulings "Reserve read class names" and "Read holds the name"). The printed bytes
+//! are those of a plain read.
+//!
 //! The type `At` is where the script runs (TW-10 E3): every block of a script carries the place its `Script`
-//! constructor fixed, and `document` exists only where `At: Has<Dom>`. Every DOM value the typed layer can hold
-//! (an element, an event, a node list) is reached from `document`, so that one bound keeps the DOM out of a
-//! service worker's or a worker's script: a compile error, not a `ReferenceError` at run time. A builder that
-//! yields a DOM value without `document` must ask `Has<Dom>` itself.
+//! constructor fixed, and `document` exists only where `At: Has<Dom>`. A DOM value the typed layer can hold (an
+//! element, an event, a node list) is reached from `document`, from a class (`class_of`) or from a generated
+//! global, and each of those asks `Has<Dom>`, so the DOM stays out of a service worker's or a worker's script: a
+//! compile error, not a `ReferenceError` at run time. A global every place has that yields no DOM value (`atob`,
+//! `isSecureContext`) asks nothing. A builder that yields a DOM value without `document` must ask `Has<Dom>` itself.
 //!
 //! Narrowing is a statement, not a cast: `guard_instance_of` and `guard_not_null` push the
 //! `if (...) { return; }` TypeScript itself narrows on, and hand back a NEW handle of the narrowed
@@ -39,6 +46,8 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): `literal`, appended LAST with `dom-core`: a literal type's value as an expression.
 //! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): `constant` annotates a `const` whose value is an object or array literal of a type that `widens`, so TypeScript keeps a literal type it holds; `array`'s doc says so.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): `class_constant`, appended LAST with `dom-core`: a DOM constant read from its owner's class (`Node.ELEMENT_NODE`); its tests are in `dom_constant.rs`, beside the type, as `literal`'s are in `literal_enum.rs`.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's rulings "Class handle", "DOM for now" and "Reserve read class names"): `class_of` (a class as a `ClassOf<C>`, asking `Has<Dom>`, with `dom-core`) and the private `read_class`, appended LAST; `if_instance_of`, `guard_instance_of`, `guard_instance_of_or` and `class_constant` read their class through `read_class`, which holds the class's name (`Scope::ambient`), so the script's own declaration of it, before or after, is `Redeclared`; `class_constant` takes `&mut self` for that; no printed byte changes; the doc says so and the E3 paragraph names the class; their tests, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals, on Scott's rulings "DOM unless shared" and "Read holds the name"): the crate-private `global_read` and `global_call` that the generated globals end in, appended LAST with `dom-core`; the E3 paragraph names the globals; their tests, appended LAST.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -100,7 +109,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     std::result::Result::Ok(crate::rust::ex::Ex::from_parts(call, refs))
   }
 
-  /// `if (subject instanceof C) { body }`: `body` gets `subject` as a `C`, in its own scope only.
+  /// `if (subject instanceof C) { body }`: `body` gets `subject` as a `C`, in its own scope only. The class read holds
+  /// `C`'s name (`read_class`).
   pub fn if_instance_of<P, C, F>(
     &mut self,
     subject: &crate::rust::var::Var<'s, crate::rust::nullable::Nullable<P>>,
@@ -118,7 +128,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     let test = crate::domain::ts_module::expr::Expr::binary(
       crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
       subject.expr().clone(),
-      <C as crate::rust::instance_class::InstanceClass>::class_read(),
+      self.read_class::<C>()?,
     );
     let name = subject.name().clone();
     let (consequent, free) = self.framed(|me| {
@@ -982,15 +992,16 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// `Owner.NAME`: the constant `constant` read from its owner's global class, as a number:
   /// `class_constant(Node::ELEMENT_NODE)` is `Node.ELEMENT_NODE` (Scott's ruling "Read by name"). The owner must have
   /// a class (`InstanceClass`); a constant of a mixin or a WebGL extension, which has none, is read from a value with
-  /// `DomConstant::of`. It reads nothing the script declares.
+  /// `DomConstant::of`. It reads nothing the script declares, and the class read holds the owner's name
+  /// (`read_class`; Scott's ruling "Reserve read class names").
   ///
   /// # Errors
   ///
-  /// None for a generated constant, whose name is a plain identifier: the error is the member-name check every
-  /// member read makes.
+  /// `Redeclared` while one of the script's own declarations holds the owner's name. Otherwise none for a generated
+  /// constant, whose name is a plain identifier: the error is the member-name check every member read makes.
   #[cfg(feature = "dom-core")]
   pub fn class_constant<O: crate::rust::instance_class::InstanceClass>(
-    &self,
+    &mut self,
     constant: crate::rust::dom_constant::DomConstant<O>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
@@ -998,11 +1009,82 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   > {
     let name = crate::domain::ts_module::member_name::MemberName::new(constant.name())?;
     std::result::Result::Ok(crate::rust::ex::Ex::from_parts(
-      crate::domain::ts_module::expr::Expr::member(
-        <O as crate::rust::instance_class::InstanceClass>::class_read(),
-        name,
-      ),
+      crate::domain::ts_module::expr::Expr::member(self.read_class::<O>()?, name),
       std::vec::Vec::new(),
+    ))
+  }
+
+  /// The class `C` itself, printed as its name (`AbortSignal`): the value on which `C`'s generated class reads, its
+  /// statics, are offered (`ClassOf`). A class is a DOM value, so it asks `Has<Dom>`, as `document` does (Scott's
+  /// rulings "Class handle" and "DOM for now"). The read holds `C`'s name (`read_class`).
+  ///
+  /// # Errors
+  ///
+  /// `Redeclared` while one of the script's own declarations holds `C`'s name.
+  #[cfg(feature = "dom-core")]
+  pub fn class_of<C: crate::rust::instance_class::InstanceClass>(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::class_of::ClassOf<C>>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(
+      self.read_class::<C>()?,
+      std::vec::Vec::new(),
+    ))
+  }
+
+  /// The read of `C`'s global class, printed as its DOM name (`instanceof C`, `C.timeout(..)`, `C.NAME`). It holds
+  /// that name as a global's first read holds its own (`Scope::ambient`; Scott's ruling "Reserve read class names"):
+  /// afterwards the script cannot declare the name, and a read while one of the script's own declarations holds it
+  /// is `Redeclared`, since the name would read that declaration and not the class. The name is declared in the
+  /// root frame, which never closes, so the read carries no ref. Every `InstanceClass` reads a DOM interface
+  /// (`Expr::DomClass`), and that interface's text is the name it holds.
+  fn read_class<C: crate::rust::instance_class::InstanceClass>(
+    &mut self,
+  ) -> std::result::Result<
+    crate::domain::ts_module::expr::Expr,
+    crate::error::build_error::BuildError,
+  > {
+    let read = <C as crate::rust::instance_class::InstanceClass>::class_read();
+    if let crate::domain::ts_module::expr::Expr::DomClass(interface) = &read {
+      self.scope.ambient(interface.text())?;
+    }
+    std::result::Result::Ok(read)
+  }
+
+  /// The global `name` of lib.dom.d.ts, typed `T`; only the generated globals call this. The read holds the name as a
+  /// class read does (`Scope::ambient`): afterwards the script cannot declare it, and a read while one of the
+  /// script's own declarations holds it is `Redeclared` (Scott's ruling "Read holds the name"). The name lives in the
+  /// root frame, which never closes, so the read carries no ref.
+  #[cfg(feature = "dom-core")]
+  pub(crate) fn global_read<T: crate::rust::ty::Ty>(
+    &mut self,
+    name: &str,
+  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {
+    let global = self.scope.ambient(name)?;
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::ident(global.name().clone()),
+      std::vec::Vec::new(),
+    ))
+  }
+
+  /// `name(args)`: the global function `name` of lib.dom.d.ts, called with `args` (which read `arg_refs`), typed
+  /// `T`. Only the generated globals call this. Its name is read as `global_read` reads one.
+  #[cfg(feature = "dom-core")]
+  pub(crate) fn global_call<T: crate::rust::ty::Ty>(
+    &mut self,
+    name: &str,
+    args: std::vec::Vec<crate::domain::ts_module::expr::Expr>,
+    arg_refs: &[crate::rust::decl_ref::DeclRef],
+  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {
+    let callee = self.global_read::<crate::rust::any_function::AnyFunction>(name)?;
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::call(callee.expr().clone(), args),
+      arg_refs.to_vec(),
     ))
   }
 }
@@ -1019,7 +1101,7 @@ impl<'s, 'b, At: crate::rust::place::Place> Block<'s, 'b, crate::rust::ts_void::
   /// `if (!(subject instanceof C)) { return; }`, then `subject` as a `C`.
   ///
   /// `C` must be a subtype of the type `subject` may hold, so the test can only narrow. The handle
-  /// returned reads the same name and is valid in this block only.
+  /// returned reads the same name and is valid in this block only. The class read holds `C`'s name (`read_class`).
   pub fn guard_instance_of<P, C>(
     &mut self,
     subject: &crate::rust::var::Var<'s, crate::rust::nullable::Nullable<P>>,
@@ -1032,7 +1114,7 @@ impl<'s, 'b, At: crate::rust::place::Place> Block<'s, 'b, crate::rust::ts_void::
       crate::domain::ts_module::expr::Expr::binary(
         crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
         subject.expr().clone(),
-        <C as crate::rust::instance_class::InstanceClass>::class_read(),
+        self.read_class::<C>()?,
       ),
     );
     self.push_early_return(test, subject.refs())?;
@@ -1064,7 +1146,7 @@ impl<'s, 'b, At: crate::rust::place::Place> Block<'s, 'b, crate::rust::ts_void::
       crate::domain::ts_module::expr::Expr::binary(
         crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
         subject.expr().clone(),
-        <C as crate::rust::instance_class::InstanceClass>::class_read(),
+        self.read_class::<C>()?,
       ),
     );
     let test = crate::domain::ts_module::expr::Expr::binary(
@@ -1829,6 +1911,271 @@ mod tests {
           std::option::Option::Some(arrow) => {
             b.constant("late", &arrow)?;
             std::result::Result::Ok(())
+          }
+          std::option::Option::None => std::result::Result::Ok(()),
+        }
+      },
+    );
+    std::assert_eq!(
+      built,
+      std::result::Result::Err(crate::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("x"),
+      })
+    );
+  }
+
+  #[test]
+  fn a_class_read_holds_its_name_in_the_root_so_the_script_cannot_declare_it_after()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a guard to `HTMLElement` inside an arrow, an `if_instance_of` to `HTMLVideoElement` and a
+    // `guard_instance_of_or` to `Element` print as plain class reads; afterwards, with the arrow closed, declaring any
+    // of the three class names in the root is `Redeclared` naming it.
+    // Justification: `instanceof C` reads whatever `C` names where it runs, so a script `const C` the read can see,
+    // declared after it, would make the test read the script's value or throw in its temporal dead zone. Each form
+    // holds its class's name in the root frame (Scott's ruling "Reserve read class names"), which no frame's closing
+    // releases, and the printed bytes are those of a plain class read.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let selector = b.string("a");
+        let document = b.document();
+        let looked_up = document.query_selector(&selector)?;
+        let found = b.constant("found", &looked_up)?;
+        let task = b.void_arrow(|inner| {
+          let _ = inner.guard_instance_of::<_, crate::rust::html_element::HtmlElement>(&found)?;
+          std::result::Result::Ok(())
+        })?;
+        b.constant("task", &task)?;
+        b.if_instance_of::<_, crate::rust::html_video_element::HtmlVideoElement, _>(
+          &found,
+          |h, _| {
+            let two = h.number(2.0);
+            h.constant("two", &two)?;
+            std::result::Result::Ok(())
+          },
+        )?;
+        let no = b.boolean(false);
+        let _ = b.guard_instance_of_or::<_, crate::rust::element::Element, _>(&found, |_| {
+          std::result::Result::Ok(no)
+        })?;
+        let one = b.number(1.0);
+        for class in ["HTMLElement", "HTMLVideoElement", "Element"] {
+          std::assert_eq!(
+            b.constant(class, &one).err(),
+            std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+              ident: std::string::String::from(class),
+            })
+          );
+        }
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).ts(),
+      "(function () {\n  const found = document.querySelector('a');\n  const task = (): void => {\n    if (!(found instanceof HTMLElement)) {\n      return;\n    }\n  };\n  if (found instanceof HTMLVideoElement) {\n    const two = 2;\n  }\n  if (!(found instanceof Element) || false) {\n    return;\n  }\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_class_read_while_the_script_holds_the_class_name_is_refused_by_each_narrowing()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: with `Element`, `HTMLElement` and `HTMLVideoElement` declared, `guard_instance_of` to `Element`,
+    // `if_instance_of` to `HTMLElement` and `guard_instance_of_or` to `HTMLVideoElement` are each `Redeclared` naming
+    // their class, and none of them prints a statement.
+    // Justification: there each class name reads the script's constant, a number, so `found instanceof Element` would
+    // throw a `TypeError` at run time. The read is refused where it is built (Scott's ruling "Reserve read class
+    // names"), as a declaration of a held name is, and a refused narrowing must leave no half-built test behind.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let selector = b.string("a");
+        let document = b.document();
+        let looked_up = document.query_selector(&selector)?;
+        let found = b.constant("found", &looked_up)?;
+        let one = b.number(1.0);
+        for class in ["Element", "HTMLElement", "HTMLVideoElement"] {
+          b.constant(class, &one)?;
+        }
+        let refused = |class: &str| {
+          std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+            ident: std::string::String::from(class),
+          })
+        };
+        std::assert_eq!(
+          b.guard_instance_of::<_, crate::rust::element::Element>(&found)
+            .err(),
+          refused("Element")
+        );
+        std::assert_eq!(
+          b.if_instance_of::<_, crate::rust::html_element::HtmlElement, _>(&found, |_, _| {
+            std::result::Result::Ok(())
+          })
+          .err(),
+          refused("HTMLElement")
+        );
+        let no = b.boolean(false);
+        std::assert_eq!(
+          b.guard_instance_of_or::<_, crate::rust::html_video_element::HtmlVideoElement, _>(
+            &found,
+            |_| { std::result::Result::Ok(no) }
+          )
+          .err(),
+          refused("HTMLVideoElement")
+        );
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).ts(),
+      "(function () {\n  const found = document.querySelector('a');\n  const Element = 1;\n  const HTMLElement = 1;\n  const HTMLVideoElement = 1;\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[cfg(feature = "dom-core")]
+  #[test]
+  fn a_class_and_the_scripts_own_declaration_of_its_name_refuse_each_other_in_either_order()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `const AbortSignal = 1;` then `class_of::<AbortSignal>()` is `Redeclared` naming `AbortSignal`. In a second
+    // script, `class_of::<AbortSignal>()` twice, each held in a `const`, prints both, and then `const AbortSignal = 1;`
+    // is `Redeclared`.
+    // Justification: `AbortSignal.timeout(..)` reads whatever `AbortSignal` names where it runs, so the script's own
+    // `AbortSignal`, before or after the read, would be the receiver instead of the class. The class's name is held
+    // from its first read, and a second read is the same held name, not a clash with the first (Scott's ruling
+    // "Reserve read class names").
+    let refused = || {
+      std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+        ident: std::string::String::from("AbortSignal"),
+      })
+    };
+    let held_first = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let one = b.number(1.0);
+        b.constant("AbortSignal", &one)?;
+        let _ = b.class_of::<crate::rust::dom::core::abort_signal::AbortSignal>()?;
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert_eq!(held_first.err(), refused());
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let class = b.class_of::<crate::rust::dom::core::abort_signal::AbortSignal>()?;
+        b.constant("signals", &class)?;
+        let again = b.class_of::<crate::rust::dom::core::abort_signal::AbortSignal>()?;
+        b.constant("again", &again)?;
+        let one = b.number(1.0);
+        std::assert_eq!(b.constant("AbortSignal", &one).err(), refused());
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).ts(),
+      "(function () {\n  const signals = AbortSignal;\n  const again = AbortSignal;\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[cfg(feature = "dom-core")]
+  #[test]
+  fn a_global_reads_and_calls_its_bare_name_and_holds_it_against_a_later_declaration()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `global_read` of `innerWidth` prints the bare name, twice; `global_call` of `btoa` with one argument
+    // prints `btoa('tw')`; once `innerWidth` is read, declaring it is `Redeclared`.
+    // Justification: a global is its bare name in the script, and the name is the global only while no declaration
+    // of the script's own holds it; a later `const innerWidth` would make the earlier reads read the constant, in its
+    // temporal dead zone.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let wide = b.global_read::<crate::rust::ts_number::TsNumber>("innerWidth")?;
+        b.constant("wide", &wide)?;
+        let text = b.string("tw");
+        let encoded = b.global_call::<crate::rust::ts_string::TsString>(
+          "btoa",
+          std::vec![text.expr().clone()],
+          text.refs(),
+        )?;
+        b.constant("encoded", &encoded)?;
+        let again = b.global_read::<crate::rust::ts_number::TsNumber>("innerWidth")?;
+        b.constant("again", &again)?;
+        std::assert_eq!(
+          b.constant("innerWidth", &again).err(),
+          std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+            ident: std::string::String::from("innerWidth"),
+          })
+        );
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).ts(),
+      "(function () {\n  const wide = innerWidth;\n  const encoded = btoa('tw');\n  const again = innerWidth;\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[cfg(feature = "dom-core")]
+  #[test]
+  fn a_global_read_where_the_script_declared_its_name_is_refused() {
+    // Test: after `const origin = 1;`, reading the global `origin` is refused as `Redeclared` naming `origin`.
+    // Justification: `origin` there reads the script's constant, so a `TsString` read of the global would be typed
+    // as a value the name does not hold.
+    let built = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let one = b.number(1.0);
+        b.constant("origin", &one)?;
+        let _ = b.global_read::<crate::rust::ts_string::TsString>("origin")?;
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert_eq!(
+      built,
+      std::result::Result::Err(crate::error::build_error::BuildError::Redeclared {
+        ident: std::string::String::from("origin"),
+      })
+    );
+  }
+
+  #[cfg(feature = "dom-core")]
+  #[test]
+  fn a_global_call_carries_its_arguments_reads() {
+    // Test: an arrow built in an `if` body that reads the body's `x`, kept and passed to the global `queueMicrotask`
+    // after the body closed, is refused as `OutOfScope` naming `x`.
+    // Justification: a global call must carry its arguments' reads into its statement, or a queued task could close
+    // over a name that no longer exists when it runs.
+    let built = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let yes = b.boolean(true);
+        let mut escaped = std::option::Option::None;
+        b.if_(&yes, |h| {
+          let one = h.number(1.0);
+          let x = h.constant("x", &one)?;
+          escaped = std::option::Option::Some(h.void_arrow(|inner| {
+            inner.run(&x)?;
+            std::result::Result::Ok(())
+          })?);
+          std::result::Result::Ok(())
+        })?;
+        match escaped {
+          std::option::Option::Some(task) => {
+            let queued = b.global_call::<crate::rust::ts_void::TsVoid>(
+              "queueMicrotask",
+              std::vec![task.expr().clone()],
+              task.refs(),
+            )?;
+            b.run(&queued)
           }
           std::option::Option::None => std::result::Result::Ok(()),
         }

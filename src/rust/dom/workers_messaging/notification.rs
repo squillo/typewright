@@ -8,6 +8,8 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 
 /// The DOM's `Notification`.
 #[derive(Debug)]
@@ -405,5 +407,56 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("close", std::vec::Vec::new(), &[])
+  }
+}
+
+// The statics of `Notification`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<crate::rust::dom::workers_messaging::notification::Notification>,
+  >
+{
+  /// `self.permission` (lib.dom.d.ts line 26493).
+  pub fn permission(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::workers_messaging::notification_permission::NotificationPermission,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("permission")
+  }
+  /// `self.requestPermission(deprecated_callback?)` (lib.dom.d.ts line 26499).
+  pub fn request_permission<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::fn1::Fn1<
+          crate::rust::dom::workers_messaging::notification_permission::NotificationPermission,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    deprecated_callback: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::workers_messaging::notification_permission::NotificationPermission,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "requestPermission",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        deprecated_callback,
+      )],
+    )
   }
 }

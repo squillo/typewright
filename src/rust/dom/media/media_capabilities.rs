@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `MediaCapabilities`.
 #[derive(Debug)]
@@ -29,6 +30,96 @@ impl crate::rust::instance_class::InstanceClass for MediaCapabilities {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::MediaCapabilities,
       ),
+    )
+  }
+}
+
+/// The generated members of `MediaCapabilities`, for every value whose type extends it. Call one by its full path
+/// (`MediaCapabilitiesMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MediaCapabilitiesMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.decodingInfo(configuration)` (lib.dom.d.ts line 23775).
+  fn decoding_info<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_decoding_configuration::MediaDecodingConfiguration,
+      >,
+  >(
+    &self,
+    configuration: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::media::media_capabilities_decoding_info::MediaCapabilitiesDecodingInfo,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.encodingInfo(configuration)` (lib.dom.d.ts line 23781).
+  fn encoding_info<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_encoding_configuration::MediaEncodingConfiguration,
+      >,
+  >(
+    &self,
+    configuration: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::media::media_capabilities_encoding_info::MediaCapabilitiesEncodingInfo,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::media::media_capabilities::MediaCapabilities>,
+> MediaCapabilitiesMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn decoding_info<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_decoding_configuration::MediaDecodingConfiguration,
+      >,
+  >(
+    &self,
+    configuration: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::media::media_capabilities_decoding_info::MediaCapabilitiesDecodingInfo,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "decodingInfo",
+      std::vec![configuration.expr().clone()],
+      configuration.refs(),
+    )
+  }
+  fn encoding_info<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_encoding_configuration::MediaEncodingConfiguration,
+      >,
+  >(
+    &self,
+    configuration: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::media::media_capabilities_encoding_info::MediaCapabilitiesEncodingInfo,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "encodingInfo",
+      std::vec![configuration.expr().clone()],
+      configuration.refs(),
     )
   }
 }

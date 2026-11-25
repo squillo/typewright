@@ -21,10 +21,19 @@
 //! member code in `MemberCode::constants`; a hand marker's close its members file, whose history then carries the
 //! `constant_line`. They need no gate: a constant names only the core's `DomConstant`.
 //!
-//! Each owner's items are also rendered without the members of the optional and rest arguments and index reads
-//! mechanisms, into `MemberCode::earlier`: its trait from its earlier members (`GeneratedMember::earlier`) and the
-//! inherent methods its earlier members settle. A hand members file's earlier revision lines are derived from that
-//! text, and only the lines of those two mechanisms from all of it (Scott's ruling "Earlier lines on earlier text").
+//! Each owner's items are also rendered without the members of the optional and rest arguments, index reads and
+//! Promise spelling mechanisms, into `MemberCode::earlier`: its trait from its earlier members
+//! (`GeneratedMember::earlier`) and the inherent methods its earlier members settle. They are rendered once more
+//! without only the members that name a promise, into `MemberCode::before_promise` (`GeneratedMember::before_promise`).
+//! A hand members file's earlier revision lines are derived from the first text, its constants and optional-and-rest
+//! lines from the second, and only the lines of the later mechanisms from all of it (Scott's rulings "Earlier lines on
+//! earlier text" and "Out of every earlier line").
+//!
+//! A generated class's statics are the inherent methods of its `Ex<'s, ClassOf<Marker>>` (`class_members`,
+//! `render_class_reads`), minus any that a method every value has would collide with. The globals of lib.dom.d.ts are
+//! `Block` methods in the file of the interface each is homed at (`global_members`, `render_globals`). Both are gated
+//! as members are and kept in `class_and_global_items`, out of `earlier`; a hand marker's members file takes its own
+//! after its constants, with the `promise_line` and `global_line` of its items.
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
@@ -37,6 +46,8 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): the places that are type aliases are the literal types, and a hand members file that names one carries the `literal_enum_line`.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): every place's constants are rendered into `MemberCode::constants`; a hand marker's close its members file, with the `constant_line`; a test, appended LAST.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Earlier lines on earlier text"): each owner's items without those mechanisms' members go to `MemberCode::earlier`, a dictionary's builder included; a hand members file's (c)-3, FnN, dictionaries and literal enums lines are derived from them, and its `trailing_line` from all its items; two tests, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals, on Scott's rulings "Spell it", "Class handle", "DOM unless shared", "Reads and calls" and "Beside its member"): each generated class's statics (`class_members`) and the globals (`global_members`) are rendered into `class_and_global_items`; a hand members file takes its globals and carries the `promise_line` and `global_line` of its items; their tests, appended LAST.
+//! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): each owner's items are also rendered without the members that name a promise into `MemberCode::before_promise`, the owner's trait and the shared names in one loop over the views (`earlier`, `before_promise`; the shared names also `items`), and a dictionary's builder goes to it too; a hand members file's constants and optional-and-rest lines read that text; args' test fixture is `code_of`, parameterized, with no expected value changed; the class reads' test checks both views and its justification names them; the promise members' test, appended LAST.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -162,22 +173,33 @@ pub fn member_files(
       .push_str(&crate::render_member_trait::render_member_trait(
         owner, &name, path, &gated,
       ));
-    let earlier: std::vec::Vec<(
-      crate::generated_member::GeneratedMember,
-      std::collections::BTreeSet<std::string::String>,
-    )> = gated
-      .iter()
-      .filter(|(member, _)| member.earlier())
-      .cloned()
-      .collect();
-    if !earlier.is_empty() {
-      code
-        .earlier
-        .entry(std::string::String::from(*owner))
-        .or_default()
-        .push_str(&crate::render_member_trait::render_member_trait(
-          owner, &name, path, &earlier,
-        ));
+    for (keep, target) in [
+      (
+        crate::generated_member::GeneratedMember::earlier
+          as fn(&crate::generated_member::GeneratedMember) -> bool,
+        &mut code.earlier,
+      ),
+      (
+        crate::generated_member::GeneratedMember::before_promise,
+        &mut code.before_promise,
+      ),
+    ] {
+      let chosen: std::vec::Vec<(
+        crate::generated_member::GeneratedMember,
+        std::collections::BTreeSet<std::string::String>,
+      )> = gated
+        .iter()
+        .filter(|(member, _)| keep(member))
+        .cloned()
+        .collect();
+      if !chosen.is_empty() {
+        target
+          .entry(std::string::String::from(*owner))
+          .or_default()
+          .push_str(&crate::render_member_trait::render_member_trait(
+            owner, &name, path, &chosen,
+          ));
+      }
     }
     let module = match (area, path.rsplit_once("::")) {
       (std::option::Option::Some(_), std::option::Option::Some((module, _))) => {
@@ -190,67 +212,72 @@ pub fn member_files(
     };
     prelude.push((area_of(owner), std::format!("{module}::{name}")));
   }
-  for ((marker, owners), only_earlier) in reach
-    .iter()
-    .flat_map(|reached| [(reached, false), (reached, true)])
-  {
-    let mut by_name: std::collections::BTreeMap<
-      &str,
-      std::vec::Vec<(&str, &crate::generated_member::GeneratedMember)>,
-    > = std::collections::BTreeMap::new();
-    for owner in owners {
-      for member in kept
-        .get(owner.as_str())
-        .into_iter()
-        .flatten()
-        .filter(|member| !only_earlier || member.earlier())
-      {
-        by_name
-          .entry(member.rust())
+  for (keep, target) in [
+    (
+      crate::generated_member::GeneratedMember::earlier
+        as fn(&crate::generated_member::GeneratedMember) -> bool,
+      &mut code.earlier,
+    ),
+    (
+      crate::generated_member::GeneratedMember::before_promise,
+      &mut code.before_promise,
+    ),
+    (|_| true, &mut code.items),
+  ] {
+    for (marker, owners) in &reach {
+      let mut by_name: std::collections::BTreeMap<
+        &str,
+        std::vec::Vec<(&str, &crate::generated_member::GeneratedMember)>,
+      > = std::collections::BTreeMap::new();
+      for owner in owners {
+        for member in kept
+          .get(owner.as_str())
+          .into_iter()
+          .flatten()
+          .filter(|member| keep(member))
+        {
+          by_name
+            .entry(member.rust())
+            .or_default()
+            .push((owner.as_str(), member));
+        }
+      }
+      let owned = closure(area_of(marker));
+      let mut shared = std::vec::Vec::new();
+      for (name, providers) in by_name {
+        let [(first_owner, first), rest @ ..] = providers.as_slice() else {
+          continue;
+        };
+        if rest.is_empty()
+          || surface
+            .members
+            .iter()
+            .any(|hand| hand.rust_name == name && owners.contains(&hand.receiver))
+        {
+          continue;
+        }
+        let agreed = rest
+          .iter()
+          .all(|(_, other)| other.signature() == first.signature() && other.body() == first.body());
+        if first_owner != marker && !agreed {
+          continue;
+        }
+        shared.push((
+          (*first).clone(),
+          providers
+            .iter()
+            .map(|(owner, _)| std::string::String::from(*owner))
+            .collect(),
+          first.areas().difference(&owned).cloned().collect(),
+        ));
+      }
+      let text = crate::render_shared_members::render_shared_members(&places[*marker].0, &shared);
+      if !text.is_empty() {
+        target
+          .entry(std::string::String::from(*marker))
           .or_default()
-          .push((owner.as_str(), member));
+          .push_str(&text);
       }
-    }
-    let owned = closure(area_of(marker));
-    let mut shared = std::vec::Vec::new();
-    for (name, providers) in by_name {
-      let [(first_owner, first), rest @ ..] = providers.as_slice() else {
-        continue;
-      };
-      if rest.is_empty()
-        || surface
-          .members
-          .iter()
-          .any(|hand| hand.rust_name == name && owners.contains(&hand.receiver))
-      {
-        continue;
-      }
-      let agreed = rest
-        .iter()
-        .all(|(_, other)| other.signature() == first.signature() && other.body() == first.body());
-      if first_owner != marker && !agreed {
-        continue;
-      }
-      shared.push((
-        (*first).clone(),
-        providers
-          .iter()
-          .map(|(owner, _)| std::string::String::from(*owner))
-          .collect(),
-        first.areas().difference(&owned).cloned().collect(),
-      ));
-    }
-    let text = crate::render_shared_members::render_shared_members(&places[*marker].0, &shared);
-    let target = if only_earlier {
-      &mut code.earlier
-    } else {
-      &mut code.items
-    };
-    if !text.is_empty() {
-      target
-        .entry(std::string::String::from(*marker))
-        .or_default()
-        .push_str(&text);
     }
   }
   for owner in dictionaries {
@@ -272,6 +299,11 @@ pub fn member_files(
       .entry(owner.clone())
       .or_default()
       .push_str(&builder);
+    code
+      .before_promise
+      .entry(owner.clone())
+      .or_default()
+      .push_str(&builder);
   }
   for (owner, (path, _)) in places {
     let constants = crate::owner_constants::owner_constants(dom, lines, owner)?;
@@ -281,6 +313,51 @@ pub fn member_files(
         crate::render_constants::render_constants(path, &constants),
       );
     }
+  }
+  for (owner, (path, area)) in places {
+    if area.is_none() {
+      continue;
+    }
+    let owned = closure(area_of(owner));
+    let reads: std::vec::Vec<(
+      crate::generated_member::GeneratedMember,
+      std::collections::BTreeSet<std::string::String>,
+    )> = crate::class_members::class_members(dom, lines, exclusions, places, owner)?
+      .into_iter()
+      .filter(|member| !surface.every_value.contains(member.rust()))
+      .map(|member| {
+        let areas = member.areas().difference(&owned).cloned().collect();
+        (member, areas)
+      })
+      .collect();
+    let text = crate::render_class_reads::render_class_reads(owner, path, &reads);
+    if !text.is_empty() {
+      code
+        .class_and_global_items
+        .entry(owner.clone())
+        .or_default()
+        .push_str(&text);
+    }
+  }
+  for (home, members) in
+    crate::global_members::global_members(dom, lines, exclusions, places, &surface.block_methods)?
+  {
+    let owned = closure(area_of(&home));
+    let gated: std::vec::Vec<(
+      crate::global_member::GlobalMember,
+      std::collections::BTreeSet<std::string::String>,
+    )> = members
+      .into_iter()
+      .map(|member| {
+        let areas = member.areas().difference(&owned).cloned().collect();
+        (member, areas)
+      })
+      .collect();
+    code
+      .class_and_global_items
+      .entry(home.clone())
+      .or_default()
+      .push_str(&crate::render_globals::render_globals(&home, &gated));
   }
   for marker in &surface.markers {
     let written: std::collections::BTreeSet<&str> = marker
@@ -312,7 +389,15 @@ pub fn member_files(
     let constants = code.constants.remove(&marker.lib).unwrap_or_default();
     let earlier =
       edges.clone() + &code.earlier.remove(&marker.lib).unwrap_or_default() + &constants;
-    let items = edges + &code.items.remove(&marker.lib).unwrap_or_default() + &constants;
+    let prior =
+      edges.clone() + &code.before_promise.remove(&marker.lib).unwrap_or_default() + &constants;
+    let items = edges
+      + &code.items.remove(&marker.lib).unwrap_or_default()
+      + &constants
+      + &code
+        .class_and_global_items
+        .remove(&marker.lib)
+        .unwrap_or_default();
     if !items.is_empty() {
       let line = dom
         .interfaces
@@ -330,8 +415,10 @@ pub fn member_files(
             + crate::function_line::function_line(&earlier)
             + crate::dictionary_line::dictionary_line(&earlier, &dictionary_paths)
             + crate::literal_enum_line::literal_enum_line(&earlier, &literal_paths, false)
-            + crate::constant_line::constant_line(&items)
-            + crate::trailing_line::trailing_line(&items)),
+            + crate::constant_line::constant_line(&prior)
+            + crate::trailing_line::trailing_line(&prior)
+            + crate::promise_line::promise_line(&items)
+            + crate::global_line::global_line(&items)),
         ) + &items,
       ));
     }
@@ -680,7 +767,15 @@ mod tests {
   const EARLIER: &str = "interface Opts { quick?: boolean; }\ndeclare var d: D;\ninterface Probe { readonly id: string; focus(options?: Opts): void; [index: number]: string; }\ninterface Fresh { scroll(x?: number): void; }\ninterface One { readonly size: number; go(x?: number): void; }\ninterface Two { readonly size: number; go(x?: number): void; }\ninterface Both extends One, Two { }\ninterface Hand { readonly title: string; pick(token: string, callback: (value: string) => void, options?: Opts): void; }\n";
 
   fn earlier_code() -> crate::member_code::MemberCode {
-    let dom = match crate::parse_declarations::parse_declarations(EARLIER) {
+    code_of(
+      EARLIER,
+      &["Opts", "Probe", "Fresh", "One", "Two", "Both"],
+      &["Opts"],
+    )
+  }
+
+  fn code_of(source: &str, libs: &[&str], dictionaries: &[&str]) -> crate::member_code::MemberCode {
+    let dom = match crate::parse_declarations::parse_declarations(source) {
       std::result::Result::Ok(dom) => dom,
       std::result::Result::Err(error) => std::panic!("{error}"),
     };
@@ -699,7 +794,7 @@ mod tests {
       ..crate::hand_surface::HandSurface::default()
     };
     let mut places = std::collections::BTreeMap::new();
-    for lib in ["Opts", "Probe", "Fresh", "One", "Two", "Both"] {
+    for &lib in libs {
       places.insert(
         std::string::String::from(lib),
         (
@@ -718,7 +813,7 @@ mod tests {
         std::option::Option::None,
       ),
     );
-    let lines: std::vec::Vec<&str> = EARLIER.lines().collect();
+    let lines: std::vec::Vec<&str> = source.lines().collect();
     match super::member_files(
       &dom,
       &lines,
@@ -726,7 +821,10 @@ mod tests {
       &surface,
       &places,
       &std::collections::BTreeMap::new(),
-      &std::collections::BTreeSet::from([std::string::String::from("Opts")]),
+      &dictionaries
+        .iter()
+        .map(|lib| std::string::String::from(*lib))
+        .collect(),
     ) {
       std::result::Result::Ok(code) => code,
       std::result::Result::Err(error) => std::panic!("{error}"),
@@ -805,5 +903,361 @@ mod tests {
       "{text}"
     );
     std::assert!(!text.contains("TW-7 (c) dictionaries"), "{text}");
+  }
+
+  const STATICS: &str = "interface Probe { a: string; }\ninterface Node { a: string; }\ndeclare var Probe: {\n    prototype: Probe;\n    new(): Probe;\n    readonly label: string;\n    near(): Node;\n};\ninterface Hand { a: string; }\ndeclare var Hand: {\n    prototype: Hand;\n    readonly label: string;\n};\ninterface Window { readonly innerWidth: number; readonly probe: Probe; }\ndeclare var innerWidth: number;\ndeclare var probe: Probe;\n";
+
+  #[test]
+  fn a_classs_statics_and_the_globals_are_kept_apart_from_member_code_and_gated_as_members_are() {
+    // Test: the generated `Probe` (area `html`) gets its class reads `label` (line 6) and `near()` (line 7, gated on
+    // `dom-svg`, where its `Node` is) in `class_and_global_items`, and nothing naming `ClassOf` in `items`, `earlier`
+    // or `before_promise`; the hand `Hand`'s static `label` is generated nowhere; `Window` gets the globals
+    // `innerWidth` (line 15) and `probe` (line 16, gated on `dom-html`).
+    // Justification: a file's (c)-2 and earlier lines are derived from `earlier`, its constants and optional-and-rest
+    // lines from `before_promise`, and whether it has a member trait from `items`, so a class read or a global kept in
+    // any of them would stamp a line on a file those mechanisms never changed; a member naming a type outside its
+    // home's areas must compile only with that area on; and a hand class's `ClassOf` has no generated home.
+    let dom = match crate::parse_declarations::parse_declarations(STATICS) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let surface = crate::hand_surface::HandSurface {
+      markers: std::vec![crate::hand_marker::HandMarker {
+        name: std::string::String::from("HandMarker"),
+        lib: std::string::String::from("Hand"),
+        spelling: crate::hand_spelling::HandSpelling::Absent,
+        extends: std::vec::Vec::new(),
+        file: std::string::String::from("src/rust/hand.rs"),
+      }],
+      ..crate::hand_surface::HandSurface::default()
+    };
+    let places: std::collections::BTreeMap<
+      std::string::String,
+      (
+        std::string::String,
+        std::option::Option<std::string::String>,
+      ),
+    > = [
+      (
+        "Probe",
+        "crate::rust::dom::html::probe::Probe",
+        std::option::Option::Some("html"),
+      ),
+      (
+        "Node",
+        "crate::rust::dom::svg::node::Node",
+        std::option::Option::Some("svg"),
+      ),
+      (
+        "Hand",
+        "crate::rust::hand::HandMarker",
+        std::option::Option::None,
+      ),
+      (
+        "Window",
+        "crate::rust::dom::window::Window",
+        std::option::Option::Some("window"),
+      ),
+    ]
+    .into_iter()
+    .map(|(lib, path, area)| {
+      (
+        std::string::String::from(lib),
+        (
+          std::string::String::from(path),
+          area.map(std::string::String::from),
+        ),
+      )
+    })
+    .collect();
+    let lines: std::vec::Vec<&str> = STATICS.lines().collect();
+    let code = match super::member_files(
+      &dom,
+      &lines,
+      &exclusions,
+      &surface,
+      &places,
+      &std::collections::BTreeMap::new(),
+      &std::collections::BTreeSet::new(),
+    ) {
+      std::result::Result::Ok(code) => code,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let ty = |rust: &str, areas: &[&str]| crate::mapped_type::MappedType {
+      rust: std::string::String::from(rust),
+      areas: areas
+        .iter()
+        .map(|area| std::string::String::from(*area))
+        .collect(),
+      nullable: false,
+    };
+    let svg: std::collections::BTreeSet<std::string::String> =
+      std::iter::once(std::string::String::from("svg")).collect();
+    let html: std::collections::BTreeSet<std::string::String> =
+      std::iter::once(std::string::String::from("html")).collect();
+    let reads = crate::render_class_reads::render_class_reads(
+      "Probe",
+      "crate::rust::dom::html::probe::Probe",
+      &[
+        (
+          crate::generated_member::GeneratedMember::Read {
+            rust: std::string::String::from("label"),
+            dom: std::string::String::from("label"),
+            ty: ty("crate::rust::ts_string::TsString", &[]),
+            line: 6,
+          },
+          std::collections::BTreeSet::new(),
+        ),
+        (
+          crate::generated_member::GeneratedMember::Call {
+            rust: std::string::String::from("near"),
+            dom: std::string::String::from("near"),
+            parameters: std::vec::Vec::new(),
+            returns: ty("crate::rust::dom::svg::node::Node", &["svg"]),
+            line: 7,
+            trailing: crate::trailing::Trailing::default(),
+          },
+          svg,
+        ),
+      ],
+    );
+    std::assert_eq!(
+      code
+        .class_and_global_items
+        .get("Probe")
+        .map(std::string::String::as_str),
+      std::option::Option::Some(reads.as_str())
+    );
+    std::assert!(
+      code
+        .items
+        .get("Probe")
+        .is_some_and(|items| !items.contains("ClassOf")),
+      "{:?}",
+      code.items.get("Probe")
+    );
+    for view in [&code.earlier, &code.before_promise] {
+      std::assert!(
+        view
+          .get("Probe")
+          .is_some_and(|items| !items.contains("ClassOf")),
+        "{:?}",
+        view.get("Probe")
+      );
+    }
+    std::assert!(!code.class_and_global_items.contains_key("Hand"));
+    std::assert!(
+      code
+        .hand_files
+        .iter()
+        .all(|(_, text)| !text.contains("ClassOf"))
+    );
+    let globals = crate::render_globals::render_globals(
+      "Window",
+      &[
+        (
+          crate::global_member::GlobalMember::Read {
+            rust: std::string::String::from("inner_width"),
+            dom: std::string::String::from("innerWidth"),
+            ty: ty("crate::rust::ts_number::TsNumber", &[]),
+            line: 15,
+            everywhere: false,
+          },
+          std::collections::BTreeSet::new(),
+        ),
+        (
+          crate::global_member::GlobalMember::Read {
+            rust: std::string::String::from("probe"),
+            dom: std::string::String::from("probe"),
+            ty: ty("crate::rust::dom::html::probe::Probe", &["html"]),
+            line: 16,
+            everywhere: false,
+          },
+          html,
+        ),
+      ],
+    );
+    std::assert_eq!(
+      code
+        .class_and_global_items
+        .get("Window")
+        .map(std::string::String::as_str),
+      std::option::Option::Some(globals.as_str())
+    );
+  }
+
+  const HAND_GLOBAL: &str = "interface EventTarget {\n    dispatchEvent(event: Event): boolean;\n}\ninterface Event { a: string; }\ninterface Window extends EventTarget { }\ndeclare function dispatchEvent(event: Event): boolean;\n";
+
+  #[test]
+  fn a_hand_markers_members_file_takes_the_globals_it_declares_with_the_globals_line() {
+    // Test: `dispatchEvent`, homed at the hand `EventTarget`, lands in `EventTarget`'s members file, which opens with
+    // the `assignable_line` and the `global_line` and holds the global's call; nothing is left in
+    // `class_and_global_items` for it.
+    // Justification: a hand marker has no generated file, so its globals reach the build only through its members
+    // file, and that file's history must say the globals mechanism altered it.
+    let dom = match crate::parse_declarations::parse_declarations(HAND_GLOBAL) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let hand = |name: &str, file: &str| crate::hand_marker::HandMarker {
+      name: std::string::String::from(name),
+      lib: std::string::String::from(name),
+      spelling: crate::hand_spelling::HandSpelling::Absent,
+      extends: std::vec::Vec::new(),
+      file: std::string::String::from(file),
+    };
+    let surface = crate::hand_surface::HandSurface {
+      markers: std::vec![
+        hand("EventTarget", "src/rust/event_target.rs"),
+        hand("Event", "src/rust/event.rs")
+      ],
+      ..crate::hand_surface::HandSurface::default()
+    };
+    let places: std::collections::BTreeMap<
+      std::string::String,
+      (
+        std::string::String,
+        std::option::Option<std::string::String>,
+      ),
+    > = [
+      (
+        "EventTarget",
+        "crate::rust::event_target::EventTarget",
+        std::option::Option::None,
+      ),
+      (
+        "Event",
+        "crate::rust::event::Event",
+        std::option::Option::None,
+      ),
+      (
+        "Window",
+        "crate::rust::dom::window::Window",
+        std::option::Option::Some("window"),
+      ),
+    ]
+    .into_iter()
+    .map(|(lib, path, area)| {
+      (
+        std::string::String::from(lib),
+        (
+          std::string::String::from(path),
+          area.map(std::string::String::from),
+        ),
+      )
+    })
+    .collect();
+    let lines: std::vec::Vec<&str> = HAND_GLOBAL.lines().collect();
+    let code = match super::member_files(
+      &dom,
+      &lines,
+      &exclusions,
+      &surface,
+      &places,
+      &std::collections::BTreeMap::new(),
+      &std::collections::BTreeSet::new(),
+    ) {
+      std::result::Result::Ok(code) => code,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let std::option::Option::Some((_, text)) = code
+      .hand_files
+      .iter()
+      .find(|(file, _)| file == "event_target")
+    else {
+      std::panic!("{:?}", code.hand_files)
+    };
+    std::assert!(
+      text.starts_with(&crate::render_members_doc::render_members_doc(
+        "EventTarget",
+        "crate::rust::event_target::EventTarget",
+        1,
+        &(std::string::String::from(crate::assignable_line::assignable_line(
+          "crate::rust::assignable::Assignable<"
+        )) + crate::global_line::global_line("crate::rust::block::Block<'s, 'b, R, At> {"))
+      )),
+      "{text}"
+    );
+    std::assert!(
+      text.contains(
+        "self.global_call(\"dispatchEvent\", std::vec![event.expr().clone()], event.refs())"
+      ),
+      "{text}"
+    );
+    std::assert!(!code.class_and_global_items.contains_key("EventTarget"));
+  }
+
+  const PROMISED: &str = "interface Opts { quick?: boolean; }\ninterface Probe { readonly id: string; ready(): Promise<void>; }\ninterface Waiting { load(x?: number): Promise<void>; }\ninterface Fresh { scroll(x?: number): void; }\ninterface One { readonly size: number; done(x?: number): Promise<void>; }\ninterface Two { readonly size: number; done(x?: number): Promise<void>; }\ninterface Both extends One, Two { }\ninterface Hand { take(x?: number): Promise<void>; }\n";
+
+  #[test]
+  fn a_member_that_names_a_promise_is_in_the_items_and_in_neither_earlier_view() {
+    // Test: `Probe`'s items hold `id` and `ready` (a promise), and both its `earlier` and its `before_promise` hold
+    // `id` alone; `Waiting`, whose one call returns a promise and takes an optional argument, has items and neither
+    // view; `Fresh`, whose one call takes an optional argument, has a `before_promise` entry and no `earlier` one;
+    // `Both`'s inherent `size` and `done` are in its items, and only `size` in either view; and the hand `Hand`, whose
+    // one call returns a promise and takes an optional argument, has a members file whose history is the promise
+    // line alone (line 8), with no optional-and-rest line; the dictionary `Opts`'s `before_promise` entry is its
+    // items, its reads and its builder.
+    // Justification: the earlier lines are derived from `earlier`, and the constants and optional-and-rest lines
+    // from `before_promise`, so a member that names a promise kept in either would stamp a line on a file those
+    // mechanisms never changed (Scott's ruling "Out of every earlier line"); and a call that takes an optional
+    // argument but names no promise must still count for the optional-and-rest line.
+    let code = code_of(
+      PROMISED,
+      &["Opts", "Probe", "Waiting", "Fresh", "One", "Two", "Both"],
+      &["Opts"],
+    );
+    let probe = code.items.get("Probe").cloned().unwrap_or_default();
+    std::assert!(
+      probe.contains("fn id(") && probe.contains("fn ready("),
+      "{probe}"
+    );
+    for view in [&code.earlier, &code.before_promise] {
+      let probe = view.get("Probe").cloned().unwrap_or_default();
+      std::assert!(
+        probe.contains("fn id(") && !probe.contains("fn ready("),
+        "{probe}"
+      );
+      std::assert!(!view.contains_key("Waiting"), "{:?}", view.keys());
+      let both = view.get("Both").cloned().unwrap_or_default();
+      std::assert!(
+        both.contains("pub fn size(") && !both.contains("fn done"),
+        "{both}"
+      );
+    }
+    std::assert!(code.items.contains_key("Waiting"));
+    std::assert!(
+      code.before_promise.contains_key("Fresh") && !code.earlier.contains_key("Fresh"),
+      "{:?}",
+      code.before_promise.keys()
+    );
+    let both = code.items.get("Both").cloned().unwrap_or_default();
+    std::assert!(
+      both.contains("pub fn size(") && both.contains("pub fn done<"),
+      "{both}"
+    );
+    let [(file, text)] = code.hand_files.as_slice() else {
+      std::panic!("{:?}", code.hand_files)
+    };
+    std::assert_eq!(file, "hand");
+    std::assert!(
+      text.starts_with(&crate::render_members_doc::render_members_doc(
+        "Hand",
+        "crate::rust::hand::HandMarker",
+        8,
+        crate::promise_line::promise_line("crate::rust::promise::Promise<")
+      )),
+      "{text}"
+    );
+    std::assert!(text.contains("fn take<"), "{text}");
+    std::assert_eq!(code.before_promise.get("Opts"), code.items.get("Opts"));
   }
 }

@@ -577,7 +577,7 @@ X581-every-widening-const-is-annotated	src/rust/block.rs	let annotation = if fre
 X582-an-array-never-widens	src/rust/ts_array.rs	<T as crate::rust::ty::Ty>::widens()	false	1	-
 X583-every-type-widens	src/rust/ty.rs	    false	    true	1	-
 X584-a-class-constant-prints-another-name	src/rust/block.rs	MemberName::new(constant.name())?;	MemberName::new("NAME")?;	1	-
-X585-a-class-constant-is-read-from-a-number	src/rust/block.rs	<O as crate::rust::instance_class::InstanceClass>::class_read(),	crate::domain::ts_module::expr::Expr::number(0.0),	1	-
+X585-a-class-constant-is-read-from-a-number	src/rust/block.rs	self.read_class::<O>()?	crate::domain::ts_module::expr::Expr::number(0.0)	1	-
 X586-a-value-constant-prints-another-name	src/rust/dom_constant.rs	value.read_member(self.name)	value.read_member("name")	1	-
 X590-a-left-out-argument-at-the-end-prints-undefined	src/rust/ex.rs	while let std::option::Option::Some(std::option::Option::None) = trailing.last() {	while let std::option::Option::Some(std::option::Option::Some(_)) = trailing.last() {	1	-
 X591-a-given-trailing-argument-reads-nothing	src/rust/ex.rs	refs.extend(reads);	std::mem::drop(reads);	1	-
@@ -586,3 +586,22 @@ X593-an-index-read-reads-no-index	src/rust/ex.rs	[self.refs(), index.refs()].con
 X594-an-index-read-is-at-the-receiver	src/rust/ex.rs	IndexKey::computed(index.expr().clone()),	IndexKey::computed(self.expr.clone()),	1	-
 X595-a-given-optional-is-left-out	src/rust/optional_parts.rs	std::option::Option::Some((self.expr().clone(), self.refs().to_vec()))	std::option::Option::None	1	-
 X596-a-given-some-optional-is-left-out	src/rust/optional_parts.rs	self.and_then(OptionalParts::parts)	self.and(std::option::Option::None)	1	-
+X600-a-promise-is-never-spelled	src/rust/promise.rs	<T as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::promise)	std::option::Option::None	1	-
+X601-a-promise-is-spelled-as-its-value	src/rust/promise.rs	<T as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::promise)	<T as crate::rust::ty::Ty>::ts_type()	1	-
+X602-then-calls-finally	src/rust/promise.rs	crate::domain::ts_module::host_member::PROMISE_THEN,	"finally",	1	-
+X603-then-drops-its-handler	src/rust/promise.rs	std::vec![on_fulfilled.expr().clone()],	std::vec::Vec::new(),	1	-
+X604-then-keeps-no-handler-reads	src/rust/promise.rs	on_fulfilled.refs(),	&[],	1	-
+X605-a-class-read-holds-no-name	src/rust/block.rs	self.scope.ambient(interface.text())?;	let _ = interface;	1	-
+X606-an-if-instance-of-holds-no-name	src/rust/block.rs	self.read_class::<C>()?,	<C as crate::rust::instance_class::InstanceClass>::class_read(),	1	-
+X607-a-class-of-holds-no-name	src/rust/block.rs	self.read_class::<C>()?,	<C as crate::rust::instance_class::InstanceClass>::class_read(),	2	-
+X608-a-guard-holds-no-name	src/rust/block.rs	self.read_class::<C>()?,	<C as crate::rust::instance_class::InstanceClass>::class_read(),	3	-
+X609-a-guard-or-holds-no-name	src/rust/block.rs	self.read_class::<C>()?,	<C as crate::rust::instance_class::InstanceClass>::class_read(),	4	-
+X610-a-class-is-read-as-null	src/rust/block.rs	let read = <C as crate::rust::instance_class::InstanceClass>::class_read();	let read = crate::domain::ts_module::expr::Expr::null();	1	-
+X611-a-class-constant-holds-no-name	src/rust/block.rs	self.read_class::<O>()?	<O as crate::rust::instance_class::InstanceClass>::class_read()	1	-
+X612-a-global-reads-another-name	src/rust/block.rs	crate::domain::ts_module::expr::Expr::ident(global.name().clone()),	crate::domain::ts_module::expr::Expr::ident({ let _ = &global; crate::domain::js_literal::js_ident::JsIdent::new("globalThis")? }),	1	-
+X613-a-global-call-drops-its-arguments	src/rust/block.rs	crate::domain::ts_module::expr::Expr::call(callee.expr().clone(), args),	crate::domain::ts_module::expr::Expr::call(callee.expr().clone(), { let _ = args; std::vec::Vec::new() }),	1	-
+X614-a-global-call-keeps-no-argument-reads	src/rust/block.rs	arg_refs.to_vec(),	{ let _ = arg_refs; std::vec::Vec::new() },	1	-
+X615-a-global-is-never-held	src/rust/scope.rs	root.declare(id, name.clone());	let _ = &root;	1	-
+X616-a-global-read-twice-is-two-declarations	src/rust/scope.rs	self.ambients.iter().find(|global| *global.name() == name)	self.ambients.iter().find(|_| false)	1	-
+X617-a-global-under-a-declaration-is-read	src/rust/scope.rs	if self.frames.iter().any(|frame| frame.holds_name(&name)) {	if false {	2	-
+X618-a-global-is-never-recorded	src/rust/scope.rs	self.ambients.push(global.clone());	let _ = &global;	1	-

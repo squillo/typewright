@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `CredentialsContainer`.
 #[derive(Debug)]
@@ -29,6 +30,84 @@ impl crate::rust::instance_class::InstanceClass for CredentialsContainer {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::CredentialsContainer,
       ),
+    )
+  }
+}
+
+/// The generated members of `CredentialsContainer`, for every value whose type extends it. Call one by its full path
+/// (`CredentialsContainerMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CredentialsContainerMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.create(options?)` (lib.dom.d.ts line 11129).
+  fn create<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::credentials_payments::credential_creation_options::CredentialCreationOptions>>(&self, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::nullable::Nullable<crate::rust::dom::credentials_payments::credential::Credential>>>, crate::error::build_error::BuildError>;
+  /// `self.get(options?)` (lib.dom.d.ts line 11135).
+  fn get<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::credentials_payments::credential_request_options::CredentialRequestOptions>>(&self, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::nullable::Nullable<crate::rust::dom::credentials_payments::credential::Credential>>>, crate::error::build_error::BuildError>;
+  /// `self.preventSilentAccess()` (lib.dom.d.ts line 11141).
+  fn prevent_silent_access(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.store(credential)` (lib.dom.d.ts line 11147).
+  fn store<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::credentials_payments::credential::Credential,
+      >,
+  >(
+    &self,
+    credential: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::credentials_payments::credentials_container::CredentialsContainer,
+    >,
+> CredentialsContainerMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn create<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::credentials_payments::credential_creation_options::CredentialCreationOptions>>(&self, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::nullable::Nullable<crate::rust::dom::credentials_payments::credential::Credential>>>, crate::error::build_error::BuildError>{
+    self.call_trailing(
+      "create",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn get<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::credentials_payments::credential_request_options::CredentialRequestOptions>>(&self, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::nullable::Nullable<crate::rust::dom::credentials_payments::credential::Credential>>>, crate::error::build_error::BuildError>{
+    self.call_trailing(
+      "get",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn prevent_silent_access(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("preventSilentAccess", std::vec::Vec::new(), &[])
+  }
+  fn store<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::credentials_payments::credential::Credential,
+      >,
+  >(
+    &self,
+    credential: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "store",
+      std::vec![credential.expr().clone()],
+      credential.refs(),
     )
   }
 }

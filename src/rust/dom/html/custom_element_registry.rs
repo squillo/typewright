@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `CustomElementRegistry`.
 #[derive(Debug)]
@@ -86,6 +87,19 @@ pub trait CustomElementRegistryMembers<'s>: crate::rust::member_seal::MemberSeal
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.whenDefined(name)` (lib.dom.d.ts line 11262).
+  fn when_defined<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::html::custom_element_constructor::CustomElementConstructor,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -154,5 +168,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("upgrade", std::vec![root.expr().clone()], root.refs())
+  }
+  fn when_defined<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::html::custom_element_constructor::CustomElementConstructor,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("whenDefined", std::vec![name.expr().clone()], name.refs())
   }
 }

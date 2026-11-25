@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 
 /// The DOM's `MediaRecorder`.
 #[derive(Debug)]
@@ -556,5 +557,30 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_recorde
     crate::error::build_error::BuildError,
   > {
     self.call_method("stop", std::vec::Vec::new(), &[])
+  }
+}
+
+// The statics of `MediaRecorder`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<crate::rust::dom::media::media_recorder::MediaRecorder>,
+  >
+{
+  /// `self.isTypeSupported(type_)` (lib.dom.d.ts line 24419).
+  pub fn is_type_supported<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isTypeSupported",
+      std::vec![type_.expr().clone()],
+      type_.refs(),
+    )
   }
 }

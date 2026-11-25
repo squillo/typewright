@@ -12,6 +12,7 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): the globals its interface declares, as `Block` methods, generated.
 
 pub mod bar_prop;
 pub mod before_unload_event;
@@ -1399,5 +1400,641 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::Window>> Win
     crate::rust::or_undefined::OrUndefined<crate::rust::dom::window::Window>,
   > {
     self.read_index(index)
+  }
+}
+
+// The globals of lib.dom.d.ts that `Window` declares, as `Block` methods.
+impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
+  crate::rust::block::Block<'s, 'b, R, At>
+{
+  /// `closed`, the global (lib.dom.d.ts line 43369), in a place that has the DOM.
+  pub fn closed(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("closed")
+  }
+  /// `cookieStore`, the global (lib.dom.d.ts line 43375), in a place that has the DOM.
+  #[cfg(feature = "dom-net")]
+  pub fn cookie_store(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::cookie_store::CookieStore>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("cookieStore")
+  }
+  /// `customElements`, the global (lib.dom.d.ts line 43381), in a place that has the DOM.
+  #[cfg(feature = "dom-html")]
+  pub fn custom_elements(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::html::custom_element_registry::CustomElementRegistry>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("customElements")
+  }
+  /// `devicePixelRatio`, the global (lib.dom.d.ts line 43387), in a place that has the DOM.
+  pub fn device_pixel_ratio(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("devicePixelRatio")
+  }
+  /// `frameElement`, the global (lib.dom.d.ts line 43413), in a place that has the DOM.
+  pub fn frame_element(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("frameElement")
+  }
+  /// `frames`, the global (lib.dom.d.ts line 43419), in a place that has the DOM.
+  pub fn frames(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::Window>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("frames")
+  }
+  /// `history`, the global (lib.dom.d.ts line 43425), in a place that has the DOM.
+  pub fn history(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::history::History>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("history")
+  }
+  /// `innerHeight`, the global (lib.dom.d.ts line 43431), in a place that has the DOM.
+  pub fn inner_height(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("innerHeight")
+  }
+  /// `innerWidth`, the global (lib.dom.d.ts line 43437), in a place that has the DOM.
+  pub fn inner_width(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("innerWidth")
+  }
+  /// `length`, the global (lib.dom.d.ts line 43443), in a place that has the DOM.
+  pub fn length(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("length")
+  }
+  /// `location`, the global (lib.dom.d.ts line 43449), in a place that has the DOM.
+  pub fn location(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::location::Location>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("location")
+  }
+  /// `locationbar`, the global (lib.dom.d.ts line 43455), in a place that has the DOM.
+  pub fn locationbar(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("locationbar")
+  }
+  /// `menubar`, the global (lib.dom.d.ts line 43461), in a place that has the DOM.
+  pub fn menubar(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("menubar")
+  }
+  /// `navigation`, the global (lib.dom.d.ts line 43474), in a place that has the DOM.
+  pub fn navigation(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation::Navigation>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("navigation")
+  }
+  /// `navigator`, the global (lib.dom.d.ts line 43480), in a place that has the DOM.
+  pub fn navigator(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::navigator::Navigator>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("navigator")
+  }
+  /// `originAgentCluster`, the global (lib.dom.d.ts line 43523), in a place that has the DOM.
+  pub fn origin_agent_cluster(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("originAgentCluster")
+  }
+  /// `outerHeight`, the global (lib.dom.d.ts line 43529), in a place that has the DOM.
+  pub fn outer_height(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("outerHeight")
+  }
+  /// `outerWidth`, the global (lib.dom.d.ts line 43535), in a place that has the DOM.
+  pub fn outer_width(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("outerWidth")
+  }
+  /// `pageXOffset`, the global (lib.dom.d.ts line 43537), in a place that has the DOM.
+  pub fn page_x_offset(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("pageXOffset")
+  }
+  /// `pageYOffset`, the global (lib.dom.d.ts line 43539), in a place that has the DOM.
+  pub fn page_y_offset(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("pageYOffset")
+  }
+  /// `parent`, the global (lib.dom.d.ts line 43545), in a place that has the DOM.
+  pub fn parent(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::Window>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("parent")
+  }
+  /// `personalbar`, the global (lib.dom.d.ts line 43551), in a place that has the DOM.
+  pub fn personalbar(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("personalbar")
+  }
+  /// `screen`, the global (lib.dom.d.ts line 43557), in a place that has the DOM.
+  pub fn screen(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::screen::Screen>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("screen")
+  }
+  /// `screenLeft`, the global (lib.dom.d.ts line 43563), in a place that has the DOM.
+  pub fn screen_left(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("screenLeft")
+  }
+  /// `screenTop`, the global (lib.dom.d.ts line 43569), in a place that has the DOM.
+  pub fn screen_top(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("screenTop")
+  }
+  /// `screenX`, the global (lib.dom.d.ts line 43575), in a place that has the DOM.
+  pub fn screen_x(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("screenX")
+  }
+  /// `screenY`, the global (lib.dom.d.ts line 43581), in a place that has the DOM.
+  pub fn screen_y(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("screenY")
+  }
+  /// `scrollX`, the global (lib.dom.d.ts line 43587), in a place that has the DOM.
+  pub fn scroll_x(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("scrollX")
+  }
+  /// `scrollY`, the global (lib.dom.d.ts line 43593), in a place that has the DOM.
+  pub fn scroll_y(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("scrollY")
+  }
+  /// `scrollbars`, the global (lib.dom.d.ts line 43599), in a place that has the DOM.
+  pub fn scrollbars(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("scrollbars")
+  }
+  /// `self`, the global (lib.dom.d.ts line 43605), in a place that has the DOM.
+  pub fn self_(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::Window>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("self")
+  }
+  /// `speechSynthesis`, the global (lib.dom.d.ts line 43611), in a place that has the DOM.
+  #[cfg(feature = "dom-media")]
+  pub fn speech_synthesis(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::media::speech_synthesis::SpeechSynthesis>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("speechSynthesis")
+  }
+  /// `statusbar`, the global (lib.dom.d.ts line 43624), in a place that has the DOM.
+  pub fn statusbar(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("statusbar")
+  }
+  /// `toolbar`, the global (lib.dom.d.ts line 43630), in a place that has the DOM.
+  pub fn toolbar(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::bar_prop::BarProp>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("toolbar")
+  }
+  /// `top`, the global (lib.dom.d.ts line 43636), in a place that has the DOM.
+  pub fn top(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::window::Window>>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("top")
+  }
+  /// `visualViewport`, the global (lib.dom.d.ts line 43642), in a place that has the DOM.
+  pub fn visual_viewport(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::window::visual_viewport::VisualViewport>,
+    >,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("visualViewport")
+  }
+  /// `window`, the global (lib.dom.d.ts line 43648), in a place that has the DOM.
+  pub fn window(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::Window>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("window")
+  }
+  /// `cancelIdleCallback(handle)`, the global (lib.dom.d.ts line 43667), in a place that has the DOM.
+  pub fn cancel_idle_callback<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &mut self,
+    handle: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call(
+      "cancelIdleCallback",
+      std::vec![handle.expr().clone()],
+      handle.refs(),
+    )
+  }
+  /// `close()`, the global (lib.dom.d.ts line 43680), in a place that has the DOM.
+  pub fn close(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call("close", std::vec::Vec::new(), &[])
+  }
+  /// `focus()`, the global (lib.dom.d.ts line 43692), in a place that has the DOM.
+  pub fn focus(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call("focus", std::vec::Vec::new(), &[])
+  }
+  /// `getSelection()`, the global (lib.dom.d.ts line 43704), in a place that has the DOM.
+  pub fn get_selection(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::dom::core::selection::Selection>,
+    >,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call("getSelection", std::vec::Vec::new(), &[])
+  }
+  /// `matchMedia(query)`, the global (lib.dom.d.ts line 43710), in a place that has the DOM.
+  #[cfg(feature = "dom-css")]
+  pub fn match_media<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &mut self,
+    query: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::css::media_query_list::MediaQueryList>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call("matchMedia", std::vec![query.expr().clone()], query.refs())
+  }
+  /// `moveBy(x, y)`, the global (lib.dom.d.ts line 43716), in a place that has the DOM.
+  pub fn move_by<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &mut self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call(
+      "moveBy",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  /// `moveTo(x, y)`, the global (lib.dom.d.ts line 43722), in a place that has the DOM.
+  pub fn move_to<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &mut self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call(
+      "moveTo",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  /// `print()`, the global (lib.dom.d.ts line 43741), in a place that has the DOM.
+  pub fn print(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call("print", std::vec::Vec::new(), &[])
+  }
+  /// `resizeBy(x, y)`, the global (lib.dom.d.ts line 43766), in a place that has the DOM.
+  pub fn resize_by<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &mut self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call(
+      "resizeBy",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  /// `resizeTo(width, height)`, the global (lib.dom.d.ts line 43772), in a place that has the DOM.
+  pub fn resize_to<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &mut self,
+    width: &crate::rust::ex::Ex<'s, A0>,
+    height: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call(
+      "resizeTo",
+      std::vec![width.expr().clone(), height.expr().clone()],
+      &[width.refs(), height.refs()].concat(),
+    )
+  }
+  /// `stop()`, the global (lib.dom.d.ts line 43799), in a place that has the DOM.
+  pub fn stop(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call("stop", std::vec::Vec::new(), &[])
   }
 }

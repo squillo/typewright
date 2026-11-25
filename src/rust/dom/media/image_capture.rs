@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `ImageCapture`.
 #[derive(Debug)]
@@ -44,6 +45,54 @@ pub trait ImageCaptureMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getPhotoCapabilities()` (lib.dom.d.ts line 22753).
+  fn get_photo_capabilities(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::media::photo_capabilities::PhotoCapabilities>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getPhotoSettings()` (lib.dom.d.ts line 22759).
+  fn get_photo_settings(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::media::photo_settings::PhotoSettings>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.grabFrame()` (lib.dom.d.ts line 22765).
+  #[cfg(feature = "dom-canvas")]
+  fn grab_frame(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::canvas::image_bitmap::ImageBitmap>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.takePhoto(photo_settings?)` (lib.dom.d.ts line 22771).
+  #[cfg(feature = "dom-files-storage")]
+  fn take_photo<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::photo_settings::PhotoSettings,
+      >,
+  >(
+    &self,
+    photo_settings: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::files_storage::blob::Blob>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::image_capture::ImageCapture>>
@@ -56,5 +105,64 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::image_capture
     crate::error::build_error::BuildError,
   > {
     self.read_member("track")
+  }
+  fn get_photo_capabilities(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::media::photo_capabilities::PhotoCapabilities>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getPhotoCapabilities", std::vec::Vec::new(), &[])
+  }
+  fn get_photo_settings(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::media::photo_settings::PhotoSettings>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getPhotoSettings", std::vec::Vec::new(), &[])
+  }
+  #[cfg(feature = "dom-canvas")]
+  fn grab_frame(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::canvas::image_bitmap::ImageBitmap>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("grabFrame", std::vec::Vec::new(), &[])
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn take_photo<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::photo_settings::PhotoSettings,
+      >,
+  >(
+    &self,
+    photo_settings: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::files_storage::blob::Blob>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "takePhoto",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        photo_settings,
+      )],
+    )
   }
 }

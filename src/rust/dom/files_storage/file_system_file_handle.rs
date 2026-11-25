@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `FileSystemFileHandle`.
 #[derive(Debug)]
@@ -37,5 +38,50 @@ impl crate::rust::instance_class::InstanceClass for FileSystemFileHandle {
         crate::domain::ts_module::lib_class::LibClass::FileSystemFileHandle,
       ),
     )
+  }
+}
+
+/// The generated members of `FileSystemFileHandle`, for every value whose type extends it. Call one by its full path
+/// (`FileSystemFileHandleMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait FileSystemFileHandleMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.createWritable(options?)` (lib.dom.d.ts line 14759).
+  fn create_writable<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::files_storage::file_system_create_writable_options::FileSystemCreateWritableOptions>>(&self, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::files_storage::file_system_writable_file_stream::FileSystemWritableFileStream>>, crate::error::build_error::BuildError>;
+  /// `self.getFile()` (lib.dom.d.ts line 14765).
+  fn get_file(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::files_storage::file::File>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::files_storage::file_system_file_handle::FileSystemFileHandle,
+    >,
+> FileSystemFileHandleMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn create_writable<O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::files_storage::file_system_create_writable_options::FileSystemCreateWritableOptions>>(&self, options: O0) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::dom::files_storage::file_system_writable_file_stream::FileSystemWritableFileStream>>, crate::error::build_error::BuildError>{
+    self.call_trailing(
+      "createWritable",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn get_file(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::files_storage::file::File>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getFile", std::vec::Vec::new(), &[])
   }
 }

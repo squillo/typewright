@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `NavigatorBadge`.
 #[derive(Debug)]
@@ -20,3 +21,56 @@ impl crate::rust::ty::Ty for NavigatorBadge {
 }
 
 impl crate::rust::non_null::NonNull for NavigatorBadge {}
+
+/// The generated members of `NavigatorBadge`, for every value whose type extends it. Call one by its full path
+/// (`NavigatorBadgeMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigatorBadgeMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.clearAppBadge()` (lib.dom.d.ts line 25921).
+  fn clear_app_badge(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setAppBadge(contents?)` (lib.dom.d.ts line 25923).
+  fn set_app_badge<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    contents: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::window::navigator_badge::NavigatorBadge>,
+> NavigatorBadgeMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn clear_app_badge(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("clearAppBadge", std::vec::Vec::new(), &[])
+  }
+  fn set_app_badge<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    contents: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "setAppBadge",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(contents)],
+    )
+  }
+}

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `StorageManager`.
 #[derive(Debug)]
@@ -30,5 +31,97 @@ impl crate::rust::instance_class::InstanceClass for StorageManager {
         crate::domain::ts_module::lib_class::LibClass::StorageManager,
       ),
     )
+  }
+}
+
+/// The generated members of `StorageManager`, for every value whose type extends it. Call one by its full path
+/// (`StorageManagerMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait StorageManagerMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.estimate()` (lib.dom.d.ts line 36029).
+  fn estimate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::files_storage::storage_estimate::StorageEstimate,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getDirectory()` (lib.dom.d.ts line 36035).
+  fn get_directory(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::files_storage::file_system_directory_handle::FileSystemDirectoryHandle,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.persist()` (lib.dom.d.ts line 36041).
+  fn persist(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.persisted()` (lib.dom.d.ts line 36047).
+  fn persisted(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::files_storage::storage_manager::StorageManager>,
+> StorageManagerMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn estimate(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::files_storage::storage_estimate::StorageEstimate,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("estimate", std::vec::Vec::new(), &[])
+  }
+  fn get_directory(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::files_storage::file_system_directory_handle::FileSystemDirectoryHandle,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getDirectory", std::vec::Vec::new(), &[])
+  }
+  fn persist(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("persist", std::vec::Vec::new(), &[])
+  }
+  fn persisted(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("persisted", std::vec::Vec::new(), &[])
   }
 }

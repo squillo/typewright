@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `ViewTransition`.
 #[derive(Debug)]
@@ -37,6 +38,20 @@ impl crate::rust::instance_class::InstanceClass for ViewTransition {
 /// The generated members of `ViewTransition`, for every value whose type extends it. Call one by its full path
 /// (`ViewTransitionMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait ViewTransitionMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.finished` (lib.dom.d.ts line 38144).
+  fn finished(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ready` (lib.dom.d.ts line 38150).
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.types` (lib.dom.d.ts line 38156).
   fn types(
     &self,
@@ -45,6 +60,13 @@ pub trait ViewTransitionMembers<'s>: crate::rust::member_seal::MemberSeal {
       's,
       crate::rust::dom::animation::view_transition_type_set::ViewTransitionTypeSet,
     >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.updateCallbackDone` (lib.dom.d.ts line 38162).
+  fn update_callback_done(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.skipTransition()` (lib.dom.d.ts line 38168).
@@ -61,6 +83,22 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::animation::view_transition::ViewTransition>,
 > ViewTransitionMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn finished(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("finished")
+  }
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ready")
+  }
   fn types(
     &self,
   ) -> std::result::Result<
@@ -71,6 +109,14 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("types")
+  }
+  fn update_callback_done(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("updateCallbackDone")
   }
   fn skip_transition(
     &self,

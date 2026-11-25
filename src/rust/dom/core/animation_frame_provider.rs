@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): the globals its interface declares, as `Block` methods, generated.
 
 /// The DOM's `AnimationFrameProvider`.
 #[derive(Debug)]
@@ -85,6 +86,52 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method(
+      "requestAnimationFrame",
+      std::vec![callback.expr().clone()],
+      callback.refs(),
+    )
+  }
+}
+
+// The globals of lib.dom.d.ts that `AnimationFrameProvider` declares, as `Block` methods.
+impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
+  crate::rust::block::Block<'s, 'b, R, At>
+{
+  /// `cancelAnimationFrame(handle)`, the global (lib.dom.d.ts line 43808), in a place that has the DOM.
+  pub fn cancel_animation_frame<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &mut self,
+    handle: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call(
+      "cancelAnimationFrame",
+      std::vec![handle.expr().clone()],
+      handle.refs(),
+    )
+  }
+  /// `requestAnimationFrame(callback)`, the global (lib.dom.d.ts line 43810), in a place that has the DOM.
+  pub fn request_animation_frame<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<crate::rust::ts_number::TsNumber, crate::rust::ts_void::TsVoid>,
+      >,
+  >(
+    &mut self,
+    callback: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_call(
       "requestAnimationFrame",
       std::vec![callback.expr().clone()],
       callback.refs(),

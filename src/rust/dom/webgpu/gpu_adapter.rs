@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `GPUAdapter`.
 #[derive(Debug)]
@@ -58,6 +59,22 @@ pub trait GpuAdapterMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_supported_limits::GpuSupportedLimits>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.requestDevice(descriptor?)` (lib.dom.d.ts line 15179).
+  fn request_device<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_device_descriptor::GpuDeviceDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::webgpu::gpu_device::GpuDevice>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_adapter::GpuAdapter>>
@@ -86,5 +103,29 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_adapter:
     crate::error::build_error::BuildError,
   > {
     self.read_member("limits")
+  }
+  fn request_device<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webgpu::gpu_device_descriptor::GpuDeviceDescriptor,
+      >,
+  >(
+    &self,
+    descriptor: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::webgpu::gpu_device::GpuDevice>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "requestDevice",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        descriptor,
+      )],
+    )
   }
 }

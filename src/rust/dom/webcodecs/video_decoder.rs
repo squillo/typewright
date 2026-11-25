@@ -9,6 +9,8 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 
 /// The DOM's `VideoDecoder`.
 #[derive(Debug)]
@@ -114,6 +116,13 @@ pub trait VideoDecoderMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.flush()` (lib.dom.d.ts line 37870).
+  fn flush(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.reset()` (lib.dom.d.ts line 37876).
   fn reset(
     &self,
@@ -204,6 +213,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webcodecs::video_dec
   > {
     self.call_method("decode", std::vec![chunk.expr().clone()], chunk.refs())
   }
+  fn flush(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("flush", std::vec::Vec::new(), &[])
+  }
   fn reset(
     &self,
   ) -> std::result::Result<
@@ -211,5 +228,37 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webcodecs::video_dec
     crate::error::build_error::BuildError,
   > {
     self.call_method("reset", std::vec::Vec::new(), &[])
+  }
+}
+
+// The statics of `VideoDecoder`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<crate::rust::dom::webcodecs::video_decoder::VideoDecoder>,
+  >
+{
+  /// `self.isConfigSupported(config)` (lib.dom.d.ts line 37891).
+  pub fn is_config_supported<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webcodecs::video_decoder_config::VideoDecoderConfig,
+      >,
+  >(
+    &self,
+    config: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webcodecs::video_decoder_support::VideoDecoderSupport,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isConfigSupported",
+      std::vec![config.expr().clone()],
+      config.refs(),
+    )
   }
 }

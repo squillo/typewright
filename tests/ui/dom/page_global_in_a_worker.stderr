@@ -1,0 +1,24 @@
+error[E0277]: the trait bound `InWorker: Has<typewright::rust::dom::Dom>` is not satisfied
+  --> tests/ui/dom/page_global_in_a_worker.rs:11:20
+   |
+11 |       let wide = b.inner_width()?;
+   |                    ^^^^^^^^^^^ the trait `Has<typewright::rust::dom::Dom>` is not implemented for `InWorker`
+   |
+help: the following other types implement trait `Has<C>`
+  --> src/rust/in_page.rs
+   |
+   | impl crate::rust::has::Has<crate::rust::dom::Dom> for InPage {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `InPage`
+   |
+  ::: src/rust/in_content_script.rs
+   |
+   | impl crate::rust::has::Has<crate::rust::dom::Dom> for InContentScript {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `InContentScript`
+note: required by a bound in `window::<impl typewright::rust::block::Block<'s, 'b, R, At>>::inner_width`
+  --> src/rust/dom/window.rs
+   |
+   |   pub fn inner_width(
+   |          ----------- required by a bound in this associated function
+...
+   |     At: crate::rust::has::Has<crate::rust::dom::Dom>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `window::<impl Block<'s, 'b, R, At>>::inner_width`

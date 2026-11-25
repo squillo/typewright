@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 
 /// The DOM's `DOMMatrixReadOnly`.
 #[derive(Debug)]
@@ -820,5 +821,34 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("toString", std::vec::Vec::new(), &[])
+  }
+}
+
+// The statics of `DOMMatrixReadOnly`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<crate::rust::dom::core::dom_matrix_read_only::DomMatrixReadOnly>,
+  >
+{
+  /// `self.fromMatrix(other?)` (lib.dom.d.ts line 11766).
+  pub fn from_matrix<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::dom_matrix_init::DomMatrixInit,
+      >,
+  >(
+    &self,
+    other: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_matrix_read_only::DomMatrixReadOnly>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "fromMatrix",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(other)],
+    )
   }
 }

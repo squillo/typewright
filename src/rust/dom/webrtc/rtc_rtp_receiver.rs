@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `RTCRtpReceiver`.
 #[derive(Debug)]
@@ -103,6 +104,16 @@ pub trait RtcRtpReceiverMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getStats()` (lib.dom.d.ts line 29718).
+  fn get_stats(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::webrtc::rtc_stats_report::RtcStatsReport>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -180,5 +191,16 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("transport")
+  }
+  fn get_stats(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::webrtc::rtc_stats_report::RtcStatsReport>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getStats", std::vec::Vec::new(), &[])
   }
 }

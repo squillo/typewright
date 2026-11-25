@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): the globals its interface declares, as `Block` methods, generated.
 
 /// The DOM's `WindowOrWorkerGlobalScope`.
 #[derive(Debug)]
@@ -218,6 +219,139 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method(
+      "queueMicrotask",
+      std::vec![callback.expr().clone()],
+      callback.refs(),
+    )
+  }
+}
+
+// The globals of lib.dom.d.ts that `WindowOrWorkerGlobalScope` declares, as `Block` methods.
+impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
+  crate::rust::block::Block<'s, 'b, R, At>
+{
+  /// `caches`, the global (lib.dom.d.ts line 44088), in a place that has the DOM.
+  #[cfg(feature = "dom-net")]
+  pub fn caches(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::net::cache_storage::CacheStorage>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("caches")
+  }
+  /// `crossOriginIsolated`, the global (lib.dom.d.ts line 44090), in every place.
+  pub fn cross_origin_isolated(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.global_read("crossOriginIsolated")
+  }
+  /// `crypto`, the global (lib.dom.d.ts line 44092), in a place that has the DOM.
+  #[cfg(feature = "dom-crypto")]
+  pub fn crypto(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::crypto::Crypto>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("crypto")
+  }
+  /// `indexedDB`, the global (lib.dom.d.ts line 44094), in a place that has the DOM.
+  #[cfg(feature = "dom-indexeddb")]
+  pub fn indexed_db(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::indexeddb::idb_factory::IdbFactory>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("indexedDB")
+  }
+  /// `isSecureContext`, the global (lib.dom.d.ts line 44096), in every place.
+  pub fn is_secure_context(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.global_read("isSecureContext")
+  }
+  /// `origin`, the global (lib.dom.d.ts line 44098), in every place.
+  pub fn origin(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.global_read("origin")
+  }
+  /// `performance`, the global (lib.dom.d.ts line 44100), in a place that has the DOM.
+  #[cfg(feature = "dom-performance")]
+  pub fn performance(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::performance::Performance>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("performance")
+  }
+  /// `scheduler`, the global (lib.dom.d.ts line 44102), in a place that has the DOM.
+  pub fn scheduler(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::window::scheduler::Scheduler>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("scheduler")
+  }
+  /// `atob(data)`, the global (lib.dom.d.ts line 44104), in every place.
+  pub fn atob<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &mut self,
+    data: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.global_call("atob", std::vec![data.expr().clone()], data.refs())
+  }
+  /// `btoa(data)`, the global (lib.dom.d.ts line 44106), in every place.
+  pub fn btoa<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &mut self,
+    data: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    self.global_call("btoa", std::vec![data.expr().clone()], data.refs())
+  }
+  /// `queueMicrotask(callback)`, the global (lib.dom.d.ts line 44117), in every place.
+  pub fn queue_microtask<
+    A0: crate::rust::assignable::Assignable<crate::rust::fn0::Fn0<crate::rust::ts_void::TsVoid>>,
+  >(
+    &mut self,
+    callback: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.global_call(
       "queueMicrotask",
       std::vec![callback.expr().clone()],
       callback.refs(),

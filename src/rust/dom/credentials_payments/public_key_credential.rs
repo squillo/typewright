@@ -6,6 +6,8 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 
 /// The DOM's `PublicKeyCredential`.
 #[derive(Debug)]
@@ -92,5 +94,54 @@ impl<
   }
   fn get_client_extension_results(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::dom::credentials_payments::authentication_extensions_client_outputs::AuthenticationExtensionsClientOutputs>, crate::error::build_error::BuildError>{
     self.call_method("getClientExtensionResults", std::vec::Vec::new(), &[])
+  }
+}
+
+// The statics of `PublicKeyCredential`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<
+      crate::rust::dom::credentials_payments::public_key_credential::PublicKeyCredential,
+    >,
+  >
+{
+  /// `self.isConditionalMediationAvailable()` (lib.dom.d.ts line 28683).
+  pub fn is_conditional_mediation_available(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("isConditionalMediationAvailable", std::vec::Vec::new(), &[])
+  }
+  /// `self.isUserVerifyingPlatformAuthenticatorAvailable()` (lib.dom.d.ts line 28689).
+  pub fn is_user_verifying_platform_authenticator_available(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isUserVerifyingPlatformAuthenticatorAvailable",
+      std::vec::Vec::new(),
+      &[],
+    )
+  }
+  /// `self.signalCurrentUserDetails(options)` (lib.dom.d.ts line 28713).
+  pub fn signal_current_user_details<A0: crate::rust::assignable::Assignable<crate::rust::dom::credentials_payments::current_user_details_options::CurrentUserDetailsOptions>>(&self, options: &crate::rust::ex::Ex<'s, A0>) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>, crate::error::build_error::BuildError>{
+    self.call_method(
+      "signalCurrentUserDetails",
+      std::vec![options.expr().clone()],
+      options.refs(),
+    )
+  }
+  /// `self.signalUnknownCredential(options)` (lib.dom.d.ts line 28719).
+  pub fn signal_unknown_credential<A0: crate::rust::assignable::Assignable<crate::rust::dom::credentials_payments::unknown_credential_options::UnknownCredentialOptions>>(&self, options: &crate::rust::ex::Ex<'s, A0>) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>, crate::error::build_error::BuildError>{
+    self.call_method(
+      "signalUnknownCredential",
+      std::vec![options.expr().clone()],
+      options.refs(),
+    )
   }
 }

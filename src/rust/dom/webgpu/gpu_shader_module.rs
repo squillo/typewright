@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `GPUShaderModule`.
 #[derive(Debug)]
@@ -35,5 +36,42 @@ impl crate::rust::instance_class::InstanceClass for GpuShaderModule {
         crate::domain::ts_module::lib_class::LibClass::GpuShaderModule,
       ),
     )
+  }
+}
+
+/// The generated members of `GPUShaderModule`, for every value whose type extends it. Call one by its full path
+/// (`GpuShaderModuleMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait GpuShaderModuleMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.getCompilationInfo()` (lib.dom.d.ts line 16114).
+  fn get_compilation_info(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webgpu::gpu_compilation_info::GpuCompilationInfo,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_shader_module::GpuShaderModule>,
+> GpuShaderModuleMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn get_compilation_info(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webgpu::gpu_compilation_info::GpuCompilationInfo,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getCompilationInfo", std::vec::Vec::new(), &[])
   }
 }

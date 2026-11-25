@@ -13,6 +13,8 @@
 //! - 2026-11-23T17:45:01Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): `widening_dictionaries`, appended LAST.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): `constant_line`, `generated_constant`, `owner_constants` and `render_constants`, appended LAST.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Plain Ex, like TsArray"): `trailing`, `trailing_line`, `trailing_parameters` and `index_line` declared, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals): `class_members`, `class_read_line`, `global_line`, `global_member`, `global_members`, `map_call`, `promise_line`, `render_class_reads` and `render_globals`, appended LAST.
+//! - 2026-11-25T18:23:38Z @AI(PRD-875-EXT TW-7 (c) class reads): `mapped_call`, in the block appended LAST for this mechanism: `map_call`'s result type.
 
 #![forbid(unsafe_code)]
 
@@ -200,3 +202,15 @@ pub mod trailing_line;
 pub mod trailing_parameters;
 // TW-7 (c) index reads, appended LAST: the revision line of a generated file whose member is an index read.
 pub mod index_line;
+// TW-7 (c) Promise spelling and `then`, class reads and gated globals, appended LAST: the shared call mapping, a
+// class's statics, the globals, and the revision lines of a file that names a promise, a class or a global.
+pub mod class_members;
+pub mod class_read_line;
+pub mod global_line;
+pub mod global_member;
+pub mod global_members;
+pub mod map_call;
+pub mod mapped_call;
+pub mod promise_line;
+pub mod render_class_reads;
+pub mod render_globals;

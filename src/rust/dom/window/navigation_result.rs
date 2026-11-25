@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `NavigationResult`.
 #[derive(Debug)]
@@ -23,9 +24,113 @@ impl crate::rust::ty::Ty for NavigationResult {
 
 impl crate::rust::non_null::NonNull for NavigationResult {}
 
+/// The generated members of `NavigationResult`, for every value whose type extends it. Call one by its full path
+/// (`NavigationResultMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigationResultMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.committed` (lib.dom.d.ts line 1734).
+  fn committed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::promise::Promise<
+          crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.finished` (lib.dom.d.ts line 1735).
+  fn finished(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::promise::Promise<
+          crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::window::navigation_result::NavigationResult>,
+> NavigationResultMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn committed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::promise::Promise<
+          crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("committed")
+  }
+  fn finished(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::promise::Promise<
+          crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("finished")
+  }
+}
+
 impl crate::rust::dom::window::navigation_result::NavigationResult {
   /// A new `NavigationResult` from its required members, the parameters in declaration order (lib.dom.d.ts line 1733). Each setter adds an optional member, and `build` gives the value.
   pub fn new<'s>() -> crate::rust::dictionary::Dictionary<'s, Self> {
     crate::rust::dictionary::Dictionary::empty()
+  }
+}
+
+impl<'s>
+  crate::rust::dictionary::Dictionary<
+    's,
+    crate::rust::dom::window::navigation_result::NavigationResult,
+  >
+{
+  /// Sets `committed` (lib.dom.d.ts line 1734).
+  pub fn committed<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::promise::Promise<
+          crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "committed", value)
+  }
+  /// Sets `finished` (lib.dom.d.ts line 1735).
+  pub fn finished<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::promise::Promise<
+          crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "finished", value)
   }
 }

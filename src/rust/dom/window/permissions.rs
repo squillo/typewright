@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `Permissions`.
 #[derive(Debug)]
@@ -29,6 +30,51 @@ impl crate::rust::instance_class::InstanceClass for Permissions {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::Permissions,
       ),
+    )
+  }
+}
+
+/// The generated members of `Permissions`, for every value whose type extends it. Call one by its full path
+/// (`PermissionsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PermissionsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.query(permission_desc)` (lib.dom.d.ts line 28289).
+  fn query<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::window::permission_descriptor::PermissionDescriptor,
+      >,
+  >(
+    &self,
+    permission_desc: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::window::permission_status::PermissionStatus>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::permissions::Permissions>>
+  PermissionsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn query<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::window::permission_descriptor::PermissionDescriptor,
+      >,
+  >(
+    &self,
+    permission_desc: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::window::permission_status::PermissionStatus>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "query",
+      std::vec![permission_desc.expr().clone()],
+      permission_desc.refs(),
     )
   }
 }

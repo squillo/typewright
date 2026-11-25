@@ -9,7 +9,7 @@
 //!   names no lib type);
 //! - `impl .. Ex<'s, M>` and `impl<I: Extends<M>> Ex<'s, I>`: `M`'s members, each by `read_member_fn`;
 //! - `impl EventKey for K`: the key, its `NAME` and its `Event`;
-//! - `impl .. Block<..>`: the marker `add_event_listener` takes its `target` as;
+//! - `impl .. Block<..>`: the names of its methods, and the marker `add_event_listener` takes its `target` as;
 //! - `enum DomInterface` and `impl DomInterface`: each variant with its `text`, `is_node` and `has_class`.
 //! - `impl .. Ex<'s, T>` and `impl .. Var<'s, T>` with no `Extends` bound on `T`, trait impls included: the names of
 //!   the methods every value has.
@@ -18,6 +18,7 @@
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): only a unit variant of `DomInterface` is a hand interface; `Lib(LibClass)` holds the generated table.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): the methods every `Ex` or `Var` has, read into `every_value`.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): the names of the `Block` methods, read into `block_methods`; their test, appended LAST.
 
 fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
   block.items.iter().filter_map(|item| match item {
@@ -190,6 +191,9 @@ pub fn read_hand_surface(
           }
         }
         (std::option::Option::None, _) if subject.name == "Block" => {
+          surface
+            .block_methods
+            .extend(functions(block).map(|function| function.sig.ident.to_string()));
           for target in functions(block)
             .filter(|function| function.sig.ident == "add_event_listener")
             .map(listener_target)
@@ -588,6 +592,23 @@ mod tests {
           .map(|interface| interface.variant.as_str())
           .collect::<std::vec::Vec<_>>(),
         ["Element", "Event"]
+      ),
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    }
+  }
+
+  #[test]
+  fn the_names_of_every_block_method_are_read() {
+    // Test: the `Block` impl's two methods, `add_event_listener` and `other`, are read as the block methods.
+    // Justification: a generated global of a hand method's name would be a second method of that name on `Block`,
+    // which does not compile, so a name missed here is a build failure and a name misread lets one through.
+    match read(&[("src/rust/block.rs", BLOCK)]) {
+      std::result::Result::Ok(surface) => std::assert_eq!(
+        surface.block_methods,
+        ["add_event_listener", "other"]
+          .map(std::string::String::from)
+          .into_iter()
+          .collect()
       ),
       std::result::Result::Err(error) => std::panic!("{error}"),
     }

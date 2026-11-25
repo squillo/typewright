@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `NavigationTransition`.
 #[derive(Debug)]
@@ -38,6 +39,20 @@ impl crate::rust::instance_class::InstanceClass for NavigationTransition {
 /// The generated members of `NavigationTransition`, for every value whose type extends it. Call one by its full path
 /// (`NavigationTransitionMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait NavigationTransitionMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.committed` (lib.dom.d.ts line 25749).
+  fn committed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.finished` (lib.dom.d.ts line 25755).
+  fn finished(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.from` (lib.dom.d.ts line 25761).
   fn from(
     &self,
@@ -64,6 +79,22 @@ impl<
     >,
 > NavigationTransitionMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn committed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("committed")
+  }
+  fn finished(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("finished")
+  }
   fn from(
     &self,
   ) -> std::result::Result<

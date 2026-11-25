@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `MediaKeys`.
 #[derive(Debug)]
@@ -50,6 +51,22 @@ pub trait MediaKeysMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::media::media_key_session::MediaKeySession>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getStatusForPolicy(policy?)` (lib.dom.d.ts line 24148).
+  fn get_status_for_policy<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::media_keys_policy::MediaKeysPolicy,
+      >,
+  >(
+    &self,
+    policy: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::media::media_key_status::MediaKeyStatus>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_keys::MediaKeys>>
@@ -74,6 +91,28 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_keys::M
       [crate::rust::optional_parts::OptionalParts::parts(
         session_type,
       )],
+    )
+  }
+  fn get_status_for_policy<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::media_keys_policy::MediaKeysPolicy,
+      >,
+  >(
+    &self,
+    policy: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::media::media_key_status::MediaKeyStatus>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getStatusForPolicy",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(policy)],
     )
   }
 }

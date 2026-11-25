@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `Navigator`.
 #[derive(Debug)]
@@ -216,6 +217,30 @@ pub trait NavigatorMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.requestMIDIAccess(options?)` (lib.dom.d.ts line 25879).
+  #[cfg(feature = "dom-devices")]
+  fn request_midi_access<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::window::midi_options::MidiOptions>,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::devices::midi_access::MidiAccess>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.share(data?)` (lib.dom.d.ts line 25899).
+  fn share<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::window::share_data::ShareData>,
+  >(
+    &self,
+    data: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::navigator::Navigator>>
@@ -347,6 +372,42 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::navigator::N
   > {
     self.call_trailing(
       "canShare",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(data)],
+    )
+  }
+  #[cfg(feature = "dom-devices")]
+  fn request_midi_access<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::window::midi_options::MidiOptions>,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::devices::midi_access::MidiAccess>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "requestMIDIAccess",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn share<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::window::share_data::ShareData>,
+  >(
+    &self,
+    data: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "share",
       std::vec::Vec::new(),
       &[],
       [crate::rust::optional_parts::OptionalParts::parts(data)],

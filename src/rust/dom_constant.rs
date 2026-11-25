@@ -6,7 +6,8 @@
 //! its meaning, so a script reads it by name, as TypeScript does, in either of two ways:
 //!
 //! - `Block::class_constant` reads it from the owner's global class (`Node.ELEMENT_NODE`). The owner must have one
-//!   (`InstanceClass`): a mixin or a WebGL extension has no class to read it from.
+//!   (`InstanceClass`): a mixin or a WebGL extension has no class to read it from. The class read holds the owner's
+//!   name, as every class read does (Scott's ruling "Reserve read class names").
 //! - `of` reads it from a value whose type extends the owner (`target.ELEMENT_NODE`), as every subtype has it.
 //!
 //! Either read is an `Ex<'s, TsNumber>`: the constant's literal type widened to `number`, the type of every lib.dom
@@ -16,6 +17,7 @@
 //!
 //! Revision History
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): NEW.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's ruling "Reserve read class names"): `class_constant`'s class read holds its owner's name; the test that the script's own declaration of it, before or after, is refused, appended LAST.
 
 /// The constant `name` of the DOM type `O`.
 pub struct DomConstant<O: crate::rust::ty::Ty> {
@@ -141,5 +143,46 @@ mod tests {
       ),
       "DomConstant { name: \"AT_TARGET\" }"
     );
+  }
+
+  #[test]
+  fn a_class_constant_holds_its_class_name_against_the_scripts_own_declaration_in_either_order() {
+    // Test: after `class_constant` of `Event`'s `AT_TARGET`, declaring `Event` is `Redeclared` naming `Event`; in a
+    // second script, after `const Event = 1;`, `class_constant` of `AT_TARGET` is `Redeclared` too.
+    // Justification: `Event.AT_TARGET` reads whatever `Event` names where it runs, so the script's own `Event`, before
+    // or after the read, would make it read a property of the script's value; the read holds the name as every class
+    // read does (Scott's ruling "Reserve read class names").
+    let refused = || {
+      std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+        ident: std::string::String::from("Event"),
+      })
+    };
+    let read_first = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let at = b.class_constant(super::DomConstant::<crate::rust::event::Event>::new(
+          "AT_TARGET",
+        ))?;
+        b.constant("at", &at)?;
+        let one = b.number(1.0);
+        b.constant("Event", &one)?;
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert_eq!(read_first.err(), refused());
+    let held_first = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let one = b.number(1.0);
+        b.constant("Event", &one)?;
+        let _ = b.class_constant(super::DomConstant::<crate::rust::event::Event>::new(
+          "AT_TARGET",
+        ))?;
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert_eq!(held_first.err(), refused());
   }
 }

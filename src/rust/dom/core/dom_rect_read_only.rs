@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 
 /// The DOM's `DOMRectReadOnly`.
 #[derive(Debug)]
@@ -163,5 +164,31 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("y")
+  }
+}
+
+// The statics of `DOMRectReadOnly`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+  >
+{
+  /// `self.fromRect(other?)` (lib.dom.d.ts line 12092).
+  pub fn from_rect<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::core::dom_rect_init::DomRectInit>,
+  >(
+    &self,
+    other: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "fromRect",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(other)],
+    )
   }
 }

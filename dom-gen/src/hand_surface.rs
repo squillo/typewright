@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): `every_value`, appended last: the methods every `Ex` or `Var` has.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): `block_methods`, appended LAST: the names of the hand `Block` methods.
 
 /// The hand markers, members, event keys, listener target and `DomInterface` table, as read from the source.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -21,4 +22,7 @@ pub struct HandSurface {
   /// no `Extends` bound, its trait impls included), sorted, each once: a generated member of one of these names
   /// would be shadowed by it.
   pub every_value: std::collections::BTreeSet<std::string::String>,
+  /// The names of the hand `Block` methods, sorted, each once. A generated global of one of these names is left to
+  /// the hand method (`document`), since two methods of one name on `Block` do not compile.
+  pub block_methods: std::collections::BTreeSet<std::string::String>,
 }

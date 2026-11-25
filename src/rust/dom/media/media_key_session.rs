@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `MediaKeySession`.
 #[derive(Debug)]
@@ -41,6 +42,18 @@ impl crate::rust::instance_class::InstanceClass for MediaKeySession {
 /// The generated members of `MediaKeySession`, for every value whose type extends it. Call one by its full path
 /// (`MediaKeySessionMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait MediaKeySessionMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.closed` (lib.dom.d.ts line 24001).
+  fn closed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::media::media_key_session_closed_reason::MediaKeySessionClosedReason,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.expiration` (lib.dom.d.ts line 24007).
   fn expiration(
     &self,
@@ -120,6 +133,28 @@ pub trait MediaKeySessionMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.close()` (lib.dom.d.ts line 24029).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.load(session_id)` (lib.dom.d.ts line 24041).
+  fn load<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    session_id: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.remove()` (lib.dom.d.ts line 24047).
+  fn remove(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -127,6 +162,19 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::media::media_key_session::MediaKeySession>,
 > MediaKeySessionMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn closed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::media::media_key_session_closed_reason::MediaKeySessionClosedReason,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("closed")
+  }
   fn expiration(
     &self,
   ) -> std::result::Result<
@@ -212,5 +260,34 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("sessionId")
+  }
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
+  }
+  fn load<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    session_id: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "load",
+      std::vec![session_id.expr().clone()],
+      session_id.refs(),
+    )
+  }
+  fn remove(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("remove", std::vec::Vec::new(), &[])
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `Clipboard`.
 #[derive(Debug)]
@@ -32,5 +33,47 @@ impl crate::rust::instance_class::InstanceClass for Clipboard {
         crate::domain::ts_module::lib_class::LibClass::Clipboard,
       ),
     )
+  }
+}
+
+/// The generated members of `Clipboard`, for every value whose type extends it. Call one by its full path
+/// (`ClipboardMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ClipboardMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.readText()` (lib.dom.d.ts line 10704).
+  fn read_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.writeText(data)` (lib.dom.d.ts line 10716).
+  fn write_text<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    data: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::clipboard::Clipboard>>
+  ClipboardMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn read_text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("readText", std::vec::Vec::new(), &[])
+  }
+  fn write_text<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    data: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("writeText", std::vec![data.expr().clone()], data.refs())
   }
 }

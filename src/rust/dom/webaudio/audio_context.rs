@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `AudioContext`.
 #[derive(Debug)]
@@ -60,6 +61,13 @@ pub trait AudioContextMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.close()` (lib.dom.d.ts line 4026).
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.createMediaElementSource(media_element)` (lib.dom.d.ts line 4032).
   #[cfg(feature = "dom-html")]
   fn create_media_element_source<
@@ -99,6 +107,20 @@ pub trait AudioContextMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_timestamp::AudioTimestamp>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.resume()` (lib.dom.d.ts line 4056).
+  fn resume(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.suspend()` (lib.dom.d.ts line 4062).
+  fn suspend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::audio_context::AudioContext>>
@@ -119,6 +141,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::audio_cont
     crate::error::build_error::BuildError,
   > {
     self.read_member("outputLatency")
+  }
+  fn close(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("close", std::vec::Vec::new(), &[])
   }
   #[cfg(feature = "dom-html")]
   fn create_media_element_source<
@@ -170,5 +200,21 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::audio_cont
     crate::error::build_error::BuildError,
   > {
     self.call_method("getOutputTimestamp", std::vec::Vec::new(), &[])
+  }
+  fn resume(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("resume", std::vec::Vec::new(), &[])
+  }
+  fn suspend(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("suspend", std::vec::Vec::new(), &[])
   }
 }

@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `RemotePlayback`.
 #[derive(Debug)]
@@ -127,6 +128,35 @@ pub trait RemotePlaybackMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::media::remote_playback_state::RemotePlaybackState>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.cancelWatchAvailability(id?)` (lib.dom.d.ts line 30444).
+  fn cancel_watch_availability<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    id: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.prompt()` (lib.dom.d.ts line 30450).
+  fn prompt(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.watchAvailability(callback)` (lib.dom.d.ts line 30456).
+  fn watch_availability<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<crate::rust::ts_boolean::TsBoolean, crate::rust::ts_void::TsVoid>,
+      >,
+  >(
+    &self,
+    callback: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::remote_playback::RemotePlayback>>
@@ -223,5 +253,46 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::remote_playba
     crate::error::build_error::BuildError,
   > {
     self.read_member("state")
+  }
+  fn cancel_watch_availability<
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    id: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "cancelWatchAvailability",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(id)],
+    )
+  }
+  fn prompt(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("prompt", std::vec::Vec::new(), &[])
+  }
+  fn watch_availability<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn1::Fn1<crate::rust::ts_boolean::TsBoolean, crate::rust::ts_void::TsVoid>,
+      >,
+  >(
+    &self,
+    callback: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_number::TsNumber>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "watchAvailability",
+      std::vec![callback.expr().clone()],
+      callback.refs(),
+    )
   }
 }

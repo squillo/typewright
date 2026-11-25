@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): the globals its interface declares, as `Block` methods, generated.
 
 /// The DOM's `WindowSessionStorage`.
 #[derive(Debug)]
@@ -50,5 +51,24 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("sessionStorage")
+  }
+}
+
+// The globals of lib.dom.d.ts that `WindowSessionStorage` declares, as `Block` methods.
+impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
+  crate::rust::block::Block<'s, 'b, R, At>
+{
+  /// `sessionStorage`, the global (lib.dom.d.ts line 44127), in a place that has the DOM.
+  #[cfg(feature = "dom-files-storage")]
+  pub fn session_storage(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::files_storage::storage::Storage>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    self.global_read("sessionStorage")
   }
 }

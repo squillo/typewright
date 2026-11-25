@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `PaymentRequest`.
 #[derive(Debug)]
@@ -52,6 +53,32 @@ pub trait PaymentRequestMembers<'s>: crate::rust::member_seal::MemberSeal {
   fn onpaymentmethodchange(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::fn1::Fn1<crate::rust::dom::credentials_payments::payment_method_change_event::PaymentMethodChangeEvent, crate::rust::ts_void::TsVoid>>>, crate::error::build_error::BuildError>;
   /// `self.onpaymentmethodchange = value;` (lib.dom.d.ts line 27257).
   fn set_onpaymentmethodchange<R: crate::rust::ty::Ty, At: crate::rust::place::Place, V: crate::rust::assignable::Assignable<crate::rust::nullable::Nullable<crate::rust::fn1::Fn1<crate::rust::dom::credentials_payments::payment_method_change_event::PaymentMethodChangeEvent, crate::rust::ts_void::TsVoid>>>>(&self, block: &mut crate::rust::block::Block<'s, '_, R, At>, value: &crate::rust::ex::Ex<'s, V>) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.abort()` (lib.dom.d.ts line 27296).
+  fn abort(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.canMakePayment()` (lib.dom.d.ts line 27302).
+  fn can_make_payment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.show()` (lib.dom.d.ts line 27308); it does not take `details_promise?` yet.
+  fn show(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::credentials_payments::payment_response::PaymentResponse,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -74,5 +101,34 @@ impl<
   }
   fn set_onpaymentmethodchange<R: crate::rust::ty::Ty, At: crate::rust::place::Place, V: crate::rust::assignable::Assignable<crate::rust::nullable::Nullable<crate::rust::fn1::Fn1<crate::rust::dom::credentials_payments::payment_method_change_event::PaymentMethodChangeEvent, crate::rust::ts_void::TsVoid>>>>(&self, block: &mut crate::rust::block::Block<'s, '_, R, At>, value: &crate::rust::ex::Ex<'s, V>) -> std::result::Result<(), crate::error::build_error::BuildError>{
     block.assign_member(self, "onpaymentmethodchange", value)
+  }
+  fn abort(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("abort", std::vec::Vec::new(), &[])
+  }
+  fn can_make_payment(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("canMakePayment", std::vec::Vec::new(), &[])
+  }
+  fn show(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::credentials_payments::payment_response::PaymentResponse,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("show", std::vec::Vec::new(), &[])
   }
 }

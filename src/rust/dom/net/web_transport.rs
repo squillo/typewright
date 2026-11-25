@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `WebTransport`.
 #[derive(Debug)]
@@ -38,6 +39,18 @@ impl crate::rust::instance_class::InstanceClass for WebTransport {
 /// The generated members of `WebTransport`, for every value whose type extends it. Call one by its full path
 /// (`WebTransportMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait WebTransportMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.closed` (lib.dom.d.ts line 40956).
+  fn closed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::net::web_transport_close_info::WebTransportCloseInfo,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.datagrams` (lib.dom.d.ts line 40962).
   fn datagrams(
     &self,
@@ -64,6 +77,13 @@ pub trait WebTransportMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::streams::readable_stream::ReadableStream>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.ready` (lib.dom.d.ts line 40980).
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.close(close_info?)` (lib.dom.d.ts line 40986).
   fn close<
     O0: crate::rust::optional_arg::OptionalArg<
@@ -77,11 +97,59 @@ pub trait WebTransportMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.createBidirectionalStream(options?)` (lib.dom.d.ts line 40992).
+  fn create_bidirectional_stream<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::net::web_transport_send_stream_options::WebTransportSendStreamOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::net::web_transport_bidirectional_stream::WebTransportBidirectionalStream,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createUnidirectionalStream(options?)` (lib.dom.d.ts line 40998).
+  #[cfg(feature = "dom-streams")]
+  fn create_unidirectional_stream<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::net::web_transport_send_stream_options::WebTransportSendStreamOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::streams::writable_stream::WritableStream>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::web_transport::WebTransport>>
   WebTransportMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn closed(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::net::web_transport_close_info::WebTransportCloseInfo,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("closed")
+  }
   fn datagrams(
     &self,
   ) -> std::result::Result<
@@ -111,6 +179,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::web_transport::
   > {
     self.read_member("incomingUnidirectionalStreams")
   }
+  fn ready(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("ready")
+  }
   fn close<
     O0: crate::rust::optional_arg::OptionalArg<
         's,
@@ -130,6 +206,53 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::web_transport::
       [crate::rust::optional_parts::OptionalParts::parts(
         close_info,
       )],
+    )
+  }
+  fn create_bidirectional_stream<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::net::web_transport_send_stream_options::WebTransportSendStreamOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::net::web_transport_bidirectional_stream::WebTransportBidirectionalStream,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createBidirectionalStream",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  #[cfg(feature = "dom-streams")]
+  fn create_unidirectional_stream<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::net::web_transport_send_stream_options::WebTransportSendStreamOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::streams::writable_stream::WritableStream>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "createUnidirectionalStream",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
     )
   }
 }

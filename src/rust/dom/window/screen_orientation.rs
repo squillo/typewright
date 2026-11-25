@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `ScreenOrientation`.
 #[derive(Debug)]
@@ -82,6 +83,18 @@ pub trait ScreenOrientationMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::window::orientation_type::OrientationType>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.lock(orientation)` (lib.dom.d.ts line 34743).
+  fn lock<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::window::orientation_lock_type::OrientationLockType,
+      >,
+  >(
+    &self,
+    orientation: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.unlock()` (lib.dom.d.ts line 34749).
   fn unlock(
     &self,
@@ -139,6 +152,23 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("type")
+  }
+  fn lock<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::window::orientation_lock_type::OrientationLockType,
+      >,
+  >(
+    &self,
+    orientation: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "lock",
+      std::vec![orientation.expr().clone()],
+      orientation.refs(),
+    )
   }
   fn unlock(
     &self,

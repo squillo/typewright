@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `FileSystemWritableFileStream`.
 #[derive(Debug)]
@@ -36,4 +37,34 @@ impl crate::rust::instance_class::InstanceClass for FileSystemWritableFileStream
       ),
     )
   }
+}
+
+/// The generated members of `FileSystemWritableFileStream`, for every value whose type extends it. Call one by its full path
+/// (`FileSystemWritableFileStreamMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait FileSystemWritableFileStreamMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.seek(position)` (lib.dom.d.ts line 14817).
+  fn seek<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
+    &self,
+    position: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.truncate(size)` (lib.dom.d.ts line 14823).
+  fn truncate<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
+    &self,
+    size: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::files_storage::file_system_writable_file_stream::FileSystemWritableFileStream>> FileSystemWritableFileStreamMembers<'s> for crate::rust::ex::Ex<'s, I> {
+fn seek<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(&self, position: &crate::rust::ex::Ex<'s, A0>) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>, crate::error::build_error::BuildError> {
+self.call_method("seek", std::vec![position.expr().clone()], position.refs())
+}
+fn truncate<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(&self, size: &crate::rust::ex::Ex<'s, A0>) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>, crate::error::build_error::BuildError> {
+self.call_method("truncate", std::vec![size.expr().clone()], size.refs())
+}
 }

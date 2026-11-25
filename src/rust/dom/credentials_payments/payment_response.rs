@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `PaymentResponse`.
 #[derive(Debug)]
@@ -99,6 +100,32 @@ pub trait PaymentResponseMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.complete(result?)` (lib.dom.d.ts line 27406).
+  fn complete<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::credentials_payments::payment_complete::PaymentComplete,
+      >,
+  >(
+    &self,
+    result: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.retry(error_fields?)` (lib.dom.d.ts line 27412).
+  fn retry<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::credentials_payments::payment_validation_errors::PaymentValidationErrors,
+      >,
+  >(
+    &self,
+    error_fields: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -174,5 +201,45 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("shippingOption")
+  }
+  fn complete<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::credentials_payments::payment_complete::PaymentComplete,
+      >,
+  >(
+    &self,
+    result: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "complete",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(result)],
+    )
+  }
+  fn retry<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::credentials_payments::payment_validation_errors::PaymentValidationErrors,
+      >,
+  >(
+    &self,
+    error_fields: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "retry",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        error_fields,
+      )],
+    )
   }
 }

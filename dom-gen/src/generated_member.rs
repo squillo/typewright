@@ -17,6 +17,7 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): a call's `trailing` parameters, a field appended LAST, render as `OptionalArg` bounds and a rest slice, and its body as `call_trailing`; its doc names the trailing parameters it does not take yet; a call with none renders as before, byte for byte. The existing test gives its calls no trailing parameters, and no expected value changed; the trailing call's test, appended LAST.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): `Index`, a variant appended LAST: `index(&self, &i)`, ending in `read_index` and typed `OrUndefined`; its test, appended LAST.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's ruling "Earlier lines on earlier text"): `earlier`, appended LAST: whether an earlier mechanism already generated the member; its test, appended LAST.
+//! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): `before_promise`, appended LAST: whether a mechanism before Promise spelling generated the member (no type in its signature names `Promise`); `earlier` asks it too, so a member that names a promise is not earlier; the existing test's members name no promise and no expected value changed; the promise members' test, appended LAST.
 
 /// A read, a write, a call or an index read of one member, with the 1-based line that declares it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -316,14 +317,22 @@ impl GeneratedMember {
   }
 
   /// Whether a mechanism before optional and rest arguments and index reads already generated it: a read, a write,
-  /// or a call with no trailing parameter, taken or left out. A file's earlier revision lines read only these
-  /// (Scott's ruling "Earlier lines on earlier text").
+  /// or a call with no trailing parameter, taken or left out, that names no `Promise`. A file's earlier revision
+  /// lines read only these (Scott's rulings "Earlier lines on earlier text" and "Out of every earlier line").
   pub fn earlier(&self) -> bool {
-    match self {
-      GeneratedMember::Read { .. } | GeneratedMember::Write { .. } => true,
-      GeneratedMember::Call { trailing, .. } => *trailing == crate::trailing::Trailing::default(),
-      GeneratedMember::Index { .. } => false,
-    }
+    self.before_promise()
+      && match self {
+        GeneratedMember::Read { .. } | GeneratedMember::Write { .. } => true,
+        GeneratedMember::Call { trailing, .. } => *trailing == crate::trailing::Trailing::default(),
+        GeneratedMember::Index { .. } => false,
+      }
+  }
+
+  /// Whether a mechanism before Promise spelling already generated it: no type in its signature names `Promise`,
+  /// which only that mechanism maps. The optional-and-rest and index lines read only these, as the earlier lines read
+  /// only the earlier ones (Scott's ruling "Out of every earlier line").
+  pub fn before_promise(&self) -> bool {
+    !self.signature().contains("crate::rust::promise::Promise<")
   }
 }
 
@@ -635,6 +644,73 @@ mod tests {
         .earlier(),
       ],
       [true, true, true, false, false, false, false]
+    );
+  }
+
+  #[test]
+  fn a_member_that_names_a_promise_is_neither_before_promise_nor_earlier() {
+    // Test: a read typed by a promise, a call that returns one, a call that takes one as an optional argument and an
+    // index read of one are not `before_promise`, and none of them is `earlier`, though the read and the call that
+    // returns one would be by their shape; a read of a plain type and an optional call of plain types are
+    // `before_promise`, and only the read is `earlier`.
+    // Justification: the optional-and-rest and index lines are derived from the members a mechanism before Promise
+    // spelling generated, and the earlier lines from the earlier ones among them, so a member that names a promise
+    // counted there would stamp a line those mechanisms never earned (Scott's ruling "Out of every earlier line").
+    let s = std::string::String::from;
+    let promise = || ty("crate::rust::promise::Promise<S>", &[]);
+    let read = |value: crate::mapped_type::MappedType| super::GeneratedMember::Read {
+      rust: s("a"),
+      dom: s("a"),
+      ty: value,
+      line: 1,
+    };
+    let call = |returns: crate::mapped_type::MappedType,
+                optional: crate::mapped_type::MappedType| {
+      super::GeneratedMember::Call {
+        rust: s("f"),
+        dom: s("f"),
+        parameters: std::vec::Vec::new(),
+        returns,
+        line: 1,
+        trailing: crate::trailing::Trailing {
+          optional: std::vec![(s("o"), optional)],
+          rest: std::option::Option::None,
+          waiting: std::vec::Vec::new(),
+        },
+      }
+    };
+    let returning = super::GeneratedMember::Call {
+      rust: s("g"),
+      dom: s("g"),
+      parameters: std::vec::Vec::new(),
+      returns: promise(),
+      line: 1,
+      trailing: crate::trailing::Trailing::default(),
+    };
+    let members = [
+      read(promise()),
+      returning,
+      call(ty("V", &[]), promise()),
+      super::GeneratedMember::Index {
+        value: promise(),
+        line: 1,
+      },
+      read(ty("S", &[])),
+      call(ty("V", &[]), ty("S", &[])),
+    ];
+    std::assert_eq!(
+      members
+        .iter()
+        .map(|member| (member.before_promise(), member.earlier()))
+        .collect::<std::vec::Vec<_>>(),
+      std::vec![
+        (false, false),
+        (false, false),
+        (false, false),
+        (false, false),
+        (true, true),
+        (true, false),
+      ]
     );
   }
 }

@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `Body`.
 #[derive(Debug)]
@@ -32,6 +33,35 @@ pub trait BodyMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.blob()` (lib.dom.d.ts line 5121).
+  #[cfg(feature = "dom-files-storage")]
+  fn blob(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::files_storage::blob::Blob>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.formData()` (lib.dom.d.ts line 5125).
+  #[cfg(feature = "dom-html")]
+  fn form_data(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::html::form_data::FormData>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.text()` (lib.dom.d.ts line 5129).
+  fn text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::body::Body>> BodyMembers<'s>
@@ -44,5 +74,37 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::body::Body>> Bo
     crate::error::build_error::BuildError,
   > {
     self.read_member("bodyUsed")
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn blob(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::files_storage::blob::Blob>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("blob", std::vec::Vec::new(), &[])
+  }
+  #[cfg(feature = "dom-html")]
+  fn form_data(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::html::form_data::FormData>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("formData", std::vec::Vec::new(), &[])
+  }
+  fn text(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("text", std::vec::Vec::new(), &[])
   }
 }

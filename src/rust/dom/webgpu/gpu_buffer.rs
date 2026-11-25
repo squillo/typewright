@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `GPUBuffer`.
 #[derive(Debug)]
@@ -71,6 +72,20 @@ pub trait GpuBufferMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.mapAsync(mode, offset?, size?)` (lib.dom.d.ts line 15319).
+  fn map_async<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    offset: O0,
+    size: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.unmap()` (lib.dom.d.ts line 15325).
   fn unmap(
     &self,
@@ -114,6 +129,29 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_buffer::
     crate::error::build_error::BuildError,
   > {
     self.call_method("destroy", std::vec::Vec::new(), &[])
+  }
+  fn map_async<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    mode: &crate::rust::ex::Ex<'s, A0>,
+    offset: O0,
+    size: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "mapAsync",
+      std::vec![mode.expr().clone()],
+      mode.refs(),
+      [
+        crate::rust::optional_parts::OptionalParts::parts(offset),
+        crate::rust::optional_parts::OptionalParts::parts(size),
+      ],
+    )
   }
   fn unmap(
     &self,

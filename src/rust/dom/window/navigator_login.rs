@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `NavigatorLogin`.
 #[derive(Debug)]
@@ -30,5 +31,38 @@ impl crate::rust::instance_class::InstanceClass for NavigatorLogin {
         crate::domain::ts_module::lib_class::LibClass::NavigatorLogin,
       ),
     )
+  }
+}
+
+/// The generated members of `NavigatorLogin`, for every value whose type extends it. Call one by its full path
+/// (`NavigatorLoginMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait NavigatorLoginMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.setStatus(status)` (lib.dom.d.ts line 26000).
+  fn set_status<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::window::login_status::LoginStatus>,
+  >(
+    &self,
+    status: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::window::navigator_login::NavigatorLogin>,
+> NavigatorLoginMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn set_status<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::window::login_status::LoginStatus>,
+  >(
+    &self,
+    status: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("setStatus", std::vec![status.expr().clone()], status.refs())
   }
 }

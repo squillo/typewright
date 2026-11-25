@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `MediaDevices`.
 #[derive(Debug)]
@@ -68,6 +69,22 @@ pub trait MediaDevicesMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.getDisplayMedia(options?)` (lib.dom.d.ts line 23857).
+  fn get_display_media<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::display_media_stream_options::DisplayMediaStreamOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::media::media_stream::MediaStream>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getSupportedConstraints()` (lib.dom.d.ts line 23863).
   fn get_supported_constraints(
     &self,
@@ -75,6 +92,22 @@ pub trait MediaDevicesMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::dom::media::media_track_supported_constraints::MediaTrackSupportedConstraints,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getUserMedia(constraints?)` (lib.dom.d.ts line 23869).
+  fn get_user_media<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::media_stream_constraints::MediaStreamConstraints,
+      >,
+  >(
+    &self,
+    constraints: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::media::media_stream::MediaStream>,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -111,6 +144,28 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_devices
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ondevicechange", value)
   }
+  fn get_display_media<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::display_media_stream_options::DisplayMediaStreamOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::media::media_stream::MediaStream>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getDisplayMedia",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
   fn get_supported_constraints(
     &self,
   ) -> std::result::Result<
@@ -121,5 +176,29 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_devices
     crate::error::build_error::BuildError,
   > {
     self.call_method("getSupportedConstraints", std::vec::Vec::new(), &[])
+  }
+  fn get_user_media<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::media::media_stream_constraints::MediaStreamConstraints,
+      >,
+  >(
+    &self,
+    constraints: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::media::media_stream::MediaStream>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getUserMedia",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(
+        constraints,
+      )],
+    )
   }
 }

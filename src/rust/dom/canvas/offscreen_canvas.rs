@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `OffscreenCanvas`.
 #[derive(Debug)]
@@ -127,6 +128,23 @@ pub trait OffscreenCanvasMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.convertToBlob(options?)` (lib.dom.d.ts line 26760).
+  #[cfg(feature = "dom-files-storage")]
+  fn convert_to_blob<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::canvas::image_encode_options::ImageEncodeOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::files_storage::blob::Blob>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.transferToImageBitmap()` (lib.dom.d.ts line 26776).
   fn transfer_to_image_bitmap(
     &self,
@@ -234,6 +252,29 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "width", value)
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn convert_to_blob<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::canvas::image_encode_options::ImageEncodeOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::files_storage::blob::Blob>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "convertToBlob",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
   }
   fn transfer_to_image_bitmap(
     &self,

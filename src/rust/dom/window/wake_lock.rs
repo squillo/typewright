@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `WakeLock`.
 #[derive(Debug)]
@@ -29,6 +30,54 @@ impl crate::rust::instance_class::InstanceClass for WakeLock {
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::WakeLock,
       ),
+    )
+  }
+}
+
+/// The generated members of `WakeLock`, for every value whose type extends it. Call one by its full path
+/// (`WakeLockMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait WakeLockMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.request(type_?)` (lib.dom.d.ts line 38534).
+  fn request<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::wake_lock_type::WakeLockType,
+      >,
+  >(
+    &self,
+    type_: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::window::wake_lock_sentinel::WakeLockSentinel>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::wake_lock::WakeLock>>
+  WakeLockMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn request<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::window::wake_lock_type::WakeLockType,
+      >,
+  >(
+    &self,
+    type_: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::window::wake_lock_sentinel::WakeLockSentinel>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "request",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(type_)],
     )
   }
 }

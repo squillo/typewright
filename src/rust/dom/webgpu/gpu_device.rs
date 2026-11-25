@@ -10,6 +10,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `GPUDevice`.
 #[derive(Debug)]
@@ -68,6 +69,18 @@ pub trait GpuDeviceMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::webgpu::gpu_supported_limits::GpuSupportedLimits>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.lost` (lib.dom.d.ts line 15625).
+  fn lost(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webgpu::gpu_device_lost_info::GpuDeviceLostInfo,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.onuncapturederror` (lib.dom.d.ts line 15627).
@@ -178,6 +191,18 @@ pub trait GpuDeviceMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.popErrorScope()` (lib.dom.d.ts line 15735).
+  fn pop_error_scope(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgpu::gpu_error::GpuError>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.pushErrorScope(filter)` (lib.dom.d.ts line 15741).
   fn push_error_scope<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_error_filter::GpuErrorFilter>,
@@ -216,6 +241,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_device::
     crate::error::build_error::BuildError,
   > {
     self.read_member("limits")
+  }
+  fn lost(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webgpu::gpu_device_lost_info::GpuDeviceLostInfo,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("lost")
   }
   fn onuncapturederror(
     &self,
@@ -359,6 +397,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgpu::gpu_device::
     crate::error::build_error::BuildError,
   > {
     self.call_method("destroy", std::vec::Vec::new(), &[])
+  }
+  fn pop_error_scope(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<crate::rust::dom::webgpu::gpu_error::GpuError>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("popErrorScope", std::vec::Vec::new(), &[])
   }
   fn push_error_scope<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_error_filter::GpuErrorFilter>,

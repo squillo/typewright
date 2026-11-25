@@ -10,6 +10,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `RTCPeerConnection`.
 #[derive(Debug)]
@@ -443,6 +444,25 @@ pub trait RtcPeerConnectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_configuration::RtcConfiguration>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getStats(selector?)` (lib.dom.d.ts line 29571).
+  #[cfg(feature = "dom-media")]
+  fn get_stats<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::media::media_stream_track::MediaStreamTrack,
+        >,
+      >,
+  >(
+    &self,
+    selector: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::webrtc::rtc_stats_report::RtcStatsReport>,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.removeTrack(sender)` (lib.dom.d.ts line 29583).
@@ -930,6 +950,31 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("getConfiguration", std::vec::Vec::new(), &[])
+  }
+  #[cfg(feature = "dom-media")]
+  fn get_stats<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::media::media_stream_track::MediaStreamTrack,
+        >,
+      >,
+  >(
+    &self,
+    selector: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::webrtc::rtc_stats_report::RtcStatsReport>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getStats",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(selector)],
+    )
   }
   fn remove_track<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webrtc::rtc_rtp_sender::RtcRtpSender>,

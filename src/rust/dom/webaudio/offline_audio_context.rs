@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
+//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 
 /// The DOM's `OfflineAudioContext`.
 #[derive(Debug)]
@@ -85,6 +86,31 @@ pub trait OfflineAudioContextMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.resume()` (lib.dom.d.ts line 26703).
+  fn resume(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.startRendering()` (lib.dom.d.ts line 26709).
+  fn start_rendering(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.suspend(suspend_time)` (lib.dom.d.ts line 26715).
+  fn suspend<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
+    &self,
+    suspend_time: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -135,5 +161,37 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "oncomplete", value)
+  }
+  fn resume(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("resume", std::vec::Vec::new(), &[])
+  }
+  fn start_rendering(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::webaudio::audio_buffer::AudioBuffer>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("startRendering", std::vec::Vec::new(), &[])
+  }
+  fn suspend<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
+    &self,
+    suspend_time: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "suspend",
+      std::vec![suspend_time.expr().clone()],
+      suspend_time.refs(),
+    )
   }
 }
