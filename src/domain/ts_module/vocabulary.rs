@@ -12,7 +12,8 @@
 //! type, so a DOM read or an HTML sink write cannot be built in it.
 //!
 //! The vocabulary also answers what the one printer and the capability audit read in those positions: how an
-//! interface is spelled, the expression a sink write prints as, and the element it writes through. So the printer,
+//! interface is spelled, the expression a sink write prints as, the element it writes through, and whether a
+//! worker's script may name an interface or a type. So the printer,
 //! `compile_native` and the audit are generic over it, and a vocabulary defined outside the core (a later
 //! `typewright-dom`) prints through the core's one printer. `Page` answers with the code that printed it before.
 //! The Trusted Types wrapper a sink's markup passes through is the core's (`html_sink::wrapped_markup`): a
@@ -27,6 +28,7 @@
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the four functions the printer and the audit read a host position through, appended last (`interface_text`, `node_interface_text`, `sink_expr`, `sink_target`); `Bare` answers each with no arm; one test prints a `Bare` module through `compile_native`.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `LibType` and `lib_type_text`, appended last: the type-only lib names `TsType::Lib` holds; `Bare`'s is uninhabited.
+//! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): `interface_in_worker` and `lib_type_in_worker`, appended last: whether a worker's script may name the interface or the type, which the capability audit reads where there is no DOM; `Bare` answers each with no arm.
 
 /// The types a host vocabulary puts in the body model's host-specific positions.
 pub trait Vocabulary: std::fmt::Debug + Clone + Copy + PartialEq + Eq + std::hash::Hash {
@@ -56,6 +58,10 @@ pub trait Vocabulary: std::fmt::Debug + Clone + Copy + PartialEq + Eq + std::has
   type LibType: std::fmt::Debug + Clone + PartialEq + Eq + std::hash::Hash;
   /// How the type `ty` is spelled.
   fn lib_type_text(ty: &Self::LibType) -> &'static str;
+  /// Whether a worker's script may name `interface`: the capability audit admits it where there is no DOM.
+  fn interface_in_worker(interface: &Self::Interface) -> bool;
+  /// Whether a worker's script may name the type `ty`: the capability audit admits it where there is no DOM.
+  fn lib_type_in_worker(ty: &Self::LibType) -> bool;
 }
 
 #[cfg(test)]
@@ -95,6 +101,14 @@ mod tests {
     type LibType = std::convert::Infallible;
 
     fn lib_type_text(ty: &std::convert::Infallible) -> &'static str {
+      match *ty {}
+    }
+
+    fn interface_in_worker(interface: &std::convert::Infallible) -> bool {
+      match *interface {}
+    }
+
+    fn lib_type_in_worker(ty: &std::convert::Infallible) -> bool {
       match *ty {}
     }
   }

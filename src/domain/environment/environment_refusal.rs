@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T04:37:25Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW.
+//! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): `HostType`'s doc says a name lib.webworker.d.ts declares too is not refused (doc only; no message or expected value changes).
 
 /// A refusal from the environment audit.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -33,7 +34,8 @@ pub enum EnvironmentRefusal {
     /// The member as the program spells it.
     name: std::string::String,
   },
-  /// The program names a DOM interface (a check, a type, a node list) where there is no DOM.
+  /// The program names a DOM interface (a check, a type, a node list) where there is no DOM, one lib.webworker.d.ts
+  /// does not declare too (Scott's ruling "Admit in_worker names").
   #[error(
     "the DOM interface {interface:?} is refused in a {environment}: a {environment} has no DOM"
   )]

@@ -4,16 +4,21 @@
 //! - `DomInterface::V text`: `text` spells the lib type whose naming-rule name is `V`;
 //! - `DomInterface::V is_node`: `is_node` is whether that type is `Node` or has `Node` among its ancestors;
 //! - `DomInterface::V has_class` (when `DomInterface` has the fn): whether the file declares a constructor object
-//!   (`declare var V: { prototype: V; new(..): V }`) for it.
+//!   (`declare var V: { prototype: V; new(..): V }`) for it;
+//! - `DomInterface::V in_worker` (when `DomInterface` has the fn): whether lib.webworker.d.ts declares a
+//!   constructor object of the same name, which is how the generated `LibClass::in_worker` answers too.
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): `worker`, lib.webworker's model, a parameter appended last: a variant's `in_worker` (when `DomInterface` has the fn) is whether that file declares its constructor object; the fixture's literals gain `in_worker`, and a test, appended last, checks it.
 
-/// The findings for every `DomInterface` variant of `surface` against `declarations`.
+/// The findings for every `DomInterface` variant of `surface` against `declarations` (lib.dom's model) and
+/// `worker` (lib.webworker's).
 pub fn check_dom_interfaces(
   declarations: &crate::declarations::Declarations,
   surface: &crate::hand_surface::HandSurface,
   lib_names: &std::collections::BTreeMap<std::string::String, std::string::String>,
+  worker: &crate::declarations::Declarations,
 ) -> std::vec::Vec<crate::finding::Finding> {
   let mut findings = std::vec::Vec::new();
   for interface in &surface.dom_interfaces {
@@ -37,6 +42,13 @@ pub fn check_dom_interfaces(
         "has_class",
         has_class,
         declarations.constructors.contains_key(&interface.text),
+      ));
+    }
+    if let std::option::Option::Some(in_worker) = interface.in_worker {
+      facts.push((
+        "in_worker",
+        in_worker,
+        worker.constructors.contains_key(&interface.text),
       ));
     }
     for (name, hand, lib) in facts {
@@ -78,6 +90,7 @@ mod tests {
           text: std::string::String::from(text),
           is_node,
           has_class,
+          in_worker: std::option::Option::None,
         }
       };
     let surface = crate::hand_surface::HandSurface {
@@ -102,10 +115,15 @@ mod tests {
       ..crate::hand_surface::HandSurface::default()
     };
     let findings: std::vec::Vec<(std::string::String, bool, std::string::String)> =
-      super::check_dom_interfaces(&declarations, &surface, &lib_names)
-        .into_iter()
-        .map(|finding| (finding.fact, finding.agrees, finding.lib))
-        .collect();
+      super::check_dom_interfaces(
+        &declarations,
+        &surface,
+        &lib_names,
+        &crate::declarations::Declarations::default(),
+      )
+      .into_iter()
+      .map(|finding| (finding.fact, finding.agrees, finding.lib))
+      .collect();
     let owned = |fact: &str, agrees: bool, lib: &str| {
       (
         std::string::String::from(fact),
@@ -132,6 +150,70 @@ mod tests {
         owned("DomInterface::EventTarget is_node", false, "false"),
         owned("DomInterface::EventTarget has_class", false, "false"),
       ]
+    );
+  }
+
+  #[test]
+  fn a_variants_in_worker_is_whether_lib_webworker_declares_its_class() {
+    // Test: with a worker file declaring `Event`'s constructor object and not `Element`'s, `Event` answering true
+    // and `Element` answering false agree, `Element` answering true disagrees, and a variant with no `in_worker`
+    // answer has no such fact.
+    // Justification: Scott's ruling "Admit in_worker names" has the audit admit a hand interface in a worker by
+    // this answer; one the check did not hold to lib.webworker.d.ts could let a page-only class into a worker.
+    let parsed = |text: &str| match crate::parse_declarations::parse_declarations(text) {
+      std::result::Result::Ok(declarations) => declarations,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let declarations = parsed(
+      "interface EventTarget {}\ninterface Node extends EventTarget {}\ninterface Element extends Node {}\ninterface Event {}\n",
+    );
+    let worker = parsed(
+      "interface Event {}\ndeclare var Event: { prototype: Event; new(type: string): Event; };\n",
+    );
+    let lib_names = match crate::lib_names::lib_names(&declarations) {
+      std::result::Result::Ok(lib_names) => lib_names,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let variant = |name: &str, is_node: bool, in_worker: std::option::Option<bool>| {
+      crate::hand_dom_interface::HandDomInterface {
+        variant: std::string::String::from(name),
+        text: std::string::String::from(name),
+        is_node,
+        has_class: std::option::Option::None,
+        in_worker,
+      }
+    };
+    let surface = crate::hand_surface::HandSurface {
+      dom_interfaces: std::vec![
+        variant("Event", false, std::option::Option::Some(true)),
+        variant("Element", true, std::option::Option::Some(false)),
+        variant("Node", true, std::option::Option::None),
+      ],
+      ..crate::hand_surface::HandSurface::default()
+    };
+    let worker_facts =
+      |surface: &crate::hand_surface::HandSurface| -> std::vec::Vec<(std::string::String, bool)> {
+        super::check_dom_interfaces(&declarations, surface, &lib_names, &worker)
+          .into_iter()
+          .filter(|finding| finding.fact.ends_with(" in_worker"))
+          .map(|finding| (finding.fact, finding.agrees))
+          .collect()
+      };
+    let owned = |fact: &str, agrees: bool| (std::string::String::from(fact), agrees);
+    std::assert_eq!(
+      worker_facts(&surface),
+      [
+        owned("DomInterface::Event in_worker", true),
+        owned("DomInterface::Element in_worker", true),
+      ]
+    );
+    let wrong = crate::hand_surface::HandSurface {
+      dom_interfaces: std::vec![variant("Element", true, std::option::Option::Some(true))],
+      ..crate::hand_surface::HandSurface::default()
+    };
+    std::assert_eq!(
+      worker_facts(&wrong),
+      [owned("DomInterface::Element in_worker", false)]
     );
   }
 }

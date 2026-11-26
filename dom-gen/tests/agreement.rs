@@ -1,12 +1,14 @@
 //! The agreement check (Scott's ruling "Agreement check"): the crate's hand markers against the vendored lib.dom.d.ts.
 //!
 //! The hand surface is read from this checkout's `../src` (`src/rust/**` and the core's `DomInterface` table),
-//! every fact is compared with the model, and every difference must be a ledgered, proved deviation in
+//! every fact is compared with the model (lib.webworker.d.ts's too, for `DomInterface::in_worker`), and every
+//! difference must be a ledgered, proved deviation in
 //! `tests/deviations.toml`. The second test breaks the source IN MEMORY, one marker at a time, and shows each break
 //! fails the check: nothing under `src/` is edited.
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): the check also reads the vendored lib.webworker.d.ts (`lib_dom` takes the file's name), so the ten hand variants' `in_worker` are facts: the first test's 140 facts and 118 agreeing are 150 and 128, as "Re-pin both" permits; a test, appended last, breaks an `in_worker` answer.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -17,17 +19,17 @@ extern crate toml as _;
 
 const LEDGER: &str = include_str!("deviations.toml");
 
-fn lib_dom() -> typewright_dom_gen::declarations::Declarations {
+fn lib_dom(name: &str) -> typewright_dom_gen::declarations::Declarations {
   let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
     .join(typewright_dom_gen::vendor_directory::VENDOR_DIRECTORY);
   let pinned = typewright_dom_gen::vendored_files::VENDORED_FILES
     .iter()
-    .find(|pinned| pinned.name == "lib.dom.d.ts");
+    .find(|pinned| pinned.name == name);
   let text = match pinned
     .map(|pinned| typewright_dom_gen::read_vendored::read_vendored(&directory, pinned))
   {
     std::option::Option::Some(std::result::Result::Ok(text)) => text,
-    other => std::panic!("lib.dom.d.ts: {other:?}"),
+    other => std::panic!("{name}: {other:?}"),
   };
   match typewright_dom_gen::parse_declarations::parse_declarations(&text) {
     std::result::Result::Ok(declarations) => declarations,
@@ -48,8 +50,10 @@ fn check(
   declarations: &typewright_dom_gen::declarations::Declarations,
   sources: &[(std::string::String, std::string::String)],
   ledger: &str,
+  worker: &typewright_dom_gen::declarations::Declarations,
 ) -> typewright_dom_gen::agreement::Agreement {
-  match typewright_dom_gen::check_agreement::check_agreement(declarations, sources, ledger) {
+  match typewright_dom_gen::check_agreement::check_agreement(declarations, sources, ledger, worker)
+  {
     std::result::Result::Ok(agreement) => agreement,
     std::result::Result::Err(error) => std::panic!("{error}"),
   }
@@ -58,13 +62,18 @@ fn check(
 #[test]
 fn the_hand_markers_agree_with_lib_dom_through_the_ledger() {
   // Test: over the seven hand markers (21 members, 5 event keys, the 10-variant DomInterface table), the check
-  // compares 140 facts; 118 agree exactly and the 22 that differ are exactly the ledger's entries, each of a kind
+  // compares 150 facts (the ten `in_worker` answers among them, all agreeing); 128 agree exactly and the 22 that differ are exactly the ledger's entries, each of a kind
   // the check proved: 2 no-spelling, 5 ancestors-subset, 10 owner-subtype, 1 redeclared, 1 parameter-subtype and 3
   // event-supertype. That corrects the study's count of 7 (the ledger's header maps them).
   // Justification: this is step (a)'s proof that each hand marker is a sound narrowing of the file; a count that
   // moved means a fact was added, lost or reclassified, and the ledger must say which.
-  let declarations = lib_dom();
-  let agreement = check(&declarations, &hand_sources(), LEDGER);
+  let declarations = lib_dom("lib.dom.d.ts");
+  let agreement = check(
+    &declarations,
+    &hand_sources(),
+    LEDGER,
+    &lib_dom("lib.webworker.d.ts"),
+  );
   let failures: std::vec::Vec<std::string::String> = agreement
     .disagreements
     .iter()
@@ -112,14 +121,14 @@ fn the_hand_markers_agree_with_lib_dom_through_the_ledger() {
     ]
   );
   std::assert_eq!((members, keys, variants), (21, 5, 10));
-  std::assert_eq!(agreement.findings.len(), 140);
+  std::assert_eq!(agreement.findings.len(), 150);
   std::assert_eq!(
     agreement
       .findings
       .iter()
       .filter(|finding| finding.agrees)
       .count(),
-    118
+    128
   );
   let ledger = match typewright_dom_gen::parse_ledger::parse_ledger(LEDGER) {
     std::result::Result::Ok(ledger) => ledger,
@@ -177,12 +186,13 @@ fn breaking_a_hand_marker_or_the_ledger_fails_the_check() {
   //   agrees.
   // Justification: the check is only worth its pass if a hand marker that changes without its ledger, or a ledger
   // that claims what is not proved, fails it.
-  let declarations = lib_dom();
+  let declarations = lib_dom("lib.dom.d.ts");
+  let worker = lib_dom("lib.webworker.d.ts");
   let sources = hand_sources();
   let failures = |sources: &[(std::string::String, std::string::String)],
                   ledger: &str|
    -> std::vec::Vec<std::string::String> {
-    check(&declarations, sources, ledger)
+    check(&declarations, sources, ledger, &worker)
       .disagreements
       .iter()
       .map(std::string::ToString::to_string)
@@ -329,5 +339,46 @@ fn breaking_a_hand_marker_or_the_ledger_fails_the_check() {
       ),
     ),
     "`spelling of Element`: the ledger names a fact that agrees or does not exist",
+  );
+}
+
+#[test]
+fn breaking_a_hand_in_worker_answer_fails_the_check() {
+  // Test: in an in-memory copy of the core's `DomInterface` table, `Event` answering false and `Element` answering
+  // true from `in_worker` each fail the check, naming the variant, the hand's answer and lib.webworker.d.ts's.
+  // Justification: Scott's ruling "Admit in_worker names" has the audit admit a hand interface in a worker by this
+  // answer; a false `true` lets a page-only class into a worker's script, and a false `false` refuses one it has.
+  let declarations = lib_dom("lib.dom.d.ts");
+  let worker = lib_dom("lib.webworker.d.ts");
+  let sources = hand_sources();
+  let table = "src/domain/ts_module/dom_interface.rs";
+  let failures = |sources: &[(std::string::String, std::string::String)]| {
+    check(&declarations, sources, LEDGER, &worker)
+      .disagreements
+      .iter()
+      .map(std::string::ToString::to_string)
+      .collect::<std::vec::Vec<_>>()
+  };
+  std::assert_eq!(
+    failures(&broken(
+      &sources,
+      table,
+      "DomInterface::Event | DomInterface::Response => true,",
+      "DomInterface::Response => true,\n      DomInterface::Event => false,",
+    )),
+    [
+      "`DomInterface::Event in_worker`: the hand says `false` and the file says `true`, and no ledger entry names it"
+    ]
+  );
+  std::assert_eq!(
+    failures(&broken(
+      &sources,
+      table,
+      "      DomInterface::Element\n      | DomInterface::HtmlElement\n      | DomInterface::HtmlVideoElement\n      | DomInterface::MouseEvent",
+      "      DomInterface::Element => true,\n      DomInterface::HtmlElement\n      | DomInterface::HtmlVideoElement\n      | DomInterface::MouseEvent",
+    )),
+    [
+      "`DomInterface::Element in_worker`: the hand says `true` and the file says `false`, and no ledger entry names it"
+    ]
   );
 }

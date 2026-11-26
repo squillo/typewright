@@ -7,12 +7,14 @@
 //!
 //! What the printer and the audit read through the vocabulary, `Page` answers with the code that answered before
 //! the printer was generic: an interface is spelled by `DomInterface::text`, a sink write prints as
-//! `HtmlSinkWrite::with_markup` builds it, and the element it writes through is its `target`.
+//! `HtmlSinkWrite::with_markup` builds it, and the element it writes through is its `target`. Whether a worker may
+//! name an interface or a type is `DomInterface::in_worker`'s and `LibType::in_worker`'s answer.
 //!
 //! Revision History
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): NEW.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `Page` answers the four reads the printer and the audit make through the vocabulary, by the Page-only code that made them before.
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Page` answers `LibType` with the generated `lib_type::LibType`, spelled by its `text`.
+//! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): `Page` answers whether a worker may name an interface or a type by `DomInterface::in_worker` and `LibType::in_worker`.
 
 /// The browser page's vocabulary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -63,5 +65,15 @@ impl crate::domain::ts_module::vocabulary::Vocabulary for Page {
 
   fn lib_type_text(ty: &crate::domain::ts_module::lib_type::LibType) -> &'static str {
     crate::domain::ts_module::lib_type::LibType::text(*ty)
+  }
+
+  fn interface_in_worker(
+    interface: &crate::domain::ts_module::dom_interface::DomInterface,
+  ) -> bool {
+    crate::domain::ts_module::dom_interface::DomInterface::in_worker(*interface)
+  }
+
+  fn lib_type_in_worker(ty: &crate::domain::ts_module::lib_type::LibType) -> bool {
+    crate::domain::ts_module::lib_type::LibType::in_worker(*ty)
   }
 }

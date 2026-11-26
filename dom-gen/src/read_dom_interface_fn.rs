@@ -1,10 +1,11 @@
 //! `read_dom_interface_fn`: one fn of `impl DomInterface` into the tables.
 //!
-//! `text`, `is_node` and `has_class` are read; any other fn is refused, so a fact added to `DomInterface` (plan
-//! §4's `in_worker`) cannot go unchecked: the check must learn it first.
+//! `text`, `is_node`, `has_class` and `in_worker` are read; any other fn is refused, so a fact added to
+//! `DomInterface` cannot go unchecked: the check must learn it first.
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): `in_worker` is read, as `has_class` is; the test's example of an unknown fn is `in_shared_worker`, re-pinned by "Re-pin both", and a test, appended last, reads `in_worker`.
 
 fn text(literal: &syn::Lit) -> std::option::Option<std::string::String> {
   match literal {
@@ -43,6 +44,10 @@ pub fn read_dom_interface_fn(
       .has_class
       .get_or_insert_default()
       .extend(crate::read_match_arms::read_match_arms(function, flag).ok_or_else(unread)?),
+    "in_worker" => tables
+      .in_worker
+      .get_or_insert_default()
+      .extend(crate::read_match_arms::read_match_arms(function, flag).ok_or_else(unread)?),
     _ => return std::result::Result::Err(refused("is a fn the agreement check does not know")),
   }
   std::result::Result::Ok(())
@@ -69,7 +74,7 @@ mod tests {
   #[test]
   fn text_is_node_and_has_class_fill_their_tables_and_nothing_else_is_read() {
     // Test: `text`, `is_node` and `has_class` fill their tables (`has_class` only when present); a `text` of bools,
-    // an `is_node` or `has_class` of strings, and an unknown fn (`in_worker`) are refused by name.
+    // an `is_node` or `has_class` of strings, and an unknown fn (`in_shared_worker`) are refused by name.
     // Justification: the DomInterface facts are checked from these tables; a fact read into the wrong table, or a
     // new fact skipped, would leave a core table unchecked against the file.
     let text = "const fn text(self) -> &'static str { match self { D::A => \"a\" } }";
@@ -108,9 +113,9 @@ mod tests {
         std::format!("`DomInterface::has_class` {unread}"),
       ),
       (
-        "const fn in_worker(self) -> bool { match self { D::A => true } }",
+        "const fn in_shared_worker(self) -> bool { match self { D::A => true } }",
         std::string::String::from(
-          "`DomInterface::in_worker` is a fn the agreement check does not know",
+          "`DomInterface::in_shared_worker` is a fn the agreement check does not know",
         ),
       ),
     ] {
@@ -119,6 +124,41 @@ mod tests {
         std::result::Result::Err(std::format!("d.rs: {reason}")),
         "{source}"
       );
+    }
+  }
+
+  #[test]
+  fn in_worker_fills_its_table_only_when_present_and_must_be_flags() {
+    // Test: `in_worker` fills its own table (absent until the fn is read), and an `in_worker` of strings is refused
+    // by name.
+    // Justification: Scott's ruling "Admit in_worker names" has the audit read `DomInterface::in_worker`, so its
+    // hand answers must reach the check against lib.webworker.d.ts; one read into another table would go unchecked.
+    match read(&["const fn in_worker(self) -> bool { match self { D::A => true, D::B => false } }"])
+    {
+      std::result::Result::Ok(tables) => {
+        let table = tables.in_worker.unwrap_or_default();
+        std::assert_eq!(
+          (table.get("A"), table.get("B")),
+          (
+            std::option::Option::Some(&true),
+            std::option::Option::Some(&false)
+          )
+        );
+        std::assert_eq!(tables.has_class, std::option::Option::None);
+      }
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    }
+    std::assert_eq!(
+      read(&["const fn in_worker(self) -> bool { match self { D::A => \"a\" } }"]).map(|_| ()),
+      std::result::Result::Err(std::string::String::from(
+        "d.rs: `DomInterface::in_worker` is not a `match self` of variants to literals"
+      ))
+    );
+    match read(&["const fn text(self) -> &'static str { match self { D::A => \"a\" } }"]) {
+      std::result::Result::Ok(tables) => {
+        std::assert_eq!(tables.in_worker, std::option::Option::None)
+      }
+      std::result::Result::Err(error) => std::panic!("{error}"),
     }
   }
 }

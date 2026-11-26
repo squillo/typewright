@@ -24,6 +24,7 @@
 //! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `is_node`, which `NodeInterface` asks.
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `ALL`, every interface in declaration order, read by `type_name::TypeName::new`; a test pins it to the test module's own list.
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Lib(LibClass)`, appended last: a lib.dom name with a global class, from the generated table, answered in `text` and `is_node` by that table; `ALL` stays the ten hand variants.
+//! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): `in_worker`, appended last: whether lib.webworker.d.ts declares the interface's class too (`Event` and `Response` of the hand variants; a `Lib` class by its generated table), which the capability audit admits where there is no DOM; dom-gen's agreement check holds the hand answers to the vendored file. A test, appended last.
 
 /// A DOM interface a generated script names as a type or reads as a class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -112,6 +113,30 @@ impl DomInterface {
       | DomInterface::KeyboardEvent
       | DomInterface::Response => false,
       DomInterface::Lib(class) => crate::domain::ts_module::lib_class::LibClass::is_node(class),
+    }
+  }
+
+  /// Whether lib.webworker.d.ts declares the interface's class too, so a worker's script may name it: the
+  /// capability audit admits such an interface where there is no DOM (Scott's ruling "Admit in_worker names").
+  /// Exhaustive, so an interface added later is classified here first. dom-gen's agreement check holds each hand
+  /// answer to the vendored lib.webworker.d.ts; a `Lib` class answers by its generated table.
+  ///
+  /// ```
+  /// std::assert!(typewright::domain::ts_module::dom_interface::DomInterface::Response.in_worker());
+  /// std::assert!(!typewright::domain::ts_module::dom_interface::DomInterface::Element.in_worker());
+  /// ```
+  pub const fn in_worker(self) -> bool {
+    match self {
+      DomInterface::Event | DomInterface::Response => true,
+      DomInterface::Element
+      | DomInterface::HtmlElement
+      | DomInterface::HtmlVideoElement
+      | DomInterface::MouseEvent
+      | DomInterface::HtmlFormElement
+      | DomInterface::HtmlInputElement
+      | DomInterface::HtmlButtonElement
+      | DomInterface::KeyboardEvent => false,
+      DomInterface::Lib(class) => crate::domain::ts_module::lib_class::LibClass::in_worker(class),
     }
   }
 }
@@ -258,5 +283,27 @@ mod tests {
     std::assert!(!crate::domain::ts_module::lib_class::LibClass::HtmlDivElement.in_worker());
     std::assert!(crate::domain::ts_module::lib_type::LibType::RequestInit.in_worker());
     std::assert!(!crate::domain::ts_module::lib_type::LibType::ParentNode.in_worker());
+  }
+
+  #[test]
+  fn an_interface_is_in_a_worker_exactly_when_lib_webworker_declares_its_class() {
+    // Test: of the ten hand interfaces exactly `Event` and `Response` are in a worker; a `Lib` class answers by its
+    // generated table (`Request` is, `HTMLDivElement` is not).
+    // Justification: the capability audit admits an interface in a worker's script by this answer (Scott's ruling
+    // "Admit in_worker names"); a wrong `true` lets a page-only class into a worker, a wrong `false` refuses a class a
+    // worker has. dom-gen's agreement check proves the hand answers against lib.webworker.d.ts itself.
+    let in_worker: std::vec::Vec<&str> = ALL
+      .iter()
+      .filter(|interface| interface.in_worker())
+      .map(|interface| interface.text())
+      .collect();
+    std::assert_eq!(in_worker, ["Event", "Response"]);
+    std::assert!(
+      super::DomInterface::Lib(crate::domain::ts_module::lib_class::LibClass::Request).in_worker()
+    );
+    std::assert!(
+      !super::DomInterface::Lib(crate::domain::ts_module::lib_class::LibClass::HtmlDivElement)
+        .in_worker()
+    );
   }
 }

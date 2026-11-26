@@ -11,7 +11,11 @@
 //!   expression. A member read on anything else is never judged, so `response.body` stays legal wherever
 //!   `response` came from;
 //! - where the environment has no DOM, a DOM interface (`Expr::DomClass`, `TsType::Dom`, `TsType::NodeListOf`,
-//!   `TsType::Lib`) is refused (`HostType`), and so is an HTML sink write (`HtmlSink`).
+//!   `TsType::Lib`) is refused (`HostType`), and so is an HTML sink write (`HtmlSink`). An interface or a lib type
+//!   that lib.webworker.d.ts declares too (`Response`, `Request`, `Blob`, `Event`) is read, as a worker has it
+//!   (Scott's ruling "Admit in_worker names"; `Vocabulary::interface_in_worker` and `lib_type_in_worker`). That
+//!   is lib.webworker's truth for every worker, as `tsc` checks a worker against it: `XMLHttpRequest` is read in a
+//!   service worker too. A `NodeListOf` is always refused there: lib.webworker declares no `NodeListOf`.
 //!
 //! The module may be in any vocabulary: the name a refusal gives an interface, and the element a sink write
 //! writes through (audited as any expression), are the vocabulary's answers (`Vocabulary::interface_text`,
@@ -37,6 +41,7 @@
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `audit` and its walk take a module in any vocabulary, `V` inferred from the module; an interface is named by `Vocabulary::interface_text` and `node_interface_text`, and a sink's target is `Vocabulary::sink_target`'s; no answer changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-21T01:12:27Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` name is judged by `host_type`, as a `TsType::Dom` one is: refused where the environment has no DOM, read where it has one.
+//! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): where there is no DOM, a DOM interface or a lib type that lib.webworker.d.ts declares too (`Vocabulary::interface_in_worker`, `lib_type_in_worker`) is read, not refused; a `NodeListOf` still is; `host_type` takes the answer as a parameter, appended last. A test, appended last.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -625,9 +630,11 @@ fn expr<
       expr(left, environment, port, bound)?;
       expr(right, environment, port, bound)
     }
-    crate::domain::ts_module::expr::Expr::DomClass(interface) => {
-      host_type(environment, V::interface_text(interface))
-    }
+    crate::domain::ts_module::expr::Expr::DomClass(interface) => host_type(
+      environment,
+      V::interface_text(interface),
+      V::interface_in_worker(interface),
+    ),
     crate::domain::ts_module::expr::Expr::Object(entries) => entries
       .iter()
       .try_for_each(|entry| expr(entry.value(), environment, port, bound)),
@@ -784,20 +791,24 @@ fn binding_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     .try_for_each(|declared| ty(declared, environment))
 }
 
-/// One type: a DOM interface in it is refused where there is no DOM.
+/// One type: a DOM interface in it is refused where there is no DOM, unless a worker has it too.
 fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   declared: &crate::domain::ts_module::types::TsType<V>,
   environment: Environment,
 ) -> Audited {
   match declared {
-    crate::domain::ts_module::types::TsType::Dom(interface) => {
-      host_type(environment, V::interface_text(interface))
-    }
-    crate::domain::ts_module::types::TsType::Lib(lib) => {
-      host_type(environment, V::lib_type_text(lib))
-    }
+    crate::domain::ts_module::types::TsType::Dom(interface) => host_type(
+      environment,
+      V::interface_text(interface),
+      V::interface_in_worker(interface),
+    ),
+    crate::domain::ts_module::types::TsType::Lib(lib) => host_type(
+      environment,
+      V::lib_type_text(lib),
+      V::lib_type_in_worker(lib),
+    ),
     crate::domain::ts_module::types::TsType::NodeListOf(node) => {
-      host_type(environment, V::node_interface_text(node))
+      host_type(environment, V::node_interface_text(node), false)
     }
     crate::domain::ts_module::types::TsType::Union(left, right) => {
       ty(left, environment)?;
@@ -833,12 +844,15 @@ fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   }
 }
 
-/// A DOM interface named where `environment` may or may not have the DOM.
-fn host_type(environment: Environment, interface: &str) -> Audited {
-  if profile_has(
-    environment,
-    crate::domain::environment::capability::Capability::Dom,
-  ) {
+/// A DOM interface named where `environment` may or may not have the DOM: read where it has the DOM, or where
+/// `in_worker` says lib.webworker.d.ts declares it too; refused otherwise.
+fn host_type(environment: Environment, interface: &str, in_worker: bool) -> Audited {
+  if in_worker
+    || profile_has(
+      environment,
+      crate::domain::environment::capability::Capability::Dom,
+    )
+  {
     return std::result::Result::Ok(());
   }
   std::result::Result::Err(Refusal::HostType {
@@ -1394,5 +1408,76 @@ mod tests {
       audited(std::vec![global_read(), check()], worker),
       global(worker, Capability::Dom, "document")
     );
+  }
+
+  #[test]
+  fn an_interface_or_type_a_worker_has_is_read_where_there_is_no_dom() {
+    // Test: in a service worker and in a worker, `instanceof Request` (a `Lib` class lib.webworker declares),
+    // `instanceof Event` and a binding typed `Response | null` (hand interfaces it declares) and a binding typed
+    // `RequestInit` (a `Lib` type it declares) are read; beside them `instanceof HTMLDivElement`, a binding typed
+    // `ParentNode`, and a `NodeListOf<Element>` are still refused, naming each.
+    // Justification: Scott's ruling "Admit in_worker names": a worker has the names lib.webworker.d.ts declares and
+    // no other DOM name, so the audit reads exactly those; an arm that ignored the answer would refuse a worker's own
+    // `Response`, and one that admitted every name would let a page-only class into a worker's script.
+    let class = |class| {
+      Expr::dom_class(crate::domain::ts_module::dom_interface::DomInterface::Lib(
+        class,
+      ))
+    };
+    let typed = |ty| Stmt::Let {
+      binding: crate::domain::ts_module::binding::Binding::typed(name("found"), ty),
+      init: std::option::Option::None,
+    };
+    let response = typed(
+      crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::Response,
+      )
+      .or_null(),
+    );
+    let init = typed(crate::domain::ts_module::types::TsType::Lib(
+      crate::domain::ts_module::lib_type::LibType::RequestInit,
+    ));
+    let parent = typed(crate::domain::ts_module::types::TsType::Lib(
+      crate::domain::ts_module::lib_type::LibType::ParentNode,
+    ));
+    let nodes = typed(crate::domain::ts_module::types::TsType::NodeListOf(
+      crate::domain::ts_module::node_interface::NodeInterface::new(
+        crate::domain::ts_module::dom_interface::DomInterface::Element,
+      )
+      .expect("an element is a node"),
+    ));
+    for worker in [Environment::ServiceWorker, Environment::Worker] {
+      std::assert_eq!(
+        read(
+          class(crate::domain::ts_module::lib_class::LibClass::Request),
+          worker
+        ),
+        OK
+      );
+      std::assert_eq!(
+        read(
+          Expr::dom_class(crate::domain::ts_module::dom_interface::DomInterface::Event),
+          worker
+        ),
+        OK
+      );
+      std::assert_eq!(audited(std::vec![response.clone()], worker), OK);
+      std::assert_eq!(audited(std::vec![init.clone()], worker), OK);
+      std::assert_eq!(
+        read(
+          class(crate::domain::ts_module::lib_class::LibClass::HtmlDivElement),
+          worker
+        ),
+        host_type(worker, "HTMLDivElement")
+      );
+      std::assert_eq!(
+        audited(std::vec![parent.clone()], worker),
+        host_type(worker, "ParentNode")
+      );
+      std::assert_eq!(
+        audited(std::vec![nodes.clone()], worker),
+        host_type(worker, "Element")
+      );
+    }
   }
 }

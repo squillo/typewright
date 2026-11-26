@@ -10,7 +10,8 @@
 //! - `impl .. Ex<'s, M>` and `impl<I: Extends<M>> Ex<'s, I>`: `M`'s members, each by `read_member_fn`;
 //! - `impl EventKey for K`: the key, its `NAME` and its `Event`;
 //! - `impl .. Block<..>`: the names of its methods, and the marker `add_event_listener` takes its `target` as;
-//! - `enum DomInterface` and `impl DomInterface`: each variant with its `text`, `is_node` and `has_class`.
+//! - `enum DomInterface` and `impl DomInterface`: each variant with its `text`, `is_node`, `has_class` and
+//!   `in_worker`.
 //! - `impl .. Ex<'s, T>` and `impl .. Var<'s, T>` with no `Extends` bound on `T`, trait impls included: the names of
 //!   the methods every value has.
 //!
@@ -19,6 +20,7 @@
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): only a unit variant of `DomInterface` is a hand interface; `Lib(LibClass)` holds the generated table.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): the methods every `Ex` or `Var` has, read into `every_value`.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): the names of the `Block` methods, read into `block_methods`; their test, appended LAST.
+//! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): each variant's `in_worker` is read when `impl DomInterface` has the fn, as `has_class` is; the test literals gain `in_worker: None`, and a test, appended last, reads it and refuses a variant missing from it.
 
 fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
   block.items.iter().filter_map(|item| match item {
@@ -246,6 +248,12 @@ pub fn read_hand_surface(
         std::option::Option::Some(*table.get(&variant).ok_or_else(|| missing("has_class"))?)
       }
     };
+    let in_worker = match &tables.in_worker {
+      std::option::Option::None => std::option::Option::None,
+      std::option::Option::Some(table) => {
+        std::option::Option::Some(*table.get(&variant).ok_or_else(|| missing("in_worker"))?)
+      }
+    };
     surface
       .dom_interfaces
       .push(crate::hand_dom_interface::HandDomInterface {
@@ -259,6 +267,7 @@ pub fn read_hand_surface(
           .get(&variant)
           .ok_or_else(|| missing("is_node"))?,
         has_class,
+        in_worker,
         variant,
       });
   }
@@ -435,13 +444,15 @@ mod tests {
               variant: std::string::String::from("Element"),
               text: std::string::String::from("Element"),
               is_node: true,
-              has_class: std::option::Option::None
+              has_class: std::option::Option::None,
+              in_worker: std::option::Option::None
             },
             crate::hand_dom_interface::HandDomInterface {
               variant: std::string::String::from("Event"),
               text: std::string::String::from("Event"),
               is_node: false,
-              has_class: std::option::Option::None
+              has_class: std::option::Option::None,
+              in_worker: std::option::Option::None
             },
           ]
         );
@@ -612,5 +623,35 @@ mod tests {
       ),
       std::result::Result::Err(error) => std::panic!("{error}"),
     }
+  }
+
+  #[test]
+  fn in_worker_is_read_for_every_variant_when_present_and_a_missing_arm_is_refused() {
+    // Test: a table with `in_worker` gives each variant its answer, and one that leaves `Event` out is refused
+    // naming the variant and the fn.
+    // Justification: Scott's ruling "Admit in_worker names": the audit admits a hand interface in a worker by this
+    // answer, so every variant's answer must reach the check against lib.webworker.d.ts.
+    let table = TABLE.replace("pub const fn is_node", "pub const fn in_worker(self) -> bool { match self { DomInterface::Element => false, DomInterface::Event => true } }\n      pub const fn is_node");
+    match read(&[("d.rs", &table)]) {
+      std::result::Result::Ok(surface) => std::assert_eq!(
+        surface
+          .dom_interfaces
+          .iter()
+          .map(|interface| interface.in_worker)
+          .collect::<std::vec::Vec<_>>(),
+        [
+          std::option::Option::Some(false),
+          std::option::Option::Some(true)
+        ]
+      ),
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    }
+    let without = TABLE.replace("pub const fn is_node", "pub const fn in_worker(self) -> bool { match self { DomInterface::Element => false } }\n      pub const fn is_node");
+    std::assert_eq!(
+      read(&[("d.rs", &without)]).map(|_| ()),
+      std::result::Result::Err(std::string::String::from(
+        "d.rs: `DomInterface::Event` has no `in_worker` arm"
+      ))
+    );
   }
 }

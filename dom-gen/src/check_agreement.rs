@@ -5,13 +5,15 @@
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): `worker`, lib.webworker's model, a parameter appended last, handed to `check_dom_interfaces` for the hand `in_worker` answers.
 
 /// Every finding and disagreement of the hand `sources` (crate-relative path and text) against `declarations`
-/// (lib.dom's model) under the ledger `ledger` (its TOML).
+/// (lib.dom's model) and `worker` (lib.webworker's) under the ledger `ledger` (its TOML).
 pub fn check_agreement(
   declarations: &crate::declarations::Declarations,
   sources: &[(std::string::String, std::string::String)],
   ledger: &str,
+  worker: &crate::declarations::Declarations,
 ) -> std::result::Result<crate::agreement::Agreement, crate::dom_gen_error::DomGenError> {
   let lib_names = crate::lib_names::lib_names(declarations)?;
   let surface = crate::read_hand_surface::read_hand_surface(sources, &lib_names)?;
@@ -31,6 +33,7 @@ pub fn check_agreement(
     declarations,
     &surface,
     &lib_names,
+    worker,
   ));
   let disagreements = crate::reconcile_ledger::reconcile_ledger(&findings, &entries);
   std::result::Result::Ok(crate::agreement::Agreement {

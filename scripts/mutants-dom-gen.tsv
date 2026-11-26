@@ -944,3 +944,10 @@ DG934-a-hand-file-has-no-listen-line	dom-gen/src/member_files.rs	+ crate::listen
 DG935-a-hand-file-has-no-tag-line	dom-gen/src/member_files.rs	+ crate::tag_line::tag_line(&items)	+ ""	1	-
 DG936-a-marker-file-has-no-listen-target-impl	dom-gen/src/area_files.rs	.targets	.constants	1	-
 DG937-a-map-file-has-no-key-impls	dom-gen/src/area_files.rs	std::option::Option::Some(map) => map.clone(),	std::option::Option::Some(_) => std::string::String::new(),	1	-
+DG974-the-in-worker-fn-is-not-read	dom-gen/src/read_dom_interface_fn.rs	"in_worker" => tables	"in_workers" => tables	1	-
+DG975-an-in-worker-table-gives-no-answer	dom-gen/src/read_hand_surface.rs	std::option::Option::Some(*table.get(&variant).ok_or_else(|| missing("in_worker"))?)	std::option::Option::None	1	-
+DG976-a-missing-in-worker-arm-names-another-fn	dom-gen/src/read_hand_surface.rs	missing("in_worker")	missing("has_class")	1	-
+DG977-in-worker-is-checked-against-lib-dom	dom-gen/src/check_dom_interfaces.rs	worker.constructors.contains_key(&interface.text),	declarations.constructors.contains_key(&interface.text),	1	-
+DG978-the-in-worker-fact-has-another-name	dom-gen/src/check_dom_interfaces.rs	"in_worker",	"has_class",	1	-
+DG979-in-worker-reads-has-class	dom-gen/src/check_dom_interfaces.rs	if let std::option::Option::Some(in_worker) = interface.in_worker {	if let std::option::Option::Some(in_worker) = interface.has_class {	1	-
+DG980-the-agreement-hands-lib-dom-as-the-worker	dom-gen/src/check_agreement.rs	    worker,	    declarations,	1	-

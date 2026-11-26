@@ -507,11 +507,11 @@ X503-a-function-leaks-its-parameters	src/domain/environment/audit.rs	bound.trunc
 X504-parameters-bind-nothing	src/domain/environment/audit.rs	.map(|param| std::string::String::from(param.name().as_str())),	.map(|_| std::string::String::new()),	1	-
 X505-a-for-of-item-binds-nothing	src/domain/environment/audit.rs	bound.push(std::string::String::from(item.as_str()));	();	1	-
 X506-a-catch-parameter-binds-nothing	src/domain/environment/audit.rs	.map(|param| std::string::String::from(param.as_str())),	.map(|_| std::string::String::new()),	1	-
-X507-a-dom-class-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, V::interface_text(interface))	std::result::Result::Ok(())	1	-
-X508-a-dom-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, V::interface_text(interface))	std::result::Result::Ok(())	2	-
-X509-a-node-list-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, V::node_interface_text(node))	std::result::Result::Ok(())	1	-
+X507-a-dom-class-is-read-anywhere	src/domain/environment/audit.rs	V::interface_in_worker(interface),	true,	1	-
+X508-a-dom-type-is-read-anywhere	src/domain/environment/audit.rs	V::interface_in_worker(interface),	true,	2	-
+X509-a-node-list-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, V::node_interface_text(node), false)	std::result::Result::Ok(())	1	-
 X510-a-union-skips-its-left	src/domain/environment/audit.rs	ty(left, environment)?;	();	1	-
-X511-a-host-type-is-read-without-a-dom	src/domain/environment/audit.rs	if profile_has(	if true || profile_has(	2	-
+X511-a-host-type-is-read-without-a-dom	src/domain/environment/audit.rs	|| profile_has(	|| true || profile_has(	1	-
 X512-a-sink-is-written-without-a-dom	src/domain/environment/audit.rs	if !profile_has(	if false && !profile_has(	1	-
 X513-a-sink-target-is-not-read	src/domain/environment/audit.rs	std::option::Option::Some(target) => expr(target, environment, port, bound),	std::option::Option::Some(_) => std::result::Result::Ok(()),	1	-
 X514-an-unhanded-crossing-is-allowed	src/domain/environment/audit.rs	std::option::Option::None => std::result::Result::Err(Refusal::Crossing { from, to }),	std::option::Option::None => std::result::Result::Ok(()),	1	-
@@ -555,7 +555,7 @@ X551-a-lib-type-is-a-type-name	src/domain/ts_module/type_name.rs	.any(|lib| lib.
 X552-a-lib-generic-is-a-type-name	src/domain/ts_module/type_name.rs	.any(|generic| generic.text() == text)	.any(|generic| generic.text() == "")	1	-
 X553-a-page-lib-type-is-spelled-empty	src/domain/ts_module/page.rs	crate::domain::ts_module::lib_type::LibType::text(*ty)	""	1	-
 X554-a-lib-type-prints-empty	src/domain/ts_module/type_printer.rs	TsType::Lib(lib) => writer.fixed(V::lib_type_text(lib)),	TsType::Lib(_) => writer.fixed(""),	1	-
-X555-a-lib-type-is-read-anywhere	src/domain/environment/audit.rs	host_type(environment, V::lib_type_text(lib))	std::result::Result::Ok(())	1	-
+X555-a-lib-type-is-read-anywhere	src/domain/environment/audit.rs	V::lib_type_in_worker(lib),	true,	1	-
 X556-an-unannotatable-parameter-names-another-binding	src/rust/block.rs	ident: std::string::String::from(ident.as_str()),	ident: std::string::String::from("parameter"),	1	-
 X557-an-arrow-parameter-is-not-annotated	src/rust/block.rs	crate::domain::ts_module::binding::Binding::typed(ident, annotation),	crate::domain::ts_module::binding::Binding::untyped(ident),	1	-
 X558-an-arrow-keeps-no-reads	src/rust/block.rs	      free,	      std::vec::Vec::new(),	1	-
@@ -611,3 +611,15 @@ X576-a-listens-handler-is-null	src/rust/block.rs	listener.expr().clone(),	crate:
 X577-a-listen-keeps-no-handler-reads	src/rust/block.rs	let refs = [target.refs(), listener.refs()].concat();	let refs = target.refs().to_vec();	2	-
 X578-a-listen-keeps-no-target-reads	src/rust/block.rs	let refs = [target.refs(), listener.refs()].concat();	let refs = listener.refs().to_vec();	2	-
 X579-a-listen-calls-on-null	src/rust/block.rs	target.expr().clone(),	crate::domain::ts_module::expr::Expr::null(),	3	-
+X619-no-hand-interface-is-in-a-worker	src/domain/ts_module/dom_interface.rs	DomInterface::Event | DomInterface::Response => true,	DomInterface::Event | DomInterface::Response => false,	1	-
+X620-every-other-hand-interface-is-in-a-worker	src/domain/ts_module/dom_interface.rs	| DomInterface::KeyboardEvent => false,	| DomInterface::KeyboardEvent => true,	1	-
+X621-every-lib-class-is-in-a-worker	src/domain/ts_module/dom_interface.rs	DomInterface::Lib(class) => crate::domain::ts_module::lib_class::LibClass::in_worker(class),	DomInterface::Lib(_) => true,	1	-
+X622-no-lib-class-is-in-a-worker	src/domain/ts_module/dom_interface.rs	DomInterface::Lib(class) => crate::domain::ts_module::lib_class::LibClass::in_worker(class),	DomInterface::Lib(_) => false,	1	-
+X623-a-page-interface-is-never-in-a-worker	src/domain/ts_module/page.rs	crate::domain::ts_module::dom_interface::DomInterface::in_worker(*interface)	false	1	-
+X624-a-page-interface-is-always-in-a-worker	src/domain/ts_module/page.rs	crate::domain::ts_module::dom_interface::DomInterface::in_worker(*interface)	true	1	-
+X625-a-page-lib-type-is-never-in-a-worker	src/domain/ts_module/page.rs	crate::domain::ts_module::lib_type::LibType::in_worker(*ty)	false	1	-
+X626-a-page-lib-type-is-always-in-a-worker	src/domain/ts_module/page.rs	crate::domain::ts_module::lib_type::LibType::in_worker(*ty)	true	1	-
+X627-a-dom-class-a-worker-has-is-refused	src/domain/environment/audit.rs	V::interface_in_worker(interface),	false,	1	-
+X628-a-dom-type-a-worker-has-is-refused	src/domain/environment/audit.rs	V::interface_in_worker(interface),	false,	2	-
+X629-a-lib-type-a-worker-has-is-refused	src/domain/environment/audit.rs	V::lib_type_in_worker(lib),	false,	1	-
+X630-host-type-ignores-the-worker-answer	src/domain/environment/audit.rs	if in_worker	if false	1	-
