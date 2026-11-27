@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `TouchEventInit`.
 #[derive(Debug)]
@@ -36,6 +37,93 @@ impl crate::rust::extends::Extends<crate::rust::dom::core::ui_event_init::UiEven
 impl crate::rust::extends::Extends<crate::rust::dom::core::event_init::EventInit>
   for TouchEventInit
 {
+}
+
+/// The generated members of `TouchEventInit`, for every value whose type extends it. Call one by its full path
+/// (`TouchEventInitMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait TouchEventInitMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.changedTouches` (lib.dom.d.ts line 2849).
+  fn changed_touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::touch::Touch>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.targetTouches` (lib.dom.d.ts line 2850).
+  fn target_touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::touch::Touch>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.touches` (lib.dom.d.ts line 2851).
+  fn touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::touch::Touch>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::ui_events::touch_event_init::TouchEventInit>,
+> TouchEventInitMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn changed_touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::touch::Touch>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("changedTouches")
+  }
+  fn target_touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::touch::Touch>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("targetTouches")
+  }
+  fn touches(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::touch::Touch>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("touches")
+  }
 }
 
 impl crate::rust::dom::ui_events::touch_event_init::TouchEventInit {
@@ -206,5 +294,38 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(19, "shiftKey", value)
+  }
+  /// Sets `changedTouches` (lib.dom.d.ts line 2849).
+  pub fn changed_touches<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::touch::Touch>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(20, "changedTouches", value)
+  }
+  /// Sets `targetTouches` (lib.dom.d.ts line 2850).
+  pub fn target_touches<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::touch::Touch>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(21, "targetTouches", value)
+  }
+  /// Sets `touches` (lib.dom.d.ts line 2851).
+  pub fn touches<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::touch::Touch>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(22, "touches", value)
   }
 }

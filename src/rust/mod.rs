@@ -37,6 +37,7 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's ruling "Class handle"): `class_of` declared, appended LAST, with `dom-core`: the class of a DOM type as a value, whose statics its generated class reads offer.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `key_seal`, `event_map`, `event_name`, `event_in` and `listen_target` declared, appended LAST, with `dom-core`: the event keys, their maps, and the targets `Block::listen` takes.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `tag_map`, `tag_name`, `tag_in` and `tag_key` declared, appended LAST, with `dom-core`: the tag keys and their maps.
+//! - 2026-11-26T13:38:59Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): `ts_readonly_array`, appended last, with no feature, as `ts_array` has none.
 
 pub mod any_function;
 pub mod block;
@@ -162,3 +163,6 @@ pub mod tag_key;
 pub mod tag_map;
 #[cfg(feature = "dom-core")]
 pub mod tag_name;
+// PRD-875-EXT TW-7 arrays (2026-11-26), the readonly array, appended LAST; like `ts_array` it needs no feature, and a
+// generated member that takes or gives one names it with or without the DOM areas' own markers.
+pub mod ts_readonly_array;

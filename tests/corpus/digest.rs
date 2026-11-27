@@ -48,6 +48,7 @@
 //!           | (ty fn (params (bind NAME TYPE)*) (returns TYPE)) | (ty object ((prop|opt) NAME TYPE)*)
 //!           | (ty nodelist (ty name NAME)) | (ty generic NAME TYPE+)
 //!           | (ty literal STR) | (ty literal true) | (ty literal false)   a string or a boolean literal type
+//!           | (ty readonlyarray TYPE)                             `readonly T[]`
 //! NUM      := NaN | 0x followed by the 16 hex digits of the f64's IEEE-754 bits (so 0 and -0 differ)
 //! STR      := " ... " where `"` and `\` are escaped with a backslash and every char below U+0020 or above
 //!             U+007E is written \u{hex} (lowercase hex, no padding)
@@ -115,6 +116,7 @@
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): `item_digest` is public, so the component digest spells a component's imports as a module's.
 //! - 2026-11-20T04:37:25Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): a crossing digests as its value and a crossing function as its declaration, the bytes the printer writes for each; `in_optional_chain` reads through a crossing.
 //! - 2026-11-21T01:14:44Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` type is `(ty name …)`, the digest of any named type the oracle reads (as `Dom`'s).
+//! - 2026-11-26T13:34:45Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): `TsType::ReadonlyArrayOf` is `(ty readonlyarray TYPE)`, a new grammar node the oracle's walker restates; no existing node changes.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -1240,6 +1242,9 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
         ty(argument, out);
       }
       out.push(')');
+    }
+    typewright::domain::ts_module::types::TsType::ReadonlyArrayOf(of) => {
+      wrapped("(ty readonlyarray ", of, out)
     }
     typewright::domain::ts_module::types::TsType::Union(_, _) => {
       let mut members = Vec::new();

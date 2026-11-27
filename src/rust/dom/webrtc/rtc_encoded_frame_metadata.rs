@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `RTCEncodedFrameMetadata`.
 #[derive(Debug)]
@@ -26,6 +27,18 @@ impl crate::rust::non_null::NonNull for RtcEncodedFrameMetadata {}
 /// The generated members of `RTCEncodedFrameMetadata`, for every value whose type extends it. Call one by its full path
 /// (`RtcEncodedFrameMetadataMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait RtcEncodedFrameMetadataMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.contributingSources` (lib.dom.d.ts line 2163).
+  fn contributing_sources(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_number::TsNumber>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.mimeType` (lib.dom.d.ts line 2164).
   fn mime_type(
     &self,
@@ -75,6 +88,19 @@ impl<
     >,
 > RtcEncodedFrameMetadataMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn contributing_sources(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_number::TsNumber>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("contributingSources")
+  }
   fn mime_type(
     &self,
   ) -> std::result::Result<
@@ -134,6 +160,17 @@ impl<'s>
     crate::rust::dom::webrtc::rtc_encoded_frame_metadata::RtcEncodedFrameMetadata,
   >
 {
+  /// Sets `contributingSources` (lib.dom.d.ts line 2163).
+  pub fn contributing_sources<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "contributingSources", value)
+  }
   /// Sets `mimeType` (lib.dom.d.ts line 2164).
   pub fn mime_type<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     self,

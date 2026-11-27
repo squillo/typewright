@@ -13,15 +13,20 @@
 //! The index reads an element only when `T` is never null (`NonNull`), so `T | null | undefined` has no spelling
 //! and a guard always gives back a plain `T`.
 //!
-//! An array is not itself `NonNull` yet, so it cannot be held in a `Nullable` or an `OrUndefined`, and an array of
-//! arrays cannot be indexed. Nothing needs either today. Adding the impl would change the compile-fail suite's
-//! pinned rustc diagnostics (the list of `NonNull` implementors), so it waits for a use and Scott's word.
+//! An array is `NonNull` (Scott's ruling "Make it NonNull"), so lib.dom's `T[] | null` is `Nullable<TsArray<T>>`, an
+//! absent one is `OrUndefined<TsArray<T>>`, and an array of arrays can be indexed.
+//!
+//! A `TsArray<T>` extends `TsReadonlyArray<T>` (`ts_readonly_array`), so it passes where a readonly array of exactly
+//! `T` is wanted. Its element is exact (Scott's ruling "Exact element only"): a `TsArray<HTMLElement>` does not pass
+//! where `Element[]` is wanted, as TypeScript's covariant `T[]` would let it, since a `push` through the wider type
+//! would put a non-`HTMLElement` in it.
 //!
 //! Revision History
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): NEW.
 //! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `push`, the one way an array grows; a write to an element goes through a checked slot (`slot`).
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): an array widens when its element does.
+//! - 2026-11-26T13:38:59Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): `NonNull`, and `Extends<TsReadonlyArray<T>>`, appended last; the doc that waited for the first now says what both give; a test, appended last.
 
 /// `T[]`.
 #[derive(Debug)]
@@ -68,6 +73,13 @@ impl<'s, T: crate::rust::non_null::NonNull> crate::rust::ex::Ex<'s, TsArray<T>> 
   }
 }
 
+impl<T: crate::rust::ty::Ty> crate::rust::non_null::NonNull for TsArray<T> {}
+
+impl<T: crate::rust::ty::Ty>
+  crate::rust::extends::Extends<crate::rust::ts_readonly_array::TsReadonlyArray<T>> for TsArray<T>
+{
+}
+
 #[cfg(test)]
 mod tests {
   #[test]
@@ -86,6 +98,28 @@ mod tests {
     std::assert_eq!(
       <super::TsArray<crate::rust::event_target::EventTarget> as crate::rust::ty::Ty>::ts_type(),
       std::option::Option::None
+    );
+  }
+
+  #[test]
+  fn a_nullable_or_absent_array_spells_its_union() {
+    // Test: `Nullable<TsArray<string>>` spells `string[] | null` and `OrUndefined<TsArray<string>>` spells
+    // `string[] | undefined`.
+    // Justification: an array is `NonNull` (Scott's ruling "Make it NonNull"), so lib.dom's `T[] | null` members
+    // have a type; the spelling is what their annotations print.
+    let strings = crate::domain::ts_module::types::TsType::array(
+      crate::domain::ts_module::types::TsType::String,
+    );
+    std::assert_eq!(
+      <crate::rust::nullable::Nullable<super::TsArray<crate::rust::ts_string::TsString>> as crate::rust::ty::Ty>::ts_type(),
+      std::option::Option::Some(strings.clone().or_null())
+    );
+    std::assert_eq!(
+      <crate::rust::or_undefined::OrUndefined<super::TsArray<crate::rust::ts_string::TsString>> as crate::rust::ty::Ty>::ts_type(),
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::union(
+        strings,
+        crate::domain::ts_module::types::TsType::Undefined
+      ))
     );
   }
 }

@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `PushManager`.
 #[derive(Debug)]
@@ -92,5 +93,26 @@ impl<
       &[],
       [crate::rust::optional_parts::OptionalParts::parts(options)],
     )
+  }
+}
+
+// The statics of `PushManager`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<crate::rust::dom::workers_messaging::push_manager::PushManager>,
+  >
+{
+  /// `self.supportedContentEncodings` (lib.dom.d.ts line 28757).
+  pub fn supported_content_encodings(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::ts_string::TsString>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("supportedContentEncodings")
   }
 }

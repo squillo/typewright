@@ -8,8 +8,10 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 pub mod address_errors;
+pub mod all_accepted_credentials_options;
 pub mod authentication_extensions_client_inputs_json;
 pub mod authentication_extensions_client_outputs;
 pub mod authentication_extensions_client_outputs_json;
@@ -23,8 +25,11 @@ pub mod authentication_extensions_prf_values_json;
 pub mod authentication_response_json;
 pub mod authenticator_assertion_response;
 pub mod authenticator_assertion_response_json;
+pub mod authenticator_attachment;
 pub mod authenticator_attestation_response;
+pub mod authenticator_attestation_response_json;
 pub mod authenticator_response;
+pub mod authenticator_selection_criteria;
 pub mod credential;
 pub mod credential_creation_options;
 pub mod credential_mediation_requirement;
@@ -56,6 +61,15 @@ pub mod payment_shipping_option;
 pub mod payment_shipping_type;
 pub mod payment_validation_errors;
 pub mod public_key_credential;
+pub mod public_key_credential_creation_options_json;
 pub mod public_key_credential_descriptor_json;
+pub mod public_key_credential_entity;
+pub mod public_key_credential_parameters;
 pub mod public_key_credential_request_options_json;
+pub mod public_key_credential_rp_entity;
+pub mod public_key_credential_type;
+pub mod public_key_credential_user_entity_json;
+pub mod registration_response_json;
+pub mod resident_key_requirement;
 pub mod unknown_credential_options;
+pub mod user_verification_requirement;

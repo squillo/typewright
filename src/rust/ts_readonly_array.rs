@@ -1,0 +1,71 @@
+//! `TsReadonlyArray<T>`: TypeScript's `readonly T[]` (lib.dom's `ReadonlyArray<T>`), an array the program reads but
+//! does not change.
+//!
+//! Scott's ruling "New TsReadonlyArray<T>": lib.dom gives and takes readonly arrays (`ariaControlsElements`,
+//! `navigator.languages`, a `Cache`'s `keys()`), and a readonly array is its own type, printed `readonly T[]`. It has
+//! the index read and nothing that writes: no `push`, no checked slot, and no builder. A value of it comes from a DOM
+//! read; a `TsArray<T>` extends it (`ts_array`), so a mutable array of exactly `T` passes where a readonly one is
+//! wanted, and never the other way.
+//!
+//! An element is read by a run-time index, `a[i]`, and the read is `T | undefined` (`OrUndefined<T>`), as
+//! `TsArray`'s is; using the element needs `Block::guard_defined` first. The index reads only when `T` is never null
+//! (`NonNull`).
+//!
+//! It never widens: no literal of it can be built, so `Block::constant` never annotates one.
+//!
+//! Revision History
+//! - 2026-11-26T13:38:59Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): NEW.
+
+/// `readonly T[]`.
+#[derive(Debug)]
+pub struct TsReadonlyArray<T>(std::marker::PhantomData<fn() -> T>);
+
+impl<T: crate::rust::ty::Ty> crate::rust::seal::Seal for TsReadonlyArray<T> {}
+
+impl<T: crate::rust::ty::Ty> crate::rust::ty::Ty for TsReadonlyArray<T> {
+  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
+    <T as crate::rust::ty::Ty>::ts_type()
+      .map(crate::domain::ts_module::types::TsType::readonly_array)
+  }
+}
+
+impl<T: crate::rust::ty::Ty> crate::rust::non_null::NonNull for TsReadonlyArray<T> {}
+
+impl<'s, T: crate::rust::non_null::NonNull> crate::rust::ex::Ex<'s, TsReadonlyArray<T>> {
+  /// `self[index]`: the element at `index`, or `undefined` when there is none.
+  pub fn index(
+    &self,
+    index: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+  ) -> crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<T>> {
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::index(
+        self.expr().clone(),
+        crate::domain::ts_module::index_key::IndexKey::computed(index.expr().clone()),
+      ),
+      [self.refs(), index.refs()].concat(),
+    )
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn a_readonly_array_spells_readonly_and_its_element_type_with_brackets() {
+    // Test: `TsReadonlyArray<Element>` spells `readonly Element[]`, never `Element[]`, and a readonly array of a type
+    // with no spelling spells nothing.
+    // Justification: an annotation is derived from here; `Element[]` would let a script push to an array lib.dom
+    // gives as readonly, and an unspelled element must stay unannotatable, never print a guess.
+    let element = <crate::rust::element::Element as crate::rust::ty::Ty>::ts_type()
+      .expect("an element has a spelling");
+    std::assert_eq!(
+      <super::TsReadonlyArray<crate::rust::element::Element> as crate::rust::ty::Ty>::ts_type(),
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::readonly_array(
+        element
+      ))
+    );
+    std::assert_eq!(
+      <super::TsReadonlyArray<crate::rust::event_target::EventTarget> as crate::rust::ty::Ty>::ts_type(),
+      std::option::Option::None
+    );
+  }
+}

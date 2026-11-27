@@ -7,6 +7,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `PhotoCapabilities`.
 #[derive(Debug)]
@@ -31,6 +32,18 @@ impl crate::rust::non_null::NonNull for PhotoCapabilities {}
 /// The generated members of `PhotoCapabilities`, for every value whose type extends it. Call one by its full path
 /// (`PhotoCapabilitiesMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait PhotoCapabilitiesMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.fillLightMode` (lib.dom.d.ts line 1936).
+  fn fill_light_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::fill_light_mode::FillLightMode>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.imageHeight` (lib.dom.d.ts line 1937).
   fn image_height(
     &self,
@@ -74,6 +87,19 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::media::photo_capabilities::PhotoCapabilities>,
 > PhotoCapabilitiesMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn fill_light_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::fill_light_mode::FillLightMode>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fillLightMode")
+  }
   fn image_height(
     &self,
   ) -> std::result::Result<
@@ -128,6 +154,17 @@ impl<'s>
     crate::rust::dom::media::photo_capabilities::PhotoCapabilities,
   >
 {
+  /// Sets `fillLightMode` (lib.dom.d.ts line 1936).
+  pub fn fill_light_mode<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::fill_light_mode::FillLightMode>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "fillLightMode", value)
+  }
   /// Sets `imageHeight` (lib.dom.d.ts line 1937).
   pub fn image_height<
     V: crate::rust::assignable::Assignable<

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `Cache`.
 #[derive(Debug)]
@@ -30,5 +31,65 @@ impl crate::rust::instance_class::InstanceClass for Cache {
         crate::domain::ts_module::lib_class::LibClass::Cache,
       ),
     )
+  }
+}
+
+/// The generated members of `Cache`, for every value whose type extends it. Call one by its full path
+/// (`CacheMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CacheMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.keys()` (lib.dom.d.ts line 10173); it does not take `request?`, `options?` yet.
+  fn keys(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::dom::net::request::Request>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.matchAll()` (lib.dom.d.ts line 10185); it does not take `request?`, `options?` yet.
+  fn match_all(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::dom::net::response::Response>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::cache::Cache>> CacheMembers<'s>
+  for crate::rust::ex::Ex<'s, I>
+{
+  fn keys(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::dom::net::request::Request>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("keys", std::vec::Vec::new(), &[])
+  }
+  fn match_all(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::dom::net::response::Response>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("matchAll", std::vec::Vec::new(), &[])
   }
 }

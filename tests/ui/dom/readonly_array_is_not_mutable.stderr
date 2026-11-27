@@ -1,0 +1,29 @@
+error[E0277]: the trait bound `TsReadonlyArray<TsString>: Assignable<TsArray<TsString>>` is not satisfied
+  --> tests/ui/dom/readonly_array_is_not_mutable.rs:17:27
+   |
+17 |         .attribute_filter(&languages)
+   |          ---------------- ^^^^^^^^^^ the trait `Extends<TsArray<TsString>>` is not implemented for `TsReadonlyArray<TsString>`
+   |          |
+   |          required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `Extends<P>`:
+             `TsArray<T>` implements `Extends<TsReadonlyArray<T>>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::document_or_shadow_root::DocumentOrShadowRoot>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::font_face_source::FontFaceSource>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::global_event_handlers::GlobalEventHandlers>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::node::Node>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::non_element_parent_node::NonElementParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::parent_node::ParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBase>`
+           and $N others
+   = note: required for `TsReadonlyArray<TsString>` to implement `Assignable<TsArray<TsString>>`
+note: required by a bound in `mutation_observer_init::<impl Dictionary<'s, typewright::rust::dom::core::mutation_observer_init::MutationObserverInit>>::attribute_filter`
+  --> src/rust/dom/core/mutation_observer_init.rs
+   |
+   |     pub fn attribute_filter<
+   |            ---------------- required by a bound in this associated function
+   |       V: crate::rust::assignable::Assignable<
+   |  ________^
+   | |         crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+   | |       >,
+   | |_______^ required by this bound in `mutation_observer_init::<impl Dictionary<'s, MutationObserverInit>>::attribute_filter`

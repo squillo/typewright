@@ -7,6 +7,7 @@ error[E0277]: the trait bound `TsString: Assignable<typewright::rust::dom::core:
    |         required by a bound introduced by this call
    |
    = help: the following other types implement trait `Extends<P>`:
+             `TsArray<T>` implements `Extends<TsReadonlyArray<T>>`
              `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::document_or_shadow_root::DocumentOrShadowRoot>`
              `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::font_face_source::FontFaceSource>`
              `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::global_event_handlers::GlobalEventHandlers>`
@@ -14,7 +15,6 @@ error[E0277]: the trait bound `TsString: Assignable<typewright::rust::dom::core:
              `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::non_element_parent_node::NonElementParentNode>`
              `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::parent_node::ParentNode>`
              `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBase>`
-             `typewright::rust::document::Document` implements `Extends<typewright::rust::event_target::EventTarget>`
            and $N others
    = note: required for `TsString` to implement `Assignable<typewright::rust::dom::core::shadow_root_mode::ShadowRootMode>`
 note: required by a bound in `typewright::rust::dom::core::shadow_root_init::ShadowRootInit::new`

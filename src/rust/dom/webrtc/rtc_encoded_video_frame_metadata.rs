@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `RTCEncodedVideoFrameMetadata`.
 #[derive(Debug)]
@@ -33,6 +34,18 @@ impl
 /// The generated members of `RTCEncodedVideoFrameMetadata`, for every value whose type extends it. Call one by its full path
 /// (`RtcEncodedVideoFrameMetadataMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait RtcEncodedVideoFrameMetadataMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.dependencies` (lib.dom.d.ts line 2171).
+  fn dependencies(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_number::TsNumber>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.frameId` (lib.dom.d.ts line 2172).
   fn frame_id(
     &self,
@@ -102,6 +115,19 @@ impl<
     >,
 > RtcEncodedVideoFrameMetadataMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn dependencies(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_number::TsNumber>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("dependencies")
+  }
   fn frame_id(
     &self,
   ) -> std::result::Result<
@@ -183,6 +209,17 @@ impl<'s>
     crate::rust::dom::webrtc::rtc_encoded_video_frame_metadata::RtcEncodedVideoFrameMetadata,
   >
 {
+  /// Sets `contributingSources` (lib.dom.d.ts line 2163).
+  pub fn contributing_sources<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "contributingSources", value)
+  }
   /// Sets `mimeType` (lib.dom.d.ts line 2164).
   pub fn mime_type<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     self,
@@ -212,6 +249,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(4, "synchronizationSource", value)
+  }
+  /// Sets `dependencies` (lib.dom.d.ts line 2171).
+  pub fn dependencies<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(5, "dependencies", value)
   }
   /// Sets `frameId` (lib.dom.d.ts line 2172).
   pub fn frame_id<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(

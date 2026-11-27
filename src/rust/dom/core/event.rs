@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The generated members of `Event`, for every value whose type extends it. Call one by its full path
 /// (`EventMembers::member(&value)`), or bring the trait into scope with the prelude.
@@ -85,6 +86,13 @@ pub trait EventMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.composedPath()` (lib.dom.d.ts line 14245).
+  fn composed_path(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<crate::rust::event_target::EventTarget>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.preventDefault()` (lib.dom.d.ts line 14258).
@@ -198,6 +206,14 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::event::Event>> EventMembe
     crate::error::build_error::BuildError,
   > {
     self.read_member("type")
+  }
+  fn composed_path(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<crate::rust::event_target::EventTarget>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("composedPath", std::vec::Vec::new(), &[])
   }
   fn prevent_default(
     &self,

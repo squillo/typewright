@@ -1,0 +1,5 @@
+error[E0599]: no method named `push` found for reference `&Var<'_, TsReadonlyArray<TsString>>` in the current scope
+  --> tests/ui/typed/readonly_array_has_no_push.rs:16:26
+   |
+16 |         inner.run(&items.push(&a)?)?;
+   |                          ^^^^ method not found in `&Var<'_, TsReadonlyArray<TsString>>`

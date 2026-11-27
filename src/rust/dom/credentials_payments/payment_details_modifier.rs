@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `PaymentDetailsModifier`.
 #[derive(Debug)]
@@ -26,6 +27,20 @@ impl crate::rust::non_null::NonNull for PaymentDetailsModifier {}
 /// The generated members of `PaymentDetailsModifier`, for every value whose type extends it. Call one by its full path
 /// (`PaymentDetailsModifierMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait PaymentDetailsModifierMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.additionalDisplayItems` (lib.dom.d.ts line 1845).
+  fn additional_display_items(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_item::PaymentItem,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.supportedMethods` (lib.dom.d.ts line 1847).
   fn supported_methods(
     &self,
@@ -54,6 +69,21 @@ impl<
     >,
 > PaymentDetailsModifierMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn additional_display_items(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_item::PaymentItem,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("additionalDisplayItems")
+  }
   fn supported_methods(
     &self,
   ) -> std::result::Result<
@@ -92,6 +122,19 @@ impl<'s>
     crate::rust::dom::credentials_payments::payment_details_modifier::PaymentDetailsModifier,
   >
 {
+  /// Sets `additionalDisplayItems` (lib.dom.d.ts line 1845).
+  pub fn additional_display_items<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_item::PaymentItem,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "additionalDisplayItems", value)
+  }
   /// Sets `total` (lib.dom.d.ts line 1848).
   pub fn total<
     V: crate::rust::assignable::Assignable<

@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `JsonWebKey`.
 #[derive(Debug)]
@@ -106,6 +107,18 @@ pub trait JsonWebKeyMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.key_ops` (lib.dom.d.ts line 1356).
+  fn key_ops(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.kty` (lib.dom.d.ts line 1357).
   fn kty(
     &self,
@@ -123,6 +136,20 @@ pub trait JsonWebKeyMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.oth` (lib.dom.d.ts line 1359).
+  fn oth(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::crypto::rsa_other_primes_info::RsaOtherPrimesInfo,
+        >,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -279,6 +306,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::crypto::json_web_key
   > {
     self.read_member("k")
   }
+  fn key_ops(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("key_ops")
+  }
   fn kty(
     &self,
   ) -> std::result::Result<
@@ -300,6 +340,21 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::crypto::json_web_key
     crate::error::build_error::BuildError,
   > {
     self.read_member("n")
+  }
+  fn oth(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::crypto::rsa_other_primes_info::RsaOtherPrimesInfo,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("oth")
   }
   fn p(
     &self,
@@ -435,6 +490,17 @@ impl<'s>
   ) -> Self {
     self.member(7, "k", value)
   }
+  /// Sets `key_ops` (lib.dom.d.ts line 1356).
+  pub fn key_ops<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(8, "key_ops", value)
+  }
   /// Sets `kty` (lib.dom.d.ts line 1357).
   pub fn kty<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     self,
@@ -448,6 +514,19 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(10, "n", value)
+  }
+  /// Sets `oth` (lib.dom.d.ts line 1359).
+  pub fn oth<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::crypto::rsa_other_primes_info::RsaOtherPrimesInfo,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(11, "oth", value)
   }
   /// Sets `p` (lib.dom.d.ts line 1360).
   pub fn p<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(

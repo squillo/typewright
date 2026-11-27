@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `PublicKeyCredentialDescriptorJSON`.
 #[derive(Debug)]
@@ -35,6 +36,18 @@ pub trait PublicKeyCredentialDescriptorJsonMembers<'s>:
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.transports` (lib.dom.d.ts line 2048).
+  fn transports(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.type` (lib.dom.d.ts line 2049).
   fn type_(
     &self,
@@ -48,6 +61,9 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::credentials_payments
 fn id(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>, crate::error::build_error::BuildError> {
 self.read_member("id")
 }
+fn transports(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>>>, crate::error::build_error::BuildError> {
+self.read_member("transports")
+}
 fn type_(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>, crate::error::build_error::BuildError> {
 self.read_member("type")
 }
@@ -57,5 +73,12 @@ impl crate::rust::dom::credentials_payments::public_key_credential_descriptor_js
   /// A new `PublicKeyCredentialDescriptorJSON` from its required members, the parameters in declaration order (lib.dom.d.ts line 2046). Each setter adds an optional member, and `build` gives the value.
   pub fn new<'s, A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>, A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(id: &crate::rust::ex::Ex<'s, A0>, type_: &crate::rust::ex::Ex<'s, A1>) -> crate::rust::dictionary::Dictionary<'s, Self> {
     crate::rust::dictionary::Dictionary::empty().member(0, "id", id).member(2, "type", type_)
+  }
+}
+
+impl<'s> crate::rust::dictionary::Dictionary<'s, crate::rust::dom::credentials_payments::public_key_credential_descriptor_json::PublicKeyCredentialDescriptorJson> {
+  /// Sets `transports` (lib.dom.d.ts line 2048).
+  pub fn transports<V: crate::rust::assignable::Assignable<crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {
+    self.member(1, "transports", value)
   }
 }

@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `Gamepad`.
 #[derive(Debug)]
@@ -38,6 +39,28 @@ impl crate::rust::instance_class::InstanceClass for Gamepad {
 /// The generated members of `Gamepad`, for every value whose type extends it. Call one by its full path
 /// (`GamepadMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait GamepadMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.axes` (lib.dom.d.ts line 16365).
+  fn axes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.buttons` (lib.dom.d.ts line 16371).
+  fn buttons(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<
+        crate::rust::dom::devices::gamepad_button::GamepadButton,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.connected` (lib.dom.d.ts line 16377).
   fn connected(
     &self,
@@ -88,6 +111,30 @@ pub trait GamepadMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::devices::gamepad::Gamepad>>
   GamepadMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn axes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("axes")
+  }
+  fn buttons(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<
+        crate::rust::dom::devices::gamepad_button::GamepadButton,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("buttons")
+  }
   fn connected(
     &self,
   ) -> std::result::Result<

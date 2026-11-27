@@ -39,6 +39,7 @@
 //! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `StringLiteral` and `BooleanLiteral`, appended last.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TsType` gains the vocabulary parameter `V` (default `Page`); `Dom` holds `V::Interface` and `NodeListOf` holds `V::NodeInterface`, and every carried model type is at `V`.
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Lib(V::LibType)`, appended last: a lib.dom type name with no global class (Scott's ruling "Two tables"), spelled by the vocabulary's `lib_type_text`.
+//! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>" and "Reserve and re-pin"): `ReadonlyArrayOf`, appended last: `readonly T[]`, the type of an array the program reads but does not change; its builder `readonly_array` and a test, appended last.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -100,6 +101,9 @@ pub enum TsType<
   /// vocabulary's `lib_type_text` (`Page`'s is the generated `lib_type::LibType`). A type only: a name with a class is
   /// `Dom(DomInterface::Lib(..))`, so no name has two trees (Scott's ruling "Two tables").
   Lib(V::LibType),
+  /// `readonly T[]`: an array the program reads but does not change (lib.dom's `ReadonlyArray<T>`). An element that
+  /// is a union, a function or itself a readonly array prints in parentheses, `readonly (A | B)[]`. Appended last.
+  ReadonlyArrayOf(std::boxed::Box<TsType<V>>),
 }
 
 impl TsType {
@@ -163,6 +167,11 @@ impl TsType {
   pub fn node_list(of: crate::domain::ts_module::node_interface::NodeInterface) -> TsType {
     TsType::NodeListOf(of)
   }
+
+  /// `readonly element[]`.
+  pub fn readonly_array(element: TsType) -> TsType {
+    TsType::ReadonlyArrayOf(std::boxed::Box::new(element))
+  }
 }
 
 #[cfg(test)]
@@ -180,5 +189,18 @@ mod tests {
         std::boxed::Box::new(super::TsType::Null)
       )
     );
+  }
+
+  #[test]
+  fn readonly_array_boxes_its_element_and_is_not_the_mutable_array() {
+    // Test: `readonly_array(string)` is `ReadonlyArrayOf(string)`, and it differs from `array(string)`.
+    // Justification: a readonly array is another type than the mutable one (Scott's ruling "New TsReadonlyArray<T>");
+    // a builder that gave `ArrayOf` would print `string[]`, which lets a program push to it.
+    let readonly = super::TsType::readonly_array(super::TsType::String);
+    std::assert_eq!(
+      readonly,
+      super::TsType::ReadonlyArrayOf(std::boxed::Box::new(super::TsType::String))
+    );
+    std::assert_ne!(readonly, super::TsType::array(super::TsType::String));
   }
 }

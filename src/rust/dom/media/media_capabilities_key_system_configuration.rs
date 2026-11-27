@@ -7,6 +7,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `MediaCapabilitiesKeySystemConfiguration`.
 #[derive(Debug)]
@@ -86,6 +87,18 @@ pub trait MediaCapabilitiesKeySystemConfigurationMembers<'s>:
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.sessionTypes` (lib.dom.d.ts line 1458).
+  fn session_types(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.video` (lib.dom.d.ts line 1459).
   fn video(
     &self,
@@ -116,6 +129,9 @@ self.read_member("keySystem")
 fn persistent_state(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::dom::core::media_keys_requirement::MediaKeysRequirement>>, crate::error::build_error::BuildError> {
 self.read_member("persistentState")
 }
+fn session_types(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>>>, crate::error::build_error::BuildError> {
+self.read_member("sessionTypes")
+}
 fn video(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::dom::media::key_system_track_configuration::KeySystemTrackConfiguration>>, crate::error::build_error::BuildError> {
 self.read_member("video")
 }
@@ -144,6 +160,10 @@ impl<'s> crate::rust::dictionary::Dictionary<'s, crate::rust::dom::media::media_
   /// Sets `persistentState` (lib.dom.d.ts line 1457).
   pub fn persistent_state<V: crate::rust::assignable::Assignable<crate::rust::dom::core::media_keys_requirement::MediaKeysRequirement>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {
     self.member(4, "persistentState", value)
+  }
+  /// Sets `sessionTypes` (lib.dom.d.ts line 1458).
+  pub fn session_types<V: crate::rust::assignable::Assignable<crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {
+    self.member(5, "sessionTypes", value)
   }
   /// Sets `video` (lib.dom.d.ts line 1459).
   pub fn video<V: crate::rust::assignable::Assignable<crate::rust::dom::media::key_system_track_configuration::KeySystemTrackConfiguration>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {

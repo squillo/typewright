@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `MediaStream`.
 #[derive(Debug)]
@@ -132,6 +133,16 @@ pub trait MediaStreamMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getAudioTracks()` (lib.dom.d.ts line 24623).
+  fn get_audio_tracks(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getTrackById(track_id)` (lib.dom.d.ts line 24629).
   fn get_track_by_id<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
@@ -142,6 +153,26 @@ pub trait MediaStreamMembers<'s>: crate::rust::member_seal::MemberSeal {
       crate::rust::nullable::Nullable<
         crate::rust::dom::media::media_stream_track::MediaStreamTrack,
       >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getTracks()` (lib.dom.d.ts line 24635).
+  fn get_tracks(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getVideoTracks()` (lib.dom.d.ts line 24641).
+  fn get_video_tracks(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -259,6 +290,17 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_stream:
   > {
     self.call_method("addTrack", std::vec![track.expr().clone()], track.refs())
   }
+  fn get_audio_tracks(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getAudioTracks", std::vec::Vec::new(), &[])
+  }
   fn get_track_by_id<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
     track_id: &crate::rust::ex::Ex<'s, A0>,
@@ -276,6 +318,28 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_stream:
       std::vec![track_id.expr().clone()],
       track_id.refs(),
     )
+  }
+  fn get_tracks(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getTracks", std::vec::Vec::new(), &[])
+  }
+  fn get_video_tracks(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream_track::MediaStreamTrack>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getVideoTracks", std::vec::Vec::new(), &[])
   }
   fn remove_track<
     A0: crate::rust::assignable::Assignable<

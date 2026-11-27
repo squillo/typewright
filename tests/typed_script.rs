@@ -38,6 +38,7 @@
 //! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `script_of` names its block's place, `InPage`, which `Script::iife` builds; no expectation changed.
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): a script of each environment, built by its own constructor, is emitted through the audited writer with its `.environment` label; a script its environment refuses writes nothing; a pair written again with no environment loses its label. No existing test or pin changed.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-26T13:42:12Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): an arrow taking a `readonly string[]`, read at an index and guarded, is emitted to the corpus as `typed_readonly_index`, for the oracle; and a read of a readonly array, or at an index, that holds a name out of scope is `OutOfScope`; both appended last.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -927,4 +928,92 @@ fn a_pair_written_again_with_no_environment_loses_its_label()
   std::assert_eq!(unlabelled, labelled);
   std::assert!(!unlabelled.with_extension("environment").exists());
   std::result::Result::Ok(())
+}
+
+#[test]
+fn a_readonly_array_read_by_a_run_time_index_is_emitted_for_the_oracle()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a script whose arrow takes a `readonly string[]`, reads it at index 0 and guards the read with
+  // `guard_defined` is emitted to the corpus as `typed_readonly_index`, and the pair on disk is the artifact's two
+  // projections.
+  // Justification: the oracle reads this pair with oxc and compares its digest with the model's, so `readonly T[]` in
+  // a parameter and the index read on a readonly array are checked by a parser that is not ours.
+  let program = script_of(|b| {
+    let read = b.void_arrow1::<typewright::rust::ts_readonly_array::TsReadonlyArray<
+      typewright::rust::ts_string::TsString,
+    >, _>("items", |inner, items| {
+      let zero = inner.number(0.0);
+      let item = inner.constant("item", &items.index(&zero))?;
+      let present = inner.guard_defined(&item)?;
+      inner.constant("copy", &present)?;
+      std::result::Result::Ok(())
+    })?;
+    b.constant("read", &read)?;
+    std::result::Result::Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&program);
+  let (typescript, javascript) = corpus::emit("typed_readonly_index", &program)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::assert!(
+    artifact
+      .ts()
+      .contains("const read = (items: readonly string[]): void => {")
+  );
+  std::assert!(artifact.js().contains("const item = items[0];"));
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_readonly_array_or_its_index_that_reads_a_name_out_of_scope_is_refused() {
+  // Test: a read of an arrow's `readonly string[]` parameter declared after the arrow, and a read inside the arrow at
+  // an index that is a constant from a closed `if` body, are each refused as `OutOfScope`, naming the escaped name.
+  // Justification: the readonly array and the index carry the names they read, as `TsArray`'s do, so the declaration
+  // that holds the read checks them; one that dropped them would print a read of a name that is not in scope there.
+  type Strings =
+    typewright::rust::ts_readonly_array::TsReadonlyArray<typewright::rust::ts_string::TsString>;
+  let array_escapes = script_of(|b| {
+    let mut escaped = std::option::Option::None;
+    let arrow = b.void_arrow1::<Strings, _>("items", |inner, items| {
+      let zero = inner.number(0.0);
+      escaped = std::option::Option::Some(items.index(&zero));
+      std::result::Result::Ok(())
+    })?;
+    b.constant("arrow", &arrow)?;
+    let std::option::Option::Some(read) = escaped else {
+      return std::result::Result::Ok(());
+    };
+    b.constant("read", &read)?;
+    std::result::Result::Ok(())
+  });
+  std::assert_eq!(
+    array_escapes,
+    std::result::Result::Err(typewright::error::build_error::BuildError::OutOfScope {
+      ident: std::string::String::from("items"),
+    })
+  );
+  let index_escapes = script_of(|b| {
+    let arrow = b.void_arrow1::<Strings, _>("items", |inner, items| {
+      let yes = inner.boolean(true);
+      let mut escaped = std::option::Option::None;
+      inner.if_(&yes, |h| {
+        let one = h.number(1.0);
+        escaped = std::option::Option::Some(h.constant("inner", &one)?);
+        std::result::Result::Ok(())
+      })?;
+      let std::option::Option::Some(index) = escaped else {
+        return std::result::Result::Ok(());
+      };
+      inner.constant("read", &items.index(&index))?;
+      std::result::Result::Ok(())
+    })?;
+    b.constant("arrow", &arrow)?;
+    std::result::Result::Ok(())
+  });
+  std::assert_eq!(
+    index_escapes,
+    std::result::Result::Err(typewright::error::build_error::BuildError::OutOfScope {
+      ident: std::string::String::from("inner"),
+    })
+  );
 }

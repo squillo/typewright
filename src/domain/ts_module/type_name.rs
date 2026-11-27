@@ -16,8 +16,8 @@
 //!   `lib_generic::LibGeneric::ALL`), which is `TsType::Dom(DomInterface::Lib(..))`'s or `TsType::Lib`'s, or (for a
 //!   name that needs a type argument) a later generic variant's (Scott's ruling "Refuse every lib name": a script's
 //!   own `interface Text {}` would silently merge with the DOM's);
-//! - `Promise`, `Record`, `NodeListOf` and `Array`, the generics the model spells with their own variants
-//!   (`Array` as `T[]`).
+//! - `Promise`, `Record`, `NodeListOf`, `Array` and `ReadonlyArray`, the generics the model spells with their own
+//!   variants (`Array` as `T[]`, `ReadonlyArray` as `readonly T[]`).
 //!
 //! The name is ASCII, as every `JsIdent` is.
 //!
@@ -25,10 +25,11 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral
 //!   word")): NEW.
 //! - 2026-11-21T01:16:04Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `new` also refuses every name of the three generated lib tables (`LibClass::ALL`, `LibType::ALL`, `LibGeneric::ALL`); the one pinned expected value Scott's ruling permits changes: `HTMLDivElement` moves from the accepted test to a refused one.
+//! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Reserve and re-pin"): `ReadonlyArray`, appended last to `RESERVED`, which `TsType::ReadonlyArrayOf` spells as `readonly T[]`; the one pinned expected value the ruling permits changes: `ReadonlyArray` moves from the accepted test to the refused one.
 
 /// The words a type name may not be, other than DOM spellings: the predefined type keywords and the type
 /// operators `JsIdent` accepts, and the generics the model spells with their own variants.
-const RESERVED: [&str; 17] = [
+const RESERVED: [&str; 18] = [
   "any",
   "bigint",
   "boolean",
@@ -46,6 +47,7 @@ const RESERVED: [&str; 17] = [
   "Record",
   "NodeListOf",
   "Array",
+  "ReadonlyArray",
 ];
 
 /// The checked name of a type the model has no variant for.
@@ -102,11 +104,12 @@ mod tests {
 
   #[test]
   fn a_name_no_other_variant_spells_is_kept_as_given() {
-    // Test: `Point`, `Map`, `ReadonlyArray`, `Elements` and `promise` are built and keep their text.
+    // Test: `Point`, `Map`, `Elements` and `promise` are built and keep their text.
     // Justification: only the reserved spellings are refused; a name of the language's own library (not lib.dom's),
     // a longer name that starts with a reserved one, and a reserved word in another case are all ordinary names.
-    // (`HTMLDivElement` was accepted here until Scott's ruling "Refuse every lib name"; it is refused below.)
-    for text in ["Point", "Map", "ReadonlyArray", "Elements", "promise"] {
+    // (`HTMLDivElement` was accepted here until Scott's ruling "Refuse every lib name", and `ReadonlyArray` until
+    // Scott's ruling "Reserve and re-pin"; both are refused below.)
+    for text in ["Point", "Map", "Elements", "promise"] {
       let built = super::TypeName::new(ident(text));
       std::assert_eq!(
         built.as_ref().map(|name| name.ident().as_str()),
@@ -141,6 +144,7 @@ mod tests {
       "Record",
       "NodeListOf",
       "Array",
+      "ReadonlyArray",
       "Element",
       "HTMLElement",
       "HTMLVideoElement",

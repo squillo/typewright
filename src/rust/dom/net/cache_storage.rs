@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `CacheStorage`.
 #[derive(Debug)]
@@ -53,6 +54,18 @@ pub trait CacheStorageMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_boolean::TsBoolean>>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.keys()` (lib.dom.d.ts line 10223).
+  fn keys(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.open(cache_name)` (lib.dom.d.ts line 10235).
   fn open<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
@@ -91,6 +104,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::cache_storage::
       std::vec![cache_name.expr().clone()],
       cache_name.refs(),
     )
+  }
+  fn keys(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("keys", std::vec::Vec::new(), &[])
   }
   fn open<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,

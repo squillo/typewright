@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `MediaTrackCapabilities`.
 #[derive(Debug)]
@@ -33,6 +34,30 @@ pub trait MediaTrackCapabilitiesMembers<'s>: crate::rust::member_seal::MemberSea
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::dom::core::double_range::DoubleRange>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.autoGainControl` (lib.dom.d.ts line 1571).
+  fn auto_gain_control(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_boolean::TsBoolean>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.backgroundBlur` (lib.dom.d.ts line 1572).
+  fn background_blur(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_boolean::TsBoolean>,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -66,6 +91,18 @@ pub trait MediaTrackCapabilitiesMembers<'s>: crate::rust::member_seal::MemberSea
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.facingMode` (lib.dom.d.ts line 1577).
+  fn facing_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.frameRate` (lib.dom.d.ts line 1578).
   fn frame_rate(
     &self,
@@ -93,6 +130,18 @@ pub trait MediaTrackCapabilitiesMembers<'s>: crate::rust::member_seal::MemberSea
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::dom::core::u_long_range::ULongRange>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.noiseSuppression` (lib.dom.d.ts line 1581).
+  fn noise_suppression(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_boolean::TsBoolean>,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -146,6 +195,32 @@ impl<
   > {
     self.read_member("aspectRatio")
   }
+  fn auto_gain_control(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_boolean::TsBoolean>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("autoGainControl")
+  }
+  fn background_blur(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_boolean::TsBoolean>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("backgroundBlur")
+  }
   fn channel_count(
     &self,
   ) -> std::result::Result<
@@ -179,6 +254,19 @@ impl<
   > {
     self.read_member("displaySurface")
   }
+  fn facing_mode(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("facingMode")
+  }
   fn frame_rate(
     &self,
   ) -> std::result::Result<
@@ -211,6 +299,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("height")
+  }
+  fn noise_suppression(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_boolean::TsBoolean>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("noiseSuppression")
   }
   fn sample_rate(
     &self,
@@ -269,6 +370,28 @@ impl<'s>
   ) -> Self {
     self.member(0, "aspectRatio", value)
   }
+  /// Sets `autoGainControl` (lib.dom.d.ts line 1571).
+  pub fn auto_gain_control<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_boolean::TsBoolean>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "autoGainControl", value)
+  }
+  /// Sets `backgroundBlur` (lib.dom.d.ts line 1572).
+  pub fn background_blur<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_boolean::TsBoolean>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "backgroundBlur", value)
+  }
   /// Sets `channelCount` (lib.dom.d.ts line 1573).
   pub fn channel_count<
     V: crate::rust::assignable::Assignable<crate::rust::dom::core::u_long_range::ULongRange>,
@@ -294,6 +417,17 @@ impl<'s>
   ) -> Self {
     self.member(5, "displaySurface", value)
   }
+  /// Sets `facingMode` (lib.dom.d.ts line 1577).
+  pub fn facing_mode<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(7, "facingMode", value)
+  }
   /// Sets `frameRate` (lib.dom.d.ts line 1578).
   pub fn frame_rate<
     V: crate::rust::assignable::Assignable<crate::rust::dom::core::double_range::DoubleRange>,
@@ -318,6 +452,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(10, "height", value)
+  }
+  /// Sets `noiseSuppression` (lib.dom.d.ts line 1581).
+  pub fn noise_suppression<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_boolean::TsBoolean>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(11, "noiseSuppression", value)
   }
   /// Sets `sampleRate` (lib.dom.d.ts line 1582).
   pub fn sample_rate<

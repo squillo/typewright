@@ -49,6 +49,7 @@
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `if_branch` and one test pinning an `{#if}` block (`{:else if}`, `{:else}`, a nested block) in both projections with hand-written digests, written as `svelte_if_blocks` for the oracle; one test that a sink written in a block's condition or branch is served by the component's wrapper, written as `svelte_sink_block_condition` and `svelte_sink_block_branch`. No expected value changed.
 //! - 2026-11-20T03:16:00Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): one test pins Nimble's Layout, `$props()` destructured to its typed `children`, then `<Fill_HOME_HEADER />{@render children()}`, in both projections with hand-written digests, and writes `svelte_layout` for the oracle. No expected value changed.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-26T13:34:45Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): a hand pin for `(ty readonlyarray TYPE)`, appended last.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -2512,5 +2513,27 @@ fn a_layout_takes_its_children_from_props_and_renders_them_after_a_child_compone
     .concat()
   );
   component::emit("svelte_layout", &built)?;
+  Ok(())
+}
+
+#[test]
+fn a_readonly_array_type_digests_with_its_own_word() -> Result<(), Failure> {
+  // Test: a `let` typed `readonly string[]` and one typed `string[]`, in the TypeScript reading.
+  // Justification: written by hand from the grammar, `(ty readonlyarray TYPE)` beside `(ty array TYPE)`; one word for
+  // both would let a printer that dropped `readonly` agree with the model.
+  let declare = |text: &str, ty: Ty| -> Result<Stmt, Failure> {
+    Ok(Stmt::Let {
+      binding: typed(text, ty)?,
+      init: None,
+    })
+  };
+  let body = vec![
+    declare("a", Ty::readonly_array(Ty::String))?,
+    declare("b", Ty::array(Ty::String))?,
+  ];
+  std::assert_eq!(
+    of_body(body, true),
+    "(program (iife (let (bind a (ty readonlyarray (ty string)))) (let (bind b (ty array (ty string))))))"
+  );
   Ok(())
 }

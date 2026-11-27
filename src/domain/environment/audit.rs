@@ -42,6 +42,7 @@
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-21T01:12:27Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` name is judged by `host_type`, as a `TsType::Dom` one is: refused where the environment has no DOM, read where it has one.
 //! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): where there is no DOM, a DOM interface or a lib type that lib.webworker.d.ts declares too (`Vocabulary::interface_in_worker`, `lib_type_in_worker`) is read, not refused; a `NodeListOf` still is; `host_type` takes the answer as a parameter, appended last. A test, appended last.
+//! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): `TsType::ReadonlyArrayOf` is judged by its element, as `ArrayOf` is; a test, appended last.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -816,7 +817,8 @@ fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     }
     crate::domain::ts_module::types::TsType::ArrayOf(inner)
     | crate::domain::ts_module::types::TsType::PromiseOf(inner)
-    | crate::domain::ts_module::types::TsType::RecordOf(inner) => ty(inner, environment),
+    | crate::domain::ts_module::types::TsType::RecordOf(inner)
+    | crate::domain::ts_module::types::TsType::ReadonlyArrayOf(inner) => ty(inner, environment),
     crate::domain::ts_module::types::TsType::FunctionOf { params, returns } => {
       params
         .iter()
@@ -1479,5 +1481,43 @@ mod tests {
         host_type(worker, "Element")
       );
     }
+  }
+
+  #[test]
+  fn a_readonly_array_is_judged_by_its_element() {
+    // Test: in a service worker and a worker, a binding typed `readonly ParentNode[]` is refused naming `ParentNode`, as
+    // `ParentNode[]` is, and one typed `readonly Response[]` is read; in a page both are read.
+    // Justification: a readonly array holds the host type of its element, so an audit that read past it would let a
+    // page-only type into a worker's script under `readonly`.
+    let typed = |ty| Stmt::Let {
+      binding: crate::domain::ts_module::binding::Binding::typed(name("found"), ty),
+      init: std::option::Option::None,
+    };
+    let parent = crate::domain::ts_module::types::TsType::Lib(
+      crate::domain::ts_module::lib_type::LibType::ParentNode,
+    );
+    let response = crate::domain::ts_module::types::TsType::Dom(
+      crate::domain::ts_module::dom_interface::DomInterface::Response,
+    );
+    let readonly_parent = typed(crate::domain::ts_module::types::TsType::readonly_array(
+      parent.clone(),
+    ));
+    let mutable_parent = typed(crate::domain::ts_module::types::TsType::array(parent));
+    let readonly_response = typed(crate::domain::ts_module::types::TsType::readonly_array(
+      response,
+    ));
+    for worker in [Environment::ServiceWorker, Environment::Worker] {
+      std::assert_eq!(
+        audited(std::vec![readonly_parent.clone()], worker),
+        host_type(worker, "ParentNode")
+      );
+      std::assert_eq!(
+        audited(std::vec![mutable_parent.clone()], worker),
+        host_type(worker, "ParentNode")
+      );
+      std::assert_eq!(audited(std::vec![readonly_response.clone()], worker), OK);
+    }
+    std::assert_eq!(audited(std::vec![readonly_parent], Environment::Page), OK);
+    std::assert_eq!(audited(std::vec![readonly_response], Environment::Page), OK);
   }
 }

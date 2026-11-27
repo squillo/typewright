@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `NavigatorLanguage`.
 #[derive(Debug)]
@@ -32,6 +33,16 @@ pub trait NavigatorLanguageMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.languages` (lib.dom.d.ts line 25979).
+  fn languages(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::ts_string::TsString>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -46,5 +57,16 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("language")
+  }
+  fn languages(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::ts_string::TsString>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("languages")
   }
 }

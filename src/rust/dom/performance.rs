@@ -13,6 +13,7 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 pub mod largest_contentful_paint;
 pub mod navigation_timing_type;
@@ -138,6 +139,50 @@ pub trait PerformanceMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getEntries()` (lib.dom.d.ts line 27497).
+  fn get_entries(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getEntriesByName(name, type_?)` (lib.dom.d.ts line 27503).
+  fn get_entries_by_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    type_: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getEntriesByType(type_)` (lib.dom.d.ts line 27509).
+  fn get_entries_by_type<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.mark(mark_name, mark_options?)` (lib.dom.d.ts line 27515).
@@ -279,6 +324,62 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::performance::Perform
     crate::error::build_error::BuildError,
   > {
     self.call_method("clearResourceTimings", std::vec::Vec::new(), &[])
+  }
+  fn get_entries(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getEntries", std::vec::Vec::new(), &[])
+  }
+  fn get_entries_by_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    type_: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getEntriesByName",
+      std::vec![name.expr().clone()],
+      name.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(type_)],
+    )
+  }
+  fn get_entries_by_type<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getEntriesByType",
+      std::vec![type_.expr().clone()],
+      type_.refs(),
+    )
   }
   fn mark<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,

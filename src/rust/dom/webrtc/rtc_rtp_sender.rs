@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `RTCRtpSender`.
 #[derive(Debug)]
@@ -101,6 +102,16 @@ pub trait RtcRtpSenderMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getParameters()` (lib.dom.d.ts line 29786).
+  fn get_parameters(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webrtc::rtc_rtp_send_parameters::RtcRtpSendParameters,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getStats()` (lib.dom.d.ts line 29792).
   fn get_stats(
     &self,
@@ -122,6 +133,23 @@ pub trait RtcRtpSenderMembers<'s>: crate::rust::member_seal::MemberSeal {
   >(
     &self,
     with_track: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setParameters(parameters, set_parameter_options?)` (lib.dom.d.ts line 29804).
+  fn set_parameters<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_rtp_send_parameters::RtcRtpSendParameters,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webrtc::rtc_set_parameter_options::RtcSetParameterOptions,
+      >,
+  >(
+    &self,
+    parameters: &crate::rust::ex::Ex<'s, A0>,
+    set_parameter_options: O0,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
     crate::error::build_error::BuildError,
@@ -206,6 +234,17 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_rtp_send
   > {
     self.read_member("transport")
   }
+  fn get_parameters(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webrtc::rtc_rtp_send_parameters::RtcRtpSendParameters,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getParameters", std::vec::Vec::new(), &[])
+  }
   fn get_stats(
     &self,
   ) -> std::result::Result<
@@ -237,6 +276,31 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_rtp_send
       with_track.refs(),
     )
   }
+  fn set_parameters<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_rtp_send_parameters::RtcRtpSendParameters,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::webrtc::rtc_set_parameter_options::RtcSetParameterOptions,
+      >,
+  >(
+    &self,
+    parameters: &crate::rust::ex::Ex<'s, A0>,
+    set_parameter_options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "setParameters",
+      std::vec![parameters.expr().clone()],
+      parameters.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(
+        set_parameter_options,
+      )],
+    )
+  }
   #[cfg(feature = "dom-media")]
   fn set_streams(
     &self,
@@ -252,6 +316,36 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webrtc::rtc_rtp_send
       streams
         .iter()
         .map(|item| crate::rust::optional_parts::OptionalParts::parts(*item)),
+    )
+  }
+}
+
+// The statics of `RTCRtpSender`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<crate::rust::dom::webrtc::rtc_rtp_sender::RtcRtpSender>,
+  >
+{
+  /// `self.getCapabilities(kind)` (lib.dom.d.ts line 29821).
+  pub fn get_capabilities<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    kind: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_rtp_capabilities::RtcRtpCapabilities,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getCapabilities",
+      std::vec![kind.expr().clone()],
+      kind.refs(),
     )
   }
 }

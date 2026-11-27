@@ -8,6 +8,7 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads and gated globals): `class_and_global_items`, appended LAST: the class reads and the globals of each file, apart from its member code.
 //! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): `before_promise`, appended LAST: the items without the members that name a promise, from which the optional-and-rest, index and constants lines are derived; `earlier` leaves those members out too (doc).
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `targets`, appended LAST: each generated marker's `ListenTarget` impl, apart from its member code.
+//! - 2026-11-26T14:28:06Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): `before_arrays` and `class_and_global_before_arrays`, appended LAST: the items, and the class reads and globals, as the mechanisms before arrays left them, from which the later mechanisms' lines are derived; `earlier` and `before_promise` leave out what arrays generated too (doc).
 
 /// What `member_files` renders.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -25,8 +26,8 @@ pub struct MemberCode {
   /// Each generated marker's lib name, mapped to its items without the members of the optional and rest arguments,
   /// index reads and Promise spelling mechanisms (`GeneratedMember::earlier`): the text the earlier mechanisms'
   /// revision lines, and (c)-2's, are derived from, so a file those mechanisms never changed does not claim them
-  /// (Scott's rulings "Earlier lines on earlier text" and "Out of every earlier line"). A marker none of whose members
-  /// is earlier has no entry.
+  /// (Scott's rulings "Earlier lines on earlier text" and "Out of every earlier line"). It leaves out what arrays
+  /// generated too, as `before_arrays` does. A marker none of whose members is earlier has no entry.
   pub earlier: std::collections::BTreeMap<std::string::String, std::string::String>,
   /// Each lib name, mapped to the items its file gains beside its member code: the class reads of its statics
   /// (`ClassOf`) and the globals it declares (`Block` methods). They are kept apart from `items`, `earlier` and
@@ -35,10 +36,21 @@ pub struct MemberCode {
   /// Each generated marker's lib name, mapped to its items without the members that name a `Promise`
   /// (`GeneratedMember::before_promise`): the items as the optional and rest arguments and index reads mechanisms
   /// left them, from which their lines and the constants line are derived, so a file whose only such member names a
-  /// promise does not claim them (Scott's ruling "Out of every earlier line"). A marker with no such member has no
-  /// entry.
+  /// promise does not claim them (Scott's ruling "Out of every earlier line"). It leaves out what arrays generated
+  /// too, as `before_arrays` does. A marker with no such member has no entry.
   pub before_promise: std::collections::BTreeMap<std::string::String, std::string::String>,
   /// Each generated marker's lib name, mapped to its `ListenTarget` impl, kept apart from `items` so a marker with
   /// no members is not documented as having a member trait; a hand marker's impl is in its members file.
   pub targets: std::collections::BTreeMap<std::string::String, std::string::String>,
+  /// Each lib name, mapped to its items as the mechanisms before arrays left them: no member that names an array
+  /// marker or a dictionary only arrays made buildable (`GeneratedMember::before_arrays`), nothing of such a
+  /// dictionary's own, and a builder without the setters arrays made mappable; a hand marker's `ListenTarget` impl is
+  /// here as it is in `items`. The Promise, class reads, globals, listen and tag lines are derived from it, so a file
+  /// only arrays changed does not claim them (the arrays extension of Scott's rulings "Earlier lines on earlier
+  /// text" and "Out of every earlier line"). A marker with no such item has no entry.
+  pub before_arrays: std::collections::BTreeMap<std::string::String, std::string::String>,
+  /// Each lib name, mapped to its class reads and globals as the mechanisms before arrays left them (each
+  /// `before_arrays`), for the same lines.
+  pub class_and_global_before_arrays:
+    std::collections::BTreeMap<std::string::String, std::string::String>,
 }

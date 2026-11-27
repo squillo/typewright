@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `ResizeObserverEntry`.
 #[derive(Debug)]
@@ -37,11 +38,47 @@ impl crate::rust::instance_class::InstanceClass for ResizeObserverEntry {
 /// The generated members of `ResizeObserverEntry`, for every value whose type extends it. Call one by its full path
 /// (`ResizeObserverEntryMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait ResizeObserverEntryMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.borderBoxSize` (lib.dom.d.ts line 30638).
+  fn border_box_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<
+        crate::rust::dom::observers::resize_observer_size::ResizeObserverSize,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.contentBoxSize` (lib.dom.d.ts line 30644).
+  fn content_box_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<
+        crate::rust::dom::observers::resize_observer_size::ResizeObserverSize,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.contentRect` (lib.dom.d.ts line 30650).
   fn content_rect(
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_read_only::DomRectReadOnly>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.devicePixelContentBoxSize` (lib.dom.d.ts line 30656).
+  fn device_pixel_content_box_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<
+        crate::rust::dom::observers::resize_observer_size::ResizeObserverSize,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.target` (lib.dom.d.ts line 30662).
@@ -60,6 +97,32 @@ impl<
     >,
 > ResizeObserverEntryMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn border_box_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<
+        crate::rust::dom::observers::resize_observer_size::ResizeObserverSize,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("borderBoxSize")
+  }
+  fn content_box_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<
+        crate::rust::dom::observers::resize_observer_size::ResizeObserverSize,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("contentBoxSize")
+  }
   fn content_rect(
     &self,
   ) -> std::result::Result<
@@ -67,6 +130,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("contentRect")
+  }
+  fn device_pixel_content_box_size(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<
+        crate::rust::dom::observers::resize_observer_size::ResizeObserverSize,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("devicePixelContentBoxSize")
   }
   fn target(
     &self,

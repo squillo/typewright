@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `IDBFactory`.
 #[derive(Debug)]
@@ -39,6 +40,20 @@ impl crate::rust::instance_class::InstanceClass for IdbFactory {
 /// The generated members of `IDBFactory`, for every value whose type extends it. Call one by its full path
 /// (`IdbFactoryMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait IdbFactoryMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.databases()` (lib.dom.d.ts line 22152).
+  fn databases(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::indexeddb::idb_database_info::IdbDatabaseInfo,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.deleteDatabase(name)` (lib.dom.d.ts line 22158).
   fn delete_database<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
@@ -64,6 +79,21 @@ pub trait IdbFactoryMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::indexeddb::idb_factory::IdbFactory>>
   IdbFactoryMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn databases(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::indexeddb::idb_database_info::IdbDatabaseInfo,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("databases", std::vec::Vec::new(), &[])
+  }
   fn delete_database<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
     name: &crate::rust::ex::Ex<'s, A0>,

@@ -623,3 +623,17 @@ X627-a-dom-class-a-worker-has-is-refused	src/domain/environment/audit.rs	V::inte
 X628-a-dom-type-a-worker-has-is-refused	src/domain/environment/audit.rs	V::interface_in_worker(interface),	false,	2	-
 X629-a-lib-type-a-worker-has-is-refused	src/domain/environment/audit.rs	V::lib_type_in_worker(lib),	false,	1	-
 X630-host-type-ignores-the-worker-answer	src/domain/environment/audit.rs	if in_worker	if false	1	-
+X631-a-readonly-array-builds-the-mutable-array	src/domain/ts_module/types.rs	TsType::ReadonlyArrayOf(std::boxed::Box::new(element))	TsType::ArrayOf(std::boxed::Box::new(element))	1	-
+X632-readonly-is-spelled-keyof	src/domain/ts_module/token.rs	Token::Readonly => "readonly",	Token::Readonly => "keyof",	1	-
+X633-an-array-of-readonly-arrays-is-bare	src/domain/ts_module/type_printer.rs	if is_readonly_array(element) {	if false {	1	-
+X634-a-readonly-array-drops-readonly	src/domain/ts_module/type_printer.rs	writer.token(crate::domain::ts_module::token::Token::Readonly);	writer.space();	1	-
+X635-a-readonly-array-is-glued-to-its-group	src/domain/ts_module/type_printer.rs	writer.space();	{}	5	-
+X636-a-union-element-of-a-readonly-array-is-bare	src/domain/ts_module/type_printer.rs	is_union(element) || is_function(element) || is_readonly_array(element),	is_function(element) || is_readonly_array(element),	1	-
+X637-a-function-element-of-a-readonly-array-is-bare	src/domain/ts_module/type_printer.rs	is_union(element) || is_function(element) || is_readonly_array(element),	is_union(element) || is_readonly_array(element),	1	-
+X638-a-readonly-element-of-a-readonly-array-is-bare	src/domain/ts_module/type_printer.rs	is_union(element) || is_function(element) || is_readonly_array(element),	is_union(element) || is_function(element),	1	-
+X639-a-mutable-array-reads-as-readonly	src/domain/ts_module/type_printer.rs	crate::domain::ts_module::types::TsType::ReadonlyArrayOf(_)	crate::domain::ts_module::types::TsType::ArrayOf(_)	1	-
+X640-readonly-array-is-a-type-name	src/domain/ts_module/type_name.rs	"ReadonlyArray",	"ReadonlyArrays",	1	-
+X641-a-readonly-array-spells-the-mutable-array	src/rust/ts_readonly_array.rs	.map(crate::domain::ts_module::types::TsType::readonly_array)	.map(crate::domain::ts_module::types::TsType::array)	1	-
+X642-a-readonly-array-is-read-at-itself	src/rust/ts_readonly_array.rs	IndexKey::computed(index.expr().clone())	IndexKey::computed(self.expr().clone())	1	-
+X643-a-readonly-array-read-drops-the-index-names	src/rust/ts_readonly_array.rs	[self.refs(), index.refs()].concat()	self.refs().to_vec()	1	-
+X644-a-readonly-array-read-drops-the-array-names	src/rust/ts_readonly_array.rs	[self.refs(), index.refs()].concat()	index.refs().to_vec()	1	-

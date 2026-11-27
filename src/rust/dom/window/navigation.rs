@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `Navigation`.
 #[derive(Debug)]
@@ -198,6 +199,18 @@ pub trait NavigationMembers<'s>: crate::rust::member_seal::MemberSeal {
     options: O0,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::window::navigation_result::NavigationResult>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.entries()` (lib.dom.d.ts line 25474).
+  fn entries(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.forward(options?)` (lib.dom.d.ts line 25480).
@@ -421,6 +434,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::navigation::
       &[],
       [crate::rust::optional_parts::OptionalParts::parts(options)],
     )
+  }
+  fn entries(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::window::navigation_history_entry::NavigationHistoryEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("entries", std::vec::Vec::new(), &[])
   }
   fn forward<
     O0: crate::rust::optional_arg::OptionalArg<

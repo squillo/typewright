@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `StylePropertyMapReadOnly`.
 #[derive(Debug)]
@@ -45,12 +46,40 @@ pub trait StylePropertyMapReadOnlyMembers<'s>: crate::rust::member_seal::MemberS
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getAll(property)` (lib.dom.d.ts line 36115).
+  fn get_all<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    property: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::css::css_style_value::CssStyleValue>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.has(property)` (lib.dom.d.ts line 36121).
   fn has<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
     property: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.forEach(callbackfn)` (lib.dom.d.ts line 36122); it does not take `this_arg?` yet.
+  fn for_each<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn3::Fn3<
+          crate::rust::ts_array::TsArray<crate::rust::dom::css::css_style_value::CssStyleValue>,
+          crate::rust::ts_string::TsString,
+          crate::rust::dom::css::style_property_map_read_only::StylePropertyMapReadOnly,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    callbackfn: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
 }
@@ -70,6 +99,22 @@ impl<
   > {
     self.read_member("size")
   }
+  fn get_all<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    property: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::css::css_style_value::CssStyleValue>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getAll",
+      std::vec![property.expr().clone()],
+      property.refs(),
+    )
+  }
   fn has<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
     property: &crate::rust::ex::Ex<'s, A0>,
@@ -78,5 +123,27 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("has", std::vec![property.expr().clone()], property.refs())
+  }
+  fn for_each<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn3::Fn3<
+          crate::rust::ts_array::TsArray<crate::rust::dom::css::css_style_value::CssStyleValue>,
+          crate::rust::ts_string::TsString,
+          crate::rust::dom::css::style_property_map_read_only::StylePropertyMapReadOnly,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    &self,
+    callbackfn: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "forEach",
+      std::vec![callbackfn.expr().clone()],
+      callbackfn.refs(),
+    )
   }
 }

@@ -17,7 +17,10 @@
 //! `Has<Dom>` unless every place has it, and a worker's script reaches the ones it has.
 //! EventIn/listen: `listen` takes any target lib.dom.d.ts keys by an event map, and its handler's event is the
 //! one that map delivers for the key. TagKey: `createElement` makes the element of its map's tag, and a lookup finds
-//! the element of the first map that declares its tag, or null.//!
+//! the element of the first map that declares its tag, or null. Arrays: a member typed `T[]` is a `TsArray<T>` and one
+//! typed `ReadonlyArray<T>` a `TsReadonlyArray<T>`, each read by index, and an array of exactly `T` passes where a
+//! readonly one is wanted.
+//!
 //! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
 //! repository calls them; the prelude is for consumers. The pinned text was read against the program it should
@@ -38,6 +41,7 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals): the promise, class read and global tests, appended LAST, writing `member_promise`, `member_promise_call`, `member_class_reads`, `member_globals` and (labelled `worker`) `member_globals_worker` to the oracle's corpus.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the listen test, appended LAST, writing `member_listen` to the oracle's corpus.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag keys' test, appended LAST, writing `member_tags` to the oracle's corpus.
+//! - 2026-11-26T15:47:32Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>", "Exact element only" and "Refuse for now"): the array members' test, appended LAST, writing `member_arrays` to the oracle's corpus.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -1561,6 +1565,136 @@ fn a_tag_key_makes_its_maps_element_and_a_lookup_finds_the_first_maps()
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), TAGS_TS);
   let (typescript, javascript) = corpus::emit("member_tags", &module)?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// The array members' program, byte for byte.
+#[cfg(feature = "dom-all")]
+const ARRAYS_TS: &str = r#"(function () {
+  document.addEventListener('click', (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof HTMLDivElement)) {
+      return;
+    }
+    const names = target.getAttributeNames();
+    const first = names[0];
+    if (first === undefined) {
+      return;
+    }
+    const controls = target.ariaControlsElements;
+    if (controls === null) {
+      return;
+    }
+    const control = controls[0];
+    if (control === undefined) {
+      return;
+    }
+    target.ariaControlsElements = [control];
+    target.ariaControlsElements = controls;
+    const init = { attributeFilter: names };
+    navigator.serviceWorker.getRegistrations().then((registrations: readonly ServiceWorkerRegistration[]): void => {
+      const registration = registrations[0];
+    }).catch((): void => {});
+  }, true);
+})();
+"#;
+
+#[cfg(feature = "dom-all")]
+#[test]
+fn an_array_member_is_read_by_index_and_takes_an_array_of_exactly_its_element()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: on a click target narrowed to `HTMLDivElement`, `getAttributeNames()` gives a `TsArray<TsString>` read at
+  // `0` as `string | undefined`, then guarded; `ariaControlsElements`, a `ReadonlyArray<Element> | null`, is guarded non-null and
+  // read at `0` as `Element | undefined`, then guarded; the setter takes `[control]`, a `TsArray<Element>`, and the
+  // guarded readonly array itself; `MutationObserverInit`'s builder takes the names for `attributeFilter`; and
+  // `getRegistrations()`, a `Promise<ReadonlyArray<ServiceWorkerRegistration>>`, is settled with `then` over a handler
+  // annotated `readonly ServiceWorkerRegistration[]`, which reads its value at `0`.
+  // Justification: lib.dom.d.ts gives `string[]`, `ReadonlyArray<T>` and `ReadonlyArray<T> | null` members and
+  // takes them back. A mutable array of exactly the element passes where a readonly one is wanted, as TypeScript
+  // allows (Scott's ruling "Exact element only"), and a handler of a readonly array is annotated with its own type
+  // (Scott's ruling "New TsReadonlyArray<T>"), so the program type-checks as lib.dom.d.ts declares it.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let div = h.guard_instance_of::<
+            _,
+            typewright::rust::dom::html::html_div_element::HtmlDivElement,
+          >(&target)?;
+          let zero = h.number(0.0);
+          let read_names =
+            typewright::rust::dom::core::element::ElementMembers::get_attribute_names(&*div)?;
+          let names: typewright::rust::var::Var<
+            '_,
+            typewright::rust::ts_array::TsArray<typewright::rust::ts_string::TsString>,
+          > = h.constant("names", &read_names)?;
+          let read_first = names.index(&zero);
+          let maybe_first: typewright::rust::var::Var<
+            '_,
+            typewright::rust::or_undefined::OrUndefined<typewright::rust::ts_string::TsString>,
+          > = h.constant("first", &read_first)?;
+          let _first: typewright::rust::var::Var<'_, typewright::rust::ts_string::TsString> =
+            h.guard_defined(&maybe_first)?;
+          let read_controls =
+            typewright::rust::dom::core::aria_mixin::AriaMixinMembers::aria_controls_elements(
+              &*div,
+            )?;
+          let maybe_controls = h.constant("controls", &read_controls)?;
+          let controls: typewright::rust::var::Var<
+            '_,
+            typewright::rust::ts_readonly_array::TsReadonlyArray<
+              typewright::rust::element::Element,
+            >,
+          > = h.guard_not_null(&maybe_controls)?;
+          let read_control = controls.index(&zero);
+          let maybe_control = h.constant("control", &read_control)?;
+          let control = h.guard_defined(&maybe_control)?;
+          let single = h.array(&*control, &[]);
+          typewright::rust::dom::core::aria_mixin::AriaMixinMembers::set_aria_controls_elements(
+            &*div, h, &single,
+          )?;
+          typewright::rust::dom::core::aria_mixin::AriaMixinMembers::set_aria_controls_elements(
+            &*div, h, &*controls,
+          )?;
+          let init = typewright::rust::dom::core::mutation_observer_init::MutationObserverInit::new()
+            .attribute_filter(&*names)
+            .build()?;
+          h.constant("init", &init)?;
+          let navigator = h.navigator()?;
+          let container =
+            typewright::rust::dom::window::navigator::NavigatorMembers::service_worker(&navigator)?;
+          let registrations = typewright::rust::dom::workers_messaging::service_worker_container::ServiceWorkerContainerMembers::get_registrations(&container)?;
+          let handler = h.void_arrow1::<
+            typewright::rust::ts_readonly_array::TsReadonlyArray<
+              typewright::rust::dom::workers_messaging::service_worker_registration::ServiceWorkerRegistration,
+            >,
+            _,
+          >("registrations", |inner, registrations| {
+            let first = inner.number(0.0);
+            let read = registrations.index(&first);
+            inner.constant("registration", &read)?;
+            std::result::Result::Ok(())
+          })?;
+          let swallow = h.void_arrow(|_| std::result::Result::Ok(()))?;
+          h.run(&registrations.then(&handler)?.catch(&swallow)?)
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), ARRAYS_TS);
+  let (typescript, javascript) = corpus::emit("member_arrays", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

@@ -9,6 +9,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `WebGLRenderingContextBase`.
 #[derive(Debug)]
@@ -651,6 +652,21 @@ pub trait WebGlRenderingContextBaseMembers<'s>: crate::rust::member_seal::Member
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getAttachedShaders(program)` (lib.dom.d.ts line 40224).
+  fn get_attached_shaders<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+  >(
+    &self,
+    program: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webgl::web_gl_shader::WebGlShader>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getAttribLocation(program, name)` (lib.dom.d.ts line 40226).
   fn get_attrib_location<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
@@ -727,6 +743,18 @@ pub trait WebGlRenderingContextBaseMembers<'s>: crate::rust::member_seal::Member
     shader: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getSupportedExtensions()` (lib.dom.d.ts line 40288).
+  fn get_supported_extensions(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.getUniformLocation(program, name)` (lib.dom.d.ts line 40294).
@@ -2207,6 +2235,26 @@ impl<
       &[program.refs(), index.refs()].concat(),
     )
   }
+  fn get_attached_shaders<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
+  >(
+    &self,
+    program: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webgl::web_gl_shader::WebGlShader>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getAttachedShaders",
+      std::vec![program.expr().clone()],
+      program.refs(),
+    )
+  }
   fn get_attrib_location<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,
     A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
@@ -2311,6 +2359,19 @@ impl<
       std::vec![shader.expr().clone()],
       shader.refs(),
     )
+  }
+  fn get_supported_extensions(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getSupportedExtensions", std::vec::Vec::new(), &[])
   }
   fn get_uniform_location<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webgl::web_gl_program::WebGlProgram>,

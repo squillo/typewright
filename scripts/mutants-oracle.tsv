@@ -269,3 +269,7 @@ O264-a-label-with-no-pair-is-accepted	oracle/src/corpus.rs	if !typescript.contai
 O265-a-malformed-label-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [name] if !name.trim().is_empty()) {	if false {	1	-
 O266-a-blank-label-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [name] if !name.trim().is_empty()) {	if !std::matches!(lines.as_slice(), [_]) {	1	-
 O267-a-label-of-two-lines-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [name] if !name.trim().is_empty()) {	if !std::matches!(lines.as_slice(), [name, ..] if !name.trim().is_empty()) {	1	-
+O268-a-readonly-array-type-reads-as-an-array	oracle/src/digest.rs	out.push_str("(ty readonlyarray ");	out.push_str("(ty array ");	1	-
+O269-readonly-reads-as-keyof	oracle/src/digest.rs	oxc::ast::ast::TSTypeOperatorOperator::Readonly	oxc::ast::ast::TSTypeOperatorOperator::Keyof	1	-
+O270-readonly-before-another-type-is-an-unsupported-type	oracle/src/digest.rs	_ => out.push_str("(unsupported readonly-type)"),	_ => out.push_str("(unsupported type)"),	1	-
+O271-readonly-array-with-arguments-reads-as-a-generic	oracle/src/digest.rs	("ReadonlyArray", _) =>	("ReadonlyArrays", _) =>	1	-

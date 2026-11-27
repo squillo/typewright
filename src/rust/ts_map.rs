@@ -7,12 +7,14 @@
 //! ruling "Annotated const", which covers records and maps): `new Map()` alone would be `Map<any, any>`.
 //!
 //! `get` is typed `T | undefined` (`OrUndefined<T>`) and so needs `Block::guard_defined` before use; `set`
-//! gives the map back, as TypeScript's does, and is run as a statement (`Block::run`). A map is not `NonNull`, for
-//! the reason `TsArray` is not.
+//! gives the map back, as TypeScript's does, and is run as a statement (`Block::run`). A map is not `NonNull`:
+//! nothing holds one in a `Nullable` or an `OrUndefined`, so the impl waits for a use and Scott's word, as
+//! `TsArray`'s did.
 //!
 //! Revision History
 //! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): NEW.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-26T13:38:59Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Make it NonNull"): docs only: `TsArray` is `NonNull` now, so the reason a map is not is stated on its own.
 
 /// `Map<string, T>`.
 #[derive(Debug)]

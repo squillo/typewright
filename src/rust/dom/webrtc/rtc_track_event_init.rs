@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `RTCTrackEventInit`.
 #[derive(Debug)]
@@ -38,6 +39,19 @@ pub trait RtcTrackEventInitMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_rtp_receiver::RtcRtpReceiver>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.streams` (lib.dom.d.ts line 2455).
+  #[cfg(feature = "dom-media")]
+  fn streams(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream::MediaStream>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.track` (lib.dom.d.ts line 2456).
   #[cfg(feature = "dom-media")]
   fn track(
@@ -67,6 +81,20 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("receiver")
+  }
+  #[cfg(feature = "dom-media")]
+  fn streams(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream::MediaStream>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("streams")
   }
   #[cfg(feature = "dom-media")]
   fn track(
@@ -137,5 +165,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(2, "composed", value)
+  }
+  /// Sets `streams` (lib.dom.d.ts line 2455).
+  #[cfg(feature = "dom-media")]
+  pub fn streams<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream::MediaStream>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(4, "streams", value)
   }
 }

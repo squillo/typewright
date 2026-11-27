@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `FontFaceSetLoadEventInit`.
 #[derive(Debug)]
@@ -26,6 +27,45 @@ impl crate::rust::non_null::NonNull for FontFaceSetLoadEventInit {}
 impl crate::rust::extends::Extends<crate::rust::dom::core::event_init::EventInit>
   for FontFaceSetLoadEventInit
 {
+}
+
+/// The generated members of `FontFaceSetLoadEventInit`, for every value whose type extends it. Call one by its full path
+/// (`FontFaceSetLoadEventInitMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait FontFaceSetLoadEventInitMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.fontfaces` (lib.dom.d.ts line 813).
+  fn fontfaces(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::css::font_face::FontFace>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::css::font_face_set_load_event_init::FontFaceSetLoadEventInit,
+    >,
+> FontFaceSetLoadEventInitMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn fontfaces(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::css::font_face::FontFace>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("fontfaces")
+  }
 }
 
 impl crate::rust::dom::css::font_face_set_load_event_init::FontFaceSetLoadEventInit {
@@ -61,5 +101,16 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(2, "composed", value)
+  }
+  /// Sets `fontfaces` (lib.dom.d.ts line 813).
+  pub fn fontfaces<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::css::font_face::FontFace>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(3, "fontfaces", value)
   }
 }

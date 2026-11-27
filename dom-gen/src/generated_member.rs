@@ -23,6 +23,7 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's ruling "Earlier lines on earlier text"): `earlier`, appended LAST: whether an earlier mechanism already generated the member; its test, appended LAST.
 //! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): `before_promise`, appended LAST: whether a mechanism before Promise spelling generated the member (no type in its signature names `Promise`); `earlier` asks it too, so a member that names a promise is not earlier; the existing test's members name no promise and no expected value changed; the promise members' test, appended LAST.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `Keyed`, appended LAST: a call keyed by a tag; its arms in each method, and its test, appended LAST. A keyed member is neither `before_promise` nor `earlier`, a later mechanism's, so no earlier line is derived from it (Scott's ruling "Earlier lines on earlier text").
+//! - 2026-11-26T14:27:20Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): `before_arrays`, appended LAST: whether a mechanism before arrays generated the member (its signature names no array marker and no dictionary only arrays made buildable); its test, appended LAST.
 
 /// A read, a write, a call, an index read or a keyed call of one member, with the 1-based line that declares it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -398,6 +399,16 @@ impl GeneratedMember {
   pub fn before_promise(&self) -> bool {
     !std::matches!(self, GeneratedMember::Keyed { .. })
       && !self.signature().contains("crate::rust::promise::Promise<")
+  }
+
+  /// Whether a mechanism before arrays already generated it: its signature names no array marker (`names_array`) and
+  /// none of the paths `born` of the dictionaries only arrays made buildable (`array_born_dictionaries`), which only
+  /// that mechanism maps. Every view an earlier revision line is derived from reads only these (the arrays extension
+  /// of Scott's rulings "Earlier lines on earlier text" and "Out of every earlier line").
+  pub fn before_arrays(&self, born: &[std::string::String]) -> bool {
+    let signature = self.signature();
+    !crate::names_array::names_array(&signature)
+      && !born.iter().any(|path| signature.contains(path.as_str()))
   }
 }
 
@@ -833,6 +844,68 @@ mod tests {
     std::assert_eq!(
       found.signature(),
       "fn query_selector<K: crate::rust::tag_key::TagKey>(&self, _key: K) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<<K as crate::rust::tag_key::TagKey>::Element>>, crate::error::build_error::BuildError>"
+    );
+  }
+
+  #[test]
+  fn a_member_that_names_an_array_or_a_born_dictionary_is_not_before_arrays() {
+    // Test: of the paths born of arrays `[Born]`, a read of `TsArray<S>`, a write of `Nullable<TsReadonlyArray<S>>`, a
+    // call returning `Promise<TsReadonlyArray<S>>`, a call taking `Born`, and an index read of `TsArray<S>` are not
+    // `before_arrays`; a read of `S`, a call taking `Older` and returning `Promise<S>`, and an index read of `S` are.
+    // Justification: an earlier mechanism's line is derived only from members that are `before_arrays`, so a member
+    // the arrays mechanism generated, by an array it names or by a dictionary only arrays made buildable, which names
+    // no array itself, must not count, and one an earlier mechanism generated must (the arrays extension of Scott's
+    // rulings "Earlier lines on earlier text" and "Out of every earlier line").
+    let s = std::string::String::from;
+    let born = [s("crate::rust::dom::core::born::Born")];
+    let read = |rust: &str| super::GeneratedMember::Read {
+      rust: s("r"),
+      dom: s("r"),
+      ty: ty(rust, &[]),
+      line: 1,
+    };
+    let call = |parameter: &str, returns: &str| super::GeneratedMember::Call {
+      rust: s("c"),
+      dom: s("c"),
+      parameters: std::vec![(s("a"), ty(parameter, &[]))],
+      returns: ty(returns, &[]),
+      line: 1,
+      trailing: crate::trailing::Trailing::default(),
+    };
+    let index = |rust: &str| super::GeneratedMember::Index {
+      value: ty(rust, &[]),
+      line: 1,
+    };
+    let members = [
+      read("crate::rust::ts_array::TsArray<S>"),
+      super::GeneratedMember::Write {
+        rust: s("set_w"),
+        dom: s("w"),
+        ty: ty(
+          "crate::rust::nullable::Nullable<crate::rust::ts_readonly_array::TsReadonlyArray<S>>",
+          &[],
+        ),
+        line: 1,
+      },
+      call(
+        "S",
+        "crate::rust::promise::Promise<crate::rust::ts_readonly_array::TsReadonlyArray<S>>",
+      ),
+      call("crate::rust::dom::core::born::Born", "S"),
+      index("crate::rust::ts_array::TsArray<S>"),
+      read("S"),
+      call(
+        "crate::rust::dom::core::older::Older",
+        "crate::rust::promise::Promise<S>",
+      ),
+      index("S"),
+    ];
+    std::assert_eq!(
+      members
+        .iter()
+        .map(|member| member.before_arrays(&born))
+        .collect::<std::vec::Vec<_>>(),
+      std::vec![false, false, false, false, false, true, true, true]
     );
   }
 }

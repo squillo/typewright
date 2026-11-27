@@ -5,14 +5,18 @@
 //! and `T | null` is `Nullable<T>` when `T` maps and is not itself nullable. A function type is the `FnN` that
 //! `map_function` gives it, and so is the name of a callback interface, through its one call signature (Scott's
 //! ruling "Map structurally": `FrameRequestCallback` is `Fn1<TsNumber, TsVoid>`). `Promise<T>` is `Promise<V>`, with
-//! `T`'s areas, when `T` maps to `V`, and `Promise<void>` is `Promise<TsVoid>` (Scott's ruling "Spell it"). Every
-//! other type (a literal, a wider union, an array, any other generic, `any`) waits for the mechanism that gives it a
-//! marker, and its member is not generated until then.
+//! `T`'s areas, when `T` maps to `V`, and `Promise<void>` is `Promise<TsVoid>` (Scott's ruling "Spell it"). `T[]` is
+//! `TsArray<E>` and `ReadonlyArray<T>` is `TsReadonlyArray<E>`, with `T`'s areas and never nullable, when `T` maps to
+//! `E` and is not itself nullable (Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>", "Exact element only"
+//! and "Refuse for now"), so `T[] | null` is `Nullable<TsArray<E>>`. Every other type (a literal, a wider union, an
+//! array of a nullable element, any other generic, `any`) waits for the mechanism that gives it a marker, and its
+//! member is not generated until then.
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): a function type, and a callback interface's name, map through `map_function`; a generic alias still maps to nothing, now by its own arm; the callback test, appended LAST.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Spell it"): `Promise<T>` maps by its own arm, before the last; its test, appended LAST.
+//! - 2026-11-26T14:56:15Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>", "Exact element only", "Refuse for now" and "Swap to Missing[]"): `T[]` and `ReadonlyArray<T>` (of one argument) map by their own arms, before the last, through `map_array`; the two tests that used `string[]` as a type that does not map use `Missing[]`, and no expected value changed; the arrays test, appended LAST.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).
@@ -112,6 +116,17 @@ pub fn map_type(
         _ => std::option::Option::None,
       }
     }
+    crate::lib_type::LibType::Array(element) => {
+      crate::map_array::map_array(dom, places, "ts_array::TsArray", element)
+    }
+    crate::lib_type::LibType::Reference { name, arguments } if name == "ReadonlyArray" => {
+      match arguments.as_slice() {
+        [element] => {
+          crate::map_array::map_array(dom, places, "ts_readonly_array::TsReadonlyArray", element)
+        }
+        _ => std::option::Option::None,
+      }
+    }
     _ => std::option::Option::None,
   }
 }
@@ -122,11 +137,11 @@ mod tests {
   fn primitives_markers_aliases_and_one_null_map_and_nothing_else_does() {
     // Test: `string`, `number`, `boolean`, a generated marker (with its area), a hand marker (with none), an alias of
     // `number`, an alias of a marker, `Node | null` and `null | Node` map; `Node | null | undefined`, `null`, a
-    // nullable alias made nullable again, `string[]`, a literal, `any`, a generic alias, an unknown name and a
+    // nullable alias made nullable again, `Missing[]`, a literal, `any`, a generic alias, an unknown name and a
     // marker given a type argument do not.
     // Justification: a member is generated exactly when every type it names maps, so a type mapped too widely
     // gives a member a type its value does not have.
-    let source = "type Stamp = number;\ntype Proxy = Node;\ntype MaybeNode = Node | null;\ntype Box<T> = T;\ninterface Probe { a: string; b: number; c: boolean; d: Node; e: Element; f: Stamp; g: Proxy; h: Node | null; i: null | Node; j: Node | null | undefined; k: null; l: MaybeNode | null; m: string[]; n: \"x\"; o: any; p: Box<string>; q: Missing; r: Node<string>; }\n";
+    let source = "type Stamp = number;\ntype Proxy = Node;\ntype MaybeNode = Node | null;\ntype Box<T> = T;\ninterface Probe { a: string; b: number; c: boolean; d: Node; e: Element; f: Stamp; g: Proxy; h: Node | null; i: null | Node; j: Node | null | undefined; k: null; l: MaybeNode | null; m: Missing[]; n: \"x\"; o: any; p: Box<string>; q: Missing; r: Node<string>; }\n";
     let dom = match crate::parse_declarations::parse_declarations(source) {
       std::result::Result::Ok(dom) => dom,
       std::result::Result::Err(error) => std::panic!("{error}"),
@@ -270,12 +285,12 @@ mod tests {
   #[test]
   fn a_promise_maps_to_the_promise_of_its_value_and_no_other_generic_does() {
     // Test: `Promise<void>` maps to `Promise<TsVoid>`, `Promise<Node>` to `Promise<Node>` with `Node`'s area, and
-    // `Promise<Node | null>` to `Promise<Nullable<Node>>`, not itself nullable; `Promise<any>`, `Promise<string[]>`,
+    // `Promise<Node | null>` to `Promise<Nullable<Node>>`, not itself nullable; `Promise<any>`, `Promise<Missing[]>`,
     // a `Promise` of two arguments and `PromiseLike<string>` do not map.
     // Justification: a promise is as typed as its value, so one whose value does not map must not map, or `then`
     // would hand its handler a type the value does not have; a promise is never null, whatever its value; and a
     // look-alike generic is not a promise.
-    let source = "interface Node { a: string; }\ninterface Probe { a: Promise<void>; b: Promise<Node>; c: Promise<Node | null>; d: Promise<any>; e: Promise<string[]>; f: Promise<string, number>; g: PromiseLike<string>; }\n";
+    let source = "interface Node { a: string; }\ninterface Probe { a: Promise<void>; b: Promise<Node>; c: Promise<Node | null>; d: Promise<any>; e: Promise<Missing[]>; f: Promise<string, number>; g: PromiseLike<string>; }\n";
     let dom = match crate::parse_declarations::parse_declarations(source) {
       std::result::Result::Ok(dom) => dom,
       std::result::Result::Err(error) => std::panic!("{error}"),
@@ -334,6 +349,103 @@ mod tests {
           "crate::rust::promise::Promise<crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>>",
           &["core"]
         ),
+        std::option::Option::None,
+        std::option::Option::None,
+        std::option::Option::None,
+        std::option::Option::None,
+      ]
+    );
+  }
+
+  #[test]
+  fn an_array_maps_to_the_array_of_its_exact_element_and_never_of_a_nullable_one() {
+    // Test: `Node[]` maps to `TsArray<Node>` and `ReadonlyArray<Node>` to `TsReadonlyArray<Node>`, each with `Node`'s
+    // area and not nullable; `Node[] | null` maps to `Nullable<TsArray<Node>>`, nullable; `string[][]` to
+    // `TsArray<TsArray<TsString>>`; `List`, an alias of `Node[]`, to `TsArray<Node>`; and
+    // `Promise<ReadonlyArray<string>>` to `Promise<TsReadonlyArray<TsString>>`. `(Node | null)[]`,
+    // `ReadonlyArray<Node | null>`, `any[]`, a `ReadonlyArray` of two arguments and `Array<string>` do not map.
+    // Justification: an array is as typed as its element, exactly (Scott's ruling "Exact element only"), so one whose
+    // element does not map must not map; an element that may be null waits (Scott's ruling "Refuse for now"), since
+    // `index` needs a non-null element; an array is never null unless written `| null`; and a look-alike generic, or
+    // the `Array<T>` spelling lib.dom.d.ts never writes, is not an array marker.
+    let source = "type List = Node[];\ninterface Node { a: string; }\ninterface Probe { a: Node[]; b: ReadonlyArray<Node>; c: Node[] | null; d: string[][]; e: List; f: Promise<ReadonlyArray<string>>; g: (Node | null)[]; h: ReadonlyArray<Node | null>; i: any[]; j: ReadonlyArray<string, number>; k: Array<string>; }\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let places = std::collections::BTreeMap::from([(
+      std::string::String::from("Node"),
+      (
+        std::string::String::from("crate::rust::dom::core::node::Node"),
+        std::option::Option::Some(std::string::String::from("core")),
+      ),
+    )]);
+    let mapped: std::vec::Vec<
+      std::option::Option<(
+        std::string::String,
+        std::vec::Vec<std::string::String>,
+        bool,
+      )>,
+    > = dom.interfaces["Probe"]
+      .members
+      .iter()
+      .map(|member| match &member.kind {
+        crate::member_kind::MemberKind::WritableProperty { ty, .. } => {
+          super::map_type(&dom, &places, ty).map(|mapped| {
+            (
+              mapped.rust,
+              mapped.areas.into_iter().collect(),
+              mapped.nullable,
+            )
+          })
+        }
+        other => std::panic!("{other:?}"),
+      })
+      .collect();
+    let some = |rust: &str, areas: &[&str], nullable: bool| {
+      std::option::Option::Some((
+        std::string::String::from(rust),
+        areas
+          .iter()
+          .map(|area| std::string::String::from(*area))
+          .collect(),
+        nullable,
+      ))
+    };
+    std::assert_eq!(
+      mapped,
+      [
+        some(
+          "crate::rust::ts_array::TsArray<crate::rust::dom::core::node::Node>",
+          &["core"],
+          false
+        ),
+        some(
+          "crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::dom::core::node::Node>",
+          &["core"],
+          false
+        ),
+        some(
+          "crate::rust::nullable::Nullable<crate::rust::ts_array::TsArray<crate::rust::dom::core::node::Node>>",
+          &["core"],
+          true
+        ),
+        some(
+          "crate::rust::ts_array::TsArray<crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>>",
+          &[],
+          false
+        ),
+        some(
+          "crate::rust::ts_array::TsArray<crate::rust::dom::core::node::Node>",
+          &["core"],
+          false
+        ),
+        some(
+          "crate::rust::promise::Promise<crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::ts_string::TsString>>",
+          &[],
+          false
+        ),
+        std::option::Option::None,
         std::option::Option::None,
         std::option::Option::None,
         std::option::Option::None,

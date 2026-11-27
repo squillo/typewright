@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `RTCRtpReceiver`.
 #[derive(Debug)]
@@ -104,6 +105,28 @@ pub trait RtcRtpReceiverMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getContributingSources()` (lib.dom.d.ts line 29706).
+  fn get_contributing_sources(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::webrtc::rtc_rtp_contributing_source::RtcRtpContributingSource,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getParameters()` (lib.dom.d.ts line 29712).
+  fn get_parameters(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webrtc::rtc_rtp_receive_parameters::RtcRtpReceiveParameters,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getStats()` (lib.dom.d.ts line 29718).
   fn get_stats(
     &self,
@@ -111,6 +134,18 @@ pub trait RtcRtpReceiverMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::promise::Promise<crate::rust::dom::webrtc::rtc_stats_report::RtcStatsReport>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getSynchronizationSources()` (lib.dom.d.ts line 29724).
+  fn get_synchronization_sources(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::webrtc::rtc_rtp_synchronization_source::RtcRtpSynchronizationSource,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -192,6 +227,30 @@ impl<
   > {
     self.read_member("transport")
   }
+  fn get_contributing_sources(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::webrtc::rtc_rtp_contributing_source::RtcRtpContributingSource,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getContributingSources", std::vec::Vec::new(), &[])
+  }
+  fn get_parameters(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::webrtc::rtc_rtp_receive_parameters::RtcRtpReceiveParameters,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getParameters", std::vec::Vec::new(), &[])
+  }
   fn get_stats(
     &self,
   ) -> std::result::Result<
@@ -202,5 +261,48 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("getStats", std::vec::Vec::new(), &[])
+  }
+  fn get_synchronization_sources(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::webrtc::rtc_rtp_synchronization_source::RtcRtpSynchronizationSource,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getSynchronizationSources", std::vec::Vec::new(), &[])
+  }
+}
+
+// The statics of `RTCRtpReceiver`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<crate::rust::dom::webrtc::rtc_rtp_receiver::RtcRtpReceiver>,
+  >
+{
+  /// `self.getCapabilities(kind)` (lib.dom.d.ts line 29735).
+  pub fn get_capabilities<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    kind: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::webrtc::rtc_rtp_capabilities::RtcRtpCapabilities,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getCapabilities",
+      std::vec![kind.expr().clone()],
+      kind.refs(),
+    )
   }
 }

@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `GPUDeviceDescriptor`.
 #[derive(Debug)]
@@ -18,6 +19,10 @@ impl crate::rust::ty::Ty for GpuDeviceDescriptor {
     std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
       crate::domain::ts_module::lib_type::LibType::GpuDeviceDescriptor,
     ))
+  }
+
+  fn widens() -> bool {
+    true
   }
 }
 
@@ -45,6 +50,18 @@ pub trait GpuDeviceDescriptorMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.requiredFeatures` (lib.dom.d.ts line 950).
+  fn required_features(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webgpu::gpu_feature_name::GpuFeatureName>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -66,6 +83,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("defaultQueue")
+  }
+  fn required_features(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webgpu::gpu_feature_name::GpuFeatureName>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("requiredFeatures")
   }
 }
 
@@ -99,5 +129,16 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(1, "defaultQueue", value)
+  }
+  /// Sets `requiredFeatures` (lib.dom.d.ts line 950).
+  pub fn required_features<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webgpu::gpu_feature_name::GpuFeatureName>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "requiredFeatures", value)
   }
 }

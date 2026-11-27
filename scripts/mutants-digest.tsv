@@ -54,3 +54,4 @@ D50-an-interface-digests-as-a-type-alias	tests/corpus/digest.rs	      out.push_s
 D51-a-type-alias-digests-its-name-only	tests/corpus/digest.rs	      ty(declared.aliased(), out);	      let _ = declared.aliased();	1	-
 D52-a-string-literal-type-digests-no-text	tests/corpus/digest.rs	      out.push_str(&string(text));	      out.push_str(&string(""));	2	-
 D53-a-false-literal-type-digests-true	tests/corpus/digest.rs	        "(ty literal false)"	        "(ty literal true)"	1	-
+D54-a-readonly-array-digests-as-an-array	tests/corpus/digest.rs	wrapped("(ty readonlyarray ", of, out)	wrapped("(ty array ", of, out)	1	-

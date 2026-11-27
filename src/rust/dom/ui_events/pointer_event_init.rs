@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `PointerEventInit`.
 #[derive(Debug)]
@@ -66,6 +67,18 @@ pub trait PointerEventInitMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.coalescedEvents` (lib.dom.d.ts line 1961).
+  fn coalesced_events(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::pointer_event::PointerEvent>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.height` (lib.dom.d.ts line 1962).
   fn height(
     &self,
@@ -103,6 +116,18 @@ pub trait PointerEventInitMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.predictedEvents` (lib.dom.d.ts line 1966).
+  fn predicted_events(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::pointer_event::PointerEvent>,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -195,6 +220,19 @@ impl<
   > {
     self.read_member("azimuthAngle")
   }
+  fn coalesced_events(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::pointer_event::PointerEvent>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("coalescedEvents")
+  }
   fn height(
     &self,
   ) -> std::result::Result<
@@ -238,6 +276,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("pointerType")
+  }
+  fn predicted_events(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::pointer_event::PointerEvent>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("predictedEvents")
   }
   fn pressure(
     &self,
@@ -559,6 +610,17 @@ impl<'s>
   ) -> Self {
     self.member(30, "azimuthAngle", value)
   }
+  /// Sets `coalescedEvents` (lib.dom.d.ts line 1961).
+  pub fn coalesced_events<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::pointer_event::PointerEvent>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(31, "coalescedEvents", value)
+  }
   /// Sets `height` (lib.dom.d.ts line 1962).
   pub fn height<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     self,
@@ -586,6 +648,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(35, "pointerType", value)
+  }
+  /// Sets `predictedEvents` (lib.dom.d.ts line 1966).
+  pub fn predicted_events<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::ui_events::pointer_event::PointerEvent>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(36, "predictedEvents", value)
   }
   /// Sets `pressure` (lib.dom.d.ts line 1967).
   pub fn pressure<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(

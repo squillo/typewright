@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `MutationObserverInit`.
 #[derive(Debug)]
@@ -26,6 +27,18 @@ impl crate::rust::non_null::NonNull for MutationObserverInit {}
 /// The generated members of `MutationObserverInit`, for every value whose type extends it. Call one by its full path
 /// (`MutationObserverInitMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait MutationObserverInitMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.attributeFilter` (lib.dom.d.ts line 1674).
+  fn attribute_filter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.attributeOldValue` (lib.dom.d.ts line 1676).
   fn attribute_old_value(
     &self,
@@ -95,6 +108,19 @@ impl<
     >,
 > MutationObserverInitMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn attribute_filter(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("attributeFilter")
+  }
   fn attribute_old_value(
     &self,
   ) -> std::result::Result<
@@ -176,6 +202,17 @@ impl<'s>
     crate::rust::dom::core::mutation_observer_init::MutationObserverInit,
   >
 {
+  /// Sets `attributeFilter` (lib.dom.d.ts line 1674).
+  pub fn attribute_filter<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "attributeFilter", value)
+  }
   /// Sets `attributeOldValue` (lib.dom.d.ts line 1676).
   pub fn attribute_old_value<
     V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,

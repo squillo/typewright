@@ -8,6 +8,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 pub mod rtc_answer_options;
 pub mod rtc_bundle_policy;
@@ -19,6 +20,7 @@ pub mod rtc_data_channel_event_init;
 pub mod rtc_data_channel_event_map;
 pub mod rtc_data_channel_init;
 pub mod rtc_data_channel_state;
+pub mod rtc_degradation_preference;
 pub mod rtc_dtls_fingerprint;
 pub mod rtc_dtls_transport;
 pub mod rtc_dtls_transport_event_map;
@@ -60,11 +62,20 @@ pub mod rtc_peer_connection_ice_event_init;
 pub mod rtc_peer_connection_state;
 pub mod rtc_priority_type;
 pub mod rtc_rtcp_mux_policy;
+pub mod rtc_rtcp_parameters;
+pub mod rtc_rtp_capabilities;
+pub mod rtc_rtp_codec;
+pub mod rtc_rtp_codec_parameters;
 pub mod rtc_rtp_coding_parameters;
 pub mod rtc_rtp_contributing_source;
 pub mod rtc_rtp_encoding_parameters;
+pub mod rtc_rtp_header_extension_capability;
+pub mod rtc_rtp_header_extension_parameters;
+pub mod rtc_rtp_parameters;
+pub mod rtc_rtp_receive_parameters;
 pub mod rtc_rtp_receiver;
 pub mod rtc_rtp_script_transform;
+pub mod rtc_rtp_send_parameters;
 pub mod rtc_rtp_sender;
 pub mod rtc_rtp_synchronization_source;
 pub mod rtc_rtp_transceiver;

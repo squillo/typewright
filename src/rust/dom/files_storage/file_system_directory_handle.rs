@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `FileSystemDirectoryHandle`.
 #[derive(Debug)]
@@ -81,6 +82,25 @@ pub trait FileSystemDirectoryHandleMembers<'s>: crate::rust::member_seal::Member
     crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.resolve(possible_descendant)` (lib.dom.d.ts line 14651).
+  fn resolve<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::files_storage::file_system_handle::FileSystemHandle,
+      >,
+  >(
+    &self,
+    possible_descendant: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<
+          crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -143,6 +163,30 @@ impl<
       std::vec![name.expr().clone()],
       name.refs(),
       [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+  fn resolve<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::files_storage::file_system_handle::FileSystemHandle,
+      >,
+  >(
+    &self,
+    possible_descendant: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<
+          crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "resolve",
+      std::vec![possible_descendant.expr().clone()],
+      possible_descendant.refs(),
     )
   }
 }

@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `DocumentOrShadowRoot`.
 #[derive(Debug)]
@@ -33,6 +34,30 @@ pub trait DocumentOrShadowRootMembers<'s>: crate::rust::member_seal::MemberSeal 
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.adoptedStyleSheets` (lib.dom.d.ts line 13247).
+  #[cfg(feature = "dom-css")]
+  fn adopted_style_sheets(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::css::css_style_sheet::CssStyleSheet>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.adoptedStyleSheets = value;` (lib.dom.d.ts line 13247).
+  #[cfg(feature = "dom-css")]
+  fn set_adopted_style_sheets<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::css::css_style_sheet::CssStyleSheet>,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.customElementRegistry` (lib.dom.d.ts line 13248).
   #[cfg(feature = "dom-html")]
   fn custom_element_registry(
@@ -87,6 +112,26 @@ pub trait DocumentOrShadowRootMembers<'s>: crate::rust::member_seal::MemberSeal 
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.elementsFromPoint(x, y)` (lib.dom.d.ts line 13262).
+  fn elements_from_point<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getAnimations()` (lib.dom.d.ts line 13264).
+  #[cfg(feature = "dom-animation")]
+  fn get_animations(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<crate::rust::dom::animation::Animation>>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -103,6 +148,32 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("activeElement")
+  }
+  #[cfg(feature = "dom-css")]
+  fn adopted_style_sheets(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::css::css_style_sheet::CssStyleSheet>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("adoptedStyleSheets")
+  }
+  #[cfg(feature = "dom-css")]
+  fn set_adopted_style_sheets<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::css::css_style_sheet::CssStyleSheet>,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "adoptedStyleSheets", value)
   }
   #[cfg(feature = "dom-html")]
   fn custom_element_registry(
@@ -167,5 +238,31 @@ impl<
       std::vec![x.expr().clone(), y.expr().clone()],
       &[x.refs(), y.refs()].concat(),
     )
+  }
+  fn elements_from_point<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<crate::rust::element::Element>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "elementsFromPoint",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  #[cfg(feature = "dom-animation")]
+  fn get_animations(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<crate::rust::dom::animation::Animation>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getAnimations", std::vec::Vec::new(), &[])
   }
 }

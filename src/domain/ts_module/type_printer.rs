@@ -30,6 +30,7 @@
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_type` writes a type in any vocabulary; `TsType::Dom` and `TsType::NodeListOf` are spelled by `Vocabulary::interface_text` and `node_interface_text`; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-21T01:12:27Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `TsType::Lib` prints the vocabulary's `lib_type_text` through the writer's closed-table `fixed`, as `Dom` does; no existing byte changes.
+//! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): `TsType::ReadonlyArrayOf` prints `readonly T[]`, grouping a union, function or readonly-array element; an array of readonly arrays groups its element, `(readonly T[])[]`; `is_readonly_array`, appended last; no existing byte changes.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -70,8 +71,13 @@ pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     }
     crate::domain::ts_module::types::TsType::ArrayOf(element) => {
       // `A | B[]` is a union whose second member is an array, and `() => A[]` a function returning an array,
-      // so a union or a function element is grouped.
-      print_group(writer, element, is_union(element) || is_function(element));
+      // so a union or a function element is grouped. `readonly A[][]` is a readonly array of `A[]`, so a readonly
+      // array element is grouped too: `(readonly A[])[]`.
+      if is_readonly_array(element) {
+        print_group(writer, element, true);
+      } else {
+        print_group(writer, element, is_union(element) || is_function(element));
+      }
       writer.token(crate::domain::ts_module::token::Token::OpenBracket);
       writer.token(crate::domain::ts_module::token::Token::CloseBracket);
     }
@@ -153,6 +159,19 @@ pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       }
       writer.token(crate::domain::ts_module::token::Token::GreaterThan);
     }
+    crate::domain::ts_module::types::TsType::ReadonlyArrayOf(element) => {
+      // `readonly` reads the array type after it, so its element is grouped where `T[]`'s is, and where it is
+      // itself a readonly array: `readonly readonly A[][]` is not a type.
+      writer.token(crate::domain::ts_module::token::Token::Readonly);
+      writer.space();
+      print_group(
+        writer,
+        element,
+        is_union(element) || is_function(element) || is_readonly_array(element),
+      );
+      writer.token(crate::domain::ts_module::token::Token::OpenBracket);
+      writer.token(crate::domain::ts_module::token::Token::CloseBracket);
+    }
   }
 }
 
@@ -186,6 +205,16 @@ fn is_union<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   ty: &crate::domain::ts_module::types::TsType<V>,
 ) -> bool {
   std::matches!(ty, crate::domain::ts_module::types::TsType::Union(_, _))
+}
+
+/// Whether `ty` is a readonly array, which needs a group before `[]` and after `readonly`.
+fn is_readonly_array<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  ty: &crate::domain::ts_module::types::TsType<V>,
+) -> bool {
+  std::matches!(
+    ty,
+    crate::domain::ts_module::types::TsType::ReadonlyArrayOf(_)
+  )
 }
 
 #[cfg(test)]
@@ -506,5 +535,57 @@ mod tests {
     );
     std::assert_eq!(typed(&parent), "ParentNode");
     std::assert_eq!(typed(&parent.or_null()), "ParentNode | null");
+  }
+
+  #[test]
+  fn a_readonly_array_prints_readonly_and_groups_only_where_typescript_reads_another_type() {
+    // Test: `readonly string[]`; a union, function and readonly-array element grouped after `readonly`; a readonly
+    // array of mutable arrays bare; an array of readonly arrays grouped; and a readonly array bare in a union, as a
+    // function's result and as a type argument.
+    // Justification: `readonly A[][]` is a readonly array of `A[]` and `readonly readonly A[]` is not a type, so the
+    // group decides which of two types is printed; a group where TypeScript needs none would still be the same type,
+    // but the printer prints one text per value, so each place is pinned.
+    let string = crate::domain::ts_module::types::TsType::String;
+    let array = crate::domain::ts_module::types::TsType::array;
+    let readonly = crate::domain::ts_module::types::TsType::readonly_array;
+    let callback = || {
+      crate::domain::ts_module::types::TsType::function(
+        std::vec![],
+        crate::domain::ts_module::types::TsType::Void,
+      )
+    };
+    let cases = [
+      (readonly(string.clone()), "readonly string[]"),
+      (
+        readonly(string.clone().or_null()),
+        "readonly (string | null)[]",
+      ),
+      (readonly(callback()), "readonly (() => void)[]"),
+      (
+        readonly(readonly(string.clone())),
+        "readonly (readonly string[])[]",
+      ),
+      (readonly(array(string.clone())), "readonly string[][]"),
+      (array(readonly(string.clone())), "(readonly string[])[]"),
+      (
+        readonly(string.clone()).or_null(),
+        "readonly string[] | null",
+      ),
+      (
+        crate::domain::ts_module::types::TsType::union(string.clone(), readonly(string.clone())),
+        "string | readonly string[]",
+      ),
+      (
+        crate::domain::ts_module::types::TsType::function(std::vec![], readonly(string.clone())),
+        "() => readonly string[]",
+      ),
+      (
+        crate::domain::ts_module::types::TsType::promise(readonly(string)),
+        "Promise< readonly string[]>",
+      ),
+    ];
+    for (ty, expected) in cases {
+      std::assert_eq!(typed(&ty), expected, "{ty:?}");
+    }
   }
 }

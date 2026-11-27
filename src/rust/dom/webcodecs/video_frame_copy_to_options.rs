@@ -7,6 +7,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `VideoFrameCopyToOptions`.
 #[derive(Debug)]
@@ -51,6 +52,18 @@ pub trait VideoFrameCopyToOptionsMembers<'s>: crate::rust::member_seal::MemberSe
       's,
       crate::rust::or_undefined::OrUndefined<
         crate::rust::dom::webcodecs::video_pixel_format::VideoPixelFormat,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.layout` (lib.dom.d.ts line 3091).
+  fn layout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webcodecs::plane_layout::PlaneLayout>,
       >,
     >,
     crate::error::build_error::BuildError,
@@ -100,6 +113,19 @@ impl<
   > {
     self.read_member("format")
   }
+  fn layout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webcodecs::plane_layout::PlaneLayout>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("layout")
+  }
   fn rect(
     &self,
   ) -> std::result::Result<
@@ -147,6 +173,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(1, "format", value)
+  }
+  /// Sets `layout` (lib.dom.d.ts line 3091).
+  pub fn layout<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webcodecs::plane_layout::PlaneLayout>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "layout", value)
   }
   /// Sets `rect` (lib.dom.d.ts line 3092).
   pub fn rect<

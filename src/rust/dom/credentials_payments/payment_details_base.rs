@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `PaymentDetailsBase`.
 #[derive(Debug)]
@@ -23,9 +24,157 @@ impl crate::rust::ty::Ty for PaymentDetailsBase {
 
 impl crate::rust::non_null::NonNull for PaymentDetailsBase {}
 
+/// The generated members of `PaymentDetailsBase`, for every value whose type extends it. Call one by its full path
+/// (`PaymentDetailsBaseMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PaymentDetailsBaseMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.displayItems` (lib.dom.d.ts line 1834).
+  fn display_items(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_item::PaymentItem,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.modifiers` (lib.dom.d.ts line 1835).
+  fn modifiers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_details_modifier::PaymentDetailsModifier,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.shippingOptions` (lib.dom.d.ts line 1836).
+  fn shipping_options(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_shipping_option::PaymentShippingOption,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::credentials_payments::payment_details_base::PaymentDetailsBase,
+    >,
+> PaymentDetailsBaseMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn display_items(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_item::PaymentItem,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("displayItems")
+  }
+  fn modifiers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_details_modifier::PaymentDetailsModifier,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("modifiers")
+  }
+  fn shipping_options(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_shipping_option::PaymentShippingOption,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("shippingOptions")
+  }
+}
+
 impl crate::rust::dom::credentials_payments::payment_details_base::PaymentDetailsBase {
   /// A new `PaymentDetailsBase` from its required members, the parameters in declaration order (lib.dom.d.ts line 1833). Each setter adds an optional member, and `build` gives the value.
   pub fn new<'s>() -> crate::rust::dictionary::Dictionary<'s, Self> {
     crate::rust::dictionary::Dictionary::empty()
+  }
+}
+
+impl<'s>
+  crate::rust::dictionary::Dictionary<
+    's,
+    crate::rust::dom::credentials_payments::payment_details_base::PaymentDetailsBase,
+  >
+{
+  /// Sets `displayItems` (lib.dom.d.ts line 1834).
+  pub fn display_items<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_item::PaymentItem,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "displayItems", value)
+  }
+  /// Sets `modifiers` (lib.dom.d.ts line 1835).
+  pub fn modifiers<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_details_modifier::PaymentDetailsModifier,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "modifiers", value)
+  }
+  /// Sets `shippingOptions` (lib.dom.d.ts line 1836).
+  pub fn shipping_options<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::credentials_payments::payment_shipping_option::PaymentShippingOption,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "shippingOptions", value)
   }
 }

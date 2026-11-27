@@ -8,6 +8,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the modules of its event and tag maps, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 pub mod gpu;
 pub mod gpu_adapter;
@@ -15,8 +16,12 @@ pub mod gpu_adapter_info;
 pub mod gpu_address_mode;
 pub mod gpu_bind_group;
 pub mod gpu_bind_group_layout;
+pub mod gpu_bind_group_layout_descriptor;
+pub mod gpu_bind_group_layout_entry;
 pub mod gpu_binding_commands_mixin;
 pub mod gpu_buffer;
+pub mod gpu_buffer_binding_layout;
+pub mod gpu_buffer_binding_type;
 pub mod gpu_buffer_descriptor;
 pub mod gpu_buffer_map_state;
 pub mod gpu_canvas_alpha_mode;
@@ -46,6 +51,7 @@ pub mod gpu_device_lost_reason;
 pub mod gpu_error;
 pub mod gpu_error_filter;
 pub mod gpu_external_texture;
+pub mod gpu_external_texture_binding_layout;
 pub mod gpu_feature_name;
 pub mod gpu_filter_mode;
 pub mod gpu_index_format;
@@ -73,9 +79,13 @@ pub mod gpu_render_pass_encoder;
 pub mod gpu_render_pipeline;
 pub mod gpu_request_adapter_options;
 pub mod gpu_sampler;
+pub mod gpu_sampler_binding_layout;
+pub mod gpu_sampler_binding_type;
 pub mod gpu_sampler_descriptor;
 pub mod gpu_shader_module;
 pub mod gpu_shader_module_descriptor;
+pub mod gpu_storage_texture_access;
+pub mod gpu_storage_texture_binding_layout;
 pub mod gpu_supported_features;
 pub mod gpu_supported_limits;
 pub mod gpu_texel_copy_buffer_info;
@@ -83,8 +93,10 @@ pub mod gpu_texel_copy_buffer_layout;
 pub mod gpu_texel_copy_texture_info;
 pub mod gpu_texture;
 pub mod gpu_texture_aspect;
+pub mod gpu_texture_binding_layout;
 pub mod gpu_texture_dimension;
 pub mod gpu_texture_format;
+pub mod gpu_texture_sample_type;
 pub mod gpu_texture_view;
 pub mod gpu_texture_view_descriptor;
 pub mod gpu_texture_view_dimension;

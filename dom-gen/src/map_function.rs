@@ -9,6 +9,7 @@
 //!
 //! Revision History
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.
+//! - 2026-11-26T14:54:44Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Swap to Missing[]"): the test uses `Missing[]` where it used `string[]` as a type that does not map, since arrays map now; no expected value changed.
 
 /// `signature` as an `FnN` marker, given `places` (as for `map_type`), or `None` when it does not map yet.
 pub fn map_function(
@@ -70,7 +71,7 @@ mod tests {
     // Justification: a function type that mapped too widely would let a generated member take an arrow TypeScript
     // refuses, or claim a return the arrow never gives; and a rest parameter takes any count of arguments, which no
     // arrow of fixed parameters is, even once its array type maps.
-    let source = "interface Probe { a: () => void; b: (this: Node, ev: Node | null, flag: boolean) => any; c: (a: string, b: string, c: string, d: string, e: Node) => void; d: (a: string, b: string, c: string, d: string, e: string, f: string) => void; e: (a?: string) => void; f: (...a: string) => void; g: (a: string[]) => void; h: <T>(a: string) => void; i: (a: string) => number; }\n";
+    let source = "interface Probe { a: () => void; b: (this: Node, ev: Node | null, flag: boolean) => any; c: (a: string, b: string, c: string, d: string, e: Node) => void; d: (a: string, b: string, c: string, d: string, e: string, f: string) => void; e: (a?: string) => void; f: (...a: string) => void; g: (a: Missing[]) => void; h: <T>(a: string) => void; i: (a: string) => number; }\n";
     let dom = match crate::parse_declarations::parse_declarations(source) {
       std::result::Result::Ok(dom) => dom,
       std::result::Result::Err(error) => std::panic!("{error}"),

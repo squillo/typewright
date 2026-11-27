@@ -17,6 +17,7 @@
 //! - 2026-11-25T18:23:38Z @AI(PRD-875-EXT TW-7 (c) class reads): `mapped_call`, in the block appended LAST for this mechanism: `map_call`'s result type.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `area_closure`, `hand_key_path`, `key_code`, `key_impl`, `key_impls`, `key_ledger`, `key_map_line`, `key_name`, `key_names`, `listen_line`, `listen_target_impl`, `map_entries`, `read_key_ledger`, `render_event_map`, `render_key_code`, `render_keys`, `render_map_doc`, `reserved_names` and `tables`, appended LAST.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `keyed_member`, `render_tag_map`, `tag_line` and `tag_lookup`, appended LAST.
+//! - 2026-11-26T14:54:44Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): `array_born_dictionaries`, `array_line`, `map_array` and `names_array`, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -242,3 +243,9 @@ pub mod keyed_member;
 pub mod render_tag_map;
 pub mod tag_line;
 pub mod tag_lookup;
+// TW-7 (c) arrays, appended LAST: an array as its marker, whether a text names one, the dictionaries only arrays made
+// buildable, and the revision line of a generated file the arrays mechanism changed.
+pub mod array_born_dictionaries;
+pub mod array_line;
+pub mod map_array;
+pub mod names_array;

@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `MediaMetadataInit`.
 #[derive(Debug)]
@@ -43,6 +44,18 @@ pub trait MediaMetadataInitMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.artwork` (lib.dom.d.ts line 1519).
+  fn artwork(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::media_image::MediaImage>,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -85,6 +98,19 @@ impl<
   > {
     self.read_member("artist")
   }
+  fn artwork(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::media_image::MediaImage>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("artwork")
+  }
   fn title(
     &self,
   ) -> std::result::Result<
@@ -124,6 +150,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(1, "artist", value)
+  }
+  /// Sets `artwork` (lib.dom.d.ts line 1519).
+  pub fn artwork<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::media_image::MediaImage>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "artwork", value)
   }
   /// Sets `title` (lib.dom.d.ts line 1520).
   pub fn title<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(

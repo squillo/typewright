@@ -53,6 +53,7 @@
 //! - 2026-11-19T04:14:24Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): eight module rows: an exported interface and an exported type alias, and six forms outside the grammar (`extends`, a type parameter on either, `declare` on either, a method signature).
 //! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): three rows: a string literal type, a boolean literal type, and a number literal type outside the grammar.
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): two tests for the `.environment` marker: a labelled pair passes, and a marker with no pair, an empty one, a blank one and one naming two lines are refused.
+//! - 2026-11-26T13:36:19Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>" and "Reserve and re-pin"): five type rows, appended last: a readonly array, one of a union, an array of readonly arrays, `readonly` before a tuple, and `ReadonlyArray<string>`.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1703,6 +1704,41 @@ fn rows() -> std::vec::Vec<Row> {
         "a: string;"
       )
     },
+    ts(
+      "a readonly array",
+      "let u: readonly string[];",
+      "(let (bind u (ty readonlyarray (ty string))))",
+      "readonly string[]",
+      "string[]"
+    ),
+    ts(
+      "a readonly array of a union keeps its group",
+      "let u: readonly (string | null)[];",
+      "(let (bind u (ty readonlyarray (ty union (ty string) (ty null)))))",
+      "null",
+      "number"
+    ),
+    ts(
+      "an array of readonly arrays keeps its group",
+      "let u: (readonly string[])[];",
+      "(let (bind u (ty array (ty readonlyarray (ty string)))))",
+      "(readonly string[])[]",
+      "readonly string[][]"
+    ),
+    ts(
+      "readonly before another type is outside the grammar",
+      "let u: readonly [string];",
+      "(let (bind u (unsupported readonly-type)))",
+      "[string]",
+      "string[]"
+    ),
+    ts(
+      "ReadonlyArray is outside the grammar",
+      "let u: ReadonlyArray<string>;",
+      "(let (bind u (unsupported type-reference)))",
+      "ReadonlyArray<string>",
+      "readonly string[]"
+    ),
   ]
 }
 

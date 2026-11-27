@@ -8,6 +8,7 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `ClipboardItem`.
 #[derive(Debug)]
@@ -47,6 +48,16 @@ pub trait ClipboardItemMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::window::presentation_style::PresentationStyle>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.types` (lib.dom.d.ts line 10761).
+  fn types(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::ts_string::TsString>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getType(type_)` (lib.dom.d.ts line 10767).
   #[cfg(feature = "dom-files-storage")]
   fn get_type<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
@@ -71,6 +82,17 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::clipboard_it
     crate::error::build_error::BuildError,
   > {
     self.read_member("presentationStyle")
+  }
+  fn types(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::ts_string::TsString>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("types")
   }
   #[cfg(feature = "dom-files-storage")]
   fn get_type<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(

@@ -7,12 +7,13 @@
 //! using the value needs `Block::guard_defined` first. A record is read-only: Scott ruled that a write by a run-time
 //! key goes through a keyed record, a checked slot or a typed map, never a plain record.
 //!
-//! A record is not itself `NonNull`, for the reason `TsArray` is not: the impl would change the compile-fail suite's
-//! pinned list of `NonNull` implementors, so it waits for a use and Scott's word.
+//! A record is not itself `NonNull`: nothing holds one in a `Nullable` or an `OrUndefined`, so the impl waits for a
+//! use and Scott's word, as `TsArray`'s did.
 //!
 //! Revision History
 //! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): NEW.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-26T13:38:59Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Make it NonNull"): docs only: `TsArray` is `NonNull` now, so the reason a record is not is stated on its own.
 
 /// `Record<string, T>`.
 #[derive(Debug)]

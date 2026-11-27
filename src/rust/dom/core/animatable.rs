@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `Animatable`.
 #[derive(Debug)]
@@ -20,3 +21,47 @@ impl crate::rust::ty::Ty for Animatable {
 }
 
 impl crate::rust::non_null::NonNull for Animatable {}
+
+/// The generated members of `Animatable`, for every value whose type extends it. Call one by its full path
+/// (`AnimatableMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AnimatableMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.getAnimations(options?)` (lib.dom.d.ts line 3558).
+  #[cfg(feature = "dom-animation")]
+  fn get_animations<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::get_animations_options::GetAnimationsOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<crate::rust::dom::animation::Animation>>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::animatable::Animatable>>
+  AnimatableMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-animation")]
+  fn get_animations<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::dom::core::get_animations_options::GetAnimationsOptions,
+      >,
+  >(
+    &self,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<crate::rust::dom::animation::Animation>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getAnimations",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
+}

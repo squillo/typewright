@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): NEW, generated: a dictionary a script can build now that its members' literal types map, with its reads and its builder.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `VideoFrameBufferInit`.
 #[derive(Debug)]
@@ -90,6 +91,18 @@ pub trait VideoFrameBufferInitMembers<'s>: crate::rust::member_seal::MemberSeal 
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::webcodecs::video_pixel_format::VideoPixelFormat>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.layout` (lib.dom.d.ts line 3070).
+  fn layout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webcodecs::plane_layout::PlaneLayout>,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.timestamp` (lib.dom.d.ts line 3071).
@@ -188,6 +201,19 @@ impl<
   > {
     self.read_member("format")
   }
+  fn layout(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webcodecs::plane_layout::PlaneLayout>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("layout")
+  }
   fn timestamp(
     &self,
   ) -> std::result::Result<
@@ -272,6 +298,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(5, "duration", value)
+  }
+  /// Sets `layout` (lib.dom.d.ts line 3070).
+  pub fn layout<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webcodecs::plane_layout::PlaneLayout>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(7, "layout", value)
   }
   /// Sets `visibleRect` (lib.dom.d.ts line 3072).
   pub fn visible_rect<

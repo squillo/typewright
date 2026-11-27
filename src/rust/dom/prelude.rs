@@ -10,6 +10,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's ruling "Read trait"): the dictionaries' read traits, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): the traits of the owners and dictionaries whose members literal types made mappable, and the moved dictionaries' paths, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Plain Ex, like TsArray"): the traits of the owners whose first members take optional or rest arguments, or read by index, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): the traits of the owners whose first members take or give arrays, and of the dictionaries arrays made buildable, and the paths of the dictionaries they moved, generated.
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::AnimationMembers;
@@ -153,6 +154,9 @@ pub use crate::rust::dom::core::abstract_range::AbstractRangeMembers;
 pub use crate::rust::dom::core::add_event_listener_options::AddEventListenerOptionsMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::animatable::AnimatableMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::animation_frame_provider::AnimationFrameProviderMembers;
 
 #[cfg(feature = "dom-core")]
@@ -168,13 +172,13 @@ pub use crate::rust::dom::core::authentication_extensions_client_inputs::Authent
 pub use crate::rust::dom::core::authentication_extensions_large_blob_inputs::AuthenticationExtensionsLargeBlobInputsMembers;
 
 #[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::authenticator_selection_criteria::AuthenticatorSelectionCriteriaMembers;
-
-#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::canvas_rendering_context_2d_settings::CanvasRenderingContext2dSettingsMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::caret_position::CaretPositionMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::caret_position_from_point_options::CaretPositionFromPointOptionsMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::character_data::CharacterDataMembers;
@@ -324,6 +328,9 @@ pub use crate::rust::dom::core::fullscreen_options::FullscreenOptionsMembers;
 pub use crate::rust::dom::core::get_animations_options::GetAnimationsOptionsMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::get_composed_ranges_options::GetComposedRangesOptionsMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::get_html_options::GetHtmlOptionsMembers;
 
 #[cfg(feature = "dom-core")]
@@ -333,9 +340,6 @@ pub use crate::rust::dom::core::get_root_node_options::GetRootNodeOptionsMembers
 pub use crate::rust::dom::core::global_event_handlers::GlobalEventHandlersMembers;
 
 #[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::gpu_bind_group_layout_entry::GpuBindGroupLayoutEntryMembers;
-
-#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::gpu_blend_component::GpuBlendComponentMembers;
 
 #[cfg(feature = "dom-core")]
@@ -343,9 +347,6 @@ pub use crate::rust::dom::core::gpu_blend_state::GpuBlendStateMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::gpu_buffer_binding::GpuBufferBindingMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::gpu_buffer_binding_layout::GpuBufferBindingLayoutMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::gpu_color_dict::GpuColorDictMembers;
@@ -378,19 +379,13 @@ pub use crate::rust::dom::core::gpu_programmable_stage::GpuProgrammableStageMemb
 pub use crate::rust::dom::core::gpu_render_pass_timestamp_writes::GpuRenderPassTimestampWritesMembers;
 
 #[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::gpu_sampler_binding_layout::GpuSamplerBindingLayoutMembers;
-
-#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::gpu_stencil_face_state::GpuStencilFaceStateMembers;
 
 #[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::gpu_storage_texture_binding_layout::GpuStorageTextureBindingLayoutMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::gpu_texture_binding_layout::GpuTextureBindingLayoutMembers;
-
-#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::gpu_vertex_attribute::GpuVertexAttributeMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::gpu_vertex_buffer_layout::GpuVertexBufferLayoutMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::hmac_key_algorithm::HmacKeyAlgorithmMembers;
@@ -483,15 +478,6 @@ pub use crate::rust::dom::core::processing_instruction::ProcessingInstructionMem
 pub use crate::rust::dom::core::property_definition::PropertyDefinitionMembers;
 
 #[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::public_key_credential_parameters::PublicKeyCredentialParametersMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::public_key_credential_rp_entity::PublicKeyCredentialRpEntityMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::public_key_credential_user_entity_json::PublicKeyCredentialUserEntityJsonMembers;
-
-#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::range::RangeMembers;
 
 #[cfg(feature = "dom-core")]
@@ -514,21 +500,6 @@ pub use crate::rust::dom::core::rtc_outbound_rtp_stream_stats::RtcOutboundRtpStr
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::rtc_received_rtp_stream_stats::RtcReceivedRtpStreamStatsMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::rtc_rtcp_parameters::RtcRtcpParametersMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::rtc_rtp_codec::RtcRtpCodecMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::rtc_rtp_codec_parameters::RtcRtpCodecParametersMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::rtc_rtp_header_extension_capability::RtcRtpHeaderExtensionCapabilityMembers;
-
-#[cfg(feature = "dom-core")]
-pub use crate::rust::dom::core::rtc_rtp_header_extension_parameters::RtcRtpHeaderExtensionParametersMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::rtc_rtp_stream_stats::RtcRtpStreamStatsMembers;
@@ -630,6 +601,9 @@ pub use crate::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBaseMembers
 pub use crate::rust::dom::credentials_payments::address_errors::AddressErrorsMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
+pub use crate::rust::dom::credentials_payments::all_accepted_credentials_options::AllAcceptedCredentialsOptionsMembers;
+
+#[cfg(feature = "dom-credentials-payments")]
 pub use crate::rust::dom::credentials_payments::authentication_extensions_client_inputs_json::AuthenticationExtensionsClientInputsJsonMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
@@ -669,6 +643,12 @@ pub use crate::rust::dom::credentials_payments::authenticator_assertion_response
 pub use crate::rust::dom::credentials_payments::authenticator_attestation_response::AuthenticatorAttestationResponseMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
+pub use crate::rust::dom::credentials_payments::authenticator_attestation_response_json::AuthenticatorAttestationResponseJsonMembers;
+
+#[cfg(feature = "dom-credentials-payments")]
+pub use crate::rust::dom::credentials_payments::authenticator_selection_criteria::AuthenticatorSelectionCriteriaMembers;
+
+#[cfg(feature = "dom-credentials-payments")]
 pub use crate::rust::dom::credentials_payments::credential::CredentialMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
@@ -697,6 +677,9 @@ pub use crate::rust::dom::credentials_payments::payment_address::PaymentAddressM
 
 #[cfg(feature = "dom-credentials-payments")]
 pub use crate::rust::dom::credentials_payments::payment_currency_amount::PaymentCurrencyAmountMembers;
+
+#[cfg(feature = "dom-credentials-payments")]
+pub use crate::rust::dom::credentials_payments::payment_details_base::PaymentDetailsBaseMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
 pub use crate::rust::dom::credentials_payments::payment_details_init::PaymentDetailsInitMembers;
@@ -738,10 +721,25 @@ pub use crate::rust::dom::credentials_payments::payment_validation_errors::Payme
 pub use crate::rust::dom::credentials_payments::public_key_credential::PublicKeyCredentialMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
+pub use crate::rust::dom::credentials_payments::public_key_credential_creation_options_json::PublicKeyCredentialCreationOptionsJsonMembers;
+
+#[cfg(feature = "dom-credentials-payments")]
 pub use crate::rust::dom::credentials_payments::public_key_credential_descriptor_json::PublicKeyCredentialDescriptorJsonMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
+pub use crate::rust::dom::credentials_payments::public_key_credential_parameters::PublicKeyCredentialParametersMembers;
+
+#[cfg(feature = "dom-credentials-payments")]
 pub use crate::rust::dom::credentials_payments::public_key_credential_request_options_json::PublicKeyCredentialRequestOptionsJsonMembers;
+
+#[cfg(feature = "dom-credentials-payments")]
+pub use crate::rust::dom::credentials_payments::public_key_credential_rp_entity::PublicKeyCredentialRpEntityMembers;
+
+#[cfg(feature = "dom-credentials-payments")]
+pub use crate::rust::dom::credentials_payments::public_key_credential_user_entity_json::PublicKeyCredentialUserEntityJsonMembers;
+
+#[cfg(feature = "dom-credentials-payments")]
+pub use crate::rust::dom::credentials_payments::registration_response_json::RegistrationResponseJsonMembers;
 
 #[cfg(feature = "dom-credentials-payments")]
 pub use crate::rust::dom::credentials_payments::unknown_credential_options::UnknownCredentialOptionsMembers;
@@ -817,6 +815,9 @@ pub use crate::rust::dom::css::css_keyframes_rule::CssKeyframesRuleMembers;
 
 #[cfg(feature = "dom-css")]
 pub use crate::rust::dom::css::css_keyword_value::CssKeywordValueMembers;
+
+#[cfg(feature = "dom-css")]
+pub use crate::rust::dom::css::css_layer_statement_rule::CssLayerStatementRuleMembers;
 
 #[cfg(feature = "dom-css")]
 pub use crate::rust::dom::css::css_math_clamp::CssMathClampMembers;
@@ -954,6 +955,12 @@ pub use crate::rust::dom::css::font_face_descriptors::FontFaceDescriptorsMembers
 pub use crate::rust::dom::css::font_face_set::FontFaceSetMembers;
 
 #[cfg(feature = "dom-css")]
+pub use crate::rust::dom::css::font_face_set_load_event::FontFaceSetLoadEventMembers;
+
+#[cfg(feature = "dom-css")]
+pub use crate::rust::dom::css::font_face_set_load_event_init::FontFaceSetLoadEventInitMembers;
+
+#[cfg(feature = "dom-css")]
 pub use crate::rust::dom::css::highlight::HighlightMembers;
 
 #[cfg(feature = "dom-css")]
@@ -1072,6 +1079,9 @@ pub use crate::rust::dom::files_storage::file_system_directory_entry::FileSystem
 
 #[cfg(feature = "dom-files-storage")]
 pub use crate::rust::dom::files_storage::file_system_directory_handle::FileSystemDirectoryHandleMembers;
+
+#[cfg(feature = "dom-files-storage")]
+pub use crate::rust::dom::files_storage::file_system_directory_reader::FileSystemDirectoryReaderMembers;
 
 #[cfg(feature = "dom-files-storage")]
 pub use crate::rust::dom::files_storage::file_system_entry::FileSystemEntryMembers;
@@ -1503,6 +1513,9 @@ pub use crate::rust::dom::media::media_stream_track_event_init::MediaStreamTrack
 pub use crate::rust::dom::media::media_track_capabilities::MediaTrackCapabilitiesMembers;
 
 #[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::media_track_constraints::MediaTrackConstraintsMembers;
+
+#[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_track_settings::MediaTrackSettingsMembers;
 
 #[cfg(feature = "dom-media")]
@@ -1599,6 +1612,9 @@ pub use crate::rust::dom::media::vtt_region::VttRegionMembers;
 pub use crate::rust::dom::net::body::BodyMembers;
 
 #[cfg(feature = "dom-net")]
+pub use crate::rust::dom::net::cache::CacheMembers;
+
+#[cfg(feature = "dom-net")]
 pub use crate::rust::dom::net::cache_query_options::CacheQueryOptionsMembers;
 
 #[cfg(feature = "dom-net")]
@@ -1609,6 +1625,12 @@ pub use crate::rust::dom::net::close_event::CloseEventMembers;
 
 #[cfg(feature = "dom-net")]
 pub use crate::rust::dom::net::close_event_init::CloseEventInitMembers;
+
+#[cfg(feature = "dom-net")]
+pub use crate::rust::dom::net::cookie_change_event::CookieChangeEventMembers;
+
+#[cfg(feature = "dom-net")]
+pub use crate::rust::dom::net::cookie_change_event_init::CookieChangeEventInitMembers;
 
 #[cfg(feature = "dom-net")]
 pub use crate::rust::dom::net::cookie_init::CookieInitMembers;
@@ -1624,6 +1646,9 @@ pub use crate::rust::dom::net::cookie_store_delete_options::CookieStoreDeleteOpt
 
 #[cfg(feature = "dom-net")]
 pub use crate::rust::dom::net::cookie_store_get_options::CookieStoreGetOptionsMembers;
+
+#[cfg(feature = "dom-net")]
+pub use crate::rust::dom::net::cookie_store_manager::CookieStoreManagerMembers;
 
 #[cfg(feature = "dom-net")]
 pub use crate::rust::dom::net::event_source::EventSourceMembers;
@@ -1756,6 +1781,9 @@ pub use crate::rust::dom::performance::performance_navigation_timing::Performanc
 
 #[cfg(feature = "dom-performance")]
 pub use crate::rust::dom::performance::performance_observer::PerformanceObserverMembers;
+
+#[cfg(feature = "dom-performance")]
+pub use crate::rust::dom::performance::performance_observer_entry_list::PerformanceObserverEntryListMembers;
 
 #[cfg(feature = "dom-performance")]
 pub use crate::rust::dom::performance::performance_observer_init::PerformanceObserverInitMembers;
@@ -2100,6 +2128,9 @@ pub use crate::rust::dom::ui_events::touch::TouchMembers;
 pub use crate::rust::dom::ui_events::touch_event::TouchEventMembers;
 
 #[cfg(feature = "dom-ui-events")]
+pub use crate::rust::dom::ui_events::touch_event_init::TouchEventInitMembers;
+
+#[cfg(feature = "dom-ui-events")]
 pub use crate::rust::dom::ui_events::touch_init::TouchInitMembers;
 
 #[cfg(feature = "dom-ui-events")]
@@ -2215,6 +2246,9 @@ pub use crate::rust::dom::webaudio::gain_node::GainNodeMembers;
 
 #[cfg(feature = "dom-webaudio")]
 pub use crate::rust::dom::webaudio::gain_options::GainOptionsMembers;
+
+#[cfg(feature = "dom-webaudio")]
+pub use crate::rust::dom::webaudio::iir_filter_options::IirFilterOptionsMembers;
 
 #[cfg(feature = "dom-webaudio")]
 pub use crate::rust::dom::webaudio::media_element_audio_source_node::MediaElementAudioSourceNodeMembers;
@@ -2388,6 +2422,9 @@ pub use crate::rust::dom::webgl::web_gl_rendering_context_base::WebGlRenderingCo
 pub use crate::rust::dom::webgl::web_gl_shader_precision_format::WebGlShaderPrecisionFormatMembers;
 
 #[cfg(feature = "dom-webgl")]
+pub use crate::rust::dom::webgl::webgl_compressed_texture_astc::WebglCompressedTextureAstcMembers;
+
+#[cfg(feature = "dom-webgl")]
 pub use crate::rust::dom::webgl::webgl_debug_shaders::WebglDebugShadersMembers;
 
 #[cfg(feature = "dom-webgl")]
@@ -2403,7 +2440,16 @@ pub use crate::rust::dom::webgpu::gpu_adapter::GpuAdapterMembers;
 pub use crate::rust::dom::webgpu::gpu_adapter_info::GpuAdapterInfoMembers;
 
 #[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_bind_group_layout_descriptor::GpuBindGroupLayoutDescriptorMembers;
+
+#[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_bind_group_layout_entry::GpuBindGroupLayoutEntryMembers;
+
+#[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_buffer::GpuBufferMembers;
+
+#[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_buffer_binding_layout::GpuBufferBindingLayoutMembers;
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_buffer_descriptor::GpuBufferDescriptorMembers;
@@ -2419,6 +2465,9 @@ pub use crate::rust::dom::webgpu::gpu_canvas_tone_mapping::GpuCanvasToneMappingM
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_command_encoder::GpuCommandEncoderMembers;
+
+#[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_compilation_info::GpuCompilationInfoMembers;
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_compilation_message::GpuCompilationMessageMembers;
@@ -2487,6 +2536,9 @@ pub use crate::rust::dom::webgpu::gpu_render_pass_encoder::GpuRenderPassEncoderM
 pub use crate::rust::dom::webgpu::gpu_request_adapter_options::GpuRequestAdapterOptionsMembers;
 
 #[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_sampler_binding_layout::GpuSamplerBindingLayoutMembers;
+
+#[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_sampler_descriptor::GpuSamplerDescriptorMembers;
 
 #[cfg(feature = "dom-webgpu")]
@@ -2494,6 +2546,9 @@ pub use crate::rust::dom::webgpu::gpu_shader_module::GpuShaderModuleMembers;
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_shader_module_descriptor::GpuShaderModuleDescriptorMembers;
+
+#[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_storage_texture_binding_layout::GpuStorageTextureBindingLayoutMembers;
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_supported_features::GpuSupportedFeaturesMembers;
@@ -2512,6 +2567,9 @@ pub use crate::rust::dom::webgpu::gpu_texel_copy_texture_info::GpuTexelCopyTextu
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_texture::GpuTextureMembers;
+
+#[cfg(feature = "dom-webgpu")]
+pub use crate::rust::dom::webgpu::gpu_texture_binding_layout::GpuTextureBindingLayoutMembers;
 
 #[cfg(feature = "dom-webgpu")]
 pub use crate::rust::dom::webgpu::gpu_texture_view_descriptor::GpuTextureViewDescriptorMembers;
@@ -2607,6 +2665,18 @@ pub use crate::rust::dom::webrtc::rtc_peer_connection_ice_error_event_init::RtcP
 pub use crate::rust::dom::webrtc::rtc_peer_connection_ice_event::RtcPeerConnectionIceEventMembers;
 
 #[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_rtcp_parameters::RtcRtcpParametersMembers;
+
+#[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_rtp_capabilities::RtcRtpCapabilitiesMembers;
+
+#[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_rtp_codec::RtcRtpCodecMembers;
+
+#[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_rtp_codec_parameters::RtcRtpCodecParametersMembers;
+
+#[cfg(feature = "dom-webrtc")]
 pub use crate::rust::dom::webrtc::rtc_rtp_coding_parameters::RtcRtpCodingParametersMembers;
 
 #[cfg(feature = "dom-webrtc")]
@@ -2616,7 +2686,19 @@ pub use crate::rust::dom::webrtc::rtc_rtp_contributing_source::RtcRtpContributin
 pub use crate::rust::dom::webrtc::rtc_rtp_encoding_parameters::RtcRtpEncodingParametersMembers;
 
 #[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_rtp_header_extension_capability::RtcRtpHeaderExtensionCapabilityMembers;
+
+#[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_rtp_header_extension_parameters::RtcRtpHeaderExtensionParametersMembers;
+
+#[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_rtp_parameters::RtcRtpParametersMembers;
+
+#[cfg(feature = "dom-webrtc")]
 pub use crate::rust::dom::webrtc::rtc_rtp_receiver::RtcRtpReceiverMembers;
+
+#[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_rtp_send_parameters::RtcRtpSendParametersMembers;
 
 #[cfg(feature = "dom-webrtc")]
 pub use crate::rust::dom::webrtc::rtc_rtp_sender::RtcRtpSenderMembers;
@@ -2710,6 +2792,9 @@ pub use crate::rust::dom::window::lock_info::LockInfoMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::lock_manager::LockManagerMembers;
+
+#[cfg(feature = "dom-window")]
+pub use crate::rust::dom::window::lock_manager_snapshot::LockManagerSnapshotMembers;
 
 #[cfg(feature = "dom-window")]
 pub use crate::rust::dom::window::lock_options::LockOptionsMembers;

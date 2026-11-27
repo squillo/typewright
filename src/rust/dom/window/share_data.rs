@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `ShareData`.
 #[derive(Debug)]
@@ -26,6 +27,19 @@ impl crate::rust::non_null::NonNull for ShareData {}
 /// The generated members of `ShareData`, for every value whose type extends it. Call one by its full path
 /// (`ShareDataMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait ShareDataMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.files` (lib.dom.d.ts line 2710).
+  #[cfg(feature = "dom-files-storage")]
+  fn files(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::files_storage::file::File>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.text` (lib.dom.d.ts line 2711).
   fn text(
     &self,
@@ -61,6 +75,20 @@ pub trait ShareDataMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::share_data::ShareData>>
   ShareDataMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  #[cfg(feature = "dom-files-storage")]
+  fn files(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::files_storage::file::File>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("files")
+  }
   fn text(
     &self,
   ) -> std::result::Result<
@@ -104,6 +132,18 @@ impl crate::rust::dom::window::share_data::ShareData {
 }
 
 impl<'s> crate::rust::dictionary::Dictionary<'s, crate::rust::dom::window::share_data::ShareData> {
+  /// Sets `files` (lib.dom.d.ts line 2710).
+  #[cfg(feature = "dom-files-storage")]
+  pub fn files<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::files_storage::file::File>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "files", value)
+  }
   /// Sets `text` (lib.dom.d.ts line 2711).
   pub fn text<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     self,

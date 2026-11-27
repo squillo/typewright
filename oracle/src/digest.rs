@@ -45,7 +45,9 @@
 //!          | (template STR (EXPR STR)+)   the COOKED text of each part; a template with no hole is unsupported
 //! TYPE    := (ty name NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
 //!          | (ty undefined|unknown|any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE) | (ty nodelist TYPE)
-//!          | (ty generic NAME TYPE+)   any other name with type arguments, except Promise, Record, NodeListOf and Array
+//!          | (ty readonlyarray TYPE)   `readonly T[]`; `readonly` before any other type is unsupported
+//!          | (ty generic NAME TYPE+)   any other name with type arguments, except Promise, Record, NodeListOf, Array and
+//!            ReadonlyArray
 //!          | (ty literal STR) | (ty literal true) | (ty literal false)   a string or a boolean literal type
 //!          | (ty fn (params (bind NAME TYPE)*) (returns TYPE)) | (ty object ((prop|opt) NAME TYPE)*)
 //! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
@@ -105,6 +107,7 @@
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's permission "Yes, each as it lands"): a key computed at run time is in the grammar, `(index EXPR EXPR)`, for the typed layer's array read; it was `(unsupported expression)`. The marker row that pinned it moves to the optional index (`oracle/tests/digest.rs`).
 //! - 2026-11-19T04:00:06Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `(export interface NAME ((prop|opt) NAME TYPE)*)` and `(export type NAME TYPE)`; an interface with `extends`, a type parameter or `declare`, and a type alias with a type parameter or `declare`, are `(unsupported export-declaration)`. `type_members` is shared by the object type and the interface.
 //! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `(ty literal STR)`, `(ty literal true)` and `(ty literal false)`; any other literal type (a number, a template, a negative) is `(unsupported literal-type)`.
+//! - 2026-11-26T13:36:19Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>" and "Reserve and re-pin"): `readonly T[]` is `(ty readonlyarray TYPE)`, as the model's digest writes `TsType::ReadonlyArrayOf`; `readonly` before any other type is `(unsupported readonly-type)`; `ReadonlyArray<...>`, now a reserved type name the model spells `readonly T[]`, is `(unsupported type-reference)`, never a generic. Every other operator still reads `(unsupported type)`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1375,6 +1378,21 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
       ty(&array.element_type, out);
       out.push(')');
     }
+    oxc::ast::ast::TSType::TSTypeOperatorType(operator)
+      if std::matches!(
+        operator.operator,
+        oxc::ast::ast::TSTypeOperatorOperator::Readonly
+      ) =>
+    {
+      match &operator.type_annotation {
+        oxc::ast::ast::TSType::TSArrayType(array) => {
+          out.push_str("(ty readonlyarray ");
+          ty(&array.element_type, out);
+          out.push(')');
+        }
+        _ => out.push_str("(unsupported readonly-type)"),
+      }
+    }
     oxc::ast::ast::TSType::TSTypeReference(reference) => match &reference.type_name {
       oxc::ast::ast::TSTypeName::IdentifierReference(name)
         if reference.type_arguments.is_none() =>
@@ -1409,6 +1427,8 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
           ("Promise" | "Record" | "NodeListOf" | "Array", _) => {
             out.push_str("(unsupported type-reference)")
           }
+          // `ReadonlyArray` is reserved as `Array` is: the model spells it `readonly T[]`.
+          ("ReadonlyArray", _) => out.push_str("(unsupported type-reference)"),
           (generic, arguments) => {
             out.push_str("(ty generic ");
             out.push_str(generic);

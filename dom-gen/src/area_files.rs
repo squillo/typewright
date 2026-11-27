@@ -38,6 +38,17 @@
 //! member is in the text the earlier lines are derived from. A file that holds one carries the `listen_line`, one with a keyed
 //! member the `tag_line`, and an area module that declares a map's module the `key_map_line`.
 //!
+//! Every line but the `array_line` is derived from a file's text as the mechanisms before arrays left it
+//! (`MemberCode::before_arrays`, `class_and_global_before_arrays`), and the literal enums lines from whether its
+//! marker widened before arrays. A dictionary only arrays made buildable (`array_born_dictionaries`) is NEW with
+//! arrays. Such dictionaries are placed with the others, so they may move a dictionary or literal type to another area:
+//! the placement before arrays is kept, a move it made counts for the arrays line and not the literal enums line, and
+//! an area module's earlier lines read the dictionaries and literal types it declared before arrays. A file carries
+//! the `array_line` when its text names an array marker or the path of a dictionary or literal type arrays made
+//! buildable or moved, when it is a literal type arrays moved (whose text names no path, not even its own), when a
+//! dictionary's marker widens only since arrays, or when an area module's modules are not the ones it declared before
+//! arrays (the arrays extension of Scott's rulings "Earlier lines on earlier text" and "Out of every earlier line").
+//!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): each marker's member code, the hand markers' member modules in the core area, and the prelude; and its first test, that a hand members module at a generated marker's path is refused.
@@ -53,6 +64,8 @@
 //! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): a marker file's constants, optional-and-rest and index lines, and an area module's optional-and-rest and index lines, are derived from the text before promises (`MemberCode::before_promise`), which the eponym carries too; the earlier lines read `earlier`, which no longer holds a member that names a promise; so the class reads and globals stay out of those lines as the doc says.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): takes the three tables as one `Tables` (the key ledger is the third, past clippy's seven arguments otherwise); places the event maps after the dependencies, renders their files, `events.rs` and each keyed target's `ListenTarget` impl, with their revision lines; its three tests pass an empty ledger, and no expected value changes.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): places the tag maps of the lookup order with the event maps, and renders their files and `tags.rs`; a test of an area module whose eponym has a keyed member, appended LAST.
+//! - 2026-11-26T14:54:44Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): the dictionaries only arrays made buildable are NEW with them; the placement before arrays is kept, so a move arrays made counts for the arrays line and not the literal enums line; every line but the arrays line reads a file as the mechanisms before arrays left it, and an area module's earlier lines the dictionaries and literal types it declared before them; each file carries the `array_line`; the existing tests' files name no array and no expected value changed; the arrays test, appended LAST.
+//! - 2026-11-27T12:04:41Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Apply rule 5"): a literal type the arrays mechanism moved to another area carries the `array_line` through `render_literal_enum_doc`'s `later`, given its own path, since its text names none; the arrays test's source gains `Kind`, a literal type only the dictionary arrays made buildable refers to, which moves from the core to `html` and carries the line.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -131,6 +144,8 @@ pub fn area_files(
       .map(|name| (name.clone(), (name.clone(), std::option::Option::None))),
   );
   let dictionaries = crate::buildable_dictionaries::buildable_dictionaries(dom, &known);
+  // The dictionaries only arrays made buildable: each file is new with them, as is every member that names one.
+  let born = crate::array_born_dictionaries::array_born_dictionaries(dom, &known, &dictionaries);
   // The dictionaries as they were without the literal types: one the literal types made buildable, or moved to
   // another area, changed every file that names it, which then carries the literal enums line.
   let before = crate::buildable_dictionaries::buildable_dictionaries(dom, &place(&paths, &placed));
@@ -146,6 +161,16 @@ pub fn area_files(
   // want of a referrer has no say in a literal type's area either (Scott's ruling "Apply rule 5").
   let placeable: std::collections::BTreeSet<std::string::String> =
     dictionaries.union(&literal_names).cloned().collect();
+  // The dictionaries and literal types as they were placed before arrays: one arrays made buildable, or moved to
+  // another area, changed every file that names it, which then carries the arrays line.
+  let literal_areas = crate::dictionary_areas::dictionary_areas(
+    dom,
+    lines,
+    &placeable.difference(&born).cloned().collect(),
+    &placed,
+    &hand,
+    core.as_deref().unwrap_or_default(),
+  );
   for (name, area) in crate::dictionary_areas::dictionary_areas(
     dom,
     lines,
@@ -172,8 +197,14 @@ pub fn area_files(
       dictionaries
         .iter()
         .filter(|name| before_areas.get(*name) != placed.get(*name))
+        .filter(|name| before_areas.get(*name) != literal_areas.get(*name))
         .filter_map(|name| paths.get(name).cloned()),
     )
+    .collect();
+  let array_paths: std::vec::Vec<std::string::String> = placeable
+    .iter()
+    .filter(|name| literal_areas.get(*name) != placed.get(*name))
+    .filter_map(|name| paths.get(name).cloned())
     .collect();
   let dependencies = crate::area_dependencies::area_dependencies(dom, table, &placed)?;
   let lookup = crate::tag_lookup::tag_lookup(dom, lines)?;
@@ -222,6 +253,14 @@ pub fn area_files(
   let widening = crate::widening_dictionaries::widening_dictionaries(
     &dictionaries,
     &code.items,
+    &literal_paths,
+    &paths,
+  );
+  // The dictionaries that widened before arrays: one that widens only since arrays carries the arrays line, not the
+  // literal enums line.
+  let widened_before = crate::widening_dictionaries::widening_dictionaries(
+    &dictionaries.difference(&born).cloned().collect(),
+    &code.before_arrays,
     &literal_paths,
     &paths,
   );
@@ -310,9 +349,20 @@ pub fn area_files(
           .get(*name)
           .map(std::string::String::as_str)
           .unwrap_or_default();
+      let early = text(code.before_arrays.get(*name))
+        + code
+          .class_and_global_before_arrays
+          .get(*name)
+          .map(std::string::String::as_str)
+          .unwrap_or_default()
+        + code
+          .targets
+          .get(*name)
+          .map(std::string::String::as_str)
+          .unwrap_or_default();
       let file = crate::fold_member_name::fold_member_name(name);
       if file == module {
-        eponym = std::option::Option::Some((whole, earlier, prior));
+        eponym = std::option::Option::Some((whole, earlier, prior, early));
         altered |= earlier_members.is_some();
         continue;
       }
@@ -324,18 +374,41 @@ pub fn area_files(
         .unwrap_or_default();
       let later = std::string::String::from(crate::assignable_line::assignable_line(&earlier))
         + crate::function_line::function_line(&earlier);
+      let widened = widening.contains(*name) && !widened_before.contains(*name);
+      // Every revision line but the arrays line reads the file, and whether its marker widens, as the mechanisms
+      // before arrays left them, and the file holds it all (the arrays extension of Scott's rulings "Earlier lines on
+      // earlier text" and "Out of every earlier line").
+      let (whole, all, widening) = (early, whole, &widened_before);
       own_files.push((
         std::format!("src/rust/dom/{module}/{file}.rs"),
         if literals.contains_key(*name) {
-          crate::render_literal_enum_doc::render_literal_enum_doc(name, &rust, line)
+          crate::render_literal_enum_doc::render_literal_enum_doc(
+            name,
+            &rust,
+            line,
+            crate::array_line::array_line(
+              paths.get(*name).map(std::string::String::as_str).unwrap_or_default(),
+              &array_paths,
+              false,
+            ),
+          )
         } else if keys.maps.contains_key(*name) {
           crate::render_map_doc::render_map_doc(name, &rust, line, lookup.contains(*name))
+        } else if born.contains(*name) {
+          crate::render_dictionary_doc::render_dictionary_doc(
+            name,
+            &rust,
+            line,
+            "",
+            "//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings \"Make it NonNull\", \"New TsReadonlyArray<T>\" and \"Exact element only\"): NEW, generated: a dictionary a script can build now that its members' arrays map, with its reads and its builder.\n",
+          )
         } else if dictionaries.contains(*name) && !before.contains(*name) {
           crate::render_dictionary_doc::render_dictionary_doc(
             name,
             &rust,
             line,
-            crate::promise_line::promise_line(&items),
+            &(std::string::String::from(crate::promise_line::promise_line(&whole))
+              + crate::array_line::array_line(&all, &array_paths, widened)),
             "//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings \"Enum is the marker\" and \"N prefix, Empty\"): NEW, generated: a dictionary a script can build now that its members' literal types map, with its reads and its builder.\n",
           )
         } else if dictionaries.contains(*name) {
@@ -345,11 +418,12 @@ pub fn area_files(
             line,
             &(std::string::String::from("//! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling \"Plan's builder\"): its builder, `new` and a setter per optional member, generated.\n")
               + crate::literal_enum_line::literal_enum_line(
-                &items,
+                &whole,
                 &literal_enum_paths,
                 widening.contains(*name),
               )
-              + crate::promise_line::promise_line(&items)),
+              + crate::promise_line::promise_line(&whole)
+              + crate::array_line::array_line(&all, &array_paths, widened)),
             "//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings \"Plan's builder\", \"Read trait\", \"Extends edges\" and \"Skip unmapped\"): NEW, generated.\n",
           )
         } else {
@@ -368,9 +442,10 @@ pub fn area_files(
               + crate::class_read_line::class_read_line(&whole)
               + crate::global_line::global_line(&whole)
               + crate::listen_line::listen_line(&whole)
-              + crate::tag_line::tag_line(&whole)),
+              + crate::tag_line::tag_line(&whole)
+              + crate::array_line::array_line(&all, &array_paths, false)),
           )
-        } + &whole,
+        } + &all,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names
@@ -395,9 +470,17 @@ pub fn area_files(
         altered = true;
       }
     }
-    let (eponym_items, eponym_earlier, eponym_prior) = eponym
+    // The later lines read the eponym as the mechanisms before arrays left it, and the arrays line all of it.
+    let (eponym_whole, eponym_earlier, eponym_prior, eponym_items) = eponym
       .as_ref()
-      .map(|(items, earlier, prior)| (items.as_str(), earlier.as_str(), prior.as_str()))
+      .map(|(whole, earlier, prior, early)| {
+        (
+          whole.as_str(),
+          earlier.as_str(),
+          prior.as_str(),
+          early.as_str(),
+        )
+      })
       .unwrap_or_default();
     let map_listing: std::string::String = names
       .iter()
@@ -405,7 +488,19 @@ pub fn area_files(
       .filter_map(|name| paths.get(*name))
       .map(|path| path.clone() + "\n")
       .collect();
-    let listing: std::string::String = names
+    // The dictionaries and literal types the area declared before arrays, which the earlier lines read: arrays
+    // reshaped its modules when they are not the ones it declares now.
+    let early_names: std::vec::Vec<&std::string::String> = literal_areas
+      .iter()
+      .filter(|(_, at)| *at == area)
+      .map(|(name, _)| name)
+      .collect();
+    let reshaped = names
+      .iter()
+      .copied()
+      .filter(|name| placeable.contains(*name))
+      .ne(early_names.iter().copied());
+    let listing: std::string::String = early_names
       .iter()
       .filter(|name| dictionaries.contains(**name) || literals.contains_key(**name))
       .filter_map(|name| paths.get(*name))
@@ -417,7 +512,7 @@ pub fn area_files(
       crate::render_area_module::render_area_module(
         area,
         &own_modules,
-        eponym.as_ref().map(|(items, _, _)| items.as_str()),
+        eponym.as_ref().map(|(items, _, _, _)| items.as_str()),
         altered,
         &(std::string::String::from(crate::assignable_line::assignable_line(eponym_earlier))
           + crate::function_line::function_line(eponym_earlier)
@@ -430,7 +525,8 @@ pub fn area_files(
           + crate::global_line::global_line(eponym_items)
           + crate::key_map_line::key_map_line(&map_listing, &map_paths)
           + crate::listen_line::listen_line(eponym_items)
-          + crate::tag_line::tag_line(eponym_items)),
+          + crate::tag_line::tag_line(eponym_items)
+          + crate::array_line::array_line(eponym_whole, &array_paths, reshaped)),
       ),
     ));
     files.extend(own_files);
@@ -804,5 +900,176 @@ mod tests {
     );
     let a = file("src/rust/dom/core/a.rs");
     std::assert!(!a.is_empty() && !a.contains(tag), "{a}");
+  }
+
+  #[test]
+  fn what_arrays_changed_claims_the_arrays_line_and_no_earlier_one() {
+    // Test: `Cache` (core, line 8), whose one member gives a promise of a readonly array, has the arrays line alone: no
+    // (c)-2 members or promise line. `Probe` (core, line 9), whose first static is a readonly array, has the (c)-2
+    // members line and the arrays line, and no class reads line. `Device` (html, line 15), whose `make` takes `Born`,
+    // which only arrays made buildable, has the (c)-2 members line and the arrays line, and no (c)-3 or dictionaries
+    // line. The area module of `html`, whose eponym `Html` takes `Born` and gives a promise of an array, and which now
+    // declares `born` and `entry`, has the (c)-2 members line and the arrays line, and no promise, dictionaries or
+    // literal enums line. `Born` (html), which needs an array and a literal type, has the arrays NEW line alone.
+    // `Entry`, which only `Born` refers to, moved from the core to `html` and has its two dictionary lines and the
+    // arrays line, and no literal enums line; the core's area module, which no longer declares it, keeps its
+    // dictionaries and literal enums lines and adds the arrays line. `Inner` and `Opts`, which gain array setters, and
+    // `Outer`, which widens only through `Inner`'s array of the literal type `Mode`, have their two dictionary lines
+    // and the arrays line, and no literal enums line; `Picked`, which the literal types made buildable, has its literal
+    // enums NEW line and the arrays line. `Kind`, a literal type only `Born` refers to, moved from the core to `html`
+    // and has its literal enums NEW line and the arrays line, though its text names no path.
+    // Justification: every file the arrays mechanism changed must say so, by an array it names, a dictionary arrays
+    // made buildable or moved, a widening only arrays turned on, or a module list arrays reshaped; and no line of an
+    // earlier mechanism may be derived from what arrays generated or moved (the arrays extension of Scott's rulings
+    // "Earlier lines on earlier text" and "Out of every earlier line").
+    let source = "interface Entry { id: string; }\ninterface Born { list: string[]; entry: Entry; mode: Mode; kind: Kind; }\ninterface Inner { modes?: Mode[]; }\ninterface Outer { inner?: Inner; }\ninterface Opts { quick?: boolean; names?: string[]; }\ninterface Picked { mode: Mode; names?: string[]; }\ntype Mode = \"a\" | \"b\";\ninterface Cache { keys(): Promise<ReadonlyArray<string>>; }\ninterface Probe { readonly id: string; }\ndeclare var Probe: {\n    prototype: Probe;\n    new(): Probe;\n    readonly kinds: ReadonlyArray<string>;\n};\ninterface Device { readonly id: string; make(born: Born): void; }\ninterface Html { readonly id: string; build(born: Born): void; keys(): Promise<string[]>; }\ntype Kind = \"x\" | \"y\";\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let table = match crate::read_area_table::read_area_table(
+      "[[area]]\nname = \"core\"\nnames = [\"Cache\", \"Probe\"]\n\n[[area]]\nname = \"html\"\nnames = [\"Device\", \"Html\"]\n",
+    ) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let rust_names = [
+      "Entry", "Born", "Inner", "Outer", "Opts", "Picked", "Mode", "Cache", "Probe", "Device",
+      "Html", "Kind",
+    ]
+    .into_iter()
+    .map(|lib| {
+      (
+        std::string::String::from(lib),
+        std::string::String::from(lib),
+      )
+    })
+    .collect();
+    let lines: std::vec::Vec<&str> = source.lines().collect();
+    let generated = match super::area_files(
+      &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),
+      &dom,
+      &lines,
+      &crate::hand_surface::HandSurface::default(),
+      &rust_names,
+      &crate::tables::Tables {
+        areas: &table,
+        exclusions: &exclusions,
+        keys: &crate::key_ledger::KeyLedger::default(),
+      },
+    ) {
+      std::result::Result::Ok(generated) => generated,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let file = |path: &str| {
+      generated
+        .files
+        .iter()
+        .find(|(written, _)| written == path)
+        .map(|(_, text)| text.clone())
+        .unwrap_or_default()
+    };
+    let history = |text: &str| -> std::vec::Vec<std::string::String> {
+      text
+        .lines()
+        .filter(|line| line.starts_with("//! - "))
+        .map(|line| std::string::String::from(line) + "\n")
+        .collect()
+    };
+    let array = crate::array_line::array_line("crate::rust::ts_array::TsArray<", &[], false);
+    for (path, lib, line, members, named) in [
+      ("src/rust/dom/core/cache.rs", "Cache", 8, false, "fn keys("),
+      (
+        "src/rust/dom/core/probe.rs",
+        "Probe",
+        9,
+        true,
+        "pub fn kinds(",
+      ),
+      (
+        "src/rust/dom/html/device.rs",
+        "Device",
+        15,
+        true,
+        "fn make<",
+      ),
+    ] {
+      let text = file(path);
+      std::assert!(
+        text.starts_with(&crate::render_marker_doc::render_marker_doc(
+          lib, lib, line, members, array,
+        )) && text.contains(named),
+        "{text}"
+      );
+    }
+    let html = file("src/rust/dom/html.rs");
+    std::assert!(
+      html.starts_with(&crate::render_area_module::render_area_module(
+        "html",
+        &[],
+        std::option::Option::None,
+        true,
+        array,
+      )) && html.contains("pub mod born;")
+        && html.contains("pub mod entry;")
+        && html.contains("fn build<")
+        && html.contains("fn keys("),
+      "{html}"
+    );
+    let core = file("src/rust/dom/core.rs");
+    let named = [std::string::String::from("named")];
+    std::assert!(
+      core.starts_with(&crate::render_area_module::render_area_module(
+        "core",
+        &[],
+        std::option::Option::None,
+        false,
+        &(std::string::String::from(crate::dictionary_line::dictionary_line("named", &named))
+          + crate::literal_enum_line::literal_enum_line("named", &named, false)
+          + array),
+      )) && !core.contains("pub mod entry;"),
+      "{core}"
+    );
+    let born = history(&file("src/rust/dom/html/born.rs"));
+    std::assert!(
+      born.len() == 1
+        && born[0].contains("TW-7 (c) arrays,")
+        && born[0].contains("): NEW, generated"),
+      "{born:?}"
+    );
+    std::assert!(file("src/rust/dom/core/entry.rs").is_empty());
+    for path in [
+      "src/rust/dom/html/entry.rs",
+      "src/rust/dom/core/inner.rs",
+      "src/rust/dom/core/opts.rs",
+      "src/rust/dom/core/outer.rs",
+    ] {
+      let lines = history(&file(path));
+      std::assert!(
+        lines.len() == 3
+          && lines[0].contains("TW-7 (c) dictionaries, on")
+          && lines[1].contains("its builder")
+          && lines[2] == array,
+        "{path}: {lines:?}"
+      );
+    }
+    let picked = history(&file("src/rust/dom/core/picked.rs"));
+    std::assert!(
+      picked.len() == 2 && picked[0].contains("TW-7 (c) literal enums,") && picked[1] == array,
+      "{picked:?}"
+    );
+    std::assert!(file("src/rust/dom/core/kind.rs").is_empty());
+    let kind = history(&file("src/rust/dom/html/kind.rs"));
+    std::assert!(
+      kind.len() == 2
+        && kind[0].contains("TW-7 (c) literal enums,")
+        && kind[0].contains("): NEW, generated")
+        && kind[1] == array,
+      "{kind:?}"
+    );
   }
 }

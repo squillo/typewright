@@ -12,6 +12,7 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `RTCPeerConnection`.
 #[derive(Debug)]
@@ -447,6 +448,26 @@ pub trait RtcPeerConnectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_configuration::RtcConfiguration>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getReceivers()` (lib.dom.d.ts line 29559).
+  fn get_receivers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::webrtc::rtc_rtp_receiver::RtcRtpReceiver>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getSenders()` (lib.dom.d.ts line 29565).
+  fn get_senders(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::webrtc::rtc_rtp_sender::RtcRtpSender>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getStats(selector?)` (lib.dom.d.ts line 29571).
   #[cfg(feature = "dom-media")]
   fn get_stats<
@@ -463,6 +484,18 @@ pub trait RtcPeerConnectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::promise::Promise<crate::rust::dom::webrtc::rtc_stats_report::RtcStatsReport>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getTransceivers()` (lib.dom.d.ts line 29577).
+  fn get_transceivers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::webrtc::rtc_rtp_transceiver::RtcRtpTransceiver,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -952,6 +985,28 @@ impl<
   > {
     self.call_method("getConfiguration", std::vec::Vec::new(), &[])
   }
+  fn get_receivers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::webrtc::rtc_rtp_receiver::RtcRtpReceiver>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getReceivers", std::vec::Vec::new(), &[])
+  }
+  fn get_senders(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::webrtc::rtc_rtp_sender::RtcRtpSender>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getSenders", std::vec::Vec::new(), &[])
+  }
   #[cfg(feature = "dom-media")]
   fn get_stats<
     O0: crate::rust::optional_arg::OptionalArg<
@@ -976,6 +1031,19 @@ impl<
       &[],
       [crate::rust::optional_parts::OptionalParts::parts(selector)],
     )
+  }
+  fn get_transceivers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::webrtc::rtc_rtp_transceiver::RtcRtpTransceiver,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getTransceivers", std::vec::Vec::new(), &[])
   }
   fn remove_track<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::webrtc::rtc_rtp_sender::RtcRtpSender>,

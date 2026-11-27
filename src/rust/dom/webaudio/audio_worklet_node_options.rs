@@ -7,6 +7,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `AudioWorkletNodeOptions`.
 #[derive(Debug)]
@@ -56,6 +57,18 @@ pub trait AudioWorkletNodeOptionsMembers<'s>: crate::rust::member_seal::MemberSe
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.outputChannelCount` (lib.dom.d.ts line 208).
+  fn output_channel_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_number::TsNumber>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -86,6 +99,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("numberOfOutputs")
+  }
+  fn output_channel_count(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_number::TsNumber>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("outputChannelCount")
   }
 }
 
@@ -148,5 +174,16 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(4, "numberOfOutputs", value)
+  }
+  /// Sets `outputChannelCount` (lib.dom.d.ts line 208).
+  pub fn output_channel_count<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(5, "outputChannelCount", value)
   }
 }

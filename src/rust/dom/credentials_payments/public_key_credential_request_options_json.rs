@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `PublicKeyCredentialRequestOptionsJSON`.
 #[derive(Debug)]
@@ -28,6 +29,8 @@ impl crate::rust::non_null::NonNull for PublicKeyCredentialRequestOptionsJson {}
 pub trait PublicKeyCredentialRequestOptionsJsonMembers<'s>:
   crate::rust::member_seal::MemberSeal
 {
+  /// `self.allowCredentials` (lib.dom.d.ts line 2071).
+  fn allow_credentials(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::ts_array::TsArray<crate::rust::dom::credentials_payments::public_key_credential_descriptor_json::PublicKeyCredentialDescriptorJson>>>, crate::error::build_error::BuildError>;
   /// `self.challenge` (lib.dom.d.ts line 2072).
   fn challenge(
     &self,
@@ -37,6 +40,18 @@ pub trait PublicKeyCredentialRequestOptionsJsonMembers<'s>:
   >;
   /// `self.extensions` (lib.dom.d.ts line 2073).
   fn extensions(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::dom::credentials_payments::authentication_extensions_client_inputs_json::AuthenticationExtensionsClientInputsJson>>, crate::error::build_error::BuildError>;
+  /// `self.hints` (lib.dom.d.ts line 2074).
+  fn hints(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.rpId` (lib.dom.d.ts line 2075).
   fn rp_id(
     &self,
@@ -70,11 +85,17 @@ pub trait PublicKeyCredentialRequestOptionsJsonMembers<'s>:
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::credentials_payments::public_key_credential_request_options_json::PublicKeyCredentialRequestOptionsJson>> PublicKeyCredentialRequestOptionsJsonMembers<'s> for crate::rust::ex::Ex<'s, I> {
+fn allow_credentials(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::ts_array::TsArray<crate::rust::dom::credentials_payments::public_key_credential_descriptor_json::PublicKeyCredentialDescriptorJson>>>, crate::error::build_error::BuildError> {
+self.read_member("allowCredentials")
+}
 fn challenge(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>, crate::error::build_error::BuildError> {
 self.read_member("challenge")
 }
 fn extensions(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::dom::credentials_payments::authentication_extensions_client_inputs_json::AuthenticationExtensionsClientInputsJson>>, crate::error::build_error::BuildError> {
 self.read_member("extensions")
+}
+fn hints(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>>>, crate::error::build_error::BuildError> {
+self.read_member("hints")
 }
 fn rp_id(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>>, crate::error::build_error::BuildError> {
 self.read_member("rpId")
@@ -95,9 +116,17 @@ impl crate::rust::dom::credentials_payments::public_key_credential_request_optio
 }
 
 impl<'s> crate::rust::dictionary::Dictionary<'s, crate::rust::dom::credentials_payments::public_key_credential_request_options_json::PublicKeyCredentialRequestOptionsJson> {
+  /// Sets `allowCredentials` (lib.dom.d.ts line 2071).
+  pub fn allow_credentials<V: crate::rust::assignable::Assignable<crate::rust::ts_array::TsArray<crate::rust::dom::credentials_payments::public_key_credential_descriptor_json::PublicKeyCredentialDescriptorJson>>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {
+    self.member(0, "allowCredentials", value)
+  }
   /// Sets `extensions` (lib.dom.d.ts line 2073).
   pub fn extensions<V: crate::rust::assignable::Assignable<crate::rust::dom::credentials_payments::authentication_extensions_client_inputs_json::AuthenticationExtensionsClientInputsJson>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {
     self.member(2, "extensions", value)
+  }
+  /// Sets `hints` (lib.dom.d.ts line 2074).
+  pub fn hints<V: crate::rust::assignable::Assignable<crate::rust::ts_array::TsArray<crate::rust::ts_string::TsString>>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {
+    self.member(3, "hints", value)
   }
   /// Sets `rpId` (lib.dom.d.ts line 2075).
   pub fn rp_id<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {

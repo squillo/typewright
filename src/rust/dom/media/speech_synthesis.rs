@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `SpeechSynthesis`.
 #[derive(Debug)]
@@ -94,6 +95,18 @@ pub trait SpeechSynthesisMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getVoices()` (lib.dom.d.ts line 35673).
+  fn get_voices(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::media::speech_synthesis_voice::SpeechSynthesisVoice,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.pause()` (lib.dom.d.ts line 35679).
@@ -188,6 +201,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("cancel", std::vec::Vec::new(), &[])
+  }
+  fn get_voices(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::media::speech_synthesis_voice::SpeechSynthesisVoice,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getVoices", std::vec::Vec::new(), &[])
   }
   fn pause(
     &self,

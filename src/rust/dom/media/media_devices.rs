@@ -10,6 +10,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `MediaDevices`.
 #[derive(Debug)]
@@ -70,6 +71,18 @@ pub trait MediaDevicesMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.enumerateDevices()` (lib.dom.d.ts line 23851).
+  fn enumerate_devices(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::media_device_info::MediaDeviceInfo>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getDisplayMedia(options?)` (lib.dom.d.ts line 23857).
   fn get_display_media<
     O0: crate::rust::optional_arg::OptionalArg<
@@ -144,6 +157,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::media::media_devices
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "ondevicechange", value)
+  }
+  fn enumerate_devices(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::media_device_info::MediaDeviceInfo>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("enumerateDevices", std::vec::Vec::new(), &[])
   }
   fn get_display_media<
     O0: crate::rust::optional_arg::OptionalArg<

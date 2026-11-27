@@ -951,3 +951,45 @@ DG977-in-worker-is-checked-against-lib-dom	dom-gen/src/check_dom_interfaces.rs	w
 DG978-the-in-worker-fact-has-another-name	dom-gen/src/check_dom_interfaces.rs	"in_worker",	"has_class",	1	-
 DG979-in-worker-reads-has-class	dom-gen/src/check_dom_interfaces.rs	if let std::option::Option::Some(in_worker) = interface.in_worker {	if let std::option::Option::Some(in_worker) = interface.has_class {	1	-
 DG980-the-agreement-hands-lib-dom-as-the-worker	dom-gen/src/check_agreement.rs	    worker,	    declarations,	1	-
+DG981-names-array-misses-ts-array	dom-gen/src/names_array.rs	text.contains("crate::rust::ts_array::TsArray<")	false	1	-
+DG982-names-array-misses-ts-readonly-array	dom-gen/src/names_array.rs	text.contains("crate::rust::ts_readonly_array::TsReadonlyArray<")	false	1	-
+DG983-an-array-maps-to-nothing	dom-gen/src/map_type.rs	crate::map_array::map_array(dom, places, "ts_array::TsArray", element)	std::option::Option::None	1	-
+DG984-readonly-array-has-no-arm	dom-gen/src/map_type.rs	if name == "ReadonlyArray" =>	if name == "ReadonlyArrayX" =>	1	-
+DG985-readonly-array-takes-any-arguments	dom-gen/src/map_type.rs	[element] => {	[element, ..] => {	1	-
+DG986-a-nullable-element-maps	dom-gen/src/map_array.rs	.filter(|element| !element.nullable)	.filter(|_| true)	1	-
+DG987-an-array-is-nullable	dom-gen/src/map_array.rs	      nullable: false,	      nullable: true,	1	-
+DG988-a-member-naming-an-array-is-before-arrays	dom-gen/src/generated_member.rs	!crate::names_array::names_array(&signature)	true	1	-
+DG989-a-member-naming-a-born-dictionary-is-before-arrays	dom-gen/src/generated_member.rs	&& !born.iter().any(|path| signature.contains(path.as_str()))	&& true	1	-
+DG990-a-global-naming-an-array-is-before-arrays	dom-gen/src/global_member.rs	!crate::names_array::names_array(&method)	true	1	-
+DG991-a-global-naming-a-born-dictionary-is-before-arrays	dom-gen/src/global_member.rs	&& !born.iter().any(|path| method.contains(path.as_str()))	&& true	1	-
+DG992-the-array-line-misses-an-array	dom-gen/src/array_line.rs	if crate::names_array::names_array(text)	if false	1	-
+DG993-the-array-line-misses-a-born-dictionary	dom-gen/src/array_line.rs	|| born.iter().any(|path| text.contains(path.as_str()))	|| false	1	-
+DG994-the-array-line-misses-a-widening	dom-gen/src/array_line.rs	|| widens	|| false	1	-
+DG995-a-dictionarys-own-place-makes-it-buildable	dom-gen/src/array_born_dictionaries.rs	.filter(|(name, _)| !dictionaries.contains(*name))	.filter(|_| true)	1	-
+DG996-an-array-counts-before-arrays	dom-gen/src/array_born_dictionaries.rs	.is_some_and(|mapped| !crate::names_array::names_array(&mapped.rust))	.is_some()	1	-
+DG997-an-optional-array-counts	dom-gen/src/array_born_dictionaries.rs	.filter(|(_, _, optional)| !optional)	.filter(|_| true)	1	-
+DG998-a-joiner-is-not-known	dom-gen/src/array_born_dictionaries.rs	known.insert(name.clone(), (name.clone(), std::option::Option::None));	known.remove(name);	1	-
+DG999-the-born-are-the-buildable-before	dom-gen/src/array_born_dictionaries.rs	return dictionaries.difference(&before).cloned().collect();	return before;	1	-
+DG1000-an-owners-view-keeps-an-array-member	dom-gen/src/member_files.rs	!born.contains(*owner) && member.before_arrays(&born_paths)	!born.contains(*owner)	1	-
+DG1001-a-born-owners-view-keeps-its-members	dom-gen/src/member_files.rs	!born.contains(*owner) && member.before_arrays(&born_paths)	member.before_arrays(&born_paths)	1	-
+DG1002-a-born-markers-shared-view-is-kept	dom-gen/src/member_files.rs	if early && born.contains(*marker) {	if false {	1	-
+DG1003-a-shared-view-keeps-an-array-member	dom-gen/src/member_files.rs	!early || member.before_arrays(&born_paths)	true	1	-
+DG1004-the-early-builder-keeps-array-setters	dom-gen/src/member_files.rs	std::option::Option::Some(born_paths.as_slice()),	std::option::Option::None,	1	-
+DG1005-a-born-dictionarys-builder-is-in-the-views	dom-gen/src/member_files.rs	if born.contains(owner) {	if false {	1	-
+DG1006-a-class-read-view-keeps-an-array	dom-gen/src/member_files.rs	.filter(|(member, _)| member.before_arrays(&born_paths))	.filter(|_| true)	1	-
+DG1007-a-global-view-keeps-an-array	dom-gen/src/member_files.rs	.filter(|(member, _)| member.before_arrays(&born_paths))	.filter(|_| true)	2	-
+DG1008-a-hand-files-lines-read-every-item	dom-gen/src/member_files.rs	let (items, all) = (early, items);	let (items, all) = (items.clone(), items);	1	-
+DG1009-a-hand-files-array-line-reads-the-early-items	dom-gen/src/member_files.rs	crate::array_line::array_line(&all, &born_paths, false)	crate::array_line::array_line(&items, &born_paths, false)	1	-
+DG1010-a-born-dictionary-is-not-new-with-arrays	dom-gen/src/area_files.rs	} else if born.contains(*name) {	} else if false {	1	-
+DG1011-the-placement-before-arrays-places-the-born	dom-gen/src/area_files.rs	&placeable.difference(&born).cloned().collect(),	&placeable,	1	-
+DG1012-a-move-by-arrays-counts-for-literal-enums	dom-gen/src/area_files.rs	.filter(|name| before_areas.get(*name) != literal_areas.get(*name))	.filter(|_| true)	1	-
+DG1013-no-move-counts-for-arrays	dom-gen/src/area_files.rs	.filter(|name| literal_areas.get(*name) != placed.get(*name))	.filter(|_| false)	1	-
+DG1014-no-dictionary-widens-only-since-arrays	dom-gen/src/area_files.rs	let widened = widening.contains(*name) && !widened_before.contains(*name);	let widened = false;	1	-
+DG1015-a-files-earlier-lines-read-every-item	dom-gen/src/area_files.rs	(early, whole, &widened_before)	(whole.clone(), whole, &widened_before)	1	-
+DG1016-a-files-literal-enums-line-reads-every-widening	dom-gen/src/area_files.rs	(early, whole, &widened_before)	(early, whole, &widening)	1	-
+DG1017-widened-before-reads-every-item	dom-gen/src/area_files.rs	    &code.before_arrays,	    &code.items,	1	-
+DG1018-an-area-modules-earlier-lines-read-every-name	dom-gen/src/area_files.rs	let listing: std::string::String = early_names	let listing: std::string::String = names	1	-
+DG1019-an-area-module-is-reshaped-by-any-module	dom-gen/src/area_files.rs	.filter(|name| placeable.contains(*name))	.filter(|_| true)	1	-
+DG1020-an-area-modules-later-lines-read-every-item	dom-gen/src/area_files.rs	let (eponym_whole, eponym_earlier, eponym_prior, eponym_items) = eponym	let (eponym_items, eponym_earlier, eponym_prior, eponym_whole) = eponym	1	-
+DG1021-a-moved-literal-type-gets-no-arrays-line	dom-gen/src/area_files.rs	paths.get(*name).map(std::string::String::as_str).unwrap_or_default(),	"",	1	-
+DG1022-a-literal-doc-drops-its-later-lines	dom-gen/src/render_literal_enum_doc.rs	generated.\n{later}\n"	generated.\n\n"	1	-

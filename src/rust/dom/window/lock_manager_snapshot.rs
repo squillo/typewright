@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `LockManagerSnapshot`.
 #[derive(Debug)]
@@ -19,13 +20,111 @@ impl crate::rust::ty::Ty for LockManagerSnapshot {
       crate::domain::ts_module::lib_type::LibType::LockManagerSnapshot,
     ))
   }
+
+  fn widens() -> bool {
+    true
+  }
 }
 
 impl crate::rust::non_null::NonNull for LockManagerSnapshot {}
+
+/// The generated members of `LockManagerSnapshot`, for every value whose type extends it. Call one by its full path
+/// (`LockManagerSnapshotMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait LockManagerSnapshotMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.held` (lib.dom.d.ts line 1415).
+  fn held(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::window::lock_info::LockInfo>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.pending` (lib.dom.d.ts line 1416).
+  fn pending(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::window::lock_info::LockInfo>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::window::lock_manager_snapshot::LockManagerSnapshot,
+    >,
+> LockManagerSnapshotMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn held(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::window::lock_info::LockInfo>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("held")
+  }
+  fn pending(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::window::lock_info::LockInfo>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("pending")
+  }
+}
 
 impl crate::rust::dom::window::lock_manager_snapshot::LockManagerSnapshot {
   /// A new `LockManagerSnapshot` from its required members, the parameters in declaration order (lib.dom.d.ts line 1414). Each setter adds an optional member, and `build` gives the value.
   pub fn new<'s>() -> crate::rust::dictionary::Dictionary<'s, Self> {
     crate::rust::dictionary::Dictionary::empty()
+  }
+}
+
+impl<'s>
+  crate::rust::dictionary::Dictionary<
+    's,
+    crate::rust::dom::window::lock_manager_snapshot::LockManagerSnapshot,
+  >
+{
+  /// Sets `held` (lib.dom.d.ts line 1415).
+  pub fn held<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::window::lock_info::LockInfo>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "held", value)
+  }
+  /// Sets `pending` (lib.dom.d.ts line 1416).
+  pub fn pending<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::window::lock_info::LockInfo>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "pending", value)
   }
 }

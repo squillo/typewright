@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): NEW.
+//! - 2026-11-26T14:27:47Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): `before_arrays`, appended LAST: whether a mechanism before arrays generated the global (its method names no array marker and no dictionary only arrays made buildable); its test, appended LAST.
 
 /// A read or a call of one global, with the 1-based line that declares it and whether every place has it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -154,6 +155,15 @@ impl GlobalMember {
       }
     }
   }
+
+  /// Whether a mechanism before arrays already generated it: its method names no array marker (`names_array`) and
+  /// none of the paths `born` of the dictionaries only arrays made buildable, as `GeneratedMember::before_arrays`
+  /// asks of a member.
+  pub fn before_arrays(&self, born: &[std::string::String]) -> bool {
+    let method = self.render(&std::collections::BTreeSet::new());
+    !crate::names_array::names_array(&method)
+      && !born.iter().any(|path| method.contains(path.as_str()))
+  }
 }
 
 /// The doc's words for where a global runs, and the bound its method asks there.
@@ -277,6 +287,43 @@ mod tests {
     std::assert_eq!(
       print.render(&std::collections::BTreeSet::new()),
       "/// `print()`, the global (lib.dom.d.ts line 22), in a place that has the DOM.\npub fn print(&mut self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>, crate::error::build_error::BuildError> where At: crate::rust::has::Has<crate::rust::dom::Dom> {\nself.global_call(\"print\", std::vec::Vec::new(), &[])\n}\n"
+    );
+  }
+
+  #[test]
+  fn a_global_that_names_an_array_or_a_born_dictionary_is_not_before_arrays() {
+    // Test: of the paths born of arrays `[Born]`, a read of `TsReadonlyArray<S>` and a call taking `Born` are not
+    // `before_arrays`; a read of `S` and a call taking `S` and returning `Promise<S>` are.
+    // Justification: the global line of a file is derived from its globals before arrays, so a global the arrays
+    // mechanism made mappable must not count for it, and one an earlier mechanism generated must.
+    let s = std::string::String::from;
+    let born = [s("crate::rust::dom::core::born::Born")];
+    let read = |rust: &str| super::GlobalMember::Read {
+      rust: s("r"),
+      dom: s("r"),
+      ty: ty(rust, &[]),
+      line: 1,
+      everywhere: false,
+    };
+    let call = |parameter: &str, returns: &str| super::GlobalMember::Call {
+      rust: s("c"),
+      dom: s("c"),
+      parameters: std::vec![(s("a"), ty(parameter, &[]))],
+      returns: ty(returns, &[]),
+      line: 1,
+      everywhere: true,
+    };
+    std::assert_eq!(
+      [
+        read("crate::rust::ts_readonly_array::TsReadonlyArray<S>"),
+        call("crate::rust::dom::core::born::Born", "S"),
+        read("S"),
+        call("S", "crate::rust::promise::Promise<S>"),
+      ]
+      .iter()
+      .map(|member| member.before_arrays(&born))
+      .collect::<std::vec::Vec<_>>(),
+      std::vec![false, false, true, true]
     );
   }
 }

@@ -57,6 +57,7 @@
 //! - 2026-11-18T19:40:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "One ambient declaration"): `Var`, `Declare` and `Global` appended last, for the ambient declaration of `trustedTypes`; the test list holds them.
 //! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `UndefinedType` also spells the value `undefined` (`Literal::Undefined`); the token list keeps one token per spelling.
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `Interface` (`interface`), appended LAST, with its spelling and its place in the keyword list the token tests read.
+//! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): `Readonly` (`readonly`), appended LAST, the type operator of `readonly T[]`; the test list holds it.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -235,6 +236,9 @@ pub(crate) enum Token {
   Global,
   /// `interface`, before an interface declaration (`interface_decl::InterfaceDecl`); TypeScript only. Appended last.
   Interface,
+  /// `readonly`, before the element of a readonly array type (`types::TsType::ReadonlyArrayOf`); TypeScript only.
+  /// Appended last.
+  Readonly,
 }
 
 impl Token {
@@ -326,6 +330,7 @@ impl Token {
       Token::Declare => "declare",
       Token::Global => "global",
       Token::Interface => "interface",
+      Token::Readonly => "readonly",
     }
   }
 }
@@ -333,7 +338,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 85] = [
+  const ALL: [super::Token; 86] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -419,6 +424,7 @@ mod tests {
     super::Token::Declare,
     super::Token::Global,
     super::Token::Interface,
+    super::Token::Readonly,
   ];
 
   #[test]

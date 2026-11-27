@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `AbortSignal`.
 #[derive(Debug)]
@@ -149,6 +150,20 @@ impl<'s>
     crate::error::build_error::BuildError,
   > {
     self.call_method("abort", std::vec::Vec::new(), &[])
+  }
+  /// `self.any(signals)` (lib.dom.d.ts line 3422).
+  pub fn any<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::core::abort_signal::AbortSignal>,
+      >,
+  >(
+    &self,
+    signals: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::core::abort_signal::AbortSignal>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("any", std::vec![signals.expr().clone()], signals.refs())
   }
   /// `self.timeout(milliseconds)` (lib.dom.d.ts line 3428).
   pub fn timeout<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(

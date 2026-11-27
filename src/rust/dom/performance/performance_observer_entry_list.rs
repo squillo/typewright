@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `PerformanceObserverEntryList`.
 #[derive(Debug)]
@@ -29,6 +30,120 @@ impl crate::rust::instance_class::InstanceClass for PerformanceObserverEntryList
       crate::domain::ts_module::dom_interface::DomInterface::Lib(
         crate::domain::ts_module::lib_class::LibClass::PerformanceObserverEntryList,
       ),
+    )
+  }
+}
+
+/// The generated members of `PerformanceObserverEntryList`, for every value whose type extends it. Call one by its full path
+/// (`PerformanceObserverEntryListMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PerformanceObserverEntryListMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.getEntries()` (lib.dom.d.ts line 27852).
+  fn get_entries(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getEntriesByName(name, type_?)` (lib.dom.d.ts line 27858).
+  fn get_entries_by_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    type_: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getEntriesByType(type_)` (lib.dom.d.ts line 27864).
+  fn get_entries_by_type<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::performance::performance_observer_entry_list::PerformanceObserverEntryList,
+    >,
+> PerformanceObserverEntryListMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn get_entries(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getEntries", std::vec::Vec::new(), &[])
+  }
+  fn get_entries_by_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    type_: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "getEntriesByName",
+      std::vec![name.expr().clone()],
+      name.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(type_)],
+    )
+  }
+  fn get_entries_by_type<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    type_: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<
+        crate::rust::dom::performance::performance_entry::PerformanceEntry,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getEntriesByType",
+      std::vec![type_.expr().clone()],
+      type_.refs(),
     )
   }
 }

@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-11-23T00:41:38Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Read trait" and "Skip unmapped"): NEW.
+//! - 2026-11-26T14:54:44Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Swap to Missing[]"): the test uses `Missing[]` where it used `string[]` as a type that does not map, since arrays map now; no expected value changed.
 
 /// The reads of the dictionary `owner` of `dom`, in the file's order, given the file's `lines` and `places` (as
 /// `map_type` takes them).
@@ -63,11 +64,11 @@ mod tests {
   #[test]
   fn a_dictionary_offers_reads_only_and_an_optional_member_reads_as_or_undefined() {
     // Test: of the dictionary `Init`, `name` (required) reads as `TsString` and `size` (optional) as
-    // `OrUndefined<TsNumber>`; `node` (optional, `Node | null`), `list` (`string[]`) and the deprecated `old` are not
+    // `OrUndefined<TsNumber>`; `node` (optional, `Node | null`), `list` (`Missing[]`) and the deprecated `old` are not
     // read; a name the file does not declare has no reads.
     // Justification: an optional member may be absent, so reading it as its own type would claim a value that may not
     // be there; a nullable one would need `OrUndefined` of a nullable, which no marker spells.
-    let source = "interface Init {\n    name: string;\n    size?: number;\n    node?: Node | null;\n    list?: string[];\n    /** @deprecated */\n    old?: string;\n}\ntype Gap = string;\ninterface Node { a: string; }\n";
+    let source = "interface Init {\n    name: string;\n    size?: number;\n    node?: Node | null;\n    list?: Missing[];\n    /** @deprecated */\n    old?: string;\n}\ntype Gap = string;\ninterface Node { a: string; }\n";
     let dom = match crate::parse_declarations::parse_declarations(source) {
       std::result::Result::Ok(dom) => dom,
       std::result::Result::Err(error) => std::panic!("{error}"),

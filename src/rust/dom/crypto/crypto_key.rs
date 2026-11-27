@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `CryptoKey`.
 #[derive(Debug)]
@@ -60,6 +61,16 @@ pub trait CryptoKeyMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::crypto::key_type::KeyType>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.usages` (lib.dom.d.ts line 11218).
+  fn usages(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::crypto::key_usage::KeyUsage>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::crypto::crypto_key::CryptoKey>>
@@ -88,5 +99,16 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::crypto::crypto_key::
     crate::error::build_error::BuildError,
   > {
     self.read_member("type")
+  }
+  fn usages(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::ts_array::TsArray<crate::rust::dom::crypto::key_usage::KeyUsage>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("usages")
   }
 }

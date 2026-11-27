@@ -7,6 +7,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `RTCRtpTransceiverInit`.
 #[derive(Debug)]
@@ -43,6 +44,33 @@ pub trait RtcRtpTransceiverInitMembers<'s>: crate::rust::member_seal::MemberSeal
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.sendEncodings` (lib.dom.d.ts line 2430).
+  fn send_encodings(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::webrtc::rtc_rtp_encoding_parameters::RtcRtpEncodingParameters,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.streams` (lib.dom.d.ts line 2431).
+  #[cfg(feature = "dom-media")]
+  fn streams(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream::MediaStream>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -64,6 +92,35 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("direction")
+  }
+  fn send_encodings(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::webrtc::rtc_rtp_encoding_parameters::RtcRtpEncodingParameters,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("sendEncodings")
+  }
+  #[cfg(feature = "dom-media")]
+  fn streams(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream::MediaStream>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("streams")
   }
 }
 
@@ -90,5 +147,30 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(0, "direction", value)
+  }
+  /// Sets `sendEncodings` (lib.dom.d.ts line 2430).
+  pub fn send_encodings<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::webrtc::rtc_rtp_encoding_parameters::RtcRtpEncodingParameters,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "sendEncodings", value)
+  }
+  /// Sets `streams` (lib.dom.d.ts line 2431).
+  #[cfg(feature = "dom-media")]
+  pub fn streams<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::media::media_stream::MediaStream>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "streams", value)
   }
 }

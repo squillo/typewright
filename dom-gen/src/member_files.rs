@@ -41,6 +41,15 @@
 //! (`tag_lookup`) is passed to each owner's members, for the keyed ones. Neither a keyed member nor a
 //! `ListenTarget` impl is in `earlier` or `before_promise`, so no earlier line is derived from them.
 //!
+//! Each owner's items are rendered once more as the mechanisms before arrays left them, into
+//! `MemberCode::before_arrays`: without the members that name an array marker or a dictionary only arrays made
+//! buildable (`GeneratedMember::before_arrays`, `array_born_dictionaries`), without anything of such a dictionary's
+//! own, and with every other builder as it was before arrays (no setter only arrays made mappable). `earlier` and
+//! `before_promise` leave the same out, and the class reads and globals are rendered the same way into
+//! `MemberCode::class_and_global_before_arrays`. A hand members file's Promise, globals, listen and tag lines are
+//! derived from that text, and only the `array_line` from all of it (the arrays extension of Scott's rulings
+//! "Earlier lines on earlier text" and "Out of every earlier line").
+//!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
@@ -56,6 +65,7 @@
 //! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): each owner's items are also rendered without the members that name a promise into `MemberCode::before_promise`, the owner's trait and the shared names in one loop over the views (`earlier`, `before_promise`; the shared names also `items`), and a dictionary's builder goes to it too; a hand members file's constants and optional-and-rest lines read that text; args' test fixture is `code_of`, parameterized, with no expected value changed; the class reads' test checks both views and its justification names them; the promise members' test, appended LAST.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): each keyed target's `ListenTarget` impl, in `targets` for a generated marker and in the members file for a hand one, whose header carries the `listen_line`; a test, appended LAST.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag maps' `lookup` order, passed to `owner_members`; a hand members file with a keyed member carries the `tag_line`.
+//! - 2026-11-26T14:50:03Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): the dictionaries only arrays made buildable (`array_born_dictionaries`) are computed inside, past clippy's seven arguments otherwise; each owner's items, class reads and globals as the mechanisms before arrays left them go to `MemberCode::before_arrays` and `class_and_global_before_arrays`, and `earlier` and `before_promise` leave out what arrays generated too; a hand members file's Promise, globals, listen and tag lines read that text, and it carries the `array_line` of all its items; the existing tests' members name no array and no expected value changed; the arrays test, appended LAST.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -79,6 +89,11 @@ pub fn member_files(
   dictionaries: &std::collections::BTreeSet<std::string::String>,
 ) -> std::result::Result<crate::member_code::MemberCode, crate::dom_gen_error::DomGenError> {
   let lookup = crate::tag_lookup::tag_lookup(dom, lines)?;
+  let born = crate::array_born_dictionaries::array_born_dictionaries(dom, places, dictionaries);
+  let born_paths: std::vec::Vec<std::string::String> = born
+    .iter()
+    .filter_map(|name| places.get(name).map(|(path, _)| path.clone()))
+    .collect();
   let dictionary_paths: std::vec::Vec<std::string::String> = dictionaries
     .iter()
     .filter_map(|name| places.get(name).map(|(path, _)| path.clone()))
@@ -192,6 +207,7 @@ pub fn member_files(
         crate::generated_member::GeneratedMember::before_promise,
         &mut code.before_promise,
       ),
+      (|_| true, &mut code.before_arrays),
     ] {
       let chosen: std::vec::Vec<(
         crate::generated_member::GeneratedMember,
@@ -199,6 +215,7 @@ pub fn member_files(
       )> = gated
         .iter()
         .filter(|(member, _)| keep(member))
+        .filter(|(member, _)| !born.contains(*owner) && member.before_arrays(&born_paths))
         .cloned()
         .collect();
       if !chosen.is_empty() {
@@ -221,19 +238,25 @@ pub fn member_files(
     };
     prelude.push((area_of(owner), std::format!("{module}::{name}")));
   }
-  for (keep, target) in [
+  for (keep, early, target) in [
     (
       crate::generated_member::GeneratedMember::earlier
         as fn(&crate::generated_member::GeneratedMember) -> bool,
+      true,
       &mut code.earlier,
     ),
     (
       crate::generated_member::GeneratedMember::before_promise,
+      true,
       &mut code.before_promise,
     ),
-    (|_| true, &mut code.items),
+    (|_| true, true, &mut code.before_arrays),
+    (|_| true, false, &mut code.items),
   ] {
     for (marker, owners) in &reach {
+      if early && born.contains(*marker) {
+        continue;
+      }
       let mut by_name: std::collections::BTreeMap<
         &str,
         std::vec::Vec<(&str, &crate::generated_member::GeneratedMember)>,
@@ -244,6 +267,7 @@ pub fn member_files(
           .into_iter()
           .flatten()
           .filter(|member| keep(member))
+          .filter(|member| !early || member.before_arrays(&born_paths))
         {
           by_name
             .entry(member.rust())
@@ -297,12 +321,27 @@ pub fn member_files(
       owner,
       &places[owner].0,
       &closure(area_of(owner)),
+      std::option::Option::None,
     );
     code
       .items
       .entry(owner.clone())
       .or_default()
       .push_str(&builder);
+    if born.contains(owner) {
+      continue;
+    }
+    // The builder as the mechanisms before arrays left it, for the views they read: no setter only arrays made
+    // mappable.
+    let builder = crate::dictionary_builder::dictionary_builder(
+      dom,
+      lines,
+      places,
+      owner,
+      &places[owner].0,
+      &closure(area_of(owner)),
+      std::option::Option::Some(born_paths.as_slice()),
+    );
     code
       .earlier
       .entry(owner.clone())
@@ -310,6 +349,11 @@ pub fn member_files(
       .push_str(&builder);
     code
       .before_promise
+      .entry(owner.clone())
+      .or_default()
+      .push_str(&builder);
+    code
+      .before_arrays
       .entry(owner.clone())
       .or_default()
       .push_str(&builder);
@@ -347,6 +391,21 @@ pub fn member_files(
         .or_default()
         .push_str(&text);
     }
+    let early: std::vec::Vec<(
+      crate::generated_member::GeneratedMember,
+      std::collections::BTreeSet<std::string::String>,
+    )> = reads
+      .into_iter()
+      .filter(|(member, _)| member.before_arrays(&born_paths))
+      .collect();
+    let text = crate::render_class_reads::render_class_reads(owner, path, &early);
+    if !text.is_empty() {
+      code
+        .class_and_global_before_arrays
+        .entry(owner.clone())
+        .or_default()
+        .push_str(&text);
+    }
   }
   for (home, members) in
     crate::global_members::global_members(dom, lines, exclusions, places, &surface.block_methods)?
@@ -367,6 +426,18 @@ pub fn member_files(
       .entry(home.clone())
       .or_default()
       .push_str(&crate::render_globals::render_globals(&home, &gated));
+    let early: std::vec::Vec<(
+      crate::global_member::GlobalMember,
+      std::collections::BTreeSet<std::string::String>,
+    )> = gated
+      .into_iter()
+      .filter(|(member, _)| member.before_arrays(&born_paths))
+      .collect();
+    code
+      .class_and_global_before_arrays
+      .entry(home.clone())
+      .or_default()
+      .push_str(&crate::render_globals::render_globals(&home, &early));
   }
   for (marker, (_, area)) in places {
     if let std::option::Option::Some(text) =
@@ -377,6 +448,11 @@ pub fn member_files(
       } else {
         code
           .items
+          .entry(marker.clone())
+          .or_default()
+          .push_str(&text);
+        code
+          .before_arrays
           .entry(marker.clone())
           .or_default()
           .push_str(&text);
@@ -415,11 +491,18 @@ pub fn member_files(
       edges.clone() + &code.earlier.remove(&marker.lib).unwrap_or_default() + &constants;
     let prior =
       edges.clone() + &code.before_promise.remove(&marker.lib).unwrap_or_default() + &constants;
-    let items = edges
+    let items = edges.clone()
       + &code.items.remove(&marker.lib).unwrap_or_default()
       + &constants
       + &code
         .class_and_global_items
+        .remove(&marker.lib)
+        .unwrap_or_default();
+    let early = edges
+      + &code.before_arrays.remove(&marker.lib).unwrap_or_default()
+      + &constants
+      + &code
+        .class_and_global_before_arrays
         .remove(&marker.lib)
         .unwrap_or_default();
     if !items.is_empty() {
@@ -428,6 +511,10 @@ pub fn member_files(
         .get(&marker.lib)
         .and_then(|interface| interface.lines.first().copied())
         .unwrap_or_default();
+      // Every line but the arrays line reads the items as the mechanisms before arrays left them, and the file holds
+      // them all (the arrays extension of Scott's rulings "Earlier lines on earlier text" and "Out of every earlier
+      // line").
+      let (items, all) = (early, items);
       code.hand_files.push((
         crate::fold_member_name::fold_member_name(&marker.lib),
         crate::render_members_doc::render_members_doc(
@@ -444,8 +531,9 @@ pub fn member_files(
             + crate::promise_line::promise_line(&items)
             + crate::global_line::global_line(&items)
             + crate::listen_line::listen_line(&items)
-            + crate::tag_line::tag_line(&items)),
-        ) + &items,
+            + crate::tag_line::tag_line(&items)
+            + crate::array_line::array_line(&all, &born_paths, false)),
+        ) + &all,
       ));
     }
   }
@@ -1379,6 +1467,117 @@ mod tests {
         3,
         crate::listen_line::listen_line("impl crate::rust::listen_target::ListenTarget for "),
       ) + "\nimpl crate::rust::listen_target::ListenTarget for crate::rust::h::HMarker {\n  type Map = crate::rust::dom::core::t_map::TMap;\n}\n")
+    );
+  }
+
+  const ARRAYED: &str = "interface Opts { quick?: boolean; names?: string[]; born?: Born; }\ninterface BornA { size?: number; }\ninterface BornB { size?: number; }\ninterface Born extends BornA, BornB { list: string[]; count?: number; }\ninterface Probe { readonly id: string; readonly names: string[]; ready(): Promise<ReadonlyArray<string>>; take(born: Born): void; }\ninterface Waiting { readonly list: ReadonlyArray<string>; }\ninterface One { readonly size: number; readonly all: string[]; }\ninterface Two { readonly size: number; readonly all: string[]; }\ninterface Both extends One, Two { }\ndeclare var Probe: {\n    prototype: Probe;\n    new(): Probe;\n    readonly label: string;\n    readonly kinds: ReadonlyArray<string>;\n};\ninterface Window { readonly innerWidth: number; readonly kinds: string[]; }\ndeclare var innerWidth: number;\ndeclare var kinds: string[];\ninterface Hand { readonly title: string; readonly names: string[]; load(): Promise<string[]>; }\n";
+
+  #[test]
+  fn what_arrays_generated_is_in_the_items_and_in_no_view_before_arrays() {
+    // Test: `Probe`'s items hold `id`, the array read `names`, `ready` (a promise of a readonly array) and `take`
+    // (taking `Born`, which only arrays made buildable), and `earlier`, `before_promise` and `before_arrays` each hold
+    // `id` alone; `Waiting`, whose one read is an array, and `Born` itself, with its reads (`count` too, which names no
+    // array), builder and the inherent `size` its ancestors share, are in no view before arrays; the dictionary
+    // `Opts`'s views before arrays hold its read and setter of `quick` and neither of `names` nor `born`; `Both`'s
+    // inherent `size` and `all` are in its items, and only `size` in a view before arrays; `Probe`'s class reads
+    // `label` and `kinds` and `Window`'s globals `innerWidth` and `kinds` are in `class_and_global_items`, and only
+    // `label` and `innerWidth` before arrays; and the hand `Hand`, whose `names` is an array and whose `load` gives a
+    // promise of one, has a members file whose history is the arrays line alone (line 19), with no promise line.
+    // Justification: every earlier line is derived from a view before arrays, so a member the arrays mechanism
+    // generated, by an array or by a dictionary only arrays made buildable, kept in one would stamp a line on a file
+    // those mechanisms never changed (the arrays extension of Scott's rulings "Earlier lines on earlier text" and
+    // "Out of every earlier line"); and what an earlier mechanism generated must stay in them.
+    let code = code_of(
+      ARRAYED,
+      &[
+        "Opts", "BornA", "BornB", "Born", "Probe", "Waiting", "One", "Two", "Both", "Window",
+      ],
+      &["Opts", "BornA", "BornB", "Born"],
+    );
+    let probe = code.items.get("Probe").cloned().unwrap_or_default();
+    std::assert!(
+      ["fn id(", "fn names(", "fn ready(", "fn take<"]
+        .iter()
+        .all(|named| probe.contains(named)),
+      "{probe}"
+    );
+    for view in [&code.earlier, &code.before_promise, &code.before_arrays] {
+      let probe = view.get("Probe").cloned().unwrap_or_default();
+      std::assert!(
+        probe.contains("fn id(")
+          && !probe.contains("fn names(")
+          && !probe.contains("fn ready(")
+          && !probe.contains("fn take<"),
+        "{probe}"
+      );
+      std::assert!(
+        !view.contains_key("Waiting") && !view.contains_key("Born"),
+        "{:?}",
+        view.keys()
+      );
+      let opts = view.get("Opts").cloned().unwrap_or_default();
+      std::assert!(
+        opts.contains("fn quick(")
+          && opts.contains("pub fn quick<")
+          && !opts.contains("fn names")
+          && !opts.contains("fn born"),
+        "{opts}"
+      );
+      let both = view.get("Both").cloned().unwrap_or_default();
+      std::assert!(
+        both.contains("pub fn size(") && !both.contains("fn all("),
+        "{both}"
+      );
+    }
+    std::assert!(
+      code.items.contains_key("Waiting")
+        && code
+          .items
+          .get("Born")
+          .is_some_and(|born| born.contains("pub fn size(")),
+      "{:?}",
+      code.items.get("Born")
+    );
+    let opts = code.items.get("Opts").cloned().unwrap_or_default();
+    std::assert!(
+      opts.contains("pub fn names<") && opts.contains("pub fn born<"),
+      "{opts}"
+    );
+    let both = code.items.get("Both").cloned().unwrap_or_default();
+    std::assert!(
+      both.contains("pub fn size(") && both.contains("pub fn all("),
+      "{both}"
+    );
+    for (lib, early, late) in [
+      ("Probe", "pub fn label(", "pub fn kinds("),
+      ("Window", "pub fn inner_width(", "pub fn kinds("),
+    ] {
+      let all = code
+        .class_and_global_items
+        .get(lib)
+        .cloned()
+        .unwrap_or_default();
+      std::assert!(all.contains(early) && all.contains(late), "{all}");
+      let before = code
+        .class_and_global_before_arrays
+        .get(lib)
+        .cloned()
+        .unwrap_or_default();
+      std::assert!(before.contains(early) && !before.contains(late), "{before}");
+    }
+    let [(file, text)] = code.hand_files.as_slice() else {
+      std::panic!("{:?}", code.hand_files)
+    };
+    std::assert_eq!(file, "hand");
+    std::assert!(
+      text.starts_with(&crate::render_members_doc::render_members_doc(
+        "Hand",
+        "crate::rust::hand::HandMarker",
+        19,
+        crate::array_line::array_line("crate::rust::ts_array::TsArray<", &[], false)
+      )) && text.contains("fn names(")
+        && text.contains("fn load("),
+      "{text}"
     );
   }
 }

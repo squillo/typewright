@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 
 /// The DOM's `MediaTrackConstraints`.
 #[derive(Debug)]
@@ -30,9 +31,73 @@ impl
 {
 }
 
+/// The generated members of `MediaTrackConstraints`, for every value whose type extends it. Call one by its full path
+/// (`MediaTrackConstraintsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait MediaTrackConstraintsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.advanced` (lib.dom.d.ts line 1606).
+  fn advanced(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::media::media_track_constraint_set::MediaTrackConstraintSet,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+    >,
+> MediaTrackConstraintsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn advanced(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::media::media_track_constraint_set::MediaTrackConstraintSet,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("advanced")
+  }
+}
+
 impl crate::rust::dom::media::media_track_constraints::MediaTrackConstraints {
   /// A new `MediaTrackConstraints` from its required members, the parameters in declaration order (lib.dom.d.ts line 1605). Each setter adds an optional member, and `build` gives the value.
   pub fn new<'s>() -> crate::rust::dictionary::Dictionary<'s, Self> {
     crate::rust::dictionary::Dictionary::empty()
+  }
+}
+
+impl<'s>
+  crate::rust::dictionary::Dictionary<
+    's,
+    crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+  >
+{
+  /// Sets `advanced` (lib.dom.d.ts line 1606).
+  pub fn advanced<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::media::media_track_constraint_set::MediaTrackConstraintSet,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(15, "advanced", value)
   }
 }
