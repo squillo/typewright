@@ -15,6 +15,7 @@
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): `UnicodeStart`, `UnicodeCharacter`, `HiddenCharacter` and `NotNormalized`, appended last, for `UnicodeIdent`.
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `KeyIsAName`, appended last, for `IndexKey::string`.
 //! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `GeneratorName` appended, last.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `HtmlSinkName`'s doc names the one table, `HTML_SINK_NAMES`, now eleven names; the message is unchanged.
 
 /// Why a candidate name was refused as a [`crate::domain::js_literal::js_ident::JsIdent`].
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -62,10 +63,12 @@ pub enum IdentError {
     /// The candidate as given.
     ident: std::string::String,
   },
-  /// The candidate is a member name through which a script reaches an HTML sink (`innerHTML`, `outerHTML`,
-  /// `insertAdjacentHTML`, `write`, `writeln`). A sink is written only through the typed sink node, which
-  /// takes a `TrustedHtml`; an untyped member access of the same name, read or written, is refused so there
-  /// is no second way (plan D10).
+  /// The candidate is a member name through which a script parses a string as HTML, one of
+  /// `domain::ts_module::html_sink_names::HTML_SINK_NAMES` (`innerHTML`, `outerHTML`, `insertAdjacentHTML`,
+  /// `setHTMLUnsafe`, `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc`, `write`,
+  /// `writeln`, `execCommand`). Markup reaches the sinks of `HtmlSinkApi` through the typed sink node, which
+  /// takes a `TrustedHtml`, and the others not at all; an untyped member access of any of these names, read
+  /// or written, is refused.
   #[error(
     "member name {ident:?} reaches an HTML sink: write markup through `HtmlSinkWrite` with a \
      `TrustedHtml`; an untyped access of it, read or written, is refused so no markup reaches a \

@@ -11,7 +11,10 @@
 //!    component has a script in both projections or in neither;
 //! 3. a module script is in the TypeScript projection only, and erases to nothing (`check_pair` against the empty
 //!    JavaScript): it holds types alone (the Trusted Types declaration, on Scott's ruling "Module script, declare
-//!    var", 2026-11-18).
+//!    var", 2026-11-18);
+//! 4. no script element's text, in either projection, holds a raw HTML script-data hazard or line separator
+//!    (`check_raw_text`): the reading and the digest see a script's cooked values, not how they were spelled. The
+//!    rest of the file is not scanned: its `<script>` tags are the printer's own, and its markup is not script data.
 //!
 //! Refused, by name: a directory with no component (a check over none checks nothing), a `.svelte` that is not
 //! `<name>.ts.svelte` or `<name>.js.svelte`, a projection with no digest beside it, and a digest missing either
@@ -21,6 +24,7 @@
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
 //! - 2026-11-18T19:50:22Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Module script, declare var"): check 3: a module script is in the TypeScript projection only and erases to nothing.
 //! - 2026-11-19T23:35:00Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): the instance scripts are compared by `check_instance_script` (as Svelte reads them), not `check_pair`: a component whose only import is a type import erased to `export {};` against its correct empty JavaScript.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): check 4: each script element's text (the instance scripts and the module script) is scanned for a raw script-data hazard or line separator (`check_raw_text`), after the other checks; one test.
 
 /// The number of components checked, when every one agrees with its model.
 pub fn check_svelte_corpus(
@@ -120,6 +124,15 @@ pub fn check_svelte_corpus(
             "the JavaScript projection has a module script: only the TypeScript one declares types",
           ),
         }));
+      }
+    }
+    for (script, language) in [
+      (&ts.script, crate::language::Language::TypeScript),
+      (&ts.module, crate::language::Language::TypeScript),
+      (&js.script, crate::language::Language::JavaScript),
+    ] {
+      if let std::option::Option::Some(text) = script {
+        crate::check_raw_text::check_raw_text(text, language).map_err(in_pair)?;
       }
     }
   }
@@ -368,5 +381,97 @@ mod tests {
       message.contains("the JavaScript projection has a module script"),
       "{message}"
     );
+  }
+
+  #[test]
+  fn a_script_that_spells_a_hazard_raw_is_refused_though_it_reads_as_its_model() {
+    // Test: with each projection's `'x'` made the value `<script>`, a component that spells its `<` escaped in both
+    // projections is counted; one that spells it raw in the TypeScript instance script only, or in the JavaScript one
+    // only, is refused as a raw `<script` in that projection's script text; and one whose TypeScript module script
+    // holds a raw U+2028 between two tokens is refused as that separator, each at its byte offset in the script's text.
+    // Justification: html5ever reads either spelling as the script's text, oxc reads one value from both, and the
+    // digest writes the value, so the reading, the digest and the erasure check all pass the raw one; only the
+    // raw-text scan sees how the printer spelled it, and each script element is where the printer writes program text.
+    let digest = DIGEST.replace("(str \"x\")", "(str \"<script>\")");
+    let ts = |value: &str| TS.replace("'x'", value);
+    let js = |value: &str| JS.replace("'x'", value);
+    let escaped = "'\\u003cscript>'";
+    let raw = "'<script>'";
+    std::assert_eq!(
+      super::check_svelte_corpus(&corpus(
+        "raw-escaped",
+        &[
+          ("c.ts.svelte", &ts(escaped)),
+          ("c.js.svelte", &js(escaped)),
+          ("c.svelte-digest", &digest),
+        ],
+      ))
+      .ok(),
+      std::option::Option::Some(1)
+    );
+    let module = [
+      "<script module lang=\"ts\">\n  declare var b:\u{2028}string;\n</script>\n",
+      &ts(escaped),
+    ]
+    .concat();
+    let module_digest = digest.replacen(
+      "ts (component (script",
+      "ts (component (module ts (program (declare var (bind b (ty string))))) (script",
+      1,
+    );
+    for (name, typescript, javascript, digests, hazard, language, offset) in [
+      (
+        "raw-ts",
+        ts(raw),
+        js(escaped),
+        &digest,
+        "<script",
+        crate::language::Language::TypeScript,
+        22,
+      ),
+      (
+        "raw-js",
+        ts(escaped),
+        js(raw),
+        &digest,
+        "<script",
+        crate::language::Language::JavaScript,
+        14,
+      ),
+      (
+        "raw-module",
+        module,
+        js(escaped),
+        &module_digest,
+        "\u{2028}",
+        crate::language::Language::TypeScript,
+        17,
+      ),
+    ] {
+      let directory = corpus(
+        name,
+        &[
+          ("c.ts.svelte", &typescript),
+          ("c.js.svelte", &javascript),
+          ("c.svelte-digest", digests),
+        ],
+      );
+      match super::check_svelte_corpus(&directory) {
+        std::result::Result::Err(crate::oracle_error::OracleError::InPair { source, .. }) => {
+          std::assert!(
+            std::matches!(
+              *source,
+              crate::oracle_error::OracleError::RawHazard {
+                hazard: found,
+                language: projection,
+                offset: at,
+              } if found == hazard && projection == language && at == offset
+            ),
+            "{name}: {source:?}"
+          );
+        }
+        other => std::panic!("{name}: {other:?}"),
+      }
+    }
   }
 }

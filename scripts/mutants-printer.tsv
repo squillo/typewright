@@ -637,3 +637,27 @@ X641-a-readonly-array-spells-the-mutable-array	src/rust/ts_readonly_array.rs	.ma
 X642-a-readonly-array-is-read-at-itself	src/rust/ts_readonly_array.rs	IndexKey::computed(index.expr().clone())	IndexKey::computed(self.expr().clone())	1	-
 X643-a-readonly-array-read-drops-the-index-names	src/rust/ts_readonly_array.rs	[self.refs(), index.refs()].concat()	self.refs().to_vec()	1	-
 X644-a-readonly-array-read-drops-the-array-names	src/rust/ts_readonly_array.rs	[self.refs(), index.refs()].concat()	index.refs().to_vec()	1	-
+X645-a-hazard-less-than-is-written-raw	src/domain/js_literal/encode_into.rs	'<' if begins_hazard(value, index)	'<' if false	1	-
+X646-a-template-dollar-before-a-brace-is-written-raw	src/domain/js_literal/encode_into.rs	'$' if opens_substitution(value, index, style)	'$' if false	1	-
+X647-a-c0-control-is-written-raw	src/domain/js_literal/encode_into.rs	control if control < '\u{20}'	control if false	1	-
+X648-the-style-quote-is-written-raw	src/domain/js_literal/encode_into.rs	quote if quote == crate::domain::js_literal::quote_style::QuoteStyle::quote_char(style)	quote if false	1	-
+X649-the-comment-open-hazard-is-misspelled	src/domain/js_literal/script_data_hazard.rs	ScriptDataHazard::CommentOpen => "<!--",	ScriptDataHazard::CommentOpen => "<!---",	1	-
+X650-the-script-open-hazard-is-misspelled	src/domain/js_literal/script_data_hazard.rs	ScriptDataHazard::ScriptOpen => "<script",	ScriptDataHazard::ScriptOpen => "<scripts",	1	-
+X651-the-script-close-hazard-is-misspelled	src/domain/js_literal/script_data_hazard.rs	ScriptDataHazard::ScriptClose => "</script",	ScriptDataHazard::ScriptClose => "</scripts",	1	-
+X652-a-hazard-is-matched-case-sensitively	src/domain/js_literal/script_data_hazard.rs	head.eq_ignore_ascii_case(literal.as_bytes())	head == literal.as_bytes()	1	-
+X653-a-string-literal-bypasses-the-encoder	src/domain/ts_module/script_writer.rs	crate::domain::js_literal::encode_into::encode_into(&mut self.out, value, quote);	self.out.push(crate::domain::js_literal::quote_style::QuoteStyle::quote_char(quote)); self.out.push_str(value); self.out.push(crate::domain::js_literal::quote_style::QuoteStyle::quote_char(quote));	1	-
+X654-a-less-than-before-a-bang-is-glued	src/domain/ts_module/script_writer.rs	('<', '!') | ('<', '/')	('<', '/')	1	-
+X655-a-less-than-before-a-slash-is-glued	src/domain/ts_module/script_writer.rs	('<', '/') | ('-', '-')	('-', '-')	1	-
+X656-a-less-than-before-a-letter-is-glued	src/domain/ts_module/script_writer.rs	letter.is_ascii_alphabetic()	letter.is_ascii_alphabetic() && false	1	-
+X657-two-dashes-before-a-greater-than-are-glued	src/domain/ts_module/script_writer.rs	tail.next() == std::option::Option::Some('-'),	tail.next() == std::option::Option::Some('-') && false,	1	-
+X658-a-proto-key-is-an-ordinary-key	src/domain/js_literal/property_key.rs	key == PROTO_KEY	false	1	-
+X659-self-misspelled	src/domain/ts_module/host_member.rs	pub const SELF: &str = "self";	pub const SELF: &str = "selfs";	1	-
+X660-window-misspelled	src/domain/ts_module/host_member.rs	pub const WINDOW: &str = "window";	pub const WINDOW: &str = "windows";	1	-
+X661-self-is-no-global-scope-root	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::SELF,	      // no SELF	1	-
+X662-window-is-no-dom-root	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::WINDOW,	      // no WINDOW	1	-
+X663-frames-misspelled	src/domain/ts_module/host_member.rs	pub const FRAMES: &str = "frames";	pub const FRAMES: &str = "framess";	1	-
+X664-parent-misspelled	src/domain/ts_module/host_member.rs	pub const PARENT: &str = "parent";	pub const PARENT: &str = "parents";	1	-
+X665-opener-misspelled	src/domain/ts_module/host_member.rs	pub const OPENER: &str = "opener";	pub const OPENER: &str = "openers";	1	-
+X666-frames-is-no-dom-root	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::FRAMES,	      // no FRAMES	1	-
+X667-parent-is-no-dom-root	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::PARENT,	      // no PARENT	1	-
+X668-opener-is-no-dom-root	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::OPENER,	      // no OPENER	1	-

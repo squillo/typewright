@@ -52,6 +52,7 @@
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): every printer here takes a statement in any vocabulary; `Stmt::HtmlSink` prints `Vocabulary::sink_expr` with its markup through `html_sink::wrapped_markup`, and where no wrapper is in scope, a block the wrapper leads (`block_printer::print_led_block`); a `try`'s rest is read by variant, its `catch` by `print_catch`, because `TryRest::CatchFinally` holds a `Page` clause in every vocabulary; no printed byte changes.
 //! - 2026-11-20T18:07:51Z @AI(PRD-875-EXT TW-10 E8, on Scott's ruling "Fix it now"): `TryRest::CatchFinally` holds a `CatchClause<V>`, so a `try`'s rest is read through `TryRest::catch` and `TryRest::finally` again and `print_catch` is folded back into the `Try` arm; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): test only: `each_html_sink_write_prints_as_the_ordinary_assignment_or_call` loses its `document.write` row with the deleted variant (edited with Scott's permission); no printed byte changes.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -786,10 +787,10 @@ mod tests {
 
   #[test]
   fn each_html_sink_write_prints_as_the_ordinary_assignment_or_call() {
-    // Test: the four sink writes print `box.innerHTML = typewright$html('...');`,
-    // `box.outerHTML = typewright$html('...');`, `box.insertAdjacentHTML('afterbegin', typewright$html('...'));`
-    // and `document.write(typewright$html('...'));`, identically in TypeScript and JavaScript (re-pinned for
-    // Trusted Types on Scott's card text, 2026-11-18: the markup goes through the script's wrapper).
+    // Test: the three sink writes print `box.innerHTML = typewright$html('...');`,
+    // `box.outerHTML = typewright$html('...');` and `box.insertAdjacentHTML('afterbegin', typewright$html('...'));`,
+    // identically in TypeScript and JavaScript (re-pinned for Trusted Types on Scott's card text, 2026-11-18: the
+    // markup goes through the script's wrapper).
     // Justification: the sink node exists to be typed, not to look different: every reader of the printed
     // program (the oracle, the digest, Boa) must see an ordinary program, and the erasure invariant (the
     // JavaScript projection equals the TypeScript one with annotations removed) holds trivially.
@@ -827,11 +828,6 @@ mod tests {
       ),
       "box.insertAdjacentHTML('afterbegin', typewright$html('<b>x</b>'));",
       "box.insertAdjacentHTML('afterbegin', typewright$html('<b>x</b>'));",
-    );
-    pins(
-      &write(crate::domain::ts_module::html_sink::HtmlSinkWrite::DocumentWrite { html: html() }),
-      "document.write(typewright$html('<b>x</b>'));",
-      "document.write(typewright$html('<b>x</b>'));",
     );
   }
 

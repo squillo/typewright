@@ -27,7 +27,9 @@
 //! - [`domain::compile_native::compile_native`]: the one builder of a `ScriptArtifact`, the one
 //!   printer run in both projections over the same typed value (Scott's R-Q: no Node in any build).
 //! - [`domain::ts_module::html_sink`]: `TrustedHtml` and `HtmlSinkWrite`, the typed HTML sink: the
-//!   four DOM APIs that parse a string as HTML can be written only through it (plan D10).
+//!   three DOM APIs it covers (`innerHTML`, `outerHTML`, `insertAdjacentHTML`) are written through it
+//!   (plan D10); `document.write` has no sink write, and `MemberName` refuses every name of
+//!   `html_sink_names::HTML_SINK_NAMES`, theirs, `document.write`'s and the other HTML parsers'.
 //! - [`rust`]: the typed layer, a construction facade over the body model so that an
 //!   ill-typed script has no constructor. It covers a small subset (the `click`, `ended` and `play`
 //!   listeners and what they read and write, and the `transitionend` and `transitioncancel` event
@@ -112,6 +114,8 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `adapters`, appended last.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): the `html_sink` line names the one table of HTML-sink names `MemberName` refuses.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): doc only: the typed HTML sink covers three DOM APIs; `document.write`'s sink write is deleted.
 
 #![forbid(unsafe_code)]
 

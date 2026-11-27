@@ -1,10 +1,18 @@
 //! `TrustedHtml` and `HtmlSinkWrite`: the typed HTML sink (plan D10).
 //!
-//! The four DOM APIs that parse a string as HTML (`innerHTML`, `outerHTML`, `insertAdjacentHTML`,
-//! `document.write`, the closed set `domain::vectors::host::html_sink_api::HtmlSinkApi`) can be written
-//! through this node and no other way: `MemberName` refuses the three property and method names, so neither
-//! a write nor a read of them can be built from the untyped nodes, and the printer refuses the recognisable
-//! `document.write` shape. What a sink may be given is a [`TrustedHtml`], which has exactly two doors:
+//! The three DOM APIs of the closed set `domain::vectors::host::html_sink_api::HtmlSinkApi` (`innerHTML`,
+//! `outerHTML`, `insertAdjacentHTML`) parse a string as HTML and are written through this node. They are not the
+//! only HTML parsers. `document.write`, the fourth API plan D10 names, has no node (Scott's ruling "One reductive
+//! landing first"): it writes into the parser's input stream, so two constants that each pass the check below,
+//! written one after the other (`'<scr'`, then `'ipt>'`), start a script element. `setHTMLUnsafe`,
+//! `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc` and `execCommand` parse one too and
+//! have no node either. `MemberName::new` refuses every name of
+//! `domain::ts_module::html_sink_names::HTML_SINK_NAMES` (the sinks', `write`, `writeln` and the other parsers'),
+//! so no member access of one (a read, a write or a call) can be built from a name, and an index key cannot spell
+//! one either (`IndexKey` refuses every IdentifierName). The refusal is by name, so two routes stay open: an
+//! object literal's key (`{ innerHTML: s }`, which `Object.assign` copies onto an element) defines a property and
+//! is not refused, and `as_untyped_expr` hands back the sink's own member name inside its expression. What a sink
+//! may be given is a [`TrustedHtml`], which has exactly two doors:
 //!
 //! - [`TrustedHtml::constant`]: markup known at emit time. It is REFUSED when it holds a `<script` start
 //!   ANYWHERE, because inside foreign content (an `svg` or `math` element, or a fragment parsed as the children
@@ -12,13 +20,20 @@
 //!   reads the markup alone and does not know the receiver, which is exactly why it refuses every script start:
 //!   `svgElement.innerHTML = '<script>'` parses the fragment in a foreign context although the markup holds no
 //!   `<svg`, so a rule that waited for a foreign-content tag in the markup (the first form of this check) let it
-//!   through. It is an OVER-approximation: a script start tag needs the literal `<script` (tag-open, then an
-//!   ASCII-alpha name; NUL becomes U+FFFD and is never dropped), so requiring it can refuse markup that is in
-//!   fact inert (a script written for an HTML receiver, which an `innerHTML` write never runs) and can never
-//!   accept markup that is not. LIMITS, stated plainly: only the script ELEMENT is covered; other ways markup
-//!   runs code (`on...=` attributes, `javascript:` URLs) are a separate rule. When a sink node knows its
-//!   receiver's type (the typed DOM layer, TW-7) this refusal can relax for an HTML receiver; until then it is
-//!   receiver-independent on purpose.
+//!   through. It is an OVER-approximation of one thing only, a script element the markup's own parse creates: a
+//!   script start tag needs the literal `<script` (tag-open, then an ASCII-alpha name; NUL becomes U+FFFD and
+//!   is never dropped), so requiring it can refuse markup that is in fact inert (a script written for an HTML
+//!   receiver, which an `innerHTML` write never runs) and never accepts markup whose parse creates a script
+//!   element. It does NOT make the markup it accepts inert. LIMITS, stated plainly: markup with no `<script`
+//!   bytes can still run code. `<iframe srcdoc="&lt;script&gt;...">` decodes its attribute into a second,
+//!   same-origin document whose script runs; an `on...=` attribute (`<img src=x onerror=...>`) runs its
+//!   handler; a `javascript:` URL runs when it is followed or loaded. No rule of `TrustedHtml` refuses them
+//!   (the Svelte printer's `AttributeName` is its own rule, for its own attributes), and the Trusted Types
+//!   policy the prelude declares hands the markup back unchanged, so a browser that enforces Trusted Types does
+//!   not inspect it either. The caller vouches for everything in a constant except its script elements; the
+//!   unit test `markup_that_runs_code_without_a_script_start_is_accepted` pins these three. When a sink node
+//!   knows its receiver's type (the typed DOM layer, TW-7) this refusal can relax for an HTML receiver; until
+//!   then it is receiver-independent on purpose.
 //! - [`TrustedHtml::text`]: a text-only builder. It escapes `&`, `<`, `>`, `"` and `'`, so the result can
 //!   never form a tag, a comment or an attribute, whatever the text holds.
 //!
@@ -40,6 +55,9 @@
 //!   assertions changed shape (their `script` offsets keep their values).
 //! - 2026-11-18T19:42:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Reserve the name"): `as_printed_expr` (crate-private), the write with its markup passed through the Trusted Types wrapper; it and `as_untyped_expr` share one builder.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `as_printed_expr` gives way to `wrapped_markup`, the wrapper's call at any vocabulary, which the generic printer hands `Vocabulary::sink_expr`; `with_markup` is crate-visible, as `Page`'s answer to it. The printed bytes are unchanged.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): the first paragraph names the one table of HTML-sink names `MemberName` refuses, the HTML parsers with no node, and the two routes a name refusal does not close; 'no other way' and the printer's `document.write` shape, neither true, are gone.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` deleted with its arms in `api`, `with_markup` and `html`. Consecutive `document.write` calls feed one parser stream, so the one-constant `<script` scan could not keep it safe, and nothing wrote one. Pinned test edited with Scott's permission: `each_write_reports_its_api_and_its_markup` checks the three variants.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing, SEC-4, on Scott's ruling "One reductive landing first"): the soundness sentence corrected. The `<script` refusal never accepts markup whose own parse creates a script element, but it does not make what it accepts inert: an entity-encoded `srcdoc`, an `on...=` attribute and a `javascript:` URL are accepted, and the LIMITS now say so. One unit test, appended last, pins the three; the over-approximation test's justification says what it cannot accept (a script start). No expected value changed.
 
 /// Markup a sink may be given: an emit-time constant with no `<script` start, or escaped text.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -134,11 +152,6 @@ pub enum HtmlSinkWrite {
     /// The markup.
     html: TrustedHtml,
   },
-  /// `document.write(html);`
-  DocumentWrite {
-    /// The markup.
-    html: TrustedHtml,
-  },
 }
 
 impl HtmlSinkWrite {
@@ -154,14 +167,11 @@ impl HtmlSinkWrite {
       HtmlSinkWrite::InsertAdjacentHtml { .. } => {
         crate::domain::vectors::host::html_sink_api::HtmlSinkApi::InsertAdjacentHtml
       }
-      HtmlSinkWrite::DocumentWrite { .. } => {
-        crate::domain::vectors::host::html_sink_api::HtmlSinkApi::DocumentWrite
-      }
     }
   }
 
   /// The ordinary expression this write is, with its markup as a plain string: an assignment for `innerHTML`
-  /// and `outerHTML`, a method call for `insertAdjacentHTML` and `document.write`. Its member names bypass the
+  /// and `outerHTML`, a method call for `insertAdjacentHTML`. Its member names bypass the
   /// `MemberName` refusal, which is the one place a sink name is allowed. The printer prints this with the
   /// markup handed through the Trusted Types wrapper instead (`wrapped_markup`, through `Vocabulary::sink_expr`).
   pub fn as_untyped_expr(&self) -> crate::domain::ts_module::expr::Expr {
@@ -194,15 +204,6 @@ impl HtmlSinkWrite {
           markup(html),
         ],
       ),
-      HtmlSinkWrite::DocumentWrite { html } => crate::domain::ts_module::expr::Expr::call(
-        crate::domain::ts_module::expr::Expr::member(
-          crate::domain::ts_module::expr::Expr::ident(
-            crate::domain::js_literal::js_ident::JsIdent::document(),
-          ),
-          crate::domain::ts_module::member_name::MemberName::sink("write"),
-        ),
-        std::vec![markup(html)],
-      ),
     }
   }
 
@@ -211,8 +212,7 @@ impl HtmlSinkWrite {
     match self {
       HtmlSinkWrite::InnerHtml { html, .. }
       | HtmlSinkWrite::OuterHtml { html, .. }
-      | HtmlSinkWrite::InsertAdjacentHtml { html, .. }
-      | HtmlSinkWrite::DocumentWrite { html } => html,
+      | HtmlSinkWrite::InsertAdjacentHtml { html, .. } => html,
     }
   }
 }
@@ -309,7 +309,7 @@ mod tests {
     // Test: `<svg></svg><script>` is refused although the script is outside the svg, and a tag whose name
     // only STARTS with script (`<scripts>`, `<script-x`) counts as a script start.
     // Justification: this documents the deliberate direction of the error. The check never reads closing
-    // tags or names to the end, so it can refuse safe markup and cannot accept unsafe markup; making it
+    // tags or names to the end, so it can refuse safe markup and cannot accept a script start; making it
     // exact would need a full HTML tokenizer in a crate that has no dependency for one (the independent
     // html5ever check lives in the oracle).
     for markup in [
@@ -389,7 +389,7 @@ mod tests {
 
   #[test]
   fn each_write_reports_its_api_and_its_markup() {
-    // Test: the four variants answer the matching `HtmlSinkApi`, and `html()` returns the markup each holds.
+    // Test: the three variants answer the matching `HtmlSinkApi`, and `html()` returns the markup each holds.
     // Justification: the oracle, the digest and the host all select behaviour by `api()`; a variant that
     // answered another's API would be printed or recorded as the wrong sink.
     let html = super::TrustedHtml::text("x");
@@ -416,14 +416,32 @@ mod tests {
         },
         crate::domain::vectors::host::html_sink_api::HtmlSinkApi::InsertAdjacentHtml,
       ),
-      (
-        super::HtmlSinkWrite::DocumentWrite { html: html.clone() },
-        crate::domain::vectors::host::html_sink_api::HtmlSinkApi::DocumentWrite,
-      ),
     ];
     for (write, api) in writes {
       std::assert_eq!(write.api(), api);
       std::assert_eq!(write.html(), &html);
+    }
+  }
+
+  #[test]
+  fn markup_that_runs_code_without_a_script_start_is_accepted() {
+    // Test: three constants that run code in a browser but hold no `<script` start are accepted byte for byte:
+    // an iframe whose entity-encoded `srcdoc` is a document holding a script, an `onerror` handler and a
+    // `javascript:` URL.
+    // Justification: the module's LIMITS say the refusal covers only a script element the markup's own parse
+    // creates and that a constant is otherwise the caller's word. This pins that limit, so the docs cannot
+    // claim more than the check does, and a wider refusal arrives only with a ruling that moves this test.
+    for markup in [
+      "<iframe srcdoc=\"&lt;script&gt;alert(1)&lt;/script&gt;\"></iframe>",
+      "<img src=x onerror=alert(1)>",
+      "<a href=\"javascript:alert(1)\">x</a>",
+    ] {
+      let kept = super::TrustedHtml::constant(markup);
+      std::assert_eq!(
+        kept.as_ref().map(super::TrustedHtml::as_str),
+        std::result::Result::Ok(markup),
+        "{markup:?}"
+      );
     }
   }
 }

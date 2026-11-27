@@ -16,6 +16,9 @@
 deprecated = "deprecated in the file: a script built today should not start using it"
 
 # HTML sinks: each parses a string as markup (ruling 4, the 12 HTML-sink lines; `execCommand` runs `insertHTML`).
+# Each reason here starts `an HTML sink`, and these entries' members are exactly the core's `HTML_SINK_NAMES`
+# (src/domain/ts_module/html_sink_names.rs), the names `MemberName::new` refuses: dom-gen's tests/agreement.rs fails
+# otherwise, so an HTML sink is added here and there together.
 
 [[write]]
 owner = "Element"

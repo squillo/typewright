@@ -50,6 +50,7 @@
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `interface_decl`, `interface_printer` and `type_alias_decl`, appended LAST.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `vocabulary` and `page` declared, appended last.
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `lib_class`, `lib_generic` and `lib_type`, the generated tables of lib.dom names, appended last.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `html_sink_names`, the one table of HTML-sink member names, appended last.
 
 pub mod decl;
 pub mod expr;
@@ -159,3 +160,6 @@ pub mod vocabulary;
 pub mod lib_class;
 pub mod lib_generic;
 pub mod lib_type;
+
+// PRD-875-EXT TW-7 security landing, the one table of HTML-sink member names (Scott's ruling "One reductive landing first"), appended last.
+pub mod html_sink_names;

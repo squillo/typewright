@@ -1,11 +1,16 @@
-//! `HtmlSinkApi`: the DOM APIs that parse a string as HTML, one closed set with one home.
+//! `HtmlSinkApi`: the DOM APIs of plan D10 that parse a string as HTML, one closed set with one home.
 //!
-//! PRD-875 plan D10 names them: `innerHTML`, `outerHTML`, `insertAdjacentHTML` and
-//! `document.write`. A host RECORDS a write through any of them (`HostEffect::HtmlSinkWrite`) and
-//! never parses it, because what the parsed HTML does is not something Boa can certify (plan §10).
-//! M1B's typed sinks (`TrustedHtml`, `LegacyHtmlSink`) name this same set rather than a second one.
+//! PRD-875 plan D10 names four: `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `document.write`. This set
+//! holds the first three. `document.write` was deleted unused (Scott's ruling "One reductive landing first"): it
+//! writes into the parser's input stream, so two constants that each pass `TrustedHtml::constant`, written one
+//! after the other, can start a script element that neither holds alone. Its names, `write` and `writeln`, stay
+//! refused by `MemberName::new`. A host RECORDS a write through any API of the set (`HostEffect::HtmlSinkWrite`)
+//! and never parses it, because what the parsed HTML does is not something Boa can certify (plan §10). M1B's
+//! typed sinks (`TrustedHtml`, `LegacyHtmlSink`) name this same set rather than a second one.
 //! The code sinks D10 also closes (`eval`, `Function`, string timers) are not HTML sinks and are not
-//! here. A new sink is a LAST-POSITION variant (SQUILLO_BOOK ch15 §172).
+//! here. A new sink is a LAST-POSITION variant (SQUILLO_BOOK ch15 §172). The member names a script reaches them
+//! by are in `domain::ts_module::html_sink_names::HTML_SINK_NAMES`, with those of the HTML parsers that have no
+//! typed sink, and `MemberName` refuses every one.
 //!
 //! Revision History
 //! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. Four sinks; `js_name`.
@@ -13,6 +18,8 @@
 //! - 2026-10-24T19:40:00Z @AI(PRD-875-EXT P1): `ALL` and `member_names` (the names a script reaches an API
 //!   by, which `MemberName` refuses so the typed sink node is the only way to write one; `document.write`
 //!   is `write` and `writeln`, refused for every receiver because an alias hides the receiver).
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `member_names` deleted with its doc-test and its test: the names `MemberName` refuses are one table, `html_sink_names::HTML_SINK_NAMES`, which holds these APIs' names and the other HTML parsers'.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `DocumentWrite` deleted with its arms. It had no user (the P12 census counted 0 `document.write` seams), and two constants that each pass `TrustedHtml::constant` can start a script element across two writes. `ALL` holds three APIs; `write` and `writeln` stay refused by `MemberName::new` through `html_sink_names::HTML_SINK_NAMES`. Pinned test edited with Scott's permission: `each_sink_names_its_dom_api` loses `document.write`'s row.
 
 /// A DOM API that parses its string argument as HTML.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -23,17 +30,14 @@ pub enum HtmlSinkApi {
   OuterHtml,
   /// `element.insertAdjacentHTML(position, …)`.
   InsertAdjacentHtml,
-  /// `document.write(…)`.
-  DocumentWrite,
 }
 
 impl HtmlSinkApi {
   /// Every API, in declaration order.
-  pub const ALL: [HtmlSinkApi; 4] = [
+  pub const ALL: [HtmlSinkApi; 3] = [
     HtmlSinkApi::InnerHtml,
     HtmlSinkApi::OuterHtml,
     HtmlSinkApi::InsertAdjacentHtml,
-    HtmlSinkApi::DocumentWrite,
   ];
 
   /// The API whose script spelling is `name`, if it is one of the closed set, so an executor that keeps an
@@ -54,32 +58,12 @@ impl HtmlSinkApi {
       .find(|api| api.js_name() == name)
   }
 
-  /// The member names through which a script reaches this API, which `MemberName` refuses so the typed sink
-  /// node is the only way to use one. `document.write` is reached as `write` or `writeln`; those are generic
-  /// method names, so refusing them means a receiver other than the document cannot be written through
-  /// either (a stream's `write`), which is the cost of closing the door for aliases too
-  /// (`const d = document; d.write(x)`). The shipped seams call neither anywhere.
-  ///
-  /// ```
-  /// let api = typewright::domain::vectors::host::html_sink_api::HtmlSinkApi::DocumentWrite;
-  /// std::assert_eq!(api.member_names(), ["write", "writeln"]);
-  /// ```
-  pub const fn member_names(self) -> &'static [&'static str] {
-    match self {
-      HtmlSinkApi::InnerHtml => &["innerHTML"],
-      HtmlSinkApi::OuterHtml => &["outerHTML"],
-      HtmlSinkApi::InsertAdjacentHtml => &["insertAdjacentHTML"],
-      HtmlSinkApi::DocumentWrite => &["write", "writeln"],
-    }
-  }
-
   /// The API's name as a script spells it.
   pub const fn js_name(self) -> &'static str {
     match self {
       HtmlSinkApi::InnerHtml => "innerHTML",
       HtmlSinkApi::OuterHtml => "outerHTML",
       HtmlSinkApi::InsertAdjacentHtml => "insertAdjacentHTML",
-      HtmlSinkApi::DocumentWrite => "document.write",
     }
   }
 }
@@ -88,23 +72,14 @@ impl HtmlSinkApi {
 mod tests {
   #[test]
   fn each_sink_names_its_dom_api() {
-    // Test: the four spellings, all distinct.
+    // Test: the three spellings, all distinct.
     // Justification: a host intercepts each sink by this name; a wrong name leaves a write unrecorded.
     let names = [
       super::HtmlSinkApi::js_name(super::HtmlSinkApi::InnerHtml),
       super::HtmlSinkApi::js_name(super::HtmlSinkApi::OuterHtml),
       super::HtmlSinkApi::js_name(super::HtmlSinkApi::InsertAdjacentHtml),
-      super::HtmlSinkApi::js_name(super::HtmlSinkApi::DocumentWrite),
     ];
-    std::assert_eq!(
-      names,
-      [
-        "innerHTML",
-        "outerHTML",
-        "insertAdjacentHTML",
-        "document.write"
-      ]
-    );
+    std::assert_eq!(names, ["innerHTML", "outerHTML", "insertAdjacentHTML"]);
   }
 
   #[test]
@@ -133,28 +108,5 @@ mod tests {
         "{refused:?}"
       );
     }
-  }
-
-  #[test]
-  fn each_api_lists_the_member_names_a_script_reaches_it_by() {
-    // Test: `ALL` lists the four APIs in order; the first three answer their own name and
-    // `document.write` answers `write` and `writeln`.
-    // Justification: `MemberName` refuses exactly these names, so this list IS the refusal list. `write` and
-    // `writeln` are generic method names, and a name check cannot tell `document.write` from `d.write`, so
-    // both are refused: the shape of the receiver cannot be trusted (an alias hides it), the name can.
-    std::assert_eq!(super::HtmlSinkApi::ALL.len(), 4);
-    let names: std::vec::Vec<&[&str]> = super::HtmlSinkApi::ALL
-      .iter()
-      .map(|api| api.member_names())
-      .collect();
-    std::assert_eq!(
-      names,
-      std::vec![
-        &["innerHTML"][..],
-        &["outerHTML"][..],
-        &["insertAdjacentHTML"][..],
-        &["write", "writeln"][..],
-      ]
-    );
   }
 }

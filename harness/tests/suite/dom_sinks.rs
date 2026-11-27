@@ -17,6 +17,7 @@
 //! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
 //! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): both paths run. `effects_of`, `failure_message` and the children read run each body under `TrustedTypesHost::ALL` (`both_paths`, `session_under`) and require the two answers to be equal; no test and no expected value changed.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `document_write_is_absent_and_fails_visibly` deleted with `HtmlSinkWrite::DocumentWrite`, the node it built; no other test and no expected value changed.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -284,18 +285,6 @@ fn outer_html_is_refused_by_name() -> Result<(), Failure> {
     message.contains("outerHTML") && message.contains("not implemented"),
     "{message}"
   );
-  Ok(())
-}
-
-#[test]
-fn document_write_is_absent_and_fails_visibly() -> Result<(), Failure> {
-  // Test: a typed `document.write` fails the run with a `TypeError` (the method does not exist).
-  // Justification: no shipped seam calls it, so it is not bound; calling an unbound method must be an
-  // error, not a quiet no-op.
-  let body = vec![Stmt::HtmlSink(Sink::DocumentWrite {
-    html: constant("x")?,
-  })];
-  std::assert!(failure_message(body)?.contains("TypeError"));
   Ok(())
 }
 

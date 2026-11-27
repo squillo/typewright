@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): NEW, generated.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): `script`, which it declares, has no key and so no impl here, so no typed member makes or finds a script element, generated.
 
 /// The DOM's `HTMLElementTagNameMap`: the element each tag name makes.
 #[derive(Debug)]
@@ -937,18 +938,6 @@ impl crate::rust::tag_in::TagIn<HtmlElementTagNameMap> for crate::rust::dom::tag
 /// A lookup keyed by `"samp"` finds `HTMLElement`: no earlier tag map declares it.
 impl crate::rust::tag_key::TagKey for crate::rust::dom::tags::SampTag {
   type Element = crate::rust::html_element::HtmlElement;
-}
-
-/// `"script"` makes `HTMLScriptElement` (lib.dom.d.ts line 43182).
-#[cfg(feature = "dom-html")]
-impl crate::rust::tag_in::TagIn<HtmlElementTagNameMap> for crate::rust::dom::tags::ScriptTag {
-  type Element = crate::rust::dom::html::html_script_element::HtmlScriptElement;
-}
-
-/// A lookup keyed by `"script"` finds `HTMLScriptElement`: no earlier tag map declares it.
-#[cfg(feature = "dom-html")]
-impl crate::rust::tag_key::TagKey for crate::rust::dom::tags::ScriptTag {
-  type Element = crate::rust::dom::html::html_script_element::HtmlScriptElement;
 }
 
 /// `"search"` makes `HTMLElement` (lib.dom.d.ts line 43183).

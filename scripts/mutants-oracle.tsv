@@ -273,3 +273,16 @@ O268-a-readonly-array-type-reads-as-an-array	oracle/src/digest.rs	out.push_str("
 O269-readonly-reads-as-keyof	oracle/src/digest.rs	oxc::ast::ast::TSTypeOperatorOperator::Readonly	oxc::ast::ast::TSTypeOperatorOperator::Keyof	1	-
 O270-readonly-before-another-type-is-an-unsupported-type	oracle/src/digest.rs	_ => out.push_str("(unsupported readonly-type)"),	_ => out.push_str("(unsupported type)"),	1	-
 O271-readonly-array-with-arguments-reads-as-a-generic	oracle/src/digest.rs	("ReadonlyArray", _) =>	("ReadonlyArrays", _) =>	1	-
+O272-a-raw-script-close-is-not-seen	oracle/src/check_raw_text.rs	"</script",	"</scripx",	1	-
+O273-a-raw-comment-open-is-not-seen	oracle/src/check_raw_text.rs	"<!--",	"<!-x",	1	-
+O274-a-raw-script-open-is-not-seen	oracle/src/check_raw_text.rs	"<script",	"<scripx",	1	-
+O275-a-raw-line-separator-is-not-seen	oracle/src/check_raw_text.rs	"\u{2028}"	"\u{2027}"	1	-
+O276-a-raw-paragraph-separator-is-not-seen	oracle/src/check_raw_text.rs	"\u{2029}"	"\u{2027}"	1	-
+O277-the-scan-is-case-sensitive	oracle/src/check_raw_text.rs	text.to_ascii_lowercase()	text.to_string()	1	-
+O278-the-last-hazard-is-named	oracle/src/check_raw_text.rs	.min();	.max();	1	-
+O279-a-raw-comment-close-is-refused	oracle/src/check_raw_text.rs	"\u{2029}"]	"\u{2029}", "-->"]	1	-
+O280-the-typescript-text-is-not-scanned	oracle/src/corpus.rs	check_raw_text(&ts_text,	check_raw_text(&js_text,	1	-
+O281-the-javascript-text-is-not-scanned	oracle/src/corpus.rs	check_raw_text(&js_text,	check_raw_text(&ts_text,	1	-
+O282-the-typescript-instance-script-is-not-scanned	oracle/src/check_svelte_corpus.rs	(&ts.script, crate::language::Language::TypeScript),	(&js.script, crate::language::Language::TypeScript),	1	-
+O283-the-module-script-is-not-scanned	oracle/src/check_svelte_corpus.rs	(&ts.module, crate::language::Language::TypeScript),	(&ts.script, crate::language::Language::TypeScript),	1	-
+O284-the-javascript-instance-script-is-not-scanned	oracle/src/check_svelte_corpus.rs	(&js.script, crate::language::Language::JavaScript),	(&ts.script, crate::language::Language::JavaScript),	1	-

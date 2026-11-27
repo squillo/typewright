@@ -15,6 +15,7 @@
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `Page` answers the four reads the printer and the audit make through the vocabulary, by the Page-only code that made them before.
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Page` answers `LibType` with the generated `lib_type::LibType`, spelled by its `text`.
 //! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): `Page` answers whether a worker may name an interface or a type by `DomInterface::in_worker` and `LibType::in_worker`.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `sink_target` loses the `DocumentWrite` arm with the variant, so every Page sink write has a target; no answer for the other three changes.
 
 /// The browser page's vocabulary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -54,9 +55,6 @@ impl crate::domain::ts_module::vocabulary::Vocabulary for Page {
       | crate::domain::ts_module::html_sink::HtmlSinkWrite::OuterHtml { target, .. }
       | crate::domain::ts_module::html_sink::HtmlSinkWrite::InsertAdjacentHtml { target, .. } => {
         std::option::Option::Some(target)
-      }
-      crate::domain::ts_module::html_sink::HtmlSinkWrite::DocumentWrite { .. } => {
-        std::option::Option::None
       }
     }
   }

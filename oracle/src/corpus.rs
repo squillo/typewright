@@ -14,6 +14,7 @@
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): a pair may carry a `.shipped` marker listing reserved names; such a pair is refused when either projection names one (`reserved_names`). A marker with no pair, or listing nothing, is refused.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): the listing also takes the printed Svelte components (`<name>.ts.svelte`, `<name>.js.svelte`) and their model digests (`<name>.svelte-digest`), which `check_svelte_corpus` checks; `list` and `Listing` are crate-visible for it. `check_corpus` reads pairs only, as before.
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): a pair may carry a `.environment` marker naming the environment it runs in, for a type checker to choose its library; a marker with no pair, or not exactly one non-blank line, is refused. No type verdict is run.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): after the digest check, each projection's printed text is scanned for a raw script-data hazard or line separator (`check_raw_text`).
 
 /// A refusal about one path.
 fn refuse(path: &std::path::Path, reason: &str) -> crate::oracle_error::OracleError {
@@ -117,6 +118,10 @@ fn check_one(
   };
   crate::check_pair::check_pair(&ts_text, &js_text, kind).map_err(in_pair)?;
   crate::check_digest::check_digest(&ts_text, &js_text, kind, &digest_text).map_err(in_pair)?;
+  crate::check_raw_text::check_raw_text(&ts_text, crate::language::Language::TypeScript)
+    .map_err(in_pair)?;
+  crate::check_raw_text::check_raw_text(&js_text, crate::language::Language::JavaScript)
+    .map_err(in_pair)?;
   let marker = typescript.with_extension("shipped");
   if !marker.is_file() {
     return std::result::Result::Ok(());

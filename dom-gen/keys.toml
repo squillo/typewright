@@ -2,7 +2,8 @@
 # EventIn/listen and TagKey; plan §3, "checked ledgers of 216 events and 230 tags").
 #
 # `[event]` names each event a generated event map declares or inherits; `[tag]` each tag the HTML, SVG and MathML
-# tag maps declare, before the suffix `Tag` (`div = "Div"` is `DivTag`). dom-gen refuses a name that is not
+# tag maps declare but `script`, before the suffix `Tag` (`div = "Div"` is `DivTag`); `script` has no key (dom-gen's
+# `REFUSED_TAGS`), and an entry for it is refused as one no map declares. dom-gen refuses a name that is not
 # UpperCamelCase, that does not spell its DOM name's letters (ignoring case and `-`), or that two entries share; an
 # event lib.dom.d.ts declares with no entry here, and an entry it no longer declares. A name a lib type, a hand
 # marker or the prelude already has gains the suffix `Key` when generated (`copy` is `CopyKey`); a name the hand
@@ -10,6 +11,7 @@
 #
 # Revision History
 # - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): NEW, with `[event]`; TW-7 (c) TagKey adds `[tag]`.
+# - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): `script = "Script"` leaves `[tag]`: dom-gen gives the script tag no key.
 
 [event]
 DOMContentLoaded = "DomContentLoaded"
@@ -390,7 +392,6 @@ rt = "Rt"
 ruby = "Ruby"
 s = "S"
 samp = "Samp"
-script = "Script"
 search = "Search"
 section = "Section"
 select = "Select"

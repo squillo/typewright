@@ -1,13 +1,15 @@
-//! The tag keys of lib.dom.d.ts: one unit struct per tag name a generated tag map declares, named by
-//! `dom-gen/keys.toml` with the suffix `Tag`.
+//! The tag keys of lib.dom.d.ts: one unit struct per tag name a generated tag map declares but `script`, named
+//! by `dom-gen/keys.toml` with the suffix `Tag`.
 //!
 //! A key is the name `createElement` and `querySelector` take (`NAME`); the element it makes is its `TagIn` impl in
-//! each tag map that declares it, and the element a lookup finds is its one `TagKey` impl, in the first.
+//! each tag map that declares it, and the element a lookup finds is its one `TagKey` impl, in the first. `script` has
+//! no key (dom-gen's `REFUSED_TAGS`), so no typed member makes or finds a script element.
 //!
 //! Do not edit: change dom-gen or `dom-gen/keys.toml`, then run `cargo run --locked` in `dom-gen/`.
 //!
 //! Revision History
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): NEW, generated.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): no key for `script`, so no typed member makes or finds a script element, generated.
 
 /// The `a` tag.
 #[derive(Debug, Clone, Copy)]
@@ -1607,16 +1609,6 @@ impl crate::rust::key_seal::KeySeal for SampTag {}
 
 impl crate::rust::tag_name::TagName for SampTag {
   const NAME: &'static str = "samp";
-}
-
-/// The `script` tag.
-#[derive(Debug, Clone, Copy)]
-pub struct ScriptTag;
-
-impl crate::rust::key_seal::KeySeal for ScriptTag {}
-
-impl crate::rust::tag_name::TagName for ScriptTag {
-  const NAME: &'static str = "script";
 }
 
 /// The `search` tag.

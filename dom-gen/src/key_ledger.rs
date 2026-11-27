@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): NEW.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): comment only. `[tag]` names no refused tag (`script`).
 
 /// The two tables of `dom-gen/keys.toml`, each a DOM name mapped to its key's Rust name.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Deserialize)]
@@ -14,7 +15,8 @@ pub struct KeyLedger {
   /// `[event]`: each event name a generated event map declares (`pointerdown = "PointerDown"`).
   #[serde(default)]
   pub event: std::collections::BTreeMap<std::string::String, std::string::String>,
-  /// `[tag]`: each tag name a generated tag map declares (`clipPath = "ClipPath"`), before the suffix `Tag`.
+  /// `[tag]`: each tag name a generated tag map declares but a refused one (`script`), before the suffix `Tag`
+  /// (`clipPath = "ClipPath"`).
   #[serde(default)]
   pub tag: std::collections::BTreeMap<std::string::String, std::string::String>,
 }

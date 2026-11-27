@@ -11,13 +11,10 @@ K14-outer-html-reports-the-inner-api	src/domain/ts_module/html_sink.rs	        c
 K15-an-assignment-sink-prints-the-inner-property	src/domain/ts_module/html_sink.rs	          crate::domain::ts_module::member_name::MemberName::sink(self.api().js_name());	          crate::domain::ts_module::member_name::MemberName::sink("innerHTML");	1	-
 K16-insert-adjacent-prints-the-wrong-method	src/domain/ts_module/html_sink.rs	        crate::domain::ts_module::member_name::MemberName::sink(self.api().js_name()),	        crate::domain::ts_module::member_name::MemberName::sink("insertAdjacentText"),	1	-
 K17-the-position-is-always-beforebegin	src/domain/ts_module/html_sink.rs	          crate::domain::ts_module::expr::Expr::string(position.js_name()),	          crate::domain::ts_module::expr::Expr::string("beforebegin"),	1	-
-K18-document-write-prints-writeln	src/domain/ts_module/html_sink.rs	          crate::domain::ts_module::member_name::MemberName::sink("write"),	          crate::domain::ts_module::member_name::MemberName::sink("writeln"),	1	-
 K19-the-sink-statement-prints-nothing-useful	src/domain/ts_module/stmt_printer.rs	print_expression_stmt(writer, &printed, projection)	print_expression_stmt(writer, &crate::domain::ts_module::expr::Expr::<V>::This, projection)	1	-
-K20-the-sink-names-are-not-refused	src/domain/ts_module/member_name.rs	      .any(|api| api.member_names().contains(&candidate))	      .any(|_api| false)	1	-
-K21-the-refusal-ignores-case	src/domain/ts_module/member_name.rs	      .any(|api| api.member_names().contains(&candidate))	      .any(|api| api.member_names().iter().any(|name| name.eq_ignore_ascii_case(candidate)))	1	-
-K22-the-sink-bypass-alters-the-name	src/domain/ts_module/member_name.rs	      text: std::string::String::from(name),	      text: std::string::String::from("x"),	1	-
-K23-document-write-loses-writeln	src/domain/vectors/host/html_sink_api.rs	      HtmlSinkApi::DocumentWrite => &["write", "writeln"],	      HtmlSinkApi::DocumentWrite => &["write"],	1	-
-K24-inner-html-is-refused-in-lower-case	src/domain/vectors/host/html_sink_api.rs	      HtmlSinkApi::InnerHtml => &["innerHTML"],	      HtmlSinkApi::InnerHtml => &["innerhtml"],	1	-
+K20-the-sink-names-are-not-refused	src/domain/ts_module/member_name.rs	if crate::domain::ts_module::html_sink_names::HTML_SINK_NAMES.contains(&candidate) {	if false {	1	-
+K21-the-refusal-ignores-case	src/domain/ts_module/member_name.rs	HTML_SINK_NAMES.contains(&candidate)	HTML_SINK_NAMES.iter().any(|name| name.eq_ignore_ascii_case(candidate))	1	-
+K22-the-sink-bypass-alters-the-name	src/domain/ts_module/member_name.rs	      text: std::string::String::from(name),	      text: std::string::String::from("x"),	2	-
 K25-the-api-lookup-ignores-case	src/domain/vectors/host/html_sink_api.rs	      .find(|api| api.js_name() == name)	      .find(|api| api.js_name().eq_ignore_ascii_case(name))	1	-
 K26-the-position-lookup-is-case-sensitive	src/domain/vectors/host/adjacent_position.rs	      .find(|position| position.js_name().eq_ignore_ascii_case(name))	      .find(|position| position.js_name() == name)	1	-
 K27-afterbegin-is-misspelled	src/domain/vectors/host/adjacent_position.rs	      AdjacentPosition::AfterBegin => "afterbegin",	      AdjacentPosition::AfterBegin => "afterbeginn",	1	-
@@ -32,3 +29,14 @@ K35-the-window-is-one-short	src/domain/ts_module/html_sink.rs	.windows(7)	.windo
 K36-the-last-script-is-reported	src/domain/ts_module/html_sink.rs	.position(	.rposition(	1	-
 K37-the-constant-door-never-refuses	src/domain/ts_module/html_sink.rs	if let std::option::Option::Some(script) = script_start(markup) {	if let std::option::Option::Some(script) = std::option::Option::<usize>::None {	1	-
 K38-the-refusal-offset-is-zero	src/domain/ts_module/html_sink.rs	PrintError::ScriptInTrustedHtml { script },	PrintError::ScriptInTrustedHtml { script: 0 },	1	-
+K39-the-table-loses-writeln	src/domain/ts_module/html_sink_names.rs	"writeln",	"writelm",	1	-
+K40-inner-html-is-refused-in-lower-case	src/domain/ts_module/html_sink_names.rs	"innerHTML",	"innerhtml",	1	-
+K41-outer-html-is-refused-in-camel-case	src/domain/ts_module/html_sink_names.rs	"outerHTML",	"outerHtml",	1	-
+K42-the-table-refuses-insert-adjacent-text-instead	src/domain/ts_module/html_sink_names.rs	"insertAdjacentHTML",	"insertAdjacentText",	1	-
+K43-the-table-refuses-the-safe-set-html-instead	src/domain/ts_module/html_sink_names.rs	"setHTMLUnsafe",	"setHTML",	1	-
+K44-parse-html-unsafe-is-not-refused	src/domain/ts_module/html_sink_names.rs	"parseHTMLUnsafe",	"parseHTML",	1	-
+K45-create-contextual-fragment-is-not-refused	src/domain/ts_module/html_sink_names.rs	"createContextualFragment",	"createDocumentFragment",	1	-
+K46-parse-from-string-is-not-refused	src/domain/ts_module/html_sink_names.rs	"parseFromString",	"parseFromStrings",	1	-
+K47-srcdoc-is-refused-in-camel-case	src/domain/ts_module/html_sink_names.rs	"srcdoc",	"srcDoc",	1	-
+K48-write-is-refused-capitalised	src/domain/ts_module/html_sink_names.rs	"write",	"Write",	1	-
+K49-the-table-refuses-a-command-query-instead	src/domain/ts_module/html_sink_names.rs	"execCommand",	"queryCommandState",	1	-

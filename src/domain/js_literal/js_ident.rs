@@ -30,6 +30,7 @@
 //! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `typewright$html` refused (`GeneratorName`); `trusted_html_wrapper`, crate-private, builds it for the printer.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `fixed`, crate-private, for a name the printer writes itself; a debug build asserts it passes `check`.
 //! - 2026-11-18T20:17:37Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): crate-private `document()` and its test deleted with the `document.write` sink write, their one user.
 
 /// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
 /// a restricted global.
@@ -54,15 +55,6 @@ impl JsIdent {
     std::result::Result::Ok(JsIdent {
       text: std::string::String::from(candidate),
     })
-  }
-
-  /// The global name `document`, for the typed sink node that prints `document.write(...)`. The name is a
-  /// constant that passes the one identifier check (a test pins that it equals `JsIdent::new("document")`),
-  /// so the node needs neither a fallible call nor an `unwrap`.
-  pub(crate) fn document() -> JsIdent {
-    JsIdent {
-      text: std::string::String::from("document"),
-    }
   }
 
   /// A name the printer writes itself (the Trusted Types prelude's `policy`, `html`, `trustedTypes`), fixed in
@@ -171,18 +163,6 @@ mod tests {
     // Justification: `fixed` skips the refusal a caller would handle, because the printer's own names are
     // constants; the debug check is what keeps a typo in one from printing an invalid program.
     let _ = super::JsIdent::fixed("if");
-  }
-
-  #[test]
-  fn the_document_constant_is_exactly_what_the_identifier_check_accepts() {
-    // Test: `JsIdent::document()` equals `JsIdent::new("document")`.
-    // Justification: the constant skips the check, so it must never drift from what the check would give;
-    // if `document` ever became a refused name this test fails before a sink prints a name the check
-    // rejects.
-    std::assert_eq!(
-      std::result::Result::Ok(super::JsIdent::document()),
-      super::JsIdent::new("document")
-    );
   }
 
   #[test]

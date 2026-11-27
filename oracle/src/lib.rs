@@ -9,7 +9,10 @@
 //!    (`check_pair`);
 //! 3. oxc's structural digest of each printed text equals the digest the generator wrote for the model it
 //!    printed from (`check_digest`, read from the pair's `.digest` file), so a printer that drops, adds or
-//!    rearranges something the grammar covers is caught even when the text still parses and erases.
+//!    rearranges something the grammar covers is caught even when the text still parses and erases;
+//! 4. neither printed text holds an HTML script-data hazard (`</script`, `<!--` or `<script`, in any ASCII case) or
+//!    a U+2028 or U+2029 raw (`check_raw_text`): the first three read cooked values, so they cannot see how a
+//!    value was spelled.
 //!
 //! It reads pairs from disk (`check_corpus`) and depends on nothing but oxc and html5ever (the HTML5
 //! parser, for the typed HTML sink check: `check_html_corpus`), so it trusts nothing about
@@ -20,7 +23,7 @@
 //! reading's digest must equal the generator's digest of the component's model. THAT READING IS NOT SVELTE'S
 //! PARSER. It covers the subset the generator prints, and it does not claim what Svelte would compile.
 //!
-//! NOT CLAIMED. The digest covers the grammar it names and nothing else, and a pair that passes all three
+//! NOT CLAIMED. The digest covers the grammar it names and nothing else, and a pair that passes all four
 //! checks can still behave differently from what the builder meant: the reference semantics (R5), the type
 //! check (R6) and real browsers (R7) are other rungs. oxc is a second implementation of the language, not
 //! the language's specification, and it is pre-1.0, so it is pinned exactly.
@@ -41,6 +44,7 @@
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `reserved_names`, the scan that refuses a shipped pair naming a test-host capability.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `split_markup`, `markup_expression`, `read_component` and `check_svelte_corpus`, the reading of a printed Svelte component (html5ever for the markup, oxc for the script and each expression; NOT Svelte's parser).
 //! - 2026-11-19T23:35:00Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): `check_instance_script`, appended last: a component's instance scripts compared as Svelte reads them (the strip's own `export {};` marker folded when the TypeScript writes no export).
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): `check_raw_text`, appended last: the fourth check, a scan of each printed text for a raw script-data hazard or line separator; the doc lists it.
 
 #![forbid(unsafe_code)]
 
@@ -69,3 +73,6 @@ pub mod split_markup;
 
 // PRD-875-EXT, Svelte imports (2026-11-19), appended last.
 pub mod check_instance_script;
+
+// PRD-875-EXT, the security landing (<STAMP-DATE>), appended last.
+pub mod check_raw_text;

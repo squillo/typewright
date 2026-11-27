@@ -23,6 +23,7 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `ReservedTypeName` and `NoTypeArguments`, appended last, produced by `type_name::TypeName::new` and `generic_type::GenericType::new`.
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `NotAPattern`, `TrailingHole` and `DuplicateBinding`, appended last, produced by `destructuring::Destructuring::new`.
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `DuplicateTypeMember`, appended LAST: two members of an interface with one name.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing, SEC-4, on Scott's ruling "One reductive landing first"): `ScriptInTrustedHtml`'s doc no longer says the check never accepts markup that is not inert. It never accepts markup whose own parse creates a script element, and markup that runs code another way is accepted (the LIMITS in `html_sink`). Docs only; the message and its test are unchanged.
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -46,8 +47,9 @@ pub enum PrintError {
   /// content (an `svg` or `math` element, or a fragment parsed as the children of one) a script element runs
   /// and entities decode, so the encoder's escapes do not hold there (SQUILLO_BOOK ch15 §527:118). The check
   /// is a deliberate OVER-approximation (it refuses a script written for an HTML receiver too), so it may
-  /// refuse markup that is in fact inert, and never accepts markup that is not. Returned only by
-  /// `domain::ts_module::html_sink::TrustedHtml::constant`.
+  /// refuse markup that is in fact inert, and never accepts markup whose own parse creates a script element.
+  /// Markup that runs code another way is accepted (the LIMITS in `domain::ts_module::html_sink`). Returned
+  /// only by `domain::ts_module::html_sink::TrustedHtml::constant`.
   #[error(
     "trusted HTML has a `<script` at byte {script}: the receiver is not known, and a script inside \
      foreign content (`<svg`, `<math`) is not covered by the encoder's escapes; build the markup \

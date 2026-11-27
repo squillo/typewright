@@ -26,6 +26,7 @@
 //! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `GeneratorName` is a binding refusal, so a member `.typewright$html` is accepted.
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `fixed`, crate-private, for a member name the printer writes itself; a debug build asserts it passes `new`.
 //! - 2026-11-18T20:17:37Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `new` refuses every name of `html_sink_names::HTML_SINK_NAMES`, still as `HtmlSinkName`: the five `HtmlSinkApi::member_names` gave (now deleted) and `setHTMLUnsafe`, `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc` and `execCommand`; a test, appended last, pins the six.
 
 /// A name that may follow `.` in a member access: `JsIdent`'s shape, reserved words allowed.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -35,8 +36,8 @@ pub struct MemberName {
 }
 
 impl MemberName {
-  /// Checks `candidate` through the one identifier check and returns it as a member name, or the
-  /// shape refusal that check gave.
+  /// Refuses a name of `html_sink_names::HTML_SINK_NAMES` with `HtmlSinkName`; otherwise checks `candidate`
+  /// through the one identifier check and returns it as a member name, or the shape refusal that check gave.
   ///
   /// ```
   /// let name = typewright::domain::ts_module::member_name::MemberName::new("catch")?;
@@ -47,10 +48,7 @@ impl MemberName {
   pub fn new(
     candidate: &str,
   ) -> std::result::Result<MemberName, crate::error::ident_error::IdentError> {
-    if crate::domain::vectors::host::html_sink_api::HtmlSinkApi::ALL
-      .iter()
-      .any(|api| api.member_names().contains(&candidate))
-    {
+    if crate::domain::ts_module::html_sink_names::HTML_SINK_NAMES.contains(&candidate) {
       return std::result::Result::Err(crate::error::ident_error::IdentError::HtmlSinkName {
         ident: std::string::String::from(candidate),
       });
@@ -231,6 +229,46 @@ mod tests {
     // program would write a different property than the one the model says it writes.
     for name in ["innerHTML", "outerHTML", "insertAdjacentHTML", "write"] {
       std::assert_eq!(super::MemberName::sink(name).as_str(), name);
+    }
+  }
+
+  #[test]
+  fn the_html_parsers_with_no_typed_door_are_refused_as_members_exactly() {
+    // Test: `setHTMLUnsafe`, `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc` and
+    // `execCommand` are refused with `HtmlSinkName` naming the candidate; their neighbours (`setHTML`, `getHTML`,
+    // `parseHTML`, `srcDoc`, `src`, `queryCommandState`, `parseFromStrings`) are ordinary member names.
+    // Justification: each of the six parses a string as HTML and no typed node takes a `TrustedHtml` for it, so a
+    // member access of one would hand the parser markup no check saw. The match is exact: `setHTML`, the sanitizing
+    // setter, and `getHTML`, a serializer, are different properties.
+    for name in [
+      "setHTMLUnsafe",
+      "parseHTMLUnsafe",
+      "createContextualFragment",
+      "parseFromString",
+      "srcdoc",
+      "execCommand",
+    ] {
+      std::assert_eq!(
+        super::MemberName::new(name),
+        std::result::Result::Err(crate::error::ident_error::IdentError::HtmlSinkName {
+          ident: std::string::String::from(name)
+        })
+      );
+    }
+    for name in [
+      "setHTML",
+      "getHTML",
+      "parseHTML",
+      "srcDoc",
+      "src",
+      "queryCommandState",
+      "parseFromStrings",
+    ] {
+      std::assert_eq!(
+        super::MemberName::new(name).map(|member| member.to_string()),
+        std::result::Result::Ok(std::string::String::from(name)),
+        "{name:?}"
+      );
     }
   }
 }

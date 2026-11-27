@@ -24,6 +24,7 @@
 //! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Always"): one test: a sink write in a fragment prints as a block declaring its own wrapper.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_fragment` prints a fragment in any vocabulary, `V` inferred from the fragment, so every caller compiles unchanged; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): test only: the fragment's sink write is `el.innerHTML`, as `HtmlSinkWrite::DocumentWrite` is deleted; re-pinned with Scott's permission (only the write's line changes).
 
 /// Prints `fragment` at `base_indent` levels in `style` and `projection`: its statements one per
 /// line, no wrapper, no trailing line break (the module documentation).
@@ -105,13 +106,17 @@ mod tests {
 
   #[test]
   fn a_sink_write_in_a_fragment_declares_its_own_wrapper_in_a_block() {
-    // Test: a fragment holding `document.write('<p>w</p>')` prints, at its base indent, a block holding the
+    // Test: a fragment holding `el.innerHTML = '<p>w</p>'` prints, at its base indent, a block holding the
     // wrapper's `const` and then the write through it.
     // Justification: a fragment lands inside a consumer's function, whose top it does not own, so no script-wide
     // wrapper is in scope; the write must still never reach the sink unwrapped (Scott's ruling "Always").
+    let el = match crate::domain::js_literal::js_ident::JsIdent::new("el") {
+      std::result::Result::Ok(ident) => crate::domain::ts_module::expr::Expr::ident(ident),
+      std::result::Result::Err(refusal) => std::panic!("fixture name: {refusal}"),
+    };
     let write = match crate::domain::ts_module::html_sink::TrustedHtml::constant("<p>w</p>") {
       std::result::Result::Ok(html) => crate::domain::ts_module::stmt::Stmt::HtmlSink(
-        crate::domain::ts_module::html_sink::HtmlSinkWrite::DocumentWrite { html },
+        crate::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml { target: el, html },
       ),
       std::result::Result::Err(refusal) => std::panic!("fixture markup: {refusal}"),
     };
@@ -123,7 +128,7 @@ mod tests {
         crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
         crate::domain::ts_module::projection::Projection::JavaScript,
       ),
-      "  {\n    const typewright$html = ((policy) => {\n      return (html) => {\n        return policy === null ? html : policy.createHTML(html);\n      };\n    })(typeof trustedTypes === 'undefined' ? null : trustedTypes.createPolicy('typewright', { createHTML: (html) => {\n      return html;\n    } }));\n    document.write(typewright$html('<p>w</p>'));\n  }"
+      "  {\n    const typewright$html = ((policy) => {\n      return (html) => {\n        return policy === null ? html : policy.createHTML(html);\n      };\n    })(typeof trustedTypes === 'undefined' ? null : trustedTypes.createPolicy('typewright', { createHTML: (html) => {\n      return html;\n    } }));\n    el.innerHTML = typewright$html('<p>w</p>');\n  }"
     );
   }
 

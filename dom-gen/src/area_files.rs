@@ -36,7 +36,8 @@
 //! `src/rust/dom/events.rs` and `src/rust/dom/tags.rs`, declared in `dom.rs` with `dom-core`. A keyed target's
 //! marker file ends with its `ListenTarget` impl, after its class reads and globals, and neither it nor a keyed
 //! member is in the text the earlier lines are derived from. A file that holds one carries the `listen_line`, one with a keyed
-//! member the `tag_line`, and an area module that declares a map's module the `key_map_line`.
+//! member the `tag_line`, an area module that declares a map's module the `key_map_line`, and a tag map that declares a
+//! refused tag (`script`, which has no impl there) the `refused_tag_line`, after its NEW line.
 //!
 //! Every line but the `array_line` is derived from a file's text as the mechanisms before arrays left it
 //! (`MemberCode::before_arrays`, `class_and_global_before_arrays`), and the literal enums lines from whether its
@@ -66,6 +67,7 @@
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): places the tag maps of the lookup order with the event maps, and renders their files and `tags.rs`; a test of an area module whose eponym has a keyed member, appended LAST.
 //! - 2026-11-26T14:54:44Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): the dictionaries only arrays made buildable are NEW with them; the placement before arrays is kept, so a move arrays made counts for the arrays line and not the literal enums line; every line but the arrays line reads a file as the mechanisms before arrays left it, and an area module's earlier lines the dictionaries and literal types it declared before them; each file carries the `array_line`; the existing tests' files name no array and no expected value changed; the arrays test, appended LAST.
 //! - 2026-11-27T12:04:41Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Apply rule 5"): a literal type the arrays mechanism moved to another area carries the `array_line` through `render_literal_enum_doc`'s `later`, given its own path, since its text names none; the arrays test's source gains `Kind`, a literal type only the dictionary arrays made buildable refers to, which moves from the core to `html` and carries the line.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): a map's doc takes the `refused_tag_line` as `render_map_doc`'s `later`, so the HTML and SVG tag maps, which lost their `script` impls, say so; no test's source declares `script`, so no expected value changes.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -393,7 +395,13 @@ pub fn area_files(
             ),
           )
         } else if keys.maps.contains_key(*name) {
-          crate::render_map_doc::render_map_doc(name, &rust, line, lookup.contains(*name))
+          crate::render_map_doc::render_map_doc(
+            name,
+            &rust,
+            line,
+            lookup.contains(*name),
+            crate::refused_tag_line::refused_tag_line(dom, name, lookup.contains(*name)),
+          )
         } else if born.contains(*name) {
           crate::render_dictionary_doc::render_dictionary_doc(
             name,

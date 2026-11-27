@@ -50,6 +50,7 @@
 //! - 2026-11-20T03:16:00Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): one test pins Nimble's Layout, `$props()` destructured to its typed `children`, then `<Fill_HOME_HEADER />{@render children()}`, in both projections with hand-written digests, and writes `svelte_layout` for the oracle. No expected value changed.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-26T13:34:45Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): a hand pin for `(ty readonlyarray TYPE)`, appended last.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` is deleted. The sink digest test loses its `document.write` row, and its typed row writes `el.innerHTML`; `write_p` is `el.innerHTML = '<p>w</p>'`, so the four tests that write it expect `(assign (member (name el) innerHTML) ...)` and print `el.innerHTML = typewright$html('<p>w</p>');`. Pinned values edited with Scott's permission, derived by hand from the grammar.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -461,11 +462,10 @@ fn module_items_digest_in_order() -> Result<(), Failure> {
 
 #[test]
 fn a_typed_html_sink_digests_as_the_expression_statement_it_prints_as() -> Result<(), Failure> {
-  // Test: the four sink writes digest as the assignment or call they print as, the markup through the Trusted
-  // Types wrapper: `el.innerHTML = typewright$html('<b>')`, `el.outerHTML = typewright$html('<b>')`,
-  // `el.insertAdjacentHTML('beforeend', typewright$html('<b>'))` and `document.write(typewright$html('<b>'))`,
-  // each after the wrapper's `const`, first in the IIFE; and in the TypeScript reading the ambient declaration
-  // comes before the IIFE.
+  // Test: the three sink writes digest as the assignment or call they print as, the markup through the Trusted
+  // Types wrapper: `el.innerHTML = typewright$html('<b>')`, `el.outerHTML = typewright$html('<b>')` and
+  // `el.insertAdjacentHTML('beforeend', typewright$html('<b>'))`, each after the wrapper's `const`, first in the
+  // IIFE; and in the TypeScript reading the ambient declaration comes before the IIFE.
   // Justification: the oracle reads the printed text and has no node for "sink", so the model-side digest of
   // a sink must be exactly the digest of its printed form; the expected text is derived by hand from the
   // grammar (`(expr (assign (member OBJ NAME) (call (name typewright$html) STR)))` and the call form), not
@@ -509,18 +509,15 @@ fn a_typed_html_sink_digests_as_the_expression_statement_it_prints_as() -> Resul
     )
   );
   std::assert_eq!(
-    write(Sink::DocumentWrite { html: html()? }),
-    program(
-      "(expr (call (member (name document) write) (call (name typewright$html) (str \"<b>\"))))"
-    )
-  );
-  std::assert_eq!(
     of_body(
-      vec![Stmt::HtmlSink(Sink::DocumentWrite { html: html()? })],
+      vec![Stmt::HtmlSink(Sink::InnerHtml {
+        target: name("el")?,
+        html: html()?
+      })],
       true
     ),
     std::format!(
-      "(program (declare var {}) (iife {} (expr (call (member (name document) write) (call (name typewright$html) (str \"<b>\"))))))",
+      "(program (declare var {}) (iife {} (expr (assign (member (name el) innerHTML) (call (name typewright$html) (str \"<b>\"))))))",
       digest::trusted_types_bind(),
       digest::trusted_types_prelude(true)
     )
@@ -1895,10 +1892,11 @@ fn script_prelude(typed: bool) -> &'static str {
 /// The module script a TypeScript component that writes a sink begins with.
 const MODULE_SCRIPT: &str = "<script module lang=\"ts\">\n  declare var trustedTypes: { createPolicy: (name: string, rules: { createHTML: (html: string) => string }) => { createHTML: (html: string) => string } } | undefined;\n</script>\n";
 
-/// `document.write('<p>w</p>')` as a typed sink write.
+/// `el.innerHTML = '<p>w</p>'` as a typed sink write.
 fn write_p() -> Result<Stmt, Failure> {
   Ok(Stmt::HtmlSink(
-    typewright::domain::ts_module::html_sink::HtmlSinkWrite::DocumentWrite {
+    typewright::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml {
+      target: name("el")?,
       html: typewright::domain::ts_module::html_sink::TrustedHtml::constant("<p>w</p>")?,
     },
   ))
@@ -1906,7 +1904,7 @@ fn write_p() -> Result<Stmt, Failure> {
 
 /// The digest of `write_p`'s statement as printed.
 const WRITE_P: &str =
-  "(expr (call (member (name document) write) (call (name typewright$html) (str \"<p>w</p>\"))))";
+  "(expr (assign (member (name el) innerHTML) (call (name typewright$html) (str \"<p>w</p>\"))))";
 
 #[test]
 fn a_component_whose_script_writes_a_sink_declares_trusted_types_in_a_module_script()
@@ -1930,7 +1928,7 @@ fn a_component_whose_script_writes_a_sink_declares_trusted_types_in_a_module_scr
         "<script>\n"
       },
       script_prelude(typed),
-      "  document.write(typewright$html('<p>w</p>'));\n</script>\n<p>x</p>\n",
+      "  el.innerHTML = typewright$html('<p>w</p>');\n</script>\n<p>x</p>\n",
     ]
     .concat()
   };
@@ -1982,7 +1980,7 @@ fn a_component_whose_markup_alone_writes_a_sink_gets_a_script_holding_the_wrappe
     script: vec![],
     markup: vec![element("p", vec![], vec![Node::Expression(arrow)])?],
   };
-  let markup = "<p>{() => {\n  document.write(typewright$html('<p>w</p>'));\n}}</p>\n";
+  let markup = "<p>{() => {\n  el.innerHTML = typewright$html('<p>w</p>');\n}}</p>\n";
   std::assert_eq!(
     typewright::domain::svelte::print_component::print_component(
       &built,
@@ -2328,7 +2326,7 @@ fn a_sink_written_in_a_block_is_served_by_the_components_one_wrapper() -> Result
       otherwise,
     })
   };
-  let written = "() => {\n  document.write(typewright$html('<p>w</p>'));\n}";
+  let written = "() => {\n  el.innerHTML = typewright$html('<p>w</p>');\n}";
   let in_condition = Component {
     imports: vec![],
     script: vec![],

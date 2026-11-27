@@ -7,6 +7,12 @@
 //!   files under a capability the environment lacks, is refused (`Global`): `document` in a service worker;
 //! - along a chain of member reads rooted at a free name the table knows, each member spelling is judged the
 //!   same way (`Member`): `chrome.scripting` needs ExtensionScripting, and `globalThis.document` needs the DOM.
+//!   The global object's own names root a chain: `globalThis` and `self` in every environment, `window` only
+//!   where there is a DOM, so in a worker `self.document` is refused as a `Member` and `window` as a `Global`.
+//!   `frames`, `parent` and `opener`, which name a window's frames, the window that holds it and the window that
+//!   opened it, are the DOM's as `window` is, so each roots a chain only where there is a DOM, and in a worker
+//!   `parent.document` and `typeof opener` are refused as a `Global`; `top` was one already, as the table holds its
+//!   spelling as a rectangle's edge.
 //!   A string or a position key keeps the chain; a chain ends at a call, a computed key, or any other
 //!   expression. A member read on anything else is never judged, so `response.body` stays legal wherever
 //!   `response` came from;
@@ -34,7 +40,8 @@
 //! declared, as any declaration's is. Which host call does the handing is the vendor's business, so it is asked
 //! of the port (`ports::crossing_port`), never spelled here.
 //!
-//! NOT JUDGED: a member read through a computed key on a host global, and what a value is at run time.
+//! NOT JUDGED: a member read through a computed key on a host global, a member read on a window that a call
+//! returns or the program's own value holds (`open(url)`, `frame.contentWindow`), and what a value is at run time.
 //!
 //! Revision History
 //! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW, with its tests.
@@ -43,6 +50,8 @@
 //! - 2026-11-21T01:12:27Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` name is judged by `host_type`, as a `TsType::Dom` one is: refused where the environment has no DOM, read where it has one.
 //! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): where there is no DOM, a DOM interface or a lib type that lib.webworker.d.ts declares too (`Vocabulary::interface_in_worker`, `lib_type_in_worker`) is read, not refused; a `NodeListOf` still is; `host_type` takes the answer as a parameter, appended last. A test, appended last.
 //! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): `TsType::ReadonlyArrayOf` is judged by its element, as `ArrayOf` is; a test, appended last.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): `self` (GlobalScope) and `window` (Dom) are names the capability table holds, so each roots a chain as `globalThis` does: `self.document` is refused in a worker, `window` too, and `window.chrome.scripting` in a content script. No code here changes; the module doc says so, and a test, appended last.
+//! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `frames`, `parent` and `opener` (Dom) are names the capability table holds, so each roots a chain where there is a DOM and is refused as a `Global` where there is none, as `window` is: `parent.document` and `typeof opener` are refused in a worker, and `opener.chrome.scripting` in a content script. No code here changes; the module doc says so and names what is still not judged, and a test, appended last.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -1519,5 +1528,137 @@ mod tests {
     }
     std::assert_eq!(audited(std::vec![readonly_parent], Environment::Page), OK);
     std::assert_eq!(audited(std::vec![readonly_response], Environment::Page), OK);
+  }
+
+  #[test]
+  fn self_roots_a_chain_everywhere_and_window_only_where_there_is_a_dom() {
+    // Test: in a service worker and a worker, `self.document` and `self.document.body` are refused as a member
+    // naming the DOM, `window` and `window.document` as a global naming the DOM, and `globalThis.window` as a
+    // member; in a page and a content script `self.document` and `window.document` are read; `self.fetch()` and
+    // `self.location.origin` are read in all four; `self.chrome.scripting` is refused as a member in a content
+    // script and read in a service worker; `window.chrome` is refused as a member in a page, and
+    // `window.chrome.scripting` in a content script; after `const self = 1`, `self.document` is the program's own.
+    // Justification: `self` names the global object in every environment and `window` only where there is a DOM,
+    // so each roots a chain as `globalThis` does (Scott's rulings "Root and chain" and "One reductive landing
+    // first"); unrooted, `self.document` passed in a service worker and `window.chrome.scripting` in a content
+    // script, and a table that filed `self` with the DOM would refuse a worker's own `self.fetch()`.
+    let through_self = |spelled: &str| member(free("self"), spelled);
+    let content = Environment::ContentScript;
+    let scripting = refused_member(content, Capability::ExtensionScripting, "scripting");
+    for worker in [Environment::ServiceWorker, Environment::Worker] {
+      let no_dom = refused_member(worker, Capability::Dom, "document");
+      std::assert_eq!(read(through_self("document"), worker), no_dom);
+      std::assert_eq!(
+        read(member(through_self("document"), "body"), worker),
+        no_dom
+      );
+      let no_window = global(worker, Capability::Dom, "window");
+      std::assert_eq!(read(free("window"), worker), no_window);
+      std::assert_eq!(read(member(free("window"), "document"), worker), no_window);
+      std::assert_eq!(
+        read(member(free("globalThis"), "window"), worker),
+        refused_member(worker, Capability::Dom, "window")
+      );
+    }
+    for page in [Environment::Page, content] {
+      std::assert_eq!(read(through_self("document"), page), OK);
+      std::assert_eq!(read(member(free("window"), "document"), page), OK);
+    }
+    for environment in Environment::ALL {
+      let fetched = Expr::call(through_self("fetch"), std::vec::Vec::new());
+      std::assert_eq!(read(fetched, environment), OK, "{environment}");
+      let origin = member(through_self("location"), "origin");
+      std::assert_eq!(read(origin, environment), OK, "{environment}");
+    }
+    let self_scripting = || member(through_self("chrome"), "scripting");
+    std::assert_eq!(read(self_scripting(), content), scripting);
+    std::assert_eq!(read(self_scripting(), Environment::ServiceWorker), OK);
+    let window_chrome = || member(free("window"), "chrome");
+    std::assert_eq!(
+      read(window_chrome(), Environment::Page),
+      refused_member(Environment::Page, Capability::ExtensionRuntime, "chrome")
+    );
+    std::assert_eq!(
+      read(member(window_chrome(), "scripting"), content),
+      scripting
+    );
+    std::assert_eq!(
+      audited(
+        std::vec![constant("self"), Stmt::Expression(through_self("document"))],
+        Environment::ServiceWorker
+      ),
+      OK
+    );
+  }
+
+  #[test]
+  fn frames_parent_and_opener_root_a_chain_only_where_there_is_a_dom() {
+    // Test: in a service worker and a worker, `frames`, `parent` and `opener` are each refused as a global naming
+    // the DOM when read, under `typeof` and through `.document`, and so are `frames[0].document` and `top.document`,
+    // while `self.parent` and `globalThis.opener` are refused as a member; after `const parent = 1`,
+    // `parent.document` is the program's own there. In a page and a content script `frames[0].document`,
+    // `parent.document` and `opener.document` are read; `parent.chrome` and `frames[0].chrome` are refused as a
+    // member in a page, and `opener.chrome.scripting` in a content script.
+    // Justification: each of the three names a window, which only a place with a DOM has (lib.webworker.d.ts
+    // declares none of them), so each roots a chain as `window` does (Scott's rulings "Root and chain" and "Add all
+    // three"); unrooted, `parent.document` passed in a worker and `opener.chrome.scripting` in a content script.
+    let content = Environment::ContentScript;
+    let first_frame = || {
+      Expr::index(
+        free("frames"),
+        crate::domain::ts_module::index_key::IndexKey::position(0),
+      )
+    };
+    for worker in [Environment::ServiceWorker, Environment::Worker] {
+      for window in ["frames", "parent", "opener"] {
+        let no_window = global(worker, Capability::Dom, window);
+        std::assert_eq!(read(free(window), worker), no_window, "{window}");
+        std::assert_eq!(
+          read(Expr::type_of(free(window)), worker),
+          no_window,
+          "{window}"
+        );
+        std::assert_eq!(
+          read(member(free(window), "document"), worker),
+          no_window,
+          "{window}"
+        );
+      }
+      std::assert_eq!(
+        read(member(first_frame(), "document"), worker),
+        global(worker, Capability::Dom, "frames")
+      );
+      std::assert_eq!(
+        read(member(free("top"), "document"), worker),
+        global(worker, Capability::Dom, "top")
+      );
+      std::assert_eq!(
+        read(member(free("self"), "parent"), worker),
+        refused_member(worker, Capability::Dom, "parent")
+      );
+      std::assert_eq!(
+        read(member(free("globalThis"), "opener"), worker),
+        refused_member(worker, Capability::Dom, "opener")
+      );
+      let own_parent = Stmt::Expression(member(free("parent"), "document"));
+      std::assert_eq!(
+        audited(std::vec![constant("parent"), own_parent], worker),
+        OK
+      );
+    }
+    for page in [Environment::Page, content] {
+      std::assert_eq!(read(member(first_frame(), "document"), page), OK, "{page}");
+      std::assert_eq!(read(member(free("parent"), "document"), page), OK, "{page}");
+      std::assert_eq!(read(member(free("opener"), "document"), page), OK, "{page}");
+    }
+    let page = Environment::Page;
+    let no_runtime = refused_member(page, Capability::ExtensionRuntime, "chrome");
+    std::assert_eq!(read(member(free("parent"), "chrome"), page), no_runtime);
+    std::assert_eq!(read(member(first_frame(), "chrome"), page), no_runtime);
+    let opener_scripting = member(member(free("opener"), "chrome"), "scripting");
+    std::assert_eq!(
+      read(opener_scripting, content),
+      refused_member(content, Capability::ExtensionScripting, "scripting")
+    );
   }
 }

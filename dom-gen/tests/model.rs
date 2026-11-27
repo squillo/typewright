@@ -13,6 +13,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): a test that the refused tags are `script` alone, which the HTML and SVG tag maps declare, appended LAST.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -253,5 +254,35 @@ fn lib_webworker_models_every_declaration_and_shares_590_interfaces() {
   std::assert_eq!(
     typewright_dom_gen::worker_shared::worker_shared(&model("lib.dom.d.ts"), &worker).len(),
     590
+  );
+}
+
+#[test]
+fn the_refused_tags_are_script_which_the_html_and_svg_tag_maps_declare() {
+  // Test: `REFUSED_TAGS` is `script` alone, and of lib.dom.d.ts's three tag maps of the lookup, the HTML and the SVG
+  // map declare it and the MathML map does not.
+  // Justification: a refused tag no map declares would read as a refusal while refusing nothing, as a stale ledger
+  // entry would; and the refusal must reach the script element of both maps that have one (SEC-2, Scott's ruling
+  // "One reductive landing first").
+  let dom = model("lib.dom.d.ts");
+  let declaring = |tag: &str| -> std::vec::Vec<&'static str> {
+    [
+      "HTMLElementTagNameMap",
+      "SVGElementTagNameMap",
+      "MathMLElementTagNameMap",
+    ]
+    .into_iter()
+    .filter(|map| typewright_dom_gen::map_entries::map_entries(&dom, map).contains_key(tag))
+    .collect()
+  };
+  std::assert_eq!(
+    typewright_dom_gen::refused_tags::REFUSED_TAGS
+      .iter()
+      .map(|tag| (*tag, declaring(tag)))
+      .collect::<std::vec::Vec<_>>(),
+    std::vec![(
+      "script",
+      std::vec!["HTMLElementTagNameMap", "SVGElementTagNameMap"]
+    )]
   );
 }

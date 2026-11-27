@@ -1,4 +1,4 @@
-//! The typed HTML sink end to end: all four sink writes in one module, pinned in both projections and
+//! The typed HTML sink end to end: all three sink writes in one module, pinned in both projections and
 //! emitted to the corpus for the independent oracle.
 //!
 //! The pinned text was derived by hand from the encoder's rules (the house single quote, `<` written as
@@ -16,6 +16,8 @@
 //! - 2026-11-18T20:03:56Z @AI(PRD-875-EXT TW-11, Trusted Types): two module programs pinned by hand and emitted for the oracle: one with imports (`declare global`, the wrapper after the imports, the type import erased from JavaScript) and one of a run alone (`declare var`, as TypeScript reads such a file as a script).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): a test, appended last, shows from outside the crate that `setHTMLUnsafe`, `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc` and `execCommand` are refused as member names.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` is deleted, so the program holds the three sinks (`the_four_sinks_print_as_pinned_in_both_projections` is `the_three_sinks_print_as_pinned_in_both_projections`) and the two module programs' run writes `el.innerHTML`. Pinned text edited with Scott's permission: `WRITES` loses its `document.write` line and `RUN` its statement.
 
 // The crate's other dependencies are not exercised here; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -49,7 +51,7 @@ type Sink = typewright::domain::ts_module::html_sink::HtmlSinkWrite;
 type Html = typewright::domain::ts_module::html_sink::TrustedHtml;
 
 /// The writes, byte for byte, the same in both projections: each one's markup through the wrapper.
-const WRITES: &str = "  const el = document.createElement('div');\n  el.innerHTML = typewright$html('<b>x</b>');\n  el.outerHTML = typewright$html('<i>y</i>');\n  el.insertAdjacentHTML('beforeend', typewright$html('<u>z</u>'));\n  document.write(typewright$html('<p>w</p>'));\n  el.innerHTML = typewright$html('a\\u003c/script>b\\u003c!--c');\n  el.innerHTML = typewright$html('&lt;svg&gt;&lt;script&gt;');\n})();\n";
+const WRITES: &str = "  const el = document.createElement('div');\n  el.innerHTML = typewright$html('<b>x</b>');\n  el.outerHTML = typewright$html('<i>y</i>');\n  el.insertAdjacentHTML('beforeend', typewright$html('<u>z</u>'));\n  el.innerHTML = typewright$html('a\\u003c/script>b\\u003c!--c');\n  el.innerHTML = typewright$html('&lt;svg&gt;&lt;script&gt;');\n})();\n";
 
 /// The JavaScript program: the IIFE, the wrapper first, then the writes.
 fn pinned_js() -> String {
@@ -82,7 +84,7 @@ fn constant(markup: &str) -> Result<Html, Failure> {
   Ok(Html::constant(markup)?)
 }
 
-/// The program: `el = document.createElement('div')`, then the four writes, then two with hostile text.
+/// The program: `el = document.createElement('div')`, then the three writes, then two with hostile text.
 fn module() -> Result<typewright::domain::ts_module::module::TsModule, Failure> {
   let document = Expr::ident(typewright::domain::js_literal::js_ident::JsIdent::new(
     "document",
@@ -112,9 +114,6 @@ fn module() -> Result<typewright::domain::ts_module::module::TsModule, Failure> 
       position: typewright::domain::vectors::host::adjacent_position::AdjacentPosition::BeforeEnd,
       html: constant("<u>z</u>")?,
     }),
-    Stmt::HtmlSink(Sink::DocumentWrite {
-      html: constant("<p>w</p>")?,
-    }),
     Stmt::HtmlSink(Sink::InnerHtml {
       target: el()?,
       html: constant("a</script>b<!--c")?,
@@ -132,7 +131,7 @@ fn module() -> Result<typewright::domain::ts_module::module::TsModule, Failure> 
 }
 
 #[test]
-fn the_four_sinks_print_as_pinned_in_both_projections() -> Result<(), Failure> {
+fn the_three_sinks_print_as_pinned_in_both_projections() -> Result<(), Failure> {
   // Test: the whole program prints as the pinned text in TypeScript and in JavaScript.
   // Justification: a typed sink must print the ordinary assignment or call byte for byte, its markup handed
   // through the script's one Trusted Types wrapper, and the encoder must still stand between the markup and the
@@ -171,17 +170,18 @@ fn module_prelude(typed: bool) -> &'static str {
 /// The ambient declaration's type, as both forms print it.
 const DECLARED: &str = "trustedTypes: { createPolicy: (name: string, rules: { createHTML: (html: string) => string }) => { createHTML: (html: string) => string } } | undefined;";
 
-/// A run of `document.write('<p>w</p>')`, the one sink write the module programs hold.
+/// A run of `el.innerHTML = '<p>w</p>'`, the one sink write the module programs hold.
 fn run_write() -> Result<typewright::domain::ts_module::module_item::ModuleItem, Failure> {
   Ok(typewright::domain::ts_module::module_item::ModuleItem::Run(
-    vec![Stmt::HtmlSink(Sink::DocumentWrite {
+    vec![Stmt::HtmlSink(Sink::InnerHtml {
+      target: el()?,
       html: constant("<p>w</p>")?,
     })],
   ))
 }
 
 /// The run as printed, the same in both projections.
-const RUN: &str = "(function () {\n  document.write(typewright$html('<p>w</p>'));\n})();\n";
+const RUN: &str = "(function () {\n  el.innerHTML = typewright$html('<p>w</p>');\n})();\n";
 
 #[test]
 fn a_module_that_writes_a_sink_declares_the_global_and_its_wrapper_after_its_imports()
@@ -362,4 +362,31 @@ fn the_accepted_and_refused_constants_are_written_to_the_corpus_for_the_oracle()
   std::fs::write(directory.join("accepted.hex"), lines(&accepted))?;
   std::fs::write(directory.join("refused.hex"), lines(&refused))?;
   Ok(())
+}
+
+#[test]
+fn the_untyped_nodes_cannot_reach_an_html_parser_that_has_no_typed_door() {
+  // Test: a member name equal to any of the six HTML parsers that never had a typed sink (`setHTMLUnsafe`,
+  // `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc`, `execCommand`) is refused, each with
+  // its own name in the refusal, so neither `element.setHTMLUnsafe(s)` nor `frame.srcdoc = s` can be built from a
+  // member name.
+  // Justification: each parses a string as HTML as the three typed sinks do, but no node takes a `TrustedHtml` for
+  // it, so its untyped door is its only one and must be closed. This is the check, from outside the crate, of the
+  // property `MemberName`'s unit test pins from inside.
+  for name in [
+    "setHTMLUnsafe",
+    "parseHTMLUnsafe",
+    "createContextualFragment",
+    "parseFromString",
+    "srcdoc",
+    "execCommand",
+  ] {
+    std::assert_eq!(
+      typewright::domain::ts_module::member_name::MemberName::new(name),
+      std::result::Result::Err(typewright::error::ident_error::IdentError::HtmlSinkName {
+        ident: std::string::String::from(name)
+      }),
+      "{name}"
+    );
+  }
 }

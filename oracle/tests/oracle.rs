@@ -20,6 +20,7 @@
 //!   is refused; the oracle's digest of each node kind equals the hand-derived grammar; a one-token tamper
 //!   of each kind still parses but digests differently).
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): `GOOD_DIGEST` re-pinned from `(ty dom Event)` to `(ty name Event)`; nothing else changed.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): one test, appended last: a raw U+2028 in either projection of a pair is refused by the corpus walk's raw-text scan, naming the pair and the projection.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -448,4 +449,54 @@ fn the_typescript_module_grammar_is_stricter_too() {
     ),
     "module must refuse it, got {module:?}"
   );
+}
+
+#[test]
+fn a_raw_line_separator_in_either_projection_is_refused_naming_the_pair() -> std::io::Result<()> {
+  // Test: the good pair with a raw U+2028 for the space before its function's body, in the JavaScript only and then
+  // in the TypeScript only, is refused inside `InPair` naming the pair, as that separator in that projection at
+  // byte 12; both texts still parse, erase alike and digest as the model.
+  // Justification: oxc re-prints each text and the digest reads its structure, so a separator or a hazard a printer
+  // let through raw passes every other check; the walk must scan each projection's text as it was written.
+  let raw = |text: &str| text.replacen(") {", ")\u{2028}{", 1);
+  for (name, typescript, javascript, language) in [
+    (
+      "oracle-raw-javascript",
+      std::string::String::from(GOOD_TS),
+      raw(GOOD_JS),
+      typewright_oracle::language::Language::JavaScript,
+    ),
+    (
+      "oracle-raw-typescript",
+      raw(GOOD_TS),
+      std::string::String::from(GOOD_JS),
+      typewright_oracle::language::Language::TypeScript,
+    ),
+  ] {
+    let directory = scratch(name)?;
+    std::fs::write(directory.join("raw.classic.ts"), typescript)?;
+    std::fs::write(directory.join("raw.classic.js"), javascript)?;
+    std::fs::write(directory.join("raw.classic.digest"), GOOD_DIGEST)?;
+    match typewright_oracle::corpus::check_corpus(&directory) {
+      std::result::Result::Err(typewright_oracle::oracle_error::OracleError::InPair {
+        pair,
+        source,
+      }) => {
+        std::assert_eq!(pair, "raw.classic", "{name}");
+        std::assert!(
+          std::matches!(
+            *source,
+            typewright_oracle::oracle_error::OracleError::RawHazard {
+              hazard: "\u{2028}",
+              language: projection,
+              offset: 12,
+            } if projection == language
+          ),
+          "{name}: {source:?}"
+        );
+      }
+      other => std::panic!("{name}: expected InPair(raw.classic, RawHazard), got {other:?}"),
+    }
+  }
+  std::result::Result::Ok(())
 }

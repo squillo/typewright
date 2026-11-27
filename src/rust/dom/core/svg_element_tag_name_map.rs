@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): NEW, generated.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): `script`, which it declares, has no key and so no impl here, so no typed member makes or finds a script element, generated.
 
 /// The DOM's `SVGElementTagNameMap`: the element each tag name makes.
 #[derive(Debug)]
@@ -629,12 +630,6 @@ impl crate::rust::tag_in::TagIn<SvgElementTagNameMap> for crate::rust::dom::tags
 #[cfg(feature = "dom-svg")]
 impl crate::rust::tag_key::TagKey for crate::rust::dom::tags::RectTag {
   type Element = crate::rust::dom::svg::svg_rect_element::SvgRectElement;
-}
-
-/// `"script"` makes `SVGScriptElement` (lib.dom.d.ts line 43297).
-#[cfg(feature = "dom-svg")]
-impl crate::rust::tag_in::TagIn<SvgElementTagNameMap> for crate::rust::dom::tags::ScriptTag {
-  type Element = crate::rust::dom::svg::svg_script_element::SvgScriptElement;
 }
 
 /// `"set"` makes `SVGSetElement` (lib.dom.d.ts line 43298).

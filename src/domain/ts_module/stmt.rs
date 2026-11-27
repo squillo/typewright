@@ -27,6 +27,7 @@
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `ConstPattern` and `LetPattern`, appended last.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Stmt` gains the vocabulary parameter `V` (default `Page`); `HtmlSink` holds `V::HtmlSink`, and every carried model type is at `V`.
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `CrossingFunction { environment, function }`, appended last.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): doc only: `HtmlSink`'s list of APIs loses `document.write`, whose sink write is deleted.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -63,9 +64,9 @@ pub enum Stmt<
   Return(std::option::Option<crate::domain::ts_module::expr::Expr<V>>),
   /// `{ statements }`.
   Block(std::vec::Vec<Stmt<V>>),
-  /// A write through an HTML-parsing DOM API (`innerHTML`, `outerHTML`, `insertAdjacentHTML`,
-  /// `document.write`). It prints as the ordinary assignment or call, but the model keeps the fact that it
-  /// is a sink write and that its markup is a `TrustedHtml`; this is the only way to write one.
+  /// A write through an HTML-parsing DOM API (`innerHTML`, `outerHTML`, `insertAdjacentHTML`). It prints
+  /// as the ordinary assignment or call, but the model keeps the fact that it is a sink write and that its
+  /// markup is a `TrustedHtml`; this is the only way to write one.
   HtmlSink(V::HtmlSink),
   /// A block comment or a JSDoc comment on its own line or lines (`comment::Comment`); every line is
   /// printed through the one comment encoder. Appended last (TW-11 L11).

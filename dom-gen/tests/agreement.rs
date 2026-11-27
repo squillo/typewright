@@ -9,6 +9,7 @@
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): the check also reads the vendored lib.webworker.d.ts (`lib_dom` takes the file's name), so the ten hand variants' `in_worker` are facts: the first test's 140 facts and 118 agreeing are 150 and 128, as "Re-pin both" permits; a test, appended last, breaks an `in_worker` answer.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): a test, appended last: the HTML-sink entries of `exclusions.toml` name exactly the core's `HTML_SINK_NAMES`, read from `../src`, and a break on either side, made in memory, is refused.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -380,5 +381,48 @@ fn breaking_a_hand_in_worker_answer_fails_the_check() {
     [
       "`DomInterface::Element in_worker`: the hand says `true` and the file says `false`, and no ledger entry names it"
     ]
+  );
+}
+
+#[test]
+fn the_html_sinks_the_exclusion_table_lists_are_the_names_the_core_refuses() {
+  // Test: the members of `exclusions.toml`'s HTML-sink entries are exactly the strings of the core's `HTML_SINK_NAMES`
+  // (`../src/domain/ts_module/html_sink_names.rs`); the same table with `srcdoc`'s reason retitled, and the core with
+  // `execCommand` dropped, each disagree.
+  // Justification: one table of HTML parsers (Scott's ruling "One reductive landing first"): a sink only dom-gen
+  // excludes is a member the crate's untyped model can still write, and a name only the core refuses is a sink the
+  // generator does not know to exclude. The two breaks are made in memory; no file is edited.
+  let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+  let read = |path: std::path::PathBuf| match std::fs::read_to_string(&path) {
+    std::result::Result::Ok(text) => text,
+    std::result::Result::Err(error) => std::panic!("{}: {error}", path.display()),
+  };
+  let exclusions = read(root.join("exclusions.toml"));
+  let core = read(
+    root
+      .join("..")
+      .join("src/domain/ts_module/html_sink_names.rs"),
+  );
+  let dom = lib_dom("lib.dom.d.ts");
+  let table = |text: &str| match typewright_dom_gen::read_exclusions::read_exclusions(text, &dom) {
+    std::result::Result::Ok(table) => table,
+    std::result::Result::Err(error) => std::panic!("{error}"),
+  };
+  std::assert_eq!(
+    typewright_dom_gen::check_sink_names::check_sink_names(&core, &table(&exclusions)),
+    std::result::Result::Ok(())
+  );
+  let retitled = exclusions.replace(
+    "member = \"srcdoc\"\nreason = \"an HTML sink",
+    "member = \"srcdoc\"\nreason = \"a frame's document",
+  );
+  std::assert_ne!(retitled, exclusions);
+  std::assert!(
+    typewright_dom_gen::check_sink_names::check_sink_names(&core, &table(&retitled)).is_err()
+  );
+  let dropped = core.replace("  \"execCommand\",\n", "");
+  std::assert_ne!(dropped, core);
+  std::assert!(
+    typewright_dom_gen::check_sink_names::check_sink_names(&dropped, &table(&exclusions)).is_err()
   );
 }

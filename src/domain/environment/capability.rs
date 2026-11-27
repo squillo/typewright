@@ -6,11 +6,12 @@
 //!
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-10 E1): NEW.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): comment only. `Dom` names the window and `GlobalScope` names `self`, the two names the capability table now files under them.
 
 /// What a script may reach.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Capability {
-  /// The document and its elements, their geometry, styles, observers and animation frames.
+  /// The window, the document and its elements, their geometry, styles, observers and animation frames.
   Dom,
   /// Registering an event listener on an event target (`addEventListener`).
   Events,
@@ -18,8 +19,8 @@ pub enum Capability {
   Network,
   /// Timers (`setTimeout`, `clearTimeout`).
   Timers,
-  /// The global scope's own members that every environment has: `globalThis`, `location` and its
-  /// `origin`, and `postMessage`.
+  /// The global scope's own members that every environment has: `globalThis` and `self`, `location` and
+  /// its `origin`, and `postMessage`.
   GlobalScope,
   /// The language's built-in objects and methods (`JSON`, `Map`, `Promise`, `Reflect`, array methods).
   Language,

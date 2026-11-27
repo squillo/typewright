@@ -12,6 +12,7 @@
 //!   script was found in); it was added in this slice and never pushed. Its message text only gains words.
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `ReservedName` and `ScanSawNothing`, appended last.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `Component`, appended last: a printed component the Svelte reader cannot read (`split_markup`, `read_component`), or a component corpus file that is missing or misnamed.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): `RawHazard`, appended last: a printed script's text holding a raw script-data hazard or line separator (`check_raw_text`).
 
 /// A refusal from the oracle.
 #[derive(Debug, thiserror::Error)]
@@ -125,5 +126,20 @@ pub enum OracleError {
   Component {
     /// Why.
     reason: std::string::String,
+  },
+  /// A printed script's text holds an HTML script-data hazard (`</script`, `<!--` or `<script`, in any ASCII case) or
+  /// a raw U+2028 or U+2029 (`check_raw_text`): how a value was spelled, which the erasure and digest checks cannot
+  /// see, since both read cooked values. Appended last.
+  #[error(
+    "the {language:?} holds {hazard:?} raw at byte {offset}: the generator escapes every HTML script-data hazard \
+     and line separator, so a printer let this one through"
+  )]
+  RawHazard {
+    /// The hazard as markup spells it, in lower case, or the separator.
+    hazard: &'static str,
+    /// The projection it was found in.
+    language: crate::language::Language,
+    /// The byte offset where it starts: in the file, or, for a component, in its script element's text.
+    offset: usize,
   },
 }

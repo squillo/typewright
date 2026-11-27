@@ -20,6 +20,7 @@
 //! - 2026-11-18T19:50:44Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "One wrapper per component"): `served`, the sink writes printed outside the script that its wrapper serves.
 //! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests: a script with no sink is printed once and unchanged; one that writes or serves a sink is printed again with the prelude.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): test only: the fixture sink write is `el.innerHTML`, as `HtmlSinkWrite::DocumentWrite` is deleted; one expected text re-pinned with Scott's permission.
 
 /// The script `print` writes, in `style`. `print` is called with `false`, and once more with `true` when the
 /// script printed a sink write or `served` is not zero; with `true` it must print the declaration and the
@@ -44,11 +45,15 @@ pub(crate) fn print_with_trusted_types(
 
 #[cfg(test)]
 mod tests {
-  /// `document.write('<p>')` as a typed sink write.
+  /// `el.innerHTML = '<p>'` as a typed sink write.
   fn sink() -> crate::domain::ts_module::stmt::Stmt {
+    let el = match crate::domain::js_literal::js_ident::JsIdent::new("el") {
+      std::result::Result::Ok(ident) => crate::domain::ts_module::expr::Expr::ident(ident),
+      std::result::Result::Err(refusal) => std::panic!("fixture name: {refusal}"),
+    };
     match crate::domain::ts_module::html_sink::TrustedHtml::constant("<p>") {
       std::result::Result::Ok(html) => crate::domain::ts_module::stmt::Stmt::HtmlSink(
-        crate::domain::ts_module::html_sink::HtmlSinkWrite::DocumentWrite { html },
+        crate::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml { target: el, html },
       ),
       std::result::Result::Err(refusal) => std::panic!("fixture markup: {refusal}"),
     }
@@ -107,7 +112,7 @@ mod tests {
     std::assert_eq!(
       run(&[plain(), sink()], 0),
       (
-        std::string::String::from("var\nnull;\ndocument.write(typewright$html('<p>'));\n"),
+        std::string::String::from("var\nnull;\nel.innerHTML = typewright$html('<p>');\n"),
         std::vec![false, true]
       )
     );

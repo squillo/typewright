@@ -17,6 +17,9 @@
 //! - 2026-11-08T22:55:00Z @AI(PRD-875-EXT W6 addendum to 207189): 4 member consts appended LAST (`getOwnPropertyDescriptor`, `value`, `WeakMap`, `getPrototypeOf`), 94 in all, into the language built-ins group; `WeakMap` joins the identifier subset (15). One const per spelling: none of the four existed.
 //! - 2026-11-09T01:26:41Z @AI(PRD-875-EXT W6 verify L3): comment only. A section comment before the four consts appended LAST says they are language built-ins (the test group that lists them), not array methods.
 //! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `BROWSER`, the WebExtensions namespace, appended LAST (95 in all), in the extension group beside `CHROME`.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `no_member_is_an_html_sink_name` reads `html_sink_names::HTML_SINK_NAMES` (eleven names) in place of the deleted `HtmlSinkApi::member_names` (five); its assertion is unchanged.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): `SELF` and `WINDOW`, the global object's own names, appended LAST (97 in all), in the window group; both join the identifier subset (18).
+//! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `FRAMES`, `PARENT` and `OPENER`, the names of a window's frames, the window that holds it and the window that opened it, appended LAST (100 in all), in the window group; all three join the identifier subset (21).
 
 /// `target.addEventListener(event, listener, capture)`: registers a listener on an event target.
 pub const ADD_EVENT_LISTENER: &str = "addEventListener";
@@ -325,6 +328,24 @@ pub const REFLECT_GET_PROTOTYPE_OF: &str = "getPrototypeOf";
 /// Chromium browser spells it `chrome`. Appended last.
 pub const BROWSER: &str = "browser";
 
+/// The global `self`: the global object by the name every environment gives it, the window in a page and the
+/// worker's global scope in a worker. Appended last.
+pub const SELF: &str = "self";
+
+/// The global `window`: the global object of a page or a content script; a worker has none. Appended last.
+pub const WINDOW: &str = "window";
+
+/// The global `frames`: the window itself, read as the list of its frames, so `frames[0]` is the first frame's
+/// window; a worker has none. Appended last.
+pub const FRAMES: &str = "frames";
+
+/// The global `parent`: the window of the frame that holds this one, or this window where none does; a worker has
+/// none. Appended last.
+pub const PARENT: &str = "parent";
+
+/// The global `opener`: the window that opened this one, or `null`; a worker has none. Appended last.
+pub const OPENER: &str = "opener";
+
 #[cfg(test)]
 mod tests {
   type Outcome = std::result::Result<(), std::boxed::Box<dyn std::error::Error>>;
@@ -407,6 +428,11 @@ mod tests {
       (super::OBSERVER_SUBTREE, "subtree"),
       (super::REQUEST_ANIMATION_FRAME, "requestAnimationFrame"),
       (super::POST_MESSAGE, "postMessage"),
+      (super::SELF, "self"),
+      (super::WINDOW, "window"),
+      (super::FRAMES, "frames"),
+      (super::PARENT, "parent"),
+      (super::OPENER, "opener"),
     ]
   }
 
@@ -521,7 +547,7 @@ mod tests {
 
   #[test]
   fn each_new_member_is_spelled_as_the_platform_spells_it() {
-    // Test: each of the 90 added consts equals the spelling written beside it, character for
+    // Test: each of the 95 added consts equals the spelling written beside it, character for
     // character, in the DOM, `chrome`, geometry and language groups.
     // Justification: a wrong letter prints a page that calls a member that does not exist, and the
     // pair in the group names which const is wrong; no other test says so.
@@ -534,7 +560,7 @@ mod tests {
 
   #[test]
   fn every_spelling_is_a_name_the_model_accepts() -> Outcome {
-    // Test: the model takes all 95 spellings as member names, the reserved word `delete` included.
+    // Test: the model takes all 100 spellings as member names, the reserved word `delete` included.
     // Justification: the consts are the only place the spellings live, so each must build; a
     // spelling that is an HTML sink name would be refused here too.
     for name in every_spelling() {
@@ -545,9 +571,9 @@ mod tests {
 
   #[test]
   fn every_global_member_is_also_an_identifier_and_delete_is_only_a_member() -> Outcome {
-    // Test: the 16 members that are also JavaScript identifiers pass the identifier check, and the
+    // Test: the 21 members that are also JavaScript identifiers pass the identifier check, and the
     // reserved word `delete` does not.
-    // Justification: these 16 are read as plain globals, so each must be a valid binding name; the
+    // Justification: these 21 are read as plain globals, so each must be a valid binding name; the
     // `delete` row pins why `MAP_DELETE` is left out of the loop (a member name only).
     for name in [
       super::CHROME,
@@ -566,6 +592,11 @@ mod tests {
       super::PROXY,
       super::STRING,
       super::WEAK_MAP,
+      super::SELF,
+      super::WINDOW,
+      super::FRAMES,
+      super::PARENT,
+      super::OPENER,
     ] {
       crate::domain::js_literal::js_ident::JsIdent::new(name)?;
     }
@@ -601,18 +632,16 @@ mod tests {
 
   #[test]
   fn no_member_is_an_html_sink_name() {
-    // Test: no spelling is a member name or a script spelling of an HTML-parsing DOM API
-    // (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `write`, `writeln`, `document.write`).
-    // Justification: a sink is written only through the typed `HtmlSinkWrite` node, so a member
-    // const that spelled one would hand the untyped door back; the list is `HtmlSinkApi`, read, not
-    // copied.
+    // Test: no spelling is a member name of an HTML-parsing DOM API (`HTML_SINK_NAMES`) or the script
+    // spelling of a typed sink (`HtmlSinkApi::from_js_name`).
+    // Justification: an HTML parser is written only through the typed `HtmlSinkWrite` node, or not at all,
+    // so a member const that spelled one would hand the untyped door back; the lists are `HTML_SINK_NAMES`
+    // and `HtmlSinkApi`, read, not copied.
     for name in every_spelling() {
-      for api in crate::domain::vectors::host::html_sink_api::HtmlSinkApi::ALL {
-        std::assert!(
-          !api.member_names().contains(&name),
-          "{name:?} is a name of {api:?}"
-        );
-      }
+      std::assert!(
+        !crate::domain::ts_module::html_sink_names::HTML_SINK_NAMES.contains(&name),
+        "{name:?} is an HTML sink name"
+      );
       std::assert!(
         crate::domain::vectors::host::html_sink_api::HtmlSinkApi::from_js_name(name).is_none(),
         "{name:?} is the spelling of an HTML sink"

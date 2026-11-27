@@ -4,10 +4,12 @@
 //! (`tag_lookup`), so the deprecated tag map, which only deprecated overloads name, is not generated. Each table of
 //! `dom-gen/keys.toml` names exactly the names its maps declare (`key_names`); a name already taken by a lib type, a
 //! hand marker or the prelude gains the suffix `Key`. A map's impls (`key_impls`) are gated against its own closure.
-//! A tag's `TagKey` impl goes in the first map of `lookup` that declares it.
+//! A tag's `TagKey` impl goes in the first map of `lookup` that declares it. A refused tag (`REFUSED_TAGS`: `script`)
+//! is not among the names the tag table keys, so it has no key and no impl in any map.
 //!
 //! Revision History
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): NEW.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): a refused tag (`script`) is left out of the names the tag table keys, so it has no key and no impl in any map, and the doc of `tags.rs` says so; the existing tests' maps declare no `script`, so no expected value changes; a test, appended LAST.
 
 /// The module documentation of `src/rust/dom/events.rs`.
 const EVENTS_HEAD: &str = "//! The event keys of lib.dom.d.ts: one unit struct per event name a generated event map declares, named by\n\
@@ -24,16 +26,18 @@ const EVENTS_HEAD: &str = "//! The event keys of lib.dom.d.ts: one unit struct p
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings \"Two new traits\", \"Block::listen + ListenTarget\", \"capture: bool now\", \"Checked ledger\" and \"Skip them\"): NEW, generated.\n";
 
 /// The module documentation of `src/rust/dom/tags.rs`.
-const TAGS_HEAD: &str = "//! The tag keys of lib.dom.d.ts: one unit struct per tag name a generated tag map declares, named by\n\
-//! `dom-gen/keys.toml` with the suffix `Tag`.\n\
+const TAGS_HEAD: &str = "//! The tag keys of lib.dom.d.ts: one unit struct per tag name a generated tag map declares but `script`, named\n\
+//! by `dom-gen/keys.toml` with the suffix `Tag`.\n\
 //!\n\
 //! A key is the name `createElement` and `querySelector` take (`NAME`); the element it makes is its `TagIn` impl in\n\
-//! each tag map that declares it, and the element a lookup finds is its one `TagKey` impl, in the first.\n\
+//! each tag map that declares it, and the element a lookup finds is its one `TagKey` impl, in the first. `script` has\n\
+//! no key (dom-gen's `REFUSED_TAGS`), so no typed member makes or finds a script element.\n\
 //!\n\
 //! Do not edit: change dom-gen or `dom-gen/keys.toml`, then run `cargo run --locked` in `dom-gen/`.\n\
 //!\n\
 //! Revision History\n\
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings \"`TagIn<M>` + first-wins TagKey\", \"Checked ledger\" and \"Required-parameter shapes\"): NEW, generated.\n";
+//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings \"`TagIn<M>` + first-wins TagKey\", \"Checked ledger\" and \"Required-parameter shapes\"): NEW, generated.\n\
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling \"One reductive landing first\"): no key for `script`, so no typed member makes or finds a script element, generated.\n";
 
 /// The key code for `dom`, given the hand `surface`, the lib-to-Rust name map `rust_names`, the key `ledger`, the
 /// `places` (the maps among them), the areas' direct `dependencies` and the tag maps' `lookup` order.
@@ -104,9 +108,14 @@ pub fn render_key_code(
     "crate::rust::dom::events",
   )?;
   let tag_maps: std::vec::Vec<&std::string::String> = lookup.iter().collect();
+  // A refused tag (`script`) is no name the ledger keys, so it has no key and, below, no impl in any map.
+  let keyed: std::collections::BTreeSet<std::string::String> = declared(&tag_maps)
+    .into_iter()
+    .filter(|tag| !crate::refused_tags::REFUSED_TAGS.contains(&tag.as_str()))
+    .collect();
   let tags = crate::key_names::key_names(
     &ledger.tag,
-    &declared(&tag_maps),
+    &keyed,
     &std::collections::BTreeMap::new(),
     &taken,
     "Tag",
@@ -364,6 +373,73 @@ mod tests {
       ),
       std::result::Result::Err(crate::dom_gen_error::DomGenError::Keys {
         reason: s("`copy` has no Rust name in dom-gen/keys.toml"),
+      })
+    );
+  }
+
+  #[test]
+  fn a_refused_tag_gets_no_key_and_no_impl_in_any_map() {
+    // Test: with `script` declared by both tag maps (as `HA` in `HTMLTagNameMap` and `SG` in `SVGTagNameMap`) and
+    // absent from the ledger, the tags file declares `ATag` and `GTag` but no `ScriptTag`, and neither map's file has
+    // an impl for `"script"`; a ledger that names `script` is `Keys`, as an entry no map declares.
+    // Justification: a `script` key would let `createElement` make a script element and `querySelector` and
+    // `closest` find one, and `Range.insertNode` or `surroundContents` can put a text node in a fresh one, which runs
+    // as script once it is connected (SEC-2, Scott's ruling "One reductive landing first").
+    let source = SOURCE
+      .replace("{ \"a\": HA; }", "{ \"a\": HA; \"script\": HA; }")
+      .replace("\"g\": SG; }", "\"g\": SG; \"script\": SG; }");
+    let dom = match crate::parse_declarations::parse_declarations(&source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let s = std::string::String::from;
+    let ledger = crate::key_ledger::KeyLedger {
+      event: [(s("click"), s("Click")), (s("copy"), s("Copy"))]
+        .into_iter()
+        .collect(),
+      tag: [(s("a"), s("A")), (s("g"), s("G"))].into_iter().collect(),
+    };
+    let lookup = [s("HTMLTagNameMap"), s("SVGTagNameMap")];
+    let render = |table: &crate::key_ledger::KeyLedger| {
+      super::render_key_code(
+        &dom,
+        &surface(),
+        &std::collections::BTreeMap::new(),
+        table,
+        &places(),
+        &std::collections::BTreeMap::new(),
+        &lookup,
+      )
+    };
+    let code = match render(&ledger) {
+      std::result::Result::Ok(code) => code,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    std::assert!(
+      code.tags.contains("pub struct ATag;\n")
+        && code.tags.contains("pub struct GTag;\n")
+        && !code.tags.contains("ScriptTag")
+        && !code.tags.contains("\"script\""),
+      "{}",
+      code.tags
+    );
+    for map in ["HTMLTagNameMap", "SVGTagNameMap"] {
+      std::assert!(
+        code.maps[map].contains("crate::rust::dom::tags::ATag")
+          && !code.maps[map].contains("ScriptTag")
+          && !code.maps[map].contains("\"script\""),
+        "{}",
+        code.maps[map]
+      );
+    }
+    let mut naming = ledger.clone();
+    naming.tag.insert(s("script"), s("Script"));
+    std::assert_eq!(
+      render(&naming),
+      std::result::Result::Err(crate::dom_gen_error::DomGenError::Keys {
+        reason: s(
+          "`script` is in dom-gen/keys.toml, but no generated map of `crate::rust::dom::tags` declares it"
+        ),
       })
     );
   }

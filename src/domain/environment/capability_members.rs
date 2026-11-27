@@ -11,6 +11,8 @@
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-10 E1): NEW.
 //! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `BROWSER` joins ExtensionRuntime, beside `CHROME`.
+//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): `WINDOW` joins Dom and `SELF` joins GlobalScope, each appended last in its list, so the audit roots a chain at either as it does at `globalThis`.
+//! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `FRAMES`, `PARENT` and `OPENER` join Dom, appended last after `WINDOW`, so the audit roots a chain at each where there is a DOM and refuses each where there is none, as it does `window`.
 
 /// The host member names `capability` covers, in a fixed order.
 pub const fn capability_members(
@@ -63,6 +65,10 @@ pub const fn capability_members(
       crate::domain::ts_module::host_member::SCROLL_BEHAVIOR,
       crate::domain::ts_module::host_member::SCROLL_BLOCK,
       crate::domain::ts_module::host_member::SCROLL_INTO_VIEW,
+      crate::domain::ts_module::host_member::WINDOW,
+      crate::domain::ts_module::host_member::FRAMES,
+      crate::domain::ts_module::host_member::PARENT,
+      crate::domain::ts_module::host_member::OPENER,
     ],
     crate::domain::environment::capability::Capability::Events => {
       &[crate::domain::ts_module::host_member::ADD_EVENT_LISTENER]
@@ -79,6 +85,7 @@ pub const fn capability_members(
       crate::domain::ts_module::host_member::LOCATION,
       crate::domain::ts_module::host_member::LOCATION_ORIGIN,
       crate::domain::ts_module::host_member::POST_MESSAGE,
+      crate::domain::ts_module::host_member::SELF,
     ],
     crate::domain::environment::capability::Capability::Language => &[
       crate::domain::ts_module::host_member::JSON,
