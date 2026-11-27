@@ -16,7 +16,8 @@
 //!
 //! Revision History
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): NEW.
-//! - 2026-11-26T14:28:36Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>", "Exact element only" and "Swap to Missing[]"): `before_arrays`, a parameter appended LAST: given the paths born of arrays, no setter whose type names an array marker or one of them; the tests pass none, their fixture's `list` is `Missing[]` where it was `string[]`, a type that does not map, and no expected value changed; the before-arrays test, appended LAST.
+//! - 2026-11-26T14:28:36Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only" and "Swap to Missing[]"): `before_arrays`, a parameter appended LAST: given the paths born of arrays, no setter whose type names an array marker or one of them; the tests pass none, their fixture's `list` is `Missing[]` where it was `string[]`, a type that does not map, and no expected value changed; the before-arrays test, appended LAST.
+//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 
 /// The builder of the dictionary `owner` of `dom`, whose marker is at `path`, given the file's `lines`, the marker
 /// `places` (as `map_type` takes them) and the areas `owned` that the owner's feature turns on; as it was before

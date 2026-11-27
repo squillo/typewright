@@ -7,7 +7,7 @@
 //! ruling "Map structurally": `FrameRequestCallback` is `Fn1<TsNumber, TsVoid>`). `Promise<T>` is `Promise<V>`, with
 //! `T`'s areas, when `T` maps to `V`, and `Promise<void>` is `Promise<TsVoid>` (Scott's ruling "Spell it"). `T[]` is
 //! `TsArray<E>` and `ReadonlyArray<T>` is `TsReadonlyArray<E>`, with `T`'s areas and never nullable, when `T` maps to
-//! `E` and is not itself nullable (Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>", "Exact element only"
+//! `E` and is not itself nullable (Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only"
 //! and "Refuse for now"), so `T[] | null` is `Nullable<TsArray<E>>`. Every other type (a literal, a wider union, an
 //! array of a nullable element, any other generic, `any`) waits for the mechanism that gives it a marker, and its
 //! member is not generated until then.
@@ -16,7 +16,8 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): a function type, and a callback interface's name, map through `map_function`; a generic alias still maps to nothing, now by its own arm; the callback test, appended LAST.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Spell it"): `Promise<T>` maps by its own arm, before the last; its test, appended LAST.
-//! - 2026-11-26T14:56:15Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>", "Exact element only", "Refuse for now" and "Swap to Missing[]"): `T[]` and `ReadonlyArray<T>` (of one argument) map by their own arms, before the last, through `map_array`; the two tests that used `string[]` as a type that does not map use `Missing[]`, and no expected value changed; the arrays test, appended LAST.
+//! - 2026-11-26T14:56:15Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only", "Refuse for now" and "Swap to Missing[]"): `T[]` and `ReadonlyArray<T>` (of one argument) map by their own arms, before the last, through `map_array`; the two tests that used `string[]` as a type that does not map use `Missing[]`, and no expected value changed; the arrays test, appended LAST.
+//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).

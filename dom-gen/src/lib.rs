@@ -17,9 +17,10 @@
 //! - 2026-11-25T18:23:38Z @AI(PRD-875-EXT TW-7 (c) class reads): `mapped_call`, in the block appended LAST for this mechanism: `map_call`'s result type.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `area_closure`, `hand_key_path`, `key_code`, `key_impl`, `key_impls`, `key_ledger`, `key_map_line`, `key_name`, `key_names`, `listen_line`, `listen_target_impl`, `map_entries`, `read_key_ledger`, `render_event_map`, `render_key_code`, `render_keys`, `render_map_doc`, `reserved_names` and `tables`, appended LAST.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `keyed_member`, `render_tag_map`, `tag_line` and `tag_lookup`, appended LAST.
-//! - 2026-11-26T14:54:44Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): `array_born_dictionaries`, `array_line`, `map_array` and `names_array`, appended LAST.
+//! - 2026-11-26T14:54:44Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `array_born_dictionaries`, `array_line`, `map_array` and `names_array`, appended LAST.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `check_sink_names`, appended LAST: the exclusion table's HTML-sink entries against the core's `HTML_SINK_NAMES`.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): `refused_tag_line` and `refused_tags`, appended LAST.
+//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 
 #![forbid(unsafe_code)]
 

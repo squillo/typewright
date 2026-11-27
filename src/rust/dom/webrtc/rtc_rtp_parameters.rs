@@ -4,7 +4,7 @@
 //! Do not edit: change dom-gen or `dom-gen/areas.toml`, then run `cargo run --locked` in `dom-gen/`.
 //!
 //! Revision History
-//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): NEW, generated: a dictionary a script can build now that its members' arrays map, with its reads and its builder.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): NEW, generated: a dictionary a script can build now that its members' arrays map, with its reads and its builder.
 
 /// The DOM's `RTCRtpParameters`.
 #[derive(Debug)]

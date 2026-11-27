@@ -1,12 +1,13 @@
 //! `map_array`: an array of a lib type as its array marker, or nothing yet.
 //!
 //! `T[]` is `TsArray<E>` and `ReadonlyArray<T>` is `TsReadonlyArray<E>`, `E` the exact marker `map_type` gives `T`
-//! (Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"), with `T`'s areas; an array
+//! (Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"), with `T`'s areas; an array
 //! is never null unless written `| null`. An element that maps nullable waits (Scott's ruling "Refuse for now"):
 //! `index` needs a non-null element.
 //!
 //! Revision History
-//! - 2026-11-26T14:56:15Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>", "Exact element only" and "Refuse for now"): NEW.
+//! - 2026-11-26T14:56:15Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only" and "Refuse for now"): NEW.
+//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 
 /// The array marker `crate::rust::{marker}<E>` of `element`, given `places` (as `map_type` takes them), when the
 /// element maps to `E` and is not nullable.

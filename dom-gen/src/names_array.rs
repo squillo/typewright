@@ -5,7 +5,8 @@
 //! mechanism mapped.
 //!
 //! Revision History
-//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New TsReadonlyArray<T>" and "Exact element only"): NEW.
+//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): NEW.
+//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 
 /// Whether `text` names `crate::rust::ts_array::TsArray<..>` or `crate::rust::ts_readonly_array::TsReadonlyArray<..>`.
 pub fn names_array(text: &str) -> bool {

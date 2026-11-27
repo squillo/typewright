@@ -39,7 +39,8 @@
 //! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `StringLiteral` and `BooleanLiteral`, appended last.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TsType` gains the vocabulary parameter `V` (default `Page`); `Dom` holds `V::Interface` and `NodeListOf` holds `V::NodeInterface`, and every carried model type is at `V`.
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Lib(V::LibType)`, appended last: a lib.dom type name with no global class (Scott's ruling "Two tables"), spelled by the vocabulary's `lib_type_text`.
-//! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>" and "Reserve and re-pin"): `ReadonlyArrayOf`, appended last: `readonly T[]`, the type of an array the program reads but does not change; its builder `readonly_array` and a test, appended last.
+//! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New `TsReadonlyArray<T>`" and "Reserve and re-pin"): `ReadonlyArrayOf`, appended last: `readonly T[]`, the type of an array the program reads but does not change; its builder `readonly_array` and a test, appended last.
+//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
