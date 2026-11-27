@@ -10,6 +10,7 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): no member whose name `MemberName` refuses (`HTML_SINK_NAMES`) is generated here, generated.
 
 /// The DOM's `ShadowRoot`.
 #[derive(Debug)]
@@ -86,13 +87,6 @@ pub trait ShadowRootMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::element::Element>,
-    crate::error::build_error::BuildError,
-  >;
-  /// `self.innerHTML` (lib.dom.d.ts line 35297).
-  fn inner_html(
-    &self,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
   /// `self.mode` (lib.dom.d.ts line 35303).
@@ -183,14 +177,6 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::shadow_root::S
     crate::error::build_error::BuildError,
   > {
     self.read_member("host")
-  }
-  fn inner_html(
-    &self,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    crate::error::build_error::BuildError,
-  > {
-    self.read_member("innerHTML")
   }
   fn mode(
     &self,

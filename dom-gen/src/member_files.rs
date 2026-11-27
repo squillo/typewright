@@ -50,6 +50,12 @@
 //! derived from that text, and only the `array_line` from all of it (the arrays extension of Scott's rulings
 //! "Earlier lines on earlier text" and "Out of every earlier line").
 //!
+//! No member named in `html_sink_members` is kept, of any owner or dictionary, in any view: `MemberName::new` refuses
+//! each of those names, so such a member would compile and then always fail (Scott's ruling "Exclude in dom-gen").
+//! It is left out as an exclusion is, before the views are rendered, and each owner that lost one is in
+//! `MemberCode::sunk`, whose file carries the `sink_member_line`. A static or a global is not filtered here: the one
+//! static of a sink name, `Document.parseHTMLUnsafe`, has its own entry, and no global has a sink name.
+//!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
@@ -67,6 +73,7 @@
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag maps' `lookup` order, passed to `owner_members`; a hand members file with a keyed member carries the `tag_line`.
 //! - 2026-11-26T14:50:03Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): the dictionaries only arrays made buildable (`array_born_dictionaries`) are computed inside, past clippy's seven arguments otherwise; each owner's items, class reads and globals as the mechanisms before arrays left them go to `MemberCode::before_arrays` and `class_and_global_before_arrays`, and `earlier` and `before_promise` leave out what arrays generated too; a hand members file's Promise, globals, listen and tag lines read that text, and it carries the `array_line` of all its items; the existing tests' members name no array and no expected value changed; the arrays test, appended LAST.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): every member named in `html_sink_members` is left out of `kept`, so of every view, and its owner is recorded in `MemberCode::sunk`; a hand members file whose owner lost one carries the `sink_member_line`, last.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -90,6 +97,8 @@ pub fn member_files(
   dictionaries: &std::collections::BTreeSet<std::string::String>,
 ) -> std::result::Result<crate::member_code::MemberCode, crate::dom_gen_error::DomGenError> {
   let lookup = crate::tag_lookup::tag_lookup(dom, lines)?;
+  let sinks = crate::html_sink_members::html_sink_members(exclusions);
+  let mut sunk = std::collections::BTreeSet::new();
   let born = crate::array_born_dictionaries::array_born_dictionaries(dom, places, dictionaries);
   let born_paths: std::vec::Vec<std::string::String> = born
     .iter()
@@ -166,10 +175,19 @@ pub fn member_files(
               .is_some_and(|theirs| !theirs.is_disjoint(mine))
         })
     })
-    .collect();
+    .collect::<std::vec::Vec<crate::generated_member::GeneratedMember>>();
+    let (lost, members): (std::vec::Vec<_>, std::vec::Vec<_>) = members
+      .into_iter()
+      .partition(|member| sinks.contains(member.dom()));
+    if !lost.is_empty() {
+      sunk.insert(owner.clone());
+    }
     kept.insert(owner.as_str(), members);
   }
-  let mut code = crate::member_code::MemberCode::default();
+  let mut code = crate::member_code::MemberCode {
+    sunk,
+    ..crate::member_code::MemberCode::default()
+  };
   let mut prelude = std::vec::Vec::new();
   for (owner, members) in &kept {
     if members.is_empty() {
@@ -533,7 +551,8 @@ pub fn member_files(
             + crate::global_line::global_line(&items)
             + crate::listen_line::listen_line(&items)
             + crate::tag_line::tag_line(&items)
-            + crate::array_line::array_line(&all, &born_paths, false)),
+            + crate::array_line::array_line(&all, &born_paths, false)
+            + crate::sink_member_line::sink_member_line(code.sunk.contains(&marker.lib))),
         ) + &all,
       ));
     }

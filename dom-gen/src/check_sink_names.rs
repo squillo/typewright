@@ -9,6 +9,7 @@
 //!
 //! Revision History
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): NEW.
+//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): the HTML-sink members are read by `html_sink_members`, which the member files read too; no behaviour change.
 
 /// Nothing, if the HTML-sink entries of `table` name exactly the strings of the `HTML_SINK_NAMES` array that `source`
 /// (the text of `src/domain/ts_module/html_sink_names.rs`) declares; otherwise `Exclusions`, naming a name only one
@@ -42,14 +43,7 @@ pub fn check_sink_names(
         "the core declares no `HTML_SINK_NAMES` array of string literals",
       ))
     })?;
-  let excluded: std::collections::BTreeSet<std::string::String> = table
-    .write
-    .iter()
-    .chain(&table.call)
-    .chain(&table.statics)
-    .filter(|entry| entry.reason.starts_with("an HTML sink"))
-    .map(|entry| entry.member.clone())
-    .collect();
+  let excluded = crate::html_sink_members::html_sink_members(table);
   if let std::option::Option::Some(name) = excluded.difference(&core).next() {
     return std::result::Result::Err(refused(std::format!(
       "`{name}` is an HTML sink here, but the core's `HTML_SINK_NAMES` does not refuse it"

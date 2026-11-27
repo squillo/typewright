@@ -69,6 +69,7 @@
 //! - 2026-11-27T12:04:41Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Apply rule 5"): a literal type the arrays mechanism moved to another area carries the `array_line` through `render_literal_enum_doc`'s `later`, given its own path, since its text names none; the arrays test's source gains `Kind`, a literal type only the dictionary arrays made buildable refers to, which moves from the core to `html` and carries the line.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): a map's doc takes the `refused_tag_line` as `render_map_doc`'s `later`, so the HTML and SVG tag maps, which lost their `script` impls, say so; no test's source declares `script`, so no expected value changes.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): a marker file and a dictionary file whose owner lost a member to the HTML-sink name rule carry the `sink_member_line`, last.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -408,7 +409,7 @@ pub fn area_files(
             name,
             &rust,
             line,
-            "",
+            crate::sink_member_line::sink_member_line(code.sunk.contains(*name)),
             "//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings \"Make it NonNull\", \"New `TsReadonlyArray<T>`\" and \"Exact element only\"): NEW, generated: a dictionary a script can build now that its members' arrays map, with its reads and its builder.\n",
           )
         } else if dictionaries.contains(*name) && !before.contains(*name) {
@@ -417,7 +418,8 @@ pub fn area_files(
             &rust,
             line,
             &(std::string::String::from(crate::promise_line::promise_line(&whole))
-              + crate::array_line::array_line(&all, &array_paths, widened)),
+              + crate::array_line::array_line(&all, &array_paths, widened)
+              + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
             "//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings \"Enum is the marker\" and \"N prefix, Empty\"): NEW, generated: a dictionary a script can build now that its members' literal types map, with its reads and its builder.\n",
           )
         } else if dictionaries.contains(*name) {
@@ -432,7 +434,8 @@ pub fn area_files(
                 widening.contains(*name),
               )
               + crate::promise_line::promise_line(&whole)
-              + crate::array_line::array_line(&all, &array_paths, widened)),
+              + crate::array_line::array_line(&all, &array_paths, widened)
+              + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
             "//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings \"Plan's builder\", \"Read trait\", \"Extends edges\" and \"Skip unmapped\"): NEW, generated.\n",
           )
         } else {
@@ -452,7 +455,8 @@ pub fn area_files(
               + crate::global_line::global_line(&whole)
               + crate::listen_line::listen_line(&whole)
               + crate::tag_line::tag_line(&whole)
-              + crate::array_line::array_line(&all, &array_paths, false)),
+              + crate::array_line::array_line(&all, &array_paths, false)
+              + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
           )
         } + &all,
       ));

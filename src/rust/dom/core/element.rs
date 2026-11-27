@@ -16,6 +16,7 @@
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): its members keyed by a tag (`TagIn` for one map, `TagKey` for a lookup), generated.
 //! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
+//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): no member whose name `MemberName` refuses (`HTML_SINK_NAMES`) is generated here, generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::element::Element
@@ -163,13 +164,6 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
-  /// `self.innerHTML` (lib.dom.d.ts line 13570).
-  fn inner_html(
-    &self,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    crate::error::build_error::BuildError,
-  >;
   /// `self.localName` (lib.dom.d.ts line 13576).
   fn local_name(
     &self,
@@ -236,13 +230,6 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
-  /// `self.outerHTML` (lib.dom.d.ts line 13592).
-  fn outer_html(
-    &self,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    crate::error::build_error::BuildError,
-  >;
   /// `self.ownerDocument` (lib.dom.d.ts line 13593).
   fn owner_document(
     &self,
@@ -746,14 +733,6 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "id", value)
   }
-  fn inner_html(
-    &self,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    crate::error::build_error::BuildError,
-  > {
-    self.read_member("innerHTML")
-  }
   fn local_name(
     &self,
   ) -> std::result::Result<
@@ -825,14 +804,6 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "onfullscreenerror", value)
-  }
-  fn outer_html(
-    &self,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    crate::error::build_error::BuildError,
-  > {
-    self.read_member("outerHTML")
   }
   fn owner_document(
     &self,

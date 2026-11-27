@@ -1,6 +1,6 @@
 //! Test: the generated `ElementMembers` has no `set_inner_html` and no `set_text_content`.
 //! Justification: `innerHTML` is an HTML sink and `textContent` a script-text sink (plan §9 rulings 4 and 7); both
-//! are listed in `dom-gen/exclusions.toml`, so their reads are generated and their writes are not.
+//! are in `dom-gen/exclusions.toml`: `textContent`'s read is generated, and `innerHTML` has no member at all (SEC-9).
 
 fn main() {
   let _ = typewright::rust::script::Script::iife(
@@ -22,3 +22,4 @@ fn main() {
 
 // Revision History
 // - 2026-11-21T22:51:49Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude" and "Exclude them too"): NEW.
+// - 2026-11-27T23:17:56Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): docs only: `innerHTML` has no member at all now, read or write; the code and its line numbers are unchanged.

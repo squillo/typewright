@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 //! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
+//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): no member whose name `MemberName` refuses (`HTML_SINK_NAMES`) is generated here, generated.
 
 /// The DOM's `Clipboard`.
 #[derive(Debug)]
@@ -59,18 +60,6 @@ pub trait ClipboardMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_string::TsString>>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.write(data)` (lib.dom.d.ts line 10710).
-  fn write<
-    A0: crate::rust::assignable::Assignable<
-        crate::rust::ts_array::TsArray<crate::rust::dom::window::clipboard_item::ClipboardItem>,
-      >,
-  >(
-    &self,
-    data: &crate::rust::ex::Ex<'s, A0>,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
-    crate::error::build_error::BuildError,
-  >;
   /// `self.writeText(data)` (lib.dom.d.ts line 10716).
   fn write_text<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
@@ -104,19 +93,6 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::clipboard::C
     crate::error::build_error::BuildError,
   > {
     self.call_method("readText", std::vec::Vec::new(), &[])
-  }
-  fn write<
-    A0: crate::rust::assignable::Assignable<
-        crate::rust::ts_array::TsArray<crate::rust::dom::window::clipboard_item::ClipboardItem>,
-      >,
-  >(
-    &self,
-    data: &crate::rust::ex::Ex<'s, A0>,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
-    crate::error::build_error::BuildError,
-  > {
-    self.call_method("write", std::vec![data.expr().clone()], data.refs())
   }
   fn write_text<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,

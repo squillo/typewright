@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): no member whose name `MemberName` refuses (`HTML_SINK_NAMES`) is generated here, generated.
 
 /// The DOM's `HTMLIFrameElement`.
 #[derive(Debug)]
@@ -222,13 +223,6 @@ pub trait HtmliFrameElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.srcdoc` (lib.dom.d.ts line 18539).
-  fn srcdoc(
-    &self,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    crate::error::build_error::BuildError,
-  >;
   /// `self.width` (lib.dom.d.ts line 18545).
   fn width(
     &self,
@@ -390,14 +384,6 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("src")
-  }
-  fn srcdoc(
-    &self,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    crate::error::build_error::BuildError,
-  > {
-    self.read_member("srcdoc")
   }
   fn width(
     &self,

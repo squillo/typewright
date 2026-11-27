@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): no member whose name `MemberName` refuses (`HTML_SINK_NAMES`) is generated here, generated.
 
 /// The DOM's `WritableStreamDefaultWriter`.
 #[derive(Debug)]
@@ -80,13 +81,6 @@ pub trait WritableStreamDefaultWriterMembers<'s>: crate::rust::member_seal::Memb
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.write()` (lib.dom.d.ts line 41919); it does not take `chunk?` yet.
-  fn write(
-    &self,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
-    crate::error::build_error::BuildError,
-  >;
 }
 
 impl<
@@ -143,13 +137,5 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("releaseLock", std::vec::Vec::new(), &[])
-  }
-  fn write(
-    &self,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
-    crate::error::build_error::BuildError,
-  > {
-    self.call_method("write", std::vec::Vec::new(), &[])
   }
 }

@@ -21,6 +21,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `check_sink_names`, appended LAST: the exclusion table's HTML-sink entries against the core's `HTML_SINK_NAMES`.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): `refused_tag_line` and `refused_tags`, appended LAST.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): `html_sink_members` and `sink_member_line`, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -259,3 +260,7 @@ pub mod check_sink_names;
 // map that declares one.
 pub mod refused_tag_line;
 pub mod refused_tags;
+// The security landing (SEC-9, Scott's ruling "Exclude in dom-gen"), appended LAST: the HTML-sink members no generated
+// member may be named, and the revision line of a file that lost one.
+pub mod html_sink_members;
+pub mod sink_member_line;

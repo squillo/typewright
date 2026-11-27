@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): no member whose name `MemberName` refuses (`HTML_SINK_NAMES`) is generated here, generated.
 
 /// The DOM's `AuthenticationExtensionsLargeBlobInputsJSON`.
 #[derive(Debug)]
@@ -48,16 +49,6 @@ pub trait AuthenticationExtensionsLargeBlobInputsJsonMembers<'s>:
     >,
     crate::error::build_error::BuildError,
   >;
-  /// `self.write` (lib.dom.d.ts line 255).
-  fn write(
-    &self,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<
-      's,
-      crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>,
-    >,
-    crate::error::build_error::BuildError,
-  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::credentials_payments::authentication_extensions_large_blob_inputs_json::AuthenticationExtensionsLargeBlobInputsJson>> AuthenticationExtensionsLargeBlobInputsJsonMembers<'s> for crate::rust::ex::Ex<'s, I> {
@@ -66,9 +57,6 @@ self.read_member("read")
 }
 fn support(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>>, crate::error::build_error::BuildError> {
 self.read_member("support")
-}
-fn write(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>>, crate::error::build_error::BuildError> {
-self.read_member("write")
 }
 }
 

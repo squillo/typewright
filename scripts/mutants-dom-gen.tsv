@@ -993,10 +993,10 @@ DG1019-an-area-module-is-reshaped-by-any-module	dom-gen/src/area_files.rs	.filte
 DG1020-an-area-modules-later-lines-read-every-item	dom-gen/src/area_files.rs	let (eponym_whole, eponym_earlier, eponym_prior, eponym_items) = eponym	let (eponym_items, eponym_earlier, eponym_prior, eponym_whole) = eponym	1	-
 DG1021-a-moved-literal-type-gets-no-arrays-line	dom-gen/src/area_files.rs	paths.get(*name).map(std::string::String::as_str).unwrap_or_default(),	"",	1	-
 DG1022-a-literal-doc-drops-its-later-lines	dom-gen/src/render_literal_enum_doc.rs	generated.\n{later}\n"	generated.\n\n"	1	-
-DG1023-the-sink-check-reads-every-entry	dom-gen/src/check_sink_names.rs	.filter(|entry| entry.reason.starts_with("an HTML sink"))	.filter(|_| true)	1	-
+DG1023-the-sink-check-reads-every-entry	dom-gen/src/html_sink_members.rs	.filter(|entry| entry.reason.starts_with("an HTML sink"))	.filter(|_| true)	1	-
 DG1024-a-sink-only-the-table-names-passes	dom-gen/src/check_sink_names.rs	excluded.difference(&core).next()	std::option::Option::<&std::string::String>::None	1	-
 DG1025-a-name-only-the-core-refuses-passes	dom-gen/src/check_sink_names.rs	core.difference(&excluded).next()	std::option::Option::<&std::string::String>::None	1	-
-DG1026-the-statics-are-not-read	dom-gen/src/check_sink_names.rs	.chain(&table.statics)	.chain(&table.call)	1	-
+DG1026-the-statics-are-not-read	dom-gen/src/html_sink_members.rs	.chain(&table.statics)	.chain(&table.call)	1	-
 DG1027-another-const-is-read-as-the-table	dom-gen/src/check_sink_names.rs	constant.ident == "HTML_SINK_NAMES"	constant.ident != "HTML_SINK_NAMES"	1	-
 DG1028-the-script-tag-is-not-refused	dom-gen/src/refused_tags.rs	&["script"]	&[]	1	-
 DG1029-a-refused-tag-is-keyed	dom-gen/src/render_key_code.rs	.filter(|tag| !crate::refused_tags::REFUSED_TAGS.contains(&tag.as_str()))	.filter(|_| true)	1	-
@@ -1004,3 +1004,10 @@ DG1030-an-event-map-gets-the-refused-tag-line	dom-gen/src/refused_tag_line.rs	if
 DG1031-every-tag-map-gets-the-refused-tag-line	dom-gen/src/refused_tag_line.rs	.any(|tag| crate::refused_tags::REFUSED_TAGS.contains(&tag.as_str()))	.any(|_| true)	1	-
 DG1032-a-map-doc-drops-its-later-lines	dom-gen/src/render_map_doc.rs	generated.\n{later}\n"	generated.\n\n"	1	-
 DG1033-no-tag-map-gets-the-refused-tag-line	dom-gen/src/area_files.rs	crate::refused_tag_line::refused_tag_line(dom, name, lookup.contains(*name)),	"",	1	-
+DG1034-a-sink-named-member-is-kept	dom-gen/src/member_files.rs	.partition(|member| sinks.contains(member.dom()));	.partition(|_| false);	1	-
+DG1035-a-file-that-lost-a-member-is-not-recorded	dom-gen/src/member_files.rs	sunk.insert(owner.clone());	std::mem::drop(owner.clone());	1	-
+DG1036-the-sink-line-is-never-given	dom-gen/src/sink_member_line.rs	  if lost {	  if false {	1	-
+DG1037-every-file-gets-the-sink-line	dom-gen/src/sink_member_line.rs	  if lost {	  if true {	1	-
+DG1038-a-hand-members-file-gets-no-sink-line	dom-gen/src/member_files.rs	+ crate::sink_member_line::sink_member_line(code.sunk.contains(&marker.lib))),	),	1	-
+DG1039-a-dictionary-file-gets-no-sink-line	dom-gen/src/area_files.rs	+ crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),	),	2	-
+DG1040-a-marker-file-gets-no-sink-line	dom-gen/src/area_files.rs	+ crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),	),	3	-
