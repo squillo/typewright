@@ -43,6 +43,9 @@
 #   against the export it was unpacked from (`--export`, `--label`).
 # - 2026-11-21T00:48:22Z @AI(PRD-875-EXT TW-7 step (a), on Scott's ruling "New dom-gen/ root"): step 3 also runs the `dom-gen` gate, appended
 #   last as in the table; the receipt covers every gate of the table, so a run without it could not write one.
+# - 2026-11-27T23:49:13Z @AI(PRD-875-EXT audit SPD-1 and REL-11, on Scott's ruling "Gate in the M1's Linux VM"): the bash output's age is read
+#   with GNU `stat -c %Y` first and BSD `stat -f %m` second. GNU stat takes `-f %m FILE` as a file-system query on two operands:
+#   it prints a dump and fails, so on Linux the old order captured the dump and a number and died with a wrong "older than".
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -138,7 +141,7 @@ else
   git diff --quiet HEAD -- mutate || die "mutate/ has uncommitted changes: the bash judge must run on committed code"
   changed=$(git log -1 --format=%ct -- mutate) || die "cannot read mutate/'s last commit"
 fi
-judged=$(stat -f %m "$bash_output" 2>/dev/null || stat -c %Y "$bash_output") || die "cannot read the age of $bash_output"
+judged=$(stat -c %Y "$bash_output" 2>/dev/null || stat -f %m "$bash_output") || die "cannot read the age of $bash_output"
 [ "$judged" -ge "$changed" ] || die "$bash_output is older than the last commit that touched mutate/: run bash scripts/mutate-all.sh --only mutate again"
 
 run "verify"
