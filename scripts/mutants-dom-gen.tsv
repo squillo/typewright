@@ -1028,3 +1028,18 @@ DG1051-omit-worker-constructors	dom-gen/src/web_global_names.rs	.chain(lib.const
 DG1052-duplicate-type-table	dom-gen/src/web_global_names.rs	.filter(|name| !order.contains(name))	.filter(|_| true)	1	-
 DG1053-omit-aliases	dom-gen/src/web_global_names.rs	.chain(lib.typeof_aliases.keys())	.chain(lib.typeof_aliases.keys().take(0))	1	-
 DG1054-omit-namespaces	dom-gen/src/web_global_names.rs	.chain(lib.namespaces.keys())	.chain(lib.namespaces.keys().take(0))	1	-
+# --- TW-7 unions: the scalar and its array, their spelling and their generated members.
+DG1055-canonical-order-is-lost	dom-gen/src/map_type.rs	crate::normalize_type::normalize_type(ty)	ty.clone()	1	-
+DG1056-null-is-not-removed	dom-gen/src/map_type.rs	arms.strip_prefix(std::slice::from_ref(&null))	arms.strip_suffix(std::slice::from_ref(&null))	1	-
+DG1057-mismatched-elements-pass	dom-gen/src/map_type.rs	if scalar != element.as_ref() {	if false {	1	-
+DG1058-only-the-array-arm-survives	dom-gen/src/map_type.rs	"value_or_array::ValueOrArray", scalar	"ts_array::TsArray", scalar	1	-
+DG1059-nullable-spelling-is-lost	dom-gen/src/map_type.rs	if non_null.is_some() {	if false {	1	-
+DG1060-nullable-union-can-be-wrapped-again	dom-gen/src/map_type.rs	union.nullable = true;	union.nullable = false;	1	-
+DG1061-nullable-wrapper-is-an-array	dom-gen/src/map_type.rs	std::format!("crate::rust::nullable::Nullable<{}>", union.rust)	std::format!("crate::rust::ts_array::TsArray<{}>", union.rust)	1	-
+DG1062-union-born-dictionaries-claim-array-history	dom-gen/src/array_born_dictionaries.rs	if value_or_array {	if false {	1	-
+DG1063-all-owners-claim-the-union	dom-gen/src/area_files.rs	|| text.contains("crate::rust::value_or_array::ValueOrArray<")	|| true	1	-
+DG1064-indirect-owner-loses-its-history	dom-gen/src/area_files.rs	|| union_paths.iter().any(|path| text.contains(path))	|| false	1	-
+DG1065-area-loses-its-history	dom-gen/src/area_files.rs	if declares	if false	1	-
+DG1066-birth-is-counted-twice	dom-gen/src/area_files.rs	let revision = if union_born.contains(*name) {	let revision = if false {	1	-
+DG1067-union-dictionary-predates-its-marker	dom-gen/src/area_files.rs	} else if union_born.contains(*name) {	} else if false {	1	-
+DG1068-new-exports-lose-their-date	dom-gen/src/render_prelude.rs	the new union member traits, re-exported.	the existing member traits, re-exported.	1	-

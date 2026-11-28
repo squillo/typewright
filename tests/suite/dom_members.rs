@@ -43,6 +43,7 @@
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag keys' test, appended LAST, writing `member_tags` to the oracle's corpus.
 //! - 2026-11-26T15:47:32Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>", "Exact element only" and "Refuse for now"): the array members' test, appended LAST, writing `member_arrays` to the oracle's corpus.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/dom_members.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise. The per-item feature gates are gone: `main.rs` gates the module.
+//! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): pin both ICE server URL arguments and their shared annotation in the oracle corpus.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -1618,5 +1619,45 @@ fn an_array_member_is_read_by_index_and_takes_an_array_of_exactly_its_element()
   let (typescript, javascript) = crate::corpus::emit("member_arrays", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn ice_server_urls_accept_both_arms_and_return_the_same_union()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: build ICE servers from a string, a string array and their union. Read the required URLs back.
+  // Justification: a union parameter admits both arms and its read preserves both through a typed binding.
+  type Urls = typewright::rust::value_or_array::ValueOrArray<typewright::rust::ts_string::TsString>;
+  type Server = typewright::rust::dom::webrtc::rtc_ice_server::RtcIceServer;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let mode = b.literal(typewright::rust::dom::core::request_mode::RequestMode::Cors);
+      let constraint = typewright::rust::dom::core::constrain_dom_string_parameters::ConstrainDomStringParameters::new().exact(&mode).build()?;
+      b.constant("constraint", &constraint)?;
+      let url = b.string("stun:example.org");
+      let urls = b.array(&url, &[]);
+      let single = Server::new(&url).build()?;
+      let single = b.constant("single", &single)?;
+      let listed = Server::new(&urls).build()?;
+      b.constant("listed", &listed)?;
+      let read: typewright::rust::ex::Ex<'_, Urls> =
+        typewright::rust::dom::webrtc::rtc_ice_server::RtcIceServerMembers::urls(&*single)?;
+      b.constant("copy", &Server::new(&read).build()?)?;
+      let build = b.void_arrow1::<Urls, _>("urls", |h, urls| {
+        h.constant("server", &Server::new(urls).build()?)?;
+        std::result::Result::Ok(())
+      })?;
+      b.constant("build", &build)?;
+      std::result::Result::Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const constraint = { exact: 'cors' };\n  const single = { urls: 'stun:example.org' };\n  const listed = { urls: ['stun:example.org'] };\n  const copy = { urls: single.urls };\n  const build = (urls: string | string[]): void => {\n    const server = { urls: urls };\n  };\n})();\n"
+  );
+  crate::corpus::emit("member_value_or_array", &module)?;
   std::result::Result::Ok(())
 }

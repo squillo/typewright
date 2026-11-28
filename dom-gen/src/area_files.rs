@@ -72,6 +72,7 @@
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): a marker file and a dictionary file whose owner lost a member to the HTML-sink name rule carry the `sink_member_line`, last.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the four tests pass `crate_root::crate_root()` as the crate root (only `format_rust` reads it, for `.rustfmt.toml`); no expected value changed.
 //! - 2026-11-28T20:38:53Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): emit every literal variant in declaration order.
+//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): record the owners and dictionaries changed by scalar-or-array unions.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -151,7 +152,10 @@ pub fn area_files(
   );
   let dictionaries = crate::buildable_dictionaries::buildable_dictionaries(dom, &known);
   // The dictionaries only arrays made buildable: each file is new with them, as is every member that names one.
-  let born = crate::array_born_dictionaries::array_born_dictionaries(dom, &known, &dictionaries);
+  let born =
+    crate::array_born_dictionaries::array_born_dictionaries(dom, &known, &dictionaries, false);
+  let union_born =
+    crate::array_born_dictionaries::array_born_dictionaries(dom, &known, &dictionaries, true);
   // The dictionaries as they were without the literal types: one the literal types made buildable, or moved to
   // another area, changed every file that names it, which then carries the literal enums line.
   let before = crate::buildable_dictionaries::buildable_dictionaries(dom, &place(&paths, &placed));
@@ -237,6 +241,20 @@ pub fn area_files(
     .iter()
     .filter_map(|name| paths.get(name).cloned())
     .collect();
+  let union_paths: std::vec::Vec<&str> = union_born
+    .iter()
+    .filter_map(|name| paths.get(name).map(std::string::String::as_str))
+    .collect();
+  let union_line = |text: &str, declares: bool| {
+    if declares
+      || text.contains("crate::rust::value_or_array::ValueOrArray<")
+      || union_paths.iter().any(|path| text.contains(path))
+    {
+      "//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling \"All of §2, arrays first (Recommended)\"): the scalar-or-array members and the dictionaries they make available, generated.\n"
+    } else {
+      ""
+    }
+  };
   let places = place(&paths, &placed);
   let code = crate::member_files::member_files(
     dom,
@@ -391,6 +409,11 @@ pub fn area_files(
       // before arrays left them, and the file holds it all (the arrays extension of Scott's rulings "Earlier lines on
       // earlier text" and "Out of every earlier line").
       let (whole, all, widening) = (early, whole, &widened_before);
+      let revision = if union_born.contains(*name) {
+        ""
+      } else {
+        union_line(&all, false)
+      };
       own_files.push((
         std::format!("src/rust/dom/{module}/{file}.rs"),
         if literals.contains_key(*name) {
@@ -411,6 +434,14 @@ pub fn area_files(
             line,
             lookup.contains(*name),
             crate::refused_tag_line::refused_tag_line(dom, name, lookup.contains(*name)),
+          )
+        } else if union_born.contains(*name) {
+          crate::render_dictionary_doc::render_dictionary_doc(
+            name,
+            &rust,
+            line,
+            "",
+            "//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling \"All of §2, arrays first (Recommended)\"): NEW, generated: its required scalar-or-array member maps.\n",
           )
         } else if born.contains(*name) {
           crate::render_dictionary_doc::render_dictionary_doc(
@@ -435,13 +466,13 @@ pub fn area_files(
             name,
             &rust,
             line,
-            &(std::string::String::from("//! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling \"Plan's builder\"): its builder, `new` and a setter per optional member, generated.\n")
-              + crate::literal_enum_line::literal_enum_line(
-                &whole,
-                &literal_enum_paths,
-                widening.contains(*name),
-              )
-              + crate::promise_line::promise_line(&whole)
+            &(std::string::String::from(
+              "//! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling \"Plan's builder\"): its builder, `new` and a setter per optional member, generated.\n",
+            ) + crate::literal_enum_line::literal_enum_line(
+              &whole,
+              &literal_enum_paths,
+              widening.contains(*name),
+            ) + crate::promise_line::promise_line(&whole)
               + crate::array_line::array_line(&all, &array_paths, widened)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
             "//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings \"Plan's builder\", \"Read trait\", \"Extends edges\" and \"Skip unmapped\"): NEW, generated.\n",
@@ -466,7 +497,7 @@ pub fn area_files(
               + crate::array_line::array_line(&all, &array_paths, false)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
           )
-        } + &all,
+        }.trim_end().to_owned() + "\n" + revision + "\n" + &all,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names
@@ -547,7 +578,11 @@ pub fn area_files(
           + crate::key_map_line::key_map_line(&map_listing, &map_paths)
           + crate::listen_line::listen_line(eponym_items)
           + crate::tag_line::tag_line(eponym_items)
-          + crate::array_line::array_line(eponym_whole, &array_paths, reshaped)),
+          + crate::array_line::array_line(eponym_whole, &array_paths, reshaped)
+          + union_line(
+            eponym_whole,
+            names.iter().any(|name| union_born.contains(*name)),
+          )),
       ),
     ));
     files.extend(own_files);
@@ -1129,5 +1164,65 @@ mod tests {
       "{mode}"
     );
     Ok(())
+  }
+
+  #[test]
+  fn scalar_array_unions_reach_members_and_transitive_required_dictionaries()
+  -> std::result::Result<(), crate::dom_gen_error::DomGenError> {
+    // Test: emit a method of a named union, two newly buildable dictionaries, and an owner that reads one.
+    // Justification: a required union unlocks its owner and dependants. Ordinary members still keep their history.
+    let source = "interface Options { input: Input; }
+interface Outer { options: Options; }
+type Input = number | number[];
+interface Probe { choose(value: Input): number[] | number; }
+interface Reader { readonly outer: Outer; }
+interface Plain { readonly size: number; }
+";
+    let dom = crate::parse_declarations::parse_declarations(source)?;
+    let areas = crate::read_area_table::read_area_table(
+      "[[area]]\nname = \"core\"\nnames = [\"Probe\", \"Reader\", \"Plain\"]\n",
+    )?;
+    let exclusions = crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom)?;
+    let generated = super::area_files(
+      &crate::crate_root::crate_root(),
+      &dom,
+      &source.lines().collect::<std::vec::Vec<_>>(),
+      &crate::hand_surface::HandSurface::default(),
+      &["Options", "Outer", "Probe", "Reader", "Plain"]
+        .map(|name| (name.into(), name.into()))
+        .into_iter()
+        .collect(),
+      &crate::tables::Tables {
+        areas: &areas,
+        exclusions: &exclusions,
+        keys: &crate::key_ledger::KeyLedger::default(),
+      },
+    )?;
+    let files: std::collections::BTreeMap<_, _> = generated.files.into_iter().collect();
+    let probe = &files["src/rust/dom/core/probe.rs"];
+    std::assert!(probe.contains("fn choose<"));
+    std::assert!(
+      probe.contains("crate::rust::value_or_array::ValueOrArray<crate::rust::ts_number::TsNumber>")
+    );
+    for path in [
+      "core/probe",
+      "core/options",
+      "core/outer",
+      "core/reader",
+      "core",
+    ] {
+      let file = &files[&std::format!("src/rust/dom/{path}.rs")];
+      std::assert_eq!(file.matches("TW-7 unions").count(), 1, "{path}");
+    }
+    for name in ["options", "outer"] {
+      let file = &files[&std::format!("src/rust/dom/core/{name}.rs")];
+      std::assert!(file.contains("NEW, generated: its required scalar-or-array member maps."));
+      std::assert!(!file.contains("TW-7 (c) dictionaries"));
+    }
+    std::assert!(
+      files["src/rust/dom/prelude.rs"].contains("the new union member traits, re-exported.")
+    );
+    std::assert!(!files["src/rust/dom/core/plain.rs"].contains("TW-7 unions"));
+    std::result::Result::Ok(())
   }
 }

@@ -1,0 +1,53 @@
+error[E0277]: the trait bound `TsArray<TsNumber>: Assignable<ValueOrArray<TsString>>` is not satisfied
+  --> tests/ui/dom/ice_server_refuses_number_array.rs:13:23
+   |
+13 |   let _ = Server::new(numbers);
+   |                       ^^^^^^^ the trait `Extends<ValueOrArray<TsString>>` is not implemented for `TsArray<TsNumber>`
+   |
+help: the trait `Extends<TsReadonlyArray<T>>` is implemented for `TsArray<T>`
+  --> src/rust/ts_array.rs
+   |
+   | / impl<T: crate::rust::ty::Ty>
+   | |   crate::rust::extends::Extends<crate::rust::ts_readonly_array::TsReadonlyArray<T>> for TsArray<T>
+   | |__________________________________________________________________________________________________^
+   = note: required for `TsArray<TsNumber>` to implement `Assignable<ValueOrArray<TsString>>`
+note: required by a bound in `typewright::rust::dom::webrtc::rtc_ice_server::RtcIceServer::new`
+  --> src/rust/dom/webrtc/rtc_ice_server.rs
+   |
+   |     pub fn new<
+   |            --- required by a bound in this associated function
+   |       's,
+   |       A0: crate::rust::assignable::Assignable<
+   |  _________^
+   | |         crate::rust::value_or_array::ValueOrArray<crate::rust::ts_string::TsString>,
+   | |       >,
+   | |_______^ required by this bound in `RtcIceServer::new`
+
+error[E0277]: the trait bound `TsReadonlyArray<TsString>: Assignable<ValueOrArray<TsString>>` is not satisfied
+  --> tests/ui/dom/ice_server_refuses_number_array.rs:14:23
+   |
+14 |   let _ = Server::new(readonly);
+   |                       ^^^^^^^^ the trait `Extends<ValueOrArray<TsString>>` is not implemented for `TsReadonlyArray<TsString>`
+   |
+   = help: the following other types implement trait `Extends<P>`:
+             `TsArray<T>` implements `Extends<TsReadonlyArray<T>>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::document_or_shadow_root::DocumentOrShadowRoot>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::font_face_source::FontFaceSource>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::global_event_handlers::GlobalEventHandlers>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::node::Node>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::non_element_parent_node::NonElementParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::parent_node::ParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBase>`
+           and $N others
+   = note: required for `TsReadonlyArray<TsString>` to implement `Assignable<ValueOrArray<TsString>>`
+note: required by a bound in `typewright::rust::dom::webrtc::rtc_ice_server::RtcIceServer::new`
+  --> src/rust/dom/webrtc/rtc_ice_server.rs
+   |
+   |     pub fn new<
+   |            --- required by a bound in this associated function
+   |       's,
+   |       A0: crate::rust::assignable::Assignable<
+   |  _________^
+   | |         crate::rust::value_or_array::ValueOrArray<crate::rust::ts_string::TsString>,
+   | |       >,
+   | |_______^ required by this bound in `RtcIceServer::new`

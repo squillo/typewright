@@ -823,3 +823,7 @@ X823-policy-name-unreserved	src/domain/js_literal/generator_name.rs	Self::Html, 
 X824-accept-unavailable-annotation	src/rust/foreign_global.rs	for &environment in environments {	for &environment in environments.iter().take(0) {	1	-
 # --- TW-10 E1: the host vocabulary and its reverse lookup.
 X825-sender-loses-its-capability	src/domain/environment/capability_members.rs	capability_members(*capability).contains(&name)	name != crate::domain::ts_module::host_member::PORT_SENDER && capability_members(*capability).contains(&name)	1	-
+# --- TW-7 unions: the scalar and its array, their spelling and their generated members.
+X826-union-loses-the-scalar	src/rust/value_or_array.rs	value.clone(),	crate::domain::ts_module::types::TsType::Null,	1	-
+X827-union-loses-the-array	src/rust/value_or_array.rs	crate::domain::ts_module::types::TsType::array(value),	value,	1	-
+X828-element-widening-is-lost	src/rust/value_or_array.rs	T::widens()	false	1	-

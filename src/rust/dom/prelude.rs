@@ -11,6 +11,7 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): the traits of the owners and dictionaries whose members literal types made mappable, and the moved dictionaries' paths, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Plain Ex, like TsArray"): the traits of the owners whose first members take optional or rest arguments, or read by index, generated.
 //! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): the traits of the owners whose first members take or give arrays, and of the dictionaries arrays made buildable, and the paths of the dictionaries they moved, generated.
+//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): the new union member traits, re-exported.
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::AnimationMembers;
@@ -197,6 +198,9 @@ pub use crate::rust::dom::core::console::ConsoleMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::constrain_boolean_parameters::ConstrainBooleanParametersMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::constrain_dom_string_parameters::ConstrainDomStringParametersMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::constrain_double_range::ConstrainDoubleRangeMembers;
@@ -476,6 +480,9 @@ pub use crate::rust::dom::core::processing_instruction::ProcessingInstructionMem
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::property_definition::PropertyDefinitionMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::property_indexed_keyframes::PropertyIndexedKeyframesMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::range::RangeMembers;
@@ -2642,6 +2649,9 @@ pub use crate::rust::dom::webrtc::rtc_ice_candidate_init::RtcIceCandidateInitMem
 
 #[cfg(feature = "dom-webrtc")]
 pub use crate::rust::dom::webrtc::rtc_ice_candidate_pair::RtcIceCandidatePairMembers;
+
+#[cfg(feature = "dom-webrtc")]
+pub use crate::rust::dom::webrtc::rtc_ice_server::RtcIceServerMembers;
 
 #[cfg(feature = "dom-webrtc")]
 pub use crate::rust::dom::webrtc::rtc_ice_transport::RtcIceTransportMembers;

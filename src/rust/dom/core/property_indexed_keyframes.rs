@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): the scalar-or-array members and the dictionaries they make available, generated.
 
 /// The DOM's `PropertyIndexedKeyframes`.
 #[derive(Debug)]
@@ -23,9 +24,67 @@ impl crate::rust::ty::Ty for PropertyIndexedKeyframes {
 
 impl crate::rust::non_null::NonNull for PropertyIndexedKeyframes {}
 
+/// The generated members of `PropertyIndexedKeyframes`, for every value whose type extends it. Call one by its full path
+/// (`PropertyIndexedKeyframesMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait PropertyIndexedKeyframesMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.easing` (lib.dom.d.ts line 2010).
+  fn easing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::value_or_array::ValueOrArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::core::property_indexed_keyframes::PropertyIndexedKeyframes,
+    >,
+> PropertyIndexedKeyframesMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn easing(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::value_or_array::ValueOrArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("easing")
+  }
+}
+
 impl crate::rust::dom::core::property_indexed_keyframes::PropertyIndexedKeyframes {
   /// A new `PropertyIndexedKeyframes` from its required members, the parameters in declaration order (lib.dom.d.ts line 2008). Each setter adds an optional member, and `build` gives the value.
   pub fn new<'s>() -> crate::rust::dictionary::Dictionary<'s, Self> {
     crate::rust::dictionary::Dictionary::empty()
+  }
+}
+
+impl<'s>
+  crate::rust::dictionary::Dictionary<
+    's,
+    crate::rust::dom::core::property_indexed_keyframes::PropertyIndexedKeyframes,
+  >
+{
+  /// Sets `easing` (lib.dom.d.ts line 2010).
+  pub fn easing<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::value_or_array::ValueOrArray<crate::rust::ts_string::TsString>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "easing", value)
   }
 }

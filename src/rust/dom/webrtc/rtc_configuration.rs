@@ -8,6 +8,7 @@
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
+//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): the scalar-or-array members and the dictionaries they make available, generated.
 
 /// The DOM's `RTCConfiguration`.
 #[derive(Debug)]
@@ -63,6 +64,18 @@ pub trait RtcConfigurationMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_number::TsNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.iceServers` (lib.dom.d.ts line 2131).
+  fn ice_servers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webrtc::rtc_ice_server::RtcIceServer>,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -133,6 +146,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("iceCandidatePoolSize")
+  }
+  fn ice_servers(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webrtc::rtc_ice_server::RtcIceServer>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("iceServers")
   }
   fn ice_transport_policy(
     &self,
@@ -205,6 +231,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(2, "iceCandidatePoolSize", value)
+  }
+  /// Sets `iceServers` (lib.dom.d.ts line 2131).
+  pub fn ice_servers<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::webrtc::rtc_ice_server::RtcIceServer>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(3, "iceServers", value)
   }
   /// Sets `iceTransportPolicy` (lib.dom.d.ts line 2132).
   pub fn ice_transport_policy<

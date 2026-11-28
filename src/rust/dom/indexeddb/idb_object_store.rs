@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): the scalar-or-array members and the dictionaries they make available, generated.
 
 /// The DOM's `IDBObjectStore`.
 #[derive(Debug)]
@@ -50,6 +51,18 @@ pub trait IdbObjectStoreMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_string_list::DomStringList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.keyPath` (lib.dom.d.ts line 22347).
+  fn key_path(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::value_or_array::ValueOrArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.name = value;` (lib.dom.d.ts line 22353).
@@ -107,6 +120,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("indexNames")
+  }
+  fn key_path(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::value_or_array::ValueOrArray<crate::rust::ts_string::TsString>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("keyPath")
   }
   fn set_name<
     R: crate::rust::ty::Ty,

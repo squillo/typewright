@@ -74,6 +74,7 @@
 //! - 2026-11-26T14:50:03Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): the dictionaries only arrays made buildable (`array_born_dictionaries`) are computed inside, past clippy's seven arguments otherwise; each owner's items, class reads and globals as the mechanisms before arrays left them go to `MemberCode::before_arrays` and `class_and_global_before_arrays`, and `earlier` and `before_promise` leave out what arrays generated too; a hand members file's Promise, globals, listen and tag lines read that text, and it carries the `array_line` of all its items; the existing tests' members name no array and no expected value changed; the arrays test, appended LAST.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): every member named in `html_sink_members` is left out of `kept`, so of every view, and its owner is recorded in `MemberCode::sunk`; a hand members file whose owner lost one carries the `sink_member_line`, last.
+//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): use the array epoch for the earlier member views.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -99,7 +100,8 @@ pub fn member_files(
   let lookup = crate::tag_lookup::tag_lookup(dom, lines)?;
   let sinks = crate::html_sink_members::html_sink_members(exclusions);
   let mut sunk = std::collections::BTreeSet::new();
-  let born = crate::array_born_dictionaries::array_born_dictionaries(dom, places, dictionaries);
+  let born =
+    crate::array_born_dictionaries::array_born_dictionaries(dom, places, dictionaries, false);
   let born_paths: std::vec::Vec<std::string::String> = born
     .iter()
     .filter_map(|name| places.get(name).map(|(path, _)| path.clone()))

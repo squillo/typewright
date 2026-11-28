@@ -41,6 +41,7 @@
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): expose the value return and array element bounds.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): expose the scalar-or-array marker with generated members.
 
 pub mod any_function;
 pub mod block;
@@ -179,3 +180,6 @@ pub mod foreign_global;
 pub mod script_url;
 // The script element and its private policy.
 pub(crate) mod script_loader;
+// The union of a scalar and its mutable array.
+#[cfg(feature = "dom-core")]
+pub mod value_or_array;

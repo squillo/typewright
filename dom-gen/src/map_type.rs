@@ -8,7 +8,7 @@
 //! `T`'s areas, when `T` maps to `V`, and `Promise<void>` is `Promise<TsVoid>` (Scott's ruling "Spell it"). `T[]` is
 //! `TsArray<E>` and `ReadonlyArray<T>` is `TsReadonlyArray<E>`, with `T`'s areas and never nullable, when `T` maps to
 //! `E` and is not itself nullable (Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only"
-//! and "Refuse for now"), so `T[] | null` is `Nullable<TsArray<E>>`. Every other type (a literal, a wider union, an
+//! and "Refuse for now"), so `T[] | null` is `Nullable<TsArray<E>>`. A scalar and its array map to `ValueOrArray<T>`. Every other type (a literal, another union, an
 //! array of a nullable element, any other generic, `any`) waits for the mechanism that gives it a marker, and its
 //! member is not generated until then.
 //!
@@ -18,6 +18,7 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Spell it"): `Promise<T>` maps by its own arm, before the last; its test, appended LAST.
 //! - 2026-11-26T14:56:15Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only", "Refuse for now" and "Swap to Missing[]"): `T[]` and `ReadonlyArray<T>` (of one argument) map by their own arms, before the last, through `map_array`; the two tests that used `string[]` as a type that does not map use `Missing[]`, and no expected value changed; the arrays test, appended LAST.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): map a scalar and its mutable array to one marker, including the nullable form.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).
@@ -92,7 +93,31 @@ pub fn map_type(
               nullable: true,
             })
         }
-        _ => std::option::Option::None,
+        _ => {
+          let crate::lib_type::LibType::Union(arms) = crate::normalize_type::normalize_type(ty)
+          else {
+            return std::option::Option::None;
+          };
+          // The normalized set puts null before the scalar keyword and the array last.
+          let non_null = arms.strip_prefix(std::slice::from_ref(&null));
+          let [
+            scalar @ crate::lib_type::LibType::Keyword(_),
+            crate::lib_type::LibType::Array(element),
+          ] = non_null.unwrap_or(&arms)
+          else {
+            return std::option::Option::None;
+          };
+          if scalar != element.as_ref() {
+            return std::option::Option::None;
+          }
+          let mut union =
+            crate::map_array::map_array(dom, places, "value_or_array::ValueOrArray", scalar)?;
+          if non_null.is_some() {
+            union.rust = std::format!("crate::rust::nullable::Nullable<{}>", union.rust);
+            union.nullable = true;
+          }
+          std::option::Option::Some(union)
+        }
       }
     }
     crate::lib_type::LibType::Function(signature) => {
@@ -452,6 +477,50 @@ mod tests {
         std::option::Option::None,
         std::option::Option::None,
       ]
+    );
+  }
+
+  #[test]
+  fn scalar_and_array_arms_share_one_marker_only_when_the_element_matches() {
+    // Test: map aliases, reordered arms and an optional null. Refuse mismatched, unsupported and extra arms.
+    // Justification: a read can yield any declared arm and an argument must have exactly an admitted type.
+    let dom = crate::parse_declarations::parse_declarations(
+      "type A = number | number[]; type B = number[] | number; type C = string[] | null | string; type D = boolean | boolean[]; type E = string | number[]; type F = number | number[] | string; type G = unknown | unknown[]; type H = null | boolean | boolean[]; type I = string | string[] | null; interface Probe { take(pattern: A): number[] | number; }"
+    ).unwrap();
+    let places = std::collections::BTreeMap::new();
+    let map = |name: &str| {
+      super::map_type(&dom, &places, &dom.type_aliases[name].ty).map(|ty| (ty.rust, ty.nullable))
+    };
+    let expected = |scalar: &str, nullable: bool| {
+      let marker = std::format!("crate::rust::value_or_array::ValueOrArray<crate::rust::{scalar}>");
+      std::option::Option::Some((
+        if nullable {
+          std::format!("crate::rust::nullable::Nullable<{marker}>")
+        } else {
+          marker
+        },
+        nullable,
+      ))
+    };
+    std::assert_eq!(map("A"), expected("ts_number::TsNumber", false));
+    std::assert_eq!(map("B"), map("A"));
+    std::assert_eq!(map("C"), expected("ts_string::TsString", true));
+    std::assert_eq!(map("D"), expected("ts_boolean::TsBoolean", false));
+    std::assert_eq!(map("E"), std::option::Option::None);
+    std::assert_eq!(map("F"), std::option::Option::None);
+    std::assert_eq!(map("G"), std::option::Option::None);
+    std::assert_eq!(map("H"), expected("ts_boolean::TsBoolean", true));
+    std::assert_eq!(map("I"), map("C"));
+    let crate::member_kind::MemberKind::Method { signature, .. } =
+      &dom.interfaces["Probe"].members[0].kind
+    else {
+      std::panic!("expected a method");
+    };
+    let (parameters, returns, _) = crate::map_call::map_call(&dom, &places, signature).unwrap();
+    std::assert_eq!(parameters[0].1, returns);
+    std::assert_eq!(
+      std::option::Option::Some((returns.rust, returns.nullable)),
+      map("A")
     );
   }
 }

@@ -11,9 +11,10 @@
 //! Revision History
 //! - 2026-11-26T14:33:12Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): NEW.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): also compute the dictionaries that require a scalar-or-array member.
 
 /// The dictionaries of `dictionaries` (buildable ones, given `places`, as `map_type` takes them) that are not
-/// buildable from the places that are not among them unless an array marker maps.
+/// buildable without the scalar-or-array marker when `value_or_array` is set, or without the array markers otherwise.
 pub fn array_born_dictionaries(
   dom: &crate::declarations::Declarations,
   places: &std::collections::BTreeMap<
@@ -24,6 +25,7 @@ pub fn array_born_dictionaries(
     ),
   >,
   dictionaries: &std::collections::BTreeSet<std::string::String>,
+  value_or_array: bool,
 ) -> std::collections::BTreeSet<std::string::String> {
   let mut known: std::collections::BTreeMap<
     std::string::String,
@@ -46,8 +48,16 @@ pub fn array_born_dictionaries(
           .iter()
           .filter(|(_, _, optional)| !optional)
           .all(|(_, ty, _)| {
-            crate::map_type::map_type(dom, &known, ty)
-              .is_some_and(|mapped| !crate::names_array::names_array(&mapped.rust))
+            let mapped = crate::map_type::map_type(dom, &known, ty);
+            if value_or_array {
+              mapped.is_some_and(|ty| {
+                !ty
+                  .rust
+                  .contains("crate::rust::value_or_array::ValueOrArray<")
+              })
+            } else {
+              mapped.is_some_and(|mapped| !crate::names_array::names_array(&mapped.rust))
+            }
           })
       })
       .collect();
@@ -101,7 +111,7 @@ mod tests {
       })
       .collect();
     std::assert_eq!(
-      super::array_born_dictionaries(&dom, &places, &dictionaries),
+      super::array_born_dictionaries(&dom, &places, &dictionaries, false),
       ["Later", "Outer", "Wide"]
         .map(std::string::String::from)
         .into_iter()

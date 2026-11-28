@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): the scalar-or-array members and the dictionaries they make available, generated.
 
 /// The DOM's `IntersectionObserverInit`.
 #[derive(Debug)]
@@ -46,6 +47,18 @@ pub trait IntersectionObserverInitMembers<'s>: crate::rust::member_seal::MemberS
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.threshold` (lib.dom.d.ts line 1344).
+  fn threshold(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::value_or_array::ValueOrArray<crate::rust::ts_number::TsNumber>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -77,6 +90,19 @@ impl<
   > {
     self.read_member("scrollMargin")
   }
+  fn threshold(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::value_or_array::ValueOrArray<crate::rust::ts_number::TsNumber>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("threshold")
+  }
 }
 
 impl crate::rust::dom::observers::intersection_observer_init::IntersectionObserverInit {
@@ -105,5 +131,16 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(2, "scrollMargin", value)
+  }
+  /// Sets `threshold` (lib.dom.d.ts line 1344).
+  pub fn threshold<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::value_or_array::ValueOrArray<crate::rust::ts_number::TsNumber>,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(3, "threshold", value)
   }
 }
