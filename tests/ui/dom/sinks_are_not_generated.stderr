@@ -8,11 +8,6 @@ help: you can add the `dyn` keyword if you want a trait object
    |
 16 |       <dyn typewright::rust::dom::core::element::ElementMembers>::set_inner_html(&*div, b, &text)?;
    |       ++++                                                     +
-help: you may have misspelled this associated item, causing `ElementMembers` to be interpreted as a type rather than a trait
-   |
-16 -       typewright::rust::dom::core::element::ElementMembers::set_inner_html(&*div, b, &text)?;
-16 +       typewright::rust::dom::core::element::ElementMembers::inner_html(&*div, b, &text)?;
-   |
 
 error[E0782]: expected a type, found a trait
   --> tests/ui/dom/sinks_are_not_generated.rs:17:7
