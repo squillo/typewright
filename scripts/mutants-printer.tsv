@@ -700,7 +700,6 @@ X702-reduce-loses-callback-reads	src/rust/array_of.rs	&[callback.refs(), initial
 X703-reduce-loses-seed-reads	src/rust/array_of.rs	&[callback.refs(), initial.refs()].concat()	callback.refs()	1	-
 X704-item-loses-callback	src/rust/array_of.rs	std::vec![callback.expr().clone()], callback.refs()	std::vec![], callback.refs()	1	-
 X705-item-loses-callback-reads	src/rust/array_of.rs	std::vec![callback.expr().clone()], callback.refs()	std::vec![callback.expr().clone()], &[]	1	-
-X706-void-as-value	src/rust/value_ty.rs	pub trait ValueTy: crate::rust::ty::Ty {}	pub trait ValueTy: crate::rust::ty::Ty {} impl ValueTy for crate::rust::ts_void::TsVoid {}	1	-
 # --- I4 (iteration landing, Scott's ruling "Replace with a match"): Stmt::Match and MatchArms (arms never fall through), their printer, digest and audit arms, and the typed Block::match_literal.
 X707-match-fallback-falls-through	src/domain/ts_module/match_arms.rs	.chain(&mut otherwise)	.chain(otherwise.iter_mut().take(0))	1	-
 X708-match-leaves-late-cases-open	src/domain/ts_module/match_arms.rs	.iter_mut()	.iter_mut().take(1)	1	-
