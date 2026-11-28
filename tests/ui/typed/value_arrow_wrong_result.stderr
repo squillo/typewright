@@ -1,0 +1,22 @@
+error[E0308]: mismatched types
+ --> tests/ui/typed/value_arrow_wrong_result.rs:9:29
+  |
+9 |     std::result::Result::Ok(inner.string("wrong"))
+  |     ----------------------- ^^^^^^^^^^^^^^^^^^^^^ expected `Ex<'_, TsNumber>`, found `Ex<'_, TsString>`
+  |     |
+  |     arguments to this enum variant are incorrect
+  |
+  = note: expected struct `Ex<'_, TsNumber>`
+             found struct `Ex<'_, TsString>`
+help: the type constructed contains `Ex<'_, TsString>` due to the type of the argument passed
+ --> tests/ui/typed/value_arrow_wrong_result.rs:9:5
+  |
+9 |     std::result::Result::Ok(inner.string("wrong"))
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^---------------------^
+  |                             |
+  |                             this argument influences the type of `Ok`
+note: tuple variant defined here
+ --> $RUST/core/src/result.rs
+  |
+  |     Ok(#[stable(feature = "rust1", since = "1.0.0")] T),
+  |     ^^

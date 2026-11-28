@@ -12,7 +12,7 @@
 //! - `impl .. Block<..>`: the names of its methods, and the marker `add_event_listener` takes its `target` as;
 //! - `enum DomInterface` and `impl DomInterface`: each variant with its `text`, `is_node`, `has_class` and
 //!   `in_worker`.
-//! - `impl .. Ex<'s, T>` and `impl .. Var<'s, T>` with no `Extends` bound on `T`, trait impls included: the names of
+//! - `impl .. Ex<'s, T>` and `impl .. Var<'s, T>` with no inline trait bound narrower than `Ty`, trait impls included: the names of
 //!   the methods every value has.
 //!
 //! Revision History
@@ -21,6 +21,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): the methods every `Ex` or `Var` has, read into `every_value`.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): the names of the `Block` methods, read into `block_methods`; their test, appended LAST.
 //! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): each variant's `in_worker` is read when `impl DomInterface` has the fn, as `has_class` is; the test literals gain `in_worker: None`, and a test, appended last, reads it and refuses a variant missing from it.
+//! - 2026-11-28T20:57:53Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): keep methods restricted to an array out of the methods every value has.
 
 fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
   block.items.iter().filter_map(|item| match item {
@@ -51,7 +52,7 @@ fn for_every_value(block: &syn::ItemImpl, subject: &crate::hand_type::HandType) 
                 .path
                 .segments
                 .last()
-                .is_some_and(|segment| segment.ident == "Extends"),
+                .is_some_and(|segment| segment.ident != "Ty"),
               _ => false,
             })
         }
@@ -653,5 +654,17 @@ mod tests {
         "d.rs: `DomInterface::Event` has no `in_worker` arm"
       ))
     );
+  }
+
+  #[test]
+  fn array_methods_do_not_shadow_dom_members() -> std::result::Result<(), std::string::String> {
+    // Test: an array-only for_each leaves the DOM member name available.
+    // Justification: DOMTokenList has its own forEach, and only a method on every receiver can shadow it everywhere.
+    let surface = read(&[(
+      "array_of.rs",
+      "impl<'s, A: crate::rust::array_of::ArrayOf> Ex<'s, A> { pub fn for_each(&self) {} }",
+    )])?;
+    std::assert!(!surface.every_value.contains("for_each"));
+    std::result::Result::Ok(())
   }
 }

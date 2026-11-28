@@ -4,6 +4,7 @@
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): `every_value`, appended last: the methods every `Ex` or `Var` has.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): `block_methods`, appended LAST: the names of the hand `Block` methods.
+//! - 2026-11-28T20:57:53Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): document which expression methods can shadow every generated receiver.
 
 /// The hand markers, members, event keys, listener target and `DomInterface` table, as read from the source.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -19,7 +20,7 @@ pub struct HandSurface {
   /// The `DomInterface` variants, in declaration order.
   pub dom_interfaces: std::vec::Vec<crate::hand_dom_interface::HandDomInterface>,
   /// The names of the methods every `Ex` or every `Var` has (an impl for `Ex<'s, T>` or `Var<'s, T>` whose `T` has
-  /// no `Extends` bound, its trait impls included), sorted, each once: a generated member of one of these names
+  /// no inline trait bound narrower than `Ty`, its trait impls included), sorted, each once: a generated member of one of these names
   /// would be shadowed by it.
   pub every_value: std::collections::BTreeSet<std::string::String>,
   /// The names of the hand `Block` methods, sorted, each once. A generated global of one of these names is left to

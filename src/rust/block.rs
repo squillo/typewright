@@ -49,6 +49,7 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's rulings "Class handle", "DOM for now" and "Reserve read class names"): `class_of` (a class as a `ClassOf<C>`, asking `Has<Dom>`, with `dom-core`) and the private `read_class`, appended LAST; `if_instance_of`, `guard_instance_of`, `guard_instance_of_or` and `class_constant` read their class through `read_class`, which holds the class's name (`Scope::ambient`), so the script's own declaration of it, before or after, is `Redeclared`; `class_constant` takes `&mut self` for that; no printed byte changes; the doc says so and the E3 paragraph names the class; their tests, appended LAST.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals, on Scott's rulings "DOM unless shared" and "Read holds the name"): the crate-private `global_read` and `global_call` that the generated globals end in, appended LAST with `dom-core`; the E3 paragraph names the globals; their tests, appended LAST.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `listen`, appended LAST with `dom-core`: a listener on any target lib.dom.d.ts keys by an event map, its handler's event derived from the target's map and the key; `add_event_listener` is unchanged; its tests, over probe keys, a probe map and a probe target, appended LAST in a `dom-core` module.
+//! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I2, on Scott's ruling "Expression body when it can"): derive the signatures of value arrows and check their returned reads in the open frame.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -1139,6 +1140,90 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::domain::ts_module::stmt::Stmt::Expression(call),
       &refs,
     )
+  }
+
+  /// Builds an arrow whose body must give a value of type `U`.
+  pub fn arrow1<A, U, F>(
+    &mut self,
+    param: &str,
+    body: F,
+  ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn1::Fn1<A, U>>
+  where
+    A: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let (arrow, free) = self.framed(|me| {
+      let (binding, arg) = me.parameter::<A>(param)?;
+      let mut inner = me.child::<U>();
+      let value = body(&mut inner, &arg)?;
+      inner.finish_value_arrow(std::vec![binding], value)
+    })?;
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(arrow, free))
+  }
+
+  /// Builds an arrow whose two parameters are bound in order and whose body gives a value of type `U`.
+  pub fn arrow2<A, B, U, F>(
+    &mut self,
+    params: [&str; 2],
+    body: F,
+  ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn2::Fn2<A, B, U>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let (arrow, free) = self.framed(|me| {
+      let (first, a) = me.parameter::<A>(params[0])?;
+      let (second, b) = me.parameter::<B>(params[1])?;
+      let mut inner = me.child::<U>();
+      let value = body(&mut inner, &a, &b)?;
+      inner.finish_value_arrow(std::vec![first, second], value)
+    })?;
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(arrow, free))
+  }
+
+  /// Checks the final read before the frame closes. Only preceding statements need a block body.
+  fn finish_value_arrow(
+    mut self,
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    value: crate::rust::ex::Ex<'s, R>,
+  ) -> std::result::Result<
+    crate::domain::ts_module::expr::Expr,
+    crate::error::build_error::BuildError,
+  > {
+    let returns =
+      R::ts_type().ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
+        ident: std::string::String::from("return"),
+      })?;
+    self.scope.check(value.refs())?;
+    self.scope.record_used(value.refs());
+    let result = value.expr().clone();
+    let returns = std::option::Option::Some(returns);
+    std::result::Result::Ok(if self.stmts.is_empty() {
+      crate::domain::ts_module::expr::Expr::value_arrow(params, returns, result)
+    } else {
+      self
+        .stmts
+        .push(crate::domain::ts_module::stmt::Stmt::Return(
+          std::option::Option::Some(result),
+        ));
+      crate::domain::ts_module::expr::Expr::arrow(params, returns, self.stmts)
+    })
   }
 }
 
@@ -2432,5 +2517,106 @@ mod tests {
         })
       );
     }
+  }
+
+  #[test]
+  fn array_iteration_a_returned_read_must_still_be_in_scope()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: returning a const from an already closed branch fails, even if its name is declared again.
+    // Justification: the arrow's final expression must pass the same declaration-id check as its statements.
+    let mut scope = crate::rust::scope::Scope::new()?;
+    let mut block =
+      super::Block::<crate::rust::ts_void::TsVoid, crate::rust::in_page::InPage>::root(&mut scope);
+    let refused = block.arrow1::<crate::rust::ts_number::TsNumber, _, _>("item", |inner, item| {
+      let mut result = (**item).clone();
+      inner.if_(&inner.boolean(true), |branch| {
+        result = (*branch.constant("x", item)?).clone();
+        std::result::Result::Ok(())
+      })?;
+      inner.constant("x", item)?;
+      std::result::Result::Ok(result)
+    });
+    std::assert_eq!(
+      refused.unwrap_err(),
+      crate::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("x")
+      }
+    );
+    block.constant("item", &block.number(0.0))?;
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn array_iteration_both_value_arities_carry_reads_from_the_open_frame()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a unary expression reads an outer const. A binary block reads it through a listener and a second const in its return.
+    // Justification: an arrow must retain each outer declaration while dropping its own parameters and locals.
+    let mut scope = crate::rust::scope::Scope::new()?;
+    let mut block =
+      super::Block::<crate::rust::ts_void::TsVoid, crate::rust::in_page::InPage>::root(&mut scope);
+    let x = block.constant("x", &block.number(1.0))?;
+    let y = block.constant("y", &block.string("value"))?;
+    let unary = block.arrow1::<crate::rust::ts_number::TsNumber, _, _>("p", |_, p| {
+      std::result::Result::Ok(p.strict_eq(&x))
+    })?;
+    std::assert_eq!(unary.refs(), x.refs());
+    let binary = block
+      .arrow2::<crate::rust::ts_string::TsString, crate::rust::ts_number::TsNumber, _, _>(
+        ["a", "b"],
+        |inner, a, b| {
+          inner.add_event_listener(
+            &inner.document(),
+            crate::rust::click::Click,
+            "ev",
+            false,
+            |handler, _| handler.run(&x),
+          )?;
+          inner.run(b)?;
+          std::result::Result::Ok(a.strict_eq(&y))
+        },
+      )?;
+    std::assert!(binary.refs().contains(&x.refs()[0]));
+    std::assert!(binary.refs().contains(&y.refs()[0]));
+    block.run(&binary)?;
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn array_iteration_a_value_arrow_requires_spellable_types_and_distinct_parameters()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: refuse an unspellable parameter, an unspellable result and a duplicate parameter name.
+    // Justification: a successful arrow must print its complete TypeScript signature.
+    let mut scope = crate::rust::scope::Scope::new()?;
+    let mut block =
+      super::Block::<crate::rust::ts_void::TsVoid, crate::rust::in_page::InPage>::root(&mut scope);
+    let bad_param = block
+      .arrow1::<crate::rust::event_target::EventTarget, _, _>("target", |inner, _| {
+        std::result::Result::Ok(inner.number(1.0))
+      });
+    std::assert_eq!(
+      bad_param.unwrap_err(),
+      crate::error::build_error::BuildError::Unannotatable {
+        ident: "target".into()
+      }
+    );
+    let bad_return = block.arrow1::<crate::rust::ts_string::TsString, _, _>("p", |inner, _| {
+      inner.void_arrow(|_| std::result::Result::Ok(()))
+    });
+    std::assert_eq!(
+      bad_return.unwrap_err(),
+      crate::error::build_error::BuildError::Unannotatable {
+        ident: "return".into()
+      }
+    );
+    let duplicate = block
+      .arrow2::<crate::rust::ts_string::TsString, crate::rust::ts_number::TsNumber, _, _>(
+        ["p", "p"],
+        |_, a, _| std::result::Result::Ok((**a).clone()),
+      );
+    std::assert_eq!(
+      duplicate.unwrap_err(),
+      crate::error::build_error::BuildError::Redeclared { ident: "p".into() }
+    );
+    std::result::Result::Ok(())
   }
 }

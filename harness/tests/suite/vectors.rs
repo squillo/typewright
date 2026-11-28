@@ -12,6 +12,7 @@
 //! - 2026-10-23T00:00:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
 //! - 2026-11-27T23:54:24Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): docs only: the root crate's typed pins are modules of its one suite now, `tests/suite/typed_*.rs`.
+//! - 2026-11-28T20:39:52Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): execute the typed iteration fixture and read each result.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -788,4 +789,41 @@ fn a_primary_click_on_anything_that_contains_the_film_mutes_it_and_nothing_else_
 
 fn film_reads_muted(muted: bool) -> std::vec::Vec<Read> {
   std::vec![(&["film", "muted"], json(serde_json::json!(muted)))]
+}
+
+// The same program whose two projections the root suite pins.
+#[path = "../../../tests/fixtures/array_iteration.rs"]
+mod array_iteration;
+
+#[test]
+fn array_iteration_computes_each_result() -> std::result::Result<(), Failure> {
+  // Test: observe every combinator, including the empty reduction, missing match and visit order.
+  // Justification: only execution checks the callbacks ran with the intended arguments and seed.
+  let program = array_iteration::program()?;
+  let expect: std::vec::Vec<Read> = std::vec![
+    (&["mapped"], json(serde_json::json!([true, false, true]))),
+    (&["filtered"], json(serde_json::json!([2, 3]))),
+    (&["first"], json(serde_json::json!(2))),
+    (&["any"], json(serde_json::json!(true))),
+    (&["all"], json(serde_json::json!(false))),
+    (&["reduced"], json(serde_json::json!(true))),
+    (&["seed"], json(serde_json::json!(true))),
+    (&["visited"], json(serde_json::json!([0, 2, 1, 3]))),
+    (&["missing"], undefined()),
+  ];
+  let mut body = program.body().to_vec();
+  let probes = expect
+    .iter()
+    .map(|(path, _)| publish(path[0]))
+    .collect::<std::result::Result<std::vec::Vec<_>, _>>()?;
+  body.extend(probes);
+  let observed =
+    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  accept_all(std::vec![vector(
+    "typed array iteration",
+    std::vec![],
+    observed,
+    std::vec![],
+    expect
+  )?])
 }

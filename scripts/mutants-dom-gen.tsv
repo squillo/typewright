@@ -612,7 +612,7 @@ DG603-an-every-value-impl-may-have-many-arguments	dom-gen/src/read_hand_surface.
 DG604-an-every-value-impl-is-ex-and-var-at-once	dom-gen/src/read_hand_surface.rs	(subject.name == "Ex" || subject.name == "Var")	(subject.name == "Ex" && subject.name == "Var")	1	-
 DG605-an-every-value-parameter-is-another	dom-gen/src/read_hand_surface.rs	ty.ident == argument.name	ty.ident != argument.name	1	-
 DG606-an-every-value-impl-is-extends-bounded	dom-gen/src/read_hand_surface.rs	&& !ty.bounds.iter().any(|bound| match bound {	&& ty.bounds.iter().any(|bound| match bound {	1	-
-DG607-every-bound-is-extends	dom-gen/src/read_hand_surface.rs	.is_some_and(|segment| segment.ident == "Extends"),	.is_some_and(|segment| segment.ident != "Extends"),	1	-
+DG607-every-bound-is-extends	dom-gen/src/read_hand_surface.rs	.is_some_and(|segment| segment.ident != "Ty"),	.is_some_and(|segment| segment.ident == "Ty"),	1	-
 DG608-every-impl-is-for-every-value	dom-gen/src/read_hand_surface.rs	if for_every_value(block, &subject) {	if true {	1	-
 DG609-a-hand-marker-has-no-area	dom-gen/src/member_files.rs	.unwrap_or_else(|| core.clone())	.unwrap_or_default()	1	-
 DG610-an-area-needs-only-itself	dom-gen/src/member_files.rs	if found.insert(need.clone()) {	if false {	1	-
@@ -1014,3 +1014,5 @@ DG1040-a-marker-file-gets-no-sink-line	dom-gen/src/area_files.rs	+ crate::sink_m
 DG1041-the-root-variable-is-ignored	dom-gen/src/crate_root.rs	root_from(std::env::var_os("TYPEWRIGHT_ROOT"))	root_from(std::option::Option::None)	1	-
 DG1042-without-a-root-dom-gen-reads-itself	dom-gen/src/crate_root.rs	|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),	|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("."),	1	-
 DG1043-a-given-root-is-not-used	dom-gen/src/crate_root.rs	std::path::PathBuf::from,	|_| std::path::PathBuf::from("."),	1	-
+# --- I3 (iteration landing, Scott's ruling "Full combinator set"): a generic receiver whose inline bound goes beyond Ty is restrictive, so DOMTokenList.forEach stays.
+DG1044-arrays-shadow-all-values	dom-gen/src/read_hand_surface.rs	segment.ident != "Ty"	segment.ident != "Ty" && segment.ident != "ArrayOf"	1	-

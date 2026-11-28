@@ -1,0 +1,38 @@
+//! Types a value arrow can return. Its block cannot issue a bare return.
+//!
+//! Revision History
+//! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I2, on Scott's ruling "Expression body when it can"): NEW.
+
+/// A typed value other than `void`. Only a void block has early-return guards.
+pub trait ValueTy: crate::rust::ty::Ty {}
+
+impl<T: crate::rust::non_null::NonNull> ValueTy for T {}
+impl<T: crate::rust::non_null::NonNull> ValueTy for crate::rust::nullable::Nullable<T> {}
+impl<T: crate::rust::non_null::NonNull> ValueTy for crate::rust::or_undefined::OrUndefined<T> {}
+impl ValueTy for crate::rust::unknown::Unknown {}
+impl<T: crate::rust::ty::Ty> ValueTy for crate::rust::ts_record::TsRecord<T> {}
+impl<T: crate::rust::ty::Ty> ValueTy for crate::rust::ts_map::TsMap<T> {}
+#[cfg(feature = "dom-core")]
+impl<C: crate::rust::instance_class::InstanceClass> ValueTy for crate::rust::class_of::ClassOf<C> {}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn a_returned_value_can_still_need_narrowing() {
+    // Test: nullable, optional, unknown and collection results all satisfy the value bound.
+    // Justification: excluding void must preserve the value types a caller can return or narrow.
+    fn value<T: super::ValueTy>() -> std::option::Option<crate::domain::ts_module::types::TsType> {
+      T::ts_type()
+    }
+    type N = crate::rust::ts_number::TsNumber;
+    std::assert!(value::<crate::rust::nullable::Nullable<N>>().is_some());
+    std::assert!(value::<crate::rust::or_undefined::OrUndefined<N>>().is_some());
+    std::assert!(value::<crate::rust::unknown::Unknown>().is_some());
+    std::assert!(value::<crate::rust::ts_record::TsRecord<N>>().is_some());
+    std::assert!(value::<crate::rust::ts_map::TsMap<N>>().is_some());
+    #[cfg(feature = "dom-core")]
+    std::assert!(
+      value::<crate::rust::class_of::ClassOf<crate::rust::element::Element>>().is_none()
+    );
+  }
+}

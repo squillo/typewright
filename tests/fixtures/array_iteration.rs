@@ -1,0 +1,49 @@
+//! One typed program for the projection pins, the parser oracle and the execution vector.
+//!
+//! Revision History
+//! - 2026-11-28T20:39:52Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): NEW.
+
+pub fn program() -> std::result::Result<
+  typewright::domain::ts_module::module::TsModule,
+  typewright::error::build_error::BuildError,
+> {
+  typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let xs = b.constant(
+        "xs",
+        &b.array(&b.number(2.0), &[&b.number(1.0), &b.number(3.0)]),
+      )?;
+      let test = b
+        .arrow1::<typewright::rust::ts_number::TsNumber, _, _>("item", |inner, item| {
+          std::result::Result::Ok(item.strict_ne(&inner.number(1.0)))
+        })?;
+      let keep = b.constant("keep", &test)?;
+      b.constant("mapped", &xs.map(&keep)?)?;
+      b.constant("filtered", &xs.filter(&keep)?)?;
+      let found = b.constant("found", &xs.find(&keep)?)?;
+      let first = b.guard_defined(&found)?;
+      b.constant("first", &first)?;
+      b.constant("any", &xs.some(&keep)?)?;
+      b.constant("all", &xs.every(&keep)?)?;
+      let combine = b.arrow2::<typewright::rust::ts_boolean::TsBoolean, typewright::rust::ts_number::TsNumber, _, _>(
+        ["seen", "item"], |inner, seen, item| {
+          let hit = inner.constant("hit", &item.strict_eq(&inner.number(2.0)))?;
+          std::result::Result::Ok(seen.or(&hit))
+        }
+      )?;
+      let fold = b.constant("fold", &combine)?;
+      b.constant("reduced", &xs.reduce(&fold, &b.boolean(false))?)?;
+      let never = b.arrow1("n", |inner, n| {
+        std::result::Result::Ok(n.strict_eq(&inner.number(9.0)))
+      })?;
+      let empty = b.constant("empty", &xs.filter(&never)?)?;
+      b.constant("missing", &empty.find(&keep)?)?;
+      b.constant("seed", &empty.reduce(&fold, &b.boolean(true))?)?;
+      let visited = b.constant("visited", &b.array(&b.number(0.0), &[]))?;
+      let visit = b.void_arrow1("item", |inner, item| inner.run(&visited.push(item)?))?;
+      b.run(&xs.for_each(&visit)?)
+    },
+  )
+}

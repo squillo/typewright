@@ -1,0 +1,15 @@
+error[E0061]: this method takes 2 arguments but 1 argument was supplied
+  --> tests/ui/typed/reduce_without_seed.rs:13:14
+   |
+13 |   let _ = xs.reduce(fold);
+   |              ^^^^^^------ argument #2 of type `&Ex<'_, TsNumber>` is missing
+   |
+note: method defined here
+  --> src/rust/array_of.rs
+   |
+   |   pub fn reduce<U: crate::rust::ty::Ty>(
+   |          ^^^^^^
+help: provide the argument
+   |
+13 |   let _ = xs.reduce(fold, /* &Ex<'_, TsNumber> */);
+   |                         +++++++++++++++++++++++++

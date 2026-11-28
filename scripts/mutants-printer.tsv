@@ -669,3 +669,35 @@ X672-a-value-arrow-drops-its-return-annotation	src/domain/ts_module/expr_printer
 X673-a-value-arrow-binds-tightest	src/domain/ts_module/precedence.rs	Expr::ValueArrow { .. } => Precedence::Assignment,	Expr::ValueArrow { .. } => Precedence::Primary,	1	-
 X674-a-value-arrow-value-is-not-audited	src/domain/environment/audit.rs	std::option::Option::Some((**value).clone()),	std::option::Option::None,	1	-
 X675-a-value-arrow-binds-no-parameter	src/domain/environment/audit.rs	      params,	      &[],	4	-
+# --- I2+I3 (iteration landing, Scott's rulings "Expression body when it can" and "Full combinator set"): typed value arrows (arrow1, arrow2), the ValueTy bound, and the array combinators of ArrayOf.
+X676-unary-parameter-renamed	src/rust/block.rs	me.parameter::<A>(param)?	me.parameter::<A>("other")?	2	-
+X677-unary-parameter-omitted	src/rust/block.rs	std::vec![binding], value	std::vec![], value	1	-
+X678-arity-1-capture-lost	src/rust/block.rs	from_parts(arrow, free)	from_parts(arrow, std::vec![])	2	-
+X679-arity-2-capture-lost	src/rust/block.rs	from_parts(arrow, free)	from_parts(arrow, std::vec![])	3	-
+X680-binary-first-name	src/rust/block.rs	me.parameter::<A>(params[0])	me.parameter::<A>(params[1])	1	-
+X681-binary-second-name	src/rust/block.rs	me.parameter::<B>(params[1])	me.parameter::<B>(params[0])	1	-
+X682-binary-bindings-reversed	src/rust/block.rs	std::vec![first, second], value	std::vec![second, first], value	1	-
+X683-return-type-from-void	src/rust/block.rs	R::ts_type().ok_or_else	<crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type().ok_or_else	1	-
+X684-unspellable-result-misnamed	src/rust/block.rs	String::from("return")	String::from("parameter")	1	-
+X685-unchecked-return	src/rust/block.rs	self.scope.check(value.refs())?;	self.scope.check(&[])?;	1	-
+X686-uncaptured-return	src/rust/block.rs	self.scope.record_used(value.refs());	self.scope.record_used(&[]);	1	-
+X687-result-replaced	src/rust/block.rs	let result = value.expr().clone();	let result = crate::domain::ts_module::expr::Expr::undefined();	1	-
+X688-annotation-omitted	src/rust/block.rs	let returns = std::option::Option::Some(returns);	let returns = std::option::Option::Some(returns).filter(|_| false);	1	-
+X689-always-expression	src/rust/block.rs	if self.stmts.is_empty() {	if true {	1	-
+X690-always-block	src/rust/block.rs	if self.stmts.is_empty() {	if false {	1	-
+X691-block-returns-nothing	src/rust/block.rs	std::option::Option::Some(result),	std::option::Option::None,	1	-
+X692-block-drops-statements	src/rust/block.rs	::arrow(params, returns, self.stmts)	::arrow(params, returns, std::vec![])	1	-
+X693-forEach-dispatch	src/rust/array_of.rs	self.apply_item("forEach", callback)	self.apply_item("map", callback)	1	-
+X694-map-dispatch	src/rust/array_of.rs	self.apply_item("map", callback)	self.apply_item("filter", callback)	1	-
+X695-filter-dispatch	src/rust/array_of.rs	self.apply_item("filter", callback)	self.apply_item("map", callback)	1	-
+X696-find-dispatch	src/rust/array_of.rs	self.apply_item("find", callback)	self.apply_item("some", callback)	1	-
+X697-some-dispatch	src/rust/array_of.rs	self.apply_item("some", callback)	self.apply_item("every", callback)	1	-
+X698-every-dispatch	src/rust/array_of.rs	self.apply_item("every", callback)	self.apply_item("some", callback)	1	-
+X699-reduce-dispatch	src/rust/array_of.rs	      "reduce",	      "reduceRight",	1	-
+X700-reduce-reverses-arguments	src/rust/array_of.rs	callback.expr().clone(), initial.expr().clone()	initial.expr().clone(), callback.expr().clone()	1	-
+X701-reduce-loses-seed	src/rust/array_of.rs	callback.expr().clone(), initial.expr().clone()	callback.expr().clone()	1	-
+X702-reduce-loses-callback-reads	src/rust/array_of.rs	&[callback.refs(), initial.refs()].concat()	initial.refs()	1	-
+X703-reduce-loses-seed-reads	src/rust/array_of.rs	&[callback.refs(), initial.refs()].concat()	callback.refs()	1	-
+X704-item-loses-callback	src/rust/array_of.rs	std::vec![callback.expr().clone()], callback.refs()	std::vec![], callback.refs()	1	-
+X705-item-loses-callback-reads	src/rust/array_of.rs	std::vec![callback.expr().clone()], callback.refs()	std::vec![callback.expr().clone()], &[]	1	-
+X706-void-as-value	src/rust/value_ty.rs	pub trait ValueTy: crate::rust::ty::Ty {}	pub trait ValueTy: crate::rust::ty::Ty {} impl ValueTy for crate::rust::ts_void::TsVoid {}	1	-

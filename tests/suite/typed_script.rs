@@ -40,6 +40,7 @@
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-26T13:42:12Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): an arrow taking a `readonly string[]`, read at an index and guarded, is emitted to the corpus as `typed_readonly_index`, for the oracle; and a read of a readonly array, or at an index, that holds a name out of scope is `OutOfScope`; both appended last.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/typed_script.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise.
+//! - 2026-11-28T20:39:52Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): pin the iteration program and emit its corpus pair.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -993,4 +994,77 @@ fn a_readonly_array_or_its_index_that_reads_a_name_out_of_scope_is_refused() {
       ident: std::string::String::from("inner"),
     })
   );
+}
+
+// The typed program also executed by the Boa harness.
+#[path = "../fixtures/array_iteration.rs"]
+mod array_iteration;
+
+#[test]
+fn array_iteration_prints_both_projections_and_emits_the_pair()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: pin the TypeScript and JavaScript built with all seven methods and both value body forms.
+  // Justification: the checked Rust signatures must describe the actual calls the independent parser reads.
+  let module = array_iteration::program()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"(function () {
+  const xs = [2, 1, 3];
+  const keep = (item: number): boolean => item !== 1;
+  const mapped = xs.map(keep);
+  const filtered = xs.filter(keep);
+  const found = xs.find(keep);
+  if (found === undefined) {
+    return;
+  }
+  const first = found;
+  const any = xs.some(keep);
+  const all = xs.every(keep);
+  const fold = (seen: boolean, item: number): boolean => {
+    const hit = item === 2;
+    return seen || hit;
+  };
+  const reduced = xs.reduce(fold, false);
+  const empty = xs.filter((n: number): boolean => n === 9);
+  const missing = empty.find(keep);
+  const seed = empty.reduce(fold, true);
+  const visited = [0];
+  xs.forEach((item: number): void => {
+    visited.push(item);
+  });
+})();
+"#
+  );
+  std::assert_eq!(
+    artifact.js(),
+    r#"(function () {
+  const xs = [2, 1, 3];
+  const keep = (item) => item !== 1;
+  const mapped = xs.map(keep);
+  const filtered = xs.filter(keep);
+  const found = xs.find(keep);
+  if (found === undefined) {
+    return;
+  }
+  const first = found;
+  const any = xs.some(keep);
+  const all = xs.every(keep);
+  const fold = (seen, item) => {
+    const hit = item === 2;
+    return seen || hit;
+  };
+  const reduced = xs.reduce(fold, false);
+  const empty = xs.filter((n) => n === 9);
+  const missing = empty.find(keep);
+  const seed = empty.reduce(fold, true);
+  const visited = [0];
+  xs.forEach((item) => {
+    visited.push(item);
+  });
+})();
+"#
+  );
+  crate::corpus::emit("array-iteration", &module)?;
+  std::result::Result::Ok(())
 }

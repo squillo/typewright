@@ -1,0 +1,5 @@
+error[E0599]: no method named `guard_defined` found for mutable reference `&mut typewright::rust::block::Block<'_, '_, TsNumber, InPage>` in the current scope
+ --> tests/ui/typed/value_arrow_guard.rs:9:24
+  |
+9 |     let number = inner.guard_defined(n)?;
+  |                        ^^^^^^^^^^^^^ method not found in `&mut typewright::rust::block::Block<'_, '_, TsNumber, InPage>`
