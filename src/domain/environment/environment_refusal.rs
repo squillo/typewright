@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-20T04:37:25Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW.
 //! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): `HostType`'s doc says a name lib.webworker.d.ts declares too is not refused (doc only; no message or expected value changes).
+//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// A refusal from the environment audit.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -62,6 +63,14 @@ pub enum EnvironmentRefusal {
     from: crate::domain::environment::target_environment::Environment,
     /// Where the crossed code runs.
     to: crate::domain::environment::target_environment::Environment,
+  },
+  /// A foreign read lacks a visible declaration for its execution environment.
+  #[error("the foreign global {name:?} is unavailable in a {environment}")]
+  ForeignGlobal {
+    /// The environment where the read runs.
+    environment: crate::domain::environment::target_environment::Environment,
+    /// The name at the read.
+    name: std::string::String,
   },
 }
 

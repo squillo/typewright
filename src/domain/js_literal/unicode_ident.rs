@@ -29,6 +29,7 @@
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): NEW.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the NOT YET USABLE paragraph is replaced: a binding and a read take one through `name::Name`.
 //! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `typewright$html` refused (`GeneratorName`), as for the ASCII type.
+//! - 2026-11-28T21:14:17Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Reserve both script-loader bindings.
 
 /// A Unicode identifier that passed the check in the module documentation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -117,7 +118,7 @@ fn check(candidate: &str) -> std::result::Result<(), crate::error::ident_error::
       ident: given(),
     });
   }
-  if candidate == crate::domain::js_literal::trusted_html_wrapper::TRUSTED_HTML_WRAPPER {
+  if crate::domain::js_literal::generator_name::GeneratorName::reserved(candidate) {
     return std::result::Result::Err(crate::error::ident_error::IdentError::GeneratorName {
       ident: given(),
     });

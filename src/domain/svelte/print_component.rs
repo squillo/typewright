@@ -41,6 +41,7 @@
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `print_node` prints an `{#if}` block, its `{:else if}` branches and its `{:else}`.
 //! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `print_node` prints a component tag as `<Name />` and a render tag as `{@render call}`.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// `component` as the text of a `.svelte` file, with its script in `projection`.
 pub fn print_component(
@@ -75,7 +76,11 @@ pub fn print_component(
           writer.indent();
           if !imports.is_empty() {
             crate::domain::ts_module::module_item_printer::print_items(
-              writer, &imports, projection, false,
+              writer,
+              &imports,
+              projection,
+              false,
+              &[],
             );
           }
           if prelude {
@@ -103,10 +108,12 @@ pub fn print_component(
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
     writer.indent();
-    crate::domain::ts_module::trusted_types_declaration_printer::print_trusted_types_declaration(
+    crate::domain::ts_module::trusted_types_declaration_printer::print_declarations(
       &mut writer,
       projection,
       false,
+      &[],
+      true,
     );
     out.push_str(&writer.finish());
     out.push_str("</script>\n");

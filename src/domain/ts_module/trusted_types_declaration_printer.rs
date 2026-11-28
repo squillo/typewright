@@ -1,4 +1,4 @@
-//! `print_trusted_types_declaration`: the ambient declaration of `trustedTypes` a TypeScript script prints first.
+//! The ambient declarations for the script's foreign globals and its HTML policy.
 //!
 //! The pinned TypeScript (6.0.3) does not declare `trustedTypes`, so a script whose prelude reads it would not
 //! type-check. On Scott's ruling "One ambient declaration" (2026-11-18) the TypeScript projection declares it
@@ -22,58 +22,62 @@
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "One ambient declaration"): NEW.
 //! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types): one test pinning both forms and the empty JavaScript.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
-/// Writes the declaration and its line break in the TypeScript projection; nothing in the JavaScript one.
-/// `in_module` chooses the module form.
-pub(crate) fn print_trusted_types_declaration(
+/// Prints one augmentation in a module, or one ambient statement per global in a script.
+pub(crate) fn print_declarations(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
   projection: crate::domain::ts_module::projection::Projection,
   in_module: bool,
+  foreign: &[crate::domain::ts_module::decl::ForeignDecl],
+  with_html: bool,
 ) {
   if projection == crate::domain::ts_module::projection::Projection::JavaScript {
     return;
   }
-  writer.token(crate::domain::ts_module::token::Token::Declare);
-  writer.space();
+  if !with_html && foreign.is_empty() {
+    return;
+  }
+  let trusted = with_html.then(|| {
+    (
+      crate::domain::js_literal::js_ident::JsIdent::fixed("trustedTypes"),
+      crate::domain::ts_module::types::TsType::Union(
+        std::boxed::Box::new(
+          crate::domain::ts_module::trusted_types_factory_type::factory_type(
+            crate::domain::ts_module::trusted_types_policy_type::trusted_types_policy_type(),
+          ),
+        ),
+        std::boxed::Box::new(crate::domain::ts_module::types::TsType::Undefined),
+      ),
+    )
+  });
   if in_module {
+    writer.token(crate::domain::ts_module::token::Token::Declare);
+    writer.space();
     writer.token(crate::domain::ts_module::token::Token::Global);
     writer.space();
     writer.token(crate::domain::ts_module::token::Token::OpenBrace);
     writer.newline();
     writer.indent();
   }
-  writer.token(crate::domain::ts_module::token::Token::Var);
-  writer.space();
-  writer.ident(&crate::domain::js_literal::js_ident::JsIdent::fixed(
-    "trustedTypes",
-  ));
-  writer.token(crate::domain::ts_module::token::Token::Colon);
-  writer.space();
-  let policy = crate::domain::ts_module::trusted_types_policy_type::trusted_types_policy_type;
-  let declared = crate::domain::ts_module::types::TsType::Union(
-    std::boxed::Box::new(crate::domain::ts_module::types::TsType::ObjectOf(
-      std::vec![crate::domain::ts_module::type_member::TypeMember::required(
-        crate::domain::ts_module::member_name::MemberName::fixed("createPolicy"),
-        crate::domain::ts_module::types::TsType::FunctionOf {
-          params: std::vec![
-            (
-              crate::domain::js_literal::js_ident::JsIdent::fixed("name"),
-              crate::domain::ts_module::types::TsType::String,
-            ),
-            (
-              crate::domain::js_literal::js_ident::JsIdent::fixed("rules"),
-              policy(),
-            ),
-          ],
-          returns: std::boxed::Box::new(policy()),
-        },
-      )],
-    )),
-    std::boxed::Box::new(crate::domain::ts_module::types::TsType::Undefined),
-  );
-  crate::domain::ts_module::type_printer::print_type(writer, &declared);
-  writer.token(crate::domain::ts_module::token::Token::Semicolon);
-  writer.newline();
+  for (name, ty) in trusted
+    .iter()
+    .map(|(name, ty)| (name, ty))
+    .chain(foreign.iter().map(|decl| (decl.name(), decl.ty())))
+  {
+    if !in_module {
+      writer.token(crate::domain::ts_module::token::Token::Declare);
+      writer.space();
+    }
+    writer.token(crate::domain::ts_module::token::Token::Var);
+    writer.space();
+    writer.ident(name);
+    writer.token(crate::domain::ts_module::token::Token::Colon);
+    writer.space();
+    crate::domain::ts_module::type_printer::print_type(writer, ty);
+    writer.token(crate::domain::ts_module::token::Token::Semicolon);
+    writer.newline();
+  }
   if in_module {
     writer.dedent();
     writer.token(crate::domain::ts_module::token::Token::CloseBrace);
@@ -91,7 +95,7 @@ mod tests {
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     );
-    super::print_trusted_types_declaration(&mut writer, projection, in_module);
+    super::print_declarations(&mut writer, projection, in_module, &[], true);
     writer.finish()
   }
 

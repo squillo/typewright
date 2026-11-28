@@ -40,7 +40,7 @@ D36-an-expression-attribute-is-spelled-as-text	tests/corpus/component.rs	out.pus
 D37-an-attribute-expression-is-read-with-its-types	tests/corpus/component.rs	crate::corpus::digest::expr(value, false, out);	crate::corpus::digest::expr(value, true, out);	2	-
 D38-no-digest-holds-a-sink	tests/corpus/digest.rs	digest.contains(SINK_CALL)	!digest.contains(SINK_CALL)	1	-
 D39-the-wrapper-before-the-imports	tests/corpus/digest.rs	digests.splice(imports..imports, prelude);	digests.splice(imports * 0..imports * 0, prelude);	1	-
-D40-the-global-block-in-every-module	tests/corpus/digest.rs	let in_module = shown.iter().any(|item| {	let in_module = true || shown.iter().any(|item| {	1	-
+D40-the-global-block-in-every-module	tests/corpus/digest.rs	let in_module = shown.is_empty()	let in_module = true	1	-
 D41-the-iife-has-no-wrapper	tests/corpus/digest.rs	out.push_str(&trusted_types_prelude(typed));	out.push_str("");	1	-
 D42-the-markup-is-not-wrapped	tests/corpus/digest.rs	out.push_str("(call (name typewright$html) ");	out.push_str("(call (name typewright) ");	1	-
 D43-the-module-script-in-javascript	tests/corpus/component.rs	if sinks && typed {	if sinks {	1	-
@@ -63,3 +63,8 @@ D58-spread-operand-lost	tests/corpus/digest.rs	expr(source, typed, out);	let _ =
 D59-computed-word	tests/corpus/digest.rs	out.push_str(" (computed ");	out.push_str(" (entry ");	1	-
 D60-computed-key-lost	tests/corpus/digest.rs	expr(key, typed, out);	expr(value, typed, out);	1	-
 D61-computed-value-lost	tests/corpus/digest.rs	expr(value, typed, out);	expr(key, typed, out);	7	-
+# --- CRIT-1: consumer globals and the constant script-URL loader.
+D62-forget-foreign-bind	tests/corpus/digest.rs	vars.push(binding);	let _ = binding;	1	-
+D63-ignore-classic-erasure	tests/corpus/digest.rs	    if typed {	    if true {	1	-
+D64-drop-foreign-read	tests/corpus/digest.rs	out.push_str(&format!("(name {})", name.as_str()));	out.push_str("(name other)");	1	-
+D65-skip-import-only-contract	tests/corpus/digest.rs	if html || !module.foreign_globals().is_empty() {	if html {	1	-

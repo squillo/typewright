@@ -12,6 +12,7 @@
 //!   carried through unchanged: a record's `__proto__` key) and `DuplicateKey` (a record key written twice),
 //!   appended LAST; the message test names the new candidate.
 //! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's ruling "Typed key, no guard"): `UnknownKey` (a key asked of a keyed record that was not declared with it), appended LAST; the message test names it.
+//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -71,6 +72,26 @@ pub enum BuildError {
   UnknownKey {
     /// The key as given.
     key: std::string::String,
+  },
+  /// A foreign read is unavailable in the block's place.
+  #[error("the foreign global {ident:?} is unavailable in a {environment}")]
+  ForeignGlobal {
+    /// The name the block asked to read.
+    ident: std::string::String,
+    /// Where the block executes.
+    environment: crate::domain::environment::target_environment::Environment,
+  },
+  /// A source constant failed the absolute HTTPS URL check.
+  #[error("a script needs an absolute HTTPS URL with a DNS host and an explicit path")]
+  InvalidScriptUrl,
+  /// A host contract uses a type unavailable in one of its declared environments.
+  #[error("invalid declaration for {ident:?}: {reason}")]
+  ForeignAnnotation {
+    /// The foreign value whose type was refused.
+    ident: std::string::String,
+    /// The type and the environment that refused it.
+    #[source]
+    reason: crate::domain::environment::environment_refusal::EnvironmentRefusal,
   },
 }
 

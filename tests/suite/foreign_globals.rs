@@ -1,0 +1,473 @@
+//! Consumer contracts, their two projections and the audited constant script loader.
+//!
+//! Revision History
+//! - 2026-11-28T21:09:51Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Projection, corpus, environment and scope tests.
+
+type Failure = Box<dyn std::error::Error>;
+type Env = typewright::domain::environment::target_environment::Environment;
+type Decl = typewright::domain::ts_module::decl::ForeignDecl;
+type Type = typewright::domain::ts_module::types::TsType;
+type Expr = typewright::domain::ts_module::expr::Expr;
+type Stmt = typewright::domain::ts_module::stmt::Stmt;
+type Module = typewright::domain::ts_module::module::TsModule;
+type Ident = typewright::domain::js_literal::js_ident::JsIdent;
+type Script = typewright::rust::script::Script;
+type Text = typewright::rust::ts_string::TsString;
+type Number = typewright::rust::ts_number::TsNumber;
+type Global<T> = typewright::rust::foreign_global::ForeignGlobal<T>;
+type Widget = Global<typewright::rust::fn1::Fn1<Text, Number>>;
+const KIND: typewright::domain::artifact::script_kind::ScriptKind =
+  typewright::domain::artifact::script_kind::ScriptKind::Classic;
+const STYLE: typewright::domain::ts_module::print_style::PrintStyle =
+  typewright::domain::ts_module::print_style::PrintStyle::SingleQuote;
+
+struct Source;
+impl typewright::rust::script_url::ScriptUrl for Source {
+  const URL: &'static str = "https://scripts.example/v1/sdk.js";
+}
+
+#[test]
+fn classic_loader_and_foreign_callback_round_trip() -> Result<(), Failure> {
+  // Test: both projections of a load and its typed callback go through the independent oracle.
+  // Justification: installation order, policy use, declaration order and erasure all affect the contract.
+  let widget = Widget::function("Widget", &[Env::Page])?;
+  let label = Global::<Text>::value("widgetLabel", &[Env::Page])?;
+  let module = Script::iife(KIND, STYLE, |b| {
+    let ready = b.void_arrow(|b| {
+      let label = b.foreign_read(&label)?;
+      let result = b.foreign_call(&widget, &label)?;
+      b.constant("result", &result)?;
+      Ok(())
+    })?;
+    b.load_script::<Source>(&ready)
+  })?;
+  let port = typewright::adapters::chromium_scripting::ChromiumScripting;
+  let (ts, js) =
+    crate::corpus_environment::emit_for_environment("foreign_script", &module, Env::Page, &port)?;
+  let js_text = r#"(function () {
+  const typewright$scriptPolicy = (globalThis).trustedTypes?.createPolicy('typewright-script-url', { createScriptURL: (url) => {
+    if (['https://scripts.example/v1/sdk.js'].includes(url)) {
+      return url;
+    }
+    throw 'Undeclared script URL';
+  } });
+  {
+    const typewright$script = document.createElement('script');
+    typewright$script.addEventListener('load', () => {
+      const result = Widget(widgetLabel);
+    });
+    typewright$script.src = typewright$scriptPolicy === undefined ? 'https://scripts.example/v1/sdk.js' : typewright$scriptPolicy.createScriptURL('https://scripts.example/v1/sdk.js');
+    document.documentElement.appendChild(typewright$script);
+  }
+})();
+"#;
+  assert_eq!(std::fs::read_to_string(js)?, js_text);
+  let ts_text = js_text.replace("(globalThis)", "(globalThis as { trustedTypes?: { createPolicy: (name: string, rules: { createScriptURL: (url: string) => string }) => { createScriptURL: (url: string) => string } } })")
+    .replace("(url) =>", "(url: string): string =>").replace("() =>", "(): void =>");
+  assert_eq!(
+    std::fs::read_to_string(ts)?,
+    format!(
+      "declare var widgetLabel: string;\ndeclare var Widget: (arg: string) => number;\n{ts_text}"
+    )
+  );
+  Ok(())
+}
+
+#[test]
+fn module_augmentations_handle_empty_and_import_only_bodies() -> Result<(), Failure> {
+  // Test: two declarations in one module block survive empty and import-only TS projections.
+  // Justification: the printer must place augmentations correctly even with no following runtime item.
+  for imported in [false, true] {
+    let items = if imported {
+      vec![
+        typewright::domain::ts_module::module_item::ModuleItem::Import {
+          specifier: "controls".to_owned(),
+          clause: typewright::domain::ts_module::import_clause::ImportClause::SideEffect,
+        },
+      ]
+    } else {
+      vec![]
+    };
+    let mut module = Module::module(STYLE, items);
+    for name in ["widgetReady", "widgetActive", "widgetReady"] {
+      module.declare_foreign(&Decl::new(name, Type::Boolean, &[Env::Page])?)?;
+    }
+    let artifact = typewright::domain::compile_native::compile_native(&module);
+    let decls = "declare global {\n  var widgetReady: boolean;\n  var widgetActive: boolean;\n}\n";
+    let (prefix, suffix) = if imported {
+      ("import 'controls';\n", "")
+    } else {
+      ("", "export {};\n")
+    };
+    assert_eq!(artifact.ts(), format!("{prefix}{decls}{suffix}"));
+    assert_eq!(artifact.js(), format!("{prefix}{suffix}"));
+    crate::corpus::emit(
+      if imported {
+        "foreign_import_only"
+      } else {
+        "foreign_empty"
+      },
+      &module,
+    )?;
+  }
+  Ok(())
+}
+
+#[test]
+fn a_foreign_read_needs_its_declaration_at_the_execution_site() -> Result<(), Failure> {
+  // Test: absent, mismatched, shadowed, and crossed reads are checked where they execute.
+  // Justification: an ambient annotation cannot grant a value to a different module or isolated world.
+  let name = Ident::new("Widget")?;
+  let read = Expr::ForeignGlobal(name.clone());
+  let declaration = Decl::new("Widget", Type::String, &[Env::ContentScript, Env::Page])?;
+  let audit = |module: &Module, env| {
+    typewright::domain::environment::audit::audit(
+      module,
+      env,
+      &typewright::adapters::chromium_scripting::ChromiumScripting,
+    )
+  };
+  for expr in [read.clone(), Expr::ident(name.clone())] {
+    let mut module = Module::iife(KIND, STYLE, vec![Stmt::Expression(expr)]);
+    if matches!(&module.body()[0], Stmt::Expression(Expr::ForeignGlobal(_))) {
+      assert!(audit(&module, Env::Page).is_err());
+    }
+    module.declare_foreign(&declaration)?;
+    assert_eq!(
+      Env::ALL.map(|env| audit(&module, env).is_ok()),
+      [true, true, false, false]
+    );
+    assert!(
+      module
+        .declare_foreign(&Decl::new("Widget", Type::Number, &[Env::Page])?)
+        .is_err()
+    );
+    assert!(
+      module
+        .declare_foreign(&Decl::new("Widget", Type::String, &[Env::Worker])?)
+        .is_err()
+    );
+  }
+  let mut crossed = Module::iife(
+    KIND,
+    STYLE,
+    vec![Stmt::Expression(Expr::crossing(Env::Page, read.clone()))],
+  );
+  crossed.declare_foreign(&declaration)?;
+  assert!(audit(&crossed, Env::ServiceWorker).is_ok());
+  let mut shadowed = Module::iife(
+    KIND,
+    STYLE,
+    vec![
+      Stmt::Const {
+        binding: typewright::domain::ts_module::binding::Binding::untyped(name),
+        init: Expr::number(1.0),
+      },
+      Stmt::Expression(read),
+    ],
+  );
+  shadowed.declare_foreign(&declaration)?;
+  assert!(audit(&shadowed, Env::Page).is_err());
+  Ok(())
+}
+
+#[test]
+fn contracts_preserve_names_types_and_scope() -> Result<(), Failure> {
+  // Test: reject existing names, unspellable types, conflicting declarations, capture and wrong places.
+  // Justification: a typed handle must always read the host value of the very type it advertises.
+  for name in [
+    "",
+    "no-name",
+    "class",
+    "arguments",
+    "eval",
+    "__proto__",
+    "typewright$html",
+    "typewright$scriptPolicy",
+    "publish",
+    "trustedTypes",
+    "document",
+    "postMessage",
+    "innerWidth",
+    "atob",
+    "importScripts",
+    "Function",
+    "Set",
+    "Array",
+    "Window",
+    "HTMLScriptElement",
+    "RequestInit",
+  ] {
+    assert!(Global::<Text>::value(name, &[Env::Page]).is_err(), "{name}");
+  }
+  type Unspelled = typewright::rust::fn0::Fn0<Number>;
+  assert!(Global::<Unspelled>::value("Widget", &[Env::Page]).is_err());
+  assert!(
+    Global::<typewright::rust::fn1::Fn1<Text, Unspelled>>::function("Widget", &[Env::Page])
+      .is_err()
+  );
+  assert!(
+    Global::<typewright::rust::fn1::Fn1<Unspelled, Text>>::function("Widget", &[Env::Page])
+      .is_err()
+  );
+  let widget = Widget::function("Widget", &[Env::Page])?;
+  assert!(Script::worker_iife(KIND, STYLE, |b| b.foreign_read(&widget).map(drop)).is_err());
+  for first in [false, true] {
+    assert!(
+      Script::iife(KIND, STYLE, |b| {
+        if first {
+          b.foreign_read(&widget)?;
+        }
+        b.constant("Widget", &b.number(1.0))?;
+        b.foreign_read(&widget)?;
+        Ok(())
+      })
+      .is_err()
+    );
+  }
+  let conflicting = Global::<Number>::value("Widget", &[Env::Page])?;
+  assert!(
+    Script::iife(KIND, STYLE, |b| {
+      b.foreign_read(&widget)?;
+      b.foreign_read(&conflicting)?;
+      Ok(())
+    })
+    .is_err()
+  );
+  Ok(())
+}
+
+#[test]
+fn both_identifier_constructors_protect_sink_bindings() -> Result<(), Failure> {
+  // Test: both name doors refuse the generated bindings.
+  // Justification: a consumer binding must never capture the policy or element.
+  for reserved in ["typewright$script", "typewright$scriptPolicy"] {
+    assert!(Ident::new(reserved).is_err());
+    assert!(typewright::domain::js_literal::unicode_ident::UnicodeIdent::new(reserved).is_err());
+  }
+  Ok(())
+}
+
+#[test]
+fn raw_member_reads_of_a_declared_global_are_audited_only_on_the_global_object()
+-> Result<(), Failure> {
+  // Test: normal and optional reads see the contract on globalThis and self, while locals keep their own properties.
+  // Justification: spelling a global as a property must not grant it in another realm.
+  let decl = Decl::new("Widget", Type::String, &[Env::Page])?;
+  for root in ["globalThis", "self", "local"] {
+    for link in [Expr::member, Expr::optional_member] {
+      let mut module = Module::iife(
+        KIND,
+        STYLE,
+        vec![Stmt::Expression(link(
+          Expr::ident(Ident::new(root)?),
+          typewright::domain::ts_module::member_name::MemberName::new("Widget")?,
+        ))],
+      );
+      module.declare_foreign(&decl)?;
+      for env in [Env::Page, Env::Worker] {
+        assert_eq!(
+          typewright::domain::environment::audit::audit(
+            &module,
+            env,
+            &typewright::adapters::chromium_scripting::ChromiumScripting
+          )
+          .is_ok(),
+          root == "local" || env == Env::Page
+        );
+      }
+    }
+  }
+  Ok(())
+}
+
+#[test]
+fn each_source_is_listed_once_and_bad_urls_fail_before_emission() -> Result<(), Failure> {
+  // Test: two loads of one source share a policy and a second source stays distinct. Invalid URLs refuse at build time.
+  // Justification: the runtime policy must authorize exactly the declared constants, including repeated uses.
+  struct Other;
+  impl typewright::rust::script_url::ScriptUrl for Other {
+    const URL: &'static str = "https://other.example/asset.js";
+  }
+  struct Invalid;
+  impl typewright::rust::script_url::ScriptUrl for Invalid {
+    const URL: &'static str = "/asset.js";
+  }
+  let module = Script::iife(KIND, STYLE, |b| {
+    let ready = b.void_arrow(|_| Ok(()))?;
+    assert!(matches!(
+      b.load_script::<Invalid>(&ready),
+      Err(typewright::error::build_error::BuildError::InvalidScriptUrl)
+    ));
+    b.load_script::<Source>(&ready)?;
+    b.load_script::<Other>(&ready)?;
+    b.load_script::<Source>(&ready)
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  assert_eq!(artifact.js().matches("?.createPolicy(").count(), 1);
+  assert!(artifact.js().contains(
+    "['https://scripts.example/v1/sdk.js', 'https://other.example/asset.js'].includes(url)"
+  ));
+  assert_eq!(artifact.js().matches(".appendChild(").count(), 3);
+  Ok(())
+}
+
+#[test]
+fn a_marked_read_digests_as_the_declared_bare_value() -> Result<(), Failure> {
+  // Test: pin the complete model digest with and without declarations.
+  // Justification: the independent parser resolves both a marked read and an ordinary read to the same bare identifier.
+  let name = Ident::new("Widget")?;
+  let mut module = Module::iife(
+    KIND,
+    STYLE,
+    vec![Stmt::Expression(Expr::ForeignGlobal(name))],
+  );
+  module.declare_foreign(&Decl::new("Widget", Type::String, &[Env::Page])?)?;
+  assert_eq!(
+    crate::corpus::digest::digest(&module, true),
+    "(program (declare var (bind Widget (ty string))) (iife (expr (name Widget))))"
+  );
+  assert_eq!(
+    crate::corpus::digest::digest(&module, false),
+    "(program (iife (expr (name Widget))))"
+  );
+  let mut empty = Module::module(STYLE, vec![]);
+  empty.declare_foreign(&Decl::new("Widget", Type::Number, &[Env::Page])?)?;
+  assert_eq!(
+    crate::corpus::digest::digest(&empty, true),
+    "(program (declare global (var (bind Widget (ty number)))))"
+  );
+  assert_eq!(crate::corpus::digest::digest(&empty, false), "(program)");
+  Ok(())
+}
+
+#[test]
+fn a_foreign_call_and_a_loader_keep_their_captured_reads() -> Result<(), Failure> {
+  // Test: an argument and a ready callback that escaped a closed frame both fail when used.
+  // Justification: crossing the host boundary must not drop the typed scope's reference checks.
+  let widget = Widget::function("Widget", &[Env::Page])?;
+  for loading in [false, true] {
+    let refused = Script::iife(KIND, STYLE, |b| {
+      let mut escaped = None;
+      b.if_(&b.boolean(true), |b| {
+        let text = b.constant("inner", &b.string("value"))?;
+        let callback = b.void_arrow(|b| {
+          let call = b.foreign_call(&widget, &text)?;
+          b.run(&call)
+        })?;
+        escaped = Some((text, callback));
+        Ok(())
+      })?;
+      let (value, callback) = escaped.unwrap();
+      if loading {
+        b.load_script::<Source>(&callback)
+      } else {
+        let call = b.foreign_call(&widget, &value)?;
+        b.run(&call)
+      }
+    });
+    assert!(matches!(
+      refused,
+      Err(typewright::error::build_error::BuildError::OutOfScope { .. })
+    ));
+  }
+  Ok(())
+}
+
+#[test]
+fn the_four_typed_places_read_only_their_own_contracts() -> Result<(), Failure> {
+  // Test: allow exactly one of the four builders per contract, including the two isolated worlds.
+  // Justification: a page and its extension content script have a shared DOM and different globals.
+  for env in Env::ALL {
+    let global = Global::<Text>::value("Widget", &[env])?;
+    let visits = [
+      Script::iife(KIND, STYLE, |b| b.foreign_read(&global).map(drop)),
+      Script::content_script_iife(KIND, STYLE, |b| b.foreign_read(&global).map(drop)),
+      Script::service_worker_iife(KIND, STYLE, |b| b.foreign_read(&global).map(drop)),
+      Script::worker_iife(KIND, STYLE, |b| b.foreign_read(&global).map(drop)),
+    ];
+    assert_eq!(
+      visits.map(|visit| visit.is_ok()),
+      Env::ALL.map(|place| place == env)
+    );
+  }
+  Ok(())
+}
+
+#[test]
+fn foreign_annotations_are_checked_in_the_place_that_reads_them() -> Result<(), Failure> {
+  // Test: the consumer lists the worker but supplies a page-only annotation.
+  // Justification: admitting a value does not make its DOM-only type available to a worker.
+  assert!(matches!(
+    Global::<typewright::rust::html_video_element::HtmlVideoElement>::value("Widget", &Env::ALL),
+    Err(typewright::error::build_error::BuildError::ForeignAnnotation { .. })
+  ));
+  let decl = Decl::new(
+    "Widget",
+    Type::Dom(typewright::domain::ts_module::dom_interface::DomInterface::HtmlElement),
+    &Env::ALL,
+  )?;
+  let mut module = Module::iife(
+    KIND,
+    STYLE,
+    vec![Stmt::Expression(Expr::ForeignGlobal(decl.name().clone()))],
+  );
+  module.declare_foreign(&decl)?;
+  assert!(
+    typewright::domain::environment::audit::audit(
+      &module,
+      Env::Worker,
+      &typewright::adapters::chromium_scripting::ChromiumScripting
+    )
+    .is_err()
+  );
+  Ok(())
+}
+
+#[test]
+fn html_and_script_url_policies_share_a_module_with_a_foreign_callback() -> Result<(), Failure> {
+  // Test: exercise the two policies and the foreign function in one exported module and emit it for the oracle.
+  // Justification: a page may install its external SDK and render HTML in the same script.
+  let widget = Widget::function("Widget", &[Env::Page])?;
+  let typed = Script::iife(KIND, STYLE, |b| {
+    let ready = b.void_arrow(|b| {
+      let call = b.foreign_call(&widget, &b.string("ready"))?;
+      b.run(&call)
+    })?;
+    b.load_script::<Source>(&ready)
+  })?;
+  let mut run = typed.body().to_vec();
+  run.push(Stmt::HtmlSink(
+    typewright::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml {
+      target: Expr::member(
+        Expr::ident(Ident::new("document")?),
+        typewright::domain::ts_module::member_name::MemberName::new("body")?,
+      ),
+      html: typewright::domain::ts_module::html_sink::TrustedHtml::constant("<p>ready</p>")?,
+    },
+  ));
+  let mut module = Module::module(
+    STYLE,
+    vec![
+      typewright::domain::ts_module::module_item::ModuleItem::ExportDefault(Expr::boolean(true)),
+      typewright::domain::ts_module::module_item::ModuleItem::Run(run),
+    ],
+  );
+  for decl in typed.foreign_globals() {
+    module.declare_foreign(decl)?;
+  }
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  assert_eq!(artifact.ts().matches("declare global {").count(), 1);
+  assert!(
+    artifact
+      .ts()
+      .contains(" | undefined;\n  var Widget: (arg: string) => number;\n}")
+  );
+  assert!(!artifact.js().contains("declare global"));
+  for text in [artifact.js(), artifact.ts()] {
+    assert!(text.contains("createPolicy('typewright',"));
+    assert!(text.contains("createPolicy('typewright-script-url',"));
+  }
+  crate::corpus::emit("foreign_mixed_policies", &module)?;
+  Ok(())
+}

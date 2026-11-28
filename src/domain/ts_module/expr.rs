@@ -55,6 +55,7 @@
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `bare` is at every vocabulary, in its own impl block, for the generic printer; the builders stay Page's.
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow`, an arrow whose body is the one value it returns, and `value_arrow`, each appended last.
 //! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): build named properties through the checked property constructor.
+//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -221,6 +222,8 @@ pub enum Expr<
     /// The value the arrow returns.
     value: std::boxed::Box<Expr<V>>,
   },
+  /// A bare host read requiring a matching module declaration during audit.
+  ForeignGlobal(crate::domain::js_literal::js_ident::JsIdent),
 }
 
 impl Expr {

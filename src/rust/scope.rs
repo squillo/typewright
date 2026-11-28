@@ -23,6 +23,7 @@
 //!   names it.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads and gated globals, on Scott's rulings "Reserve read class names" and "Read holds the name"): `ambients`, a field appended LAST, and `ambient`, appended LAST: a global read by its name (a class, a generated global) is declared in the root frame on its first read, and refused while the script's own declaration holds the name; their tests, appended LAST.
+//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {
@@ -38,11 +39,16 @@ pub(crate) struct Scope<'s> {
   /// The globals read by their names so far (a class, a generated global), each declared in the root frame by its
   /// first read.
   ambients: std::vec::Vec<crate::rust::decl_ref::DeclRef>,
+  pub(crate) foreign: std::vec::Vec<crate::domain::ts_module::decl::ForeignDecl>,
+  pub(crate) script_urls: std::vec::Vec<&'static str>,
+  pub(crate) environment: crate::domain::environment::target_environment::Environment,
 }
 
 impl<'s> Scope<'s> {
   /// A scope whose root frame declares the ambient globals.
-  pub(crate) fn new() -> std::result::Result<Scope<'s>, crate::error::build_error::BuildError> {
+  pub(crate) fn new(
+    environment: crate::domain::environment::target_environment::Environment,
+  ) -> std::result::Result<Scope<'s>, crate::error::build_error::BuildError> {
     let document = crate::domain::js_literal::js_ident::JsIdent::new("document")?;
     let global_this = crate::domain::js_literal::js_ident::JsIdent::new("globalThis")?;
     let reflect = crate::domain::js_literal::js_ident::JsIdent::new("Reflect")?;
@@ -78,6 +84,9 @@ impl<'s> Scope<'s> {
       map: crate::rust::decl_ref::DeclRef::new(ids[5], map),
       number: crate::rust::decl_ref::DeclRef::new(ids[6], number),
       ambients: std::vec::Vec::new(),
+      foreign: std::vec::Vec::new(),
+      script_urls: std::vec::Vec::new(),
+      environment,
     })
   }
 
@@ -232,7 +241,7 @@ impl<'s> Scope<'s> {
 #[cfg(test)]
 mod tests {
   fn script_scope<'s>() -> super::Scope<'s> {
-    match super::Scope::new() {
+    match super::Scope::new(crate::domain::environment::target_environment::Environment::Page) {
       std::result::Result::Ok(scope) => scope,
       std::result::Result::Err(refusal) => std::panic!("the root scope: {refusal}"),
     }

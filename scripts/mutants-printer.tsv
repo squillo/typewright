@@ -326,8 +326,8 @@ X322-the-walk-stops-at-the-children	src/domain/svelte/element.rs	let below = mis
 X323-the-container-is-not-the-ancestor	src/domain/svelte/element.rs	ancestors.push(container);	ancestors.push(tag);	1	-
 X324-a-finished-sibling-stays-on-the-path	src/domain/svelte/element.rs	path.pop();	path.len();	1	-
 X325-the-wrapper-name-changes	src/domain/js_literal/trusted_html_wrapper.rs	pub const TRUSTED_HTML_WRAPPER: &str = "typewright$html";	pub const TRUSTED_HTML_WRAPPER: &str = "typewright$htm";	1	-
-X326-the-ascii-check-admits-the-wrapper	src/domain/js_literal/js_ident.rs	if candidate == crate::domain::js_literal::trusted_html_wrapper::TRUSTED_HTML_WRAPPER {	if candidate == "typewright$htm" {	1	-
-X327-the-unicode-check-admits-the-wrapper	src/domain/js_literal/unicode_ident.rs	if candidate == crate::domain::js_literal::trusted_html_wrapper::TRUSTED_HTML_WRAPPER {	if candidate == "typewright$htm" {	1	-
+X326-the-ascii-check-admits-the-wrapper	src/domain/js_literal/js_ident.rs	if crate::domain::js_literal::generator_name::GeneratorName::reserved(candidate) {	if crate::domain::js_literal::generator_name::GeneratorName::reserved(candidate) && candidate != "typewright$html" {	1	-
+X327-the-unicode-check-admits-the-wrapper	src/domain/js_literal/unicode_ident.rs	if crate::domain::js_literal::generator_name::GeneratorName::reserved(candidate) {	if crate::domain::js_literal::generator_name::GeneratorName::reserved(candidate) && candidate != "typewright$html" {	1	-
 X328-a-sink-adds-nothing-to-the-count	src/domain/ts_module/script_writer.rs	self.sinks_printed += 1;	self.sinks_printed += 0;	1	-
 X329-declaring-the-wrapper-does-nothing	src/domain/ts_module/script_writer.rs	self.wrapper_in_scope = true;	self.wrapper_in_scope = false;	1	-
 X330-the-wrapper-is-always-in-scope	src/domain/ts_module/script_writer.rs	self.wrapper_in_scope	true	2	-
@@ -348,9 +348,9 @@ X344-the-policy-is-misnamed	src/domain/ts_module/trusted_types_prelude.rs	      
 X345-the-feature-test-reads-object	src/domain/ts_module/trusted_types_prelude.rs	crate::domain::ts_module::expr::Expr::string("undefined"),	crate::domain::ts_module::expr::Expr::string("object"),	1	-
 X346-no-policy-returns-null	src/domain/ts_module/trusted_types_prelude.rs	crate::domain::ts_module::expr::Expr::ident(html()),	crate::domain::ts_module::expr::Expr::null(),	1	-
 X347-the-feature-test-is-negated	src/domain/ts_module/trusted_types_prelude.rs	crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	2	-
-X348-the-global-block-in-every-module	src/domain/ts_module/module_item_printer.rs	let in_module = shown.iter().any(|item| is_module_declaration(item));	let in_module = true;	1	-
-X349-the-prelude-before-the-imports	src/domain/ts_module/module_item_printer.rs	if with_prelude && index == imports {	if with_prelude && index == imports * 0 {	1	-
-X350-the-iife-declares-a-global-block	src/domain/ts_module/printer.rs	writer, projection, false,	writer, projection, true,	1	-
+X348-the-global-block-in-every-module	src/domain/ts_module/module_item_printer.rs	let in_module = shown.is_empty() || shown.iter().any(|item| is_module_declaration(item));	let in_module = true;	1	-
+X349-the-prelude-before-the-imports	src/domain/ts_module/module_item_printer.rs	    .count();	    .count() * 0;	1	-
+X350-the-iife-declares-a-global-block	src/domain/ts_module/printer.rs	          false,	          true,	1	-
 X351-markup-sinks-alone-get-no-script	src/domain/svelte/print_component.rs	component.script.is_empty() && served == 0 {	component.script.is_empty() {	1	-
 X352-the-module-script-in-javascript	src/domain/svelte/print_component.rs	&& projection == crate::domain::ts_module::projection::Projection::TypeScript	&& projection != crate::domain::ts_module::projection::Projection::TypeScript	1	-
 X353-every-component-gets-a-module-script	src/domain/svelte/print_component.rs	with_prelude.set(prelude);	with_prelude.set(true);	1	-
@@ -783,3 +783,42 @@ X783-update-inserts-wrong-value	src/rust/block.rs	value: value.expr().clone(),	v
 X784-update-forgets-properties	src/rust/block.rs	Expr::Object(properties)	Expr::Object(std::vec![])	1	-
 X785-update-reserves-name-before-check	src/rust/block.rs	self.scope.check(refs)?;	let _ = refs;	1	-
 X786-record-annotation-lost	src/rust/block.rs	Binding::typed(ident.clone(), annotation)	Binding::untyped(ident.clone())	1	-
+# --- CRIT-1: consumer globals and the constant script-URL loader.
+X787-take-existing-platform-type	src/domain/ts_module/decl.rs	crate::domain::ts_module::type_name::TypeName::new(ident.clone())?;	let _ = &ident;	1	-
+X788-ignore-language-globals	src/domain/ts_module/decl.rs	if LANGUAGE_AND_HOST.contains(&name)	if false	1	-
+X789-ignore-web-values	src/domain/ts_module/decl.rs	.any(|global| global == name)	.any(|_| false)	1	-
+X790-ignore-places	src/domain/ts_module/decl.rs	self.environments.contains(&environment)	true	1	-
+X791-accept-conflicting-contracts	src/domain/ts_module/decl.rs	Some(decl) if decl != self	Some(decl) if false	1	-
+X792-duplicate-contract	src/domain/ts_module/decl.rs	Some(_) => Ok(()),	Some(_) => { declarations.push(self.clone()); Ok(()) },	1	-
+X793-different-value-type	src/rust/foreign_global.rs	Self::annotation::<T>(name)?	crate::domain::ts_module::types::TsType::Number	1	-
+X794-wrong-argument-type	src/rust/foreign_global.rs	Self::annotation::<A>(name)?	Self::annotation::<R>(name)?	1	-
+X795-wrong-return-type	src/rust/foreign_global.rs	Box::new(Self::annotation::<R>(name)?)	Box::new(Self::annotation::<A>(name)?)	1	-
+X796-forget-contracts	src/rust/script.rs	module.foreign = scope.foreign;	module.foreign.clear();	1	-
+X797-read-in-wrong-place	src/rust/block.rs	if !declaration.available_in(self.scope.environment) {	if false {	1	-
+X798-capture-host-name	src/rust/block.rs	self.scope.ambient(name.as_str())?;	let _ = name;	1	-
+X799-forget-read-contract	src/rust/block.rs	declaration.register(&mut self.scope.foreign)?;	let _ = declaration;	1	-
+X800-lose-argument-reads	src/rust/block.rs	argument.refs().to_vec(),	vec![],	1	-
+X801-permit-invalid-source	src/rust/block.rs	if !crate::rust::script_loader::ScriptLoader::valid(S::URL) {	if false {	1	-
+X802-lose-ready-captures	src/rust/block.rs	      on_load.refs(),	      &[],	1	-
+X803-repeat-allowlist-entry	src/rust/block.rs	if !self.scope.script_urls.contains(&S::URL) {	if true {	1	-
+X804-lose-module-declarations	src/domain/environment/audit.rs	declarations: module.foreign_globals(),	declarations: &[],	1	-
+X805-wrong-read-site	src/domain/environment/audit_context.rs	if decl.available_in(environment)	if true	1	-
+X806-skip-foreign-type	src/domain/environment/audit_context.rs	=> super::audit::ty(decl.ty(), environment),	=> Ok(()),	1	-
+X807-ignore-foreign-shadow	src/domain/environment/audit.rs	if bound.iter().any(|local| local == name.as_str()) {	if false {	1	-
+X808-unmarked-free-name-unchecked	src/domain/environment/audit.rs	if port.declaration(spelled).is_some() {	if false {	1	-
+X809-member-reads-unchecked	src/domain/environment/audit.rs	if port.is_foreign_property(object, property.as_str()) {	if false {	1	-
+X810-optional-member-reads-unchecked	src/domain/environment/audit.rs	if port.is_foreign_property(object, property.as_str()) {	if false {	2	-
+X811-print-another-host	src/domain/ts_module/expr_printer.rs	Expr::ForeignGlobal(name) => writer.ident(name),	Expr::ForeignGlobal(_) => writer.ident(&crate::domain::js_literal::js_ident::JsIdent::fixed("other")),	1	-
+X812-group-foreign-callee	src/domain/ts_module/precedence.rs	Expr::ForeignGlobal(_) => Precedence::Primary	Expr::ForeignGlobal(_) => Precedence::Assignment	1	-
+X813-skip-foreign-declarations	src/domain/ts_module/trusted_types_declaration_printer.rs	if !with_html && foreign.is_empty() {	if !with_html {	1	-
+X814-lose-module-declaration	src/domain/ts_module/trusted_types_declaration_printer.rs	writer.ident(name);	writer.ident(&crate::domain::js_literal::js_ident::JsIdent::fixed("other"));	1	-
+X815-omit-classic-declare	src/domain/ts_module/trusted_types_declaration_printer.rs	if !in_module {	if false {	1	-
+X816-empty-module-declares-local	src/domain/ts_module/module_item_printer.rs	let in_module = shown.is_empty() ||	let in_module = false ||	1	-
+X817-omit-url-policy	src/rust/script.rs	if !scope.script_urls.is_empty() {	if false {	1	-
+X818-wrong-content-script-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::ContentScript,	crate::domain::environment::target_environment::Environment::Page,	1	-
+X819-wrong-worker-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::Worker,	crate::domain::environment::target_environment::Environment::ServiceWorker,	1	-
+X820-wrong-page-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::Page,	crate::domain::environment::target_environment::Environment::ContentScript,	1	-
+X821-wrong-service-worker-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::ServiceWorker,	crate::domain::environment::target_environment::Environment::Worker,	1	-
+X822-script-name-unreserved	src/domain/js_literal/generator_name.rs	Self::Html, Self::ScriptPolicy, Self::ScriptElement	Self::Html, Self::ScriptPolicy, Self::Html	1	-
+X823-policy-name-unreserved	src/domain/js_literal/generator_name.rs	Self::Html, Self::ScriptPolicy, Self::ScriptElement	Self::Html, Self::Html, Self::ScriptElement	1	-
+X824-accept-unavailable-annotation	src/rust/foreign_global.rs	for &environment in environments {	for &environment in environments.iter().take(0) {	1	-

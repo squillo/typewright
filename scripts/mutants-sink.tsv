@@ -40,3 +40,31 @@ K46-parse-from-string-is-not-refused	src/domain/ts_module/html_sink_names.rs	"pa
 K47-srcdoc-is-refused-in-camel-case	src/domain/ts_module/html_sink_names.rs	"srcdoc",	"srcDoc",	1	-
 K48-write-is-refused-capitalised	src/domain/ts_module/html_sink_names.rs	"write",	"Write",	1	-
 K49-the-table-refuses-a-command-query-instead	src/domain/ts_module/html_sink_names.rs	"execCommand",	"queryCommandState",	1	-
+# --- CRIT-1: consumer globals and the constant script-URL loader.
+K50-allow-http	src/rust/script_loader.rs	strip_prefix("https://")	strip_prefix("http://")	1	-
+K51-drop-port-bound	src/rust/script_loader.rs	port.parse::<u16>().is_ok()	port.parse::<u32>().is_ok()	1	-
+K52-accept-signed-port	src/rust/script_loader.rs	port.bytes().all(|b| b.is_ascii_digit())	true	1	-
+K53-accept-empty-dns-label	src/rust/script_loader.rs	!label.is_empty()	true	1	-
+K54-accept-long-dns-name	src/rust/script_loader.rs	host.len() <= 253	true	1	-
+K55-accept-long-dns-label	src/rust/script_loader.rs	label.len() <= 63	true	1	-
+K56-accept-leading-hyphen	src/rust/script_loader.rs	!label.starts_with('-')	true	1	-
+K57-accept-trailing-hyphen	src/rust/script_loader.rs	!label.ends_with('-')	true	1	-
+K58-accept-idna-label	src/rust/script_loader.rs	prefix.eq_ignore_ascii_case("xn--")	false	1	-
+K59-permit-userinfo	src/rust/script_loader.rs	b.is_ascii_alphanumeric() || b == b'-'	true	1	-
+K60-accept-numeric-ending	src/rust/script_loader.rs	c.is_ascii_alphabetic()	c.is_ascii_alphanumeric()	1	-
+K61-accept-path-controls	src/rust/script_loader.rs	b.is_ascii_alphanumeric() || b"/-._~".contains(&b)	true	1	-
+K62-normalize-dot-segment	src/rust/script_loader.rs	matches!(segment, "." | "..")	matches!(segment, "..")	1	-
+K63-truncate-policy-list	src/rust/script_loader.rs	urls.iter().map	urls.iter().take(1).map	1	-
+K64-change-policy-name	src/rust/script_loader.rs	Expr::string("typewright-script-url")	Expr::string("other-policy")	1	-
+K65-weaken-url-rule	src/rust/script_loader.rs	test: Expr::method_call(allowed, member("includes"), vec![url()]),	test: Expr::boolean(true),	1	-
+K66-rewrite-authorized-url	src/rust/script_loader.rs	consequent: vec![Stmt::Return(Some(url()))]	consequent: vec![Stmt::Return(Some(Expr::string("")))]	1	-
+K67-accept-unlisted-url	src/rust/script_loader.rs	Stmt::Throw(Expr::string("Undeclared script URL"))	Stmt::Return(Some(url()))	1	-
+K68-policy-is-required	src/rust/script_loader.rs	TypeMember::optional(	TypeMember::required(	1	-
+K69-bypass-policy	src/rust/script_loader.rs	member("createScriptURL"), vec![Expr::string(url)]	member("createHTML"), vec![Expr::string(url)]	1	-
+K70-use-script-type-as-tag	src/rust/script_loader.rs	vec![Expr::string("script")],	vec![Expr::string("link")],	1	-
+K71-wait-for-wrong-event	src/rust/script_loader.rs	vec![Expr::string("load"), on_load.clone()]	vec![Expr::string("error"), on_load.clone()]	1	-
+K72-wrong-sink	src/rust/script_loader.rs	Reference::member(element(), member("src"))	Reference::member(element(), member("href"))	1	-
+K73-omit-attachment	src/rust/script_loader.rs	member("appendChild"),	member("removeChild"),	1	-
+K74-attach-elsewhere	src/rust/script_loader.rs	member("documentElement")	member("body")	1	-
+K75-different-fallback-url	src/rust/script_loader.rs	      Expr::string(url),	      Expr::string(""),	1	-
+K76-reverse-policy-check	src/rust/script_loader.rs	BinaryOp::StrictEquals	BinaryOp::StrictNotEquals	1	-

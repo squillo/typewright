@@ -121,11 +121,41 @@
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` digests as `(valuearrow (params BIND*) [(returns TYPE)] EXPR)`, the oracle's reading of an expression-bodied arrow; `parameters` is `signature`'s head, taken out ahead of it.
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): digest both switch forms with the same grammar.
 //! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): digest ordered object properties and static initialization statements.
+//! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
 pub fn digest(module: &typewright::domain::ts_module::module::TsModule, typed: bool) -> String {
   let mut out = String::from("(program");
+  let declarations = |html: bool, in_module: bool| {
+    let mut vars = Vec::new();
+    if typed {
+      if html {
+        vars.push(trusted_types_bind());
+      }
+      for decl in module.foreign_globals() {
+        let mut binding = format!("(bind {} ", decl.name().as_str());
+        ty(decl.ty(), &mut binding);
+        binding.push(')');
+        vars.push(binding);
+      }
+    }
+    if in_module && !vars.is_empty() {
+      vec![format!(
+        "(declare global {})",
+        vars
+          .iter()
+          .map(|var| format!("(var {var})"))
+          .collect::<Vec<_>>()
+          .join(" ")
+      )]
+    } else {
+      vars
+        .iter()
+        .map(|var| format!("(declare var {var})"))
+        .collect()
+    }
+  };
   match module.items() {
     Some(items) => {
       // A type import, an interface and a type alias are erased from the JavaScript, so that reading has no item
@@ -149,7 +179,8 @@ pub fn digest(module: &typewright::domain::ts_module::module::TsModule, typed: b
           one
         })
         .collect();
-      if digests.iter().any(|one| holds_sink(one)) {
+      let html = digests.iter().any(|one| holds_sink(one));
+      if html || !module.foreign_globals().is_empty() {
         // After the leading imports, as the printer writes it: the declaration, then the wrapper.
         let imports = shown
           .iter()
@@ -163,25 +194,18 @@ pub fn digest(module: &typewright::domain::ts_module::module::TsModule, typed: b
           .count();
         // TypeScript reads a file with no import or export as a script, where the printer declares the global
         // with `declare var`; a file that is a module by its syntax gets `declare global`.
-        let in_module = shown.iter().any(|item| {
-          !std::matches!(
-            item,
-            typewright::domain::ts_module::module_item::ModuleItem::Run(_)
-              | typewright::domain::ts_module::module_item::ModuleItem::Comment(_)
-          )
-        });
-        let mut prelude = Vec::new();
-        match (typed, in_module) {
-          (true, true) => {
-            prelude.push(std::format!(
-              "(declare global (var {}))",
-              trusted_types_bind()
-            ));
-          }
-          (true, false) => prelude.push(std::format!("(declare var {})", trusted_types_bind())),
-          (false, _) => {}
+        let in_module = shown.is_empty()
+          || shown.iter().any(|item| {
+            !std::matches!(
+              item,
+              typewright::domain::ts_module::module_item::ModuleItem::Run(_)
+                | typewright::domain::ts_module::module_item::ModuleItem::Comment(_)
+            )
+          });
+        let mut prelude = declarations(html, in_module);
+        if html {
+          prelude.push(trusted_types_prelude(typed));
         }
-        prelude.push(trusted_types_prelude(typed));
         digests.splice(imports..imports, prelude);
       }
       for one in digests {
@@ -192,10 +216,11 @@ pub fn digest(module: &typewright::domain::ts_module::module::TsModule, typed: b
     None => {
       let mut body = String::new();
       stmts(module.body(), typed, &mut body);
+      for declaration in declarations(holds_sink(&body), false) {
+        out.push(' ');
+        out.push_str(&declaration);
+      }
       if holds_sink(&body) {
-        if typed {
-          out.push_str(&std::format!(" (declare var {})", trusted_types_bind()));
-        }
         out.push_str(" (iife ");
         out.push_str(&trusted_types_prelude(typed));
       } else {
@@ -1057,6 +1082,9 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       out.push(' ');
       expr(value, typed, out);
       out.push(')');
+    }
+    typewright::domain::ts_module::expr::Expr::ForeignGlobal(name) => {
+      out.push_str(&format!("(name {})", name.as_str()));
     }
   }
 }

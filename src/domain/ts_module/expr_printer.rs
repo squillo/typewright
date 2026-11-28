@@ -80,6 +80,7 @@
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): the `ValueArrow` arm, appended last: the signature, `=>` and the value, wrapped when its text begins with `{`; a test, appended last.
 //! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): print spread operands and bracketed keys in entry order.
+//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -240,6 +241,7 @@ pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
         writer.parenthesize_since(mark);
       }
     }
+    crate::domain::ts_module::expr::Expr::ForeignGlobal(name) => writer.ident(name),
   }
 }
 

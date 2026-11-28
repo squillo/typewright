@@ -26,6 +26,7 @@
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `export interface` (by `interface_printer`) and `export type Name = T;`, in the TypeScript projection only; both are module declarations, so `is_shown` and `is_module_declaration` stay exhaustive.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the items print in any vocabulary; a `Run` is an IIFE with no lead, and the module's wrapper still prints as a statement of its own after the imports; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// Writes `items`, one per line (`export {};` when there are none).
 pub(crate) fn print_items<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -33,6 +34,7 @@ pub(crate) fn print_items<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   items: &[crate::domain::ts_module::module_item::ModuleItem<V>],
   projection: crate::domain::ts_module::projection::Projection,
   with_prelude: bool,
+  foreign: &[crate::domain::ts_module::decl::ForeignDecl],
 ) {
   let shown: std::vec::Vec<&crate::domain::ts_module::module_item::ModuleItem<V>> = items
     .iter()
@@ -50,15 +52,26 @@ pub(crate) fn print_items<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     .count();
   // TypeScript reads a file with no import or export as a script, where `declare global` is refused (TS2669),
   // so the declaration takes the module form only when the printed file is a module by its own syntax.
-  let in_module = shown.iter().any(|item| is_module_declaration(item));
-  for (index, item) in shown.iter().enumerate() {
-    if with_prelude && index == imports {
-      print_prelude(writer, projection, in_module);
-    }
+  let in_module = shown.is_empty() || shown.iter().any(|item| is_module_declaration(item));
+  for item in &shown[..imports] {
     print_item(writer, item, projection);
     writer.newline();
   }
-  // A module whose shown items are all imports writes no sink, so the prelude always has an item to precede.
+  crate::domain::ts_module::trusted_types_declaration_printer::print_declarations(
+    writer,
+    projection,
+    in_module,
+    foreign,
+    with_prelude,
+  );
+  if with_prelude {
+    print_prelude(writer, projection);
+  }
+  for item in &shown[imports..] {
+    print_item(writer, item, projection);
+    writer.newline();
+  }
+  // Keep an empty or erased module a module by its printed syntax.
   let erased = shown.len() < items.len();
   if shown.is_empty() || (erased && !shown.iter().any(|item| is_module_declaration(item))) {
     writer.token(crate::domain::ts_module::token::Token::Export);
@@ -70,17 +83,11 @@ pub(crate) fn print_items<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   }
 }
 
-/// The module's Trusted Types declaration (TypeScript) and wrapper, at module scope after the imports: the
-/// wrapper is module-private, never exported. `in_module` (the file is a module by its syntax) chooses the
-/// declaration's `declare global` form.
+/// The closure-held HTML wrapper, at module scope after the imports and declarations.
 fn print_prelude(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
   projection: crate::domain::ts_module::projection::Projection,
-  in_module: bool,
 ) {
-  crate::domain::ts_module::trusted_types_declaration_printer::print_trusted_types_declaration(
-    writer, projection, in_module,
-  );
   crate::domain::ts_module::stmt_printer::print_stmt(
     writer,
     &crate::domain::ts_module::trusted_types_prelude::trusted_types_prelude(),

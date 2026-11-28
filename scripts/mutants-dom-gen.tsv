@@ -1021,3 +1021,10 @@ DG1045-literal-table-repeats-the-first-value	dom-gen/src/area_files.rs	crate::li
 DG1046-literal-table-omits-its-members	dom-gen/src/area_files.rs	&[{variants}];\n	&[];\n	1	-
 DG1047-literal-impl-omits-the-table	dom-gen/src/render_literal_enum.rs	\n{items}}}\n	\n}}\n	1	-
 DG1048-literal-table-reverses-declaration-order	dom-gen/src/area_files.rs	.map(|text| std::format!("Self::{}", crate::literal_variant::literal_variant(text)))	.rev().map(|text| std::format!("Self::{}", crate::literal_variant::literal_variant(text)))	1	-
+# --- CRIT-1: consumer globals and the constant script-URL loader.
+DG1049-ignore-worker-values	dom-gen/src/web_global_names.rs	[dom, worker]	[dom, dom]	1	-
+DG1050-omit-global-functions	dom-gen/src/web_global_names.rs	.chain(lib.functions.keys())	.chain(lib.functions.keys().take(0))	1	-
+DG1051-omit-worker-constructors	dom-gen/src/web_global_names.rs	.chain(lib.constructors.keys())	.chain(lib.constructors.keys().take(0))	1	-
+DG1052-duplicate-type-table	dom-gen/src/web_global_names.rs	.filter(|name| !order.contains(name))	.filter(|_| true)	1	-
+DG1053-omit-aliases	dom-gen/src/web_global_names.rs	.chain(lib.typeof_aliases.keys())	.chain(lib.typeof_aliases.keys().take(0))	1	-
+DG1054-omit-namespaces	dom-gen/src/web_global_names.rs	.chain(lib.namespaces.keys())	.chain(lib.namespaces.keys().take(0))	1	-

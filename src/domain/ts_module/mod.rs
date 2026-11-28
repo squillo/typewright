@@ -53,6 +53,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `html_sink_names`, the one table of HTML-sink member names, appended last.
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): declare the arms of a match.
 //! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): expose the object property model.
+//! - 2026-11-28T21:27:42Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Declare the shared factory type constructor.
 
 pub mod decl;
 pub mod expr;
@@ -170,3 +171,5 @@ pub mod html_sink_names;
 pub mod match_arms;
 // Ordered properties of an object literal.
 pub mod object_property;
+// The factory type built from the policy method in use.
+pub(crate) mod trusted_types_factory_type;

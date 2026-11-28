@@ -23,6 +23,7 @@
 //! - 2026-11-20T01:15:46Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145): `theme_hook` added (the generated SvelteKit theme hook, run with a request double).
 //! - 2026-11-20T14:27:01Z @AI(PRD-875-EXT TW-10 E4): `environments` added (each environment's world and the typed run-time refusal).
 //! - 2026-11-28T21:07:28Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): include the object and class initialization vectors.
+//! - 2026-11-28T21:11:18Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Register the foreign script vectors.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -54,3 +55,5 @@ mod vectors;
 mod environments;
 // Fresh object properties and static initialization.
 mod object_literals;
+// A constant external script and a supplied host function.
+mod foreign_script;

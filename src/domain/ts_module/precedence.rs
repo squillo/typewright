@@ -46,6 +46,7 @@
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Expr::Crossing` binds as its value does.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `Precedence::of` takes an expression in any vocabulary; no level changes.
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` binds as an arrow does (`Assignment`), its arm appended last.
+//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -119,6 +120,7 @@ impl Precedence {
       // The mark prints nothing, so it binds as its value does.
       crate::domain::ts_module::expr::Expr::Crossing { value, .. } => Precedence::of(value),
       crate::domain::ts_module::expr::Expr::ValueArrow { .. } => Precedence::Assignment,
+      crate::domain::ts_module::expr::Expr::ForeignGlobal(_) => Precedence::Primary,
     }
   }
 

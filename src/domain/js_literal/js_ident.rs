@@ -31,6 +31,7 @@
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `fixed`, crate-private, for a name the printer writes itself; a debug build asserts it passes `check`.
 //! - 2026-11-18T20:17:37Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): crate-private `document()` and its test deleted with the `document.write` sink write, their one user.
+//! - 2026-11-28T21:14:17Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Build a generator binding only from its closed name set.
 
 /// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
 /// a restricted global.
@@ -70,10 +71,13 @@ impl JsIdent {
   /// The printer's Trusted Types wrapper (`trusted_html_wrapper`), which `new` refuses so that no model code can
   /// spell it. Crate-private: only the printer builds it, and no public function returns a value holding it.
   pub(crate) fn trusted_html_wrapper() -> JsIdent {
-    JsIdent {
-      text: std::string::String::from(
-        crate::domain::js_literal::trusted_html_wrapper::TRUSTED_HTML_WRAPPER,
-      ),
+    Self::generated(crate::domain::js_literal::generator_name::GeneratorName::Html)
+  }
+
+  /// A generator-owned binding. No caller can supply arbitrary text.
+  pub(crate) fn generated(name: crate::domain::js_literal::generator_name::GeneratorName) -> Self {
+    Self {
+      text: name.text().to_owned(),
     }
   }
 
@@ -134,7 +138,7 @@ fn check(candidate: &str) -> std::result::Result<(), crate::error::ident_error::
       ident: std::string::String::from(candidate),
     });
   }
-  if candidate == crate::domain::js_literal::trusted_html_wrapper::TRUSTED_HTML_WRAPPER {
+  if crate::domain::js_literal::generator_name::GeneratorName::reserved(candidate) {
     return std::result::Result::Err(crate::error::ident_error::IdentError::GeneratorName {
       ident: std::string::String::from(candidate),
     });

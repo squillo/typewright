@@ -22,6 +22,7 @@
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TsModule` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the accessors are at every vocabulary, for the generic printer; `house_iife` (crate-private) builds the IIFE form at any vocabulary, and `iife`, its Page door, calls it.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// A typed program: its kind, its print style and its statements.
 #[derive(Debug, Clone, PartialEq)]
@@ -36,6 +37,7 @@ pub struct TsModule<
   body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
   /// The items of the ES module form, in order; `None` for the house IIFE form.
   items: std::option::Option<std::vec::Vec<crate::domain::ts_module::module_item::ModuleItem<V>>>,
+  pub(crate) foreign: std::vec::Vec<crate::domain::ts_module::decl::ForeignDecl>,
 }
 
 impl TsModule {
@@ -82,7 +84,16 @@ impl TsModule {
       style,
       body: std::vec::Vec::new(),
       items: std::option::Option::Some(items),
+      foreign: std::vec::Vec::new(),
     }
+  }
+
+  /// Declares the host value for this module. Conflicting contracts for one name are refused.
+  pub fn declare_foreign(
+    &mut self,
+    declaration: &crate::domain::ts_module::decl::ForeignDecl,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    declaration.register(&mut self.foreign)
   }
 }
 
@@ -99,6 +110,7 @@ impl<V: crate::domain::ts_module::vocabulary::Vocabulary> TsModule<V> {
       style,
       body,
       items: std::option::Option::None,
+      foreign: std::vec::Vec::new(),
     }
   }
 
@@ -122,5 +134,10 @@ impl<V: crate::domain::ts_module::vocabulary::Vocabulary> TsModule<V> {
   /// The statements of the house IIFE form, in order (empty for the ES module form, see `items`).
   pub fn body(&self) -> &[crate::domain::ts_module::stmt::Stmt<V>] {
     &self.body
+  }
+
+  /// The ambient declarations in their registration order.
+  pub fn foreign_globals(&self) -> &[crate::domain::ts_module::decl::ForeignDecl] {
+    &self.foreign
   }
 }

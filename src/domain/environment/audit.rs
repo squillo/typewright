@@ -27,6 +27,11 @@
 //! writes through (audited as any expression), are the vocabulary's answers (`Vocabulary::interface_text`,
 //! `node_interface_text`, `sink_target`).
 //!
+//! A marked foreign read requires its module's declaration, including in a crossing's destination.
+//! The audit checks its annotation and its declared environments. A bare free name or a direct
+//! global-object property matching a declaration observes the same environment restriction.
+//! The low-level model still permits unclassified, unmarked names.
+//!
 //! Scope: a name declared anywhere in an enclosing block or function is bound there (the temporal dead zone is
 //! not the audit's concern), so `const document = 1; document` reads the program's own `document`. Imports and a
 //! module's exported declarations bind at module scope.
@@ -56,6 +61,7 @@
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` is read as the arrow `{ return value; }` it means (its arm appended last); a test, appended last.
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): audit the subject, tests and separately scoped arm bodies in order.
 //! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): audit all object operands and each class static block in its own scope.
+//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -85,6 +91,10 @@ pub fn audit<
   environment: crate::domain::environment::target_environment::Environment,
   port: &P,
 ) -> std::result::Result<(), crate::domain::environment::environment_refusal::EnvironmentRefusal> {
+  let context = super::audit_context::AuditContext {
+    crossings: port,
+    declarations: module.foreign_globals(),
+  };
   let mut bound = std::vec::Vec::new();
   match module.items() {
     std::option::Option::Some(items) => {
@@ -92,11 +102,11 @@ pub fn audit<
         item_names(item, &mut bound);
       }
       for item in items {
-        module_item(item, environment, port, &mut bound)?;
+        module_item(item, environment, &context, &mut bound)?;
       }
       std::result::Result::Ok(())
     }
-    std::option::Option::None => block(module.body(), environment, port, &mut bound),
+    std::option::Option::None => block(module.body(), environment, &context, &mut bound),
   }
 }
 
@@ -153,7 +163,7 @@ fn module_item<
 >(
   item: &crate::domain::ts_module::module_item::ModuleItem<V>,
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   match item {
@@ -271,7 +281,7 @@ fn pattern_defaults<
 >(
   pattern: &crate::domain::ts_module::pattern::Pattern<V>,
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   match pattern {
@@ -304,7 +314,7 @@ fn block<
 >(
   stmts: &[crate::domain::ts_module::stmt::Stmt<V>],
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   let outer = bound.len();
@@ -325,7 +335,7 @@ fn function_body<
   returns: std::option::Option<&crate::domain::ts_module::types::TsType<V>>,
   body: &[crate::domain::ts_module::stmt::Stmt<V>],
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   for param in params {
@@ -352,7 +362,7 @@ fn function_decl<
 >(
   function: &crate::domain::ts_module::function_decl::FunctionDecl<V>,
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   function_body(
@@ -372,7 +382,7 @@ fn class_decl<
 >(
   class: &crate::domain::ts_module::class_decl::ClassDecl<V>,
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   class
@@ -424,9 +434,9 @@ fn class_decl<
 fn crossing<P: crate::ports::crossing_port::CrossingPort + ?Sized>(
   from: Environment,
   to: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
 ) -> Audited {
-  match port.hands(from, to) {
+  match port.crossings.hands(from, to) {
     std::option::Option::Some(_) => std::result::Result::Ok(()),
     std::option::Option::None => std::result::Result::Err(Refusal::Crossing { from, to }),
   }
@@ -439,7 +449,7 @@ fn stmt<
 >(
   one: &crate::domain::ts_module::stmt::Stmt<V>,
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   match one {
@@ -599,7 +609,7 @@ fn catch<
 >(
   clause: &crate::domain::ts_module::try_rest::CatchClause<V>,
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   let outer = bound.len();
@@ -621,7 +631,7 @@ fn expr<
 >(
   value: &crate::domain::ts_module::expr::Expr<V>,
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   match value {
@@ -724,6 +734,15 @@ fn expr<
       port,
       bound,
     ),
+    crate::domain::ts_module::expr::Expr::ForeignGlobal(name) => {
+      if bound.iter().any(|local| local == name.as_str()) {
+        return Err(Refusal::ForeignGlobal {
+          environment,
+          name: name.as_str().to_owned(),
+        });
+      }
+      port.foreign(name.as_str(), environment)
+    }
   }
 }
 
@@ -734,7 +753,7 @@ fn arguments<
 >(
   args: &[crate::domain::ts_module::argument::Argument<V>],
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   args.iter().try_for_each(|arg| match arg {
@@ -752,7 +771,7 @@ fn reference<
 >(
   target: &crate::domain::ts_module::reference::Reference<V>,
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> std::result::Result<bool, Refusal> {
   match target {
@@ -760,6 +779,10 @@ fn reference<
       let spelled = name.as_str();
       if bound.iter().any(|own| own == spelled) {
         return std::result::Result::Ok(false);
+      }
+      if port.declaration(spelled).is_some() {
+        port.foreign(spelled, environment)?;
+        return Ok(false);
       }
       match crate::domain::environment::capability_members::capability_of(spelled) {
         std::option::Option::None => std::result::Result::Ok(false),
@@ -776,6 +799,10 @@ fn reference<
     crate::domain::ts_module::reference::Reference::Member { object, property } => {
       let rooted = access(object, environment, port, bound)?;
       if rooted {
+        if port.is_foreign_property(object, property.as_str()) {
+          port.foreign(property.as_str(), environment)?;
+          return Ok(false);
+        }
         member(property.as_str(), environment)?;
       }
       std::result::Result::Ok(rooted)
@@ -805,7 +832,7 @@ fn access<
 >(
   value: &crate::domain::ts_module::expr::Expr<V>,
   environment: Environment,
-  port: &P,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> std::result::Result<bool, Refusal> {
   match value {
@@ -815,6 +842,10 @@ fn access<
     crate::domain::ts_module::expr::Expr::OptionalMember { object, property } => {
       let rooted = access(object, environment, port, bound)?;
       if rooted {
+        if port.is_foreign_property(object, property.as_str()) {
+          port.foreign(property.as_str(), environment)?;
+          return Ok(false);
+        }
         member(property.as_str(), environment)?;
       }
       std::result::Result::Ok(rooted)
@@ -849,7 +880,7 @@ fn binding_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
 }
 
 /// One type: a DOM interface in it is refused where there is no DOM, unless a worker has it too.
-fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+pub(crate) fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   declared: &crate::domain::ts_module::types::TsType<V>,
   environment: Environment,
 ) -> Audited {

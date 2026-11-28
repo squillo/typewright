@@ -18,6 +18,7 @@
 //!
 //! Revision History
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): NEW. The eighteen test files moved here from `tests/*.rs`, one module each.
+//! - 2026-11-28T21:09:51Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Register the consumer contract tests.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -69,3 +70,6 @@ mod typed_listeners;
 mod typed_modules;
 mod typed_primary_gate;
 mod typed_script;
+
+// Foreign globals and constant script sources.
+mod foreign_globals;

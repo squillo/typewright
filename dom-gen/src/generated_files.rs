@@ -11,6 +11,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): returns `Generated`, the area files after the tables, with the `dom-*` features.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): reads `dom-gen/exclusions.toml` and keeps the file's lines for the member code.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): reads `dom-gen/keys.toml`, and passes the three tables to `area_files` as one `Tables`.
+//! - 2026-11-28T21:16:20Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Generate the extra browser and worker global names from the two pinned declaration models.
 
 /// The ledger's path, relative to the crate root.
 const LEDGER: &str = "dom-gen/lib-names.txt";
@@ -169,5 +170,9 @@ pub fn generated_files(
     ),
   ];
   generated.files.extend(tables);
+  generated.files.push((
+    std::string::String::from("src/rust/dom/web_globals.txt"),
+    crate::web_global_names::web_global_names(&dom, &worker, &order),
+  ));
   std::result::Result::Ok(generated)
 }

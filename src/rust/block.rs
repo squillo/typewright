@@ -52,6 +52,8 @@
 //! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I2, on Scott's ruling "Expression body when it can"): derive the signatures of value arrows and check their returned reads in the open frame.
 //! - 2026-11-28T20:40:00Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): build one scoped match arm per literal and retain its free reads.
 //! - 2026-11-28T21:05:33Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): build fresh typed records with a computed string key and an optional same-type spread.
+//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:44:08Z @AI(PRD-875-EXT CRIT-1 take-in, on Scott's ruling "we NEVER hardcord a vendor into typewright"): the three value-arrow tests build their scope for `Environment::Page`, since `Scope::new` now takes the environment its root block runs in.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -1321,6 +1323,64 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       },
       &refs,
     )
+  }
+
+  /// Reads a host value with its declared type and reserves its name against shadowing.
+  pub fn foreign_read<T: crate::rust::ty::Ty>(
+    &mut self,
+    global: &crate::rust::foreign_global::ForeignGlobal<T>,
+  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {
+    let declaration = &global.declaration;
+    let name = declaration.name();
+    if !declaration.available_in(self.scope.environment) {
+      return Err(crate::error::build_error::BuildError::ForeignGlobal {
+        ident: name.as_str().to_owned(),
+        environment: self.scope.environment,
+      });
+    }
+    self.scope.ambient(name.as_str())?;
+    declaration.register(&mut self.scope.foreign)?;
+    Ok(crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::ForeignGlobal(name.clone()),
+      std::vec::Vec::new(),
+    ))
+  }
+
+  /// Calls a unary foreign function. Its contract fixes both the argument and the result.
+  pub fn foreign_call<A: crate::rust::ty::Ty, T: crate::rust::ty::Ty>(
+    &mut self,
+    global: &crate::rust::foreign_global::ForeignGlobal<crate::rust::fn1::Fn1<A, T>>,
+    argument: &crate::rust::ex::Ex<'s, A>,
+  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {
+    let callee = self.foreign_read(global)?;
+    Ok(crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::call(
+        callee.expr().clone(),
+        std::vec![argument.expr().clone()],
+      ),
+      argument.refs().to_vec(),
+    ))
+  }
+
+  /// Loads the constant HTTPS source in a block whose place has a document.
+  pub fn load_script<S: crate::rust::script_url::ScriptUrl>(
+    &mut self,
+    on_load: &crate::rust::ex::Ex<'s, crate::rust::fn0::Fn0<crate::rust::ts_void::TsVoid>>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    if !crate::rust::script_loader::ScriptLoader::valid(S::URL) {
+      return Err(crate::error::build_error::BuildError::InvalidScriptUrl);
+    }
+    self.push(
+      crate::rust::script_loader::ScriptLoader::load(S::URL, on_load.expr()),
+      on_load.refs(),
+    )?;
+    if !self.scope.script_urls.contains(&S::URL) {
+      self.scope.script_urls.push(S::URL);
+    }
+    Ok(())
   }
 }
 
@@ -2621,7 +2681,9 @@ mod tests {
   -> std::result::Result<(), crate::error::build_error::BuildError> {
     // Test: returning a const from an already closed branch fails, even if its name is declared again.
     // Justification: the arrow's final expression must pass the same declaration-id check as its statements.
-    let mut scope = crate::rust::scope::Scope::new()?;
+    let mut scope = crate::rust::scope::Scope::new(
+      crate::domain::environment::target_environment::Environment::Page,
+    )?;
     let mut block =
       super::Block::<crate::rust::ts_void::TsVoid, crate::rust::in_page::InPage>::root(&mut scope);
     let refused = block.arrow1::<crate::rust::ts_number::TsNumber, _, _>("item", |inner, item| {
@@ -2648,7 +2710,9 @@ mod tests {
   -> std::result::Result<(), crate::error::build_error::BuildError> {
     // Test: a unary expression reads an outer const. A binary block reads it through a listener and a second const in its return.
     // Justification: an arrow must retain each outer declaration while dropping its own parameters and locals.
-    let mut scope = crate::rust::scope::Scope::new()?;
+    let mut scope = crate::rust::scope::Scope::new(
+      crate::domain::environment::target_environment::Environment::Page,
+    )?;
     let mut block =
       super::Block::<crate::rust::ts_void::TsVoid, crate::rust::in_page::InPage>::root(&mut scope);
     let x = block.constant("x", &block.number(1.0))?;
@@ -2683,7 +2747,9 @@ mod tests {
   -> std::result::Result<(), crate::error::build_error::BuildError> {
     // Test: refuse an unspellable parameter, an unspellable result and a duplicate parameter name.
     // Justification: a successful arrow must print its complete TypeScript signature.
-    let mut scope = crate::rust::scope::Scope::new()?;
+    let mut scope = crate::rust::scope::Scope::new(
+      crate::domain::environment::target_environment::Environment::Page,
+    )?;
     let mut block =
       super::Block::<crate::rust::ts_void::TsVoid, crate::rust::in_page::InPage>::root(&mut scope);
     let bad_param = block

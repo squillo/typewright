@@ -37,6 +37,7 @@
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `print_module` prints through `trusted_types_printer`: a script holding a sink write begins with the ambient declaration (TypeScript) and, first in its IIFE, the wrapper; a script with none is unchanged.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_module` prints a module in any vocabulary; the wrapper leads the IIFE's body (`print_iife`'s `lead`) instead of being copied into a Page body; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// Prints `module` in `projection`: for the house IIFE form the IIFE around its body, then one
 /// newline; for the ES module form its items, one per line.
@@ -54,13 +55,18 @@ pub(crate) fn print_module<V: crate::domain::ts_module::vocabulary::Vocabulary>(
           items,
           projection,
           with_prelude,
+          module.foreign_globals(),
         )
       }
       std::option::Option::None => {
+        crate::domain::ts_module::trusted_types_declaration_printer::print_declarations(
+          writer,
+          projection,
+          false,
+          module.foreign_globals(),
+          with_prelude,
+        );
         if with_prelude {
-          crate::domain::ts_module::trusted_types_declaration_printer::print_trusted_types_declaration(
-            writer, projection, false,
-          );
           let prelude = crate::domain::ts_module::trusted_types_prelude::trusted_types_prelude();
           crate::domain::ts_module::iife_printer::print_iife(
             writer,

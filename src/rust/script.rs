@@ -16,6 +16,7 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `iife` builds for `InPage` (its output unchanged); `content_script_iife`, `service_worker_iife` and `worker_iife`, each fixing its place; one private builder behind the four; tests.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -62,7 +63,12 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(kind, style, build)
+    Script::built(
+      kind,
+      style,
+      build,
+      crate::domain::environment::target_environment::Environment::Page,
+    )
   }
 
   /// The house IIFE around the statements `build` writes, for an extension's content script: the page's DOM, in
@@ -100,7 +106,12 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(kind, style, build)
+    Script::built(
+      kind,
+      style,
+      build,
+      crate::domain::environment::target_environment::Environment::ContentScript,
+    )
   }
 
   /// The house IIFE around the statements `build` writes, for an extension's service worker: no DOM, so its
@@ -138,7 +149,12 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(kind, style, build)
+    Script::built(
+      kind,
+      style,
+      build,
+      crate::domain::environment::target_environment::Environment::ServiceWorker,
+    )
   }
 
   /// The house IIFE around the statements `build` writes, for a plain worker: no DOM and no extension API.
@@ -175,7 +191,12 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(kind, style, build)
+    Script::built(
+      kind,
+      style,
+      build,
+      crate::domain::environment::target_environment::Environment::Worker,
+    )
   }
 
   /// The one builder behind the four constructors: the root block at `At`, then the house IIFE around it.
@@ -183,6 +204,7 @@ impl Script {
     kind: crate::domain::artifact::script_kind::ScriptKind,
     style: crate::domain::ts_module::print_style::PrintStyle,
     build: F,
+    environment: crate::domain::environment::target_environment::Environment,
   ) -> std::result::Result<
     crate::domain::ts_module::module::TsModule,
     crate::error::build_error::BuildError,
@@ -193,14 +215,19 @@ impl Script {
       &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    let mut scope = crate::rust::scope::Scope::new()?;
+    let mut scope = crate::rust::scope::Scope::new(environment)?;
     let mut root = crate::rust::block::Block::root(&mut scope);
     build(&mut root)?;
-    std::result::Result::Ok(crate::domain::ts_module::module::TsModule::iife(
-      kind,
-      style,
-      root.into_stmts(),
-    ))
+    let mut body = root.into_stmts();
+    if !scope.script_urls.is_empty() {
+      body.insert(
+        0,
+        crate::rust::script_loader::ScriptLoader::policy(&scope.script_urls),
+      );
+    }
+    let mut module = crate::domain::ts_module::module::TsModule::iife(kind, style, body);
+    module.foreign = scope.foreign;
+    Ok(module)
   }
 }
 

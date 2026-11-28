@@ -1,0 +1,40 @@
+//! A script source whose URL is fixed by a Rust associated constant.
+//!
+//! Revision History
+//! - 2026-11-28T21:07:03Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Associated constant for a script source.
+
+/// Implement this on a consumer type to authorize one script source. The loader accepts
+/// absolute HTTPS URLs with an ASCII DNS host, optional port and an unescaped path.
+/// Each path segment may contain letters, digits, hyphens, underscores, periods and tildes.
+/// The loader refuses dot segments, IDNA labels, queries, fragments and credentials.
+///
+/// In a browser with Trusted Types, the document must allow the policy
+/// `typewright-script-url`. The policy accepts this script's listed URLs. A policy
+/// refusal propagates. The callback runs on the element's load event.
+///
+/// ```
+/// struct WidgetSource;
+/// impl typewright::rust::script_url::ScriptUrl for WidgetSource {
+///   const URL: &'static str = "https://scripts.example/v1/sdk.js";
+/// }
+/// type Widget = typewright::rust::foreign_global::ForeignGlobal<
+///   typewright::rust::fn1::Fn1<typewright::rust::ts_string::TsString, typewright::rust::ts_void::TsVoid>,
+/// >;
+/// let widget = Widget::function("Widget", &[typewright::domain::environment::target_environment::Environment::Page])?;
+/// let module = typewright::rust::script::Script::iife(
+///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+///   |block| {
+///     let ready = block.void_arrow(|block| {
+///       let call = block.foreign_call(&widget, &block.string("ready"))?;
+///       block.run(&call)
+///     })?;
+///     block.load_script::<WidgetSource>(&ready)
+///   },
+/// )?;
+/// # std::result::Result::<(), typewright::error::build_error::BuildError>::Ok(())
+/// ```
+pub trait ScriptUrl {
+  /// The exact URL assigned to the private script element.
+  const URL: &'static str;
+}
