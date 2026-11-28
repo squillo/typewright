@@ -2,12 +2,15 @@
 //!
 //! In order, each a precondition of the next: (1) the run lock (one run at a time; the gates edit sources in place);
 //! (2) no journal entry pending (a file may still be mutated: exit 6); (3) the pre-flight (a stale or no-op fragment is
-//! caught in seconds, not after hours: exit 2); (4) the output directory; (5) if the oracle gate is selected, its
-//! corpus snapshot from the unmutated generator; (6) lane A on a scoped thread beside lane B, one gate at a time;
-//! (7) the summary, and the run's exit (`run_exit`). The lock is released when this returns.
+//! caught in seconds, not after hours: exit 2); (4) the output directory; (5) if a gate that reads a corpus is
+//! selected (the oracle), its corpus snapshot from the unmutated generator, and if one that reads the crate root is
+//! (`dom-gen`), its snapshot of the crate files that gate reads (`dom_gen_root::DOM_GEN_ROOT`), from the same unmutated
+//! tree; (6) lane A on a scoped thread beside lane B, one gate at a time, each gate given only the variables it
+//! declares; (7) the summary, and the run's exit (`run_exit`). The lock is released when this returns.
 //!
 //! Revision History
 //! - 2026-10-28T13:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the corpus is regenerated only when a selected gate reads a variable other than the crate root, so a run of `dom-gen` alone pays for no root-crate test run; a gate reading `TYPEWRIGHT_ROOT` gets the crate snapshot, taken after the corpus; both lanes are given the corpora and the snapshot, and `run_lane` hands each gate its own.
 
 /// Runs `gates` under `settings`, printing progress through `progress`.
 pub fn run_gates(
@@ -51,7 +54,9 @@ pub fn run_gates(
     ));
     return crate::gate_exit::GateExit::Refused;
   }
-  let corpus = if gates.iter().any(|gate| !gate.reads.is_empty()) {
+  let dom_gen = crate::dom_gen_root::DOM_GEN_ROOT;
+  let corpus_read = |gate: &crate::gate::Gate| gate.reads.iter().any(|read| *read != dom_gen.0);
+  let corpus = if gates.iter().any(corpus_read) {
     progress("corpus: regenerating from the unmutated generator ...");
     match crate::oracle_corpus::oracle_corpus(settings) {
       std::result::Result::Ok(environment) => {
@@ -69,6 +74,25 @@ pub fn run_gates(
   } else {
     std::vec::Vec::new()
   };
+  let snapshot = if gates.iter().any(|gate| gate.reads.contains(&dom_gen.0)) {
+    let target = settings.output.join(dom_gen.1);
+    match crate::snapshot_tree::snapshot_tree(&settings.repository, &target, &dom_gen.2) {
+      std::result::Result::Ok(files) => {
+        progress(&std::format!(
+          "crate: snapshot taken for dom-gen ({files} files)"
+        ));
+        std::vec![(dom_gen.0.to_string(), target.display().to_string())]
+      }
+      std::result::Result::Err(error) => {
+        progress(&std::format!("refusing: {error}"));
+        return crate::error_exit::error_exit(&error);
+      }
+    }
+  } else {
+    std::vec::Vec::new()
+  };
+  let data: std::vec::Vec<(std::string::String, std::string::String)> =
+    corpus.into_iter().chain(snapshot).collect();
   let started = std::time::Instant::now();
   let lane = |wanted: crate::lane::Lane| -> std::vec::Vec<crate::gate::Gate> {
     gates
@@ -79,9 +103,8 @@ pub fn run_gates(
   };
   let (lane_a, lane_b) = (lane(crate::lane::Lane::A), lane(crate::lane::Lane::B));
   let results: std::vec::Vec<crate::gate_result::GateResult> = std::thread::scope(|scope| {
-    let beside =
-      scope.spawn(|| crate::run_lane::run_lane(settings, &lane_a, &corpus, "A", progress));
-    let main = crate::run_lane::run_lane(settings, &lane_b, &corpus, "B", progress);
+    let beside = scope.spawn(|| crate::run_lane::run_lane(settings, &lane_a, &data, "A", progress));
+    let main = crate::run_lane::run_lane(settings, &lane_b, &data, "B", progress);
     let beside = beside.join().unwrap_or_else(|_| {
       std::vec![crate::gate_result::GateResult {
         name: std::string::String::from("lane A"),

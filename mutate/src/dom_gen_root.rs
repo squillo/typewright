@@ -1,0 +1,36 @@
+//! `dom_gen_root`: the `dom-gen` gate's data, the crate files below the checkout that its tests read.
+//!
+//! The runner snapshots these paths from the unmutated tree before the lanes start and names the snapshot in
+//! `TYPEWRIGHT_ROOT`, so no lane-B mutant reaches what the `dom-gen` gate reads, and the gate runs in lane A.
+//!
+//! Revision History
+//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): NEW, in its own file (one item per file), with the security landing's `src/domain/ts_module/html_sink_names.rs`, which dom-gen's agreement test reads: thirteen paths.
+
+/// The `dom-gen` gate's data (Scott's ruling "dom-gen to lane A", 2026-11-27): the variable its tests read the
+/// typewright checkout through (`dom-gen/src/crate_root.rs`), the name of the private snapshot under the output
+/// directory the runner points it at, and every path below the checkout those tests read, each a file or a directory:
+/// the rustfmt config `format_rust` lays generated code out with; the manifest whose `dom-*` features `tests/fresh.rs`
+/// compares; dom-gen's own tables and vendored files, which it reads through the checkout too; the core's
+/// `DomInterface` table, its table of HTML-sink names (the agreement test compares it with the exclusions) and the
+/// three generated lib tables; and `src/rust`, the hand markers and the generated tree.
+/// A path left out reads as missing, which fails the unmutated baseline, so the list cannot fall short in silence;
+/// `measure_receipt_facts` takes the same paths from the tree it measures.
+pub const DOM_GEN_ROOT: (&str, &str, [&str; 13]) = (
+  "TYPEWRIGHT_ROOT",
+  "dom-gen-root",
+  [
+    ".rustfmt.toml",
+    "Cargo.toml",
+    "dom-gen/areas.toml",
+    "dom-gen/exclusions.toml",
+    "dom-gen/keys.toml",
+    "dom-gen/lib-names.txt",
+    "dom-gen/vendor",
+    "src/domain/ts_module/dom_interface.rs",
+    "src/domain/ts_module/html_sink_names.rs",
+    "src/domain/ts_module/lib_class.rs",
+    "src/domain/ts_module/lib_generic.rs",
+    "src/domain/ts_module/lib_type.rs",
+    "src/rust",
+  ],
+);

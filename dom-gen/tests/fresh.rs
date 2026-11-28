@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the area files, a file left behind below `src/rust/dom/`, and the `dom-*` features.
+//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the checkout is `crate_root::crate_root()`, the runner's private snapshot when `TYPEWRIGHT_ROOT` is set; no expected value changed.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -23,7 +24,7 @@ fn every_generated_file_is_what_the_generator_writes() {
   // Justification: the tables and markers are the core's spelling of every lib.dom type name; a hand edit, a file
   // left behind after the vendored file, the area table or the hand source changed, or a feature that does not turn
   // on an ancestor's area would print a name the file does not declare or fail to build with one area on.
-  let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+  let root = typewright_dom_gen::crate_root::crate_root();
   let generated = match typewright_dom_gen::generated_files::generated_files(&root) {
     std::result::Result::Ok(generated) => generated,
     std::result::Result::Err(error) => std::panic!("{error}"),

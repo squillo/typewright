@@ -507,7 +507,7 @@ RGS02-a-pending-journal-is-a-failure	mutate/src/run_gates.rs	return pending;	ret
 RGS03-the-preflight-is-inverted	mutate/src/run_gates.rs	std::result::Result::Ok(problems) if problems.is_empty() => {}	std::result::Result::Ok(problems) if !problems.is_empty() => {}	1	-
 RGS04-a-held-lock-is-a-failure	mutate/src/run_gates.rs	return crate::gate_exit::GateExit::Refused;	return crate::gate_exit::GateExit::Failed;	1	-
 RGS05-a-stale-list-is-a-failure	mutate/src/run_gates.rs	return crate::gate_exit::GateExit::Refused;	return crate::gate_exit::GateExit::Failed;	2	-
-RGS06-the-corpus-step-is-skipped	mutate/src/run_gates.rs	let corpus = if gates.iter().any(|gate| !gate.reads.is_empty()) {	let corpus = if false {	1	-
+RGS06-the-corpus-step-is-skipped	mutate/src/run_gates.rs	let corpus = if gates.iter().any(corpus_read) {	let corpus = if false {	1	-
 RGS07-the-lanes-are-swapped	mutate/src/run_gates.rs	let (lane_a, lane_b) = (lane(crate::lane::Lane::A), lane(crate::lane::Lane::B));	let (lane_a, lane_b) = (lane(crate::lane::Lane::B), lane(crate::lane::Lane::A));	1	-
 RLN01-a-stopping-outcome-does-not-stop	mutate/src/run_lane.rs	let stop = crate::run_exit::STOPPING.contains(&result.exit);	let stop = false;	1	-
 RLN02-the-lane-stops-at-the-first-gate	mutate/src/run_lane.rs	if stop {	if !stop {	1	-
@@ -671,7 +671,7 @@ GFO08-the-last-root-is-the-tree-when-several-were-measured	mutate/src/gate_facts
 GFO09-an-empty-root-list-is-indexed-directly	mutate/src/gate_facts_of.rs	match measured.roots.as_slice() {	match std::slice::from_ref(&measured.roots[0]) {	1	-
 MRF01-the-list-is-read-from-script-not-scripts	mutate/src/measure_receipt_facts.rs	&str = "scripts";	&str = "script";	1	-
 MRF02-a-list-of-exactly-one-mebibyte-is-refused	mutate/src/measure_receipt_facts.rs	if bytes.len() > MAX_LIST_BYTES {	if bytes.len() >= MAX_LIST_BYTES {	1	-
-MRF03-the-corpus-environment-reaches-a-gate-with-no-data	mutate/src/measure_receipt_facts.rs	if gate.reads.is_empty() {	if false {	1	-
+MRF03-the-corpus-environment-reaches-a-gate-with-no-data	mutate/src/measure_receipt_facts.rs	.filter(|(name, _)| gate.reads.contains(&name.as_str()))	.filter(|_| true)	1	-
 MRF04-the-corpus-variable-points-at-a-directory-named-for-the-variable	mutate/src/measure_receipt_facts.rs	repository.join(source).display().to_string(),	repository.join(variable).display().to_string(),	1	-
 MRF05-a-measure-error-names-the-list-not-the-gate	mutate/src/measure_receipt_facts.rs	gate: gate.name.to_string(),	gate: gate.list.to_string(),	1	-
 MRF06-the-instrument-is-a-constant	mutate/src/measure_receipt_facts.rs	instrument: settings.instrument.clone(),	instrument: crate::key::Key::of(b"constant"),	1	-
@@ -788,3 +788,15 @@ BSM18-the-quoted-summary-line-is-neither-quoted-nor-escaped	mutate/src/bash_summ
 MRF07-the-toolchain-failure-names-no-gate	mutate/src/measure_receipt_facts.rs	gate: TOOLCHAIN_SUBJECT.to_string(),	gate: std::string::String::new(),	1	-
 MRF08-the-toolchain-subject-is-spelled-in-the-plural	mutate/src/measure_receipt_facts.rs	&str = "toolchain";	&str = "toolchains";	1	-
 MRF09-the-toolchain-is-read-from-the-working-directory	mutate/src/measure_receipt_facts.rs	read_toolchain(&settings.repository)	read_toolchain(std::path::Path::new("."))	1	-
+GT07-dom-gen-is-in-lane-b	mutate/src/gates.rs	lane: crate::lane::Lane::A,	lane: crate::lane::Lane::B,	2	-
+GT08-dom-gen-builds-the-crate	mutate/src/gates.rs	compiles: &["dom-gen"],	compiles: &[".", "dom-gen"],	1	-
+GR03-dom-gen-reads-nothing	mutate/src/gates.rs	reads: &["TYPEWRIGHT_ROOT"],	reads: &[],	1	-
+GR04-the-snapshot-leaves-out-the-rustfmt-config	mutate/src/dom_gen_root.rs	".rustfmt.toml",	".rustfmt",	1	-
+GR05-the-snapshot-has-another-name	mutate/src/dom_gen_root.rs	"dom-gen-root",	"dom-gen-roots",	1	-
+SNT04-the-empty-name-is-joined	mutate/src/snapshot_tree.rs	let path = if name.is_empty() {	let path = if false {	1	-
+SNT05-a-named-file-loses-its-path	mutate/src/snapshot_tree.rs	files.extend(crate::path_files::path_files(&path, name)?);	files.extend(crate::path_files::path_files(&path, "")?);	1	-
+RGS08-the-crate-snapshot-is-skipped	mutate/src/run_gates.rs	let snapshot = if gates.iter().any(|gate| gate.reads.contains(&dom_gen.0)) {	let snapshot = if false {	1	-
+RLN05-a-gate-is-given-every-variable	mutate/src/run_lane.rs	.filter(|(name, _)| gate.reads.contains(&name.as_str()))	.filter(|_| true)	1	-
+RLN06-a-gate-is-given-no-variable	mutate/src/run_lane.rs	.filter(|(name, _)| gate.reads.contains(&name.as_str()))	.filter(|_| false)	1	-
+MRF10-the-receipt-takes-no-crate-snapshot	mutate/src/measure_receipt_facts.rs	.find(|gate| gate.reads.contains(&crate::dom_gen_root::DOM_GEN_ROOT.0));	.find(|_| false);	1	-
+MRF11-a-snapshot-error-names-the-list	mutate/src/measure_receipt_facts.rs	gate: reader.name.to_string(),	gate: reader.list.to_string(),	1	-

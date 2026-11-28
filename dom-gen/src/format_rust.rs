@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
+//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the tests' root is `crate_root::crate_root()`, so under the mutation runner they read the snapshot's `.rustfmt.toml`; no expected value changed.
 
 /// `files` (path relative to the crate root, text), each as rustfmt lays it out from `entry` under `crate_root`'s
 /// `.rustfmt.toml`.
@@ -69,7 +70,7 @@ pub fn format_rust(
 #[cfg(test)]
 mod tests {
   fn root() -> std::path::PathBuf {
-    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
+    crate::crate_root::crate_root()
   }
 
   #[test]

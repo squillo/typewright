@@ -11,6 +11,7 @@
 //! Returns the variables to give the oracle judge, each pointing at its snapshot.
 //!
 //! Revision History
+//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): `snapshot_tree` takes the names to copy; each corpus passes the empty name, its whole directory, so the snapshot is the same.
 //! - 2026-10-28T18:20:00Z @AI(PRD-875-EXT P14 phase 4): the removal of the old SNAPSHOT directories before the run is gone: `snapshot_tree` already replaces its destination whole, so the line was dead (its mutant `OCP03` survived for exactly that reason); when the generator fails the old snapshot is not read by anything, because the run is refused.
 //! - 2026-10-28T13:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW. The shipped `mutate-all.sh` gave a red generator exit 4; this refuses (exit 2), the one exit-code difference, because the corpus step is not a gate's baseline.
 
@@ -62,7 +63,7 @@ pub fn oracle_corpus(
       if !settings.repository.join(source).is_dir() {
         return std::result::Result::Err(refused(std::format!("the generator wrote no {source}")));
       }
-      match crate::snapshot_tree::snapshot_tree(&settings.repository.join(source), &target) {
+      match crate::snapshot_tree::snapshot_tree(&settings.repository.join(source), &target, &[""]) {
         std::result::Result::Ok(0) => std::result::Result::Err(refused(std::format!(
           "the generator wrote no files in {source}"
         ))),

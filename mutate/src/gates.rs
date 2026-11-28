@@ -14,6 +14,7 @@
 //! - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate (19 gates), appended LAST so no existing index moves: lane B (its tests read the crate's `src/rust` and `DomInterface` table, which lane-B mutants edit), compiling `.` and `dom-gen` for that reason.
 //! - 2026-11-21T01:28:29Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`, the freshness test of the generated lib tables (`mutate-all.sh` carries the same row).
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the `digest`, `sink`, `syntax` and `printer` judges name the crate's one test binary, `suite`, and skip three of its modules; each judge runs every test it ran before, and more (`mutate-all.sh` carries the same rows).
+//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the `dom-gen` gate is lane A, compiles only `dom-gen` and reads `TYPEWRIGHT_ROOT`, the runner's private snapshot of the crate files its tests read (`DOM_GEN_ROOT`, in its own file, `dom_gen_root.rs`); `mutate-all.sh` carries the lane letter. The lane test, renamed, expects the oracle and `dom-gen` in lane A and `dom-gen` to read `TYPEWRIGHT_ROOT` and compile `dom-gen` alone: three expectations changed under the ruling.
 
 /// The roots a harness-built judge compiles: the crate (the harness depends on it by path) and the harness.
 const HARNESS: &[&str] = &[".", "harness"];
@@ -242,10 +243,12 @@ pub const GATES: [crate::gate::Gate; 19] = [
     compiles: &["oracle"],
     reads: &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"],
   },
-  // dom-gen (TW-7), added LAST. Its agreement test reads the crate's hand markers from `../src` (`src/rust` and
-  // `DomInterface`), so the crate is part of its input tree and it runs in lane B, never beside a crate mutant. Its
-  // vendored TypeScript sits outside the package layout under `vendor/`, but its `src/` pins each file's SHA-256, so
-  // its tests accept only the bytes the key already covers.
+  // dom-gen (TW-7), added LAST. Its tests read the crate (the hand markers under `src/rust`, `DomInterface`, the
+  // generated files, `Cargo.toml` and `.rustfmt.toml`) through `TYPEWRIGHT_ROOT`, which the runner points at a private
+  // snapshot of exactly `DOM_GEN_ROOT`'s paths taken from the unmutated tree, so no lane-B mutant reaches them and the
+  // gate runs in lane A, beside lane B (Scott's ruling "dom-gen to lane A"). Its vendored TypeScript sits outside the
+  // package layout under `vendor/`, but its `src/` pins each file's SHA-256, and the snapshot holds the copy it
+  // generates from, so the key covers those bytes too.
   crate::gate::Gate {
     name: "dom-gen",
     list: "mutants-dom-gen.tsv",
@@ -261,9 +264,9 @@ pub const GATES: [crate::gate::Gate; 19] = [
       "--test",
       "fresh",
     ],
-    lane: crate::lane::Lane::B,
-    compiles: &[".", "dom-gen"],
-    reads: &[],
+    lane: crate::lane::Lane::A,
+    compiles: &["dom-gen"],
+    reads: &["TYPEWRIGHT_ROOT"],
   },
 ];
 
@@ -282,20 +285,26 @@ mod tests {
   }
 
   #[test]
-  fn only_the_oracle_is_in_lane_a_and_each_roots_judge_builds_what_it_depends_on() {
-    // Test: the oracle is the one lane-A gate, compiles only `oracle` and is the one gate that declares data it reads
-    // (the two corpus variables); every gate rooted at `harness` compiles `.` and `harness`; every gate rooted at `.`
-    // compiles only `.`; the `dom-gen` gate compiles `.` and `dom-gen` (its tests read the crate's hand markers).
+  fn the_oracle_and_dom_gen_are_in_lane_a_and_each_roots_judge_builds_what_it_depends_on() {
+    // Test: the oracle and `dom-gen` are the two lane-A gates and the two that declare data they read (the oracle the
+    // two corpus variables, `dom-gen` `TYPEWRIGHT_ROOT`, its snapshot of the crate); the oracle compiles only `oracle`
+    // and `dom-gen` only `dom-gen`; every gate rooted at `harness` compiles `.` and `harness`; every gate rooted at `.`
+    // compiles only `.`.
     // Justification: `compiles` is the gate's input tree and a cache key will cover exactly it. Too narrow serves
     // a stale verdict (the harness builds the crate by path, so a crate change must invalidate harness gates);
-    // too wide only costs re-runs. Lane A is only safe for a gate with its own tree.
+    // too wide only costs re-runs. Lane A is only safe for a gate with its own tree that reads only private snapshots.
     for gate in super::GATES.iter() {
       let lane_a = gate.lane == crate::lane::Lane::A;
-      std::assert_eq!(lane_a, gate.name == "oracle", "{}", gate.name);
-      let reads: &[&str] = if gate.name == "oracle" {
-        &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"]
-      } else {
-        &[]
+      std::assert_eq!(
+        lane_a,
+        gate.name == "oracle" || gate.name == "dom-gen",
+        "{}",
+        gate.name
+      );
+      let reads: &[&str] = match gate.name {
+        "oracle" => &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"],
+        "dom-gen" => &["TYPEWRIGHT_ROOT"],
+        _ => &[],
       };
       std::assert_eq!(gate.reads, reads, "{}", gate.name);
       match gate.root {
@@ -303,7 +312,7 @@ mod tests {
         "oracle" => std::assert_eq!(gate.compiles, &["oracle"], "{}", gate.name),
         "mutate" => std::assert_eq!(gate.compiles, &["mutate"], "{}", gate.name),
         "." => std::assert_eq!(gate.compiles, &["."], "{}", gate.name),
-        "dom-gen" => std::assert_eq!(gate.compiles, &[".", "dom-gen"], "{}", gate.name),
+        "dom-gen" => std::assert_eq!(gate.compiles, &["dom-gen"], "{}", gate.name),
         other => std::panic!("unknown root {other} for {}", gate.name),
       }
     }

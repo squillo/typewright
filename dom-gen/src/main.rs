@@ -1,4 +1,5 @@
-//! `typewright-dom-gen`: writes the generated files into the crate checked out above this root.
+//! `typewright-dom-gen`: writes the generated files into the typewright checkout `crate_root` names (the one above
+//! this root unless `TYPEWRIGHT_ROOT` names another).
 //!
 //! Run `cargo run --locked` in `dom-gen/`. It writes what `generated_files::generated_files` returns, each file
 //! whole, making its directory if need be, and prints each path; on a refusal it writes nothing and exits non-zero.
@@ -9,6 +10,7 @@
 //! Revision History
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): makes each file's directory, names a file left behind below `src/rust/dom/`, and prints the `dom-*` features.
+//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the checkout is `crate_root::crate_root()`; by hand, with `TYPEWRIGHT_ROOT` unset, it is the one above this root as before. No test runs this bin, so the mutation runner's snapshot is never written into.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -18,7 +20,7 @@ extern crate thiserror as _;
 extern crate toml as _;
 
 fn main() -> std::process::ExitCode {
-  let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+  let root = typewright_dom_gen::crate_root::crate_root();
   let generated = match typewright_dom_gen::generated_files::generated_files(&root) {
     std::result::Result::Ok(generated) => generated,
     std::result::Result::Err(error) => {

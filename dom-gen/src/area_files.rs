@@ -70,6 +70,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): a map's doc takes the `refused_tag_line` as `render_map_doc`'s `later`, so the HTML and SVG tag maps, which lost their `script` impls, say so; no test's source declares `script`, so no expected value changes.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): a marker file and a dictionary file whose owner lost a member to the HTML-sink name rule carry the `sink_member_line`, last.
+//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the four tests pass `crate_root::crate_root()` as the crate root (only `format_rust` reads it, for `.rustfmt.toml`); no expected value changed.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -675,7 +676,7 @@ mod tests {
       .collect();
     let lines: std::vec::Vec<&str> = source.lines().collect();
     let generated = match super::area_files(
-      &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),
+      &crate::crate_root::crate_root(),
       &dom,
       &lines,
       &crate::hand_surface::HandSurface::default(),
@@ -787,7 +788,7 @@ mod tests {
       .collect();
     let lines: std::vec::Vec<&str> = source.lines().collect();
     let generated = match super::area_files(
-      &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),
+      &crate::crate_root::crate_root(),
       &dom,
       &lines,
       &crate::hand_surface::HandSurface::default(),
@@ -883,7 +884,7 @@ mod tests {
     };
     let lines: std::vec::Vec<&str> = source.lines().collect();
     let generated = match super::area_files(
-      &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),
+      &crate::crate_root::crate_root(),
       &dom,
       &lines,
       &crate::hand_surface::HandSurface::default(),
@@ -964,7 +965,7 @@ mod tests {
     .collect();
     let lines: std::vec::Vec<&str> = source.lines().collect();
     let generated = match super::area_files(
-      &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),
+      &crate::crate_root::crate_root(),
       &dom,
       &lines,
       &crate::hand_surface::HandSurface::default(),

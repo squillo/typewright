@@ -4,12 +4,15 @@
 //! For each gate it reads the list ONCE, with at most 1 MiB taken from the file (a list that grows between a stat and
 //! a read cannot allocate without limit, and one over the cap is refused, not truncated), then `measure_gate` (the
 //! very measurement the runner keys its kills with) and `gate_facts_of`, which takes the digest and the rows from the
-//! same bytes. The corpus environment (`oracle_corpus::CORPORA`: where the generator writes, joined to the
-//! repository) goes ONLY to a gate that declares data it reads, as `run_lane` does: `measure_gate` keys an
-//! undeclared variable BY VALUE, so giving the corpus paths to any other gate would change its base with the path of
-//! the checkout. The corpus is the one found on disk: nothing is regenerated here (a regeneration step would
-//! replace `corpus_environment` below with the variables `oracle_corpus` returns). No judge is ever run; the only
-//! processes started are `rustc -vV` and `cargo -V`, by `read_toolchain`.
+//! same bytes. The data environment is the corpora (`oracle_corpus::CORPORA`: where the generator writes, joined to
+//! the repository) and the crate root (`dom_gen_root::DOM_GEN_ROOT`: a snapshot of the crate files the `dom-gen` gate reads,
+//! taken here from the tree into `receipt-dom-gen-root` under the output directory, never into the runner's own
+//! snapshot, so a check can never rewrite a running judge's input). Each gate is given ONLY the variables it declares,
+//! as `run_lane` does: `measure_gate` keys an undeclared variable BY VALUE, so giving a data path to any other gate
+//! would change its base with the path of the checkout. The corpus is the one found on disk: nothing is regenerated
+//! here (a regeneration step would replace `corpus_environment` below with the variables `oracle_corpus` returns).
+//! No judge is ever run; the only processes started are `rustc -vV` and `cargo -V`, by `read_toolchain`, and the one
+//! write is that snapshot.
 //!
 //! The toolchain is the key of the repository root's toolchain text; each gate's own toolchain stays inside its
 //! base. Also returned: the cargo roots seen (each gate's, an identical pair once), which the caller compares with a
@@ -18,6 +21,7 @@
 //! Revision History
 //! - 2026-11-06T19:49:36Z @AI(PRD-875-EXT P14 phase 5, lane L3): NEW.
 //! - 2026-11-06T20:49:58Z @AI(PRD-875-EXT P14 phase 5, lane L11-U): test that a toolchain that cannot be read is a Measure problem naming the toolchain.
+//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): a gate that reads `TYPEWRIGHT_ROOT` is measured on the receipt's own snapshot of `DOM_GEN_ROOT`'s paths (its content hash equals the runner's), each gate gets only the variables it declares, and a failed snapshot is a `Measure` problem naming the gate that reads it; a test, appended LAST.
 
 /// The directory below the repository that holds the mutant lists.
 const SCRIPTS: &str = "scripts";
@@ -27,6 +31,10 @@ const MAX_LIST_BYTES: usize = 1_048_576;
 
 /// What a failure to read the toolchain is reported as being about (it belongs to no gate).
 const TOOLCHAIN_SUBJECT: &str = "toolchain";
+
+/// The receipt's own snapshot of the crate files the `dom-gen` gate reads, under the output directory (the runner's is
+/// `dom_gen_root::DOM_GEN_ROOT.1`, which a running judge may be reading).
+const RECEIPT_SNAPSHOT: &str = "receipt-dom-gen-root";
 
 /// The facts of `gates` (in the order given) under `settings`, and the cargo roots measured on the way.
 pub fn measure_receipt_facts(
@@ -45,7 +53,21 @@ pub fn measure_receipt_facts(
       gate: TOOLCHAIN_SUBJECT.to_string(),
       error,
     })?;
-  let corpus = corpus_environment(&settings.repository);
+  let corpus = corpus_environment(&settings.repository, &settings.output);
+  let reader = gates
+    .iter()
+    .find(|gate| gate.reads.contains(&crate::dom_gen_root::DOM_GEN_ROOT.0));
+  if let std::option::Option::Some(reader) = reader {
+    crate::snapshot_tree::snapshot_tree(
+      &settings.repository,
+      &settings.output.join(RECEIPT_SNAPSHOT),
+      &crate::dom_gen_root::DOM_GEN_ROOT.2,
+    )
+    .map_err(|error| crate::receipt_problem::ReceiptProblem::Measure {
+      gate: reader.name.to_string(),
+      error,
+    })?;
+  }
   let mut measured = std::vec::Vec::new();
   let mut roots: std::vec::Vec<(std::string::String, crate::key::Key)> = std::vec::Vec::new();
   for gate in gates {
@@ -67,9 +89,11 @@ pub fn measure_receipt_facts(
   ))
 }
 
-/// The variables that give the judge its corpora: each variable, and where the generator writes it below `repository`.
+/// The variables that give the judge its data: each corpus variable and where the generator writes it below
+/// `repository`, then the crate-root variable and the receipt's snapshot of the crate below `output`.
 fn corpus_environment(
   repository: &std::path::Path,
+  output: &std::path::Path,
 ) -> std::vec::Vec<(std::string::String, std::string::String)> {
   crate::oracle_corpus::CORPORA
     .iter()
@@ -79,6 +103,10 @@ fn corpus_environment(
         repository.join(source).display().to_string(),
       )
     })
+    .chain(std::iter::once((
+      crate::dom_gen_root::DOM_GEN_ROOT.0.to_string(),
+      output.join(RECEIPT_SNAPSHOT).display().to_string(),
+    )))
     .collect()
 }
 
@@ -98,13 +126,13 @@ fn measure_one(
     &settings.repository.join(SCRIPTS).join(gate.list),
     gate.name,
   )?;
-  let environment = if gate.reads.is_empty() {
-    &[][..]
-  } else {
-    corpus
-  };
+  let environment: std::vec::Vec<(std::string::String, std::string::String)> = corpus
+    .iter()
+    .filter(|(name, _)| gate.reads.contains(&name.as_str()))
+    .cloned()
+    .collect();
   let measured =
-    crate::measure_gate::measure_gate(settings, gate, environment).map_err(|error| {
+    crate::measure_gate::measure_gate(settings, gate, &environment).map_err(|error| {
       crate::receipt_problem::ReceiptProblem::Measure {
         gate: gate.name.to_string(),
         error,
@@ -458,5 +486,75 @@ mod tests {
       other => std::panic!("expected Measure, got {other:?}"),
     }
     std::assert!(!absent.exists());
+  }
+
+  /// The paths the dom-gen gate's data holds below a checkout, with the bytes a scratch repository gives them; spelled
+  /// out here, not read from `dom_gen_root::DOM_GEN_ROOT`, so a path wrong there is seen.
+  const CRATE_FILES: [(&str, &str); 13] = [
+    (".rustfmt.toml", "tab_spaces = 2\n"),
+    ("Cargo.toml", "[package]\n"),
+    ("dom-gen/areas.toml", "a"),
+    ("dom-gen/exclusions.toml", "e"),
+    ("dom-gen/keys.toml", "k"),
+    ("dom-gen/lib-names.txt", "n"),
+    ("dom-gen/vendor/lib.d.ts", "v"),
+    ("src/domain/ts_module/dom_interface.rs", "d"),
+    ("src/domain/ts_module/html_sink_names.rs", "h"),
+    ("src/domain/ts_module/lib_class.rs", "c"),
+    ("src/domain/ts_module/lib_generic.rs", "g"),
+    ("src/domain/ts_module/lib_type.rs", "t"),
+    ("src/rust/a.rs", "r"),
+  ];
+
+  #[test]
+  fn a_gate_that_reads_the_crate_root_is_measured_on_a_snapshot_of_its_paths_alone() {
+    // Test: in a scratch repository holding the thirteen paths the dom-gen gate reads, plus a `src/lib.rs` it does not,
+    // a gate declaring `TYPEWRIGHT_ROOT` has the base `measure_gate` gives it with the variable pointing at a directory
+    // built here holding the thirteen alone; rewriting `src/lib.rs` leaves that base, editing `.rustfmt.toml` moves it;
+    // a gate declaring the two corpus variables, measured beside it, has the base it has with the corpora alone; and
+    // with `dom-gen/keys.toml` gone the result is `Measure` naming the gate that reads the crate root.
+    // Justification: the runner keys the dom-gen gate on its private snapshot, and the receipt must give the same base
+    // from the tree alone; a file outside the paths in the base would re-judge every dom-gen row on any crate edit,
+    // one missing would leave an input out of the key, and the variable reaching the oracle would key it by a path.
+    let dir = repository("crate-root");
+    corpora(&dir);
+    let expected = dir.join("expected-root");
+    for (path, bytes) in CRATE_FILES {
+      for base in [&dir, &expected] {
+        std::assert!(std::fs::create_dir_all(base.join(path).parent().unwrap_or(base)).is_ok());
+        std::assert!(std::fs::write(base.join(path), bytes).is_ok());
+      }
+    }
+    std::assert!(std::fs::write(dir.join("src/lib.rs"), b"outside").is_ok());
+    let reading = gate("alpha", "alpha.tsv", &["r"], &["TYPEWRIGHT_ROOT"]);
+    let root = std::vec![(
+      "TYPEWRIGHT_ROOT".to_string(),
+      expected.display().to_string()
+    )];
+    let first = good(&dir, &[reading]).0.gates[0].base.clone();
+    std::assert_eq!(first, base_of(&dir, &reading, &root));
+    std::assert!(std::fs::write(dir.join("src/lib.rs"), b"changed").is_ok());
+    std::assert_eq!(good(&dir, &[reading]).0.gates[0].base, first);
+    std::assert!(std::fs::write(dir.join(".rustfmt.toml"), b"tab_spaces = 4\n").is_ok());
+    std::assert_ne!(good(&dir, &[reading]).0.gates[0].base, first);
+    let corpus = gate(
+      "beta",
+      "beta.tsv",
+      &["r"],
+      &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"],
+    );
+    std::assert_eq!(
+      good(&dir, &[reading, corpus]).0.gates[1].base,
+      base_of(&dir, &corpus, &corpus_variables(&dir))
+    );
+    std::assert!(std::fs::remove_file(dir.join("dom-gen/keys.toml")).is_ok());
+    match measured(&dir, &[corpus, reading]) {
+      std::result::Result::Err(crate::receipt_problem::ReceiptProblem::Measure {
+        gate, ..
+      }) => {
+        std::assert_eq!(gate, "alpha");
+      }
+      other => std::panic!("expected Measure naming alpha, got {other:?}"),
+    }
   }
 }

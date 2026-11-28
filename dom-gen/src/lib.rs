@@ -22,6 +22,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): `refused_tag_line` and `refused_tags`, appended LAST.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): `html_sink_members` and `sink_member_line`, appended LAST.
+//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): `crate_root`, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -264,3 +265,5 @@ pub mod refused_tags;
 // member may be named, and the revision line of a file that lost one.
 pub mod html_sink_members;
 pub mod sink_member_line;
+// Gate speed SPD-2, appended LAST: the one path every read of the typewright checkout starts from.
+pub mod crate_root;

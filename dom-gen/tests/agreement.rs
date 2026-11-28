@@ -1,6 +1,6 @@
 //! The agreement check (Scott's ruling "Agreement check"): the crate's hand markers against the vendored lib.dom.d.ts.
 //!
-//! The hand surface is read from this checkout's `../src` (`src/rust/**` and the core's `DomInterface` table),
+//! The hand surface is read from the checkout `crate_root` names (`src/rust/**` and the core's `DomInterface` table),
 //! every fact is compared with the model (lib.webworker.d.ts's too, for `DomInterface::in_worker`), and every
 //! difference must be a ledgered, proved deviation in
 //! `tests/deviations.toml`. The second test breaks the source IN MEMORY, one marker at a time, and shows each break
@@ -10,6 +10,7 @@
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): the check also reads the vendored lib.webworker.d.ts (`lib_dom` takes the file's name), so the ten hand variants' `in_worker` are facts: the first test's 140 facts and 118 agreeing are 150 and 128, as "Re-pin both" permits; a test, appended last, breaks an `in_worker` answer.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): a test, appended last: the HTML-sink entries of `exclusions.toml` name exactly the core's `HTML_SINK_NAMES`, read from `../src`, and a break on either side, made in memory, is refused.
+//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the hand sources and the core's HTML-sink names (the security landing's test) are read from `crate_root::crate_root()`; no expected value changed.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -40,7 +41,7 @@ fn lib_dom(name: &str) -> typewright_dom_gen::declarations::Declarations {
 
 fn hand_sources() -> std::vec::Vec<(std::string::String, std::string::String)> {
   match typewright_dom_gen::read_hand_sources::read_hand_sources(
-    &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),
+    &typewright_dom_gen::crate_root::crate_root(),
   ) {
     std::result::Result::Ok(sources) => sources,
     std::result::Result::Err(error) => std::panic!("{error}"),
@@ -399,9 +400,7 @@ fn the_html_sinks_the_exclusion_table_lists_are_the_names_the_core_refuses() {
   };
   let exclusions = read(root.join("exclusions.toml"));
   let core = read(
-    root
-      .join("..")
-      .join("src/domain/ts_module/html_sink_names.rs"),
+    typewright_dom_gen::crate_root::crate_root().join("src/domain/ts_module/html_sink_names.rs"),
   );
   let dom = lib_dom("lib.dom.d.ts");
   let table = |text: &str| match typewright_dom_gen::read_exclusions::read_exclusions(text, &dom) {

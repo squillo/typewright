@@ -17,8 +17,8 @@
 #           and it reads the corpora the generator already wrote, so nothing it does can touch lane B.
 #   lane B: every other gate, ONE AT A TIME. They edit the generator's or the harness's sources, and the
 #           harness depends on the generator by path, so two of them at once would judge one mutant against
-#           another's edit. Never run two lane-B gates together, and never push while any gate runs. (dom-gen edits
-#           only its own root, but its tests read the generator's hand markers, so it is lane B too.)
+#           another's edit. Never run two lane-B gates together, and never push while any gate runs. (dom-gen's row
+#           says A: the Rust runner judges it there, on a private snapshot of the crate; this tool runs it in lane B.)
 #
 # JUDGES. Each gate names the test targets that judge it, not "everything": a mutant is killed by any failing
 # test, and what it costs is a rebuild plus one link per test binary (Boa is statically linked into each; measured
@@ -33,6 +33,7 @@
 # construction. Their generator's code is mutated instead (mutants-dom-gen.tsv).
 #
 # Revision History
+# - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the `dom-gen` row says lane A, as mutate/src/gates.rs does (parity_gates compares them); this tool makes no snapshot, so it still runs dom-gen in lane B, live: lane B is every gate but the oracle.
 # - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the digest, sink, syntax and printer judges name the crate's one test binary, `suite`, and skip its book_samples, examples_tour and typed_compile_fail modules (mutate/src/gates.rs says why and carries the same rows).
 # - 2026-11-21T01:28:29Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`; the GENERATED FILES paragraph says why the generated lib tables carry no mutants. mutate/src/gates.rs carries the same row.
 # - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate, LAST in the table (mutate/src/gates.rs carries the same row, appended there too). Lane B: it edits only dom-gen/src, but its agreement test reads the crate's src/rust and DomInterface table, which lane-B mutants edit.
@@ -75,7 +76,7 @@ tree|mutants-tree.tsv|harness|--lib --test suite|B
 fetch|mutants-fetch.tsv|harness|--lib --test suite|B
 mutate|mutants-mutate.tsv|mutate|--lib --test parity_gates --test fixture_verdicts --test runner_fixture --test runner_lanes --test cli|B
 oracle|mutants-oracle.tsv|oracle||A
-dom-gen|mutants-dom-gen.tsv|dom-gen|--lib --test agreement --test model --test vendored --test fresh|B'
+dom-gen|mutants-dom-gen.tsv|dom-gen|--lib --test agreement --test model --test vendored --test fresh|A'
 only=""
 list=0
 preflight=0
@@ -166,7 +167,7 @@ run_gate() {
     TYPEWRIGHT_CORPUS="$ORACLE_CORPUS" TYPEWRIGHT_HTML_CORPUS="$ORACLE_HTML_CORPUS" \
       bash scripts/mutate.sh "scripts/$file" "$root" >"$OUT/$name.out" 2>&1
   else
-    bash scripts/mutate.sh "scripts/$file" "$root" "$flags" >"$OUT/$name.out" 2>&1
+    TYPEWRIGHT_ROOT="$ROOT" bash scripts/mutate.sh "scripts/$file" "$root" "$flags" >"$OUT/$name.out" 2>&1
   fi
   echo $? >"$OUT/$name.exit"
 }
@@ -180,7 +181,7 @@ if selected oracle; then
 fi
 
 echo "$GATES" | while IFS='|' read -r name file root flags lane; do
-  [ "$lane" = "B" ] || continue
+  [ "$name" != "oracle" ] || continue
   selected "$name" || continue
   echo "lane B: $name ..."
   run_gate "$name" "$file" "$root" "$flags"
