@@ -1,0 +1,11 @@
+error[E0599]: no variant, associated function, or constant named `Fs` found for enum `typewright::domain::environment::capability::Capability` in the current scope
+  --> tests/ui/typed/no_filesystem_or_node_capability.rs:10:23
+   |
+10 |   let _ = Capability::Fs;
+   |                       ^^ variant, associated function, or constant not found in `typewright::domain::environment::capability::Capability`
+
+error[E0599]: no variant, associated function, or constant named `Node` found for enum `typewright::domain::environment::capability::Capability` in the current scope
+  --> tests/ui/typed/no_filesystem_or_node_capability.rs:11:23
+   |
+11 |   let _ = Capability::Node;
+   |                       ^^^^ variant, associated function, or constant not found in `typewright::domain::environment::capability::Capability`

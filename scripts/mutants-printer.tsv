@@ -821,3 +821,5 @@ X821-wrong-service-worker-place	src/rust/script.rs	crate::domain::environment::t
 X822-script-name-unreserved	src/domain/js_literal/generator_name.rs	Self::Html, Self::ScriptPolicy, Self::ScriptElement	Self::Html, Self::ScriptPolicy, Self::Html	1	-
 X823-policy-name-unreserved	src/domain/js_literal/generator_name.rs	Self::Html, Self::ScriptPolicy, Self::ScriptElement	Self::Html, Self::Html, Self::ScriptElement	1	-
 X824-accept-unavailable-annotation	src/rust/foreign_global.rs	for &environment in environments {	for &environment in environments.iter().take(0) {	1	-
+# --- TW-10 E1: the host vocabulary and its reverse lookup.
+X825-sender-loses-its-capability	src/domain/environment/capability_members.rs	capability_members(*capability).contains(&name)	name != crate::domain::ts_module::host_member::PORT_SENDER && capability_members(*capability).contains(&name)	1	-

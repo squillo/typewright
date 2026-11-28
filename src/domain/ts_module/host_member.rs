@@ -20,6 +20,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `no_member_is_an_html_sink_name` reads `html_sink_names::HTML_SINK_NAMES` (eleven names) in place of the deleted `HtmlSinkApi::member_names` (five); its assertion is unchanged.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): `SELF` and `WINDOW`, the global object's own names, appended LAST (97 in all), in the window group; both join the identifier subset (18).
 //! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `FRAMES`, `PARENT` and `OPENER`, the names of a window's frames, the window that holds it and the window that opened it, appended LAST (100 in all), in the window group; all three join the identifier subset (21).
+//! - 2026-11-28T22:17:00Z @AI(PRD-875-EXT TW-10 E1, on Scott's ruling "Four environments"): the capability table supplies the test population. Independent spelling pins cover it, and every member must resolve to its listed capability.
 
 /// `target.addEventListener(event, listener, capture)`: registers a listener on an event target.
 pub const ADD_EVENT_LISTENER: &str = "addEventListener";
@@ -381,180 +382,126 @@ mod tests {
     std::result::Result::Ok(())
   }
 
-  /// One group of members: each const's value beside the spelling the platform uses for it.
-  type Pairs = &'static [(&'static str, &'static str)];
+  /// Independent platform spellings for the members added after the first five.
+  const ADDED_SPELLINGS: &[(&str, &str)] = &[
+    (super::ACTIVE_ELEMENT, "activeElement"),
+    (super::APPEND_CHILD, "appendChild"),
+    (super::ATTACH_SHADOW, "attachShadow"),
+    (super::BODY, "body"),
+    (super::CLICK, "click"),
+    (super::CREATE_ELEMENT, "createElement"),
+    (super::DOCUMENT, "document"),
+    (super::DOCUMENT_ELEMENT, "documentElement"),
+    (super::FOCUS, "focus"),
+    (super::GET_ATTRIBUTE, "getAttribute"),
+    (super::HIDDEN, "hidden"),
+    (super::HIDE_POPOVER, "hidePopover"),
+    (super::INNER_TEXT, "innerText"),
+    (super::IS_CONNECTED, "isConnected"),
+    (super::LANG, "lang"),
+    (super::REMOVE, "remove"),
+    (super::REPLACE_CHILDREN, "replaceChildren"),
+    (super::SET_ATTRIBUTE, "setAttribute"),
+    (super::SHOW_POPOVER, "showPopover"),
+    (super::STYLE, "style"),
+    (super::TEXT_CONTENT, "textContent"),
+    (super::SHADOW_INIT_MODE, "mode"),
+    (super::GET_PROPERTY_VALUE, "getPropertyValue"),
+    (super::SET_PROPERTY, "setProperty"),
+    (super::GLOBAL_THIS, "globalThis"),
+    (super::LOCATION, "location"),
+    (super::LOCATION_ORIGIN, "origin"),
+    (super::MATCH_MEDIA, "matchMedia"),
+    (super::MEDIA_MATCHES, "matches"),
+    (super::MUTATION_OBSERVER, "MutationObserver"),
+    (super::OBSERVE, "observe"),
+    (super::OBSERVER_CHILD_LIST, "childList"),
+    (super::OBSERVER_SUBTREE, "subtree"),
+    (super::REQUEST_ANIMATION_FRAME, "requestAnimationFrame"),
+    (super::POST_MESSAGE, "postMessage"),
+    (super::SELF, "self"),
+    (super::WINDOW, "window"),
+    (super::FRAMES, "frames"),
+    (super::PARENT, "parent"),
+    (super::OPENER, "opener"),
+    (super::ANIMATE, "animate"),
+    (super::ANIMATION_FINISHED, "finished"),
+    (super::KEYFRAME_OFFSET, "offset"),
+    (super::GET_BOUNDING_CLIENT_RECT, "getBoundingClientRect"),
+    (super::RECT_BOTTOM, "bottom"),
+    (super::RECT_HEIGHT, "height"),
+    (super::RECT_TOP, "top"),
+    (super::RECT_WIDTH, "width"),
+    (super::RECT_X, "x"),
+    (super::RECT_Y, "y"),
+    (super::SCROLL_BEHAVIOR, "behavior"),
+    (super::SCROLL_BLOCK, "block"),
+    (super::SCROLL_INTO_VIEW, "scrollIntoView"),
+    (super::CHROME, "chrome"),
+    (super::BROWSER, "browser"),
+    (super::EXECUTE_SCRIPT, "executeScript"),
+    (super::SCRIPTING, "scripting"),
+    (super::INJECTION_ARGS, "args"),
+    (super::DOCUMENT_ID, "documentId"),
+    (super::INJECTION_DOCUMENT_IDS, "documentIds"),
+    (super::INJECTION_FUNC, "func"),
+    (super::INJECTION_RESULT, "result"),
+    (super::INJECTION_TAB_ID, "tabId"),
+    (super::INJECTION_TARGET, "target"),
+    (super::PORT_SENDER, "sender"),
+    (super::JSON, "JSON"),
+    (super::JSON_PARSE, "parse"),
+    (super::JSON_STRINGIFY, "stringify"),
+    (super::MAP, "Map"),
+    (super::MAP_DELETE, "delete"),
+    (super::GET, "get"),
+    (super::SET, "set"),
+    (super::OBJECT, "Object"),
+    (super::OBJECT_CREATE, "create"),
+    (super::OBJECT_KEYS, "keys"),
+    (super::PROMISE, "Promise"),
+    (super::PROMISE_REJECT, "reject"),
+    (super::PROMISE_RESOLVE, "resolve"),
+    (super::PROMISE_THEN, "then"),
+    (super::PROXY, "Proxy"),
+    (super::PROXY_CONSTRUCT, "construct"),
+    (super::REFLECT, "Reflect"),
+    (super::REFLECT_APPLY, "apply"),
+    (super::REFLECT_DELETE_PROPERTY, "deleteProperty"),
+    (super::REFLECT_HAS, "has"),
+    (super::STRING, "String"),
+    (
+      super::REFLECT_GET_OWN_PROPERTY_DESCRIPTOR,
+      "getOwnPropertyDescriptor",
+    ),
+    (super::DESCRIPTOR_VALUE, "value"),
+    (super::WEAK_MAP, "WeakMap"),
+    (super::REFLECT_GET_PROTOTYPE_OF, "getPrototypeOf"),
+    (super::ARRAY_INDEX_OF, "indexOf"),
+    (super::ARRAY_MAP, "map"),
+    (super::ARRAY_PUSH, "push"),
+    (super::ARRAY_SPLICE, "splice"),
+    (super::FOR_EACH, "forEach"),
+  ];
 
-  /// The page, its elements and their properties and methods.
-  fn page_and_elements() -> Pairs {
-    &[
-      (super::ACTIVE_ELEMENT, "activeElement"),
-      (super::APPEND_CHILD, "appendChild"),
-      (super::ATTACH_SHADOW, "attachShadow"),
-      (super::BODY, "body"),
-      (super::CLICK, "click"),
-      (super::CREATE_ELEMENT, "createElement"),
-      (super::DOCUMENT, "document"),
-      (super::DOCUMENT_ELEMENT, "documentElement"),
-      (super::FOCUS, "focus"),
-      (super::GET_ATTRIBUTE, "getAttribute"),
-      (super::HIDDEN, "hidden"),
-      (super::HIDE_POPOVER, "hidePopover"),
-      (super::INNER_TEXT, "innerText"),
-      (super::IS_CONNECTED, "isConnected"),
-      (super::LANG, "lang"),
-      (super::REMOVE, "remove"),
-      (super::REPLACE_CHILDREN, "replaceChildren"),
-      (super::SET_ATTRIBUTE, "setAttribute"),
-      (super::SHOW_POPOVER, "showPopover"),
-      (super::STYLE, "style"),
-      (super::TEXT_CONTENT, "textContent"),
-      (super::SHADOW_INIT_MODE, "mode"),
-    ]
-  }
-
-  /// The window, CSS and observer members.
-  fn window_css_and_observers() -> Pairs {
-    &[
-      (super::GET_PROPERTY_VALUE, "getPropertyValue"),
-      (super::SET_PROPERTY, "setProperty"),
-      (super::GLOBAL_THIS, "globalThis"),
-      (super::LOCATION, "location"),
-      (super::LOCATION_ORIGIN, "origin"),
-      (super::MATCH_MEDIA, "matchMedia"),
-      (super::MEDIA_MATCHES, "matches"),
-      (super::MUTATION_OBSERVER, "MutationObserver"),
-      (super::OBSERVE, "observe"),
-      (super::OBSERVER_CHILD_LIST, "childList"),
-      (super::OBSERVER_SUBTREE, "subtree"),
-      (super::REQUEST_ANIMATION_FRAME, "requestAnimationFrame"),
-      (super::POST_MESSAGE, "postMessage"),
-      (super::SELF, "self"),
-      (super::WINDOW, "window"),
-      (super::FRAMES, "frames"),
-      (super::PARENT, "parent"),
-      (super::OPENER, "opener"),
-    ]
-  }
-
-  /// The geometry, scrolling and animation members.
-  fn geometry_and_animation() -> Pairs {
-    &[
-      (super::ANIMATE, "animate"),
-      (super::ANIMATION_FINISHED, "finished"),
-      (super::KEYFRAME_OFFSET, "offset"),
-      (super::GET_BOUNDING_CLIENT_RECT, "getBoundingClientRect"),
-      (super::RECT_BOTTOM, "bottom"),
-      (super::RECT_HEIGHT, "height"),
-      (super::RECT_TOP, "top"),
-      (super::RECT_WIDTH, "width"),
-      (super::RECT_X, "x"),
-      (super::RECT_Y, "y"),
-      (super::SCROLL_BEHAVIOR, "behavior"),
-      (super::SCROLL_BLOCK, "block"),
-      (super::SCROLL_INTO_VIEW, "scrollIntoView"),
-    ]
-  }
-
-  /// The `chrome.scripting` and `chrome.runtime` members, and the `browser` namespace.
-  fn chrome_extension() -> Pairs {
-    &[
-      (super::CHROME, "chrome"),
-      (super::BROWSER, "browser"),
-      (super::EXECUTE_SCRIPT, "executeScript"),
-      (super::SCRIPTING, "scripting"),
-      (super::INJECTION_ARGS, "args"),
-      (super::DOCUMENT_ID, "documentId"),
-      (super::INJECTION_DOCUMENT_IDS, "documentIds"),
-      (super::INJECTION_FUNC, "func"),
-      (super::INJECTION_RESULT, "result"),
-      (super::INJECTION_TAB_ID, "tabId"),
-      (super::INJECTION_TARGET, "target"),
-      (super::PORT_SENDER, "sender"),
-    ]
-  }
-
-  /// The language built-ins: JSON, collections, reflection, promises and strings.
-  fn language_built_ins() -> Pairs {
-    &[
-      (super::JSON, "JSON"),
-      (super::JSON_PARSE, "parse"),
-      (super::JSON_STRINGIFY, "stringify"),
-      (super::MAP, "Map"),
-      (super::MAP_DELETE, "delete"),
-      (super::GET, "get"),
-      (super::SET, "set"),
-      (super::OBJECT, "Object"),
-      (super::OBJECT_CREATE, "create"),
-      (super::OBJECT_KEYS, "keys"),
-      (super::PROMISE, "Promise"),
-      (super::PROMISE_REJECT, "reject"),
-      (super::PROMISE_RESOLVE, "resolve"),
-      (super::PROMISE_THEN, "then"),
-      (super::PROXY, "Proxy"),
-      (super::PROXY_CONSTRUCT, "construct"),
-      (super::REFLECT, "Reflect"),
-      (super::REFLECT_APPLY, "apply"),
-      (super::REFLECT_DELETE_PROPERTY, "deleteProperty"),
-      (super::REFLECT_HAS, "has"),
-      (super::STRING, "String"),
-      (
-        super::REFLECT_GET_OWN_PROPERTY_DESCRIPTOR,
-        "getOwnPropertyDescriptor",
-      ),
-      (super::DESCRIPTOR_VALUE, "value"),
-      (super::WEAK_MAP, "WeakMap"),
-      (super::REFLECT_GET_PROTOTYPE_OF, "getPrototypeOf"),
-    ]
-  }
-
-  /// The array methods.
-  fn array_methods() -> Pairs {
-    &[
-      (super::ARRAY_INDEX_OF, "indexOf"),
-      (super::ARRAY_MAP, "map"),
-      (super::ARRAY_PUSH, "push"),
-      (super::ARRAY_SPLICE, "splice"),
-      (super::FOR_EACH, "forEach"),
-    ]
-  }
-
-  /// The six groups of the members added after the first five.
-  fn groups() -> [Pairs; 6] {
-    [
-      page_and_elements(),
-      window_css_and_observers(),
-      geometry_and_animation(),
-      chrome_extension(),
-      language_built_ins(),
-      array_methods(),
-    ]
-  }
-
-  /// Every member const's value: the first five, then each group's.
+  /// Every spelling in the production capability table.
   fn every_spelling() -> std::vec::Vec<&'static str> {
-    let mut all = std::vec![
-      super::ADD_EVENT_LISTENER,
-      super::GET_ELEMENT_BY_ID,
-      super::FETCH,
-      super::SET_TIMEOUT,
-      super::CLEAR_TIMEOUT,
-    ];
-    for group in groups() {
-      all.extend(group.iter().map(|pair| pair.0));
-    }
-    all
+    crate::domain::environment::capability::Capability::ALL
+      .into_iter()
+      .flat_map(|capability| {
+        crate::domain::environment::capability_members::capability_members(capability)
+          .iter()
+          .copied()
+      })
+      .collect()
   }
 
   #[test]
   fn each_new_member_is_spelled_as_the_platform_spells_it() {
-    // Test: each of the 95 added consts equals the spelling written beside it, character for
-    // character, in the DOM, `chrome`, geometry and language groups.
-    // Justification: a wrong letter prints a page that calls a member that does not exist, and the
-    // pair in the group names which const is wrong; no other test says so.
-    for group in groups() {
-      for (name, platform) in group {
-        std::assert_eq!(name, platform);
-      }
+    // Test: each added const equals the platform spelling written beside it.
+    // Justification: a typo in a const would send the printed program to a different member.
+    for (name, platform) in ADDED_SPELLINGS {
+      std::assert_eq!(name, platform);
     }
   }
 
@@ -619,15 +566,25 @@ mod tests {
 
   #[test]
   fn the_groups_cover_every_const_in_this_file() {
-    // Test: the number of `pub const` lines in this file equals the number of spellings the groups
-    // hold.
-    // Justification: the pin, the acceptance and the uniqueness tests read the groups, so a const
-    // left out of every group would escape all three; counting this file's declarations closes it.
+    // Test: every declaration contributes one table entry, and the independent pins cover exactly those entries.
+    // Justification: an omitted pin or a duplicate in place of a missing spelling must fail even if the counts agree.
     let declared = include_str!("host_member.rs")
       .lines()
       .filter(|line| line.starts_with("pub const "))
       .count();
-    std::assert_eq!(declared, every_spelling().len());
+    let mut all = every_spelling();
+    std::assert_eq!(declared, all.len());
+    let mut pinned = std::vec![
+      super::ADD_EVENT_LISTENER,
+      super::GET_ELEMENT_BY_ID,
+      super::FETCH,
+      super::SET_TIMEOUT,
+      super::CLEAR_TIMEOUT,
+    ];
+    pinned.extend(ADDED_SPELLINGS.iter().map(|&(name, _)| name));
+    pinned.sort_unstable();
+    all.sort_unstable();
+    std::assert_eq!(all, pinned);
   }
 
   #[test]
@@ -655,5 +612,20 @@ mod tests {
     // Justification: a code-execution member is not production API and is withheld on purpose; this
     // keeps a later edit from adding it as one more member const.
     std::assert!(!every_spelling().contains(&"eval"));
+  }
+
+  #[test]
+  fn every_host_member_resolves_to_its_listed_capability() {
+    // Test: look up every name in each capability's list and require that capability back.
+    // Justification: the audit uses the reverse lookup. A missing entry would skip the profile check for that name.
+    for capability in crate::domain::environment::capability::Capability::ALL {
+      for name in crate::domain::environment::capability_members::capability_members(capability) {
+        std::assert_eq!(
+          crate::domain::environment::capability_members::capability_of(name),
+          std::option::Option::Some(capability),
+          "{name}",
+        );
+      }
+    }
   }
 }
