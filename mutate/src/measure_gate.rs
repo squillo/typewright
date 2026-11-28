@@ -2,13 +2,14 @@
 //!
 //! The roots it compiles (`measure_roots`), the data directories it reads (the environment variables `Gate.reads`
 //! names, each hashed by CONTENT, never by path, so a corpus copied elsewhere is the same input), the orchestrator's
-//! identity, the toolchain as seen from the gate's root, the judge's flags, and the ambient `CARGO*`/`RUST*`
-//! environment. A gate that declares a data directory the run did not give is a refusal: hashing "nothing" for it
-//! would key the gate as if the data did not matter.
+//! identity, the toolchain as seen from the gate's root, the judge's flags and its first stage, and the ambient
+//! `CARGO*`/`RUST*` environment. A gate that declares a data directory the run did not give is a refusal: hashing
+//! "nothing" for it would key the gate as if the data did not matter.
 //!
 //! Revision History
 //! - 2026-10-28T11:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
 //! - 2026-10-28T18:10:00Z @AI(PRD-875-EXT P14 phase 4): an explicit judge variable that is not a declared data directory is now part of the key BY VALUE (found while writing the test for an `EXPECTED` mutant: the runner never put such a variable in the key, so a caller giving one would have keyed the gate as if it did not matter; `run_gates` only ever passes data directories, so no stored key changes).
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the judge's first stage (`Gate.first`) is part of the base.
 
 /// Measures `gate` under `settings`, with `judge_environment` the variables the judge will be given.
 pub fn measure_gate(
@@ -36,6 +37,8 @@ pub fn measure_gate(
   let toolchain = crate::read_toolchain::read_toolchain(&settings.repository.join(gate.root))?;
   let flags: std::vec::Vec<std::string::String> =
     gate.flags.iter().map(|flag| flag.to_string()).collect();
+  let first: std::vec::Vec<std::string::String> =
+    gate.first.iter().map(|flag| flag.to_string()).collect();
   // The ambient `CARGO*`/`RUST*` variables, plus every explicit judge variable that is NOT a declared data directory
   // (those are keyed by content above, never by their machine-specific path): an explicit variable can change what
   // the judge runs, so it is part of the question by value.
@@ -57,6 +60,7 @@ pub fn measure_gate(
     toolchain: &toolchain,
     flags: &flags,
     environment: &environment,
+    first: &first,
   });
   std::result::Result::Ok(crate::measured_gate::MeasuredGate { roots, base })
 }
@@ -83,6 +87,7 @@ mod tests {
       lane: crate::lane::Lane::B,
       compiles: &["r"],
       reads,
+      first: &[],
     }
   }
 
@@ -211,6 +216,7 @@ mod tests {
       toolchain: &toolchain,
       flags: &flags,
       environment: &settings.environment,
+      first: &[],
     });
     let measured = super::measure_gate(&settings, &gate(&[]), &[])
       .unwrap_or_else(|error| std::panic!("{error}"));
@@ -231,5 +237,29 @@ mod tests {
     std::assert_ne!(none, one);
     std::assert_ne!(one, base(&dir, b"i", &[], &given("2")));
     std::assert_eq!(one, base(&dir, b"i", &[], &given("1")));
+  }
+
+  #[test]
+  fn a_first_stage_is_part_of_the_base() {
+    // Test: a gate with the flags `--lib --test x` and no first stage, and the same gate with the first stage `--lib`,
+    // have different bases; measuring the staged gate twice gives the same base.
+    // Justification: `Gate.first` reaches the key only through here; a base that left it out would serve a verdict
+    // the one-stage judge gave to the two-stage one, and the reverse.
+    let dir = repository("first");
+    let one = crate::gate::Gate {
+      flags: &["--lib", "--test", "x"],
+      ..gate(&[])
+    };
+    let staged = crate::gate::Gate {
+      first: &["--lib"],
+      ..one
+    };
+    let measure = |subject: &crate::gate::Gate| {
+      super::measure_gate(&settings(&dir, b"i"), subject, &[])
+        .unwrap_or_else(|error| std::panic!("{error}"))
+        .base
+    };
+    std::assert_ne!(measure(&one), measure(&staged));
+    std::assert_eq!(measure(&staged), measure(&staged));
   }
 }

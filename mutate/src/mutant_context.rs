@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-10-26T08:45:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): `first`, the judge's first stage, appended last.
 
 /// Everything `run_mutant` needs besides the row.
 #[derive(Debug, Clone, Copy)]
@@ -18,4 +19,6 @@ pub struct MutantContext<'a> {
   pub timeout: std::time::Duration,
   /// The recovery journal's directory.
   pub journal: &'a std::path::Path,
+  /// The judge's first stage (`Gate.first`), run before `flags`; empty means one stage.
+  pub first: &'a [std::string::String],
 }

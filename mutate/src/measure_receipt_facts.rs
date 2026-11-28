@@ -22,6 +22,7 @@
 //! - 2026-11-06T19:49:36Z @AI(PRD-875-EXT P14 phase 5, lane L3): NEW.
 //! - 2026-11-06T20:49:58Z @AI(PRD-875-EXT P14 phase 5, lane L11-U): test that a toolchain that cannot be read is a Measure problem naming the toolchain.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): a gate that reads `TYPEWRIGHT_ROOT` is measured on the receipt's own snapshot of `DOM_GEN_ROOT`'s paths (its content hash equals the runner's), each gate gets only the variables it declares, and a failed snapshot is a `Measure` problem naming the gate that reads it; a test, appended LAST.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
 
 /// The directory below the repository that holds the mutant lists.
 const SCRIPTS: &str = "scripts";
@@ -228,6 +229,7 @@ mod tests {
       lane: crate::lane::Lane::B,
       compiles,
       reads,
+      first: &[],
     }
   }
 

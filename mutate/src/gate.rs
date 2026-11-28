@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-10-26T05:05:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
 //! - 2026-10-28T00:10:00Z @AI(PRD-875-EXT P14 phase 3): `reads`, the data directories a judge reads (the oracle's corpora), which `compiles` cannot cover.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): `first`, the judge's first stage (`staged_judge`), appended last.
 
 /// A gate: a mutant list, the cargo root it is judged in, and the judge.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -25,4 +26,12 @@ pub struct Gate {
   /// are given). The key covers what those directories hold, because a tree hash over `compiles` cannot see it.
   /// A scan test (`tests/parity_reads.rs`) fails if a judged source reads a variable that is not declared here.
   pub reads: &'static [&'static str],
+  /// The judge's FIRST STAGE: the complete arguments to `cargo test` of a run made before `flags`; empty means the
+  /// judge has one stage. When that run names a failing test it is the row's verdict and `flags` never runs; anything
+  /// else (a pass, a crash, a time-out, a compile error) hands the row to `flags`, unchanged (`staged_judge`). A first
+  /// stage is its judge's flags with every `--test NAME` pair taken out (its `--lib` under the judge's own features and
+  /// test arguments; a test in `gates.rs` checks), which `flags` builds the same way and runs first, stopping after it
+  /// when it fails, so a kill here names exactly the tests `flags` would. The bash tool judges in one stage, and
+  /// `--list` does not show this.
+  pub first: &'static [&'static str],
 }

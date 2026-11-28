@@ -15,6 +15,7 @@
 //! Revision History
 //! - 2026-10-28T11:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
 //! - 2026-10-28T15:10:00Z @AI(PRD-875-EXT P14 phase 4): reports `GateEvent`s instead of lines.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): every mutant is given the gate's first stage; the baseline still runs the full judge alone.
 
 /// Runs `gate` under `settings`; `judge_environment` is what the judge is given beyond the ambient environment.
 pub fn run_gate(
@@ -57,6 +58,8 @@ pub fn run_gate(
   }
   let flags: std::vec::Vec<std::string::String> =
     gate.flags.iter().map(|flag| flag.to_string()).collect();
+  let first: std::vec::Vec<std::string::String> =
+    gate.first.iter().map(|flag| flag.to_string()).collect();
   let directory = settings.repository.join(gate.root);
   if parts.to_run.is_empty() && picked.is_empty() {
     sink(&crate::gate_event::GateEvent::BaselineSkipped);
@@ -80,6 +83,7 @@ pub fn run_gate(
       environment: judge_environment,
       timeout: settings.timeout,
       journal: &settings.journal,
+      first: &first,
     },
   };
   let mut outcomes: std::vec::Vec<(std::string::String, crate::row_outcome::RowOutcome)> =

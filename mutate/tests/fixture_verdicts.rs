@@ -22,6 +22,7 @@
 //! - 2026-10-26T09:30:00Z @AI(PRD-875-EXT P14 phase 2): runs on a COPY of the fixture, never the tracked one (found while planning the mutation gate: a mutant that breaks the restore would have corrupted the baseline of every later mutant).
 //! - 2026-10-26T10:15:00Z @AI(PRD-875-EXT P14 phase 2): the environment row (the judge's environment reaches the tests through `run_mutant`).
 //! - 2026-10-26T12:35:00Z @AI(PRD-875-EXT P14 phase 2): the leftover-process check matches this run's scratch path, not the bare name `mutate_fixture`.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the two contexts have no first stage (`first`); every expectation is unchanged.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -109,6 +110,7 @@ fn every_kind_of_mutant_gets_its_verdict_and_the_fixture_is_restored_after_each(
       environment: &[],
       timeout,
       journal: &journal,
+      first: &[],
     };
     let verdict = typewright_mutate::run_mutant::run_mutant(&context, row)?;
     // The property that matters most, checked after EVERY row, passing or not.
@@ -177,6 +179,7 @@ fn every_kind_of_mutant_gets_its_verdict_and_the_fixture_is_restored_after_each(
     environment: &environment,
     timeout: ORDINARY,
     journal: &journal,
+    first: &[],
   };
   std::assert_eq!(
     typewright_mutate::run_mutant::run_mutant(&context, survivor)?,

@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T13:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
 
 /// The problem lines for the rows of `gates`' lists.
 pub fn preflight_problems(
@@ -55,6 +56,7 @@ mod tests {
       lane: crate::lane::Lane::B,
       compiles: &["."],
       reads: &[],
+      first: &[],
     }
   }
 

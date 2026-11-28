@@ -15,6 +15,7 @@
 //! Revision History
 //! - 2026-10-28T12:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
 //! - 2026-10-28T15:20:00Z @AI(PRD-875-EXT P14 phase 4): the gate reports `GateEvent`s; the helpers render them with `render_event` and every assertion on the text is unchanged.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): `GATE` has no first stage; one test, appended last, of a gate with one.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -30,6 +31,7 @@ const GATE: typewright_mutate::gate::Gate = typewright_mutate::gate::Gate {
   lane: typewright_mutate::lane::Lane::B,
   compiles: &["fixture"],
   reads: &[],
+  first: &[],
 };
 
 /// One list row: all four edit the code occurrence (the third) of `x * 2`.
@@ -665,5 +667,37 @@ fn the_journal_is_written_where_the_settings_say_and_a_journal_that_cannot_be_wr
     std::fs::read(repository.join("fixture/src/lib.rs"))?,
     std::fs::read(tracked)?
   );
+  Ok(())
+}
+
+#[test]
+fn every_mutant_is_judged_through_the_gates_first_stage_and_the_baseline_runs_only_the_full_judge()
+-> Result<(), Failure> {
+  // Test: a gate whose judge is the fixture's whole suite and whose first stage is `--lib --features fail`, a stage that
+  // is NOT its judge's own (no gate in `GATES` may have one): the baseline passes, because it runs the full judge alone;
+  // the survivor S1 reads KILLED by `tests::fails_on_purpose`, the first stage's own failing test; the gate passes; the
+  // fixture is restored.
+  // Justification: `run_gate` must hand every mutant the gate's first stage. With one stage S1 survives, so a runner that
+  // dropped the stage anywhere on the way to `staged_judge` would read SURVIVED here. It also shows why `gates.rs`
+  // requires a first stage to be its judge's `--lib` under the judge's features: the baseline cannot see a first stage
+  // that fails on its own.
+  let staged = typewright_mutate::gate::Gate {
+    first: &["--lib", "--features", "fail"],
+    ..GATE
+  };
+  let (repository, settings) = setup("first-stage", &row("S1-survives", "x + 2"))?;
+  let (exit, lines) = run(&settings, &staged)?;
+  std::assert_eq!(exit, Exit::Ok, "{lines:#?}");
+  std::assert!(
+    has(&lines, "baseline: the unmutated tree passes its judge"),
+    "{lines:#?}"
+  );
+  std::assert!(
+    lines.iter().any(|line| line.starts_with("KILLED")
+      && line.contains("S1-survives")
+      && line.contains("tests::fails_on_purpose")),
+    "{lines:#?}"
+  );
+  untouched(&repository, &settings)?;
   Ok(())
 }

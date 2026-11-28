@@ -800,3 +800,20 @@ RLN05-a-gate-is-given-every-variable	mutate/src/run_lane.rs	.filter(|(name, _)| 
 RLN06-a-gate-is-given-no-variable	mutate/src/run_lane.rs	.filter(|(name, _)| gate.reads.contains(&name.as_str()))	.filter(|_| false)	1	-
 MRF10-the-receipt-takes-no-crate-snapshot	mutate/src/measure_receipt_facts.rs	.find(|gate| gate.reads.contains(&crate::dom_gen_root::DOM_GEN_ROOT.0));	.find(|_| false);	1	-
 MRF11-a-snapshot-error-names-the-list	mutate/src/measure_receipt_facts.rs	gate: reader.name.to_string(),	gate: reader.list.to_string(),	1	-
+# --- SPD-3 (the two-stage judge, Scott's ruling "Two-stage judge"): the first stage, its key and its table check. Same judge as PHASE 4. ---
+SJ01-the-first-stage-never-runs	mutate/src/staged_judge.rs	if !first.is_empty() {	if false {	1	-
+SJ02-a-judge-without-a-first-stage-runs-an-empty-one	mutate/src/staged_judge.rs	if !first.is_empty() {	if true {	1	-
+SJ03-a-first-stage-pass-settles-the-row	mutate/src/staged_judge.rs	if let crate::judged::Judged::Failed { .. } =	if let crate::judged::Judged::Passed =	1	-
+SJ04-the-first-stage-runs-the-full-judge	mutate/src/staged_judge.rs	judge_arguments(first)	judge_arguments(flags)	1	-
+SJ05-a-timed-out-first-stage-is-read-as-finished	mutate/src/staged_judge.rs	stage.timed_out	false	1	-
+SJ06-the-full-judge-runs-the-first-stage	mutate/src/staged_judge.rs	run(&crate::judge_arguments::judge_arguments(flags))	run(&crate::judge_arguments::judge_arguments(first))	1	-
+RM06-the-first-stage-is-not-given	mutate/src/run_mutant.rs	context.first,	&[],	1	-
+RGT15-the-mutants-get-no-first-stage	mutate/src/run_gate.rs	first: &first,	first: &[],	1	-
+MGT10-the-first-stage-is-not-in-the-base	mutate/src/measure_gate.rs	first: &first,	first: &[],	1	-
+GB14-the-first-stage-is-not-keyed	mutate/src/gate_base.rs	.chain(stage)	.chain(std::iter::empty())	1	-
+GB15-the-first-stage-count-is-zero	mutate/src/gate_base.rs	number(inputs.first.len())	number(0)	1	-
+GB16-the-first-stage-marker-is-empty	mutate/src/gate_base.rs	[text(FIRST),	[text(""),	1	-
+GB17-a-gate-without-a-first-stage-is-keyed-as-staged	mutate/src/gate_base.rs	if inputs.first.is_empty() {	if false {	1	-
+GT09-the-syntax-first-stage-drops-its-features	mutate/src/gates.rs	"--all-features",	"--no-default-features",	2	-
+GT10-the-printer-first-stage-runs-a-module-its-judge-skips	mutate/src/gates.rs	"typed_compile_fail::",	"typed_compile_fail::x",	7	-
+GT11-dom-gen-has-no-first-stage	mutate/src/gates.rs	first: &["--lib"],	first: &[],	5	-

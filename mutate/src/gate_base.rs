@@ -6,12 +6,18 @@
 //! produce the same bytes. Roots, data and environment are sorted by name
 //! first: the order a caller happened to list them in is not an input. FLAGS keep their order, which is.
 //!
+//! A judge with a FIRST STAGE (`GateInputs.first`) has it right after its flags: the word `first-stage`, the stage's
+//! count, its flags. The field in that place is otherwise the environment's count, a decimal number, which that word
+//! never is, so a staged key and a one-stage key cannot be the same bytes, and a gate with no first stage keeps every
+//! byte of the layout it had (still `v1`).
+//!
 //! NOTHING TIME-DERIVED and nothing machine-specific beyond the toolchain text is in the key: a clock field would
 //! make the hit rate structurally zero (SQUILLO_BOOK ch15 §235, second instance), and a machine-specific one would
 //! make a verdict measured on the M1 useless here.
 //!
 //! Revision History
 //! - 2026-10-27T23:20:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the first stage, after the flags and only when there is one; a test pins its bytes, and the `v1` pin is unchanged.
 
 /// Names the key's layout. Changing the layout means changing this to `v2`, which discards every cached kill.
 const TAG: &str = "typewright-mutate/key/v1/gate";
@@ -26,6 +32,14 @@ pub fn gate_base(inputs: &crate::gate_inputs::GateInputs) -> crate::key::Key {
   data.sort();
   let mut environment = inputs.environment.to_vec();
   environment.sort();
+  let stage: std::vec::Vec<std::vec::Vec<u8>> = if inputs.first.is_empty() {
+    std::vec::Vec::new()
+  } else {
+    [text(FIRST), number(inputs.first.len())]
+      .into_iter()
+      .chain(inputs.first.iter().map(|flag| text(flag)))
+      .collect()
+  };
   let fields: std::vec::Vec<std::vec::Vec<u8>> = [
     text(TAG),
     text(inputs.toolchain),
@@ -34,6 +48,7 @@ pub fn gate_base(inputs: &crate::gate_inputs::GateInputs) -> crate::key::Key {
   ]
   .into_iter()
   .chain(inputs.flags.iter().map(|flag| text(flag)))
+  .chain(stage)
   .chain([number(environment.len())])
   .chain(
     environment
@@ -55,6 +70,10 @@ pub fn gate_base(inputs: &crate::gate_inputs::GateInputs) -> crate::key::Key {
   let views: std::vec::Vec<&[u8]> = fields.iter().map(|field| field.as_slice()).collect();
   crate::key::Key::of(&crate::encode_fields::encode_fields(&views))
 }
+
+/// Opens a judge's first stage in the key, right after its flags. The field there is otherwise the environment's
+/// count, a decimal number, which this word never is, so a staged key and a one-stage key cannot be the same bytes.
+const FIRST: &str = "first-stage";
 
 #[cfg(test)]
 mod tests {
@@ -87,6 +106,7 @@ mod tests {
       toolchain,
       flags,
       environment,
+      first: &[],
     })
   }
 
@@ -120,6 +140,7 @@ mod tests {
       toolchain: "tc",
       flags: &flags,
       environment: &environment,
+      first: &[],
     });
     std::assert_eq!(
       made.as_str(),
@@ -292,6 +313,51 @@ mod tests {
     std::assert_ne!(
       base(&none, &none, "i", "ab", &strings(&["c"]), &no_env),
       base(&none, &none, "i", "a", &strings(&["bc"]), &no_env)
+    );
+  }
+
+  #[test]
+  fn a_first_stage_is_in_the_key_and_a_gate_without_one_keeps_its_v1_bytes() {
+    // Test: the pinned test's inputs with the flags `--lib --test t` and the first stage `--lib` give the key
+    // `d4b2d1d9...4965e`, computed OUTSIDE this crate as that test's was (`printf`, an 8-byte big-endian length and the
+    // bytes for each of the sixteen fields in order: tag, toolchain, instrument, `3`, the three flags, `first-stage`,
+    // `1`, `--lib`, `1`, `E`, `v`, `1`, `r`, the root hash; then `shasum -a 256`). With no first stage and the flag
+    // `--lib` the same inputs give the pinned v1 key. A first stage changes the key, another first stage changes it
+    // again, and moving a flag between the judge and its first stage changes it.
+    // Justification: the gate table is not part of the instrument because it reaches the key BY VALUE, so the first
+    // stage must be in the key, or a verdict of one judge would be served to another. The v1 bytes are kept exactly, so
+    // no gate without a first stage re-keys by layout.
+    let roots = [pair("r", "1")];
+    let instrument = key("2");
+    let environment = [("E".to_string(), "v".to_string())];
+    let made = |flags: &[&str], first: &[&str]| {
+      super::gate_base(&crate::gate_inputs::GateInputs {
+        roots: &roots,
+        data: &[],
+        instrument: &instrument,
+        toolchain: "tc",
+        flags: &strings(flags),
+        environment: &environment,
+        first: &strings(first),
+      })
+    };
+    std::assert_eq!(
+      made(&["--lib", "--test", "t"], &["--lib"]).as_str(),
+      "d4b2d1d951081ab1208348237e381d84def5cb9d7f9c293e1d5c690b67d4965e"
+    );
+    std::assert_eq!(
+      made(&["--lib"], &[]).as_str(),
+      "e19c44af54725751ae57275c233a9e72aacdce4aea9e135c22a3ac1a3d25f877"
+    );
+    let staged = made(&["--lib", "--test", "t"], &["--lib"]);
+    std::assert_ne!(made(&["--lib", "--test", "t"], &[]), staged);
+    std::assert_ne!(
+      made(&["--lib", "--test", "t"], &["--all-features", "--lib"]),
+      staged
+    );
+    std::assert_ne!(
+      made(&["--lib", "--test"], &["t"]),
+      made(&["--lib"], &["--test", "t"])
     );
   }
 }

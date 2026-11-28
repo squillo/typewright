@@ -67,6 +67,7 @@
 //! - 2026-11-06T20:00:51Z @AI(PRD-875-EXT P14 phase 5): the mutation receipt (26 modules, see PHASE 5 above); no dependency added.
 //! - 2026-11-15T00:04:00Z @AI(PRD-875-EXT audit): `#![forbid(unsafe_code)]`, as the generator and the harness already carry.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): `dom_gen_root`, appended LAST.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): `staged_judge`, the judge's first stage then the full judge, appended last; no dependency added.
 
 #![forbid(unsafe_code)]
 
@@ -225,3 +226,5 @@ pub mod unix_now;
 pub mod verdict;
 // Gate speed SPD-2, appended LAST: the `dom-gen` gate's data, the crate files its tests read.
 pub mod dom_gen_root;
+// Appended LAST (SPD-3, Scott's ruling "Two-stage judge"): a judge's first stage, then the full judge.
+pub mod staged_judge;

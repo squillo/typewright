@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-10-28T16:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): two tests, appended LAST, of a lane-A gate that reads the crate root (`TYPEWRIGHT_ROOT`): it is given a snapshot of exactly the dom-gen paths and no other gate's variable, and a run of it alone regenerates no corpus. No existing test changed.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -23,6 +24,7 @@ const B: typewright_mutate::gate::Gate = typewright_mutate::gate::Gate {
   lane: typewright_mutate::lane::Lane::B,
   compiles: &["fixture"],
   reads: &[],
+  first: &[],
 };
 const A: typewright_mutate::gate::Gate = typewright_mutate::gate::Gate {
   name: "fixture2",
@@ -32,6 +34,7 @@ const A: typewright_mutate::gate::Gate = typewright_mutate::gate::Gate {
   lane: typewright_mutate::lane::Lane::A,
   compiles: &["fixture2"],
   reads: &[],
+  first: &[],
 };
 const B2: typewright_mutate::gate::Gate = typewright_mutate::gate::Gate {
   lane: typewright_mutate::lane::Lane::B,

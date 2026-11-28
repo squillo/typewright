@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-27T23:20:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): `first`, the judge's first stage, appended last.
 
 /// The inputs of one gate's judge, already measured.
 #[derive(Debug, Clone, Copy)]
@@ -25,4 +26,7 @@ pub struct GateInputs<'a> {
   /// The environment that can change what the judge builds or runs, by value (`ambient_environment` plus any
   /// explicit variable that is not a data directory).
   pub environment: &'a [(std::string::String, std::string::String)],
+  /// The judge's first stage (`Gate.first`), in order; empty for a judge with one stage. A first stage can settle a
+  /// row on its own, so it is part of the question.
+  pub first: &'a [std::string::String],
 }

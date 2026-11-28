@@ -6,14 +6,16 @@
 //!    (The shipped `mutate.sh` caught only the second; a comment or test occurrence was caught only by the
 //!    separate pre-flight. Refusing all three here means no path can run a mutant that tests nothing.)
 //! 2. the edit goes through `AppliedEdit`, journalled first;
-//! 3. the judge runs; its result is KEPT as a `Result` and the file is restored BEFORE that result is looked at,
-//!    so an error from the judge can never leave a mutation behind;
+//! 3. the judge runs (`staged_judge`: the gate's first stage when it has one, then the full judge unless that stage
+//!    named a failing test); its result is KEPT as a `Result` and the file is restored BEFORE that result is looked
+//!    at, so an error from either stage can never leave a mutation behind;
 //! 4. the restore is verified (`AppliedEdit::restore`), and a failure there is an error, not a verdict;
 //! 5. only then is the run classified and the verdict decided.
 //!
 //! Revision History
 //! - 2026-10-26T08:45:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
 //! - 2026-10-28T09:40:00Z @AI(PRD-875-EXT P14 phase 4): a row's `file` must be a plain path below the repository (`list_file_path`); an absolute path or a `..` is `NotApplied` and nothing is read or edited (plan section 8: a list cannot make the tool edit `~/.ssh`).
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the judge runs through `staged_judge`.
 
 /// Runs `row` in `context` and returns its verdict.
 pub fn run_mutant(
@@ -70,13 +72,15 @@ pub fn run_mutant(
     ));
   };
   let edit = crate::applied_edit::AppliedEdit::apply(context.journal, &path, &mutated)?;
-  let run = crate::run_command::run_command(
-    "cargo",
-    &crate::judge_arguments::judge_arguments(context.flags),
-    context.directory,
-    context.environment,
-    context.timeout,
-  );
+  let run = crate::staged_judge::staged_judge(context.first, context.flags, |arguments| {
+    crate::run_command::run_command(
+      "cargo",
+      arguments,
+      context.directory,
+      context.environment,
+      context.timeout,
+    )
+  });
   edit.restore()?;
   let run = run?;
   let judged = crate::classify_judge::classify_judge(run.exit_code, run.timed_out, &run.output);
@@ -121,6 +125,7 @@ mod tests {
       environment: &[],
       timeout: std::time::Duration::from_secs(5),
       journal: &journal,
+      first: &[],
     };
     for file in [outside.display().to_string(), "../outside.rs".to_string()] {
       match super::run_mutant(&context, &row(&file)) {

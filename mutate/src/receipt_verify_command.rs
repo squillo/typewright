@@ -17,6 +17,7 @@
 //! Revision History
 //! - 2026-11-06T19:47:18Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L6).
 //! - 2026-11-06T20:49:41Z @AI(PRD-875-EXT P14 phase 5, lane L11-T): one test no row could be killed by before: a second measurement that fails ends the verb with that failure's own exit and words and no receipt line.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
 
 /// Said after a base mismatch: a base also covers the ambient environment, which no edit explains.
 const AMBIENT_HINT: &str = "a gate's base also covers the ambient CARGO* and RUST* environment variables (RUSTFLAGS and the like, by value): if no source changed, run the check under the same variables the receipt was written under";
@@ -137,6 +138,7 @@ mod tests {
       lane: crate::lane::Lane::B,
       compiles: &["fixture"],
       reads: &[],
+      first: &[],
     }
   }
 
@@ -149,6 +151,7 @@ mod tests {
       lane: crate::lane::Lane::B,
       compiles: &["mutate"],
       reads: &[],
+      first: &[],
     }
   }
 

@@ -3,6 +3,8 @@
 //! The first six columns are `mutate-all.sh`'s `GATES` table verbatim (name, list, root, judge flags, lane); a
 //! parity test (`tests/parity_gates.rs`) compares them with the bash tool's own `--list` output, so the two
 //! cannot drift while both exist. The seventh, `compiles`, is new: the roots the judge builds.
+//! `first` is the runner's own too: a judge's first stage (`staged_judge`). The bash tool has no stages, so it judges
+//! every gate in one, and `--list` does not show it.
 //!
 //! Revision History
 //! - 2026-10-26T05:05:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
@@ -15,6 +17,7 @@
 //! - 2026-11-21T01:28:29Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`, the freshness test of the generated lib tables (`mutate-all.sh` carries the same row).
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the `digest`, `sink`, `syntax` and `printer` judges name the crate's one test binary, `suite`, and skip three of its modules; each judge runs every test it ran before, and more (`mutate-all.sh` carries the same rows).
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the `dom-gen` gate is lane A, compiles only `dom-gen` and reads `TYPEWRIGHT_ROOT`, the runner's private snapshot of the crate files its tests read (`DOM_GEN_ROOT`, in its own file, `dom_gen_root.rs`); `mutate-all.sh` carries the lane letter. The lane test, renamed, expects the oracle and `dom-gen` in lane A and `dom-gen` to read `TYPEWRIGHT_ROOT` and compile `dom-gen` alone: three expectations changed under the ruling.
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the `first` column, appended last. sink, syntax, printer, sink-host, selectors, nodelist, fetch and dom-gen judge each row with their judge's flags less its `--test` pairs first (its library tests, under its features and test arguments; a library test was the first killer of most of their rows); the others, and `mutate` (judged by the bash tool), have none.
 
 /// The roots a harness-built judge compiles: the crate (the harness depends on it by path) and the harness.
 const HARNESS: &[&str] = &[".", "harness"];
@@ -42,6 +45,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: &["."],
     reads: &[],
+    first: &[],
   },
   crate::gate::Gate {
     name: "host-core",
@@ -51,6 +55,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: &["."],
     reads: &[],
+    first: &[],
   },
   crate::gate::Gate {
     name: "sink",
@@ -71,6 +76,16 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: &["."],
     reads: &[],
+    first: &[
+      "--lib",
+      "--",
+      "--skip",
+      "book_samples::",
+      "--skip",
+      "examples_tour::",
+      "--skip",
+      "typed_compile_fail::",
+    ],
   },
   crate::gate::Gate {
     name: "syntax",
@@ -92,6 +107,17 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: &["."],
     reads: &[],
+    first: &[
+      "--all-features",
+      "--lib",
+      "--",
+      "--skip",
+      "book_samples::",
+      "--skip",
+      "examples_tour::",
+      "--skip",
+      "typed_compile_fail::",
+    ],
   },
   crate::gate::Gate {
     name: "printer",
@@ -113,6 +139,17 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: &["."],
     reads: &[],
+    first: &[
+      "--all-features",
+      "--lib",
+      "--",
+      "--skip",
+      "book_samples::",
+      "--skip",
+      "examples_tour::",
+      "--skip",
+      "typed_compile_fail::",
+    ],
   },
   crate::gate::Gate {
     name: "typed",
@@ -122,6 +159,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
     reads: &[],
+    first: &[],
   },
   crate::gate::Gate {
     name: "harness",
@@ -131,6 +169,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
     reads: &[],
+    first: &[],
   },
   crate::gate::Gate {
     name: "host",
@@ -140,6 +179,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
     reads: &[],
+    first: &[],
   },
   crate::gate::Gate {
     name: "timers",
@@ -149,6 +189,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
     reads: &[],
+    first: &[],
   },
   crate::gate::Gate {
     name: "window",
@@ -158,6 +199,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
     reads: &[],
+    first: &[],
   },
   crate::gate::Gate {
     name: "attributes",
@@ -167,6 +209,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
     reads: &[],
+    first: &[],
   },
   crate::gate::Gate {
     name: "sink-host",
@@ -176,6 +219,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
     reads: &[],
+    first: &["--lib"],
   },
   crate::gate::Gate {
     name: "selectors",
@@ -185,6 +229,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
     reads: &[],
+    first: &["--lib"],
   },
   crate::gate::Gate {
     name: "nodelist",
@@ -194,6 +239,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
     reads: &[],
+    first: &["--lib"],
   },
   crate::gate::Gate {
     name: "tree",
@@ -203,6 +249,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
     reads: &[],
+    first: &[],
   },
   crate::gate::Gate {
     name: "fetch",
@@ -212,6 +259,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: HARNESS,
     reads: &[],
+    first: &["--lib"],
   },
   crate::gate::Gate {
     name: "mutate",
@@ -233,6 +281,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::B,
     compiles: &["mutate"],
     reads: &[],
+    first: &[],
   },
   crate::gate::Gate {
     name: "oracle",
@@ -242,6 +291,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::A,
     compiles: &["oracle"],
     reads: &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"],
+    first: &[],
   },
   // dom-gen (TW-7), added LAST. Its tests read the crate (the hand markers under `src/rust`, `DomInterface`, the
   // generated files, `Cargo.toml` and `.rustfmt.toml`) through `TYPEWRIGHT_ROOT`, which the runner points at a private
@@ -267,6 +317,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
     lane: crate::lane::Lane::A,
     compiles: &["dom-gen"],
     reads: &["TYPEWRIGHT_ROOT"],
+    first: &["--lib"],
   },
 ];
 
@@ -316,5 +367,49 @@ mod tests {
         other => std::panic!("unknown root {other} for {}", gate.name),
       }
     }
+  }
+
+  #[test]
+  fn a_first_stage_is_its_judges_own_library_tests_under_the_judges_features() {
+    // Test: every gate with a first stage has, as that stage, exactly its judge's flags with each `--test NAME` pair
+    // taken out; the stage holds `--lib`, is shorter than the judge, and the judge has no `--no-fail-fast`. The gates
+    // with one are sink, syntax, printer, sink-host, selectors, nodelist, fetch and dom-gen, in table order.
+    // Justification: the two-stage judge gives the one-stage verdict, killers included, only because the first stage is
+    // the library-test binary the full judge builds the same way, runs first and stops after when it fails. A stage
+    // with other features or another target could fail where the full judge passes, and the baseline, which runs only
+    // the full judge, would not see it.
+    for gate in super::GATES.iter().filter(|gate| !gate.first.is_empty()) {
+      let mut library: std::vec::Vec<&str> = std::vec::Vec::new();
+      let mut flags = gate.flags.iter();
+      while let std::option::Option::Some(flag) = flags.next() {
+        if *flag == "--test" {
+          let _ = flags.next();
+        } else {
+          library.push(*flag);
+        }
+      }
+      std::assert_eq!(gate.first, library.as_slice(), "{}", gate.name);
+      std::assert!(gate.first.contains(&"--lib"), "{}", gate.name);
+      std::assert!(gate.first.len() < gate.flags.len(), "{}", gate.name);
+      std::assert!(!gate.flags.contains(&"--no-fail-fast"), "{}", gate.name);
+    }
+    let staged: std::vec::Vec<&str> = super::GATES
+      .iter()
+      .filter(|gate| !gate.first.is_empty())
+      .map(|gate| gate.name)
+      .collect();
+    std::assert_eq!(
+      staged,
+      [
+        "sink",
+        "syntax",
+        "printer",
+        "sink-host",
+        "selectors",
+        "nodelist",
+        "fetch",
+        "dom-gen"
+      ]
+    );
   }
 }

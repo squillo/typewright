@@ -12,6 +12,7 @@
 //!
 //! Revision History
 //! - 2026-11-06T19:48:17Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L2).
+//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
 
 /// The first line of every receipt; the number is the format version (only version 1 exists).
 pub const HEADER: &str = "typewright-mutate receipt v1";
@@ -166,6 +167,7 @@ mod tests {
       lane: crate::lane::Lane::B,
       compiles: &["."],
       reads: &[],
+      first: &[],
     };
     let hex = "a".repeat(64);
     let receipt = Receipt {
