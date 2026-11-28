@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcIceCandidateType {
       RtcIceCandidateType::Srflx => "srflx",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Host, Self::Prflx, Self::Relay, Self::Srflx];
 }

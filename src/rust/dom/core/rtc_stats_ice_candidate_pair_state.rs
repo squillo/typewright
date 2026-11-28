@@ -52,4 +52,12 @@ impl crate::rust::literal_enum::LiteralEnum for RtcStatsIceCandidatePairState {
       RtcStatsIceCandidatePairState::Waiting => "waiting",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Failed,
+    Self::Frozen,
+    Self::InProgress,
+    Self::Succeeded,
+    Self::Waiting,
+  ];
 }

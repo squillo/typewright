@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for BitrateMode {
       BitrateMode::Variable => "variable",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Constant, Self::Variable];
 }

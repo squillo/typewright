@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RedEyeReduction {
       RedEyeReduction::Never => "never",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Always, Self::Controllable, Self::Never];
 }

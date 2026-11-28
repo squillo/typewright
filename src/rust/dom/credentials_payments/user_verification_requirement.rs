@@ -47,4 +47,6 @@ impl crate::rust::literal_enum::LiteralEnum for UserVerificationRequirement {
       UserVerificationRequirement::Required => "required",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Discouraged, Self::Preferred, Self::Required];
 }

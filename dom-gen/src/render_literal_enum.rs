@@ -7,12 +7,14 @@
 //!
 //! Revision History
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): NEW.
+//! - 2026-11-28T20:38:53Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): the caller can append generated trait items after the literal texts.
 
 /// The items of the literal type `lib`, whose Rust name is `rust`, with its `literals` in order.
 pub fn render_literal_enum(
   lib: &str,
   rust: &str,
   literals: &[std::string::String],
+  items: &str,
 ) -> std::string::String {
   let variants: std::string::String = literals
     .iter()
@@ -33,7 +35,7 @@ pub fn render_literal_enum(
     })
     .collect();
   std::format!(
-    "\n/// The DOM's `{lib}`: one of its string literals.\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum {rust} {{\n{variants}}}\n\nimpl crate::rust::seal::Seal for {rust} {{}}\n\nimpl crate::rust::ty::Ty for {rust} {{\n  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {{\n    std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(\n      crate::domain::ts_module::lib_type::LibType::{rust},\n    ))\n  }}\n\n  fn widens() -> bool {{\n    true\n  }}\n}}\n\nimpl crate::rust::non_null::NonNull for {rust} {{}}\n\nimpl crate::rust::extends::Extends<crate::rust::ts_string::TsString> for {rust} {{}}\n\nimpl crate::rust::literal_enum::LiteralEnum for {rust} {{\n  fn text(self) -> &'static str {{\n    match self {{\n{arms}    }}\n  }}\n}}\n"
+    "\n/// The DOM's `{lib}`: one of its string literals.\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum {rust} {{\n{variants}}}\n\nimpl crate::rust::seal::Seal for {rust} {{}}\n\nimpl crate::rust::ty::Ty for {rust} {{\n  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {{\n    std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(\n      crate::domain::ts_module::lib_type::LibType::{rust},\n    ))\n  }}\n\n  fn widens() -> bool {{\n    true\n  }}\n}}\n\nimpl crate::rust::non_null::NonNull for {rust} {{}}\n\nimpl crate::rust::extends::Extends<crate::rust::ts_string::TsString> for {rust} {{}}\n\nimpl crate::rust::literal_enum::LiteralEnum for {rust} {{\n  fn text(self) -> &'static str {{\n    match self {{\n{arms}    }}\n  }}\n{items}}}\n"
   )
 }
 
@@ -54,12 +56,22 @@ mod tests {
         &[
           std::string::String::from("1d"),
           std::string::String::from("2d")
-        ]
+        ],
+        ""
       ),
       "\n/// The DOM's `GPUTextureDimension`: one of its string literals.\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum GpuTextureDimension {\n  /// `\"1d\"`.\n  N1d,\n  /// `\"2d\"`.\n  N2d,\n}\n\nimpl crate::rust::seal::Seal for GpuTextureDimension {}\n\nimpl crate::rust::ty::Ty for GpuTextureDimension {\n  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {\n    std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(\n      crate::domain::ts_module::lib_type::LibType::GpuTextureDimension,\n    ))\n  }\n\n  fn widens() -> bool {\n    true\n  }\n}\n\nimpl crate::rust::non_null::NonNull for GpuTextureDimension {}\n\nimpl crate::rust::extends::Extends<crate::rust::ts_string::TsString> for GpuTextureDimension {}\n\nimpl crate::rust::literal_enum::LiteralEnum for GpuTextureDimension {\n  fn text(self) -> &'static str {\n    match self {\n      GpuTextureDimension::N1d => \"1d\",\n      GpuTextureDimension::N2d => \"2d\",\n    }\n  }\n}\n"
     );
-    let quoted = super::render_literal_enum("Q", "Q", &[std::string::String::from("a\"b")]);
+    let quoted = super::render_literal_enum("Q", "Q", &[std::string::String::from("a\"b")], "");
     std::assert!(quoted.contains("  /// `\"a\\\"b\"`.\n  AB,\n"));
     std::assert!(quoted.contains("      Q::AB => \"a\\\"b\",\n"));
+  }
+
+  #[test]
+  fn extra_trait_items_follow_the_text_method_inside_the_impl() {
+    // Test: the last item is the variant table, immediately before the closing brace.
+    // Justification: a table outside the trait impl cannot satisfy LiteralEnum.
+    let items = "\n  const ALL: &'static [Self] = &[Self::On];\n";
+    let rendered = super::render_literal_enum("Mode", "Mode", &["on".into()], items);
+    std::assert!(rendered.ends_with(&std::format!("    }}\n  }}\n{items}}}\n")));
   }
 }

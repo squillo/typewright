@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for ResizeQuality {
       ResizeQuality::Pixelated => "pixelated",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::High, Self::Low, Self::Medium, Self::Pixelated];
 }

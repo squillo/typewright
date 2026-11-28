@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for PaymentShippingType {
       PaymentShippingType::Shipping => "shipping",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Delivery, Self::Pickup, Self::Shipping];
 }

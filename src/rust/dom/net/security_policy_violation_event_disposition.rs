@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for SecurityPolicyViolationEventDisp
       SecurityPolicyViolationEventDisposition::Report => "report",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Enforce, Self::Report];
 }

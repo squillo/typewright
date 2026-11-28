@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RemotePlaybackState {
       RemotePlaybackState::Disconnected => "disconnected",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Connected, Self::Connecting, Self::Disconnected];
 }

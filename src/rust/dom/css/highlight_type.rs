@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for HighlightType {
       HighlightType::SpellingError => "spelling-error",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::GrammarError, Self::Highlight, Self::SpellingError];
 }

@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for ScrollLogicalPosition {
       ScrollLogicalPosition::Start => "start",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Center, Self::End, Self::Nearest, Self::Start];
 }

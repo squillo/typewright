@@ -37,4 +37,6 @@ impl crate::rust::literal_enum::LiteralEnum for WakeLockType {
       WakeLockType::Screen => "screen",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Screen];
 }

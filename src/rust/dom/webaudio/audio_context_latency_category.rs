@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for AudioContextLatencyCategory {
       AudioContextLatencyCategory::Playback => "playback",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Balanced, Self::Interactive, Self::Playback];
 }

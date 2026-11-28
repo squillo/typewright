@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for MediaStreamTrackState {
       MediaStreamTrackState::Live => "live",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Ended, Self::Live];
 }

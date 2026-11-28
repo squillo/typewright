@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for WebTransportCongestionControl {
       WebTransportCongestionControl::Throughput => "throughput",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Default, Self::LowLatency, Self::Throughput];
 }

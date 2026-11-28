@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for MidiPortConnectionState {
       MidiPortConnectionState::Pending => "pending",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Closed, Self::Open, Self::Pending];
 }

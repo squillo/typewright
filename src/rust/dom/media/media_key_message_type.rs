@@ -46,4 +46,11 @@ impl crate::rust::literal_enum::LiteralEnum for MediaKeyMessageType {
       MediaKeyMessageType::LicenseRequest => "license-request",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::IndividualizationRequest,
+    Self::LicenseRelease,
+    Self::LicenseRenewal,
+    Self::LicenseRequest,
+  ];
 }

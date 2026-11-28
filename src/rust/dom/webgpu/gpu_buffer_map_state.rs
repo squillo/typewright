@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuBufferMapState {
       GpuBufferMapState::Unmapped => "unmapped",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Mapped, Self::Pending, Self::Unmapped];
 }

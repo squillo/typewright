@@ -58,4 +58,15 @@ impl crate::rust::literal_enum::LiteralEnum for BiquadFilterType {
       BiquadFilterType::Peaking => "peaking",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Allpass,
+    Self::Bandpass,
+    Self::Highpass,
+    Self::Highshelf,
+    Self::Lowpass,
+    Self::Lowshelf,
+    Self::Notch,
+    Self::Peaking,
+  ];
 }

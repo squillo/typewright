@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for BinaryType {
       BinaryType::Blob => "blob",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Arraybuffer, Self::Blob];
 }

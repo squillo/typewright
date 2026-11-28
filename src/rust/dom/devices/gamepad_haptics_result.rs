@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GamepadHapticsResult {
       GamepadHapticsResult::Preempted => "preempted",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Complete, Self::Preempted];
 }

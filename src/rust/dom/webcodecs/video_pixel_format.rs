@@ -61,4 +61,16 @@ impl crate::rust::literal_enum::LiteralEnum for VideoPixelFormat {
       VideoPixelFormat::Rgbx => "RGBX",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Bgra,
+    Self::Bgrx,
+    Self::I420,
+    Self::I420a,
+    Self::I422,
+    Self::I444,
+    Self::Nv12,
+    Self::Rgba,
+    Self::Rgbx,
+  ];
 }

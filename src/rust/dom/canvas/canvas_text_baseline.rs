@@ -52,4 +52,13 @@ impl crate::rust::literal_enum::LiteralEnum for CanvasTextBaseline {
       CanvasTextBaseline::Top => "top",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Alphabetic,
+    Self::Bottom,
+    Self::Hanging,
+    Self::Ideographic,
+    Self::Middle,
+    Self::Top,
+  ];
 }

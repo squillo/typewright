@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for NavigationHistoryBehavior {
       NavigationHistoryBehavior::Replace => "replace",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Auto, Self::Push, Self::Replace];
 }

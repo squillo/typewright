@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for CompressionFormat {
       CompressionFormat::Gzip => "gzip",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Deflate, Self::DeflateRaw, Self::Gzip];
 }

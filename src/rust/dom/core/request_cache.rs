@@ -52,4 +52,13 @@ impl crate::rust::literal_enum::LiteralEnum for RequestCache {
       RequestCache::Reload => "reload",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Default,
+    Self::ForceCache,
+    Self::NoCache,
+    Self::NoStore,
+    Self::OnlyIfCached,
+    Self::Reload,
+  ];
 }

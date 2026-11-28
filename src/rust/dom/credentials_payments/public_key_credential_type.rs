@@ -38,4 +38,6 @@ impl crate::rust::literal_enum::LiteralEnum for PublicKeyCredentialType {
       PublicKeyCredentialType::PublicKey => "public-key",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::PublicKey];
 }

@@ -61,4 +61,16 @@ impl crate::rust::literal_enum::LiteralEnum for PermissionName {
       PermissionName::StorageAccess => "storage-access",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Camera,
+    Self::Geolocation,
+    Self::Microphone,
+    Self::Midi,
+    Self::Notifications,
+    Self::PersistentStorage,
+    Self::Push,
+    Self::ScreenWakeLock,
+    Self::StorageAccess,
+  ];
 }

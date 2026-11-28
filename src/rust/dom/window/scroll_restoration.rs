@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for ScrollRestoration {
       ScrollRestoration::Manual => "manual",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Auto, Self::Manual];
 }

@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for FontFaceSetLoadStatus {
       FontFaceSetLoadStatus::Loading => "loading",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Loaded, Self::Loading];
 }

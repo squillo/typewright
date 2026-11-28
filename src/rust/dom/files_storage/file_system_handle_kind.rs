@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for FileSystemHandleKind {
       FileSystemHandleKind::File => "file",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Directory, Self::File];
 }

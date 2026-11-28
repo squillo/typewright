@@ -701,3 +701,51 @@ X703-reduce-loses-seed-reads	src/rust/array_of.rs	&[callback.refs(), initial.ref
 X704-item-loses-callback	src/rust/array_of.rs	std::vec![callback.expr().clone()], callback.refs()	std::vec![], callback.refs()	1	-
 X705-item-loses-callback-reads	src/rust/array_of.rs	std::vec![callback.expr().clone()], callback.refs()	std::vec![callback.expr().clone()], &[]	1	-
 X706-void-as-value	src/rust/value_ty.rs	pub trait ValueTy: crate::rust::ty::Ty {}	pub trait ValueTy: crate::rust::ty::Ty {} impl ValueTy for crate::rust::ts_void::TsVoid {}	1	-
+# --- I4 (iteration landing, Scott's ruling "Replace with a match"): Stmt::Match and MatchArms (arms never fall through), their printer, digest and audit arms, and the typed Block::match_literal.
+X707-match-fallback-falls-through	src/domain/ts_module/match_arms.rs	.chain(&mut otherwise)	.chain(otherwise.iter_mut().take(0))	1	-
+X708-match-leaves-late-cases-open	src/domain/ts_module/match_arms.rs	.iter_mut()	.iter_mut().take(1)	1	-
+X709-match-exits-are-reversed	src/domain/ts_module/match_arms.rs	if Self::reaches(body, true, false, false) {	if !Self::reaches(body, true, false, false) {	1	-
+X710-match-continues-its-enclosing-loop	src/domain/ts_module/match_arms.rs	body.push(crate::domain::ts_module::stmt::Stmt::Break);	body.push(crate::domain::ts_module::stmt::Stmt::Continue);	1	-
+X711-match-hides-its-cases	src/domain/ts_module/match_arms.rs	    &self.cases	    &self.cases[..0]	1	-
+X712-match-hides-its-fallback	src/domain/ts_module/match_arms.rs	self.otherwise.as_deref()	self.otherwise.as_deref().filter(|_| false)	1	-
+X713-match-reads-the-body-in-reverse	src/domain/ts_module/match_arms.rs	body.iter().rfold(at_end,	body.iter().fold(at_end,	1	-
+X714-match-return-is-an-ordinary-statement	src/domain/ts_module/match_arms.rs	crate::domain::ts_module::stmt::Stmt::Return(_)	crate::domain::ts_module::stmt::Stmt::Expression(_)	1	-
+X715-match-throw-is-an-ordinary-statement	src/domain/ts_module/match_arms.rs	| crate::domain::ts_module::stmt::Stmt::Throw(_)	| crate::domain::ts_module::stmt::Stmt::Class(_)	1	-
+X716-match-continue-resumes	src/domain/ts_module/match_arms.rs	::stmt::Stmt::Continue => false,	::stmt::Stmt::Continue => next,	1	-
+X717-match-break-resumes	src/domain/ts_module/match_arms.rs	::stmt::Stmt::Break => on_break,	::stmt::Stmt::Break => next,	1	-
+X718-match-ignores-an-inner-block	src/domain/ts_module/match_arms.rs	Self::reaches(inner, next, on_break, may_miss)	next	1	-
+X719-match-true-test-selects-else	src/domain/ts_module/match_arms.rs	) => yes(),	) => no(),	1	-
+X720-match-false-test-selects-then	src/domain/ts_module/match_arms.rs	) => no(),	) => yes(),	1	-
+X721-match-needs-both-paths-to-resume	src/domain/ts_module/match_arms.rs	_ => yes() || no(),	_ => yes() && no(),	1	-
+X722-match-cannot-resume-through-else	src/domain/ts_module/match_arms.rs	alternate.as_deref().unwrap_or_default(),	&[],	1	-
+X723-match-finally-cannot-override	src/domain/ts_module/match_arms.rs	let resumes = Self::reaches(finally, true, false, may_miss);	let resumes = true;	1	-
+X724-match-finally-cannot-break-a-loop	src/domain/ts_module/match_arms.rs	on_break && Self::reaches(finally, false, true, may_miss)	false	1	-
+X725-match-ignores-the-try-body	src/domain/ts_module/match_arms.rs	Self::reaches(block, next, on_break, may_miss)	false	1	-
+X726-match-ignores-a-catch	src/domain/ts_module/match_arms.rs	.is_some_and(|clause| Self::reaches(&clause.body, next, on_break, may_miss))	.is_some_and(|_| false)	1	-
+X727-match-a-loop-always-completes	src/domain/ts_module/match_arms.rs	next && Self::reaches(body, false, true, may_miss)	next	1	-
+X728-match-forgets-a-switch-default	src/domain/ts_module/match_arms.rs	Self::switch_completes(cases, default.as_deref(), may_miss)	Self::switch_completes(cases, None, may_miss)	1	-
+X729-match-forgets-a-nested-match-default	src/domain/ts_module/match_arms.rs	Self::switch_completes(arms.cases(), arms.otherwise(), may_miss)	Self::switch_completes(arms.cases(), None, may_miss)	1	-
+X730-match-no-case-cannot-miss	src/domain/ts_module/match_arms.rs	(may_miss && default.is_none())	false	1	-
+X731-match-ignores-an-inner-case-break	src/domain/ts_module/match_arms.rs	.any(|case| Self::reaches(&case.body, false, true, may_miss))	.any(|_| false)	1	-
+X732-match-printer-drops-the-cases	src/domain/ts_module/stmt_printer.rs	print_switch(writer, subject, arms.cases(), arms.otherwise(), projection)	print_switch(writer, subject, &[], arms.otherwise(), projection)	1	-
+X733-match-digest-drops-the-fallback	tests/corpus/digest.rs	switch_digest(subject, arms.cases(), arms.otherwise(), typed, out)	switch_digest(subject, arms.cases(), None, typed, out)	1	-
+X734-match-subject-escapes-audit	src/domain/environment/audit.rs	expr(subject, environment, port, bound)?;	let _ = subject;	1	-
+X735-match-label-escapes-audit	src/domain/environment/audit.rs	expr(&case.test, environment, port, bound)?;	let _ = &case.test;	1	-
+X736-match-body-escapes-audit	src/domain/environment/audit.rs	block(&case.body, environment, port, bound)?;	let _ = &case.body;	1	-
+X737-match-fallback-escapes-audit	src/domain/environment/audit.rs	block(otherwise, environment, port, bound)?;	let _ = otherwise;	1	-
+X738-stale-match-subject-runs-builders	src/rust/block.rs	self.scope.check(subject.refs())?;	let _ = subject;	4	-
+X739-match-drops-subject-capture	src/rust/block.rs	let mut refs = subject.refs().to_vec();	let mut refs = std::vec::Vec::new();	3	-
+X740-match-drops-arm-captures	src/rust/block.rs	refs.extend(free);	drop(free);	5	-
+X741-match-skips-a-variant	src/rust/block.rs	for &variant in L::ALL {	for &variant in L::ALL.iter().skip(1) {	1	-
+X742-match-callback-gets-the-first-variant	src/rust/block.rs	arm(child, variant)	arm(child, L::ALL[0])	1	-
+X743-match-test-has-no-literal	src/rust/block.rs	Expr::string(variant.text()),	Expr::string(""),	1	-
+X744-match-widens-to-string	src/rust/block.rs	L::ts_type().unwrap_or(crate::domain::ts_module::types::TsType::String),	crate::domain::ts_module::types::TsType::String,	1	-
+X745-typed-match-gets-a-fallback	src/rust/block.rs	MatchArms::new(cases, None)	MatchArms::new(cases, Some(std::vec![]))	1	-
+X746-match-neglects-a-pending-exit	src/domain/ts_module/match_arms.rs	else if Self::reaches(body, true, false, true) {	else if false {	1	-
+X747-match-does-not-schedule-the-break	src/domain/ts_module/match_arms.rs	block: std::vec![crate::domain::ts_module::stmt::Stmt::Break],	block: std::vec![],	1	-
+X748-match-does-not-run-the-pending-body	src/domain/ts_module/match_arms.rs	TryRest::Finally(arm),	TryRest::Finally(std::vec![]),	1	-
+X749-match-final-case-cannot-complete	src/domain/ts_module/match_arms.rs	last.is_none_or(|body| Self::reaches(body, true, true, may_miss))	false	1	-
+X750-match-uses-a-different-subject	src/rust/block.rs	      subject.expr().clone(),	      crate::domain::ts_module::expr::Expr::string("other"),	3	-
+X751-match-drops-the-built-arm	src/rust/block.rs	        body,	        body: { let _ = body; std::vec![] },	1	-
+X752-match-ignores-a-builder-refusal	src/rust/block.rs	|child| arm(child, variant)	|child| { let _ = arm(child, variant); Ok(()) }	1	-
+X753-match-leaks-arm-declarations	src/domain/environment/audit.rs	block(&case.body, environment, port, bound)?;	declared(&case.body, bound); block(&case.body, environment, port, bound)?;	1	-

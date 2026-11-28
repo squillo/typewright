@@ -64,6 +64,7 @@
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/printer_roundtrip.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
 //! - 2026-11-28T20:40:46Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `value_arrows_are_emitted_for_the_oracle`, appended last: the value arrows' pinned bytes, and the pair written to the corpus.
+//! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): pin match exits and write the default-feature oracle specimen.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -3898,5 +3899,32 @@ fn value_arrows_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  const same = (item) => item;\n  const boxed = () => ({ a: 1 });\n  const picked = () => ({ a: 1 }.a);\n  const add = (left) => (right) => left + right;\n  (() => 1)();\n})();\n"
   );
   crate::corpus::emit("value_arrow", &module)?;
+  Ok(())
+}
+
+#[test]
+fn a_match_is_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: an empty case breaks, a returning case exits directly, and the fallback breaks.
+  // Justification: both projections must parse to the same control flow, including generated exits.
+  let case = |text, body| typewright::domain::ts_module::switch_case::SwitchCase {
+    test: Expr::string(text),
+    body,
+  };
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    vec![Stmt::Match {
+      subject: name("mode")?,
+      arms: typewright::domain::ts_module::match_arms::MatchArms::new(
+        vec![case("idle", vec![]), case("done", vec![Stmt::Return(None)])],
+        Some(vec![Stmt::Expression(name("fallback")?)]),
+      ),
+    }],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let text = "(function () {\n  switch (mode) {\n    case 'idle': {\n      break;\n    }\n    case 'done': {\n      return;\n    }\n    default: {\n      fallback;\n      break;\n    }\n  }\n})();\n";
+  std::assert_eq!(artifact.ts(), text);
+  std::assert_eq!(artifact.js(), text);
+  crate::corpus::emit("match", &module)?;
   Ok(())
 }

@@ -1016,3 +1016,8 @@ DG1042-without-a-root-dom-gen-reads-itself	dom-gen/src/crate_root.rs	|| std::pat
 DG1043-a-given-root-is-not-used	dom-gen/src/crate_root.rs	std::path::PathBuf::from,	|_| std::path::PathBuf::from("."),	1	-
 # --- I3 (iteration landing, Scott's ruling "Full combinator set"): a generic receiver whose inline bound goes beyond Ty is restrictive, so DOMTokenList.forEach stays.
 DG1044-arrays-shadow-all-values	dom-gen/src/read_hand_surface.rs	segment.ident != "Ty"	segment.ident != "Ty" && segment.ident != "ArrayOf"	1	-
+# --- I4 (iteration landing, Scott's ruling "Replace with a match"): dom-gen emits LiteralEnum::ALL in declaration order for every generated literal enum.
+DG1045-literal-table-repeats-the-first-value	dom-gen/src/area_files.rs	crate::literal_variant::literal_variant(text)))	crate::literal_variant::literal_variant(&texts[0])))	1	-
+DG1046-literal-table-omits-its-members	dom-gen/src/area_files.rs	&[{variants}];\n	&[];\n	1	-
+DG1047-literal-impl-omits-the-table	dom-gen/src/render_literal_enum.rs	\n{items}}}\n	\n}}\n	1	-
+DG1048-literal-table-reverses-declaration-order	dom-gen/src/area_files.rs	.map(|text| std::format!("Self::{}", crate::literal_variant::literal_variant(text)))	.rev().map(|text| std::format!("Self::{}", crate::literal_variant::literal_variant(text)))	1	-

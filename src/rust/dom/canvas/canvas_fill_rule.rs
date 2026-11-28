@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for CanvasFillRule {
       CanvasFillRule::Nonzero => "nonzero",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Evenodd, Self::Nonzero];
 }

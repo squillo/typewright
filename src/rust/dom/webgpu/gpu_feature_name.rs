@@ -94,4 +94,27 @@ impl crate::rust::literal_enum::LiteralEnum for GpuFeatureName {
       GpuFeatureName::TimestampQuery => "timestamp-query",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Bgra8unormStorage,
+    Self::ClipDistances,
+    Self::CoreFeaturesAndLimits,
+    Self::DepthClipControl,
+    Self::Depth32floatStencil8,
+    Self::DualSourceBlending,
+    Self::Float32Blendable,
+    Self::Float32Filterable,
+    Self::IndirectFirstInstance,
+    Self::PrimitiveIndex,
+    Self::Rg11b10ufloatRenderable,
+    Self::ShaderF16,
+    Self::Subgroups,
+    Self::TextureCompressionAstc,
+    Self::TextureCompressionAstcSliced3d,
+    Self::TextureCompressionBc,
+    Self::TextureCompressionBcSliced3d,
+    Self::TextureCompressionEtc2,
+    Self::TextureFormatsTier1,
+    Self::TimestampQuery,
+  ];
 }

@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for SelectionDirection {
       SelectionDirection::None => "none",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Forward, Self::Backward, Self::None];
 }

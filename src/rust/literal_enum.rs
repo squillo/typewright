@@ -12,11 +12,15 @@
 //! Revision History
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): NEW.
 //! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): the stand-in widens, as every generated literal type does, and a test that a `const` holding an array of literals is annotated while one holding a literal or a read is not.
+//! - 2026-11-28T20:38:53Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): literal matches can visit every variant.
 
 /// A string-literal type whose values are `Self`'s variants.
-pub trait LiteralEnum: crate::rust::non_null::NonNull {
+pub trait LiteralEnum: crate::rust::non_null::NonNull + Copy {
   /// The text of the literal `self`, as lib.dom.d.ts spells it.
   fn text(self) -> &'static str;
+
+  /// Every variant exactly once, in declaration order.
+  const ALL: &'static [Self];
 }
 
 #[cfg(test)]
@@ -49,6 +53,8 @@ mod tests {
         Probe::SecondOne => "second-one",
       }
     }
+
+    const ALL: &'static [Self] = &[Self::First, Self::SecondOne];
   }
 
   #[test]
@@ -101,5 +107,17 @@ mod tests {
       "(function () {\n  const both: string[] = ['first', 'second-one'];\n  const again = both;\n  const one = 'first';\n})();\n"
     );
     std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn the_table_visits_every_literal_in_declaration_order() {
+    // Test: the two values of Probe give the exact texts in their declared order.
+    // Justification: match_literal takes its labels and its iteration order from this trait.
+    let texts: std::vec::Vec<_> = <Probe as super::LiteralEnum>::ALL
+      .iter()
+      .copied()
+      .map(super::LiteralEnum::text)
+      .collect();
+    std::assert_eq!(texts, ["first", "second-one"]);
   }
 }

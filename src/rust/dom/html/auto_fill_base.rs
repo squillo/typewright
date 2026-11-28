@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for AutoFillBase {
       AutoFillBase::On => "on",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Empty, Self::Off, Self::On];
 }

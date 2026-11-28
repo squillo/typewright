@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for PushEncryptionKeyName {
       PushEncryptionKeyName::P256dh => "p256dh",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Auth, Self::P256dh];
 }

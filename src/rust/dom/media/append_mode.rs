@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for AppendMode {
       AppendMode::Sequence => "sequence",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Segments, Self::Sequence];
 }

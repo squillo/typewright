@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for AnimationPlayState {
       AnimationPlayState::Running => "running",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Finished, Self::Idle, Self::Paused, Self::Running];
 }

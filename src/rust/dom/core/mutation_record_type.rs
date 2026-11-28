@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for MutationRecordType {
       MutationRecordType::ChildList => "childList",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Attributes, Self::CharacterData, Self::ChildList];
 }

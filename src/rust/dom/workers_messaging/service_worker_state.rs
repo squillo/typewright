@@ -52,4 +52,13 @@ impl crate::rust::literal_enum::LiteralEnum for ServiceWorkerState {
       ServiceWorkerState::Redundant => "redundant",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Activated,
+    Self::Activating,
+    Self::Installed,
+    Self::Installing,
+    Self::Parsed,
+    Self::Redundant,
+  ];
 }

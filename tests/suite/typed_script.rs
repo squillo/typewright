@@ -41,6 +41,7 @@
 //! - 2026-11-26T13:42:12Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): an arrow taking a `readonly string[]`, read at an index and guarded, is emitted to the corpus as `typed_readonly_index`, for the oracle; and a read of a readonly array, or at an index, that holds a name out of scope is `OutOfScope`; both appended last.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/typed_script.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise.
 //! - 2026-11-28T20:39:52Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): pin the iteration program and emit its corpus pair.
+//! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): pin a literal match on a narrowed constant.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -1067,4 +1068,60 @@ fn array_iteration_prints_both_projections_and_emits_the_pair()
   );
   crate::corpus::emit("array-iteration", &module)?;
   std::result::Result::Ok(())
+}
+
+#[cfg(feature = "dom-core")]
+#[test]
+fn a_literal_match_widens_the_subject_and_emits_every_variant()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: both ShadowRootMode variants bind the same local name in distinct scopes.
+  // Justification: even a const narrowed to 'open' must admit every case of its Rust type.
+  type Mode = typewright::rust::dom::core::shadow_root_mode::ShadowRootMode;
+  let module = script_of(|b| {
+    let mode = b.constant("mode", &b.literal(Mode::Open))?;
+    b.match_literal(&mode, |arm, value| {
+      let number = match value {
+        Mode::Closed => 1.0,
+        Mode::Open => 2.0,
+      };
+      arm.constant("result", &arm.number(number))?;
+      Ok(())
+    })
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let js = "(function () {\n  const mode = 'open';\n  switch ((mode)) {\n    case 'closed': {\n      const result = 1;\n      break;\n    }\n    case 'open': {\n      const result = 2;\n      break;\n    }\n  }\n})();\n";
+  std::assert_eq!(artifact.js(), js);
+  std::assert_eq!(
+    artifact.ts(),
+    js.replace("((mode))", "((mode as ShadowRootMode))")
+  );
+  crate::corpus::emit("typed_match", &module)?;
+  Ok(())
+}
+
+#[cfg(feature = "dom-core")]
+#[test]
+fn a_nested_exhaustive_match_can_return_from_every_arm()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: every inner literal returns. The enclosing arm has no break after that switch.
+  // Justification: TypeScript recognizes the exhaustive return. JavaScript must also exit on a missed value.
+  type Mode = typewright::rust::dom::core::shadow_root_mode::ShadowRootMode;
+  let module = script_of(|b| {
+    let mode = b.literal(Mode::Open);
+    b.match_literal(&mode, |arm, outer| match outer {
+      Mode::Closed => arm.bail(),
+      Mode::Open => arm.match_literal(&mode, |inner, value| match value {
+        Mode::Closed | Mode::Open => inner.bail(),
+      }),
+    })
+  })?;
+  let js = "(function () {\n  switch (('open')) {\n    case 'closed': {\n      return;\n    }\n    case 'open': {\n      try {\n        break;\n      } finally {\n        switch (('open')) {\n          case 'closed': {\n            return;\n          }\n          case 'open': {\n            return;\n          }\n        }\n      }\n    }\n  }\n})();\n";
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.js(), js);
+  std::assert_eq!(
+    artifact.ts(),
+    js.replace("(('open'))", "(('open' as ShadowRootMode))")
+  );
+  crate::corpus::emit("nested_typed_match", &module)?;
+  Ok(())
 }

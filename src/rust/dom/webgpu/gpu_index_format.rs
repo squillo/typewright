@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuIndexFormat {
       GpuIndexFormat::Uint32 => "uint32",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Uint16, Self::Uint32];
 }

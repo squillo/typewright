@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for TextTrackMode {
       TextTrackMode::Showing => "showing",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Disabled, Self::Hidden, Self::Showing];
 }

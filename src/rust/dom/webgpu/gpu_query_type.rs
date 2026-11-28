@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuQueryType {
       GpuQueryType::Timestamp => "timestamp",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Occlusion, Self::Timestamp];
 }

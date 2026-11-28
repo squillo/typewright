@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for LineAlignSetting {
       LineAlignSetting::Start => "start",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Center, Self::End, Self::Start];
 }

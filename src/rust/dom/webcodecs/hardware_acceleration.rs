@@ -43,4 +43,10 @@ impl crate::rust::literal_enum::LiteralEnum for HardwareAcceleration {
       HardwareAcceleration::PreferSoftware => "prefer-software",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::NoPreference,
+    Self::PreferHardware,
+    Self::PreferSoftware,
+  ];
 }

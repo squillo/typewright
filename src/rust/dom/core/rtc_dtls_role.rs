@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcDtlsRole {
       RtcDtlsRole::Unknown => "unknown",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Client, Self::Server, Self::Unknown];
 }

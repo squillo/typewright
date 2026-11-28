@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for AacBitstreamFormat {
       AacBitstreamFormat::Adts => "adts",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Aac, Self::Adts];
 }

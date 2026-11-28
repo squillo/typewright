@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for MediaKeySessionType {
       MediaKeySessionType::Temporary => "temporary",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::PersistentLicense, Self::Temporary];
 }

@@ -52,4 +52,12 @@ impl crate::rust::literal_enum::LiteralEnum for OffscreenRenderingContextId {
       OffscreenRenderingContextId::Webgpu => "webgpu",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::N2d,
+    Self::Bitmaprenderer,
+    Self::Webgl,
+    Self::Webgl2,
+    Self::Webgpu,
+  ];
 }

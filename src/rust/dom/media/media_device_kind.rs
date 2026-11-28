@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for MediaDeviceKind {
       MediaDeviceKind::Videoinput => "videoinput",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Audioinput, Self::Audiooutput, Self::Videoinput];
 }

@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuPowerPreference {
       GpuPowerPreference::LowPower => "low-power",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::HighPerformance, Self::LowPower];
 }

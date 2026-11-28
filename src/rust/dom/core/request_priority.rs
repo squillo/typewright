@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RequestPriority {
       RequestPriority::Low => "low",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Auto, Self::High, Self::Low];
 }

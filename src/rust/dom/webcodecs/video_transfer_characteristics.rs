@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for VideoTransferCharacteristics {
       VideoTransferCharacteristics::Smpte170m => "smpte170m",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Bt709, Self::Iec6196621, Self::Smpte170m];
 }

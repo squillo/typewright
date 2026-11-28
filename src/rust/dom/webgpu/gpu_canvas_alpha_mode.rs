@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuCanvasAlphaMode {
       GpuCanvasAlphaMode::Premultiplied => "premultiplied",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Opaque, Self::Premultiplied];
 }

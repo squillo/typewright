@@ -41,4 +41,6 @@ impl crate::rust::literal_enum::LiteralEnum for AuthenticatorAttachment {
       AuthenticatorAttachment::Platform => "platform",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::CrossPlatform, Self::Platform];
 }

@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for ChannelInterpretation {
       ChannelInterpretation::Speakers => "speakers",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Discrete, Self::Speakers];
 }

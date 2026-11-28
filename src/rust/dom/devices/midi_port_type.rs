@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for MidiPortType {
       MidiPortType::Output => "output",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Input, Self::Output];
 }

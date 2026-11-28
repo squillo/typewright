@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for DisplayCaptureSurfaceType {
       DisplayCaptureSurfaceType::Window => "window",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Browser, Self::Monitor, Self::Window];
 }

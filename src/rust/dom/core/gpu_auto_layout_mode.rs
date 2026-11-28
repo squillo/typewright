@@ -37,4 +37,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuAutoLayoutMode {
       GpuAutoLayoutMode::Auto => "auto",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Auto];
 }

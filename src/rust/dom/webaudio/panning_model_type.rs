@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for PanningModelType {
       PanningModelType::Equalpower => "equalpower",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Hrtf, Self::Equalpower];
 }

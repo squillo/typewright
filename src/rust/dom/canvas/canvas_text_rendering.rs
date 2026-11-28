@@ -46,4 +46,11 @@ impl crate::rust::literal_enum::LiteralEnum for CanvasTextRendering {
       CanvasTextRendering::OptimizeSpeed => "optimizeSpeed",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Auto,
+    Self::GeometricPrecision,
+    Self::OptimizeLegibility,
+    Self::OptimizeSpeed,
+  ];
 }

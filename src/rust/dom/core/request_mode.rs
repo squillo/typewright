@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for RequestMode {
       RequestMode::SameOrigin => "same-origin",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Cors, Self::Navigate, Self::NoCors, Self::SameOrigin];
 }

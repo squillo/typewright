@@ -1,0 +1,20 @@
+error[E0004]: non-exhaustive patterns: `typewright::rust::dom::core::shadow_root_mode::ShadowRootMode::Open` not covered
+  --> tests/ui/dom/match_missing_literal.rs:13:81
+   |
+13 |     |block| block.match_literal(&block.literal(Mode::Closed), |arm, mode| match mode {
+   |                                                                                 ^^^^ pattern `typewright::rust::dom::core::shadow_root_mode::ShadowRootMode::Open` not covered
+   |
+note: `typewright::rust::dom::core::shadow_root_mode::ShadowRootMode` defined here
+  --> src/rust/dom/core/shadow_root_mode.rs
+   |
+   | pub enum ShadowRootMode {
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+...
+   |   Open,
+   |   ---- not covered
+   = note: the matched value is of type `typewright::rust::dom::core::shadow_root_mode::ShadowRootMode`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+   |
+14 ~       Mode::Closed => arm.bail(),
+15 ~       typewright::rust::dom::core::shadow_root_mode::ShadowRootMode::Open => todo!(),
+   |

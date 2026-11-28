@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for NotificationDirection {
       NotificationDirection::Rtl => "rtl",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Auto, Self::Ltr, Self::Rtl];
 }

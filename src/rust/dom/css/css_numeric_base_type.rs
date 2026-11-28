@@ -55,4 +55,14 @@ impl crate::rust::literal_enum::LiteralEnum for CssNumericBaseType {
       CssNumericBaseType::Time => "time",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Angle,
+    Self::Flex,
+    Self::Frequency,
+    Self::Length,
+    Self::Percent,
+    Self::Resolution,
+    Self::Time,
+  ];
 }

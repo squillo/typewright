@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for ClientTypes {
       ClientTypes::Worker => "worker",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::All, Self::Sharedworker, Self::Window, Self::Worker];
 }

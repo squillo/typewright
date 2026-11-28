@@ -53,6 +53,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` is deleted. The sink digest test loses its `document.write` row, and its typed row writes `el.innerHTML`; `write_p` is `el.innerHTML = '<p>w</p>'`, so the four tests that write it expect `(assign (member (name el) innerHTML) ...)` and print `el.innerHTML = typewright$html('<p>w</p>');`. Pinned values edited with Scott's permission, derived by hand from the grammar.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/printer_digest.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus::digest`, `crate::component`); no test body or expected value changes otherwise.
 //! - 2026-11-28T20:40:46Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): a test that a value arrow digests as `(valuearrow ...)`, appended last.
+//! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): pin the switch tree of a match.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -2517,5 +2518,32 @@ fn a_value_arrow_digests_as_valuearrow_with_its_value() -> Result<(), Failure> {
     of_expr(Expr::value_arrow(vec![plain("p")?], None, name("p")?)),
     "(program (iife (expr (valuearrow (params (bind p)) (name p)))))"
   );
+  Ok(())
+}
+
+#[test]
+fn a_match_digests_the_arm_exits_in_both_projections() -> Result<(), Failure> {
+  // Test: the first case has a synthesized break, the second throws, and the fallback returns.
+  // Justification: the parser sees each exit inside the scoped case body.
+  let case = |text, body| typewright::domain::ts_module::switch_case::SwitchCase {
+    test: Expr::string(text),
+    body,
+  };
+  let choice = Stmt::Match {
+    subject: name("mode")?,
+    arms: typewright::domain::ts_module::match_arms::MatchArms::new(
+      vec![
+        case("idle", vec![]),
+        case("fail", vec![Stmt::Throw(name("err")?)]),
+      ],
+      Some(vec![Stmt::Return(None)]),
+    ),
+  };
+  for typed in [true, false] {
+    std::assert_eq!(
+      of_body(vec![choice.clone()], typed),
+      r#"(program (iife (switch (name mode) (case (str "idle") (body (break))) (case (str "fail") (body (throw (name err)))) (default (body (return))))))"#
+    );
+  }
   Ok(())
 }

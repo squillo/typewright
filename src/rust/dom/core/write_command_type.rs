@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for WriteCommandType {
       WriteCommandType::Write => "write",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Seek, Self::Truncate, Self::Write];
 }

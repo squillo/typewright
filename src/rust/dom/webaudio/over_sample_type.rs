@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for OverSampleType {
       OverSampleType::None => "none",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::N2x, Self::N4x, Self::None];
 }

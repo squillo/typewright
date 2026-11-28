@@ -44,4 +44,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuStorageTextureAccess {
       GpuStorageTextureAccess::WriteOnly => "write-only",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::ReadOnly, Self::ReadWrite, Self::WriteOnly];
 }

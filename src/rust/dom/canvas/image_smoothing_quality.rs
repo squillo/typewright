@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for ImageSmoothingQuality {
       ImageSmoothingQuality::Medium => "medium",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::High, Self::Low, Self::Medium];
 }

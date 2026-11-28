@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for CookieSameSite {
       CookieSameSite::Strict => "strict",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Lax, Self::None, Self::Strict];
 }

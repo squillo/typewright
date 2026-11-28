@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for ColorGamut {
       ColorGamut::Srgb => "srgb",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::P3, Self::Rec2020, Self::Srgb];
 }

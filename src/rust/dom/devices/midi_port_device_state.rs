@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for MidiPortDeviceState {
       MidiPortDeviceState::Disconnected => "disconnected",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Connected, Self::Disconnected];
 }

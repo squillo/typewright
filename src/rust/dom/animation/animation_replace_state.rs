@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for AnimationReplaceState {
       AnimationReplaceState::Removed => "removed",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Active, Self::Persisted, Self::Removed];
 }

@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuLoadOp {
       GpuLoadOp::Load => "load",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Clear, Self::Load];
 }

@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for SlotAssignmentMode {
       SlotAssignmentMode::Named => "named",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Manual, Self::Named];
 }

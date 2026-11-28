@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for VideoMatrixCoefficients {
       VideoMatrixCoefficients::Smpte170m => "smpte170m",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Bt470bg, Self::Bt709, Self::Rgb, Self::Smpte170m];
 }

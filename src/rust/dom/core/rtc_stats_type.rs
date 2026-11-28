@@ -76,4 +76,21 @@ impl crate::rust::literal_enum::LiteralEnum for RtcStatsType {
       RtcStatsType::Transport => "transport",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::CandidatePair,
+    Self::Certificate,
+    Self::Codec,
+    Self::DataChannel,
+    Self::InboundRtp,
+    Self::LocalCandidate,
+    Self::MediaPlayout,
+    Self::MediaSource,
+    Self::OutboundRtp,
+    Self::PeerConnection,
+    Self::RemoteCandidate,
+    Self::RemoteInboundRtp,
+    Self::RemoteOutboundRtp,
+    Self::Transport,
+  ];
 }

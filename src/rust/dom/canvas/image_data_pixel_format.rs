@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for ImageDataPixelFormat {
       ImageDataPixelFormat::RgbaUnorm8 => "rgba-unorm8",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::RgbaFloat16, Self::RgbaUnorm8];
 }

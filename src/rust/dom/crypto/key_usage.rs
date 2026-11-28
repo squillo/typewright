@@ -58,4 +58,15 @@ impl crate::rust::literal_enum::LiteralEnum for KeyUsage {
       KeyUsage::WrapKey => "wrapKey",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Decrypt,
+    Self::DeriveBits,
+    Self::DeriveKey,
+    Self::Encrypt,
+    Self::Sign,
+    Self::UnwrapKey,
+    Self::Verify,
+    Self::WrapKey,
+  ];
 }

@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for ScrollSetting {
       ScrollSetting::Up => "up",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Empty, Self::Up];
 }

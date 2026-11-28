@@ -49,4 +49,11 @@ impl crate::rust::literal_enum::LiteralEnum for CredentialMediationRequirement {
       CredentialMediationRequirement::Silent => "silent",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Conditional,
+    Self::Optional,
+    Self::Required,
+    Self::Silent,
+  ];
 }

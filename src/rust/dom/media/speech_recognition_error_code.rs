@@ -61,4 +61,15 @@ impl crate::rust::literal_enum::LiteralEnum for SpeechRecognitionErrorCode {
       SpeechRecognitionErrorCode::ServiceNotAllowed => "service-not-allowed",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Aborted,
+    Self::AudioCapture,
+    Self::LanguageNotSupported,
+    Self::Network,
+    Self::NoSpeech,
+    Self::NotAllowed,
+    Self::PhrasesNotSupported,
+    Self::ServiceNotAllowed,
+  ];
 }

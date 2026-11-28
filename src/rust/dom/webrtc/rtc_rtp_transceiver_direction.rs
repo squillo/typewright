@@ -52,4 +52,12 @@ impl crate::rust::literal_enum::LiteralEnum for RtcRtpTransceiverDirection {
       RtcRtpTransceiverDirection::Stopped => "stopped",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Inactive,
+    Self::Recvonly,
+    Self::Sendonly,
+    Self::Sendrecv,
+    Self::Stopped,
+  ];
 }

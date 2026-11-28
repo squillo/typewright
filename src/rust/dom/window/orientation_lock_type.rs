@@ -58,4 +58,15 @@ impl crate::rust::literal_enum::LiteralEnum for OrientationLockType {
       OrientationLockType::PortraitSecondary => "portrait-secondary",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Any,
+    Self::Landscape,
+    Self::LandscapePrimary,
+    Self::LandscapeSecondary,
+    Self::Natural,
+    Self::Portrait,
+    Self::PortraitPrimary,
+    Self::PortraitSecondary,
+  ];
 }

@@ -49,4 +49,12 @@ impl crate::rust::literal_enum::LiteralEnum for OscillatorType {
       OscillatorType::Triangle => "triangle",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Custom,
+    Self::Sawtooth,
+    Self::Sine,
+    Self::Square,
+    Self::Triangle,
+  ];
 }

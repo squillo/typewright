@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for WebTransportErrorSource {
       WebTransportErrorSource::Stream => "stream",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Session, Self::Stream];
 }

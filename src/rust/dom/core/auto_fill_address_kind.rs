@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for AutoFillAddressKind {
       AutoFillAddressKind::Shipping => "shipping",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Billing, Self::Shipping];
 }

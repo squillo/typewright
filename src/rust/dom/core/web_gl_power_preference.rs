@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for WebGlPowerPreference {
       WebGlPowerPreference::LowPower => "low-power",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Default, Self::HighPerformance, Self::LowPower];
 }

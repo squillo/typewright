@@ -49,4 +49,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcQualityLimitationReason {
       RtcQualityLimitationReason::Other => "other",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Bandwidth, Self::Cpu, Self::None, Self::Other];
 }

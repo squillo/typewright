@@ -46,4 +46,11 @@ impl crate::rust::literal_enum::LiteralEnum for AudioContextState {
       AudioContextState::Suspended => "suspended",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Closed,
+    Self::Interrupted,
+    Self::Running,
+    Self::Suspended,
+  ];
 }

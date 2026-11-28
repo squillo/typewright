@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for NavigationType {
       NavigationType::Traverse => "traverse",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Push, Self::Reload, Self::Replace, Self::Traverse];
 }

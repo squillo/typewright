@@ -73,4 +73,20 @@ impl crate::rust::literal_enum::LiteralEnum for GpuBlendFactor {
       GpuBlendFactor::Zero => "zero",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Constant,
+    Self::Dst,
+    Self::DstAlpha,
+    Self::One,
+    Self::OneMinusConstant,
+    Self::OneMinusDst,
+    Self::OneMinusDstAlpha,
+    Self::OneMinusSrc,
+    Self::OneMinusSrcAlpha,
+    Self::Src,
+    Self::SrcAlpha,
+    Self::SrcAlphaSaturated,
+    Self::Zero,
+  ];
 }

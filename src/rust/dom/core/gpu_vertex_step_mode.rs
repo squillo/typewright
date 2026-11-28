@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuVertexStepMode {
       GpuVertexStepMode::Vertex => "vertex",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Instance, Self::Vertex];
 }

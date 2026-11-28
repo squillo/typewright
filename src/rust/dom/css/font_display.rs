@@ -49,4 +49,12 @@ impl crate::rust::literal_enum::LiteralEnum for FontDisplay {
       FontDisplay::Swap => "swap",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Auto,
+    Self::Block,
+    Self::Fallback,
+    Self::Optional,
+    Self::Swap,
+  ];
 }

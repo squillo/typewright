@@ -49,4 +49,12 @@ impl crate::rust::literal_enum::LiteralEnum for AuthenticatorTransport {
       AuthenticatorTransport::Usb => "usb",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Ble,
+    Self::Hybrid,
+    Self::Internal,
+    Self::Nfc,
+    Self::Usb,
+  ];
 }

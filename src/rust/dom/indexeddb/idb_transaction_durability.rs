@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for IdbTransactionDurability {
       IdbTransactionDurability::Strict => "strict",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Default, Self::Relaxed, Self::Strict];
 }

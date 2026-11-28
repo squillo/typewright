@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for EndOfStreamError {
       EndOfStreamError::Network => "network",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Decode, Self::Network];
 }

@@ -55,4 +55,14 @@ impl crate::rust::literal_enum::LiteralEnum for CanvasFontVariantCaps {
       CanvasFontVariantCaps::Unicase => "unicase",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::AllPetiteCaps,
+    Self::AllSmallCaps,
+    Self::Normal,
+    Self::PetiteCaps,
+    Self::SmallCaps,
+    Self::TitlingCaps,
+    Self::Unicase,
+  ];
 }

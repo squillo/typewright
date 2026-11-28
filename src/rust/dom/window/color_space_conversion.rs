@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for ColorSpaceConversion {
       ColorSpaceConversion::None => "none",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Default, Self::None];
 }

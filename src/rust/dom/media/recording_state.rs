@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RecordingState {
       RecordingState::Recording => "recording",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Inactive, Self::Paused, Self::Recording];
 }

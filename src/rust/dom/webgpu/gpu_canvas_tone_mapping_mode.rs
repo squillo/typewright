@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuCanvasToneMappingMode {
       GpuCanvasToneMappingMode::Standard => "standard",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Extended, Self::Standard];
 }

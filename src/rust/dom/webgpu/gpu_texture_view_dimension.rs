@@ -52,4 +52,13 @@ impl crate::rust::literal_enum::LiteralEnum for GpuTextureViewDimension {
       GpuTextureViewDimension::CubeArray => "cube-array",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::N1d,
+    Self::N2d,
+    Self::N2dArray,
+    Self::N3d,
+    Self::Cube,
+    Self::CubeArray,
+  ];
 }

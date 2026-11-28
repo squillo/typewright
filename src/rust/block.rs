@@ -50,6 +50,7 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals, on Scott's rulings "DOM unless shared" and "Read holds the name"): the crate-private `global_read` and `global_call` that the generated globals end in, appended LAST with `dom-core`; the E3 paragraph names the globals; their tests, appended LAST.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `listen`, appended LAST with `dom-core`: a listener on any target lib.dom.d.ts keys by an event map, its handler's event derived from the target's map and the key; `add_event_listener` is unchanged; its tests, over probe keys, a probe map and a probe target, appended LAST in a `dom-core` module.
 //! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I2, on Scott's ruling "Expression body when it can"): derive the signatures of value arrows and check their returned reads in the open frame.
+//! - 2026-11-28T20:40:00Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): build one scoped match arm per literal and retain its free reads.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -1224,6 +1225,47 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
         ));
       crate::domain::ts_module::expr::Expr::arrow(params, returns, self.stmts)
     })
+  }
+
+  /// Builds one scoped arm per literal, in declaration order. A Rust match on the
+  /// supplied variant checks the author's arms for exhaustiveness.
+  #[cfg(feature = "dom-core")]
+  pub fn match_literal<L, F>(
+    &mut self,
+    subject: &crate::rust::ex::Ex<'s, L>,
+    mut arm: F,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>
+  where
+    L: crate::rust::literal_enum::LiteralEnum,
+    F: FnMut(
+      &mut Block<'s, '_, R, At>,
+      L,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self.scope.check(subject.refs())?;
+    let mut refs = subject.refs().to_vec();
+    let mut cases = std::vec::Vec::with_capacity(L::ALL.len());
+    for &variant in L::ALL {
+      let (body, free) = self.nested::<R, _>(|child| arm(child, variant))?;
+      refs.extend(free);
+      cases.push(crate::domain::ts_module::switch_case::SwitchCase {
+        test: crate::domain::ts_module::expr::Expr::string(variant.text()),
+        body,
+      });
+    }
+    // A const or a literal may have been narrowed to one member of L. Widen it
+    // to its Rust-proven type so TypeScript admits every case label.
+    let discriminant = crate::domain::ts_module::expr::Expr::as_type(
+      subject.expr().clone(),
+      L::ts_type().unwrap_or(crate::domain::ts_module::types::TsType::String),
+    );
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Match {
+        subject: discriminant,
+        arms: crate::domain::ts_module::match_arms::MatchArms::new(cases, None),
+      },
+      &refs,
+    )
   }
 }
 
@@ -2618,5 +2660,97 @@ mod tests {
       crate::error::build_error::BuildError::Redeclared { ident: "p".into() }
     );
     std::result::Result::Ok(())
+  }
+
+  #[cfg(feature = "dom-core")]
+  #[test]
+  fn a_match_checks_its_subject_before_building_and_discards_a_failed_arm()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a stale subject never invokes the callback. A refused second arm leaves no statements or local names.
+    // Justification: a builder can recover from a refusal and keep building its enclosing block.
+    type Mode = crate::rust::dom::core::shadow_root_mode::ShadowRootMode;
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let mut stale = None;
+        b.if_(&b.boolean(true), |arm| {
+          stale = Some(arm.constant("mode", &arm.literal(Mode::Open))?);
+          Ok(())
+        })?;
+        let subject = stale.expect("the builder runs once");
+        let mut calls = 0;
+        let rejection = b.match_literal(&subject, |_, _| {
+          calls += 1;
+          Ok(())
+        });
+        std::assert_eq!(calls, 0);
+        std::assert_eq!(
+          rejection,
+          Err(crate::error::build_error::BuildError::OutOfScope {
+            ident: "mode".into()
+          })
+        );
+        let mut local = None;
+        let rejection = b.match_literal(&b.literal(Mode::Open), |arm, value| match value {
+          Mode::Closed => {
+            local = Some(arm.constant("local", &arm.number(1.0))?);
+            Ok(())
+          }
+          Mode::Open => arm.run(local.as_deref().expect("the first arm was built")),
+        });
+        std::assert_eq!(
+          rejection,
+          Err(crate::error::build_error::BuildError::OutOfScope {
+            ident: "local".into()
+          })
+        );
+        b.constant("local", &b.number(2.0))?;
+        Ok(())
+      },
+    )?;
+    std::assert!(
+      !crate::domain::compile_native::compile_native(&module)
+        .js()
+        .contains("switch")
+    );
+    Ok(())
+  }
+
+  #[cfg(feature = "dom-core")]
+  #[test]
+  fn a_nested_arrow_keeps_reads_from_the_match_subject_and_arms() {
+    // Test: an arrow capturing a local solely through the subject or an arm cannot escape that local.
+    // Justification: the generated switch reads both after the callback that built it has returned.
+    type Mode = crate::rust::dom::core::shadow_root_mode::ShadowRootMode;
+    for capture_subject in [false, true] {
+      let result = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let mut kept = None;
+          b.if_(&b.boolean(true), |outer| {
+            let local = outer.constant("local", &outer.literal(Mode::Closed))?;
+            kept = Some(outer.void_arrow(|arrow| {
+              let literal = arrow.literal(Mode::Open);
+              let subject = if capture_subject { &*local } else { &literal };
+              arrow.match_literal(subject, |arm, value| match value {
+                Mode::Closed => arm.bail(),
+                Mode::Open if !capture_subject => arm.run(&local),
+                Mode::Open => Ok(()),
+              })
+            })?);
+            Ok(())
+          })?;
+          b.run(&kept.expect("the outer block built the arrow"))
+        },
+      );
+      std::assert_eq!(
+        result,
+        Err(crate::error::build_error::BuildError::OutOfScope {
+          ident: "local".into()
+        })
+      );
+    }
   }
 }

@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for PremultiplyAlpha {
       PremultiplyAlpha::Premultiply => "premultiply",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Default, Self::None, Self::Premultiply];
 }

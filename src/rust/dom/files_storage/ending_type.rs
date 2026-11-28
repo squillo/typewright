@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for EndingType {
       EndingType::Transparent => "transparent",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Native, Self::Transparent];
 }

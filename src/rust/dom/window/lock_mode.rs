@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for LockMode {
       LockMode::Shared => "shared",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Exclusive, Self::Shared];
 }

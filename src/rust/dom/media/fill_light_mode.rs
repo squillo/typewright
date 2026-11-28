@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for FillLightMode {
       FillLightMode::Off => "off",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Auto, Self::Flash, Self::Off];
 }

@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for AutoFillContactKind {
       AutoFillContactKind::Work => "work",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Home, Self::Mobile, Self::Work];
 }

@@ -37,4 +37,6 @@ impl crate::rust::literal_enum::LiteralEnum for SanitizerPresets {
       SanitizerPresets::Default => "default",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Default];
 }

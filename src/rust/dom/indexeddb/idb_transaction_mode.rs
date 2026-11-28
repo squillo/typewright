@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for IdbTransactionMode {
       IdbTransactionMode::Versionchange => "versionchange",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Readonly, Self::Readwrite, Self::Versionchange];
 }

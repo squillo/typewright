@@ -94,4 +94,27 @@ impl crate::rust::literal_enum::LiteralEnum for RequestDestination {
       RequestDestination::Xslt => "xslt",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Empty,
+    Self::Audio,
+    Self::Audioworklet,
+    Self::Document,
+    Self::Embed,
+    Self::Font,
+    Self::Frame,
+    Self::Iframe,
+    Self::Image,
+    Self::Manifest,
+    Self::Object,
+    Self::Paintworklet,
+    Self::Report,
+    Self::Script,
+    Self::Sharedworker,
+    Self::Style,
+    Self::Track,
+    Self::Video,
+    Self::Worker,
+    Self::Xslt,
+  ];
 }

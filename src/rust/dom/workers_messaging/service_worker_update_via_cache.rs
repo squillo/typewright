@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for ServiceWorkerUpdateViaCache {
       ServiceWorkerUpdateViaCache::None => "none",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::All, Self::Imports, Self::None];
 }

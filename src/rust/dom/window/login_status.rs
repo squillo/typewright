@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for LoginStatus {
       LoginStatus::LoggedOut => "logged-out",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::LoggedIn, Self::LoggedOut];
 }

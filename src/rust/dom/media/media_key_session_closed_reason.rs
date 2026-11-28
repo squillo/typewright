@@ -52,4 +52,12 @@ impl crate::rust::literal_enum::LiteralEnum for MediaKeySessionClosedReason {
       MediaKeySessionClosedReason::ResourceEvicted => "resource-evicted",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::ClosedByApplication,
+    Self::HardwareContextReset,
+    Self::InternalError,
+    Self::ReleaseAcknowledged,
+    Self::ResourceEvicted,
+  ];
 }

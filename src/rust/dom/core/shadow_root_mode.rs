@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for ShadowRootMode {
       ShadowRootMode::Open => "open",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Closed, Self::Open];
 }

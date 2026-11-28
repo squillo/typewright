@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for NotificationPermission {
       NotificationPermission::Granted => "granted",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Default, Self::Denied, Self::Granted];
 }

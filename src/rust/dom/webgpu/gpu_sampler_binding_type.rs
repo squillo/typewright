@@ -44,4 +44,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuSamplerBindingType {
       GpuSamplerBindingType::NonFiltering => "non-filtering",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Comparison, Self::Filtering, Self::NonFiltering];
 }

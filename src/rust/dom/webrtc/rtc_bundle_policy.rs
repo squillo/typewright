@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcBundlePolicy {
       RtcBundlePolicy::MaxCompat => "max-compat",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Balanced, Self::MaxBundle, Self::MaxCompat];
 }

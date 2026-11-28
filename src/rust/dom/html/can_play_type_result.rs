@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for CanPlayTypeResult {
       CanPlayTypeResult::Probably => "probably",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Empty, Self::Maybe, Self::Probably];
 }

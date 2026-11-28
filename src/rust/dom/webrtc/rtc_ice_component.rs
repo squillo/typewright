@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcIceComponent {
       RtcIceComponent::Rtp => "rtp",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Rtcp, Self::Rtp];
 }

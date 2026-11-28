@@ -61,4 +61,16 @@ impl crate::rust::literal_enum::LiteralEnum for CanvasFontStretch {
       CanvasFontStretch::UltraExpanded => "ultra-expanded",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Condensed,
+    Self::Expanded,
+    Self::ExtraCondensed,
+    Self::ExtraExpanded,
+    Self::Normal,
+    Self::SemiCondensed,
+    Self::SemiExpanded,
+    Self::UltraCondensed,
+    Self::UltraExpanded,
+  ];
 }

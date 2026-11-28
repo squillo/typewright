@@ -70,4 +70,19 @@ impl crate::rust::literal_enum::LiteralEnum for SpeechSynthesisErrorCode {
       SpeechSynthesisErrorCode::VoiceUnavailable => "voice-unavailable",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::AudioBusy,
+    Self::AudioHardware,
+    Self::Canceled,
+    Self::Interrupted,
+    Self::InvalidArgument,
+    Self::LanguageUnavailable,
+    Self::Network,
+    Self::NotAllowed,
+    Self::SynthesisFailed,
+    Self::SynthesisUnavailable,
+    Self::TextTooLong,
+    Self::VoiceUnavailable,
+  ];
 }

@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GamepadHapticEffectType {
       GamepadHapticEffectType::TriggerRumble => "trigger-rumble",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::DualRumble, Self::TriggerRumble];
 }

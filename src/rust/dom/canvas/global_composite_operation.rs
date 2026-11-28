@@ -112,4 +112,33 @@ impl crate::rust::literal_enum::LiteralEnum for GlobalCompositeOperation {
       GlobalCompositeOperation::Xor => "xor",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Color,
+    Self::ColorBurn,
+    Self::ColorDodge,
+    Self::Copy,
+    Self::Darken,
+    Self::DestinationAtop,
+    Self::DestinationIn,
+    Self::DestinationOut,
+    Self::DestinationOver,
+    Self::Difference,
+    Self::Exclusion,
+    Self::HardLight,
+    Self::Hue,
+    Self::Lighten,
+    Self::Lighter,
+    Self::Luminosity,
+    Self::Multiply,
+    Self::Overlay,
+    Self::Saturation,
+    Self::Screen,
+    Self::SoftLight,
+    Self::SourceAtop,
+    Self::SourceIn,
+    Self::SourceOut,
+    Self::SourceOver,
+    Self::Xor,
+  ];
 }

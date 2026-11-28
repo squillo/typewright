@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuDeviceLostReason {
       GpuDeviceLostReason::Unknown => "unknown",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Destroyed, Self::Unknown];
 }

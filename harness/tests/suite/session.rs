@@ -25,6 +25,7 @@
 //! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the vector for destructuring: a short property, a rename, a default, a nested array with a hole and a rest, an object rest, and an array with a leading hole and defaults.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `a_unicode_name_is_declared_written_and_read_by_its_text`.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): run match arms through the Boa vector harness.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1750,4 +1751,90 @@ fn a_unicode_name_is_declared_written_and_read_by_its_text() -> std::result::Res
     )]
   );
   std::result::Result::Ok(())
+}
+
+#[test]
+fn a_match_runs_only_the_arm_selected_by_its_literal() -> std::result::Result<(), Failure> {
+  // Test: select each literal and one unhandled value, observing the last write in each session.
+  // Justification: fallthrough would overwrite the selected result. An empty arm must skip the fallback too.
+  let mut vectors = std::vec::Vec::new();
+  for (subject, expected) in [
+    ("left", "first"),
+    ("right", "second"),
+    ("empty", "initial"),
+    ("other", "fallback"),
+  ] {
+    let write = |text| crate::common::set_global("result", crate::common::text(text));
+    let case = |label, body| typewright::domain::ts_module::switch_case::SwitchCase {
+      test: crate::common::text(label),
+      body,
+    };
+    let choice = crate::common::Stmt::Match {
+      subject: crate::common::text(subject),
+      arms: typewright::domain::ts_module::match_arms::MatchArms::new(
+        std::vec![
+          case("left", std::vec![write("first")?]),
+          case("right", std::vec![write("second")?]),
+          case("empty", std::vec![])
+        ],
+        Some(std::vec![write("fallback")?]),
+      ),
+    };
+    let session = crate::common::session(
+      std::vec![write("initial")?, choice],
+      std::vec![],
+      &["result"],
+    )?;
+    vectors.push(crate::common::round_trip::expecting(
+      subject,
+      session,
+      std::vec![crate::common::round_trip::found(
+        &["result"],
+        serde_json::json!(expected)
+      )?],
+    ));
+  }
+  crate::common::round_trip::accept(vectors)
+}
+
+#[test]
+fn a_nested_match_returns_or_resumes_its_enclosing_break() -> std::result::Result<(), Failure> {
+  // Test: an inner return leaves the IIFE. An inner miss leaves only the outer switch.
+  // Justification: both completions must skip the outer fallback, with different effects after the switch.
+  let mut vectors = std::vec::Vec::new();
+  for (mode, expected) in [("return", "initial"), ("miss", "resumed")] {
+    let write = |text| crate::common::set_global("result", crate::common::text(text));
+    let case = |label, body| typewright::domain::ts_module::switch_case::SwitchCase {
+      test: crate::common::text(label),
+      body,
+    };
+    let choice = |subject, cases, otherwise| crate::common::Stmt::Match {
+      subject: crate::common::text(subject),
+      arms: typewright::domain::ts_module::match_arms::MatchArms::new(cases, otherwise),
+    };
+    let inner = choice(
+      mode,
+      std::vec![case("return", std::vec![crate::common::Stmt::Return(None)])],
+      None,
+    );
+    let outer = choice(
+      "outer",
+      std::vec![case("outer", std::vec![inner])],
+      Some(std::vec![write("fell")?, crate::common::Stmt::Return(None)]),
+    );
+    let session = crate::common::session(
+      std::vec![write("initial")?, outer, write("resumed")?],
+      std::vec![],
+      &["result"],
+    )?;
+    vectors.push(crate::common::round_trip::expecting(
+      mode,
+      session,
+      std::vec![crate::common::round_trip::found(
+        &["result"],
+        serde_json::json!(expected)
+      )?],
+    ));
+  }
+  crate::common::round_trip::accept(vectors)
 }

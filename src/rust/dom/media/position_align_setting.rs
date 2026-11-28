@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for PositionAlignSetting {
       PositionAlignSetting::LineRight => "line-right",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Auto, Self::Center, Self::LineLeft, Self::LineRight];
 }

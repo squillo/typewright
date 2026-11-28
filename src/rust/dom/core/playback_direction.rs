@@ -46,4 +46,11 @@ impl crate::rust::literal_enum::LiteralEnum for PlaybackDirection {
       PlaybackDirection::Reverse => "reverse",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Alternate,
+    Self::AlternateReverse,
+    Self::Normal,
+    Self::Reverse,
+  ];
 }

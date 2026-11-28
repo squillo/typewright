@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuCullMode {
       GpuCullMode::None => "none",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Back, Self::Front, Self::None];
 }

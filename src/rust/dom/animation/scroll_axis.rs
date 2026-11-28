@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for ScrollAxis {
       ScrollAxis::Y => "y",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Block, Self::Inline, Self::X, Self::Y];
 }

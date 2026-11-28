@@ -37,4 +37,6 @@ impl crate::rust::literal_enum::LiteralEnum for ReadableStreamReaderMode {
       ReadableStreamReaderMode::Byob => "byob",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Byob];
 }

@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcIceTransportPolicy {
       RtcIceTransportPolicy::Relay => "relay",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::All, Self::Relay];
 }

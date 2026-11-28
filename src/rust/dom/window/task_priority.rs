@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for TaskPriority {
       TaskPriority::UserVisible => "user-visible",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Background, Self::UserBlocking, Self::UserVisible];
 }

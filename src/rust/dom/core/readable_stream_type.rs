@@ -37,4 +37,6 @@ impl crate::rust::literal_enum::LiteralEnum for ReadableStreamType {
       ReadableStreamType::Bytes => "bytes",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Bytes];
 }

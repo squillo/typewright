@@ -37,4 +37,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcRtcpMuxPolicy {
       RtcRtcpMuxPolicy::Require => "require",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Require];
 }

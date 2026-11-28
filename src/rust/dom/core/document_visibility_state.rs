@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for DocumentVisibilityState {
       DocumentVisibilityState::Visible => "visible",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Hidden, Self::Visible];
 }

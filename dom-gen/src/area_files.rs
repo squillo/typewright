@@ -71,6 +71,7 @@
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): a marker file and a dictionary file whose owner lost a member to the HTML-sink name rule carry the `sink_member_line`, last.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the four tests pass `crate_root::crate_root()` as the crate root (only `format_rust` reads it, for `.rustfmt.toml`); no expected value changed.
+//! - 2026-11-28T20:38:53Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): emit every literal variant in declaration order.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -320,7 +321,13 @@ pub fn area_files(
       let earlier_members = code.earlier.get(*name);
       let text = |members: std::option::Option<&std::string::String>| match literals.get(*name) {
         std::option::Option::Some(texts) => {
-          crate::render_literal_enum::render_literal_enum(name, &rust, texts)
+          let variants = texts
+            .iter()
+            .map(|text| std::format!("Self::{}", crate::literal_variant::literal_variant(text)))
+            .collect::<std::vec::Vec<_>>()
+            .join(", ");
+          let items = std::format!("\n  const ALL: &'static [Self] = &[{variants}];\n");
+          crate::render_literal_enum::render_literal_enum(name, &rust, texts, &items)
         }
         std::option::Option::None => match keys.maps.get(*name) {
           std::option::Option::Some(map) => map.clone(),
@@ -1085,5 +1092,42 @@ mod tests {
         && kind[1] == array,
       "{kind:?}"
     );
+  }
+
+  #[test]
+  fn a_literal_table_lists_each_generated_variant_in_source_order()
+  -> std::result::Result<(), crate::dom_gen_error::DomGenError> {
+    // Test: generate three literals whose order differs from alphabetical order, including a digit and empty text.
+    // Justification: a missing or repeated variant silently removes a reachable arm from every typed match.
+    let source = "type Mode = \"2d\" | \"\" | \"aa\";\ninterface Probe { readonly mode: Mode; }\n";
+    let dom = crate::parse_declarations::parse_declarations(source)?;
+    let areas =
+      crate::read_area_table::read_area_table("[[area]]\nname = \"core\"\nnames = [\"Probe\"]\n")?;
+    let exclusions = crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom)?;
+    let generated = super::area_files(
+      &crate::crate_root::crate_root(),
+      &dom,
+      &source.lines().collect::<std::vec::Vec<_>>(),
+      &crate::hand_surface::HandSurface::default(),
+      &["Mode", "Probe"]
+        .map(|name| (name.into(), name.into()))
+        .into_iter()
+        .collect(),
+      &crate::tables::Tables {
+        areas: &areas,
+        exclusions: &exclusions,
+        keys: &crate::key_ledger::KeyLedger::default(),
+      },
+    )?;
+    let (_, mode) = generated
+      .files
+      .iter()
+      .find(|(path, _)| path == "src/rust/dom/core/mode.rs")
+      .expect("Mode is generated");
+    std::assert!(
+      mode.contains("const ALL: &'static [Self] = &[Self::N2d, Self::Empty, Self::Aa];"),
+      "{mode}"
+    );
+    Ok(())
   }
 }

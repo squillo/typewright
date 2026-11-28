@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for DirectionSetting {
       DirectionSetting::Rl => "rl",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Empty, Self::Lr, Self::Rl];
 }

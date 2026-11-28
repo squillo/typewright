@@ -44,4 +44,10 @@ impl crate::rust::literal_enum::LiteralEnum for RtcDegradationPreference {
       RtcDegradationPreference::MaintainResolution => "maintain-resolution",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Balanced,
+    Self::MaintainFramerate,
+    Self::MaintainResolution,
+  ];
 }

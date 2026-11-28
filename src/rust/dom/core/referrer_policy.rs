@@ -61,4 +61,16 @@ impl crate::rust::literal_enum::LiteralEnum for ReferrerPolicy {
       ReferrerPolicy::UnsafeUrl => "unsafe-url",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Empty,
+    Self::NoReferrer,
+    Self::NoReferrerWhenDowngrade,
+    Self::Origin,
+    Self::OriginWhenCrossOrigin,
+    Self::SameOrigin,
+    Self::StrictOrigin,
+    Self::StrictOriginWhenCrossOrigin,
+    Self::UnsafeUrl,
+  ];
 }

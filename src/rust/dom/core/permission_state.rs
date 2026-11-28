@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for PermissionState {
       PermissionState::Prompt => "prompt",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Denied, Self::Granted, Self::Prompt];
 }

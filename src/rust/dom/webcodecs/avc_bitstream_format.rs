@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for AvcBitstreamFormat {
       AvcBitstreamFormat::Avc => "avc",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Annexb, Self::Avc];
 }

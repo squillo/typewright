@@ -61,4 +61,16 @@ impl crate::rust::literal_enum::LiteralEnum for AutoFillContactField {
       AutoFillContactField::TelNational => "tel-national",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Email,
+    Self::Tel,
+    Self::TelAreaCode,
+    Self::TelCountryCode,
+    Self::TelExtension,
+    Self::TelLocal,
+    Self::TelLocalPrefix,
+    Self::TelLocalSuffix,
+    Self::TelNational,
+  ];
 }

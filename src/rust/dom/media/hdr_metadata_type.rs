@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for HdrMetadataType {
       HdrMetadataType::SmpteSt209440 => "smpteSt2094-40",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::SmpteSt2086, Self::SmpteSt209410, Self::SmpteSt209440];
 }

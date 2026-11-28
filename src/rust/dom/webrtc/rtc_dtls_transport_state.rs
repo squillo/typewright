@@ -49,4 +49,12 @@ impl crate::rust::literal_enum::LiteralEnum for RtcDtlsTransportState {
       RtcDtlsTransportState::New => "new",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Closed,
+    Self::Connected,
+    Self::Connecting,
+    Self::Failed,
+    Self::New,
+  ];
 }

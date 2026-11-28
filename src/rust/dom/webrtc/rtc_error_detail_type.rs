@@ -55,4 +55,14 @@ impl crate::rust::literal_enum::LiteralEnum for RtcErrorDetailType {
       RtcErrorDetailType::SdpSyntaxError => "sdp-syntax-error",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::DataChannelFailure,
+    Self::DtlsFailure,
+    Self::FingerprintFailure,
+    Self::HardwareEncoderError,
+    Self::HardwareEncoderNotAvailable,
+    Self::SctpFailure,
+    Self::SdpSyntaxError,
+  ];
 }

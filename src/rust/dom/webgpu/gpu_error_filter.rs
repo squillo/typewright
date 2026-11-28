@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuErrorFilter {
       GpuErrorFilter::Validation => "validation",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Internal, Self::OutOfMemory, Self::Validation];
 }

@@ -44,4 +44,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuBufferBindingType {
       GpuBufferBindingType::Uniform => "uniform",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::ReadOnlyStorage, Self::Storage, Self::Uniform];
 }

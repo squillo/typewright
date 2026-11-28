@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for KeyFormat {
       KeyFormat::Spki => "spki",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Jwk, Self::Pkcs8, Self::Raw, Self::Spki];
 }

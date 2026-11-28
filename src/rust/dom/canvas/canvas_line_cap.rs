@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for CanvasLineCap {
       CanvasLineCap::Square => "square",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Butt, Self::Round, Self::Square];
 }

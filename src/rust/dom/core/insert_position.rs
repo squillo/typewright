@@ -46,4 +46,11 @@ impl crate::rust::literal_enum::LiteralEnum for InsertPosition {
       InsertPosition::Beforeend => "beforeend",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Afterbegin,
+    Self::Afterend,
+    Self::Beforebegin,
+    Self::Beforeend,
+  ];
 }

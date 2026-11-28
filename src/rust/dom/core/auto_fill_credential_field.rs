@@ -37,4 +37,6 @@ impl crate::rust::literal_enum::LiteralEnum for AutoFillCredentialField {
       AutoFillCredentialField::Webauthn => "webauthn",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Webauthn];
 }

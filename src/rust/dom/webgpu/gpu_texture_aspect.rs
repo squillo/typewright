@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuTextureAspect {
       GpuTextureAspect::StencilOnly => "stencil-only",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::All, Self::DepthOnly, Self::StencilOnly];
 }

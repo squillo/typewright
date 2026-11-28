@@ -52,4 +52,13 @@ impl crate::rust::literal_enum::LiteralEnum for RtcPeerConnectionState {
       RtcPeerConnectionState::New => "new",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Closed,
+    Self::Connected,
+    Self::Connecting,
+    Self::Disconnected,
+    Self::Failed,
+    Self::New,
+  ];
 }

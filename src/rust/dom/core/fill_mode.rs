@@ -49,4 +49,12 @@ impl crate::rust::literal_enum::LiteralEnum for FillMode {
       FillMode::None => "none",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Auto,
+    Self::Backwards,
+    Self::Both,
+    Self::Forwards,
+    Self::None,
+  ];
 }

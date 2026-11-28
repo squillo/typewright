@@ -58,4 +58,15 @@ impl crate::rust::literal_enum::LiteralEnum for GpuStencilOperation {
       GpuStencilOperation::Zero => "zero",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::DecrementClamp,
+    Self::DecrementWrap,
+    Self::IncrementClamp,
+    Self::IncrementWrap,
+    Self::Invert,
+    Self::Keep,
+    Self::Replace,
+    Self::Zero,
+  ];
 }

@@ -49,4 +49,12 @@ impl crate::rust::literal_enum::LiteralEnum for GpuPrimitiveTopology {
       GpuPrimitiveTopology::TriangleStrip => "triangle-strip",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::LineList,
+    Self::LineStrip,
+    Self::PointList,
+    Self::TriangleList,
+    Self::TriangleStrip,
+  ];
 }

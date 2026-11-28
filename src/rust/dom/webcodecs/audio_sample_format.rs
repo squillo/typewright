@@ -58,4 +58,15 @@ impl crate::rust::literal_enum::LiteralEnum for AudioSampleFormat {
       AudioSampleFormat::U8Planar => "u8-planar",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::F32,
+    Self::F32Planar,
+    Self::S16,
+    Self::S16Planar,
+    Self::S32,
+    Self::S32Planar,
+    Self::U8,
+    Self::U8Planar,
+  ];
 }

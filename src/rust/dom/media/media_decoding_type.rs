@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for MediaDecodingType {
       MediaDecodingType::Webrtc => "webrtc",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::File, Self::MediaSource, Self::Webrtc];
 }

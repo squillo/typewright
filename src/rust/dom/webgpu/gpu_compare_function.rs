@@ -58,4 +58,15 @@ impl crate::rust::literal_enum::LiteralEnum for GpuCompareFunction {
       GpuCompareFunction::NotEqual => "not-equal",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Always,
+    Self::Equal,
+    Self::Greater,
+    Self::GreaterEqual,
+    Self::Less,
+    Self::LessEqual,
+    Self::Never,
+    Self::NotEqual,
+  ];
 }

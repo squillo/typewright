@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcIceTcpCandidateType {
       RtcIceTcpCandidateType::So => "so",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Active, Self::Passive, Self::So];
 }

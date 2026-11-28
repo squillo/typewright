@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcIceGatheringState {
       RtcIceGatheringState::New => "new",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Complete, Self::Gathering, Self::New];
 }

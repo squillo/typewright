@@ -49,4 +49,12 @@ impl crate::rust::literal_enum::LiteralEnum for TextTrackKind {
       TextTrackKind::Subtitles => "subtitles",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Captions,
+    Self::Chapters,
+    Self::Descriptions,
+    Self::Metadata,
+    Self::Subtitles,
+  ];
 }

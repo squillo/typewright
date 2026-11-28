@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuAddressMode {
       GpuAddressMode::Repeat => "repeat",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::ClampToEdge, Self::MirrorRepeat, Self::Repeat];
 }

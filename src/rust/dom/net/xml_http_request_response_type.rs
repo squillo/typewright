@@ -55,4 +55,13 @@ impl crate::rust::literal_enum::LiteralEnum for XmlHttpRequestResponseType {
       XmlHttpRequestResponseType::Text => "text",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Empty,
+    Self::Arraybuffer,
+    Self::Blob,
+    Self::Document,
+    Self::Json,
+    Self::Text,
+  ];
 }

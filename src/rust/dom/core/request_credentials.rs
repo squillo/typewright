@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RequestCredentials {
       RequestCredentials::SameOrigin => "same-origin",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Include, Self::Omit, Self::SameOrigin];
 }

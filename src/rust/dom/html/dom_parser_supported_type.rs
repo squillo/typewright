@@ -49,4 +49,12 @@ impl crate::rust::literal_enum::LiteralEnum for DomParserSupportedType {
       DomParserSupportedType::TextXml => "text/xml",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::ApplicationXhtmlXml,
+    Self::ApplicationXml,
+    Self::ImageSvgXml,
+    Self::TextHtml,
+    Self::TextXml,
+  ];
 }

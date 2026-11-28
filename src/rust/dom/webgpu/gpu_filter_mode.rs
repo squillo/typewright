@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuFilterMode {
       GpuFilterMode::Nearest => "nearest",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Linear, Self::Nearest];
 }

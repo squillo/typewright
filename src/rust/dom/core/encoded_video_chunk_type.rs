@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for EncodedVideoChunkType {
       EncodedVideoChunkType::Key => "key",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Delta, Self::Key];
 }

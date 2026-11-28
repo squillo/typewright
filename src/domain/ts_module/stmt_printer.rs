@@ -54,6 +54,7 @@
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): test only: `each_html_sink_write_prints_as_the_ordinary_assignment_or_call` loses its `document.write` row with the deleted variant (edited with Scott's permission); no printed byte changes.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): print match arms through the switch layout.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -184,6 +185,9 @@ pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       cases,
       default,
     } => print_switch(writer, discriminant, cases, default.as_deref(), projection),
+    crate::domain::ts_module::stmt::Stmt::Match { subject, arms } => {
+      print_switch(writer, subject, arms.cases(), arms.otherwise(), projection)
+    }
     crate::domain::ts_module::stmt::Stmt::Class(declared) => {
       crate::domain::ts_module::class_printer::print_class(writer, declared, projection)
     }
@@ -1136,5 +1140,32 @@ mod tests {
       ),
     );
     pins(&marked, "('use strict');", "('use strict');");
+  }
+
+  #[test]
+  fn each_match_arm_leaves_in_both_projections() {
+    // Test: empty and ordinary arms break. Return, throw, break and continue already leave.
+    // Justification: a redundant break is unreachable, and a missing one runs another arm.
+    type Stmt = crate::domain::ts_module::stmt::Stmt;
+    let case = |label, body| crate::domain::ts_module::switch_case::SwitchCase {
+      test: name(label),
+      body,
+    };
+    let choice = Stmt::Match {
+      subject: name("mode"),
+      arms: crate::domain::ts_module::match_arms::MatchArms::new(
+        std::vec![
+          case("empty", std::vec![]),
+          case("done", std::vec![Stmt::Return(None)]),
+          case("fail", std::vec![Stmt::Throw(name("error"))]),
+          case("stop", std::vec![Stmt::Break]),
+          case("again", std::vec![Stmt::Continue]),
+          case("work", std::vec![call_stmt("run")]),
+        ],
+        Some(std::vec![call_stmt("act")]),
+      ),
+    };
+    let text = "switch (mode) {\n  case empty: {\n    break;\n  }\n  case done: {\n    return;\n  }\n  case fail: {\n    throw error;\n  }\n  case stop: {\n    break;\n  }\n  case again: {\n    continue;\n  }\n  case work: {\n    run();\n    break;\n  }\n  default: {\n    act();\n    break;\n  }\n}";
+    pins(&choice, text, text);
   }
 }

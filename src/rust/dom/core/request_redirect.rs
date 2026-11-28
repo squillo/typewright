@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RequestRedirect {
       RequestRedirect::Manual => "manual",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Error, Self::Follow, Self::Manual];
 }

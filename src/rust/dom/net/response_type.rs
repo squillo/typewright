@@ -52,4 +52,13 @@ impl crate::rust::literal_enum::LiteralEnum for ResponseType {
       ResponseType::Opaqueredirect => "opaqueredirect",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Basic,
+    Self::Cors,
+    Self::Default,
+    Self::Error,
+    Self::Opaque,
+    Self::Opaqueredirect,
+  ];
 }

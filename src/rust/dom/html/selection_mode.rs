@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for SelectionMode {
       SelectionMode::Start => "start",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::End, Self::Preserve, Self::Select, Self::Start];
 }

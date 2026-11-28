@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for CodecState {
       CodecState::Unconfigured => "unconfigured",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Closed, Self::Configured, Self::Unconfigured];
 }

@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for NavigationTimingType {
       NavigationTimingType::Reload => "reload",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::BackForward, Self::Navigate, Self::Reload];
 }

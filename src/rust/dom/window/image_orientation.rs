@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for ImageOrientation {
       ImageOrientation::None => "none",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::FlipY, Self::FromImage, Self::None];
 }

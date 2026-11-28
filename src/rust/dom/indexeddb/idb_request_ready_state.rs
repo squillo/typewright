@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for IdbRequestReadyState {
       IdbRequestReadyState::Pending => "pending",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Done, Self::Pending];
 }

@@ -49,4 +49,12 @@ impl crate::rust::literal_enum::LiteralEnum for GpuBlendOperation {
       GpuBlendOperation::Subtract => "subtract",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Add,
+    Self::Max,
+    Self::Min,
+    Self::ReverseSubtract,
+    Self::Subtract,
+  ];
 }

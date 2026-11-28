@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for ScrollBehavior {
       ScrollBehavior::Smooth => "smooth",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Auto, Self::Instant, Self::Smooth];
 }

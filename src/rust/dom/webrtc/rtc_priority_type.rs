@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcPriorityType {
       RtcPriorityType::VeryLow => "very-low",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::High, Self::Low, Self::Medium, Self::VeryLow];
 }

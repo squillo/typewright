@@ -118,6 +118,7 @@
 //! - 2026-11-21T01:14:44Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` type is `(ty name …)`, the digest of any named type the oracle reads (as `Dom`'s).
 //! - 2026-11-26T13:34:45Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): `TsType::ReadonlyArrayOf` is `(ty readonlyarray TYPE)`, a new grammar node the oracle's walker restates; no existing node changes.
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` digests as `(valuearrow (params BIND*) [(returns TYPE)] EXPR)`, the oracle's reading of an expression-bodied arrow; `parameters` is `signature`'s head, taken out ahead of it.
+//! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): digest both switch forms with the same grammar.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -492,22 +493,9 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
       discriminant,
       cases,
       default,
-    } => {
-      out.push_str("(switch ");
-      expr(discriminant, typed, out);
-      for case in cases {
-        out.push_str(" (case ");
-        expr(&case.test, typed, out);
-        out.push_str(" (body");
-        stmts(&case.body, typed, out);
-        out.push_str("))");
-      }
-      if let Some(body) = default {
-        out.push_str(" (default (body");
-        stmts(body, typed, out);
-        out.push_str("))");
-      }
-      out.push(')');
+    } => switch_digest(discriminant, cases, default.as_deref(), typed, out),
+    typewright::domain::ts_module::stmt::Stmt::Match { subject, arms } => {
+      switch_digest(subject, arms.cases(), arms.otherwise(), typed, out)
     }
     typewright::domain::ts_module::stmt::Stmt::Class(declared) => {
       class_digest("(", declared, typed, out)
@@ -523,6 +511,31 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
       init,
     } => destructure_digest("(let ", pattern, annotation.as_ref(), init, typed, out),
   }
+}
+
+/// The switch tree seen by the parser in either projection.
+fn switch_digest(
+  discriminant: &typewright::domain::ts_module::expr::Expr,
+  cases: &[typewright::domain::ts_module::switch_case::SwitchCase],
+  default: Option<&[typewright::domain::ts_module::stmt::Stmt]>,
+  typed: bool,
+  out: &mut String,
+) {
+  out.push_str("(switch ");
+  expr(discriminant, typed, out);
+  for case in cases {
+    out.push_str(" (case ");
+    expr(&case.test, typed, out);
+    out.push_str(" (body");
+    stmts(&case.body, typed, out);
+    out.push_str("))");
+  }
+  if let Some(body) = default {
+    out.push_str(" (default (body");
+    stmts(body, typed, out);
+    out.push_str("))");
+  }
+  out.push(')');
 }
 
 /// `OPEN(destructure PAT [TYPE]) EXPR)`, the annotation in the typed reading only.

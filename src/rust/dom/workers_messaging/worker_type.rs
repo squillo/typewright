@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for WorkerType {
       WorkerType::Module => "module",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Classic, Self::Module];
 }

@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for KeyType {
       KeyType::Secret => "secret",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Private, Self::Public, Self::Secret];
 }

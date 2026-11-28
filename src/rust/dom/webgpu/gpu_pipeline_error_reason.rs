@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuPipelineErrorReason {
       GpuPipelineErrorReason::Validation => "validation",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Internal, Self::Validation];
 }

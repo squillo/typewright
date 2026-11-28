@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for MediaKeysRequirement {
       MediaKeysRequirement::Required => "required",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::NotAllowed, Self::Optional, Self::Required];
 }

@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for VideoColorPrimaries {
       VideoColorPrimaries::Smpte170m => "smpte170m",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Bt470bg, Self::Bt709, Self::Smpte170m];
 }

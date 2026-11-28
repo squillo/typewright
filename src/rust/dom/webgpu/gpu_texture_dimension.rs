@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuTextureDimension {
       GpuTextureDimension::N3d => "3d",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::N1d, Self::N2d, Self::N3d];
 }

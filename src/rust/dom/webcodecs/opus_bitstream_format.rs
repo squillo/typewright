@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for OpusBitstreamFormat {
       OpusBitstreamFormat::Opus => "opus",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Ogg, Self::Opus];
 }

@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for FontFaceLoadStatus {
       FontFaceLoadStatus::Unloaded => "unloaded",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Error, Self::Loaded, Self::Loading, Self::Unloaded];
 }

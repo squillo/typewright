@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuFrontFace {
       GpuFrontFace::Cw => "cw",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Ccw, Self::Cw];
 }

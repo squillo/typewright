@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for CanvasFontKerning {
       CanvasFontKerning::Normal => "normal",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Auto, Self::None, Self::Normal];
 }

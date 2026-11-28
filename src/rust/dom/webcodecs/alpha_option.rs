@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for AlphaOption {
       AlphaOption::Keep => "keep",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Discard, Self::Keep];
 }

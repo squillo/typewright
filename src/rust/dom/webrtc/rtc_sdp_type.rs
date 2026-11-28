@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcSdpType {
       RtcSdpType::Rollback => "rollback",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Answer, Self::Offer, Self::Pranswer, Self::Rollback];
 }

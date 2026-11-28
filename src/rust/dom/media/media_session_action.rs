@@ -61,4 +61,16 @@ impl crate::rust::literal_enum::LiteralEnum for MediaSessionAction {
       MediaSessionAction::Stop => "stop",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Nexttrack,
+    Self::Pause,
+    Self::Play,
+    Self::Previoustrack,
+    Self::Seekbackward,
+    Self::Seekforward,
+    Self::Seekto,
+    Self::Skipad,
+    Self::Stop,
+  ];
 }

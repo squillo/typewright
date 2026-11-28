@@ -28,6 +28,7 @@
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Stmt` gains the vocabulary parameter `V` (default `Page`); `HtmlSink` holds `V::HtmlSink`, and every carried model type is at `V`.
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `CrossingFunction { environment, function }`, appended last.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): doc only: `HtmlSink`'s list of APIs loses `document.write`, whose sink write is deleted.
+//! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): add a match whose selected arm always exits.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -150,5 +151,12 @@ pub enum Stmt<
     environment: crate::domain::environment::target_environment::Environment,
     /// The declaration.
     function: crate::domain::ts_module::function_decl::FunctionDecl<V>,
+  },
+  /// Runs the first matching arm, or the otherwise arm when present.
+  Match {
+    /// The value evaluated once before testing the arms.
+    subject: crate::domain::ts_module::expr::Expr<V>,
+    /// The scoped arms, each with its exit.
+    arms: crate::domain::ts_module::match_arms::MatchArms<V>,
   },
 }

@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for PresentationStyle {
       PresentationStyle::Unspecified => "unspecified",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Attachment, Self::Inline, Self::Unspecified];
 }

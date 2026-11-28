@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcSctpTransportState {
       RtcSctpTransportState::Connecting => "connecting",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Closed, Self::Connected, Self::Connecting];
 }

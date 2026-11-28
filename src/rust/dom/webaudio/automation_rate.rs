@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for AutomationRate {
       AutomationRate::KRate => "k-rate",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::ARate, Self::KRate];
 }

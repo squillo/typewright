@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for GamepadMappingType {
       GamepadMappingType::XrStandard => "xr-standard",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Empty, Self::Standard, Self::XrStandard];
 }

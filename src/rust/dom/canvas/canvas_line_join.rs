@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for CanvasLineJoin {
       CanvasLineJoin::Round => "round",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Bevel, Self::Miter, Self::Round];
 }

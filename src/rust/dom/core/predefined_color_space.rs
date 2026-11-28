@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for PredefinedColorSpace {
       PredefinedColorSpace::Srgb => "srgb",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::DisplayP3, Self::Srgb];
 }

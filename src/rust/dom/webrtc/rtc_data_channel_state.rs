@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcDataChannelState {
       RtcDataChannelState::Open => "open",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Closed, Self::Closing, Self::Connecting, Self::Open];
 }

@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for TransferFunction {
       TransferFunction::Srgb => "srgb",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Hlg, Self::Pq, Self::Srgb];
 }

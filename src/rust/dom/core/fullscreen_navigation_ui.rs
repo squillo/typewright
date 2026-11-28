@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for FullscreenNavigationUi {
       FullscreenNavigationUi::Show => "show",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Auto, Self::Hide, Self::Show];
 }

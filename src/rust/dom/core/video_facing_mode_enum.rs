@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for VideoFacingModeEnum {
       VideoFacingModeEnum::User => "user",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Environment, Self::Left, Self::Right, Self::User];
 }

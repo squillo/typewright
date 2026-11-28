@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuStoreOp {
       GpuStoreOp::Store => "store",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Discard, Self::Store];
 }

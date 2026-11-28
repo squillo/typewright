@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcIceRole {
       RtcIceRole::Unknown => "unknown",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Controlled, Self::Controlling, Self::Unknown];
 }

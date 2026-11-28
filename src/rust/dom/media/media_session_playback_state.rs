@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for MediaSessionPlaybackState {
       MediaSessionPlaybackState::Playing => "playing",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::None, Self::Paused, Self::Playing];
 }

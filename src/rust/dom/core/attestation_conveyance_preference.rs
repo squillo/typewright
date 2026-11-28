@@ -49,4 +49,6 @@ impl crate::rust::literal_enum::LiteralEnum for AttestationConveyancePreference 
       AttestationConveyancePreference::None => "none",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Direct, Self::Enterprise, Self::Indirect, Self::None];
 }

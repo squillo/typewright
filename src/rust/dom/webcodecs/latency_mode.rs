@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for LatencyMode {
       LatencyMode::Realtime => "realtime",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Quality, Self::Realtime];
 }

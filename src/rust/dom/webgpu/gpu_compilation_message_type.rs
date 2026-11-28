@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for GpuCompilationMessageType {
       GpuCompilationMessageType::Warning => "warning",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Error, Self::Info, Self::Warning];
 }

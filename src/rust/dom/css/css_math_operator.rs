@@ -55,4 +55,14 @@ impl crate::rust::literal_enum::LiteralEnum for CssMathOperator {
       CssMathOperator::Sum => "sum",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Clamp,
+    Self::Invert,
+    Self::Max,
+    Self::Min,
+    Self::Negate,
+    Self::Product,
+    Self::Sum,
+  ];
 }

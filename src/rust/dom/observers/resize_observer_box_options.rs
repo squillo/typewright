@@ -43,4 +43,10 @@ impl crate::rust::literal_enum::LiteralEnum for ResizeObserverBoxOptions {
       ResizeObserverBoxOptions::DevicePixelContentBox => "device-pixel-content-box",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::BorderBox,
+    Self::ContentBox,
+    Self::DevicePixelContentBox,
+  ];
 }

@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for DocumentReadyState {
       DocumentReadyState::Loading => "loading",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Complete, Self::Interactive, Self::Loading];
 }

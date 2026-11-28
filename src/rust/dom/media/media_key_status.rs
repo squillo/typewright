@@ -58,4 +58,15 @@ impl crate::rust::literal_enum::LiteralEnum for MediaKeyStatus {
       MediaKeyStatus::UsableInFuture => "usable-in-future",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Expired,
+    Self::InternalError,
+    Self::OutputDownscaled,
+    Self::OutputRestricted,
+    Self::Released,
+    Self::StatusPending,
+    Self::Usable,
+    Self::UsableInFuture,
+  ];
 }

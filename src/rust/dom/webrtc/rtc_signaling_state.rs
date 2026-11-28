@@ -52,4 +52,13 @@ impl crate::rust::literal_enum::LiteralEnum for RtcSignalingState {
       RtcSignalingState::Stable => "stable",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Closed,
+    Self::HaveLocalOffer,
+    Self::HaveLocalPranswer,
+    Self::HaveRemoteOffer,
+    Self::HaveRemotePranswer,
+    Self::Stable,
+  ];
 }

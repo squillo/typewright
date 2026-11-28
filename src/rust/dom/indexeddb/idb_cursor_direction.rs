@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for IdbCursorDirection {
       IdbCursorDirection::Prevunique => "prevunique",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Next, Self::Nextunique, Self::Prev, Self::Prevunique];
 }

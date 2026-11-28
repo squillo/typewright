@@ -50,4 +50,12 @@ impl crate::rust::literal_enum::LiteralEnum for GpuTextureSampleType {
       GpuTextureSampleType::UnfilterableFloat => "unfilterable-float",
     }
   }
+
+  const ALL: &'static [Self] = &[
+    Self::Depth,
+    Self::Float,
+    Self::Sint,
+    Self::Uint,
+    Self::UnfilterableFloat,
+  ];
 }

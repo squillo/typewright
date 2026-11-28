@@ -43,4 +43,6 @@ impl crate::rust::literal_enum::LiteralEnum for ReadyState {
       ReadyState::Open => "open",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Closed, Self::Ended, Self::Open];
 }

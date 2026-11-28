@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for NavigationScrollBehavior {
       NavigationScrollBehavior::Manual => "manual",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::AfterTransition, Self::Manual];
 }

@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for RtcIceProtocol {
       RtcIceProtocol::Udp => "udp",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Tcp, Self::Udp];
 }

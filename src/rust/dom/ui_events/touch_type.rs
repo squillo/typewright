@@ -40,4 +40,6 @@ impl crate::rust::literal_enum::LiteralEnum for TouchType {
       TouchType::Stylus => "stylus",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Direct, Self::Stylus];
 }

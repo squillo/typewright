@@ -54,6 +54,7 @@
 //! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `frames`, `parent` and `opener` (Dom) are names the capability table holds, so each roots a chain where there is a DOM and is refused as a `Global` where there is none, as `window` is: `parent.document` and `typeof opener` are refused in a worker, and `opener.chrome.scripting` in a content script. No code here changes; the module doc says so and names what is still not judged, and a test, appended last.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` is read as the arrow `{ return value; }` it means (its arm appended last); a test, appended last.
+//! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): audit the subject, tests and separately scoped arm bodies in order.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -224,7 +225,8 @@ fn declared<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       | crate::domain::ts_module::stmt::Stmt::While { .. }
       | crate::domain::ts_module::stmt::Stmt::Break
       | crate::domain::ts_module::stmt::Stmt::Continue
-      | crate::domain::ts_module::stmt::Stmt::Switch { .. } => {}
+      | crate::domain::ts_module::stmt::Stmt::Switch { .. }
+      | crate::domain::ts_module::stmt::Stmt::Match { .. } => {}
     }
   }
 }
@@ -511,6 +513,17 @@ fn stmt<
     crate::domain::ts_module::stmt::Stmt::While { test, body } => {
       expr(test, environment, port, bound)?;
       block(body, environment, port, bound)
+    }
+    crate::domain::ts_module::stmt::Stmt::Match { subject, arms } => {
+      expr(subject, environment, port, bound)?;
+      for case in arms.cases() {
+        expr(&case.test, environment, port, bound)?;
+        block(&case.body, environment, port, bound)?;
+      }
+      if let Some(otherwise) = arms.otherwise() {
+        block(otherwise, environment, port, bound)?;
+      }
+      std::result::Result::Ok(())
     }
     crate::domain::ts_module::stmt::Stmt::Switch {
       discriminant,
@@ -1708,6 +1721,76 @@ mod tests {
     std::assert_eq!(
       audited(
         std::vec![Stmt::Expression(own), Stmt::Expression(free("document"))],
+        worker
+      ),
+      refused
+    );
+  }
+
+  #[test]
+  fn a_match_checks_each_test_in_the_outer_scope_and_each_body_in_its_own() {
+    // Test: arm locals shadow host names only in that body. Check the first refusal in source order.
+    // Justification: a local in one case cannot excuse a forbidden global read in a label, sibling or fallback.
+    let case = |test, body| crate::domain::ts_module::switch_case::SwitchCase { test, body };
+    let choice = |subject, cases, otherwise| Stmt::Match {
+      subject,
+      arms: crate::domain::ts_module::match_arms::MatchArms::new(cases, otherwise),
+    };
+    let local = || {
+      case(
+        Expr::string("one"),
+        std::vec![constant("document"), Stmt::Expression(free("document"))],
+      )
+    };
+    let worker = Environment::Worker;
+    let refused = global(worker, Capability::Dom, "document");
+    std::assert_eq!(
+      audited(
+        std::vec![choice(Expr::string("mode"), std::vec![local()], None)],
+        worker
+      ),
+      OK
+    );
+    for stmt in [
+      choice(
+        free("document"),
+        std::vec![case(free("chrome"), std::vec![])],
+        None,
+      ),
+      choice(
+        Expr::string("mode"),
+        std::vec![case(free("document"), std::vec![constant("document")])],
+        None,
+      ),
+      choice(
+        Expr::string("mode"),
+        std::vec![
+          local(),
+          case(
+            Expr::string("two"),
+            std::vec![Stmt::Expression(free("document"))]
+          )
+        ],
+        None,
+      ),
+      choice(
+        Expr::string("mode"),
+        std::vec![local()],
+        Some(std::vec![Stmt::Expression(free("document"))]),
+      ),
+    ] {
+      std::assert_eq!(audited(std::vec![stmt], worker), refused);
+    }
+    std::assert_eq!(
+      audited(
+        std::vec![
+          choice(
+            Expr::string("mode"),
+            std::vec![],
+            Some(std::vec![constant("document")])
+          ),
+          Stmt::Expression(free("document"))
+        ],
         worker
       ),
       refused

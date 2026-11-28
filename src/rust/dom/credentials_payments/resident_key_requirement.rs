@@ -44,4 +44,6 @@ impl crate::rust::literal_enum::LiteralEnum for ResidentKeyRequirement {
       ResidentKeyRequirement::Required => "required",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Discouraged, Self::Preferred, Self::Required];
 }

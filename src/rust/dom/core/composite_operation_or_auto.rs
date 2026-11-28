@@ -46,4 +46,6 @@ impl crate::rust::literal_enum::LiteralEnum for CompositeOperationOrAuto {
       CompositeOperationOrAuto::Replace => "replace",
     }
   }
+
+  const ALL: &'static [Self] = &[Self::Accumulate, Self::Add, Self::Auto, Self::Replace];
 }
