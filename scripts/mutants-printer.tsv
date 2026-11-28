@@ -661,3 +661,11 @@ X665-opener-misspelled	src/domain/ts_module/host_member.rs	pub const OPENER: &st
 X666-frames-is-no-dom-root	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::FRAMES,	      // no FRAMES	1	-
 X667-parent-is-no-dom-root	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::PARENT,	      // no PARENT	1	-
 X668-opener-is-no-dom-root	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::OPENER,	      // no OPENER	1	-
+# --- I1 (iteration landing, Scott's ruling "Expression body when it can"): the value arrow's printer arm, precedence and audit arm.
+X669-a-value-arrow-body-is-never-wrapped	src/domain/ts_module/expr_printer.rs	if writer.begins_with_since(mark, '{') {	if false {	1	-
+X670-a-value-arrow-body-is-always-wrapped	src/domain/ts_module/expr_printer.rs	if writer.begins_with_since(mark, '{') {	if true {	1	-
+X671-a-value-arrow-has-no-arrow	src/domain/ts_module/expr_printer.rs	writer.spaced(crate::domain::ts_module::token::Token::Arrow);	writer.space();	1	-
+X672-a-value-arrow-drops-its-return-annotation	src/domain/ts_module/expr_printer.rs	print_signature(writer, params, returns.as_ref(), projection);	print_signature(writer, params, std::option::Option::None, projection);	1	-
+X673-a-value-arrow-binds-tightest	src/domain/ts_module/precedence.rs	Expr::ValueArrow { .. } => Precedence::Assignment,	Expr::ValueArrow { .. } => Precedence::Primary,	1	-
+X674-a-value-arrow-value-is-not-audited	src/domain/environment/audit.rs	std::option::Option::Some((**value).clone()),	std::option::Option::None,	1	-
+X675-a-value-arrow-binds-no-parameter	src/domain/environment/audit.rs	      params,	      &[],	4	-

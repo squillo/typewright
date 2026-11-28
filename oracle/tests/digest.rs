@@ -54,6 +54,7 @@
 //! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): three rows: a string literal type, a boolean literal type, and a number literal type outside the grammar.
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): two tests for the `.environment` marker: a labelled pair passes, and a marker with no pair, an empty one, a blank one and one naming two lines are refused.
 //! - 2026-11-26T13:36:19Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>" and "Reserve and re-pin"): five type rows, appended last: a readonly array, one of a union, an array of readonly arrays, `readonly` before a tuple, and `ReadonlyArray<string>`.
+//! - 2026-11-28T20:32:08Z @AI(PRD-875-EXT iteration landing I1, on Scott's rulings "Expression body when it can" and "Re-pin + async row"): the expression-bodied arrow row now reads `(valuearrow (params) (num 0x3ff0000000000000))`; a row, appended last, keeps `(unsupported expression-bodied-arrow)` for an async one.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1851,9 +1852,9 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "(unsupported expression)",
     ),
     (
-      "an arrow with an expression body",
+      "an arrow with an expression body is in the grammar since I1 (Scott's permission for this row, 2026-11-28)",
       wrapped("x(() => 1);"),
-      "(unsupported expression-bodied-arrow)",
+      "(valuearrow (params) (num 0x3ff0000000000000))",
     ),
     (
       "an async arrow is in the grammar since TW-11 L2 (Scott's permission for this row, 2026-11-15)",
@@ -1909,6 +1910,11 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "a coalesce is in the grammar since TW-11 L5 (Scott's permission for this row, 2026-11-17)",
       wrapped("x(a ?? b);"),
       "(binary coalesce (name a) (name b))",
+    ),
+    (
+      "an async arrow with an expression body",
+      wrapped("x(async () => 1);"),
+      "(unsupported expression-bodied-arrow)",
     ),
   ] {
     let digest = typewright_oracle::digest::digest(&text, language, classic);

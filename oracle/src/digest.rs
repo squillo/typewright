@@ -43,6 +43,7 @@
 //!          | (cond EXPR EXPR EXPR) | (this) | (super ARG*)   the call that opens a derived constructor
 //!          | (new EXPR ARG*) | (array ARG*) | (asyncarrow (params BIND*) [(returns TYPE)] (body STMT*)) | (await EXPR)
 //!          | (template STR (EXPR STR)+)   the COOKED text of each part; a template with no hole is unsupported
+//!          | (valuearrow (params BIND*) [(returns TYPE)] EXPR)   an arrow whose body is one expression, not async
 //! TYPE    := (ty name NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
 //!          | (ty undefined|unknown|any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE) | (ty nodelist TYPE)
 //!          | (ty readonlyarray TYPE)   `readonly T[]`; `readonly` before any other type is unsupported
@@ -109,6 +110,7 @@
 //! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `(ty literal STR)`, `(ty literal true)` and `(ty literal false)`; any other literal type (a number, a template, a negative) is `(unsupported literal-type)`.
 //! - 2026-11-26T13:36:19Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New `TsReadonlyArray<T>`" and "Reserve and re-pin"): `readonly T[]` is `(ty readonlyarray TYPE)`, as the model's digest writes `TsType::ReadonlyArrayOf`; `readonly` before any other type is `(unsupported readonly-type)`; `ReadonlyArray<...>`, now a reserved type name the model spells `readonly T[]`, is `(unsupported type-reference)`, never a generic. Every other operator still reads `(unsupported type)`.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): an arrow whose body is an expression digests as `(valuearrow (params BIND*) [(returns TYPE)] EXPR)` (`value_arrow_digest`, NEW, after `arrow_digest`); `parameters` is `signature`'s head, taken out ahead of it with its lines unchanged; an async expression-bodied arrow, or one with type parameters or a rest, is still unsupported.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1123,10 +1125,10 @@ fn call_digest(call: &oxc::ast::ast::CallExpression, out: &mut Sink<'_>) {
   out.push(')');
 }
 
-/// An arrow function with a block body.
+/// An arrow function with a block body; one whose body is an expression is `value_arrow_digest`'s.
 fn arrow_digest(arrow: &oxc::ast::ast::ArrowFunctionExpression, out: &mut Sink<'_>) {
   let oxc::ast::ast::ArrowFunctionBody::FunctionBody(body) = &arrow.body else {
-    out.push_str("(unsupported expression-bodied-arrow)");
+    value_arrow_digest(arrow, out);
     return;
   };
   if arrow.type_parameters.is_some() || arrow.params.rest.is_some() {
@@ -1141,11 +1143,28 @@ fn arrow_digest(arrow: &oxc::ast::ast::ArrowFunctionExpression, out: &mut Sink<'
   out.push(')');
 }
 
-/// ` (params BIND*) [(returns TYPE)] (body STMT*)`: what an arrow and a function declaration share.
-fn signature(
+/// `(valuearrow (params BIND*) [(returns TYPE)] EXPR)`: an arrow whose body is one expression, which the model
+/// builds as `Expr::ValueArrow`. An async one, or one with type parameters or a rest parameter, the model has no
+/// node for.
+fn value_arrow_digest(arrow: &oxc::ast::ast::ArrowFunctionExpression, out: &mut Sink<'_>) {
+  match arrow.body.as_expression() {
+    std::option::Option::Some(value)
+      if !arrow.r#async && arrow.type_parameters.is_none() && arrow.params.rest.is_none() =>
+    {
+      out.push_str("(valuearrow");
+      parameters(&arrow.params, arrow.return_type.as_deref(), out);
+      out.push(' ');
+      expr(value, out);
+      out.push(')');
+    }
+    _ => out.push_str("(unsupported expression-bodied-arrow)"),
+  }
+}
+
+/// ` (params BIND*) [(returns TYPE)]`: what every arrow and a function declaration share.
+fn parameters(
   params: &oxc::ast::ast::FormalParameters,
   returns: std::option::Option<&oxc::ast::ast::TSTypeAnnotation>,
-  body: &oxc::ast::ast::FunctionBody,
   out: &mut Sink<'_>,
 ) {
   out.push_str(" (params");
@@ -1167,6 +1186,16 @@ fn signature(
     ty(&returns.type_annotation, out);
     out.push(')');
   }
+}
+
+/// ` (params BIND*) [(returns TYPE)] (body STMT*)`: what a block-bodied arrow and a function declaration share.
+fn signature(
+  params: &oxc::ast::ast::FormalParameters,
+  returns: std::option::Option<&oxc::ast::ast::TSTypeAnnotation>,
+  body: &oxc::ast::ast::FunctionBody,
+  out: &mut Sink<'_>,
+) {
+  parameters(params, returns, out);
   out.push_str(" (body");
   statements(&body.statements, body.span.end, out);
   out.push(')');

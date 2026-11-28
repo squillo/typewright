@@ -52,6 +52,7 @@
 //! - 2026-11-26T13:34:45Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): a hand pin for `(ty readonlyarray TYPE)`, appended last.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` is deleted. The sink digest test loses its `document.write` row, and its typed row writes `el.innerHTML`; `write_p` is `el.innerHTML = '<p>w</p>'`, so the four tests that write it expect `(assign (member (name el) innerHTML) ...)` and print `el.innerHTML = typewright$html('<p>w</p>');`. Pinned values edited with Scott's permission, derived by hand from the grammar.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/printer_digest.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus::digest`, `crate::component`); no test body or expected value changes otherwise.
+//! - 2026-11-28T20:40:46Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): a test that a value arrow digests as `(valuearrow ...)`, appended last.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -2503,6 +2504,18 @@ fn a_readonly_array_type_digests_with_its_own_word() -> Result<(), Failure> {
   std::assert_eq!(
     of_body(body, true),
     "(program (iife (let (bind a (ty readonlyarray (ty string)))) (let (bind b (ty array (ty string))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_value_arrow_digests_as_valuearrow_with_its_value() -> Result<(), Failure> {
+  // Test: `(p) => p` is `(valuearrow (params (bind p)) (name p))`, and never `(arrow ...)` with a body.
+  // Justification: written by hand from the grammar. An arrow whose body is a value returns it and a block arrow
+  // returns nothing unless it says `return`, so the two must never digest alike.
+  std::assert_eq!(
+    of_expr(Expr::value_arrow(vec![plain("p")?], None, name("p")?)),
+    "(program (iife (expr (valuearrow (params (bind p)) (name p)))))"
   );
   Ok(())
 }

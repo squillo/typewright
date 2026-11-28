@@ -53,6 +53,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): `self` (GlobalScope) and `window` (Dom) are names the capability table holds, so each roots a chain as `globalThis` does: `self.document` is refused in a worker, `window` too, and `window.chrome.scripting` in a content script. No code here changes; the module doc says so, and a test, appended last.
 //! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `frames`, `parent` and `opener` (Dom) are names the capability table holds, so each roots a chain where there is a DOM and is refused as a `Global` where there is none, as `window` is: `parent.document` and `typeof opener` are refused in a worker, and `opener.chrome.scripting` in a content script. No code here changes; the module doc says so and names what is still not judged, and a test, appended last.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` is read as the arrow `{ return value; }` it means (its arm appended last); a test, appended last.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -678,6 +679,22 @@ fn expr<
       crossing(environment, *target, port)?;
       expr(value, *target, port, &mut std::vec::Vec::new())
     }
+    // Read as the block `{ return value; }` it means, so its parameters bind and its types are read exactly as an
+    // arrow's are.
+    crate::domain::ts_module::expr::Expr::ValueArrow {
+      params,
+      returns,
+      value,
+    } => function_body(
+      params,
+      returns.as_ref(),
+      std::slice::from_ref(&crate::domain::ts_module::stmt::Stmt::Return(
+        std::option::Option::Some((**value).clone()),
+      )),
+      environment,
+      port,
+      bound,
+    ),
   }
 }
 
@@ -1660,6 +1677,40 @@ mod tests {
     std::assert_eq!(
       read(opener_scripting, content),
       refused_member(content, Capability::ExtensionScripting, "scripting")
+    );
+  }
+
+  #[test]
+  fn a_value_arrow_binds_its_parameters_and_reads_its_value_as_an_arrow_does() {
+    // Test: in a service worker, `(document) => document` reads its own parameter (allowed), `() => document`
+    // reads the host's `document` (refused), and the parameter is gone after the arrow: `x((document) =>
+    // document); document;` is refused.
+    // Justification: the arm reads the value as the block `{ return value; }`; an arm that skipped the value
+    // would admit the host read, and one that bound nothing would refuse the parameter, so both ways are pinned.
+    let worker = Environment::ServiceWorker;
+    let refused = global(worker, Capability::Dom, "document");
+    let param = crate::domain::ts_module::binding::Binding::untyped(name("document"));
+    let own = Expr::value_arrow(
+      std::vec![param.clone()],
+      std::option::Option::None,
+      free("document"),
+    );
+    std::assert_eq!(
+      audited(std::vec![Stmt::Expression(own.clone())], worker),
+      OK
+    );
+    let host = Expr::value_arrow(
+      std::vec::Vec::new(),
+      std::option::Option::None,
+      free("document"),
+    );
+    std::assert_eq!(audited(std::vec![Stmt::Expression(host)], worker), refused);
+    std::assert_eq!(
+      audited(
+        std::vec![Stmt::Expression(own), Stmt::Expression(free("document"))],
+        worker
+      ),
+      refused
     );
   }
 }

@@ -117,6 +117,7 @@
 //! - 2026-11-20T04:37:25Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): a crossing digests as its value and a crossing function as its declaration, the bytes the printer writes for each; `in_optional_chain` reads through a crossing.
 //! - 2026-11-21T01:14:44Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` type is `(ty name …)`, the digest of any named type the oracle reads (as `Dom`'s).
 //! - 2026-11-26T13:34:45Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): `TsType::ReadonlyArrayOf` is `(ty readonlyarray TYPE)`, a new grammar node the oracle's walker restates; no existing node changes.
+//! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` digests as `(valuearrow (params BIND*) [(returns TYPE)] EXPR)`, the oracle's reading of an expression-bodied arrow; `parameters` is `signature`'s head, taken out ahead of it.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -607,11 +608,10 @@ fn rest_digest(rest: Option<&typewright::domain::js_literal::js_ident::JsIdent>,
   }
 }
 
-/// ` (params BIND*) [(returns TYPE)] (body STMT*)`: what an arrow and a function declaration share.
-fn signature(
+/// ` (params BIND*) [(returns TYPE)]`: what every arrow and a function declaration share.
+fn parameters(
   params: &[typewright::domain::ts_module::binding::Binding],
   returns: Option<&typewright::domain::ts_module::types::TsType>,
-  body: &[typewright::domain::ts_module::stmt::Stmt],
   typed: bool,
   out: &mut String,
 ) {
@@ -626,6 +626,17 @@ fn signature(
     ty(returns, out);
     out.push(')');
   }
+}
+
+/// ` (params BIND*) [(returns TYPE)] (body STMT*)`: what an arrow and a function declaration share.
+fn signature(
+  params: &[typewright::domain::ts_module::binding::Binding],
+  returns: Option<&typewright::domain::ts_module::types::TsType>,
+  body: &[typewright::domain::ts_module::stmt::Stmt],
+  typed: bool,
+  out: &mut String,
+) {
+  parameters(params, returns, typed, out);
   out.push_str(" (body");
   stmts(body, typed, out);
   out.push(')');
@@ -999,6 +1010,17 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
     }
     // A crossing prints as its value alone, so it digests as the value.
     typewright::domain::ts_module::expr::Expr::Crossing { value, .. } => node(value, typed, out),
+    typewright::domain::ts_module::expr::Expr::ValueArrow {
+      params,
+      returns,
+      value,
+    } => {
+      out.push_str("(valuearrow");
+      parameters(params, returns.as_ref(), typed, out);
+      out.push(' ');
+      expr(value, typed, out);
+      out.push(')');
+    }
   }
 }
 

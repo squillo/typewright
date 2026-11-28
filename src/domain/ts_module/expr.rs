@@ -53,6 +53,7 @@
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Expr` gains the vocabulary parameter `V` (default `Page`); `DomClass` holds `V::Interface`, and every carried model type is at `V`.
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Crossing { environment, value }`, appended last, its builder `Expr::crossing`, and `bare`, the expression with its marks taken off, which the printer reads a child's shape through.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `bare` is at every vocabulary, in its own impl block, for the generic printer; the builders stay Page's.
+//! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow`, an arrow whose body is the one value it returns, and `value_arrow`, each appended last.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -205,6 +206,18 @@ pub enum Expr<
     /// Where `value` runs.
     environment: crate::domain::environment::target_environment::Environment,
     /// What runs there.
+    value: std::boxed::Box<Expr<V>>,
+  },
+  /// `(param, param): returns => value`: an arrow whose body is one expression, the value it returns, with no
+  /// statement before it. A value whose printed text begins with `{` prints inside parentheses, since `=> {` opens a
+  /// block. The fields are `Arrow`'s, except that the body is the value. Appended last (iteration landing I1, Scott's
+  /// ruling "Expression body when it can").
+  ValueArrow {
+    /// The parameters, in order.
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding<V>>,
+    /// The return annotation, if any.
+    returns: std::option::Option<crate::domain::ts_module::types::TsType<V>>,
+    /// The value the arrow returns.
     value: std::boxed::Box<Expr<V>>,
   },
 }
@@ -639,6 +652,31 @@ impl Expr {
         }
       }
       other => other,
+    }
+  }
+
+  /// `(params): returns => value`, an arrow whose body is the one value it returns (`Expr::ValueArrow`).
+  ///
+  /// ```
+  /// let arrow = typewright::domain::ts_module::expr::Expr::value_arrow(
+  ///   std::vec::Vec::new(),
+  ///   std::option::Option::None,
+  ///   typewright::domain::ts_module::expr::Expr::number(1.0),
+  /// );
+  /// std::assert!(std::matches!(
+  ///   arrow,
+  ///   typewright::domain::ts_module::expr::Expr::ValueArrow { .. }
+  /// ));
+  /// ```
+  pub fn value_arrow(
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    returns: std::option::Option<crate::domain::ts_module::types::TsType>,
+    value: Expr,
+  ) -> Expr {
+    Expr::ValueArrow {
+      params,
+      returns,
+      value: std::boxed::Box::new(value),
     }
   }
 }

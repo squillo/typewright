@@ -78,6 +78,7 @@
 //! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2): one test, a crossing mark printing its value alone with every grouping unchanged.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): every printer here takes an expression in any vocabulary; `Expr::DomClass` is spelled by `Vocabulary::interface_text` (`Page`'s is `DomInterface::text`); no printed byte changes. One test names its type `<TsType>::Dom(video)`, so it is `Page` (a `DomInterface` alone cannot tell the generic `print_type` its vocabulary); no expected value changed.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): the `ValueArrow` arm, appended last: the signature, `=>` and the value, wrapped when its text begins with `{`; a test, appended last.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -221,6 +222,22 @@ pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     // The mark prints nothing: its value prints as if it stood here alone.
     crate::domain::ts_module::expr::Expr::Crossing { value, .. } => {
       print_expr(writer, value, projection)
+    }
+    crate::domain::ts_module::expr::Expr::ValueArrow {
+      params,
+      returns,
+      value,
+    } => {
+      print_signature(writer, params, returns.as_ref(), projection);
+      writer.spaced(crate::domain::ts_module::token::Token::Arrow);
+      // A body that begins with `{` is a block, so the value is wrapped whole, by the statement head's rule: the
+      // first token written decides, with no copy of the precedence logic. Every other value is at least an
+      // assignment expression (the model has no comma operator), which is what a body may be.
+      let mark = writer.mark();
+      print_expr(writer, value, projection);
+      if writer.begins_with_since(mark, '{') {
+        writer.parenthesize_since(mark);
+      }
     }
   }
 }
@@ -2439,5 +2456,65 @@ mod tests {
       Expr::crossing(page, Expr::binary(Op::Add, read("b"), read("c"))),
     );
     pins(&product, "a * (b + c)", "a * (b + c)");
+  }
+
+  #[test]
+  fn a_value_arrow_prints_its_value_as_its_body_wrapped_only_when_it_begins_with_a_brace() {
+    // Test: `(item: number): number => item` in TypeScript and `(item) => item` in JavaScript; an object literal value
+    // is `() => ({ a: 1 })` and a member of one `() => ({ a: 1 }.a)`, each wrapped whole; a conditional value and a
+    // nested value arrow print bare; a value arrow called at once is `(() => 1)()`.
+    // Justification: a body that begins with `{` is a block, so `() => { a: 1 }` would be a block holding a label,
+    // returning `undefined`; every other value the model builds is an assignment expression, which a body may be.
+    // As an operand the arrow binds as loosely as an assignment, so a callee is grouped.
+    let item = match crate::domain::js_literal::js_ident::JsIdent::new("item") {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name: {refusal}"),
+    };
+    let number = std::option::Option::Some(crate::domain::ts_module::types::TsType::Number);
+    let identity = crate::domain::ts_module::expr::Expr::value_arrow(
+      std::vec![crate::domain::ts_module::binding::Binding::typed(
+        item,
+        crate::domain::ts_module::types::TsType::Number,
+      )],
+      number,
+      name("item"),
+    );
+    pins(
+      &identity,
+      "(item: number): number => item",
+      "(item) => item",
+    );
+    let literal = match crate::domain::ts_module::expr::Expr::object(std::vec![(
+      "a",
+      crate::domain::ts_module::expr::Expr::number(1.0)
+    )]) {
+      std::result::Result::Ok(expr) => expr,
+      std::result::Result::Err(refusal) => std::panic!("fixture object: {refusal}"),
+    };
+    let none = std::option::Option::None;
+    let object =
+      crate::domain::ts_module::expr::Expr::value_arrow(std::vec![], none.clone(), literal.clone());
+    pins(&object, "() => ({ a: 1 })", "() => ({ a: 1 })");
+    let read = crate::domain::ts_module::expr::Expr::value_arrow(
+      std::vec![],
+      none.clone(),
+      dot(literal, "a"),
+    );
+    pins(&read, "() => ({ a: 1 }.a)", "() => ({ a: 1 }.a)");
+    let choice = crate::domain::ts_module::expr::Expr::value_arrow(
+      std::vec![],
+      none.clone(),
+      crate::domain::ts_module::expr::Expr::conditional(name("a"), name("b"), name("c")),
+    );
+    pins(&choice, "() => a ? b : c", "() => a ? b : c");
+    let one = crate::domain::ts_module::expr::Expr::value_arrow(
+      std::vec![],
+      none.clone(),
+      crate::domain::ts_module::expr::Expr::number(1.0),
+    );
+    let curried = crate::domain::ts_module::expr::Expr::value_arrow(std::vec![], none, one.clone());
+    pins(&curried, "() => () => 1", "() => () => 1");
+    let called = crate::domain::ts_module::expr::Expr::call(one, std::vec![]);
+    pins(&called, "(() => 1)()", "(() => 1)()");
   }
 }

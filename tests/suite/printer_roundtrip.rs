@@ -63,6 +63,7 @@
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/printer_roundtrip.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
+//! - 2026-11-28T20:40:46Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `value_arrows_are_emitted_for_the_oracle`, appended last: the value arrows' pinned bytes, and the pair written to the corpus.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -3814,5 +3815,88 @@ fn a_unicode_name_prints_its_text_where_it_is_declared_and_read() -> Result<(), 
     "(function () {\n  let größe = 2;\n  größe = größe * 3;\n  const wert = (zähler) => {\n    return zähler + größe;\n  };\n})();\n"
   );
   crate::corpus::emit("unicode_names", &module)?;
+  Ok(())
+}
+
+#[test]
+fn value_arrows_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding a typed value arrow, two whose value begins with `{` (an object literal, and a
+  // member of one), a curried one and one called at once prints the pinned bytes twice and is written to the
+  // corpus as `value_arrow`.
+  // Justification: `() => { a: 1 }` parses as a block, so the oracle's digest of this pair (an object, not a
+  // labelled statement) proves the wrap, and its clean parse that every other value stands bare.
+  type TsType = typewright::domain::ts_module::types::TsType;
+  let bind = |text: &str| -> Result<typewright::domain::ts_module::binding::Binding, Failure> {
+    Ok(typewright::domain::ts_module::binding::Binding::typed(
+      typewright::domain::js_literal::js_ident::JsIdent::new(text)?,
+      TsType::Number,
+    ))
+  };
+  let constant = |text: &str, init: Expr| -> Result<Stmt, Failure> {
+    Ok(Stmt::Const {
+      binding: typewright::domain::ts_module::binding::Binding::untyped(
+        typewright::domain::js_literal::js_ident::JsIdent::new(text)?,
+      ),
+      init,
+    })
+  };
+  let literal = Expr::object(vec![("a", Expr::number(1.0))])?;
+  let body = vec![
+    constant(
+      "same",
+      Expr::value_arrow(vec![bind("item")?], Some(TsType::Number), name("item")?),
+    )?,
+    constant("boxed", Expr::value_arrow(vec![], None, literal.clone()))?,
+    constant(
+      "picked",
+      Expr::value_arrow(
+        vec![],
+        None,
+        Expr::member(
+          literal,
+          typewright::domain::ts_module::member_name::MemberName::new("a")?,
+        ),
+      ),
+    )?,
+    constant(
+      "add",
+      Expr::value_arrow(
+        vec![bind("left")?],
+        None,
+        Expr::value_arrow(
+          vec![bind("right")?],
+          Some(TsType::Number),
+          Expr::binary(
+            typewright::domain::ts_module::binary_op::BinaryOp::Add,
+            name("left")?,
+            name("right")?,
+          ),
+        ),
+      ),
+    )?,
+    Stmt::Expression(Expr::call(
+      Expr::value_arrow(vec![], None, Expr::number(1.0)),
+      vec![],
+    )),
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const same = (item: number): number => item;\n  const boxed = () => ({ a: 1 });\n  const picked = () => ({ a: 1 }.a);\n  const add = (left: number) => (right: number): number => left + right;\n  (() => 1)();\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  const same = (item) => item;\n  const boxed = () => ({ a: 1 });\n  const picked = () => ({ a: 1 }.a);\n  const add = (left) => (right) => left + right;\n  (() => 1)();\n})();\n"
+  );
+  crate::corpus::emit("value_arrow", &module)?;
   Ok(())
 }

@@ -286,3 +286,8 @@ O281-the-javascript-text-is-not-scanned	oracle/src/corpus.rs	check_raw_text(&js_
 O282-the-typescript-instance-script-is-not-scanned	oracle/src/check_svelte_corpus.rs	(&ts.script, crate::language::Language::TypeScript),	(&js.script, crate::language::Language::TypeScript),	1	-
 O283-the-module-script-is-not-scanned	oracle/src/check_svelte_corpus.rs	(&ts.module, crate::language::Language::TypeScript),	(&ts.script, crate::language::Language::TypeScript),	1	-
 O284-the-javascript-instance-script-is-not-scanned	oracle/src/check_svelte_corpus.rs	(&js.script, crate::language::Language::JavaScript),	(&ts.script, crate::language::Language::JavaScript),	1	-
+# --- I1 (iteration landing, Scott's ruling "Expression body when it can"): the digest of an expression-bodied arrow.
+O285-an-expression-bodied-arrow-is-unsupported	oracle/src/digest.rs	value_arrow_digest(arrow, out);	out.push_str("(unsupported expression-bodied-arrow)");	1	-
+O286-an-async-expression-bodied-arrow-is-read	oracle/src/digest.rs	!arrow.r#async && 	true && 	1	-
+O287-a-value-arrow-digests-no-parameters	oracle/src/digest.rs	parameters(&arrow.params, arrow.return_type.as_deref(), out);	out.push_str(" (params)");	1	-
+O288-a-value-arrow-digests-another-value	oracle/src/digest.rs	expr(value, out);	out.push_str("(null)");	4	-
