@@ -24,7 +24,7 @@
 //! TypeScript gives the JavaScript) and the behaviour vectors, which run it in an embedded engine on
 //! virtual time. No `tsc` run and no real-browser run stands behind it.
 //!
-//! Its printed bytes are pinned in `tests/examples_tour.rs`; its behaviour vectors are in
+//! Its printed bytes are pinned in `tests/suite/examples_tour.rs`; its behaviour vectors are in
 //! `harness/tests/suite/examples_tour.rs`. GENERIC ONLY (SQUILLO_BOOK ch15 §478).
 //!
 //! Revision History
@@ -32,6 +32,7 @@
 //! - 2026-11-05T14:35:49Z @AI(PRD-875-EXT D0): de-duplication. The element lookup is the kit's `by_id`
 //!   and the result alias is the kit's `Made<T>`; the printed program is unchanged.
 //! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// A node of the body model that reads as an expression.
 type Expr = crate::domain::ts_module::expr::Expr;
@@ -113,7 +114,7 @@ fn changed() -> crate::examples::l0::Made<Expr> {
 /// The saved value is the absolute time `String(Date.now())`: the body model has no subtraction.
 ///
 /// This is an L0 program (see the module documentation for what covers it); the doctest asserts
-/// structure only, and the byte table lives in `tests/examples_tour.rs`.
+/// structure only, and the byte table lives in `tests/suite/examples_tour.rs`.
 ///
 /// ```
 /// let module = typewright::examples::autosave::autosave()?;

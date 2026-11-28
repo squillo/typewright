@@ -9,11 +9,11 @@
 //! This is the README quick start and the only example of the typed layer (L1): its nine builder calls name
 //! no `Expr` and no `Stmt`. Which claim covers it (PRD-875 section 3.7, honest layers): it is covered by
 //! "well-typed by construction" (a program that mixes types has no constructor, shown by the second doctest
-//! on `unmute` and pinned by `tests/typed_compile_fail.rs`) and by the Boa half of "erases to JavaScript
+//! on `unmute` and pinned by `tests/suite/typed_compile_fail.rs`) and by the Boa half of "erases to JavaScript
 //! whose behaviour equals the declared vectors". It is NOT stated here as checked by `tsc` (that rung, R6,
 //! is not run) and NOT as run in real browsers (R7 is not run).
 //!
-//! Where it is pinned. Its printed bytes: `tests/examples_tour.rs` (the TypeScript byte for byte, the
+//! Where it is pinned. Its printed bytes: `tests/suite/examples_tour.rs` (the TypeScript byte for byte, the
 //! JavaScript as that text minus the annotation spellings, and a corpus pair for the independent oxc
 //! oracle). Its behaviour vectors, run in Boa against a DOM: `harness/tests/suite/examples_tour.rs`, which
 //! calls this function and never rebuilds the program. The doctests below state structure, not a byte table.
@@ -24,6 +24,7 @@
 //!   doctest that builds and erases it and a `compile_fail,E0308` doctest that makes typing level 1 visible.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// A page autoplays a muted hero video, and the visitor's first click must switch the sound on without
 /// throwing when the page has no `video` or the match is not a video.
@@ -57,7 +58,7 @@
 /// Typing level 1 is visible to a reader here: the typed layer gives a string and a number different
 /// types, so comparing them with `strict_eq` does not compile (TypeScript reports the same mistake as
 /// TS2367, but here the mistake has no constructor). This program is the one in
-/// `tests/ui/typed/eq_different_types.rs`, and that trybuild case, run by `tests/typed_compile_fail.rs`
+/// `tests/ui/typed/eq_different_types.rs`, and that trybuild case, run by `tests/suite/typed_compile_fail.rs`
 /// with its expected rustc output pinned in `eq_different_types.stderr`, is the contract. The doctest
 /// below only shows it: it passes on any E0308, while the trybuild case pins the exact message.
 ///

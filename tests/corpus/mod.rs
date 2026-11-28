@@ -9,8 +9,8 @@
 //! generator, so one fixture builder feeds every verifier (the oracle today, a type checker next) and
 //! no fixture is written twice.
 //!
-//! Shared by the integration targets that include it with `mod corpus;`; cargo does not build this
-//! directory as a test target of its own.
+//! Declared once, by the one test suite (`tests/suite/main.rs`), and named from each module as `crate::corpus`;
+//! cargo does not build this directory as a test target of its own.
 //!
 //! PRD-875-EXT TW-5. GENERIC ONLY (SQUILLO_BOOK ch15 §478): nothing here names a product or surface.
 //!
@@ -22,6 +22,7 @@
 //!   pass the module they already built; the bytes written to `.ts` and `.js` are unchanged.
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `emit` writes a `.shipped` marker beside every pair, holding `PUBLISH_GLOBAL`: the one spelling, passed to the oracle as data.
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6): `emit` removes an earlier `.environment` marker of the same name, so a pair written with no environment never keeps a label (`environment.rs` writes the label).
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): declared once by `tests/suite/main.rs` (the doc says so); no code changes.
 
 pub mod digest;
 

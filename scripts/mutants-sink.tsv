@@ -1,6 +1,6 @@
 # mutants-sink.tsv: the mutation gate's list for the TYPED HTML SINK in the core (TrustedHtml, the sink node, the member-name refusal, the closed API and position sets, the recorded effect's position). See mutate.sh.
-# Judged by the crate's own tests (the lib tests, tests/html_sink.rs and the model-side digest), run in the repository root:
-#   bash scripts/mutate.sh scripts/mutants-sink.tsv . "--lib --test html_sink --test printer_digest"
+# Judged by the crate's own tests (the lib tests and the one test binary, whose html_sink and printer_digest modules pin the sink), run in the repository root:
+#   bash scripts/mutate.sh scripts/mutants-sink.tsv . "--lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::"
 K07-an-ampersand-is-not-escaped	src/domain/ts_module/html_sink.rs	        '&' => markup.push_str("&amp;"),	        '&' => markup.push('&'),	1	-
 K08-a-lt-is-not-escaped	src/domain/ts_module/html_sink.rs	        '<' => markup.push_str("&lt;"),	        '<' => markup.push('<'),	1	-
 K09-a-gt-is-not-escaped	src/domain/ts_module/html_sink.rs	        '>' => markup.push_str("&gt;"),	        '>' => markup.push('>'),	1	-

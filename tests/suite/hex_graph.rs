@@ -16,28 +16,7 @@
 //! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Port + two adapters"): the cell `each_crossing_adapter_proves_the_crossing_port`, with an arm that shows the edge check can fail.
 //! - 2026-11-20T14:59:24Z @AI(PRD-875-EXT TW-10 E4, the sibling session shape): `EnvironmentSession` added, last, to the registered value objects.
 //! - 2026-11-20T15:16:13Z @AI(PRD-875-EXT TW-10 E5, the tripwire M4): the count cell `the_value_objects_hexser_holds_from_this_crate_are_exactly_the_listed_ones`, with an arm that shows one listed name missing reds it; the header says what is counted.
-
-// The crate's other dependencies are not exercised here; the house marker keeps
-// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate proptest as _;
-extern crate serde_json as _;
-extern crate squillo_neutrality_guard as _;
-extern crate thiserror as _;
-extern crate trybuild as _;
-extern crate unicode_ident as _;
-extern crate unicode_normalization as _;
-// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
-#[cfg(feature = "syntax")]
-extern crate boa_ast as _;
-#[cfg(feature = "syntax")]
-extern crate boa_interner as _;
-#[cfg(feature = "syntax")]
-extern crate boa_parser as _;
-// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
-#[cfg(feature = "serde-trace")]
-extern crate serde as _;
-#[cfg(feature = "serde-trace")]
-extern crate serde_reflection as _;
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/hex_graph.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 

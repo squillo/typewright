@@ -13,17 +13,31 @@
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (the `syntax` gate does the same).
 //! - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate (19 gates), appended LAST so no existing index moves: lane B (its tests read the crate's `src/rust` and `DomInterface` table, which lane-B mutants edit), compiling `.` and `dom-gen` for that reason.
 //! - 2026-11-21T01:28:29Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`, the freshness test of the generated lib tables (`mutate-all.sh` carries the same row).
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the `digest`, `sink`, `syntax` and `printer` judges name the crate's one test binary, `suite`, and skip three of its modules; each judge runs every test it ran before, and more (`mutate-all.sh` carries the same rows).
 
 /// The roots a harness-built judge compiles: the crate (the harness depends on it by path) and the harness.
 const HARNESS: &[&str] = &[".", "harness"];
 
 /// Every gate, in the order the bash tool runs them.
 pub const GATES: [crate::gate::Gate; 19] = [
+  // The crate's gates judge its one test binary, `suite` (`tests/suite/main.rs`), without three modules: `book_samples`
+  // and `examples_tour` read the book, the README and the repository's top directory, which no key covers, and
+  // `typed_compile_fail` runs trybuild, a build per case.
   crate::gate::Gate {
     name: "digest",
     list: "mutants-digest.tsv",
     root: ".",
-    flags: &["--test", "printer_digest"],
+    flags: &[
+      "--test",
+      "suite",
+      "--",
+      "--skip",
+      "book_samples::",
+      "--skip",
+      "examples_tour::",
+      "--skip",
+      "typed_compile_fail::",
+    ],
     lane: crate::lane::Lane::B,
     compiles: &["."],
     reads: &[],
@@ -41,7 +55,18 @@ pub const GATES: [crate::gate::Gate; 19] = [
     name: "sink",
     list: "mutants-sink.tsv",
     root: ".",
-    flags: &["--lib", "--test", "html_sink", "--test", "printer_digest"],
+    flags: &[
+      "--lib",
+      "--test",
+      "suite",
+      "--",
+      "--skip",
+      "book_samples::",
+      "--skip",
+      "examples_tour::",
+      "--skip",
+      "typed_compile_fail::",
+    ],
     lane: crate::lane::Lane::B,
     compiles: &["."],
     reads: &[],
@@ -54,9 +79,14 @@ pub const GATES: [crate::gate::Gate; 19] = [
       "--all-features",
       "--lib",
       "--test",
-      "printer_roundtrip",
-      "--test",
-      "typed_modules",
+      "suite",
+      "--",
+      "--skip",
+      "book_samples::",
+      "--skip",
+      "examples_tour::",
+      "--skip",
+      "typed_compile_fail::",
     ],
     lane: crate::lane::Lane::B,
     compiles: &["."],
@@ -70,23 +100,14 @@ pub const GATES: [crate::gate::Gate; 19] = [
       "--all-features",
       "--lib",
       "--test",
-      "erasure_projection",
-      "--test",
-      "typed_modules",
-      "--test",
-      "typed_script",
-      "--test",
-      "typed_primary_gate",
-      "--test",
-      "typed_listeners",
-      "--test",
-      "printer_digest",
-      "--test",
-      "encoder_properties",
-      "--test",
-      "html_sink",
-      "--test",
-      "printer_roundtrip",
+      "suite",
+      "--",
+      "--skip",
+      "book_samples::",
+      "--skip",
+      "examples_tour::",
+      "--skip",
+      "typed_compile_fail::",
     ],
     lane: crate::lane::Lane::B,
     compiles: &["."],

@@ -9,7 +9,7 @@
 //! without them. The unit tests below prove that on a small module and prove determinism, the kind
 //! carried and that no HTML script-data hazard or raw U+2028/U+2029 survives into either projection;
 //! the whole-script projection pins and the erasure invariant over generic fixtures live in
-//! `tests/erasure_projection.rs` (plan M1B). The output is identical with and without optional
+//! `tests/suite/erasure_projection.rs` (plan M1B). The output is identical with and without optional
 //! features (plan D11): nothing here or in the printer is feature-gated. Infallible: every refusal
 //! happened when the model was built (`JsIdent`, `MemberName`), and the printer is total.
 //!
@@ -34,6 +34,7 @@
 //! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `compile_native` compiles a module in any vocabulary, `V` inferred from the module, so every caller compiles unchanged; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// Compiles `module` to its artifact: its kind, its TypeScript projection and its JavaScript
 /// projection, both printed by the one printer from the same typed value.
@@ -131,7 +132,7 @@ mod tests {
     // Test: the small module's TypeScript and JavaScript, byte for byte; the typed module's
     // JavaScript equals the untyped module's TypeScript.
     // Justification: plan M1B's erasure invariant at unit scale; the whole-script proof is
-    // `tests/erasure_projection.rs`.
+    // `tests/suite/erasure_projection.rs`.
     let classic = crate::domain::artifact::script_kind::ScriptKind::Classic;
     let artifact = super::compile_native(&small(classic, true));
     let ts = [

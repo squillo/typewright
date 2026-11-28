@@ -3,7 +3,7 @@
 //!
 //! The third shared specimen, and the one that uses the operators the other two do not: `Ex::strict_eq`
 //! (`event.button === 0`) and `Ex::and` (`... && target.contains(found)`). Its printed bytes are pinned in
-//! `tests/typed_primary_gate.rs`, and the Boa harness runs it against a DOM in `harness/`, where a
+//! `tests/suite/typed_primary_gate.rs`, and the Boa harness runs it against a DOM in `harness/`, where a
 //! vector separates `&&` from `||` and `===` from `!==`. GENERIC ONLY (SQUILLO_BOOK ch15 §478).
 //!
 //! Revision History
@@ -11,6 +11,7 @@
 //!   `Ex::and` or `Ex::strict_eq`: a mutant of either survived every vector.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// A click handler: on a primary-button click whose target contains the `[data-role="media"] video`,
 /// that video is muted. Any other button, a target that does not contain it, or no such video does nothing.

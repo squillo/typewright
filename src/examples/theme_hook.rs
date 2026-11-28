@@ -10,12 +10,13 @@
 //! Built from the model's `ModuleItem` forms. The hook is passed to `sequence` directly, because a module's own
 //! statements print inside an IIFE (`ModuleItem::Run`), so a top-level `const` the export could name is not a form
 //! the model prints. Its parameter is one name (`input`), read as `input.event` and `input.resolve`, and the chunk
-//! transform has a block body. Its printed bytes are pinned in `tests/typed_modules.rs`, which writes the pair to
+//! transform has a block body. Its printed bytes are pinned in `tests/suite/typed_modules.rs`, which writes the pair to
 //! the corpus for the oracle. GENERIC ONLY (SQUILLO_BOOK ch15 §478).
 //!
 //! Revision History
 //! - 2026-11-20T00:53:31Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145 "TypeWright prints fix now"): NEW.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// The only themes the hook applies.
 const THEMES: [&str; 3] = ["dark", "light", "system"];

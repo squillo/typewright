@@ -24,29 +24,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the generated markers' cases under `tests/ui/dom/`, run with `dom-all` on.
 //! - 2026-11-22T20:14:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors, on Scott's ruling "Move it to ui/dom"): the `dom-all` cases are those whose program or pin names a generated path, as `guard_unrelated_class`'s pin now does (comment only; no case or expected value changes here).
 //! - 2026-11-23T15:48:22Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Re-pin it" and "Move it to ui/dom"): the `dom-all` cases also take one whose pin otherwise changes with the areas on, as `forge_a_type`'s does now that generated variants named `Ended` exist (comment only; no case changes here).
-
-// The crate's other dependencies are not exercised here; the house marker keeps
-// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate hexser as _;
-extern crate proptest as _;
-extern crate serde_json as _;
-extern crate squillo_neutrality_guard as _;
-extern crate thiserror as _;
-extern crate typewright as _;
-extern crate unicode_ident as _;
-extern crate unicode_normalization as _;
-// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
-#[cfg(feature = "syntax")]
-extern crate boa_ast as _;
-#[cfg(feature = "syntax")]
-extern crate boa_interner as _;
-#[cfg(feature = "syntax")]
-extern crate boa_parser as _;
-// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
-#[cfg(feature = "serde-trace")]
-extern crate serde as _;
-#[cfg(feature = "serde-trace")]
-extern crate serde_reflection as _;
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/typed_compile_fail.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
 
 #[test]
 fn ill_typed_scripts_do_not_compile() {

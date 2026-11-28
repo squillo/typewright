@@ -39,35 +39,7 @@
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): a script of each environment, built by its own constructor, is emitted through the audited writer with its `.environment` label; a script its environment refuses writes nothing; a pair written again with no environment loses its label. No existing test or pin changed.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-26T13:42:12Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): an arrow taking a `readonly string[]`, read at an index and guarded, is emitted to the corpus as `typed_readonly_index`, for the oracle; and a read of a readonly array, or at an index, that holds a name out of scope is `OutOfScope`; both appended last.
-
-// The crate's other dependencies are not exercised here; the house marker keeps
-// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate hexser as _;
-extern crate proptest as _;
-extern crate serde_json as _;
-extern crate squillo_neutrality_guard as _;
-extern crate thiserror as _;
-extern crate trybuild as _;
-extern crate unicode_ident as _;
-extern crate unicode_normalization as _;
-// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
-#[cfg(feature = "syntax")]
-extern crate boa_ast as _;
-#[cfg(feature = "syntax")]
-extern crate boa_interner as _;
-#[cfg(feature = "syntax")]
-extern crate boa_parser as _;
-// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
-#[cfg(feature = "serde-trace")]
-extern crate serde as _;
-#[cfg(feature = "serde-trace")]
-extern crate serde_reflection as _;
-
-mod corpus;
-// The labelled corpus writer (TW-10 E6), included by this target only: its specimens are the ones that name their
-// environment, through the constructor that builds them.
-#[path = "corpus/environment.rs"]
-mod corpus_environment;
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/typed_script.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -606,7 +578,7 @@ fn the_click_handler_is_emitted_as_a_corpus_pair_with_the_generators_own_bytes()
   // from the generator's output would verify something the generator never printed.
   let program = click_script()?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = corpus::emit("click", &program)?;
+  let (typescript, javascript) = crate::corpus::emit("click", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -634,7 +606,7 @@ fn an_array_read_by_a_run_time_index_is_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = corpus::emit("typed_index", &program)?;
+  let (typescript, javascript) = crate::corpus::emit("typed_index", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(artifact.js().contains("const item = items[index];"));
@@ -662,7 +634,7 @@ fn a_record_read_by_a_run_time_key_is_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = corpus::emit("typed_record", &program)?;
+  let (typescript, javascript) = crate::corpus::emit("typed_record", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(
@@ -697,7 +669,7 @@ fn a_map_written_and_read_by_a_run_time_key_is_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = corpus::emit("typed_map", &program)?;
+  let (typescript, javascript) = crate::corpus::emit("typed_map", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(
@@ -732,7 +704,7 @@ fn a_checked_slot_write_and_a_push_are_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = corpus::emit("typed_slot", &program)?;
+  let (typescript, javascript) = crate::corpus::emit("typed_slot", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(artifact.js().contains("    items[index] = 'c';"));
@@ -758,7 +730,7 @@ fn a_keyed_record_written_and_read_by_a_typed_key_is_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = corpus::emit("typed_keyed_record", &program)?;
+  let (typescript, javascript) = crate::corpus::emit("typed_keyed_record", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(
@@ -786,7 +758,7 @@ fn the_module_kind_prints_the_same_bytes_and_is_emitted_for_a_strict_parse()
   );
   std::assert_eq!(module.ts(), classic.ts());
   std::assert_eq!(module.js(), classic.js());
-  let (typescript, javascript) = corpus::emit("click", &program)?;
+  let (typescript, javascript) = crate::corpus::emit("click", &program)?;
   std::assert!(typescript.ends_with("click.module.ts"));
   std::assert!(javascript.ends_with("click.module.js"));
   std::result::Result::Ok(())
@@ -867,7 +839,7 @@ fn a_script_of_each_environment_is_emitted_with_its_environment_label()
   for (name, module, environment) in a_script_of_each_environment()? {
     let artifact = typewright::domain::compile_native::compile_native(&module);
     let (typescript, javascript) =
-      corpus_environment::emit_for_environment(name, &module, environment, &port)?;
+      crate::corpus_environment::emit_for_environment(name, &module, environment, &port)?;
     std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
     std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
     labels.push(std::fs::read_to_string(
@@ -891,9 +863,10 @@ fn a_script_its_environment_refuses_is_not_written()
   let port = typewright::adapters::chromium_scripting::ChromiumScripting;
   let (_, page, _) = a_script_of_each_environment()?.swap_remove(0);
   let worker = typewright::domain::environment::target_environment::Environment::ServiceWorker;
-  let refused = corpus_environment::emit_for_environment("typed_refused", &page, worker, &port)
-    .err()
-    .ok_or("the page script was written for a service worker")?;
+  let refused =
+    crate::corpus_environment::emit_for_environment("typed_refused", &page, worker, &port)
+      .err()
+      .ok_or("the page script was written for a service worker")?;
   std::assert_eq!(
     refused
       .downcast_ref::<typewright::domain::environment::environment_refusal::EnvironmentRefusal>(),
@@ -906,7 +879,7 @@ fn a_script_its_environment_refuses_is_not_written()
     )
   );
   for extension in ["ts", "js", "digest", "shipped", "environment"] {
-    let path = corpus::directory().join(["typed_refused.classic.", extension].concat());
+    let path = crate::corpus::directory().join(["typed_refused.classic.", extension].concat());
     std::assert!(!path.exists(), "{}", path.display());
   }
   std::result::Result::Ok(())
@@ -921,10 +894,14 @@ fn a_pair_written_again_with_no_environment_loses_its_label()
   // pair that no longer names its environment, and a type checker would choose a library for it.
   let port = typewright::adapters::chromium_scripting::ChromiumScripting;
   let (_, worker, environment) = a_script_of_each_environment()?.swap_remove(3);
-  let (labelled, _) =
-    corpus_environment::emit_for_environment("typed_relabelled", &worker, environment, &port)?;
+  let (labelled, _) = crate::corpus_environment::emit_for_environment(
+    "typed_relabelled",
+    &worker,
+    environment,
+    &port,
+  )?;
   std::assert!(labelled.with_extension("environment").is_file());
-  let (unlabelled, _) = corpus::emit("typed_relabelled", &worker)?;
+  let (unlabelled, _) = crate::corpus::emit("typed_relabelled", &worker)?;
   std::assert_eq!(unlabelled, labelled);
   std::assert!(!unlabelled.with_extension("environment").exists());
   std::result::Result::Ok(())
@@ -952,7 +929,7 @@ fn a_readonly_array_read_by_a_run_time_index_is_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = corpus::emit("typed_readonly_index", &program)?;
+  let (typescript, javascript) = crate::corpus::emit("typed_readonly_index", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(

@@ -11,8 +11,8 @@
 #   - hexser takes its DEFAULT features (the predecessor's row also enables ai / visualization / mcp, which
 #     this crate never uses: it names HexValueItem, HexResult and Hexserror).
 #   - serde_json without `preserve_order`: the crate's own rule is that no output depends on map order.
-#   - the neutrality guard is a dev-dependency pinned to a COMMIT of its private repository, so the test
-#     files build unchanged (they carry an `extern crate squillo_neutrality_guard as _;` marker). Scott's
+#   - the neutrality guard is a dev-dependency pinned to a COMMIT of its private repository, so the tests
+#     build unchanged (the suite carries an `extern crate squillo_neutrality_guard as _;` marker). Scott's
 #     2026-10-21 ruling 3: the PUBLISHED crate carries no guard dependency; that is decided at the lift.
 #   - `[lints.rust] unused_crate_dependencies = "warn"` repeats the workspace lint.
 #

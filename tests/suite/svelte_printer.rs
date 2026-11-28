@@ -16,29 +16,7 @@
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): the component built here gains `imports: Vec::new()`. No expected value changed.
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `Node::If` read into the variant match of `there_is_no_node_that_prints_raw_html` (a block prints `{#if`, `{:else`, `{/if}` and never `@`; its own cell is in `printer_digest`). No expected value changed.
 //! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `Node::Component` and `Node::Render` read into the same match. A render tag prints `{@render`, which is not `{@html`: it renders a snippet built from the model, never a string as markup. The nodes this test prints are unchanged, so its `@` check still holds for them. No expected value changed.
-
-// The crate's other dependencies are not exercised here; the house marker keeps
-// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate hexser as _;
-extern crate proptest as _;
-extern crate serde_json as _;
-extern crate squillo_neutrality_guard as _;
-extern crate thiserror as _;
-extern crate trybuild as _;
-extern crate unicode_ident as _;
-extern crate unicode_normalization as _;
-// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
-#[cfg(feature = "syntax")]
-extern crate boa_ast as _;
-#[cfg(feature = "syntax")]
-extern crate boa_interner as _;
-#[cfg(feature = "syntax")]
-extern crate boa_parser as _;
-// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
-#[cfg(feature = "serde-trace")]
-extern crate serde as _;
-#[cfg(feature = "serde-trace")]
-extern crate serde_reflection as _;
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/svelte_printer.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;

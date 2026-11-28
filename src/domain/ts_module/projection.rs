@@ -5,7 +5,7 @@
 //! is the whole compile, Scott's R-Q). The printer asks `prints_types` only where TypeScript syntax
 //! stands: the annotation slots (`annotation_printer`, `return_annotation_printer`), a type assertion
 //! (`expr_printer`, `as`), and a type import (`module_item_printer`, `import type`, erased whole). That is
-//! what makes the erasure invariant hold by construction (`tests/erasure_projection.rs` and the oracle's
+//! what makes the erasure invariant hold by construction (`tests/suite/erasure_projection.rs` and the oracle's
 //! erasure check prove it). Ambient `declare` items (`decl`, M1B) will print in
 //! TypeScript and emit nothing in JavaScript.
 //!
@@ -17,6 +17,7 @@
 //!   slot and the precedence table's reading are gone with `Expr::TypeAssertion`; `prints_types` has
 //!   one reader, the annotation slot; the invariant's proof lives in `tests/erasure_projection.rs`.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): the module paragraph lists every reader of `prints_types` (the return annotation, the type assertion and now the type import had joined the annotation slot); docs only.
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// Which rendering of a typed program the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

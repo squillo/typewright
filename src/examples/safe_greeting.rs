@@ -15,7 +15,7 @@
 //! erasure equivalence, R4, through the corpus pair) and by the Boa half of "erases to JavaScript whose
 //! behaviour equals the declared vectors".
 //!
-//! Where it is pinned. Its printed bytes: `tests/examples_tour.rs`, together with a byte scan of both
+//! Where it is pinned. Its printed bytes: `tests/suite/examples_tour.rs`, together with a byte scan of both
 //! projections for the bare hazards, which Boa cannot do (a JavaScript engine accepts a raw `</script>`
 //! inside a string, so only a scan sees that hazard). Its behaviour vectors, run in Boa against a DOM:
 //! `harness/tests/suite/examples_tour.rs`, which calls this function and never rebuilds the program.
@@ -26,6 +26,7 @@
 //!   that state structure and scan the printed bytes for the bare hazards.
 //! - 2026-11-05T14:35:49Z @AI(PRD-875-EXT D0): de-duplication. The element lookup is the kit's `by_id`;
 //!   the printed program is unchanged.
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// A server renders a page whose script greets the visitor by the name they registered with, and a name
 /// holding a quote, `</script>` or a line separator must stay text: it must never end the script block,

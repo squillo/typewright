@@ -53,6 +53,7 @@
 //! - 2026-11-20T18:07:51Z @AI(PRD-875-EXT TW-10 E8, on Scott's ruling "Fix it now"): `TryRest::CatchFinally` holds a `CatchClause<V>`, so a `try`'s rest is read through `TryRest::catch` and `TryRest::finally` again and `print_catch` is folded back into the `Try` arm; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): test only: `each_html_sink_write_prints_as_the_ordinary_assignment_or_call` loses its `document.write` row with the deleted variant (edited with Scott's permission); no printed byte changes.
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -555,7 +556,7 @@ mod tests {
     // Justification: it is the statement's FIRST TOKEN that matters, not whether the expression IS an
     // object. `{}.b;` is a syntax error (a block, then `.b`), and `{} + 1;` is worse: it parses as an empty
     // block followed by a unary plus, a valid but DIFFERENT program. The generated-program check found
-    // `{}.b;` (`tests/printer_roundtrip.rs`); the guard used to test only for a whole-object expression.
+    // `{}.b;` (`tests/suite/printer_roundtrip.rs`); the guard used to test only for a whole-object expression.
     expression_pins(
       crate::domain::ts_module::expr::Expr::member(object(std::vec![]), property("b")),
       "({}.b);",

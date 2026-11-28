@@ -34,7 +34,7 @@ looking things up.
 
 | Surface | Role |
 |---|---|
-| `README.md` (crate root) | The short statement of what the repository does, the quick start, the example table and the layout. Its quick start and its example table are checked against the code by a test (`tests/examples_tour.rs`, `the_readme_quick_start_is_the_unmute_program`). |
+| `README.md` (crate root) | The short statement of what the repository does, the quick start, the example table and the layout. Its quick start and its example table are checked against the code by a test (`tests/suite/examples_tour.rs`, `the_readme_quick_start_is_the_unmute_program`). |
 | `src/**` `//!` and `///` docs | The authority on each item. This book summarises them and links nothing into them; where the two disagree, the source wins and the book is the defect. |
 | `src/examples/` | Complete programs, shared by the byte pins and the Boa vectors. Reference §2.0 and §2.1 list each with the test that pins it. |
 | `tests/` | Byte pins, properties, compile-fail cases, the corpus writer. |

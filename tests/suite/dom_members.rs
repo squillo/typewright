@@ -21,7 +21,7 @@
 //! typed `ReadonlyArray<T>` a `TsReadonlyArray<T>`, each read by index, and an array of exactly `T` passes where a
 //! readonly one is wanted.
 //!
-//! The member traits exist only with their area's feature on, so every test here is gated on `dom-all` and runs on
+//! The member traits exist only with their area's feature on, so this module is gated on `dom-all` and runs on
 //! the `--all-features` leg of `scripts/verify.sh`. Each member is called by its trait's full path, as this
 //! repository calls them; the prelude is for consumers. The pinned text was read against the program it should
 //! print before it was pinned, not blessed from the output.
@@ -42,43 +42,9 @@
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the listen test, appended LAST, writing `member_listen` to the oracle's corpus.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag keys' test, appended LAST, writing `member_tags` to the oracle's corpus.
 //! - 2026-11-26T15:47:32Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>", "Exact element only" and "Refuse for now"): the array members' test, appended LAST, writing `member_arrays` to the oracle's corpus.
-
-// The crate's other dependencies are not exercised here; the house marker keeps
-// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate hexser as _;
-extern crate proptest as _;
-extern crate serde_json as _;
-extern crate squillo_neutrality_guard as _;
-extern crate thiserror as _;
-extern crate trybuild as _;
-extern crate unicode_ident as _;
-extern crate unicode_normalization as _;
-// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
-#[cfg(feature = "syntax")]
-extern crate boa_ast as _;
-#[cfg(feature = "syntax")]
-extern crate boa_interner as _;
-#[cfg(feature = "syntax")]
-extern crate boa_parser as _;
-// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
-#[cfg(feature = "serde-trace")]
-extern crate serde as _;
-#[cfg(feature = "serde-trace")]
-extern crate serde_reflection as _;
-// The typed layer is used only by the gated tests.
-#[cfg(not(feature = "dom-all"))]
-extern crate typewright as _;
-
-// Every test here writes its program to the corpus the independent oracle verifies.
-#[cfg(feature = "dom-all")]
-mod corpus;
-// The worker's globals are written with their environment's label, as `typed_script.rs` writes its places' scripts.
-#[cfg(feature = "dom-all")]
-#[path = "corpus/environment.rs"]
-mod corpus_environment;
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/dom_members.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise. The per-item feature gates are gone: `main.rs` gates the module.
 
 /// The member trait program's TypeScript projection, byte for byte.
-#[cfg(feature = "dom-all")]
 const MEMBERS_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -94,7 +60,6 @@ const MEMBERS_TS: &str = r#"(function () {
 "#;
 
 /// The argument rule's program, byte for byte.
-#[cfg(feature = "dom-all")]
 const ASSIGNABLE_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -110,7 +75,6 @@ const ASSIGNABLE_TS: &str = r#"(function () {
 "#;
 
 /// The shared method program's TypeScript projection, byte for byte.
-#[cfg(feature = "dom-all")]
 const SHARED_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -122,7 +86,6 @@ const SHARED_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_member_traits_read_write_and_calls_print_the_members_they_name()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -166,13 +129,12 @@ fn a_member_traits_read_write_and_calls_print_the_members_they_name()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), MEMBERS_TS);
-  let (typescript, javascript) = corpus::emit("member_traits", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_traits", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_name_two_owners_offer_is_an_inherent_method_of_the_type_that_reaches_both()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -206,13 +168,12 @@ fn a_name_two_owners_offer_is_an_inherent_method_of_the_type_that_reaches_both()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), SHARED_TS);
-  let (typescript, javascript) = corpus::emit("member_shared", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_shared", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn an_argument_is_any_value_assignable_to_its_parameter()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -256,14 +217,13 @@ fn an_argument_is_any_value_assignable_to_its_parameter()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), ASSIGNABLE_TS);
-  let (typescript, javascript) = corpus::emit("member_assignable", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_assignable", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The hand `Element`'s program, byte for byte.
-#[cfg(feature = "dom-all")]
 const HAND_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -277,7 +237,6 @@ const HAND_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_hand_type_reaches_its_generated_ancestors_and_passes_where_one_is_wanted()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -315,14 +274,13 @@ fn a_hand_type_reaches_its_generated_ancestors_and_passes_where_one_is_wanted()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), HAND_TS);
-  let (typescript, javascript) = corpus::emit("member_hand", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_hand", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The handler property's program, byte for byte.
-#[cfg(feature = "dom-all")]
 const HANDLER_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -337,7 +295,6 @@ const HANDLER_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_handler_property_is_read_and_written_with_a_typed_arrow()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -391,14 +348,13 @@ fn a_handler_property_is_read_and_written_with_a_typed_arrow()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), HANDLER_TS);
-  let (typescript, javascript) = corpus::emit("member_handler", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_handler", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The callback parameter's program, byte for byte.
-#[cfg(feature = "dom-all")]
 const CALLBACK_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -412,7 +368,6 @@ const CALLBACK_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_callback_parameter_takes_an_arrow_of_its_call_signature()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -453,14 +408,13 @@ fn a_callback_parameter_takes_an_arrow_of_its_call_signature()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), CALLBACK_TS);
-  let (typescript, javascript) = corpus::emit("member_callback", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_callback", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The returned dictionary's program, byte for byte.
-#[cfg(feature = "dom-all")]
 const DICTIONARY_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -481,7 +435,6 @@ const DICTIONARY_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_returned_dictionary_reads_its_ancestors_members_and_an_optional_one_as_maybe_undefined()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -525,14 +478,13 @@ fn a_returned_dictionary_reads_its_ancestors_members_and_an_optional_one_as_mayb
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), DICTIONARY_TS);
-  let (typescript, javascript) = corpus::emit("member_dictionary", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_dictionary", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The built dictionary's program, byte for byte.
-#[cfg(feature = "dom-all")]
 const BUILDER_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -545,7 +497,6 @@ const BUILDER_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_dictionary_built_from_its_required_members_is_passed_where_it_is_wanted()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -591,14 +542,13 @@ fn a_dictionary_built_from_its_required_members_is_passed_where_it_is_wanted()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), BUILDER_TS);
-  let (typescript, javascript) = corpus::emit("member_builder", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_builder", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The program of a dictionary set out of order, byte for byte.
-#[cfg(feature = "dom-all")]
 const BUILDER_ORDER_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -610,7 +560,6 @@ const BUILDER_ORDER_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_dictionary_prints_in_declaration_order_with_its_ancestors_setters_and_the_last_value_set()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -659,14 +608,13 @@ fn a_dictionary_prints_in_declaration_order_with_its_ancestors_setters_and_the_l
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), BUILDER_ORDER_TS);
-  let (typescript, javascript) = corpus::emit("member_builder_order", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_builder_order", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The literal types' program, byte for byte.
-#[cfg(feature = "dom-all")]
 const LITERAL_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -681,7 +629,6 @@ const LITERAL_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_literal_type_is_an_enum_whose_variant_prints_its_literal()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -732,14 +679,13 @@ fn a_literal_type_is_an_enum_whose_variant_prints_its_literal()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), LITERAL_TS);
-  let (typescript, javascript) = corpus::emit("member_literal", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_literal", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The annotated `const`s' program, byte for byte.
-#[cfg(feature = "dom-all")]
 const LITERAL_CONST_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -753,7 +699,6 @@ const LITERAL_CONST_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_const_holding_a_literal_in_an_object_or_array_is_annotated()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -796,14 +741,13 @@ fn a_const_holding_a_literal_in_an_object_or_array_is_annotated()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), LITERAL_CONST_TS);
-  let (typescript, javascript) = corpus::emit("member_literal_const", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_literal_const", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The constants' program, byte for byte.
-#[cfg(feature = "dom-all")]
 const CONSTANTS_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -819,7 +763,6 @@ const CONSTANTS_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_constant_is_read_by_name_from_its_class_or_from_a_value_of_its_type()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -865,14 +808,13 @@ fn a_constant_is_read_by_name_from_its_class_or_from_a_value_of_its_type()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), CONSTANTS_TS);
-  let (typescript, javascript) = corpus::emit("member_constants", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_constants", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The optional arguments' program, byte for byte.
-#[cfg(feature = "dom-all")]
 const OPTIONAL_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -888,7 +830,6 @@ const OPTIONAL_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn an_optional_argument_left_out_at_the_end_prints_nothing_and_before_a_given_one_prints_undefined()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -950,14 +891,13 @@ fn an_optional_argument_left_out_at_the_end_prints_nothing_and_before_a_given_on
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), OPTIONAL_TS);
-  let (typescript, javascript) = corpus::emit("member_optional", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_optional", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The rest arguments' program, byte for byte.
-#[cfg(feature = "dom-all")]
 const REST_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -977,7 +917,6 @@ const REST_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_rest_argument_is_a_slice_and_an_optional_argument_is_any_value_assignable_to_it()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -1039,14 +978,13 @@ fn a_rest_argument_is_a_slice_and_an_optional_argument_is_any_value_assignable_t
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), REST_TS);
-  let (typescript, javascript) = corpus::emit("member_rest", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_rest", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The index reads' program, byte for byte (piece 2, index reads).
-#[cfg(feature = "dom-all")]
 const INDEX_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -1068,7 +1006,6 @@ const INDEX_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn an_index_read_is_maybe_undefined_until_guarded()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -1119,14 +1056,13 @@ fn an_index_read_is_maybe_undefined_until_guarded()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), INDEX_TS);
-  let (typescript, javascript) = corpus::emit("member_index", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_index", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The promise member's program, byte for byte.
-#[cfg(feature = "dom-all")]
 const PROMISE_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -1140,7 +1076,6 @@ const PROMISE_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_promise_member_is_read_and_its_then_takes_a_handler_of_its_value()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -1182,14 +1117,13 @@ fn a_promise_member_is_read_and_its_then_takes_a_handler_of_its_value()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), PROMISE_TS);
-  let (typescript, javascript) = corpus::emit("member_promise", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_promise", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The promise call's program, byte for byte.
-#[cfg(feature = "dom-all")]
 const PROMISE_CALL_TS: &str = r#"(function () {
   document.hasStorageAccess().then((granted: boolean): void => {
     const allowed = granted;
@@ -1197,7 +1131,6 @@ const PROMISE_CALL_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_call_that_gives_a_promise_is_settled_with_then_and_catch()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -1225,14 +1158,13 @@ fn a_call_that_gives_a_promise_is_settled_with_then_and_catch()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), PROMISE_CALL_TS);
-  let (typescript, javascript) = corpus::emit("member_promise_call", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_promise_call", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The class reads' program, byte for byte.
-#[cfg(feature = "dom-all")]
 const CLASS_READS_TS: &str = r#"(function () {
   const signal = AbortSignal.timeout(5000);
   const playable = MediaRecorder.isTypeSupported('video/webm');
@@ -1241,7 +1173,6 @@ const CLASS_READS_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_classs_statics_are_read_and_called_off_its_class()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -1277,14 +1208,13 @@ fn a_classs_statics_are_read_and_called_off_its_class()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), CLASS_READS_TS);
-  let (typescript, javascript) = corpus::emit("member_class_reads", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_class_reads", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The page globals' program, byte for byte.
-#[cfg(feature = "dom-all")]
 const GLOBALS_TS: &str = r#"(function () {
   const agent = navigator.userAgent;
   const wide = innerWidth;
@@ -1294,7 +1224,6 @@ const GLOBALS_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_global_is_a_block_method_that_reads_or_calls_its_name()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -1326,14 +1255,13 @@ fn a_global_is_a_block_method_that_reads_or_calls_its_name()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), GLOBALS_TS);
-  let (typescript, javascript) = corpus::emit("member_globals", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_globals", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The worker globals' program, byte for byte.
-#[cfg(feature = "dom-all")]
 const GLOBALS_WORKER_TS: &str = r#"(function () {
   const secure = isSecureContext;
   queueMicrotask((): void => {
@@ -1342,7 +1270,6 @@ const GLOBALS_WORKER_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_workers_script_reaches_the_globals_every_place_has_and_the_audit_admits_them_everywhere()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -1382,7 +1309,7 @@ fn a_workers_script_reaches_the_globals_every_place_has_and_the_audit_admits_the
       "{environment:?}"
     );
   }
-  let (typescript, javascript) = corpus_environment::emit_for_environment(
+  let (typescript, javascript) = crate::corpus_environment::emit_for_environment(
     "member_globals_worker",
     &module,
     typewright::domain::environment::target_environment::Environment::Worker,
@@ -1394,7 +1321,6 @@ fn a_workers_script_reaches_the_globals_every_place_has_and_the_audit_admits_the
 }
 
 /// The listen program, byte for byte.
-#[cfg(feature = "dom-all")]
 const LISTEN_TS: &str = r#"(function () {
   document.addEventListener('visibilitychange', (ev: Event): void => {
     const seen = ev;
@@ -1414,7 +1340,6 @@ const LISTEN_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_listener_on_any_keyed_target_takes_the_event_its_map_delivers_for_the_key()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -1485,14 +1410,13 @@ fn a_listener_on_any_keyed_target_takes_the_event_its_map_delivers_for_the_key()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), LISTEN_TS);
-  let (typescript, javascript) = corpus::emit("member_listen", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_listen", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The tag keys' program, byte for byte.
-#[cfg(feature = "dom-all")]
 const TAGS_TS: &str = r#"(function () {
   const made = document.createElement('div');
   const found = document.querySelector('video');
@@ -1505,7 +1429,6 @@ const TAGS_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_tag_key_makes_its_maps_element_and_a_lookup_finds_the_first_maps()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -1564,14 +1487,13 @@ fn a_tag_key_makes_its_maps_element_and_a_lookup_finds_the_first_maps()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), TAGS_TS);
-  let (typescript, javascript) = corpus::emit("member_tags", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_tags", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
 /// The array members' program, byte for byte.
-#[cfg(feature = "dom-all")]
 const ARRAYS_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -1601,7 +1523,6 @@ const ARRAYS_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn an_array_member_is_read_by_index_and_takes_an_array_of_exactly_its_element()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
@@ -1694,7 +1615,7 @@ fn an_array_member_is_read_by_index_and_takes_an_array_of_exactly_its_element()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), ARRAYS_TS);
-  let (typescript, javascript) = corpus::emit("member_arrays", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("member_arrays", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

@@ -62,30 +62,7 @@
 //! - 2026-11-19T15:33:03Z @AI(PRD-875-EXT, the data model's struct variants, for the Rust front end on Scott's ruling "Trace its serde impl"): `a_struct_variant_is_emitted_for_the_oracle`: pinned byte for byte and emitted to the corpus (`data_model_struct_variant`).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
-
-// The crate's other dependencies are not exercised here; the house marker keeps
-// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate hexser as _;
-extern crate serde_json as _;
-extern crate squillo_neutrality_guard as _;
-extern crate thiserror as _;
-extern crate trybuild as _;
-extern crate unicode_ident as _;
-extern crate unicode_normalization as _;
-// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
-#[cfg(feature = "syntax")]
-extern crate boa_ast as _;
-#[cfg(feature = "syntax")]
-extern crate boa_interner as _;
-#[cfg(feature = "syntax")]
-extern crate boa_parser as _;
-// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
-#[cfg(feature = "serde-trace")]
-extern crate serde as _;
-#[cfg(feature = "serde-trace")]
-extern crate serde_reflection as _;
-
-mod corpus;
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/printer_roundtrip.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -756,7 +733,7 @@ fn generated_programs_are_emitted_to_the_corpus_for_the_oracle() -> Result<(), F
       )));
     }
     let name = std::format!("p{:03}", emitted.get());
-    corpus::emit(&name, &module)
+    crate::corpus::emit(&name, &module)
       .map_err(|error| fail(std::format!("could not emit {name}: {error}")))?;
     emitted.set(emitted.get() + 1);
     Ok(())
@@ -781,7 +758,7 @@ fn the_generator_reaches_every_construct_the_digest_covers() -> Result<(), Failu
     for typed in [true, false] {
       seen
         .borrow_mut()
-        .insert(corpus::digest::digest(&module, typed));
+        .insert(crate::corpus::digest::digest(&module, typed));
     }
     Ok(())
   });
@@ -1019,7 +996,7 @@ fn conditional_shapes_are_emitted_to_the_corpus_for_the_oracle() -> Result<(), F
     typewright::domain::compile_native::compile_native(&module),
     typewright::domain::compile_native::compile_native(&module)
   );
-  corpus::emit("cond", &module)?;
+  crate::corpus::emit("cond", &module)?;
   Ok(())
 }
 
@@ -1129,7 +1106,7 @@ fn construct_array_and_greater_than_are_emitted_under_double_quote_for_the_oracl
     artifact.js()
   );
   std::assert!(!artifact.js().contains('\''), "{}", artifact.js());
-  corpus::emit("w6model", &module)?;
+  crate::corpus::emit("w6model", &module)?;
   Ok(())
 }
 
@@ -1611,7 +1588,7 @@ fn wide_programs_are_emitted_to_the_corpus_for_the_oracle() -> Result<(), Failur
       )));
     }
     let name = std::format!("w6g{:03}", emitted.get());
-    corpus::emit(&name, &module)
+    crate::corpus::emit(&name, &module)
       .map_err(|error| fail(std::format!("could not emit {name}: {error}")))?;
     emitted.set(emitted.get() + 1);
     Ok(())
@@ -1716,7 +1693,7 @@ fn the_wide_generator_reaches_construct_array_and_greater_than_where_grouping_is
     for typed in [true, false] {
       seen
         .borrow_mut()
-        .insert(corpus::digest::digest(&module, typed));
+        .insert(crate::corpus::digest::digest(&module, typed));
     }
     Ok(())
   });
@@ -1866,7 +1843,7 @@ fn arithmetic_is_emitted_for_the_oracle() -> Result<(), Failure> {
     "{}",
     artifact.js()
   );
-  corpus::emit("arith", &module)?;
+  crate::corpus::emit("arith", &module)?;
   Ok(())
 }
 
@@ -1919,7 +1896,7 @@ fn comments_are_emitted_for_the_oracle() -> Result<(), Failure> {
   let pinned = "(function () {\n  /* the total, in cents */\n  first();\n  /**\n   * Adds two numbers.\n   *\n   * @returns the sum\n   */\n  if (ready) {\n    /* closes *\\/ early, \\u{3c}/script> and \\u{3c}!-- then --\\u{3e} end */\n    second();\n  } else {\n    /**\n     * line one\\nline two\\u{2028}three\n     * right-to-left \\u{202e}override\n     */\n  }\n  /*  */\n})();\n";
   std::assert_eq!(artifact.ts(), pinned);
   std::assert_eq!(artifact.js(), pinned);
-  corpus::emit("comment", &classic)?;
+  crate::corpus::emit("comment", &classic)?;
   let module = typewright::domain::ts_module::module::TsModule::module(
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![Item::Comment(last), Item::Run(body)],
@@ -1933,7 +1910,7 @@ fn comments_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js()
   );
   std::assert_eq!(artifact.ts(), artifact.js());
-  corpus::emit("comment_module", &module)?;
+  crate::corpus::emit("comment_module", &module)?;
   Ok(())
 }
 
@@ -2001,7 +1978,7 @@ fn comparisons_are_emitted_for_the_oracle() -> Result<(), Failure> {
   let pinned = "(function () {\n  (a < b);\n  (a < b) > (d = e);\n  f((a < b), c > (d = e));\n  ((a < b) < c);\n  a + b <= (c >= d);\n  a <= b >= c;\n  (a < -1) ? c : d;\n})();\n";
   std::assert_eq!(artifact.js(), pinned);
   std::assert_eq!(artifact.ts(), pinned);
-  corpus::emit("compare", &module)?;
+  crate::corpus::emit("compare", &module)?;
   Ok(())
 }
 
@@ -2075,7 +2052,7 @@ fn function_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  add(1, 2);\n  function add(left, right) {\n    return left + right;\n  }\n  function outer() {\n    inner();\n    function inner() {}\n  }\n})();\n"
   );
-  corpus::emit("function", &classic)?;
+  crate::corpus::emit("function", &classic)?;
   let module = typewright::domain::ts_module::module::TsModule::module(
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![Item::ExportFunction(adder("sum")?)],
@@ -2089,7 +2066,7 @@ fn function_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "export function sum(left, right) {\n  return left + right;\n}\n"
   );
-  corpus::emit("function_module", &module)?;
+  crate::corpus::emit("function_module", &module)?;
   Ok(())
 }
 
@@ -2141,7 +2118,7 @@ fn async_and_await_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  async function load(left, right) {\n    return left + right;\n  }\n  run(async (n) => {\n    await load();\n    (await load()).size;\n    return await (a + b);\n  });\n})();\n"
   );
-  corpus::emit("async", &classic)?;
+  crate::corpus::emit("async", &classic)?;
   let module = typewright::domain::ts_module::module::TsModule::module(
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![Item::ExportFunction(adder("sum")?.asynchronous())],
@@ -2151,7 +2128,7 @@ fn async_and_await_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "export async function sum(left, right) {\n  return left + right;\n}\n"
   );
-  corpus::emit("async_module", &module)?;
+  crate::corpus::emit("async_module", &module)?;
   Ok(())
 }
 
@@ -2181,7 +2158,7 @@ fn a_json_value_is_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  use({ '': false, alpha: { '10': [[]], nested: { deep: [{ k: 'v' }] }, 'with space': '\\u003c/script>' }, zeta: [1, -2.5, 9007199254740992, true, null] });\n})();\n"
   );
-  corpus::emit("json", &module)?;
+  crate::corpus::emit("json", &module)?;
   Ok(())
 }
 
@@ -2227,7 +2204,7 @@ fn default_exports_and_the_import_forms_are_emitted_for_the_oracle() -> Result<(
     artifact.js(),
     "import respond from './respond';\nimport * as tools from './tools';\nexport default { fetch: async (request) => {\n  return await respond(request, tools);\n} };\n"
   );
-  corpus::emit("default_module", &module)?;
+  crate::corpus::emit("default_module", &module)?;
   let named = typewright::domain::ts_module::module::TsModule::module(
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
@@ -2243,7 +2220,7 @@ fn default_exports_and_the_import_forms_are_emitted_for_the_oracle() -> Result<(
     artifact.js(),
     "export const worker = 1;\nexport default worker;\n"
   );
-  corpus::emit("default_name_module", &named)?;
+  crate::corpus::emit("default_name_module", &named)?;
   Ok(())
 }
 
@@ -2281,7 +2258,7 @@ fn templates_are_emitted_for_the_oracle() -> Result<(), Failure> {
   let pinned = "(function () {\n  use(`Hello, ${who}!`);\n  use(`${a}${b}`);\n  use(`a\\`b\\${c\\\\d\\n\\u2028\\u003c/script>${e}a\\`b\\${c\\\\d\\n\\u2028\\u003c/script>`);\n  use(`[${`(${x})`}]${p ? q : r} end`);\n})();\n";
   std::assert_eq!(artifact.js(), pinned);
   std::assert_eq!(artifact.ts(), pinned);
-  corpus::emit("template", &module)?;
+  crate::corpus::emit("template", &module)?;
   Ok(())
 }
 
@@ -2313,7 +2290,7 @@ fn coalesce_is_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  a ?? b ?? c;\n  (a || b) ?? c;\n  c && (a ?? b);\n  a ?? (b && c);\n})();\n"
   );
-  corpus::emit("coalesce", &module)?;
+  crate::corpus::emit("coalesce", &module)?;
   Ok(())
 }
 
@@ -2361,7 +2338,7 @@ fn optional_chains_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  a?.b;\n  a?.b.c;\n  a.b?.c(d);\n  a?.b ?? 'none';\n  new (a?.b)();\n  (a?.b).c = d;\n})();\n"
   );
-  corpus::emit("optional", &module)?;
+  crate::corpus::emit("optional", &module)?;
   Ok(())
 }
 
@@ -2426,7 +2403,7 @@ fn throw_try_and_the_loops_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  try {\n    throw failure;\n  } catch (error) {\n    report();\n  } finally {\n    done();\n  }\n  try {\n    refresh();\n  } catch {\n    report();\n  }\n  try {\n    refresh();\n  } finally {\n    done();\n  }\n  for (const item of items) {\n    continue;\n  }\n  while (ready) {\n    refresh();\n    break;\n  }\n})();\n"
   );
-  corpus::emit("control", &module)?;
+  crate::corpus::emit("control", &module)?;
   Ok(())
 }
 
@@ -2474,7 +2451,7 @@ fn the_container_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  let a;\n  let b;\n  let c;\n  let d;\n  let e;\n  let f;\n  let g;\n})();\n"
   );
-  corpus::emit("types", &module)?;
+  crate::corpus::emit("types", &module)?;
   Ok(())
 }
 
@@ -2521,7 +2498,7 @@ fn computed_members_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  a['data-id'];\n  items[0];\n  on['load-end'](d);\n  a?.b['c-d'];\n  a['data-id'] = d;\n  (a?.b)[2] = d;\n})();\n"
   );
-  corpus::emit("index", &module)?;
+  crate::corpus::emit("index", &module)?;
   Ok(())
 }
 
@@ -2568,7 +2545,7 @@ fn negation_power_and_in_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  -a;\n  -1;\n  - -1;\n  - -a;\n  -NaN;\n  -Infinity;\n  a - -b;\n  a ** b ** c;\n  (a ** b) ** c;\n  (-a) ** b;\n  (-2) ** b;\n  a ** -b;\n  (a * b) ** c;\n  'k' in o;\n  !('k' in o);\n})();\n"
   );
-  corpus::emit("power", &module)?;
+  crate::corpus::emit("power", &module)?;
   Ok(())
 }
 
@@ -2638,7 +2615,7 @@ fn a_switch_is_emitted_for_the_oracle() -> Result<(), Failure> {
     "(function () {\n  switch (mode) {\n    case 1: {\n      const v = 1;\n      open(v);\n      break;\n    }\n    case 2: {}\n    case 'last': {\n      const v = 2;\n      close(v);\n    }\n    default: {\n      report();\n    }\n  }\n  switch (mode) {}\n})();\n"
   );
   std::assert!(artifact.ts().contains("const v: number = 1;"));
-  corpus::emit("switch", &module)?;
+  crate::corpus::emit("switch", &module)?;
   Ok(())
 }
 
@@ -2714,7 +2691,7 @@ fn any_function_and_object_types_are_emitted_for_the_oracle() -> Result<(), Fail
     artifact.ts(),
     "(function () {\n  let a: any;\n  let b: (x: string, y: number) => boolean;\n  let c: (() => void) | null;\n  let d: { id: string; label?: string; onDone: () => void };\n  let e: { a: string }[];\n  const f = (): (() => void) => {\n    return () => {};\n  };\n})();\n"
   );
-  corpus::emit("fntypes", &module)?;
+  crate::corpus::emit("fntypes", &module)?;
   Ok(())
 }
 
@@ -2788,7 +2765,7 @@ fn assertions_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.ts(),
     "(function () {\n  (a as string);\n  (a as HTMLElement).b;\n  (a + b as number) * 2;\n  ((a > b) as boolean);\n  (a?.b as string).c;\n  ({} as Record< string, number>);\n  const v = (a as unknown);\n})();\n"
   );
-  corpus::emit("assert", &module)?;
+  crate::corpus::emit("assert", &module)?;
   Ok(())
 }
 
@@ -2967,7 +2944,7 @@ fn classes_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.ts(),
     "(function () {\n  class Counter {\n    static made: number = 0;\n    count: number;\n    label = 'c';\n    constructor(start: number) {\n      this.count = start;\n    }\n    step(by: number): number {\n      this.count = this.count + by;\n      return this.count;\n    }\n    static async load() {}\n  }\n  class Named extends Counter {\n    constructor(start) {\n      super(start, 'x');\n      this.label = 'n';\n    }\n  }\n  class Odd {\n    static;\n    get = 1;\n    static static = 2;\n    async() {}\n    static get() {}\n    static async async() {}\n  }\n  class Empty {}\n  class Late extends (a || b) {}\n  class Made extends make() {}\n})();\n"
   );
-  corpus::emit("class", &module)?;
+  crate::corpus::emit("class", &module)?;
   Ok(())
 }
 
@@ -3015,7 +2992,7 @@ fn node_list_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.ts(),
     "(function () {\n  let a: NodeListOf< HTMLElement>;\n  let b: NodeListOf< Element> | null;\n  let c: NodeListOf< HTMLInputElement>[];\n})();\n"
   );
-  corpus::emit("nodelist", &module)?;
+  crate::corpus::emit("nodelist", &module)?;
   Ok(())
 }
 
@@ -3082,7 +3059,7 @@ fn named_and_generic_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.ts(),
     "(function () {\n  let a: Point;\n  let b: Point | null;\n  let c: Point[];\n  let d: Map< string, Point>;\n  let e: Box< string | null, () => void, Map< string, Point>>;\n})();\n"
   );
-  corpus::emit("named", &module)?;
+  crate::corpus::emit("named", &module)?;
   Ok(())
 }
 
@@ -3140,7 +3117,7 @@ fn an_exported_class_is_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "export class Counter extends Base {\n  count = 0;\n  constructor(start) {\n    super(start);\n  }\n}\nexport class Empty {}\n"
   );
-  corpus::emit("class_module", &module)?;
+  crate::corpus::emit("class_module", &module)?;
   Ok(())
 }
 
@@ -3290,7 +3267,7 @@ fn destructurings_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  const { a, b: c, d = 1, e: { f }, default: g, ...rest } = source;\n  let [h, , i = 2, [j], { k }, ...more] = list;\n  const { l } = typed;\n  let [, m] = pair;\n  const {} = empty;\n  const [] = none;\n})();\n"
   );
-  corpus::emit("destructuring", &module)?;
+  crate::corpus::emit("destructuring", &module)?;
   Ok(())
 }
 
@@ -3355,7 +3332,7 @@ fn type_imports_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "import { make } from './geometry';\nexport const origin = make();\n"
   );
-  corpus::emit("import_type", &module)?;
+  crate::corpus::emit("import_type", &module)?;
   let run = typewright::domain::ts_module::module::TsModule::module(
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
@@ -3378,7 +3355,7 @@ fn type_imports_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  let p;\n})();\nexport {};\n"
   );
-  corpus::emit("import_type_run", &run)?;
+  crate::corpus::emit("import_type_run", &run)?;
   Ok(())
 }
 
@@ -3448,7 +3425,7 @@ fn type_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "export interface WorkflowPort {\n  run: (workflow: string) => void;\n  name?: string;\n  scores: number[];\n}\nexport type Id = string;\nexport const first: Id = 'a';\n"
   );
   std::assert_eq!(artifact.js(), "export const first = 'a';\n");
-  corpus::emit("type_declarations", &module)?;
+  crate::corpus::emit("type_declarations", &module)?;
   let only = typewright::domain::ts_module::module::TsModule::module(
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     vec![
@@ -3467,7 +3444,7 @@ fn type_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
     "export interface Empty {}\nexport type Id = string;\n"
   );
   std::assert_eq!(artifact.js(), "export {};\n");
-  corpus::emit("type_declarations_only", &only)?;
+  crate::corpus::emit("type_declarations_only", &only)?;
   Ok(())
 }
 
@@ -3542,7 +3519,7 @@ fn literal_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
   ), "{ts}");
   std::assert!(!ts.contains("</script"), "{ts}");
   std::assert_eq!(artifact.js(), "export {};\n");
-  corpus::emit("literal_types", &module)?;
+  crate::corpus::emit("literal_types", &module)?;
   Ok(())
 }
 
@@ -3628,7 +3605,7 @@ fn the_data_model_is_emitted_for_the_oracle() -> Result<(), Failure> {
     "export interface Run {\n  id: string;\n  attempts: number;\n  ok: boolean;\n  note: string | null;\n  tags: string[];\n  scores: Record< string, number>;\n  state: State;\n  outcome: { Ok: Run } | { Err: 'NotFound' | 'Busy' };\n  grid: number[][];\n}\nexport type State = '<$::State::Idle>' | { Custom: string } | '<$::State::Done>';\nexport type Tags = Record< string, string>;\n"
   );
   std::assert_eq!(artifact.js(), "export {};\n");
-  corpus::emit("data_model", &module)?;
+  crate::corpus::emit("data_model", &module)?;
   Ok(())
 }
 
@@ -3684,7 +3661,7 @@ fn a_struct_variant_is_emitted_for_the_oracle() -> Result<(), Failure> {
     "export type Refusal = 'Busy' | { NotFound: { id: string; at: number } } | { Invalid: { reason: string | null } };\n"
   );
   std::assert_eq!(artifact.js(), "export {};\n");
-  corpus::emit("data_model_struct_variant", &module)?;
+  crate::corpus::emit("data_model_struct_variant", &module)?;
   Ok(())
 }
 
@@ -3731,7 +3708,7 @@ fn optional_calls_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  a?.();\n  a?.(b, c);\n  a.b?.();\n  a?.b?.();\n  a?.().c;\n  a?.()();\n  f?.() ?? 'none';\n  new (a?.())();\n  (a?.()).b = c;\n})();\n"
   );
-  corpus::emit("optional_call", &module)?;
+  crate::corpus::emit("optional_call", &module)?;
   Ok(())
 }
 
@@ -3779,7 +3756,7 @@ fn spreads_are_emitted_for_the_oracle() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  f(...a);\n  f(a, ...b, c);\n  new F(...a);\n  g?.(...a);\n  [...a, b];\n  f(...a ? b : c);\n})();\n"
   );
-  corpus::emit("spread", &module)?;
+  crate::corpus::emit("spread", &module)?;
   Ok(())
 }
 
@@ -3836,6 +3813,6 @@ fn a_unicode_name_prints_its_text_where_it_is_declared_and_read() -> Result<(), 
     artifact.js(),
     "(function () {\n  let größe = 2;\n  größe = größe * 3;\n  const wert = (zähler) => {\n    return zähler + größe;\n  };\n})();\n"
   );
-  corpus::emit("unicode_names", &module)?;
+  crate::corpus::emit("unicode_names", &module)?;
   Ok(())
 }

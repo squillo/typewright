@@ -1,0 +1,71 @@
+//! The crate's integration tests, ONE test binary.
+//!
+//! Every integration test of the crate used to be its own file under `tests/`, and cargo makes each of those a
+//! separate binary: eighteen links in every `cargo test`, ten binaries built for each mutant of the `printer` gate,
+//! and on the M1 each new binary waits for Gatekeeper before it runs. Cargo treats `tests/<directory>/main.rs` as one
+//! test target, so the eighteen files are modules here and the link is paid once, as the harness's suite already does.
+//! The tests are the same functions, now at `module::name`. A body differs only where it names a shared corpus
+//! module: it reaches it by its path from here (`crate::corpus`, `crate::component`, `crate::corpus_environment`),
+//! because one file may be loaded as one module only (clippy's `duplicate_mod`). How many tests there are is not
+//! written here, because a written count goes stale: `cargo test --test suite -- --list` prints one line per test.
+//!
+//! `cargo test --test suite` runs all of them; `cargo test --test suite -- typed_script::` runs one module. The DOM
+//! modules are built only with their features: `dom_members` and `dom_markers` with `dom-all`, `dom_areas` with
+//! `dom-core`. The crate's mutation judges skip three modules (`mutate/src/gates.rs`): `book_samples` and
+//! `examples_tour` read the book, the README and the repository's top directory, which no key covers, and
+//! `typed_compile_fail` runs trybuild, a build per case. The `extern crate` markers keep `unused_crate_dependencies`
+//! quiet for this one target (the library uses these crates, the tests do not).
+//!
+//! Revision History
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): NEW. The eighteen test files moved here from `tests/*.rs`, one module each.
+
+// The library's dependencies the tests do not name; the house marker keeps
+// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
+extern crate squillo_neutrality_guard as _;
+extern crate thiserror as _;
+extern crate unicode_ident as _;
+extern crate unicode_normalization as _;
+// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
+#[cfg(feature = "syntax")]
+extern crate boa_ast as _;
+#[cfg(feature = "syntax")]
+extern crate boa_interner as _;
+#[cfg(feature = "syntax")]
+extern crate boa_parser as _;
+// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
+#[cfg(feature = "serde-trace")]
+extern crate serde as _;
+#[cfg(feature = "serde-trace")]
+extern crate serde_reflection as _;
+
+// The Svelte component digest and its corpus writer, pinned by `printer_digest`.
+#[path = "../corpus/component.rs"]
+mod component;
+// The corpus the pin tests write for the independent verifiers, with the model-side digest.
+#[path = "../corpus/mod.rs"]
+mod corpus;
+// The labelled corpus writer (TW-10 E6), for the specimens that name their environment.
+#[path = "../corpus/environment.rs"]
+mod corpus_environment;
+
+mod book_samples;
+#[cfg(feature = "dom-core")]
+mod dom_areas;
+#[cfg(feature = "dom-all")]
+mod dom_markers;
+#[cfg(feature = "dom-all")]
+mod dom_members;
+mod encoder_properties;
+mod erasure_projection;
+mod examples_tour;
+mod hex_graph;
+mod html_sink;
+mod printer_digest;
+mod printer_roundtrip;
+mod svelte_printer;
+mod tripwires;
+mod typed_compile_fail;
+mod typed_listeners;
+mod typed_modules;
+mod typed_primary_gate;
+mod typed_script;

@@ -9,29 +9,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T15:11:24Z @AI(PRD-875-EXT TW-10 E5, the tripwires): NEW. M1 (the forbidden closure), M2 (no Node or file-system spelling or capability) and M3 (the table cites its consts); M4 is the presence cell in `hex_graph.rs`.
-
-// The crate's other dependencies are not exercised here; the house marker keeps
-// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate hexser as _;
-extern crate proptest as _;
-extern crate serde_json as _;
-extern crate squillo_neutrality_guard as _;
-extern crate thiserror as _;
-extern crate trybuild as _;
-extern crate unicode_ident as _;
-extern crate unicode_normalization as _;
-// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
-#[cfg(feature = "syntax")]
-extern crate boa_ast as _;
-#[cfg(feature = "syntax")]
-extern crate boa_interner as _;
-#[cfg(feature = "syntax")]
-extern crate boa_parser as _;
-// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
-#[cfg(feature = "serde-trace")]
-extern crate serde as _;
-#[cfg(feature = "serde-trace")]
-extern crate serde_reflection as _;
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/tripwires.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, and the three `include_str!` paths gain a `../`, as the file is one directory deeper; no test body or expected value changes otherwise.
 
 /// The crates the core's default build may never reach (M1). The web bindings are forbidden by the charter. The
 /// rest were measured from this crate's `Cargo.lock` on 2026-11-20: every crate it holds that reaches the file system
@@ -195,8 +173,8 @@ fn the_default_build_reaches_no_web_file_system_or_host_crate() {
   // Justification: the core is the pure half (no DOM, no file system, no host crate, §527); the lock is the
   // resolver's own answer, so a dependency that would reach one reds here before any code uses it. The last
   // assertion is the must-fail arm: a list the closure could never hold would prove nothing.
-  let manifest = include_str!("../Cargo.toml");
-  let lock = include_str!("../Cargo.lock");
+  let manifest = include_str!("../../Cargo.toml");
+  let lock = include_str!("../../Cargo.lock");
   let roots = default_dependencies(manifest);
   std::assert_eq!(
     roots,
@@ -258,7 +236,7 @@ fn the_capability_table_cites_each_name_by_its_const_and_spells_none() {
   // Justification: one const per spelling, cited, never re-spelled (`canon-cites-the-derivation-never-the-value`);
   // a literal in the table would pass every count and every lookup while a second spelling of the name drifted.
   // The replaced row is the must-fail arm.
-  let source = include_str!("../src/domain/environment/capability_members.rs");
+  let source = include_str!("../../src/domain/environment/capability_members.rs");
   std::assert_eq!(literal_rows(source), std::vec::Vec::<&str>::new());
   let cited = "      crate::domain::ts_module::host_member::DOCUMENT,";
   std::assert!(source.contains(cited));

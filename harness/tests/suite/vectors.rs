@@ -5,12 +5,13 @@
 //! executed through the one harness, return what Rust expected. Each vector declares its starting page,
 //! the events dispatched, and the EXACT outcome expected; `run_vector` compares the whole outcome. The
 //! programs are the library's shared examples (`typewright::examples`), the same ones whose printed bytes
-//! `tests/typed_*.rs` pin, so the bytes and the behaviour describe one program. Page and probes are built
+//! `tests/suite/typed_*.rs` pin, so the bytes and the behaviour describe one program. Page and probes are built
 //! through the model, never as hand-written script.
 //!
 //! Revision History
 //! - 2026-10-23T00:00:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-11-27T23:54:24Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): docs only: the root crate's typed pins are modules of its one suite now, `tests/suite/typed_*.rs`.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.

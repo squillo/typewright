@@ -33,6 +33,7 @@
 # construction. Their generator's code is mutated instead (mutants-dom-gen.tsv).
 #
 # Revision History
+# - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the digest, sink, syntax and printer judges name the crate's one test binary, `suite`, and skip its book_samples, examples_tour and typed_compile_fail modules (mutate/src/gates.rs says why and carries the same rows).
 # - 2026-11-21T01:28:29Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`; the GENERATED FILES paragraph says why the generated lib tables carry no mutants. mutate/src/gates.rs carries the same row.
 # - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate, LAST in the table (mutate/src/gates.rs carries the same row, appended there too). Lane B: it edits only dom-gen/src, but its agreement test reads the crate's src/rust and DomInterface table, which lane-B mutants edit.
 # - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (as the `syntax` gate's does); mutate/src/gates.rs carries the same row.
@@ -56,11 +57,11 @@ CORPUS=$ROOT/target/tmp/typewright-corpus
 HTML_CORPUS=$ROOT/target/tmp/typewright-html-corpus
 
 # name | list | cargo root | judge flags (cargo test) | lane
-GATES='digest|mutants-digest.tsv|.|--test printer_digest|B
+GATES='digest|mutants-digest.tsv|.|--test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::|B
 host-core|mutants-host-core.tsv|.|--lib|B
-sink|mutants-sink.tsv|.|--lib --test html_sink --test printer_digest|B
-syntax|mutants-syntax.tsv|.|--all-features --lib --test printer_roundtrip --test typed_modules|B
-printer|mutants-printer.tsv|.|--all-features --lib --test erasure_projection --test typed_modules --test typed_script --test typed_primary_gate --test typed_listeners --test printer_digest --test encoder_properties --test html_sink --test printer_roundtrip|B
+sink|mutants-sink.tsv|.|--lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::|B
+syntax|mutants-syntax.tsv|.|--all-features --lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::|B
+printer|mutants-printer.tsv|.|--all-features --lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::|B
 typed|mutants.tsv|harness|--lib --test suite|B
 harness|mutants-harness.tsv|harness|--lib --test suite|B
 host|mutants-host.tsv|harness|--lib --test suite|B

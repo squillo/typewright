@@ -62,8 +62,8 @@ text are in `src/examples/unmute.rs`. A test reads this file and fails if the bl
 program that example prints, so the quick start cannot drift from the code.
 
 ```sh
-cargo test --test examples_tour    # the byte pins of every example, and the check on the block above
-cargo test --doc unmute            # the doctests on the example
+cargo test --test suite -- examples_tour::   # the byte pins of every example, and the check on the block above
+cargo test --doc unmute                      # the doctests on the example
 ```
 
 ## Examples
@@ -89,7 +89,7 @@ cover them. What covers them is the printer's well-formedness (the `oxc` parse-b
 their Boa vectors. None of them is claimed to be `tsc`-clean, and none has been run in a browser.
 
 The printed TypeScript and JavaScript of each practical example are pinned byte for byte in
-`tests/examples_tour.rs`, which also writes each pair for the independent `oxc` check. Each example's
+`tests/suite/examples_tour.rs`, which also writes each pair for the independent `oxc` check. Each example's
 behaviour vectors run in the Boa harness (`harness/tests/suite/examples_tour.rs`). `disclosure` asserts
 attribute state only: keyboard use, focus and what a screen reader announces are not tested, so a green run
 is not accessibility conformance evidence.
@@ -185,7 +185,7 @@ moving it changes no code. Start with `TYPEWRIGHT_BOOK/README.md`, which lists e
 The book describes what is in the tree and says where a claim has no test behind it. Where this README
 and the book disagree, the source wins, and whichever of the two is wrong is a defect to fix. No test reads
 the book. The one block a test checks is the quick start above, so a copy of a pinned program in the book is
-a copy, and the pin in `tests/examples_tour.rs` is the authority.
+a copy, and the pin in `tests/suite/examples_tour.rs` is the authority.
 
 ## Direction: the TypeScript it prints is functional
 

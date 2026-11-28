@@ -51,36 +51,7 @@
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-26T13:34:45Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): a hand pin for `(ty readonlyarray TYPE)`, appended last.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` is deleted. The sink digest test loses its `document.write` row, and its typed row writes `el.innerHTML`; `write_p` is `el.innerHTML = '<p>w</p>'`, so the four tests that write it expect `(assign (member (name el) innerHTML) ...)` and print `el.innerHTML = typewright$html('<p>w</p>');`. Pinned values edited with Scott's permission, derived by hand from the grammar.
-
-// The crate's other dependencies are not exercised here; the house marker keeps
-// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate hexser as _;
-extern crate proptest as _;
-extern crate serde_json as _;
-extern crate squillo_neutrality_guard as _;
-extern crate thiserror as _;
-extern crate trybuild as _;
-extern crate unicode_ident as _;
-extern crate unicode_normalization as _;
-// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
-#[cfg(feature = "syntax")]
-extern crate boa_ast as _;
-#[cfg(feature = "syntax")]
-extern crate boa_interner as _;
-#[cfg(feature = "syntax")]
-extern crate boa_parser as _;
-// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
-#[cfg(feature = "serde-trace")]
-extern crate serde as _;
-#[cfg(feature = "serde-trace")]
-extern crate serde_reflection as _;
-
-// Only the digest walker is under test here; `emit` and the rest of `corpus` are not used by this target.
-#[path = "corpus/digest.rs"]
-mod digest;
-// The component digest reads through the walker above; it is pinned here, and this target writes the components.
-#[path = "corpus/component.rs"]
-mod component;
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/printer_digest.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus::digest`, `crate::component`); no test body or expected value changes otherwise.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -129,7 +100,7 @@ fn of_body(body: Vec<Stmt>, typed: bool) -> String {
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     body,
   );
-  digest::digest(&module, typed)
+  crate::corpus::digest::digest(&module, typed)
 }
 
 /// The digest of the ES module of `items`.
@@ -141,7 +112,7 @@ fn of_items(
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     items,
   );
-  digest::digest(&module, typed)
+  crate::corpus::digest::digest(&module, typed)
 }
 
 /// The digest of one expression statement, JavaScript reading.
@@ -170,7 +141,7 @@ fn a_run_time_key_digests_as_its_expression() -> Result<(), Failure> {
       std::result::Result::Ok(())
     },
   )?;
-  let digest = digest::digest(&module, false);
+  let digest = crate::corpus::digest::digest(&module, false);
   std::assert!(
     digest.contains("(index (name items) (name index))"),
     "{digest}"
@@ -477,7 +448,7 @@ fn a_typed_html_sink_digests_as_the_expression_statement_it_prints_as() -> Resul
   let program = |statement: &str| {
     std::format!(
       "(program (iife {} {statement}))",
-      digest::trusted_types_prelude(false)
+      crate::corpus::digest::trusted_types_prelude(false)
     )
   };
   std::assert_eq!(
@@ -518,8 +489,8 @@ fn a_typed_html_sink_digests_as_the_expression_statement_it_prints_as() -> Resul
     ),
     std::format!(
       "(program (declare var {}) (iife {} (expr (assign (member (name el) innerHTML) (call (name typewright$html) (str \"<b>\"))))))",
-      digest::trusted_types_bind(),
-      digest::trusted_types_prelude(true)
+      crate::corpus::digest::trusted_types_bind(),
+      crate::corpus::digest::trusted_types_prelude(true)
     )
   );
   Ok(())
@@ -803,7 +774,7 @@ fn a_default_export_and_the_import_forms_digest_with_their_own_words() -> Result
   type Item = typewright::domain::ts_module::module_item::ModuleItem;
   type Clause = typewright::domain::ts_module::import_clause::ImportClause;
   let of_items = |items: Vec<Item>| {
-    digest::digest(
+    crate::corpus::digest::digest(
       &typewright::domain::ts_module::module::TsModule::module(
         typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
         items,
@@ -838,7 +809,7 @@ fn an_exported_function_declaration_digests_as_an_export() -> Result<(), Failure
   // that forgot `export` pass. Found missing by the mutation gate (row X110 survived).
   type Item = typewright::domain::ts_module::module_item::ModuleItem;
   let of_item = |item: Item| {
-    digest::digest(
+    crate::corpus::digest::digest(
       &typewright::domain::ts_module::module::TsModule::module(
         typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
         vec![item],
@@ -1727,7 +1698,7 @@ fn a_component_digests_its_script_and_its_markup_tree() -> Result<(), Failure> {
   // would fail, or pass, for the wrong reason.
   let tree = " (markup (element p (attrs (attr class \"note\")) (text \"Count: \") (expr (name count)) (element a (attrs (attr href \"/docs?a=1&b=2\")) (text \"docs\")) (element br (attrs)) (element button (attrs (attr-expr onclick (name save)) (attr-expr disabled (unary not (name ready)))) (text \"Save\")))))";
   std::assert_eq!(
-    component::digest(&counter()?, true),
+    crate::component::digest(&counter()?, true),
     [
       "(component (script ts (program (const (bind count (ty number)) (num 0x3ff0000000000000))))",
       tree
@@ -1735,7 +1706,7 @@ fn a_component_digests_its_script_and_its_markup_tree() -> Result<(), Failure> {
     .concat()
   );
   std::assert_eq!(
-    component::digest(&counter()?, false),
+    crate::component::digest(&counter()?, false),
     [
       "(component (script js (program (const (bind count) (num 0x3ff0000000000000))))",
       tree
@@ -1756,20 +1727,20 @@ fn a_component_digest_holds_text_as_the_model_does_and_merges_adjacent_text() ->
   // next began, so the model's half must read text the same way, or every correct print would differ.
   let h = HOSTILE_STR;
   std::assert_eq!(
-    component::digest(&hostile()?, true),
+    crate::component::digest(&hostile()?, true),
     std::format!(
       "(component (script ts (program (const (bind label (ty string)) (str {h})))) (markup (element p (attrs (attr title {h})) (text {h}) (expr (str {h}))) (element a (attrs (attr href {h})) (text \"x\")) (element span (attrs (attr-expr data-label (str {h}))))))"
     )
   );
   let nested_digest = "(component (markup (element ul (attrs) (element li (attrs) (text \"one\")) (element li (attrs) (expr (member (name items) length)))) (element section (attrs (attr-expr data-config (object (entry \"a\" (num 0x3ff0000000000000)) (entry \"b\" (str \"}\"))))) (element h2 (attrs) (text \"Title\")) (element p (attrs) (text \"ab\") (expr (name c)) (text \"d\") (expr (template \"\" (name e) \"!\")) (expr (cond (name f) (str \"x\") (str \"y\"))) (expr (name g))) (element button (attrs (attr-expr data-run (arrow (params (bind n)) (body (return (name n)))))) (text \"Run\")))))";
-  std::assert_eq!(component::digest(&nested()?, true), nested_digest);
-  std::assert_eq!(component::digest(&nested()?, false), nested_digest);
+  std::assert_eq!(crate::component::digest(&nested()?, true), nested_digest);
+  std::assert_eq!(crate::component::digest(&nested()?, false), nested_digest);
   std::assert_eq!(
-    component::digest(&script_only()?, false),
+    crate::component::digest(&script_only()?, false),
     "(component (script js (program (const (bind label) (str \"a\")) (expr (call (member (name console) log) (name label))))) (markup))"
   );
   std::assert_eq!(
-    component::digest(
+    crate::component::digest(
       &Component {
         imports: vec![],
         script: vec![],
@@ -1803,7 +1774,7 @@ fn the_svelte_components_are_written_for_the_oracle() -> Result<(), Failure> {
     ),
   ];
   for (corpus_name, built) in &components {
-    let (typescript, javascript) = component::emit(corpus_name, built)?;
+    let (typescript, javascript) = crate::component::emit(corpus_name, built)?;
     std::assert_eq!(
       std::fs::read_to_string(&typescript)?,
       typewright::domain::svelte::print_component::print_component(
@@ -1870,10 +1841,10 @@ fn the_structure_the_content_model_admits_is_printed_and_written_for_the_oracle(
     "<dl><dt>Term</dt><dd>Meaning</dd></dl><table><tbody><tr><th>Head</th><td>{cell}</td></tr></tbody></table><ul><li>one <em>two</em></li></ul><textarea>note: {draft}</textarea><title>a &lt;b&gt; &amp; c</title>\n"
   );
   std::assert_eq!(
-    component::digest(&built, false),
+    crate::component::digest(&built, false),
     "(component (markup (element dl (attrs) (element dt (attrs) (text \"Term\")) (element dd (attrs) (text \"Meaning\"))) (element table (attrs) (element tbody (attrs) (element tr (attrs) (element th (attrs) (text \"Head\")) (element td (attrs) (expr (name cell)))))) (element ul (attrs) (element li (attrs) (text \"one \") (element em (attrs) (text \"two\")))) (element textarea (attrs) (text \"note: \") (expr (name draft))) (element title (attrs) (text \"a <b> & c\"))))"
   );
-  component::emit("svelte_structure", &built)?;
+  crate::component::emit("svelte_structure", &built)?;
   Ok(())
 }
 
@@ -1947,21 +1918,21 @@ fn a_component_whose_script_writes_a_sink_declares_trusted_types_in_a_module_scr
     script(false)
   );
   std::assert_eq!(
-    component::digest(&built, true),
+    crate::component::digest(&built, true),
     std::format!(
       "(component (module ts (program (declare var {}))) (script ts (program {} {WRITE_P})) (markup (element p (attrs) (text \"x\"))))",
-      digest::trusted_types_bind(),
-      digest::trusted_types_prelude(true)
+      crate::corpus::digest::trusted_types_bind(),
+      crate::corpus::digest::trusted_types_prelude(true)
     )
   );
   std::assert_eq!(
-    component::digest(&built, false),
+    crate::component::digest(&built, false),
     std::format!(
       "(component (script js (program {} {WRITE_P})) (markup (element p (attrs) (text \"x\"))))",
-      digest::trusted_types_prelude(false)
+      crate::corpus::digest::trusted_types_prelude(false)
     )
   );
-  component::emit("svelte_sink_script", &built)?;
+  crate::component::emit("svelte_sink_script", &built)?;
   Ok(())
 }
 
@@ -2005,21 +1976,21 @@ fn a_component_whose_markup_alone_writes_a_sink_gets_a_script_holding_the_wrappe
   let tree =
     std::format!(" (markup (element p (attrs) (expr (arrow (params) (body {WRITE_P}))))))");
   std::assert_eq!(
-    component::digest(&built, true),
+    crate::component::digest(&built, true),
     std::format!(
       "(component (module ts (program (declare var {}))) (script ts (program {})){tree}",
-      digest::trusted_types_bind(),
-      digest::trusted_types_prelude(true)
+      crate::corpus::digest::trusted_types_bind(),
+      crate::corpus::digest::trusted_types_prelude(true)
     )
   );
   std::assert_eq!(
-    component::digest(&built, false),
+    crate::component::digest(&built, false),
     std::format!(
       "(component (script js (program {})){tree}",
-      digest::trusted_types_prelude(false)
+      crate::corpus::digest::trusted_types_prelude(false)
     )
   );
-  component::emit("svelte_sink_markup", &built)?;
+  crate::component::emit("svelte_sink_markup", &built)?;
   Ok(())
 }
 
@@ -2051,23 +2022,23 @@ fn a_module_that_writes_a_sink_digests_its_declaration_and_wrapper_after_its_imp
     of_items(items.clone(), true),
     std::format!(
       "(program (import \"x\") (import type \"y\" (names (A A))) (declare global (var {})) {} (iife {WRITE_P}))",
-      digest::trusted_types_bind(),
-      digest::trusted_types_prelude(true)
+      crate::corpus::digest::trusted_types_bind(),
+      crate::corpus::digest::trusted_types_prelude(true)
     )
   );
   std::assert_eq!(
     of_items(items, false),
     std::format!(
       "(program (import \"x\") {} (iife {WRITE_P}))",
-      digest::trusted_types_prelude(false)
+      crate::corpus::digest::trusted_types_prelude(false)
     )
   );
   std::assert_eq!(
     of_items(vec![run], true),
     std::format!(
       "(program (declare var {}) {} (iife {WRITE_P}))",
-      digest::trusted_types_bind(),
-      digest::trusted_types_prelude(true)
+      crate::corpus::digest::trusted_types_bind(),
+      crate::corpus::digest::trusted_types_prelude(true)
     )
   );
   Ok(())
@@ -2160,14 +2131,14 @@ fn a_components_imports_print_first_and_are_written_for_the_oracle() -> Result<(
     "<script>\n  import { page } from '$app/state';\n  import Fill_HOME_HEADER from './Fill_HOME_HEADER.svelte';\n  const view = null;\n</script>\n<p>{page.route.id}</p>\n"
   );
   std::assert_eq!(
-    component::digest(&built, true),
+    crate::component::digest(&built, true),
     "(component (script ts (program (import \"$app/state\" (names (page page))) (import type \"svelte\" (names (Snippet Snippet))) (import \"./Fill_HOME_HEADER.svelte\" (default Fill_HOME_HEADER)) (const (bind view (ty union (ty name Snippet) (ty null))) (null)))) (markup (element p (attrs) (expr (member (member (name page) route) id)))))"
   );
   std::assert_eq!(
-    component::digest(&built, false),
+    crate::component::digest(&built, false),
     "(component (script js (program (import \"$app/state\" (names (page page))) (import \"./Fill_HOME_HEADER.svelte\" (default Fill_HOME_HEADER)) (const (bind view) (null)))) (markup (element p (attrs) (expr (member (member (name page) route) id)))))"
   );
-  component::emit("svelte_imports", &built)?;
+  crate::component::emit("svelte_imports", &built)?;
   Ok(())
 }
 
@@ -2200,14 +2171,14 @@ fn a_component_whose_only_import_is_a_type_has_an_empty_script_in_javascript() -
     "<script>\n</script>\n<p>x</p>\n"
   );
   std::assert_eq!(
-    component::digest(&built, true),
+    crate::component::digest(&built, true),
     "(component (script ts (program (import type \"svelte\" (names (Snippet Snippet))))) (markup (element p (attrs) (text \"x\"))))"
   );
   std::assert_eq!(
-    component::digest(&built, false),
+    crate::component::digest(&built, false),
     "(component (script js (program)) (markup (element p (attrs) (text \"x\"))))"
   );
-  component::emit("svelte_type_import", &built)?;
+  crate::component::emit("svelte_type_import", &built)?;
   Ok(())
 }
 
@@ -2289,7 +2260,7 @@ fn an_if_block_prints_its_branches_in_place_and_is_written_for_the_oracle() -> R
     " (markup (element header (attrs) (text \"a\") (if (branch (binary eq (member (member (name page) route) id) (str \"/\")) (element h1 (attrs) (text \"Home\"))) (branch (str {h}) (expr (name x))) (else (text \"Other\") (if (branch (name y))))) (text \"b\"))))"
   );
   std::assert_eq!(
-    component::digest(&built, true),
+    crate::component::digest(&built, true),
     [
       "(component (script ts (program (import \"$app/state\" (names (page page)))))",
       &tree
@@ -2297,14 +2268,14 @@ fn an_if_block_prints_its_branches_in_place_and_is_written_for_the_oracle() -> R
     .concat()
   );
   std::assert_eq!(
-    component::digest(&built, false),
+    crate::component::digest(&built, false),
     [
       "(component (script js (program (import \"$app/state\" (names (page page)))))",
       &tree
     ]
     .concat()
   );
-  component::emit("svelte_if_blocks", &built)?;
+  crate::component::emit("svelte_if_blocks", &built)?;
   Ok(())
 }
 
@@ -2399,21 +2370,21 @@ fn a_sink_written_in_a_block_is_served_by_the_components_one_wrapper() -> Result
   ];
   for (corpus_name, built, tree) in trees {
     std::assert_eq!(
-      component::digest(built, true),
+      crate::component::digest(built, true),
       std::format!(
         "(component (module ts (program (declare var {}))) (script ts (program {})){tree}",
-        digest::trusted_types_bind(),
-        digest::trusted_types_prelude(true)
+        crate::corpus::digest::trusted_types_bind(),
+        crate::corpus::digest::trusted_types_prelude(true)
       )
     );
     std::assert_eq!(
-      component::digest(built, false),
+      crate::component::digest(built, false),
       std::format!(
         "(component (script js (program {})){tree}",
-        digest::trusted_types_prelude(false)
+        crate::corpus::digest::trusted_types_prelude(false)
       )
     );
-    component::emit(corpus_name, built)?;
+    crate::component::emit(corpus_name, built)?;
   }
   Ok(())
 }
@@ -2495,7 +2466,7 @@ fn a_layout_takes_its_children_from_props_and_renders_them_after_a_child_compone
   );
   let tree = " (markup (component-tag Fill_HOME_HEADER) (render (call (name children)))))";
   std::assert_eq!(
-    component::digest(&built, true),
+    crate::component::digest(&built, true),
     [
       "(component (script ts (program (import type \"svelte\" (names (Snippet Snippet))) (import \"./Fill_HOME_HEADER.svelte\" (default Fill_HOME_HEADER)) (let (destructure (object (prop children (bind children))) (ty object (prop children (ty name Snippet)))) (call (name $props)))))",
       tree
@@ -2503,14 +2474,14 @@ fn a_layout_takes_its_children_from_props_and_renders_them_after_a_child_compone
     .concat()
   );
   std::assert_eq!(
-    component::digest(&built, false),
+    crate::component::digest(&built, false),
     [
       "(component (script js (program (import \"./Fill_HOME_HEADER.svelte\" (default Fill_HOME_HEADER)) (let (destructure (object (prop children (bind children)))) (call (name $props)))))",
       tree
     ]
     .concat()
   );
-  component::emit("svelte_layout", &built)?;
+  crate::component::emit("svelte_layout", &built)?;
   Ok(())
 }
 

@@ -32,7 +32,7 @@
 //! `trustedTypes` before it; both are the program digest's hand-spelled forms (`digest.rs`).
 //!
 //! `emit` writes `<name>.ts.svelte`, `<name>.js.svelte` and `<name>.svelte-digest` into the corpus directory
-//! `corpus::directory` names (this file is included by a target that does not include `corpus/mod.rs`).
+//! `corpus::directory` names (the suite's `main.rs` declares this file once, beside `corpus`, whose digest walker it reads).
 //!
 //! Revision History
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
@@ -40,6 +40,7 @@
 //! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): a component's imports, first in its script before the wrapper and the statements, each as the program digest spells a module's import; a type import in the TypeScript reading only. A component with an import has a script in both readings. SCRIPT's grammar gains IMPORT.
 //! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): an `{#if}` block digests as `(if BRANCH+ [ELSE])`; NODE's grammar gains it.
 //! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): a component tag digests as `(component-tag NAME)` and a render tag as `(render EXPR)`; NODE's grammar gains both.
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the digest walker is named by its one path in the one suite, `crate::corpus::digest` (it was `crate::digest` while `printer_digest` was a binary of its own that loaded `digest.rs` a second time); no digest changes.
 
 /// The digest of `component` as the TypeScript projection reads (`typed`) or the JavaScript one reads (`!typed`).
 pub fn digest(
@@ -57,17 +58,18 @@ pub fn digest(
       )
     {
       imports.push(' ');
-      crate::digest::item_digest(&import.module_item(), typed, &mut imports);
+      crate::corpus::digest::item_digest(&import.module_item(), typed, &mut imports);
     }
   }
   let mut script = String::new();
-  crate::digest::stmts(&component.script, typed, &mut script);
-  let sinks = crate::digest::holds_sink(&markup) || crate::digest::holds_sink(&script);
+  crate::corpus::digest::stmts(&component.script, typed, &mut script);
+  let sinks =
+    crate::corpus::digest::holds_sink(&markup) || crate::corpus::digest::holds_sink(&script);
   let mut out = String::from("(component");
   if sinks && typed {
     out.push_str(&std::format!(
       " (module ts (program (declare var {})))",
-      crate::digest::trusted_types_bind()
+      crate::corpus::digest::trusted_types_bind()
     ));
   }
   if !component.imports.is_empty() || !component.script.is_empty() || sinks {
@@ -78,7 +80,7 @@ pub fn digest(
     out.push_str(&imports);
     if sinks {
       out.push(' ');
-      out.push_str(&crate::digest::trusted_types_prelude(typed));
+      out.push_str(&crate::corpus::digest::trusted_types_prelude(typed));
     }
     out.push_str(&script);
     out.push_str("))");
@@ -139,7 +141,7 @@ fn nodes(list: &[typewright::domain::svelte::node::Node], out: &mut String) {
       typewright::domain::svelte::node::Node::Expression(value) => {
         flush(&mut run, out);
         out.push_str(" (expr ");
-        crate::digest::expr(value, false, out);
+        crate::corpus::digest::expr(value, false, out);
         out.push(')');
       }
       typewright::domain::svelte::node::Node::Element(element) => {
@@ -151,7 +153,7 @@ fn nodes(list: &[typewright::domain::svelte::node::Node], out: &mut String) {
         out.push_str(" (if");
         for branch in std::iter::once(&block.first).chain(&block.else_ifs) {
           out.push_str(" (branch ");
-          crate::digest::expr(&branch.condition, false, out);
+          crate::corpus::digest::expr(&branch.condition, false, out);
           nodes(&branch.nodes, out);
           out.push(')');
         }
@@ -171,7 +173,7 @@ fn nodes(list: &[typewright::domain::svelte::node::Node], out: &mut String) {
       typewright::domain::svelte::node::Node::Render(render) => {
         flush(&mut run, out);
         out.push_str(" (render ");
-        crate::digest::expr(render.call(), false, out);
+        crate::corpus::digest::expr(render.call(), false, out);
         out.push(')');
       }
     }
@@ -185,7 +187,7 @@ fn flush(run: &mut String, out: &mut String) {
     return;
   }
   out.push_str(" (text ");
-  out.push_str(&crate::digest::string(run));
+  out.push_str(&crate::corpus::digest::string(run));
   out.push(')');
   run.clear();
 }
@@ -225,7 +227,7 @@ fn text_attribute(name: &str, value: &str, out: &mut String) {
   out.push_str(" (attr ");
   out.push_str(name);
   out.push(' ');
-  out.push_str(&crate::digest::string(value));
+  out.push_str(&crate::corpus::digest::string(value));
   out.push(')');
 }
 
@@ -238,6 +240,6 @@ fn expression_attribute(
   out.push_str(" (attr-expr ");
   out.push_str(name);
   out.push(' ');
-  crate::digest::expr(value, false, out);
+  crate::corpus::digest::expr(value, false, out);
   out.push(')');
 }

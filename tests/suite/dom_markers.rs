@@ -1,41 +1,15 @@
 //! The generated markers of lib.dom.d.ts (TW-7 (c)-1): each spells its type through its table, a class narrows
 //! by `instanceof` of its own class, and a narrowed value reaches the members of its hand ancestors.
 //!
-//! The markers exist only with their area's feature on, so every test here is gated on `dom-all` and runs on the
+//! The markers exist only with their area's feature on, so this module is gated on `dom-all` and runs on the
 //! `--all-features` leg of `scripts/verify.sh`. The pinned text was read against the program it should print
 //! before it was pinned, not blessed from the output.
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
-
-// The crate's other dependencies are not exercised here; the house marker keeps
-// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate hexser as _;
-extern crate proptest as _;
-extern crate serde_json as _;
-extern crate squillo_neutrality_guard as _;
-extern crate thiserror as _;
-extern crate trybuild as _;
-extern crate unicode_ident as _;
-extern crate unicode_normalization as _;
-// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
-#[cfg(feature = "syntax")]
-extern crate boa_ast as _;
-#[cfg(feature = "syntax")]
-extern crate boa_interner as _;
-#[cfg(feature = "syntax")]
-extern crate boa_parser as _;
-// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
-#[cfg(feature = "serde-trace")]
-extern crate serde as _;
-#[cfg(feature = "serde-trace")]
-extern crate serde_reflection as _;
-// The typed layer is used only by the gated tests.
-#[cfg(not(feature = "dom-all"))]
-extern crate typewright as _;
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/dom_markers.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise. The per-item feature gates are gone: `main.rs` gates the module.
 
 /// The narrowing program's TypeScript projection, byte for byte.
-#[cfg(feature = "dom-all")]
 const NARROWED_TS: &str = r#"(function () {
   document.addEventListener('click', (event: MouseEvent): void => {
     const target = event.target;
@@ -47,7 +21,6 @@ const NARROWED_TS: &str = r#"(function () {
 })();
 "#;
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn a_generated_class_narrows_by_its_own_class_and_reads_a_hand_ancestors_member()
 -> std::result::Result<(), typewright::error::build_error::BuildError> {
@@ -88,7 +61,6 @@ fn a_generated_class_narrows_by_its_own_class_and_reads_a_hand_ancestors_member(
   std::result::Result::Ok(())
 }
 
-#[cfg(feature = "dom-all")]
 #[test]
 fn each_kind_of_generated_marker_spells_its_type_through_its_own_table() {
   // Test: a `LibClass` marker (`HtmlDivElement`) is `TsType::Dom(DomInterface::Lib(..))` and reads that class; a

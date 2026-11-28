@@ -1,7 +1,7 @@
 //! `click_handler`: a generic click handler, built only through the typed layer.
 //!
 //! A worked, runnable specimen of the typed layer (`Script::iife`, `Block`, the narrowing guards), and the
-//! program the test suites share: its printed bytes are pinned in `tests/typed_script.rs`, and the Boa
+//! program the test suites share: its printed bytes are pinned in `tests/suite/typed_script.rs`, and the Boa
 //! harness runs it against a DOM in `harness/`. GENERIC ONLY (SQUILLO_BOOK ch15 §478): the selectors are
 //! `data-role` values, not a product's.
 //!
@@ -10,6 +10,7 @@
 //!   behaviour vectors build ONE program, not two.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// A generic click handler, built ONLY through the typed layer, as a script of the given kind.
 ///

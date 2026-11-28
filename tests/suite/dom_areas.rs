@@ -18,40 +18,10 @@
 //!
 //! Revision History
 //! - 2026-11-25T21:29:46Z @AI(PRD-875-EXT TW-7 step (d), the plan's §6 proof "a sample program" per area): NEW.
-
-// The crate's other dependencies are not exercised here; the house marker keeps
-// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate hexser as _;
-extern crate proptest as _;
-extern crate serde_json as _;
-extern crate squillo_neutrality_guard as _;
-extern crate thiserror as _;
-extern crate trybuild as _;
-extern crate unicode_ident as _;
-extern crate unicode_normalization as _;
-// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
-#[cfg(feature = "syntax")]
-extern crate boa_ast as _;
-#[cfg(feature = "syntax")]
-extern crate boa_interner as _;
-#[cfg(feature = "syntax")]
-extern crate boa_parser as _;
-// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
-#[cfg(feature = "serde-trace")]
-extern crate serde as _;
-#[cfg(feature = "serde-trace")]
-extern crate serde_reflection as _;
-// The typed layer is used only by the gated tests; every area turns on `dom-core`.
-#[cfg(not(feature = "dom-core"))]
-extern crate typewright as _;
-
-// Every test here writes its program to the corpus the independent oracle verifies.
-#[cfg(feature = "dom-core")]
-mod corpus;
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/dom_areas.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise. Its items lose their `dom-core` gate, because `main.rs` gates the module on `dom-core`; each area keeps its own.
 
 /// Compiles `module`, checks its TypeScript projection against `expected` byte for byte, and writes it to the
 /// oracle's corpus as `name`, checking that the pair written is the pair compiled.
-#[cfg(feature = "dom-core")]
 fn printed_and_written(
   name: &str,
   module: &typewright::domain::ts_module::module::TsModule,
@@ -59,13 +29,12 @@ fn printed_and_written(
 ) -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
   let artifact = typewright::domain::compile_native::compile_native(module);
   std::assert_eq!(artifact.ts(), expected);
-  let (typescript, javascript) = corpus::emit(name, module)?;
+  let (typescript, javascript) = crate::corpus::emit(name, module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
 }
 
-#[cfg(feature = "dom-core")]
 #[test]
 fn the_core_area_reads_abort_signal_aborted()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {

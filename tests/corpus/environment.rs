@@ -7,10 +7,11 @@
 //! its pair; a fixture that names none is written by `emit` and carries no label (Scott's rulings "Marker file" and
 //! "New audited writer", 2026-11-20). No type verdict is run here or anywhere yet.
 //!
-//! Included with `#[path]` by a target that also includes `mod corpus;`, whose `emit` it calls.
+//! Declared once by the suite's `main.rs`, beside `corpus`, whose `emit` it calls.
 //!
 //! Revision History
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): NEW.
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): declared once by `tests/suite/main.rs` (the doc says so); no code changes.
 
 /// Compile `module` for `environment` through `port`, write the pair as `corpus::emit` does, and label it with the
 /// environment's name; return the two script paths. A module the audit refuses writes nothing.

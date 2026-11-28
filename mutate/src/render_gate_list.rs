@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T09:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test's pinned `digest` line is that gate's new judge, `--test suite` and its three skips (PIN CHANGE, by permission).
 
 fn line(name: &str, list: &str, root: &str, lane: &str, judge: &str) -> std::string::String {
   std::format!("{name:<11} {list:<26} {root:<8} {lane:<4} {judge}\n")
@@ -34,13 +35,13 @@ pub fn render_gate_list(gates: &[crate::gate::Gate]) -> std::string::String {
 mod tests {
   #[test]
   fn the_header_and_rows_have_the_shipped_tools_columns() {
-    // Test: for the `digest` and `oracle` gates the text is the header line, then `digest` with its one pair of
+    // Test: for the `digest` and `oracle` gates the text is the header line, then `digest` with its judge
     // flags and `oracle` with `(every oracle test)`, in the exact column widths 11, 26, 8 and 4.
     // Justification: scripts and people read this; the widths are part of the format.
     let gates = [crate::gates::GATES[0], crate::gates::GATES[17]];
     std::assert_eq!(
       super::render_gate_list(&gates),
-      "gate        list                       root     lane judge\ndigest      mutants-digest.tsv         .        B    --test printer_digest\noracle      mutants-oracle.tsv         oracle   A    (every oracle test)\n"
+      "gate        list                       root     lane judge\ndigest      mutants-digest.tsv         .        B    --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::\noracle      mutants-oracle.tsv         oracle   A    (every oracle test)\n"
     );
   }
 

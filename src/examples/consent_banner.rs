@@ -16,7 +16,7 @@
 //! rungs R3 and R4) and the Boa half of claim (c): the behaviour vectors. It has not been run in a
 //! browser (rungs R6 and R7 are not run).
 //!
-//! Its printed bytes are pinned in `tests/examples_tour.rs`; the Boa vectors that run it are in
+//! Its printed bytes are pinned in `tests/suite/examples_tour.rs`; the Boa vectors that run it are in
 //! `harness/tests/suite/examples_tour.rs`. GENERIC ONLY (SQUILLO_BOOK ch15 §478).
 //!
 //! Revision History
@@ -25,6 +25,7 @@
 //!   and the result alias is the kit's `Made<T>`; the printed program is unchanged.
 //! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// The model's expression type, under a short name for the helpers below.
 type Expr = crate::domain::ts_module::expr::Expr;

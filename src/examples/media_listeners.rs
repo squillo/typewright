@@ -1,12 +1,13 @@
 //! `media_listeners`: two generic media listeners (`ended`, `play`), built only through the typed layer.
 //!
-//! The second shared specimen: its printed bytes are pinned in `tests/typed_listeners.rs`, and the Boa
+//! The second shared specimen: its printed bytes are pinned in `tests/suite/typed_listeners.rs`, and the Boa
 //! harness runs it against a DOM in `harness/`. GENERIC ONLY (SQUILLO_BOOK ch15 §478).
 //!
 //! Revision History
 //! - 2026-10-23T15:44:08Z @AI(PRD-875-EXT P1): NEW. Moved verbatim from `tests/typed_listeners.rs`.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// Two generic media listeners (`ended` and `play`), built ONLY through the typed layer.
 ///

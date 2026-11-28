@@ -15,19 +15,20 @@
 //! claims "well-typed by construction" and "zero `tsc` diagnostics" cover the typed layer only, so they do
 //! NOT cover this example, and it is not worded as type-checked, `tsc`-clean, or proven in browsers (rungs
 //! R6 and R7 are not run). It IS covered by the refusal being a build-time rule with a negative test (the
-//! doctest below, the unit test beside `check_property_key`, and `tests/examples_tour.rs`), by the
+//! doctest below, the unit test beside `check_property_key`, and `tests/suite/examples_tour.rs`), by the
 //! printer's own well-formedness (the oxc parse-back, R3, and the erasure equivalence, R4, through the
 //! corpus pair), and by the Boa half of "erases to JavaScript whose behaviour equals the declared
 //! vectors". Boa cannot show the refusal itself: the entry constructor is crate-private.
 //!
 //! Where it is pinned. Its printed bytes and the `ProtoKey` refusal with its `Display` text:
-//! `tests/examples_tour.rs`. Its behaviour vector, run in Boa against a DOM:
+//! `tests/suite/examples_tour.rs`. Its behaviour vector, run in Boa against a DOM:
 //! `harness/tests/suite/examples_tour.rs`, which calls this function and never rebuilds the program.
 //! GENERIC ONLY (SQUILLO_BOOK ch15 §478).
 //!
 //! Revision History
 //! - 2026-11-05T14:27:33Z @AI(PRD-875-EXT D0): NEW. An L0 example of a typed build-time refusal: `Expr::object`
 //!   fails with `PrintError::ProtoKey` for a `__proto__` key, and the boxed error stays downcastable.
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 /// A page applies per-visitor settings read from the URL, and a key named `__proto__` must not become the
 /// settings object's prototype, so the library refuses it when the program is built.

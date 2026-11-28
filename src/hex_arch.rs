@@ -20,7 +20,7 @@
 //!   `std::any::type_name`, so a generic has no single node;
 //! - the typed layer's markers (`rust`): uninhabited labels, never values.
 //!
-//! The graph test (`tests/hex_graph.rs`) is presence-only: it asks for each name below and never counts.
+//! The graph test (`tests/suite/hex_graph.rs`) is presence-only: it asks for each name below and never counts.
 //!
 //! Revision History
 //! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: W0-E.
@@ -30,6 +30,7 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T05:35:07Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Port + two adapters"): docs only. The shape names the crossing port and its two adapters; no registration changed.
 //! - 2026-11-20T14:59:24Z @AI(PRD-875-EXT TW-10 E4, the sibling session shape): `EnvironmentSession` registered, last, as its sibling `ScriptSession` is.
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 
 hexser::hex_register_domain!(
   crate::domain::artifact::script_artifact::ScriptArtifact,

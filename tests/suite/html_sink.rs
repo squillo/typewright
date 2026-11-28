@@ -18,31 +18,7 @@
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): a test, appended last, shows from outside the crate that `setHTMLUnsafe`, `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc` and `execCommand` are refused as member names.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` is deleted, so the program holds the three sinks (`the_four_sinks_print_as_pinned_in_both_projections` is `the_three_sinks_print_as_pinned_in_both_projections`) and the two module programs' run writes `el.innerHTML`. Pinned text edited with Scott's permission: `WRITES` loses its `document.write` line and `RUN` its statement.
-
-// The crate's other dependencies are not exercised here; the house marker keeps
-// `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate hexser as _;
-extern crate proptest as _;
-extern crate serde_json as _;
-extern crate squillo_neutrality_guard as _;
-extern crate thiserror as _;
-extern crate trybuild as _;
-extern crate unicode_ident as _;
-extern crate unicode_normalization as _;
-// Present only when the optional parse-only `syntax` feature is on (an `--all-features` leg).
-#[cfg(feature = "syntax")]
-extern crate boa_ast as _;
-#[cfg(feature = "syntax")]
-extern crate boa_interner as _;
-#[cfg(feature = "syntax")]
-extern crate boa_parser as _;
-// Present only when the optional `serde-trace` feature is on (an `--all-features` leg).
-#[cfg(feature = "serde-trace")]
-extern crate serde as _;
-#[cfg(feature = "serde-trace")]
-extern crate serde_reflection as _;
-
-mod corpus;
+//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/html_sink.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -149,7 +125,7 @@ fn the_program_is_written_to_the_corpus_for_the_oracle() -> Result<(), Failure> 
   // Test: the pair is emitted, and its `.js` equals the pinned program.
   // Justification: the oracle reads the corpus, not this test, so the pair has to exist to be verified;
   // the oracle's structural digest of the printed text must then equal the model's.
-  let (typescript, javascript) = corpus::emit("html_sink", &module()?)?;
+  let (typescript, javascript) = crate::corpus::emit("html_sink", &module()?)?;
   std::assert_eq!(std::fs::read_to_string(&javascript)?, pinned_js());
   std::assert_eq!(std::fs::read_to_string(&typescript)?, pinned_ts());
   Ok(())
@@ -218,7 +194,7 @@ fn a_module_that_writes_a_sink_declares_the_global_and_its_wrapper_after_its_imp
   ]
   .concat();
   let js = ["import 'x';\n", module_prelude(false), RUN].concat();
-  let (typescript, javascript) = corpus::emit("html_sink_module", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("html_sink_module", &module)?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, ts);
   std::assert_eq!(std::fs::read_to_string(&javascript)?, js);
   Ok(())
@@ -237,7 +213,7 @@ fn a_module_with_no_import_or_export_declares_the_global_as_a_script_does() -> R
   );
   let ts = ["declare var ", DECLARED, "\n", module_prelude(true), RUN].concat();
   let js = [module_prelude(false), RUN].concat();
-  let (typescript, javascript) = corpus::emit("html_sink_bare_module", &module)?;
+  let (typescript, javascript) = crate::corpus::emit("html_sink_bare_module", &module)?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, ts);
   std::assert_eq!(std::fs::read_to_string(&javascript)?, js);
   Ok(())
