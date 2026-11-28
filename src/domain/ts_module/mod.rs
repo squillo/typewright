@@ -52,6 +52,7 @@
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `lib_class`, `lib_generic` and `lib_type`, the generated tables of lib.dom names, appended last.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `html_sink_names`, the one table of HTML-sink member names, appended last.
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): declare the arms of a match.
+//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): expose the object property model.
 
 pub mod decl;
 pub mod expr;
@@ -167,3 +168,5 @@ pub mod html_sink_names;
 
 // The arms of a match, each with its exit.
 pub mod match_arms;
+// Ordered properties of an object literal.
+pub mod object_property;

@@ -36,6 +36,7 @@
 //! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types): one test pinning the prelude in both projections.
 //! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types): the policy name is `TrustedTypesHost::POLICY`, the one spelling the harness's enforcing host admits; it prints `typewright` as before, so no pin changed.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): wrap the fixed createHTML entry as a named property.
 
 /// `const typewright$html = ...;`, the script's Trusted Types wrapper.
 pub(crate) fn trusted_types_prelude() -> crate::domain::ts_module::stmt::Stmt {
@@ -85,13 +86,15 @@ pub(crate) fn trusted_types_prelude() -> crate::domain::ts_module::stmt::Stmt {
     std::vec![returns(wrap)],
   );
   let rules = crate::domain::ts_module::expr::Expr::Object(std::vec![
-    crate::domain::ts_module::object_entry::ObjectEntry::checked(
-      "createHTML",
-      crate::domain::ts_module::expr::Expr::arrow(
-        html_param(),
-        std::option::Option::Some(crate::domain::ts_module::types::TsType::String),
-        std::vec![returns(crate::domain::ts_module::expr::Expr::ident(html()))],
-      ),
+    crate::domain::ts_module::object_property::ObjectProperty::Named(
+      crate::domain::ts_module::object_entry::ObjectEntry::checked(
+        "createHTML",
+        crate::domain::ts_module::expr::Expr::arrow(
+          html_param(),
+          std::option::Option::Some(crate::domain::ts_module::types::TsType::String),
+          std::vec![returns(crate::domain::ts_module::expr::Expr::ident(html()))],
+        ),
+      )
     )
   ]);
   let created = crate::domain::ts_module::expr::Expr::conditional(

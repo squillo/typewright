@@ -291,3 +291,12 @@ O285-an-expression-bodied-arrow-is-unsupported	oracle/src/digest.rs	value_arrow_
 O286-an-async-expression-bodied-arrow-is-read	oracle/src/digest.rs	!arrow.r#async && 	true && 	1	-
 O287-a-value-arrow-digests-no-parameters	oracle/src/digest.rs	parameters(&arrow.params, arrow.return_type.as_deref(), out);	out.push_str(" (params)");	1	-
 O288-a-value-arrow-digests-another-value	oracle/src/digest.rs	expr(value, out);	out.push_str("(null)");	4	-
+# --- L8: ordered object entries, nested rest and class initialization
+O289-static-block-marked	oracle/src/digest.rs	out.push_str("(static-block");	out.push_str("(unsupported class-member");	1	-
+O290-block-drops-statements	oracle/src/digest.rs	statements(&block.body, block.span.end, out);	out.push_str("");	2	-
+O291-spread-digests-as-source	oracle/src/digest.rs	spread_digest(spread, out);	expr(&spread.argument, out);	2	-
+O292-computed-accessor-admitted	oracle/src/digest.rs	property.kind != oxc::ast::ast::PropertyKind::Init || 	false || 	1	-
+O293-computed-method-admitted	oracle/src/digest.rs	 || property.method || 	 || 	1	-
+O294-computed-word	oracle/src/digest.rs	out.push_str("(computed ");	out.push_str("(entry ");	1	-
+O295-computed-key-lost	oracle/src/digest.rs	expr(key, out);	expr(&property.value, out);	1	-
+O296-computed-value-lost	oracle/src/digest.rs	expr(&property.value, out);	out.push_str("(null)");	1	-

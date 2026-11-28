@@ -79,6 +79,7 @@
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): every printer here takes an expression in any vocabulary; `Expr::DomClass` is spelled by `Vocabulary::interface_text` (`Page`'s is `DomInterface::text`); no printed byte changes. One test names its type `<TsType>::Dom(video)`, so it is `Page` (a `DomInterface` alone cannot tell the generic `print_type` its vocabulary); no expected value changed.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): the `ValueArrow` arm, appended last: the signature, `=>` and the value, wrapped when its text begins with `{`; a test, appended last.
+//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): print spread operands and bracketed keys in entry order.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -246,7 +247,7 @@ pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
 /// one list separator, a key bare when it is a member name and a string literal otherwise.
 fn print_object_literal<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  entries: &[crate::domain::ts_module::object_entry::ObjectEntry<V>],
+  entries: &[crate::domain::ts_module::object_property::ObjectProperty<V>],
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::OpenBrace);
@@ -255,18 +256,7 @@ fn print_object_literal<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     return;
   }
   writer.space();
-  for (index, entry) in entries.iter().enumerate() {
-    if index > 0 {
-      writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
-    }
-    match crate::domain::ts_module::member_name::MemberName::shaped(entry.key()) {
-      std::result::Result::Ok(bare) => writer.member_name(&bare),
-      std::result::Result::Err(_) => writer.string_literal(entry.key()),
-    }
-    writer.token(crate::domain::ts_module::token::Token::Colon);
-    writer.space();
-    print_expr(writer, entry.value(), projection);
-  }
+  print_list(writer, entries, projection, print_property);
   writer.space();
   writer.token(crate::domain::ts_module::token::Token::CloseBrace);
 }
@@ -667,6 +657,37 @@ fn print_list<T>(
     }
     each(writer, item, projection);
   }
+}
+
+/// Writes one checked property at its position in the literal.
+fn print_property<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  entry: &crate::domain::ts_module::object_property::ObjectProperty<V>,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  let value = match entry {
+    crate::domain::ts_module::object_property::ObjectProperty::Named(entry) => {
+      match crate::domain::ts_module::member_name::MemberName::shaped(entry.key()) {
+        std::result::Result::Ok(bare) => writer.member_name(&bare),
+        std::result::Result::Err(_) => writer.string_literal(entry.key()),
+      }
+      entry.value()
+    }
+    crate::domain::ts_module::object_property::ObjectProperty::Spread(source) => {
+      writer.token(crate::domain::ts_module::token::Token::Spread);
+      print_expr(writer, source, projection);
+      return;
+    }
+    crate::domain::ts_module::object_property::ObjectProperty::Computed { key, value } => {
+      writer.token(crate::domain::ts_module::token::Token::OpenBracket);
+      print_expr(writer, key, projection);
+      writer.token(crate::domain::ts_module::token::Token::CloseBracket);
+      value
+    }
+  };
+  writer.token(crate::domain::ts_module::token::Token::Colon);
+  writer.space();
+  print_expr(writer, value, projection);
 }
 
 #[cfg(test)]

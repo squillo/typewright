@@ -1,6 +1,6 @@
-//! `ClassDecl`: a class declaration, `class Name[ extends Base] { fields constructor methods }`.
+//! `ClassDecl`: a class declaration, `class Name[ extends Base] { fields constructor methods static-blocks }`.
 //!
-//! The members print in one order: every field, then the constructor, then every method, each kind in the order
+//! The members print in one order: every field, then the constructor, then every method and static block, each kind in the order
 //! given. A class therefore has one spelling, and at most one constructor by construction. `ClassDecl::new` is
 //! the only way to build one, and it refuses the classes the language rejects:
 //!
@@ -11,13 +11,14 @@
 //! - a constructor without `super(…)` in a class that extends another, or with it in one that does not
 //!   (`PrintError::SuperCallMismatch`). A derived class with no constructor is fine: the language supplies one.
 //!
-//! Not in the model: class expressions, getters and setters, private `#names`, static blocks, `implements`,
+//! Not in the model: class expressions, getters and setters, private `#names`, `implements`,
 //! modifiers (`private`, `readonly`, `abstract`) and type parameters.
 //!
 //! Revision History
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): NEW.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `ClassDecl` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the five accessors are at every vocabulary, for the generic printer and audit; `new` stays Page's.
+//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): append static blocks to the checked class in definition order.
 
 /// A checked class declaration.
 #[derive(Debug, Clone, PartialEq)]
@@ -33,8 +34,10 @@ pub struct ClassDecl<
   /// The constructor, printed after the fields.
   constructor:
     std::option::Option<crate::domain::ts_module::class_constructor::ClassConstructor<V>>,
-  /// The methods, printed last.
+  /// The methods, printed after the constructor.
   methods: std::vec::Vec<crate::domain::ts_module::class_method::ClassMethod<V>>,
+  /// The static initialization blocks, printed last.
+  static_blocks: std::vec::Vec<std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>>,
 }
 
 impl ClassDecl {
@@ -107,6 +110,7 @@ impl ClassDecl {
       fields,
       constructor,
       methods,
+      static_blocks: std::vec::Vec::new(),
     })
   }
 }
@@ -137,6 +141,20 @@ impl<V: crate::domain::ts_module::vocabulary::Vocabulary> ClassDecl<V> {
   /// The methods, in print order.
   pub fn methods(&self) -> &[crate::domain::ts_module::class_method::ClassMethod<V>] {
     &self.methods
+  }
+
+  /// Adds a block evaluated once at class definition, after the fields and preceding blocks.
+  pub fn with_static_block(
+    mut self,
+    body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
+  ) -> Self {
+    self.static_blocks.push(body);
+    self
+  }
+
+  /// Each static block has its own lexical scope.
+  pub fn static_blocks(&self) -> &[std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>] {
+    &self.static_blocks
   }
 }
 

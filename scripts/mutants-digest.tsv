@@ -55,3 +55,11 @@ D51-a-type-alias-digests-its-name-only	tests/corpus/digest.rs	      ty(declared.
 D52-a-string-literal-type-digests-no-text	tests/corpus/digest.rs	      out.push_str(&string(text));	      out.push_str(&string(""));	2	-
 D53-a-false-literal-type-digests-true	tests/corpus/digest.rs	        "(ty literal false)"	        "(ty literal true)"	1	-
 D54-a-readonly-array-digests-as-an-array	tests/corpus/digest.rs	wrapped("(ty readonlyarray ", of, out)	wrapped("(ty array ", of, out)	1	-
+# --- L8: ordered object entries, nested rest and class initialization
+D55-static-block-word	tests/corpus/digest.rs	out.push_str(" (static-block");	out.push_str(" (body");	1	-
+D56-block-drops-statements	tests/corpus/digest.rs	stmts(body, typed, out);	stmts(&[], typed, out);	7	-
+D57-spread-word	tests/corpus/digest.rs	out.push_str(" (spread ");	out.push_str(" (entry ");	1	-
+D58-spread-operand-lost	tests/corpus/digest.rs	expr(source, typed, out);	let _ = source;	1	-
+D59-computed-word	tests/corpus/digest.rs	out.push_str(" (computed ");	out.push_str(" (entry ");	1	-
+D60-computed-key-lost	tests/corpus/digest.rs	expr(key, typed, out);	expr(value, typed, out);	1	-
+D61-computed-value-lost	tests/corpus/digest.rs	expr(value, typed, out);	expr(key, typed, out);	7	-

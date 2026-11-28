@@ -18,7 +18,7 @@
 //!           | (throw EXPR) | (try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])
 //!           | (forof NAME EXPR (body STMT*)) | (while EXPR (body STMT*)) | (break) | (continue)
 //!           | (class NAME [(extends EXPR)] (field [static] NAME [TYPE] [(init EXPR)])* [(constructor (params BIND*)
-//!             (body [(expr (super EXPR*))] STMT*))] (method [static] [async] NAME (params BIND*) [(returns TYPE)] BODY)*)
+//!             (body [(expr (super EXPR*))] STMT*))] (method [static] [async] NAME (params BIND*) [(returns TYPE)] BODY)* (static-block STMT*)*)
 //! Also a STMT: (const (destructure PAT [TYPE]) EXPR) | (let (destructure PAT [TYPE]) EXPR)
 //! PAT      := (object (prop KEY TARGET [(default EXPR)])* [(rest NAME)]) | (array ELEM* [(rest NAME)])
 //! TARGET   := (bind NAME) | PAT            ELEM := (hole) | (elem TARGET [(default EXPR)])
@@ -33,12 +33,13 @@
 //! EXPR     := (str STR) | (num NUM) | (bool true|false) | (null) | (name NAME) | (member EXPR NAME)
 //!           | (index EXPR (str STR)) | (index EXPR (num NUM))
 //!           | (call EXPR ARG*) | (arrow (params BIND*) BODY) | (arrow (params BIND*) (returns TYPE) BODY)
-//!           | (assign EXPR EXPR) | (unary not|typeof|neg EXPR) | (binary OP EXPR EXPR) | (object (entry STR EXPR)*)
+//!           | (assign EXPR EXPR) | (unary not|typeof|neg EXPR) | (binary OP EXPR EXPR) | (object PROPERTY*)
 //!           | (cond EXPR EXPR EXPR) | (this)
 //!           | (new EXPR ARG*) | (array ARG*) | (asyncarrow (params BIND*) [(returns TYPE)] BODY) | (await EXPR)
 //!           | (template STR (EXPR STR)+)       the text parts as the MODEL holds them, a hole between each two
 //!           | (chain EXPR)   around a member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
 //!             or (optcall EXPR ARG*)
+//! PROPERTY := (entry STR EXPR) | (spread EXPR) | (computed EXPR EXPR)
 //! ARG      := EXPR | (spread EXPR)                           an argument, or an item of an array
 //! BODY     := (body STMT*)
 //! OP       := eq | ne | and | or | coalesce | pow | in | instanceof | add | gt | sub | mul | div | rem | lt | le | ge
@@ -119,6 +120,7 @@
 //! - 2026-11-26T13:34:45Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): `TsType::ReadonlyArrayOf` is `(ty readonlyarray TYPE)`, a new grammar node the oracle's walker restates; no existing node changes.
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` digests as `(valuearrow (params BIND*) [(returns TYPE)] EXPR)`, the oracle's reading of an expression-bodied arrow; `parameters` is `signature`'s head, taken out ahead of it.
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): digest both switch forms with the same grammar.
+//! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): digest ordered object properties and static initialization statements.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -727,6 +729,11 @@ fn class_digest(
     );
     out.push(')');
   }
+  for body in declared.static_blocks() {
+    out.push_str(" (static-block");
+    stmts(body, typed, out);
+    out.push(')');
+  }
   out.push(')');
 }
 
@@ -947,11 +954,28 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
     }
     typewright::domain::ts_module::expr::Expr::Object(entries) => {
       out.push_str("(object");
-      for entry in entries {
-        out.push_str(" (entry ");
-        out.push_str(&string(entry.key()));
-        out.push(' ');
-        expr(entry.value(), typed, out);
+      for property in entries {
+        match property {
+          typewright::domain::ts_module::object_property::ObjectProperty::Named(entry) => {
+            out.push_str(" (entry ");
+            out.push_str(&string(entry.key()));
+            out.push(' ');
+            expr(entry.value(), typed, out);
+          }
+          typewright::domain::ts_module::object_property::ObjectProperty::Spread(source) => {
+            out.push_str(" (spread ");
+            expr(source, typed, out);
+          }
+          typewright::domain::ts_module::object_property::ObjectProperty::Computed {
+            key,
+            value,
+          } => {
+            out.push_str(" (computed ");
+            expr(key, typed, out);
+            out.push(' ');
+            expr(value, typed, out);
+          }
+        }
         out.push(')');
       }
       out.push(')');

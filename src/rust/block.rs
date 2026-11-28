@@ -51,6 +51,7 @@
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `listen`, appended LAST with `dom-core`: a listener on any target lib.dom.d.ts keys by an event map, its handler's event derived from the target's map and the key; `add_event_listener` is unchanged; its tests, over probe keys, a probe map and a probe target, appended LAST in a `dom-core` module.
 //! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I2, on Scott's ruling "Expression body when it can"): derive the signatures of value arrows and check their returned reads in the open frame.
 //! - 2026-11-28T20:40:00Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): build one scoped match arm per literal and retain its free reads.
+//! - 2026-11-28T21:05:33Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): build fresh typed records with a computed string key and an optional same-type spread.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -315,12 +316,66 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       refs.extend(value.refs().iter().cloned());
     }
     let init = crate::domain::ts_module::expr::Expr::object(fields)?;
-    self.scope.check(&refs)?;
+    self.declare_record(name, annotation, init, &refs)
+  }
+
+  /// Declares a fresh `Record<string, T>` with one computed data property.
+  /// A base of the same type supplies the other own enumerable properties. The new value wins on a repeated key.
+  pub fn record_with<T: crate::rust::ty::Ty>(
+    &mut self,
+    name: &str,
+    base: std::option::Option<&crate::rust::ex::Ex<'s, crate::rust::ts_record::TsRecord<T>>>,
+    key: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    value: &crate::rust::ex::Ex<'s, T>,
+  ) -> std::result::Result<
+    crate::rust::var::Var<'s, crate::rust::ts_record::TsRecord<T>>,
+    crate::error::build_error::BuildError,
+  > {
+    let annotation = <crate::rust::ts_record::TsRecord<T> as crate::rust::ty::Ty>::ts_type()
+      .ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
+        ident: std::string::String::from(name),
+      })?;
+    let mut properties = std::vec::Vec::new();
+    let mut refs = std::vec::Vec::new();
+    if let std::option::Option::Some(base) = base {
+      properties.push(
+        crate::domain::ts_module::object_property::ObjectProperty::Spread(base.expr().clone()),
+      );
+      refs.extend_from_slice(base.refs());
+    }
+    properties.push(
+      crate::domain::ts_module::object_property::ObjectProperty::Computed {
+        key: key.expr().clone(),
+        value: value.expr().clone(),
+      },
+    );
+    refs.extend_from_slice(key.refs());
+    refs.extend_from_slice(value.refs());
+    self.declare_record(
+      name,
+      annotation,
+      crate::domain::ts_module::expr::Expr::Object(properties),
+      &refs,
+    )
+  }
+
+  /// Checks all reads before reserving the name and emitting the annotated declaration.
+  fn declare_record<T: crate::rust::ty::Ty>(
+    &mut self,
+    name: &str,
+    annotation: crate::domain::ts_module::types::TsType,
+    init: crate::domain::ts_module::expr::Expr,
+    refs: &[crate::rust::decl_ref::DeclRef],
+  ) -> std::result::Result<
+    crate::rust::var::Var<'s, crate::rust::ts_record::TsRecord<T>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.scope.check(refs)?;
     let (ident, id) = self.scope.declare(name)?;
     let binding = crate::domain::ts_module::binding::Binding::typed(ident.clone(), annotation);
     self.push(
       crate::domain::ts_module::stmt::Stmt::Const { binding, init },
-      &refs,
+      refs,
     )?;
     std::result::Result::Ok(crate::rust::var::Var::declared(ident, id))
   }
@@ -2752,5 +2807,85 @@ mod tests {
         })
       );
     }
+  }
+
+  #[test]
+  fn a_computed_record_and_its_update_are_fresh_annotated_values()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: declare a singleton and update it at a string binding with a numeric binding.
+    // Justification: the old record is still a separate value and the update keeps its string index type.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let key = b.constant("key", &b.string("__proto__"))?;
+        let n = b.constant("n", &b.number(3.0))?;
+        let first = b.record_with("first", std::option::Option::None, &key, &n)?;
+        b.record_with(
+          "second",
+          std::option::Option::Some(&first),
+          &key,
+          &b.number(4.0),
+        )?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    for (text, annotation) in [
+      (artifact.ts(), ": Record< string, number>"),
+      (artifact.js(), ""),
+    ] {
+      std::assert!(text.contains(&std::format!("const first{annotation} = {{ [key]: n }};")));
+      std::assert!(text.contains(&std::format!(
+        "const second{annotation} = {{ ...first, [key]: 4 }};"
+      )));
+    }
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_record_update_checks_all_three_scopes_before_declaring_the_result()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: try an escaped base, key and value in turn, then reuse the refused result name.
+    // Justification: each read must be visible, and a refused update must leave the name available.
+    crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let mut escaped = None;
+        b.if_(&b.boolean(true), |inner| {
+          let key = inner.constant("closedKey", &inner.string("k"))?;
+          let value = inner.constant("closedValue", &inner.number(1.0))?;
+          let base = inner.record("closedBase", &[("x", &value)])?;
+          escaped = Some((base, key, value));
+          Ok(())
+        })?;
+        let (base, key, value) = escaped.unwrap();
+        let k = b.string("k");
+        let v = b.number(2.0);
+        for (base, key, value, ident) in [
+          (Some(&*base), &k, &v, "closedBase"),
+          (None, &*key, &v, "closedKey"),
+          (None, &k, &*value, "closedValue"),
+        ] {
+          std::assert_eq!(
+            b.record_with("result", base, key, value).err(),
+            Some(crate::error::build_error::BuildError::OutOfScope {
+              ident: std::string::String::from(ident)
+            })
+          );
+        }
+        let unspelled = b.void_arrow(|_| Ok(()))?;
+        std::assert_eq!(
+          b.record_with("result", None, &k, &unspelled).err(),
+          Some(crate::error::build_error::BuildError::Unannotatable {
+            ident: std::string::String::from("result")
+          })
+        );
+        b.record_with("result", None, &k, &v)?;
+        Ok(())
+      },
+    )?;
+    Ok(())
   }
 }

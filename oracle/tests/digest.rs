@@ -55,6 +55,8 @@
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): two tests for the `.environment` marker: a labelled pair passes, and a marker with no pair, an empty one, a blank one and one naming two lines are refused.
 //! - 2026-11-26T13:36:19Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>" and "Reserve and re-pin"): five type rows, appended last: a readonly array, one of a union, an array of readonly arrays, `readonly` before a tuple, and `ReadonlyArray<string>`.
 //! - 2026-11-28T20:32:08Z @AI(PRD-875-EXT iteration landing I1, on Scott's rulings "Expression body when it can" and "Re-pin + async row"): the expression-bodied arrow row now reads `(valuearrow (params) (num 0x3ff0000000000000))`; a row, appended last, keeps `(unsupported expression-bodied-arrow)` for an async one.
+//! - 2026-11-28T21:07:28Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): pin supported L8 forms and the nearest unsupported forms independently.
+//! - 2026-11-28T22:25:06Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Re-pin the row"): the row "an object spread" is re-pinned from `(unsupported spread-property)` to `(spread (name a))`, since the oracle now reads an object spread with its operand.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1822,9 +1824,9 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "(spread (name a))",
     ),
     (
-      "an object spread",
+      "an object spread is in the grammar since L8 (Scott's permission for this row, 2026-11-28)",
       wrapped("x({ ...a });"),
-      "(unsupported spread-property)",
+      "(spread (name a))",
     ),
     (
       "compound assignment",
@@ -2186,4 +2188,40 @@ fn a_label_that_names_no_environment_two_or_no_pair_is_refused()
     other => std::panic!("expected Corpus, got {other:?}"),
   }
   std::result::Result::Ok(())
+}
+
+#[test]
+fn l8_properties_and_static_blocks_have_distinct_digests() {
+  // Test: digest the data, spread, computed accessor, computed method, nested rest, patterned rest and class cases.
+  // Justification: the expression inside brackets is evaluated, and unsupported members must remain visible.
+  for (body, expected) in [
+    (
+      "const o = { ...a, [k]: v, ['k']: w };",
+      "(const (bind o) (object (spread (name a)) (computed (name k) (name v)) (computed (str \"k\") (name w))))",
+    ),
+    (
+      "const o = { get [k]() {}, [k]() {} };",
+      "(const (bind o) (object (unsupported property-form) (unsupported property-form)))",
+    ),
+    (
+      "const { a: { ...r } } = x;",
+      "(const (destructure (object (prop a (object (rest r))))) (name x))",
+    ),
+    (
+      "const [...[a]] = x;",
+      "(const (destructure (array (unsupported pattern-rest))) (name x))",
+    ),
+    (
+      "class C { static { f(); } static {} get x() {} }",
+      "(class C (static-block (expr (call (name f)))) (static-block) (unsupported class-member))",
+    ),
+  ] {
+    let digest = typewright_oracle::digest::digest(
+      &std::format!("(function () {{ {body} }})();"),
+      typewright_oracle::language::Language::JavaScript,
+      typewright_oracle::source_kind::SourceKind::Classic,
+    )
+    .unwrap();
+    std::assert_eq!(digest, std::format!("(program (iife {expected}))"));
+  }
 }

@@ -749,3 +749,37 @@ X750-match-uses-a-different-subject	src/rust/block.rs	      subject.expr().clone
 X751-match-drops-the-built-arm	src/rust/block.rs	        body,	        body: { let _ = body; std::vec![] },	1	-
 X752-match-ignores-a-builder-refusal	src/rust/block.rs	|child| arm(child, variant)	|child| { let _ = arm(child, variant); Ok(()) }	1	-
 X753-match-leaks-arm-declarations	src/domain/environment/audit.rs	block(&case.body, environment, port, bound)?;	declared(&case.body, bound); block(&case.body, environment, port, bound)?;	1	-
+# --- L8: ordered object entries, nested rest and class initialization
+X754-unsafe-static-name-accepted	src/domain/ts_module/object_property.rs	check_property_key(key, position)?	check_property_key("", position)?	1	-
+X755-wrong-static-key-position	src/domain/ts_module/object_property.rs	check_property_key(key, position)?	check_property_key(key, 0)?	1	-
+X756-named-entry-loses-value	src/domain/ts_module/object_property.rs	::checked(key, value)	::checked(key, crate::domain::ts_module::expr::Expr::null())	1	-
+X757-new-class-has-extra-block	src/domain/ts_module/class_decl.rs	static_blocks: std::vec::Vec::new(),	static_blocks: std::vec![std::vec![]],	1	-
+X758-static-blocks-prepended	src/domain/ts_module/class_decl.rs	self.static_blocks.push(body);	self.static_blocks.insert(0, body);	1	-
+X759-static-blocks-lost	src/domain/ts_module/class_decl.rs	&self.static_blocks	&[]	1	-
+X760-class-with-only-blocks-is-empty	src/domain/ts_module/class_printer.rs	&& declared.static_blocks().is_empty()	&& true	1	-
+X761-blocks-print-backwards	src/domain/ts_module/class_printer.rs	for body in declared.static_blocks()	for body in declared.static_blocks().iter().rev()	1	-
+X762-static-keyword-missing	src/domain/ts_module/class_printer.rs	writer.token(crate::domain::ts_module::token::Token::Static);	writer.space();	3	-
+X763-static-block-no-space	src/domain/ts_module/class_printer.rs	writer.space();	writer.newline();	8	-
+X764-static-block-empty	src/domain/ts_module/class_printer.rs	print_block(writer, body, projection);	print_block(writer, &body[..0], projection);	1	-
+X765-static-block-no-line-end	src/domain/ts_module/class_printer.rs	writer.newline();	writer.space();	8	-
+X766-object-spread-no-dots	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::Spread);	writer.space();	2	-
+X767-object-spread-no-operand	src/domain/ts_module/expr_printer.rs	print_expr(writer, source, projection);	writer.number(0.0);	1	-
+X768-computed-opens-with-brace	src/domain/ts_module/expr_printer.rs	Token::OpenBracket);	Token::OpenBrace);	3	-
+X769-computed-prints-value-as-key	src/domain/ts_module/expr_printer.rs	print_expr(writer, key, projection);	print_expr(writer, value, projection);	1	-
+X770-computed-missing-close	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::CloseBracket);	writer.space();	3	-
+X771-computed-prints-key-as-value	src/domain/ts_module/expr_printer.rs	      value	      key	2	-
+X772-static-block-not-audited	src/domain/environment/audit.rs	block(body, environment, port, bound)	block(&body[..0], environment, port, bound)	2	-
+X773-static-value-not-audited	src/domain/environment/audit.rs	expr(entry.value(), environment, port, bound)	std::result::Result::Ok(())	1	-
+X774-spread-source-not-audited	src/domain/environment/audit.rs	expr(source, environment, port, bound)	std::result::Result::Ok(())	1	-
+X775-computed-key-not-audited	src/domain/environment/audit.rs	expr(key, environment, port, bound)?;	let _ = key;	1	-
+X776-computed-value-not-audited	src/domain/environment/audit.rs	expr(value, environment, port, bound)	std::result::Result::Ok(())	10	-
+X777-update-misnames-unannotatable	src/rust/block.rs	ident: std::string::String::from(name)	ident: std::string::String::new()	2	-
+X778-update-forgets-base-scope	src/rust/block.rs	refs.extend_from_slice(base.refs());	let _ = base;	1	-
+X779-update-forgets-key-scope	src/rust/block.rs	refs.extend_from_slice(key.refs());	let _ = key;	1	-
+X780-update-forgets-value-scope	src/rust/block.rs	refs.extend_from_slice(value.refs());	let _ = value;	1	-
+X781-update-spreads-value	src/rust/block.rs	::Spread(base.expr().clone())	::Spread(value.expr().clone())	1	-
+X782-update-defines-wrong-key	src/rust/block.rs	key: key.expr().clone(),	key: value.expr().clone(),	1	-
+X783-update-inserts-wrong-value	src/rust/block.rs	value: value.expr().clone(),	value: key.expr().clone(),	1	-
+X784-update-forgets-properties	src/rust/block.rs	Expr::Object(properties)	Expr::Object(std::vec![])	1	-
+X785-update-reserves-name-before-check	src/rust/block.rs	self.scope.check(refs)?;	let _ = refs;	1	-
+X786-record-annotation-lost	src/rust/block.rs	Binding::typed(ident.clone(), annotation)	Binding::untyped(ident.clone())	1	-

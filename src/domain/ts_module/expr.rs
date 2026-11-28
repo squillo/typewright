@@ -54,6 +54,7 @@
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Crossing { environment, value }`, appended last, its builder `Expr::crossing`, and `bare`, the expression with its marks taken off, which the printer reads a child's shape through.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `bare` is at every vocabulary, in its own impl block, for the generic printer; the builders stay Page's.
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow`, an arrow whose body is the one value it returns, and `value_arrow`, each appended last.
+//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): build named properties through the checked property constructor.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -107,9 +108,9 @@ pub enum Expr<
   /// `instanceof` test; spelled by the vocabulary's `interface_text` (`Page`'s is `DomInterface::text`), as
   /// the type printer spells it too.
   DomClass(V::Interface),
-  /// `{ key: value, … }`, the entries in order (`{}` when empty). A primary; as a statement head
+  /// `{ key: value, ...source, [key]: value }`, the properties in order (`{}` when empty). A primary; as a statement head
   /// the printer parenthesizes it so it is never read as a block.
-  Object(std::vec::Vec<crate::domain::ts_module::object_entry::ObjectEntry<V>>),
+  Object(std::vec::Vec<crate::domain::ts_module::object_property::ObjectProperty<V>>),
   /// `test ? consequent : alternate`. The test is grouped when it binds as loosely as a conditional (a
   /// conditional, an assignment or an arrow); the branches are assignment-level in the grammar, so the
   /// printer never groups them.
@@ -427,11 +428,10 @@ impl Expr {
   pub fn object(
     entries: std::vec::Vec<(&str, Expr)>,
   ) -> std::result::Result<Expr, crate::error::print_error::PrintError> {
-    let mut checked: std::vec::Vec<crate::domain::ts_module::object_entry::ObjectEntry> =
-      std::vec::Vec::with_capacity(entries.len());
+    let mut checked = std::vec::Vec::with_capacity(entries.len());
     for (index, (key, value)) in entries.into_iter().enumerate() {
-      crate::domain::js_literal::property_key::check_property_key(key, index)?;
-      checked.push(crate::domain::ts_module::object_entry::ObjectEntry::checked(key, value));
+      checked
+        .push(crate::domain::ts_module::object_property::ObjectProperty::named(key, value, index)?);
     }
     std::result::Result::Ok(Expr::Object(checked))
   }
@@ -771,9 +771,16 @@ mod tests {
     match built {
       std::result::Result::Ok(super::Expr::Object(entries)) => {
         std::assert_eq!(entries.len(), 2);
-        std::assert_eq!(entries[0].key(), "method");
-        std::assert_eq!(entries[0].value(), &super::Expr::string("POST"));
-        std::assert_eq!(entries[1].key(), "Content-Type");
+        let [
+          crate::domain::ts_module::object_property::ObjectProperty::Named(first),
+          crate::domain::ts_module::object_property::ObjectProperty::Named(second),
+        ] = entries.as_slice()
+        else {
+          std::panic!("expected two named entries")
+        };
+        std::assert_eq!(first.key(), "method");
+        std::assert_eq!(first.value(), &super::Expr::string("POST"));
+        std::assert_eq!(second.key(), "Content-Type");
       }
       other => std::panic!("expected an object, got {other:?}"),
     }

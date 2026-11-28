@@ -55,6 +55,7 @@
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` is read as the arrow `{ return value; }` it means (its arm appended last); a test, appended last.
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): audit the subject, tests and separately scoped arm bodies in order.
+//! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): audit all object operands and each class static block in its own scope.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -412,7 +413,11 @@ fn class_decl<
       port,
       bound,
     )
-  })
+  })?;
+  class
+    .static_blocks()
+    .iter()
+    .try_for_each(|body| block(body, environment, port, bound))
 }
 
 /// Whether the crossing port names a host call that hands code from `from` to `to`.
@@ -660,9 +665,20 @@ fn expr<
       V::interface_text(interface),
       V::interface_in_worker(interface),
     ),
-    crate::domain::ts_module::expr::Expr::Object(entries) => entries
-      .iter()
-      .try_for_each(|entry| expr(entry.value(), environment, port, bound)),
+    crate::domain::ts_module::expr::Expr::Object(entries) => {
+      entries.iter().try_for_each(|property| match property {
+        crate::domain::ts_module::object_property::ObjectProperty::Named(entry) => {
+          expr(entry.value(), environment, port, bound)
+        }
+        crate::domain::ts_module::object_property::ObjectProperty::Spread(source) => {
+          expr(source, environment, port, bound)
+        }
+        crate::domain::ts_module::object_property::ObjectProperty::Computed { key, value } => {
+          expr(key, environment, port, bound)?;
+          expr(value, environment, port, bound)
+        }
+      })
+    }
     crate::domain::ts_module::expr::Expr::Conditional {
       test,
       consequent,
@@ -1795,5 +1811,43 @@ mod tests {
       ),
       refused
     );
+  }
+
+  #[test]
+  fn object_operands_and_each_static_block_are_audited_in_scope() {
+    // Test: a worker refuses document in each object operand and outside the block that binds it.
+    // Justification: each operand runs, and static blocks have separate lexical scopes.
+    type Property = crate::domain::ts_module::object_property::ObjectProperty;
+    let worker = Environment::Worker;
+    let refused = global(worker, Capability::Dom, "document");
+    for property in [
+      Property::named("x", free("document"), 0).unwrap(),
+      Property::Spread(free("document")),
+      Property::Computed {
+        key: free("document"),
+        value: free("window"),
+      },
+      Property::Computed {
+        key: Expr::string("x"),
+        value: free("document"),
+      },
+    ] {
+      std::assert_eq!(read(Expr::Object(std::vec![property]), worker), refused);
+    }
+    let class = crate::domain::ts_module::class_decl::ClassDecl::new(
+      name("C"),
+      None,
+      std::vec![],
+      None,
+      std::vec![],
+    )
+    .unwrap()
+    .with_static_block(std::vec![
+      constant("document"),
+      Stmt::Expression(free("document"))
+    ]);
+    std::assert_eq!(audited(std::vec![Stmt::Class(class.clone())], worker), OK);
+    let later = class.with_static_block(std::vec![Stmt::Expression(free("document"))]);
+    std::assert_eq!(audited(std::vec![Stmt::Class(later)], worker), refused);
   }
 }

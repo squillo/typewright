@@ -1,8 +1,8 @@
-//! The class-declaration printer: `class Name[ extends Base] { fields constructor methods }`.
+//! The class-declaration printer: `class Name[ extends Base] { fields constructor methods static-blocks }`.
 //!
 //! Part of THE ONE PRINTER (`printer`'s `//!` lists the parts). Each member prints on its own line one level
 //! deeper, in the one order `class_decl::ClassDecl` holds them: every field, then the constructor, then every
-//! method. A field always ends with `;`, so no member can run into the next one, whatever its name. Parameters,
+//! method, then each static block. A field always ends with `;`, so no member can run into the next one, whatever its name. Parameters,
 //! a return annotation and a body are printed by the code that prints a function's
 //! (`expr_printer::print_signature`, `block_printer::print_block`), and a field's annotation by the one erasable
 //! slot (`annotation_printer`), so the JavaScript projection is the TypeScript one with the types erased. In a
@@ -16,6 +16,7 @@
 //! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): NEW.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_class` writes a class in any vocabulary; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): print static initialization blocks using the ordinary projected block printer.
 
 /// Writes `declared` at the writer's position; it does not end the line.
 pub(crate) fn print_class<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -42,7 +43,8 @@ pub(crate) fn print_class<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   writer.token(crate::domain::ts_module::token::Token::OpenBrace);
   let empty = declared.fields().is_empty()
     && declared.constructor().is_none()
-    && declared.methods().is_empty();
+    && declared.methods().is_empty()
+    && declared.static_blocks().is_empty();
   if empty {
     writer.token(crate::domain::ts_module::token::Token::CloseBrace);
     return;
@@ -123,6 +125,12 @@ pub(crate) fn print_class<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     );
     writer.space();
     crate::domain::ts_module::block_printer::print_block(writer, &method.body, projection);
+    writer.newline();
+  }
+  for body in declared.static_blocks() {
+    writer.token(crate::domain::ts_module::token::Token::Static);
+    writer.space();
+    crate::domain::ts_module::block_printer::print_block(writer, body, projection);
     writer.newline();
   }
   writer.dedent();

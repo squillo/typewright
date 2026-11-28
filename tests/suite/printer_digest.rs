@@ -54,6 +54,7 @@
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/printer_digest.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus::digest`, `crate::component`); no test body or expected value changes otherwise.
 //! - 2026-11-28T20:40:46Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): a test that a value arrow digests as `(valuearrow ...)`, appended last.
 //! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): pin the switch tree of a match.
+//! - 2026-11-28T21:05:33Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): pin and emit all four forms in a projected class.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -2545,5 +2546,81 @@ fn a_match_digests_the_arm_exits_in_both_projections() -> Result<(), Failure> {
       r#"(program (iife (switch (name mode) (case (str "idle") (body (break))) (case (str "fail") (body (throw (name err)))) (default (body (return))))))"#
     );
   }
+  Ok(())
+}
+
+#[test]
+fn l8_properties_nested_rest_and_static_blocks_round_trip() -> Result<(), Failure> {
+  // Test: a typed local inside a static block uses all three object entries, then binds a nested rest.
+  // Justification: the source order, lexical nesting and erased annotation must survive both independent parses.
+  type Property = typewright::domain::ts_module::object_property::ObjectProperty;
+  type Pattern = typewright::domain::ts_module::pattern::Pattern;
+  let nested = typewright::domain::ts_module::destructuring::Destructuring::new(Pattern::Object {
+    properties: vec![
+      typewright::domain::ts_module::pattern_property::PatternProperty {
+        key: typewright::domain::ts_module::member_name::MemberName::new("a")?,
+        value: Pattern::Object {
+          properties: vec![],
+          rest: Some(id("r")?),
+        },
+        default: None,
+      },
+    ],
+    rest: None,
+  })?;
+  let class = typewright::domain::ts_module::class_decl::ClassDecl::new(
+    id("C")?,
+    None,
+    vec![],
+    None,
+    vec![],
+  )?
+  .with_static_block(vec![
+    Stmt::Const {
+      binding: typed("k", Ty::String)?,
+      init: Expr::string("a"),
+    },
+    Stmt::Const {
+      binding: plain("x")?,
+      init: Expr::Object(vec![
+        Property::named("a", Expr::object(vec![("first", Expr::boolean(true))])?, 0)?,
+        Property::Spread(Expr::object(vec![])?),
+        Property::Computed {
+          key: name("k")?,
+          value: Expr::object(vec![])?,
+        },
+      ]),
+    },
+    Stmt::ConstPattern {
+      pattern: nested,
+      annotation: None,
+      init: name("x")?,
+    },
+  ])
+  .with_static_block(vec![]);
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    vec![Stmt::Class(class)],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  for (ts, ann, ty, printed) in [
+    (true, ": string", " (ty string)", artifact.ts()),
+    (false, "", "", artifact.js()),
+  ] {
+    std::assert_eq!(
+      printed,
+      std::format!(
+        "(function () {{\n  class C {{\n    static {{\n      const k{ann} = 'a';\n      const x = {{ a: {{ first: true }}, ...{{}}, [k]: {{}} }};\n      const {{ a: {{ ...r }} }} = x;\n    }}\n    static {{}}\n  }}\n}})();\n"
+      )
+    );
+    std::assert_eq!(
+      crate::corpus::digest::digest(&module, ts),
+      std::format!(
+        "(program (iife (class C (static-block (const (bind k{ty}) (str \"a\")) (const (bind x) (object (entry \"a\" (object (entry \"first\" (bool true)))) (spread (object)) (computed (name k) (object)))) (const (destructure (object (prop a (object (rest r))))) (name x))) (static-block))))"
+      )
+    );
+  }
+  crate::corpus::emit("l8_properties_rest_static", &module)?;
   Ok(())
 }

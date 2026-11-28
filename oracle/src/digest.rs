@@ -27,7 +27,7 @@
 //!          | (throw EXPR) | (try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])
 //!          | (forof NAME EXPR (body STMT*)) | (while EXPR (body STMT*)) | (break) | (continue)
 //!          | (class NAME [(extends EXPR)] (field [static] NAME [TYPE] [(init EXPR)])* [(constructor (params BIND*)
-//!            (body STMT*))] (method [static] [async] NAME (params BIND*) [(returns TYPE)] (body STMT*))*)
+//!            (body STMT*))] (method [static] [async] NAME (params BIND*) [(returns TYPE)] (body STMT*))* (static-block STMT*)*)
 //!          | (declare var BIND) | (declare global (var BIND)*)   the ambient forms, TypeScript only: `declare var NAME:
 //!            TYPE;` and `declare global { var NAME: TYPE; }`, each with no initialiser
 //! COMMENT := (comment block|doc STR+)   one STR per line, DECODED; also an ITEM. Written where it sits.
@@ -36,7 +36,7 @@
 //!          | (index EXPR (str STR)) | (index EXPR (num NUM))
 //!          | (call EXPR ARG*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
 //!          | (unary not|typeof|neg EXPR) | (binary eq|ne|and|or|coalesce|pow|in|instanceof|add|gt|sub|mul|div|rem|lt|le|ge EXPR EXPR)
-//!          | (object (entry STR EXPR)*)
+//!          | (object PROPERTY*)   PROPERTY := (entry STR EXPR) | (spread EXPR) | (computed EXPR EXPR)
 //!          | (chain EXPR)   around the member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
 //!            or (optcall EXPR ARG*)
 //! ARG     := EXPR | (spread EXPR)   an argument, or an item of an array; an array hole is unsupported
@@ -111,6 +111,7 @@
 //! - 2026-11-26T13:36:19Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New `TsReadonlyArray<T>`" and "Reserve and re-pin"): `readonly T[]` is `(ty readonlyarray TYPE)`, as the model's digest writes `TsType::ReadonlyArrayOf`; `readonly` before any other type is `(unsupported readonly-type)`; `ReadonlyArray<...>`, now a reserved type name the model spells `readonly T[]`, is `(unsupported type-reference)`, never a generic. Every other operator still reads `(unsupported type)`.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): an arrow whose body is an expression digests as `(valuearrow (params BIND*) [(returns TYPE)] EXPR)` (`value_arrow_digest`, NEW, after `arrow_digest`); `parameters` is `signature`'s head, taken out ahead of it with its lines unchanged; an async expression-bodied arrow, or one with type parameters or a rest, is still unsupported.
+//! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): read spreads, computed data keys and static blocks from the parsed tree.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1260,9 +1261,9 @@ fn class_digest(class: &oxc::ast::ast::Class, open: &str, out: &mut Sink<'_>) {
 }
 
 /// One class member: `(field [static] NAME [TYPE] [(init EXPR)])`, `(constructor (params BIND*) (body STMT*))`
-/// or `(method [static] [async] NAME (params BIND*) [(returns TYPE)] (body STMT*))`. A member with a computed
+/// `(method [static] [async] NAME (params BIND*) [(returns TYPE)] (body STMT*))`, or `(static-block STMT*)`. A member with a computed
 /// or private name, a decorator, a TypeScript modifier (`declare`, `override`, `readonly`, an accessibility,
-/// `?`, `!`, `abstract`), a getter, a setter, a generator, a static block or an index signature is
+/// `?`, `!`, `abstract`), a getter, a setter, a generator or an index signature is
 /// `(unsupported class-member)`.
 fn class_member(member: &oxc::ast::ast::ClassElement, out: &mut Sink<'_>) {
   match member {
@@ -1340,39 +1341,49 @@ fn class_member(member: &oxc::ast::ast::ClassElement, out: &mut Sink<'_>) {
         _ => out.push_str("(unsupported class-member)"),
       }
     }
+    oxc::ast::ast::ClassElement::StaticBlock(block) => {
+      out.push_str("(static-block");
+      statements(&block.body, block.span.end, out);
+      out.push(')');
+    }
     _ => out.push_str("(unsupported class-member)"),
   }
 }
 
 /// One object-literal entry.
 fn entry(property: &oxc::ast::ast::ObjectPropertyKind, out: &mut Sink<'_>) {
-  let oxc::ast::ast::ObjectPropertyKind::ObjectProperty(property) = property else {
-    out.push_str("(unsupported spread-property)");
+  let property = match property {
+    oxc::ast::ast::ObjectPropertyKind::ObjectProperty(property) => property,
+    oxc::ast::ast::ObjectPropertyKind::SpreadProperty(spread) => {
+      spread_digest(spread, out);
+      return;
+    }
+  };
+  if property.kind != oxc::ast::ast::PropertyKind::Init || property.method || property.shorthand {
+    out.push_str("(unsupported property-form)");
     return;
-  };
-  let key = match &property.key {
-    oxc::ast::ast::PropertyKey::StaticIdentifier(name) => {
-      std::option::Option::Some(string(name.name.as_str()))
-    }
-    oxc::ast::ast::PropertyKey::StringLiteral(text) => {
-      std::option::Option::Some(string_literal(text))
-    }
-    _ => std::option::Option::None,
-  };
-  let plain = property.kind == oxc::ast::ast::PropertyKind::Init
-    && !property.method
-    && !property.shorthand
-    && !property.computed;
-  match (key, plain) {
-    (std::option::Option::Some(key), true) => {
-      out.push_str("(entry ");
-      out.push_str(&key);
-      out.push(' ');
-      expr(&property.value, out);
-      out.push(')');
-    }
-    _ => out.push_str("(unsupported property-form)"),
   }
+  match (&property.key, property.computed) {
+    (oxc::ast::ast::PropertyKey::StaticIdentifier(name), false) => {
+      out.push_str("(entry ");
+      out.push_str(&string(name.name.as_str()));
+    }
+    (oxc::ast::ast::PropertyKey::StringLiteral(text), false) => {
+      out.push_str("(entry ");
+      out.push_str(&string_literal(text));
+    }
+    (key, true) if let std::option::Option::Some(key) = key.as_expression() => {
+      out.push_str("(computed ");
+      expr(key, out);
+    }
+    _ => {
+      out.push_str("(unsupported property-form)");
+      return;
+    }
+  }
+  out.push(' ');
+  expr(&property.value, out);
+  out.push(')');
 }
 
 /// One type; a union is flattened through nested unions and parentheses.
