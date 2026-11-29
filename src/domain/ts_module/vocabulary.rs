@@ -29,6 +29,7 @@
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `LibType` and `lib_type_text`, appended last: the type-only lib names `TsType::Lib` holds; `Bare`'s is uninhabited.
 //! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): `interface_in_worker` and `lib_type_in_worker`, appended last: whether a worker's script may name the interface or the type, which the capability audit reads where there is no DOM; `Bare` answers each with no arm.
+//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
 
 /// The types a host vocabulary puts in the body model's host-specific positions.
 pub trait Vocabulary: std::fmt::Debug + Clone + Copy + PartialEq + Eq + std::hash::Hash {
@@ -195,7 +196,7 @@ mod tests {
           )),
         }),
         Stmt::ForOf {
-          item: ident("item"),
+          item: ident("item").into(),
           iterable: name("items"),
           body: std::vec![call("show", name("item"))],
         },

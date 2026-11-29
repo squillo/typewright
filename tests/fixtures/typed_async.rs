@@ -1,0 +1,30 @@
+//! A typed async program shared by the byte pins, corpus and Boa vector.
+//!
+//! Revision History
+//! - 2026-11-28T22:17:33Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): NEW.
+
+pub fn program() -> std::result::Result<
+  typewright::domain::ts_module::module::TsModule,
+  typewright::error::build_error::BuildError,
+> {
+  type Number = typewright::rust::ts_number::TsNumber;
+  type Pending = typewright::rust::promise::Promise<Number>;
+  typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let source = b.async_arrow(|inner| Ok(inner.body().number(7.0)))?;
+      let pending = b.constant("pending", &source.call0())?;
+      let adopt = b.async_arrow1::<Pending, _, _>("input", |_, input| Ok((**input).clone()))?;
+      let adopted = b.constant("adopted", &adopt.call1(&pending))?;
+      let check = b.async_arrow1::<Pending, _, _>("job", |inner, job| {
+        let value = inner.await_const("value", job)?;
+        Ok(value.strict_eq(&inner.body().number(7.0)))
+      })?;
+      let result = b.constant("result", &check.call1(&adopted))?;
+      let done = b.async_void_arrow(|inner| inner.wait(&result))?;
+      b.run(&done.call0())?;
+      Ok(())
+    },
+  )
+}

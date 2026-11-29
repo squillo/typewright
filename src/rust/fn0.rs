@@ -7,6 +7,7 @@
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
 //! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): a test that the marker has no spelling, so a parameter of it is refused as Unannotatable.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-28T22:17:33Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): call the nullary function with its declared result.
 
 /// A function of no parameters returning `R`.
 #[derive(Debug)]
@@ -21,6 +22,16 @@ impl<R: crate::rust::ty::Ty> crate::rust::ty::Ty for Fn0<R> {
 }
 
 impl<R: crate::rust::ty::Ty> crate::rust::non_null::NonNull for Fn0<R> {}
+
+impl<'s, R: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, Fn0<R>> {
+  /// Calls this function with no arguments.
+  pub fn call0(&self) -> crate::rust::ex::Ex<'s, R> {
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::call(self.expr().clone(), std::vec![]),
+      self.refs().to_vec(),
+    )
+  }
+}
 
 #[cfg(test)]
 mod tests {

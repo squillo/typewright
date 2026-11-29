@@ -42,6 +42,8 @@
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/typed_script.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise.
 //! - 2026-11-28T20:39:52Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): pin the iteration program and emit its corpus pair.
 //! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): pin a literal match on a narrowed constant.
+//! - 2026-11-28T22:17:33Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): pin both async projections, scope refusals and the corpus pair.
+//! - 2026-11-28T22:22:43Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): pin typed Unicode reads and spelling collisions.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -1123,5 +1125,209 @@ fn a_nested_exhaustive_match_can_return_from_every_arm()
     js.replace("(('open'))", "(('open' as ShadowRootMode))")
   );
   crate::corpus::emit("nested_typed_match", &module)?;
+  Ok(())
+}
+
+// The same async program is executed in Boa.
+#[path = "../fixtures/typed_async.rs"]
+mod typed_async;
+
+#[test]
+fn typed_async_projections() -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: both projections preserve adoption, await, the order of calls and the return value.
+  // Justification: only the TypeScript has annotations, including a single Promise around the adopted value.
+  let module = typed_async::program()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"(function () {
+  const pending = (async (): Promise< number> => 7)();
+  const adopted = (async (input: Promise< number>): Promise< number> => input)(pending);
+  const result = (async (job: Promise< number>): Promise< boolean> => {
+    const value = await job;
+    return value === 7;
+  })(adopted);
+  (async (): Promise< void> => {
+    await result;
+  })();
+})();
+"#
+  );
+  std::assert_eq!(
+    artifact.js(),
+    r#"(function () {
+  const pending = (async () => 7)();
+  const adopted = (async (input) => input)(pending);
+  const result = (async (job) => {
+    const value = await job;
+    return value === 7;
+  })(adopted);
+  (async () => {
+    await result;
+  })();
+})();
+"#
+  );
+  let digest = crate::corpus::digest::digest(&module, true);
+  std::assert!(digest.contains("(asyncvaluearrow (params (bind input (ty promise (ty number)))) (returns (ty promise (ty number))) (name input))"));
+  crate::corpus::emit("typed-async", &module)?;
+  Ok(())
+}
+
+#[test]
+fn typed_async_checks_free_reads() {
+  // Test: lose the frame declaring a promise, an argument, a callee or an async closure capture.
+  // Justification: every path to an emitted call or await must still name a visible declaration.
+  for route in 0..7 {
+    let result = script_of(|b| {
+      let mut escaped = None;
+      b.if_(&b.boolean(true), |child| {
+        let inner = child.constant("local", &child.number(7.0))?;
+        let read = || (*inner).clone();
+        let zero = child.async_arrow(|_| Ok(read()))?;
+        let one = child
+          .async_arrow1::<typewright::rust::ts_number::TsNumber, _, _>("x", |_, _| Ok(read()))?;
+        let job = child.constant("job", &zero.call0())?;
+        let value = match route {
+          0 => zero.call0(),
+          1 => one.call1(&child.number(1.0)),
+          2 => {
+            let plain = child
+              .async_arrow1::<typewright::rust::ts_number::TsNumber, _, _>("x", |ctx, _| {
+                Ok(ctx.body().number(1.0))
+              })?;
+            plain.call1(&inner)
+          }
+          3 => child
+            .async_arrow(|ctx| Ok((*ctx.await_const("v", &job)?).clone()))?
+            .call0(),
+          4 => child
+            .async_arrow(|ctx| {
+              let bound = ctx.body().constant("inside", &inner)?;
+              Ok((*bound).clone())
+            })?
+            .call0(),
+          6 => {
+            let effect = child.async_void_arrow(|ctx| ctx.wait(&job))?;
+            let fired = effect.call0();
+            child
+              .async_arrow(|inner| {
+                inner.wait(&fired)?;
+                Ok(inner.body().number(0.0))
+              })?
+              .call0()
+          }
+          _ => {
+            let delayed = child
+              .async_arrow1::<typewright::rust::ts_number::TsNumber, _, _>("x", |ctx, _| {
+                Ok((*ctx.await_const("v", &job)?).clone())
+              })?;
+            delayed.call1(&child.number(1.0))
+          }
+        };
+        escaped = Some(value);
+        Ok(())
+      })?;
+      b.run(&escaped.unwrap())
+    });
+    let name = if matches!(route, 3 | 5 | 6) {
+      "job"
+    } else {
+      "local"
+    };
+    std::assert_eq!(
+      result,
+      Err(typewright::error::build_error::BuildError::OutOfScope { ident: name.into() })
+    );
+  }
+}
+
+#[test]
+fn unicode_bindings_preserve_spelling_and_scope()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: bind and call a typed arrow, mixing checked names and ordinary ASCII.
+  // Justification: every handle must read the same UTF-8 bytes as its declaration in both projections.
+  type Unicode = typewright::domain::js_literal::unicode_ident::UnicodeIdent;
+  let module = script_of(|b| {
+    let n = b.constant(&Unicode::new("𐐀_$9")?, &b.number(3.0))?;
+    let param: typewright::domain::js_literal::name::Name = Unicode::new("é")?.into();
+    let equal = b.arrow1(&param, |_, x| Ok(x.strict_eq(&n)))?;
+    b.constant(&Unicode::new("一致")?, &equal.call1(&n))?;
+    Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const 𐐀_$9 = 3;\n  const 一致 = ((é: number): boolean => é === 𐐀_$9)(𐐀_$9);\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  const 𐐀_$9 = 3;\n  const 一致 = ((é) => é === 𐐀_$9)(𐐀_$9);\n})();\n"
+  );
+  crate::corpus::emit("typed-unicode-bindings", &module)?;
+  Ok(())
+}
+
+#[test]
+fn ascii_and_unicode_names_collide_in_one_scope() {
+  // Test: collide with an outer binding through each name form, including a different script.
+  // Justification: changing representation must never shadow a declaration with the same emitted text.
+  type Unicode = typewright::domain::js_literal::unicode_ident::UnicodeIdent;
+  for (text, first_checked) in [("outer", true), ("outer", false), ("数", true)] {
+    let built = script_of(|b| {
+      let name = Unicode::new(text)?;
+      if first_checked {
+        b.constant(&name, &b.number(0.0))?;
+      } else {
+        b.constant(text, &b.number(0.0))?;
+      }
+      b.if_(&b.boolean(true), |inner| {
+        if first_checked && text.is_ascii() {
+          inner.constant(text, &inner.number(1.0))?;
+        } else {
+          inner.constant(&name, &inner.number(1.0))?;
+        }
+        Ok(())
+      })
+    });
+    std::assert_eq!(
+      built,
+      Err(typewright::error::build_error::BuildError::Redeclared { ident: text.into() })
+    );
+  }
+}
+
+#[test]
+fn typed_async_refusals_close_the_body_frame()
+-> std::result::Result<(), typewright::error::build_error::BuildError> {
+  // Test: preserve a redeclaration error from each async body and reuse its local name afterwards.
+  // Justification: a callback failure must close the frame and leave the parent able to continue.
+  type N = typewright::rust::ts_number::TsNumber;
+  script_of(|b| {
+    let duplicate = || typewright::error::build_error::BuildError::Redeclared {
+      ident: "local".into(),
+    };
+    let unary = b.async_arrow1::<N, N, _>("local", |ctx, arg| {
+      ctx.body().constant("local", arg)?;
+      Ok((**arg).clone())
+    });
+    std::assert_eq!(unary.err(), Some(duplicate()));
+    let zero = b.async_arrow::<N, _>(|ctx| {
+      let value = ctx.body().number(1.0);
+      ctx.body().constant("local", &value)?;
+      ctx.body().constant("local", &value)?;
+      Ok(value)
+    });
+    std::assert_eq!(zero.err(), Some(duplicate()));
+    let effect = b.async_void_arrow(|ctx| {
+      let value = ctx.body().number(1.0);
+      ctx.body().constant("local", &value)?;
+      ctx.body().constant("local", &value)?;
+      Ok(())
+    });
+    std::assert_eq!(effect.err(), Some(duplicate()));
+    b.constant("local", &b.number(2.0))?;
+    Ok(())
+  })?;
   Ok(())
 }

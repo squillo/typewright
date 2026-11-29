@@ -42,6 +42,8 @@
 //! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): expose the value return and array element bounds.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): expose the scalar-or-array marker with generated members.
+//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): expose async bodies and promise resolution types.
+//! - 2026-11-28T22:21:00Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): expose the checked input to a typed declaration.
 
 pub mod any_function;
 pub mod block;
@@ -183,3 +185,9 @@ pub(crate) mod script_loader;
 // The union of a scalar and its mutable array.
 #[cfg(feature = "dom-core")]
 pub mod value_or_array;
+// What an async return or await resolves to.
+pub mod awaited;
+// A body in which an await may be emitted.
+pub mod async_block;
+// Names accepted at typed binding positions.
+pub mod binding_name;

@@ -5,6 +5,7 @@
 //! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): NEW.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `CatchClause` and `TryRest` gain the vocabulary parameter `V` (default `Page`); the statements they carry are at `V`.
 //! - 2026-11-20T18:07:51Z @AI(PRD-875-EXT TW-10 E8, on Scott's ruling "Fix it now"): `TryRest::CatchFinally` holds a `CatchClause<V>`, as `Catch` does, where it held a `Page` clause in every vocabulary; the accessors are generic over `V`, and the test's clause and its finally-only rest are annotated at the default.
+//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): store the checked lexical binding in the control statement.
 
 /// The `catch` clause of a `try`: its optional parameter and its body.
 #[derive(Debug, Clone, PartialEq)]
@@ -12,7 +13,7 @@ pub struct CatchClause<
   V: crate::domain::ts_module::vocabulary::Vocabulary = crate::domain::ts_module::page::Page,
 > {
   /// The name the thrown value is bound to; `None` prints `catch { … }`.
-  pub param: std::option::Option<crate::domain::js_literal::js_ident::JsIdent>,
+  pub param: std::option::Option<crate::domain::js_literal::name::Name>,
   /// The statements run when the block throws.
   pub body: std::vec::Vec<crate::domain::ts_module::stmt::Stmt<V>>,
 }

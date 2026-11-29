@@ -1,0 +1,5 @@
+error[E0599]: no method named `await_const` found for mutable reference `&mut typewright::rust::block::Block<'s, '_, TsVoid, InPage>` in the current scope
+ --> tests/ui/typed/await_in_sync_body.rs:8:13
+  |
+8 |   let _ = b.await_const("n", p);
+  |             ^^^^^^^^^^^ method not found in `&mut typewright::rust::block::Block<'s, '_, TsVoid, InPage>`

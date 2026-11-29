@@ -122,6 +122,7 @@
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): digest both switch forms with the same grammar.
 //! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): digest ordered object properties and static initialization statements.
 //! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -642,7 +643,7 @@ fn default_digest(
 }
 
 /// ` (rest NAME)` when there is a rest.
-fn rest_digest(rest: Option<&typewright::domain::js_literal::js_ident::JsIdent>, out: &mut String) {
+fn rest_digest(rest: Option<&typewright::domain::js_literal::name::Name>, out: &mut String) {
   if let Some(name) = rest {
     out.push_str(&std::format!(" (rest {})", name.as_str()));
   }
@@ -1075,12 +1076,26 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
     typewright::domain::ts_module::expr::Expr::ValueArrow {
       params,
       returns,
-      value,
+      value: body,
+    }
+    | typewright::domain::ts_module::expr::Expr::AsyncValueArrow {
+      params,
+      returns,
+      value: body,
     } => {
-      out.push_str("(valuearrow");
+      out.push_str(
+        if matches!(
+          value,
+          typewright::domain::ts_module::expr::Expr::AsyncValueArrow { .. }
+        ) {
+          "(asyncvaluearrow"
+        } else {
+          "(valuearrow"
+        },
+      );
       parameters(params, returns.as_ref(), typed, out);
       out.push(' ');
-      expr(value, typed, out);
+      expr(body, typed, out);
       out.push(')');
     }
     typewright::domain::ts_module::expr::Expr::ForeignGlobal(name) => {

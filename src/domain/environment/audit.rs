@@ -62,6 +62,8 @@
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): audit the subject, tests and separately scoped arm bodies in order.
 //! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): audit all object operands and each class static block in its own scope.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
+//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -724,6 +726,11 @@ fn expr<
       params,
       returns,
       value,
+    }
+    | crate::domain::ts_module::expr::Expr::AsyncValueArrow {
+      params,
+      returns,
+      value,
     } => function_body(
       params,
       returns.as_ref(),
@@ -1206,7 +1213,7 @@ mod tests {
     std::assert_eq!(
       audited(
         std::vec![Stmt::ForOf {
-          item: name("document"),
+          item: name("document").into(),
           iterable: Expr::array(std::vec::Vec::new()),
           body: std::vec![read_it()],
         }],
@@ -1220,7 +1227,7 @@ mod tests {
           block: std::vec::Vec::new(),
           rest: crate::domain::ts_module::try_rest::TryRest::Catch(
             crate::domain::ts_module::try_rest::CatchClause {
-              param: std::option::Option::Some(name("document")),
+              param: std::option::Option::Some(name("document").into()),
               body: std::vec![read_it()],
             }
           ),
@@ -1880,5 +1887,25 @@ mod tests {
     std::assert_eq!(audited(std::vec![Stmt::Class(class.clone())], worker), OK);
     let later = class.with_static_block(std::vec![Stmt::Expression(free("document"))]);
     std::assert_eq!(audited(std::vec![Stmt::Class(later)], worker), refused);
+  }
+
+  #[test]
+  fn async_value_arrows_bind_parameters_and_audit_the_result() {
+    // Test: a worker can read its own parameter named document, and refuses a free host document.
+    // Justification: async changes the returned value, while the environment and lexical scope still apply.
+    let worker = Environment::ServiceWorker;
+    let bound = Expr::async_value_arrow(
+      vec![crate::domain::ts_module::binding::Binding::untyped(name(
+        "document",
+      ))],
+      None,
+      free("document"),
+    );
+    let host = Expr::async_value_arrow(vec![], None, free("document"));
+    std::assert_eq!(audited(vec![Stmt::Expression(bound)], worker), OK);
+    std::assert_eq!(
+      audited(vec![Stmt::Expression(host)], worker),
+      global(worker, Capability::Dom, "document")
+    );
   }
 }

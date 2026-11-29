@@ -57,6 +57,8 @@
 //! - 2026-11-28T20:32:08Z @AI(PRD-875-EXT iteration landing I1, on Scott's rulings "Expression body when it can" and "Re-pin + async row"): the expression-bodied arrow row now reads `(valuearrow (params) (num 0x3ff0000000000000))`; a row, appended last, keeps `(unsupported expression-bodied-arrow)` for an async one.
 //! - 2026-11-28T21:07:28Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): pin supported L8 forms and the nearest unsupported forms independently.
 //! - 2026-11-28T22:25:06Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Re-pin the row"): the row "an object spread" is re-pinned from `(unsupported spread-property)` to `(spread (name a))`, since the oracle now reads an object spread with its operand.
+//! - 2026-11-28T22:23:51Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): pin the async expression form and remaining unsupported expression bodies.
+//! - 2026-11-28T23:59:24Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Re-pin the row"): the row "an async arrow with an expression body" is re-pinned from `(unsupported expression-bodied-arrow)` to `(asyncvaluearrow (params) (num 0x3ff0000000000000))`, since a plain async expression body is now its own model node.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1914,9 +1916,9 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "(binary coalesce (name a) (name b))",
     ),
     (
-      "an async arrow with an expression body",
+      "an async arrow with an expression body is in the grammar since TW-11 typed async (Scott's permission for this row, 2026-11-28)",
       wrapped("x(async () => 1);"),
-      "(unsupported expression-bodied-arrow)",
+      "(asyncvaluearrow (params) (num 0x3ff0000000000000))",
     ),
   ] {
     let digest = typewright_oracle::digest::digest(&text, language, classic);
@@ -2223,5 +2225,28 @@ fn l8_properties_and_static_blocks_have_distinct_digests() {
     )
     .unwrap();
     std::assert_eq!(digest, std::format!("(program (iife {expected}))"));
+  }
+}
+
+#[test]
+fn async_value_and_unsupported_signatures_have_distinct_digests() {
+  // Test: a parameter and await survive the async arrow, while generic and rest parameters stay marked.
+  // Justification: recognising async must preserve the marker for signatures outside the model.
+  let ts = typewright_oracle::language::Language::TypeScript;
+  for (source, expected) in [
+    (
+      "async (p) => await p",
+      "(asyncvaluearrow (params (bind p)) (await (name p)))",
+    ),
+    ("async (...p) => p", "(unsupported expression-bodied-arrow)"),
+    (
+      "async <T>(p: T) => p",
+      "(unsupported expression-bodied-arrow)",
+    ),
+  ] {
+    std::assert_eq!(
+      typewright_oracle::digest::expression_digest(source, ts).unwrap(),
+      expected
+    );
   }
 }

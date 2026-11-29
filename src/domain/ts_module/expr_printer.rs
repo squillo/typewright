@@ -81,6 +81,7 @@
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): the `ValueArrow` arm, appended last: the signature, `=>` and the value, wrapped when its text begins with `{`; a test, appended last.
 //! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): print spread operands and bracketed keys in entry order.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -229,7 +230,19 @@ pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       params,
       returns,
       value,
+    }
+    | crate::domain::ts_module::expr::Expr::AsyncValueArrow {
+      params,
+      returns,
+      value,
     } => {
+      if matches!(
+        expr,
+        crate::domain::ts_module::expr::Expr::AsyncValueArrow { .. }
+      ) {
+        writer.token(crate::domain::ts_module::token::Token::Async);
+        writer.space();
+      }
       print_signature(writer, params, returns.as_ref(), projection);
       writer.spaced(crate::domain::ts_module::token::Token::Arrow);
       // A body that begins with `{` is a block, so the value is wrapped whole, by the statement head's rule: the

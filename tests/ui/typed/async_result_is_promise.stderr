@@ -1,0 +1,10 @@
+error[E0308]: mismatched types
+ --> tests/ui/typed/async_result_is_promise.rs:9:80
+  |
+9 |   let _: typewright::rust::ex::Ex<'s, typewright::rust::ts_number::TsNumber> = f.call0();
+  |          -------------------------------------------------------------------   ^^^^^^^^^ expected `Ex<'_, TsNumber>`, found `Ex<'_, Promise<TsNumber>>`
+  |          |
+  |          expected due to this
+  |
+  = note: expected struct `Ex<'s, TsNumber>`
+             found struct `Ex<'_, Promise<TsNumber>>`

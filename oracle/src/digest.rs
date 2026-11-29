@@ -43,7 +43,7 @@
 //!          | (cond EXPR EXPR EXPR) | (this) | (super ARG*)   the call that opens a derived constructor
 //!          | (new EXPR ARG*) | (array ARG*) | (asyncarrow (params BIND*) [(returns TYPE)] (body STMT*)) | (await EXPR)
 //!          | (template STR (EXPR STR)+)   the COOKED text of each part; a template with no hole is unsupported
-//!          | (valuearrow (params BIND*) [(returns TYPE)] EXPR)   an arrow whose body is one expression, not async
+//!          | (valuearrow (params BIND*) [(returns TYPE)] EXPR) | (asyncvaluearrow (params BIND*) [(returns TYPE)] EXPR)
 //! TYPE    := (ty name NAME) | (ty void|null|string|number|boolean) | (ty union TYPE TYPE+)   unions FLATTENED
 //!          | (ty undefined|unknown|any) | (ty array TYPE) | (ty promise TYPE) | (ty record TYPE) | (ty nodelist TYPE)
 //!          | (ty readonlyarray TYPE)   `readonly T[]`; `readonly` before any other type is unsupported
@@ -112,6 +112,7 @@
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): an arrow whose body is an expression digests as `(valuearrow (params BIND*) [(returns TYPE)] EXPR)` (`value_arrow_digest`, NEW, after `arrow_digest`); `parameters` is `signature`'s head, taken out ahead of it with its lines unchanged; an async expression-bodied arrow, or one with type parameters or a rest, is still unsupported.
 //! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): read spreads, computed data keys and static blocks from the parsed tree.
+//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): digest the async expression body independently.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1145,14 +1146,17 @@ fn arrow_digest(arrow: &oxc::ast::ast::ArrowFunctionExpression, out: &mut Sink<'
 }
 
 /// `(valuearrow (params BIND*) [(returns TYPE)] EXPR)`: an arrow whose body is one expression, which the model
-/// builds as `Expr::ValueArrow`. An async one, or one with type parameters or a rest parameter, the model has no
-/// node for.
+/// builds as a value arrow. An async arrow has its own tag. Type and rest parameters remain unsupported.
 fn value_arrow_digest(arrow: &oxc::ast::ast::ArrowFunctionExpression, out: &mut Sink<'_>) {
   match arrow.body.as_expression() {
     std::option::Option::Some(value)
-      if !arrow.r#async && arrow.type_parameters.is_none() && arrow.params.rest.is_none() =>
+      if arrow.type_parameters.is_none() && arrow.params.rest.is_none() =>
     {
-      out.push_str("(valuearrow");
+      out.push_str(if arrow.r#async {
+        "(asyncvaluearrow"
+      } else {
+        "(valuearrow"
+      });
       parameters(&arrow.params, arrow.return_type.as_deref(), out);
       out.push(' ');
       expr(value, out);

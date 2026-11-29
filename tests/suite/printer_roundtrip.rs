@@ -65,6 +65,8 @@
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/printer_roundtrip.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
 //! - 2026-11-28T20:40:46Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `value_arrows_are_emitted_for_the_oracle`, appended last: the value arrows' pinned bytes, and the pair written to the corpus.
 //! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): pin match exits and write the default-feature oracle specimen.
+//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): convert the ASCII fixture names at widened pattern positions.
+//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -2359,7 +2361,7 @@ fn throw_try_and_the_loops_are_emitted_for_the_oracle() -> Result<(), Failure> {
     |param: Option<&str>| -> Result<typewright::domain::ts_module::try_rest::CatchClause, Failure> {
       Ok(typewright::domain::ts_module::try_rest::CatchClause {
         param: match param {
-          Some(text) => Some(ident(text)?),
+          Some(text) => Some(ident(text)?.into()),
           None => None,
         },
         body: vec![call("report")?],
@@ -2382,7 +2384,7 @@ fn throw_try_and_the_loops_are_emitted_for_the_oracle() -> Result<(), Failure> {
       rest: typewright::domain::ts_module::try_rest::TryRest::Finally(vec![call("done")?]),
     },
     Stmt::ForOf {
-      item: ident("item")?,
+      item: ident("item")?.into(),
       iterable: name("items")?,
       body: vec![Stmt::Continue],
     },
@@ -3134,7 +3136,7 @@ fn destructurings_are_emitted_for_the_oracle() -> Result<(), Failure> {
   // the JavaScript, which the erasure check compares with oxc's own strip.
   type Pattern = typewright::domain::ts_module::pattern::Pattern;
   let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
-  let name = |text: &str| -> Result<Pattern, Failure> { Ok(Pattern::Name(ident(text)?)) };
+  let name = |text: &str| -> Result<Pattern, Failure> { Ok(Pattern::Name(ident(text)?.into())) };
   let property =
     |key: &str,
      value: Pattern,
@@ -3173,7 +3175,7 @@ fn destructurings_are_emitted_for_the_oracle() -> Result<(), Failure> {
       )?,
       property("default", name("g")?, None)?,
     ],
-    rest: Some(ident("rest")?),
+    rest: Some(ident("rest")?.into()),
   })?;
   let array = checked(Pattern::Array {
     elements: vec![
@@ -3195,7 +3197,7 @@ fn destructurings_are_emitted_for_the_oracle() -> Result<(), Failure> {
         None,
       ),
     ],
-    rest: Some(ident("more")?),
+    rest: Some(ident("more")?.into()),
   })?;
   let annotated = checked(Pattern::Object {
     properties: vec![property("l", name("l")?, None)?],
@@ -3926,5 +3928,22 @@ fn a_match_is_emitted_for_the_oracle() -> Result<(), Failure> {
   std::assert_eq!(artifact.ts(), text);
   std::assert_eq!(artifact.js(), text);
   crate::corpus::emit("match", &module)?;
+  Ok(())
+}
+
+// Shared by the Boa execution vector.
+#[path = "../fixtures/unicode_pattern.rs"]
+mod unicode_pattern;
+
+#[test]
+fn unicode_pattern_targets_round_trip() -> Result<(), Failure> {
+  // Test: pin the leaf and both rest positions, then emit the same pair for oxc.
+  // Justification: a property key and its target use different validators and print at different positions.
+  let module = unicode_pattern::program()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let expected = "(function () {\n  const [{ item: π, ...résidu }, ...余り] = [{ item: 2, other: 5 }, 9];\n  const values = [π, 余り, résidu];\n  for (const 数 of [π]) {\n    try {\n      throw 数;\n    } catch (誤) {\n      values.push(誤);\n    }\n  }\n})();\n";
+  std::assert_eq!(artifact.ts(), expected);
+  std::assert_eq!(artifact.js(), expected);
+  crate::corpus::emit("unicode-pattern", &module)?;
   Ok(())
 }

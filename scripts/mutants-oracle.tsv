@@ -288,7 +288,7 @@ O283-the-module-script-is-not-scanned	oracle/src/check_svelte_corpus.rs	(&ts.mod
 O284-the-javascript-instance-script-is-not-scanned	oracle/src/check_svelte_corpus.rs	(&js.script, crate::language::Language::JavaScript),	(&ts.script, crate::language::Language::JavaScript),	1	-
 # --- I1 (iteration landing, Scott's ruling "Expression body when it can"): the digest of an expression-bodied arrow.
 O285-an-expression-bodied-arrow-is-unsupported	oracle/src/digest.rs	value_arrow_digest(arrow, out);	out.push_str("(unsupported expression-bodied-arrow)");	1	-
-O286-an-async-expression-bodied-arrow-is-read	oracle/src/digest.rs	!arrow.r#async && 	true && 	1	-
+O286-a-rest-parameter-arrow-is-read-as-a-value-arrow	oracle/src/digest.rs	if arrow.type_parameters.is_none() && arrow.params.rest.is_none()	if arrow.type_parameters.is_none()	1	-
 O287-a-value-arrow-digests-no-parameters	oracle/src/digest.rs	parameters(&arrow.params, arrow.return_type.as_deref(), out);	out.push_str(" (params)");	1	-
 O288-a-value-arrow-digests-another-value	oracle/src/digest.rs	expr(value, out);	out.push_str("(null)");	4	-
 # --- L8: ordered object entries, nested rest and class initialization
@@ -300,3 +300,6 @@ O293-computed-method-admitted	oracle/src/digest.rs	 || property.method || 	 || 	
 O294-computed-word	oracle/src/digest.rs	out.push_str("(computed ");	out.push_str("(entry ");	1	-
 O295-computed-key-lost	oracle/src/digest.rs	expr(key, out);	expr(&property.value, out);	1	-
 O296-computed-value-lost	oracle/src/digest.rs	expr(&property.value, out);	out.push_str("(null)");	1	-
+# --- TW-11: typed async arrows, promise adoption and checked Unicode bindings.
+O297-async-value-read-as-sync	oracle/src/digest.rs	if arrow.r#async {	if false {	1	-
+O298-generic-async-arrow-accepted	oracle/src/digest.rs	if arrow.type_parameters.is_none() && arrow.params.rest.is_none()	if arrow.params.rest.is_none()	1	-

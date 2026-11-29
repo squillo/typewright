@@ -10,19 +10,21 @@
 //! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): a test for Debug (it had none).
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): carry the validated name through reads and narrowing.
 
 /// A declared name of TypeScript type `T`.
 pub struct Var<'s, T: crate::rust::ty::Ty> {
   ex: crate::rust::ex::Ex<'s, T>,
-  name: crate::domain::js_literal::js_ident::JsIdent,
+  name: crate::domain::js_literal::name::Name,
 }
 
 impl<'s, T: crate::rust::ty::Ty> Var<'s, T> {
   /// A read of declaration `id`, printed as `name`; only the scope and the guards call this.
   pub(crate) fn declared(
-    name: crate::domain::js_literal::js_ident::JsIdent,
+    name: impl Into<crate::domain::js_literal::name::Name>,
     id: crate::rust::decl_id::DeclId,
   ) -> Var<'s, T> {
+    let name = name.into();
     let ex = crate::rust::ex::Ex::from_parts(
       crate::domain::ts_module::expr::Expr::ident(name.clone()),
       std::vec![crate::rust::decl_ref::DeclRef::new(id, name.clone())],
@@ -31,7 +33,7 @@ impl<'s, T: crate::rust::ty::Ty> Var<'s, T> {
   }
 
   /// The printed name.
-  pub fn name(&self) -> &crate::domain::js_literal::js_ident::JsIdent {
+  pub fn name(&self) -> &crate::domain::js_literal::name::Name {
     &self.name
   }
 }

@@ -18,6 +18,7 @@
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): NEW.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Destructuring` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `pattern` is at every vocabulary, for the generic printer and audit; `new` stays Page's.
+//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): compare pattern bindings by text across both name forms.
 
 /// A pattern a destructuring declaration may bind.
 #[derive(Debug, Clone, PartialEq)]
@@ -36,14 +37,14 @@ impl Destructuring {
   /// let pattern = typewright::domain::ts_module::pattern::Pattern::Array {
   ///   elements: std::vec![std::option::Option::Some(
   ///     typewright::domain::ts_module::pattern_element::PatternElement {
-  ///       value: typewright::domain::ts_module::pattern::Pattern::Name(a.clone()),
+  ///       value: typewright::domain::ts_module::pattern::Pattern::Name(a.clone().into()),
   ///       default: std::option::Option::None,
   ///     },
   ///   )],
   ///   rest: std::option::Option::None,
   /// };
   /// std::assert!(typewright::domain::ts_module::destructuring::Destructuring::new(pattern).is_ok());
-  /// let bare = typewright::domain::ts_module::pattern::Pattern::Name(a);
+  /// let bare = typewright::domain::ts_module::pattern::Pattern::Name(a.into());
   /// std::assert!(typewright::domain::ts_module::destructuring::Destructuring::new(bare).is_err());
   /// ```
   pub fn new(
@@ -68,7 +69,7 @@ impl<V: crate::domain::ts_module::vocabulary::Vocabulary> Destructuring<V> {
 /// Walks `pattern` in source order, refusing a trailing hole and a name already in `names`, which it extends.
 fn check<'a>(
   pattern: &'a crate::domain::ts_module::pattern::Pattern,
-  names: &mut std::vec::Vec<&'a crate::domain::js_literal::js_ident::JsIdent>,
+  names: &mut std::vec::Vec<&'a crate::domain::js_literal::name::Name>,
 ) -> std::result::Result<(), crate::error::print_error::PrintError> {
   match pattern {
     crate::domain::ts_module::pattern::Pattern::Name(name) => bind(name, names),
@@ -103,8 +104,8 @@ fn check<'a>(
 
 /// Adds `name` to `names`, or refuses it when it is already there.
 fn bind<'a>(
-  name: &'a crate::domain::js_literal::js_ident::JsIdent,
-  names: &mut std::vec::Vec<&'a crate::domain::js_literal::js_ident::JsIdent>,
+  name: &'a crate::domain::js_literal::name::Name,
+  names: &mut std::vec::Vec<&'a crate::domain::js_literal::name::Name>,
 ) -> std::result::Result<(), crate::error::print_error::PrintError> {
   if names.contains(&name) {
     return std::result::Result::Err(crate::error::print_error::PrintError::DuplicateBinding {
@@ -120,8 +121,10 @@ mod tests {
   type Pattern = crate::domain::ts_module::pattern::Pattern;
   type Refusal = crate::error::print_error::PrintError;
 
-  fn ident(text: &str) -> crate::domain::js_literal::js_ident::JsIdent {
-    crate::domain::js_literal::js_ident::JsIdent::new(text).unwrap()
+  fn ident(text: &str) -> crate::domain::js_literal::name::Name {
+    crate::domain::js_literal::js_ident::JsIdent::new(text)
+      .unwrap()
+      .into()
   }
 
   fn name(text: &str) -> Pattern {
@@ -270,5 +273,30 @@ mod tests {
     );
     std::assert!(Refusal::TrailingHole.to_string().contains("hole"));
     std::assert!(Refusal::NotAPattern.to_string().contains("pattern"));
+  }
+
+  #[test]
+  fn duplicate_names_include_unicode_rest_targets() {
+    // Test: both forms of an ASCII name collide, and a Unicode leaf collides with a Unicode rest.
+    // Justification: any two bindings with identical printed text are an early syntax error.
+    for text in ["a", "π"] {
+      let unicode: crate::domain::js_literal::name::Name =
+        crate::domain::js_literal::unicode_ident::UnicodeIdent::new(text)
+          .unwrap()
+          .into();
+      let first = if text.is_ascii() {
+        ident(text)
+      } else {
+        unicode.clone()
+      };
+      let pattern = Pattern::Array {
+        elements: vec![element(Pattern::Name(first))],
+        rest: Some(unicode.clone()),
+      };
+      std::assert_eq!(
+        super::Destructuring::new(pattern),
+        Err(Refusal::DuplicateBinding { name: unicode })
+      );
+    }
   }
 }

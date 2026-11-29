@@ -24,6 +24,7 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads and gated globals, on Scott's rulings "Reserve read class names" and "Read holds the name"): `ambients`, a field appended LAST, and `ambient`, appended LAST: a global read by its name (a class, a generated global) is declared in the root frame on its first read, and refused while the script's own declaration holds the name; their tests, appended LAST.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): validate declaration inputs once and reserve by spelling in every frame.
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {
@@ -49,13 +50,20 @@ impl<'s> Scope<'s> {
   pub(crate) fn new(
     environment: crate::domain::environment::target_environment::Environment,
   ) -> std::result::Result<Scope<'s>, crate::error::build_error::BuildError> {
-    let document = crate::domain::js_literal::js_ident::JsIdent::new("document")?;
-    let global_this = crate::domain::js_literal::js_ident::JsIdent::new("globalThis")?;
-    let reflect = crate::domain::js_literal::js_ident::JsIdent::new("Reflect")?;
-    let function = crate::domain::js_literal::js_ident::JsIdent::new("Function")?;
-    let object = crate::domain::js_literal::js_ident::JsIdent::new("Object")?;
-    let map = crate::domain::js_literal::js_ident::JsIdent::new("Map")?;
-    let number = crate::domain::js_literal::js_ident::JsIdent::new("Number")?;
+    let document: crate::domain::js_literal::name::Name =
+      crate::domain::js_literal::js_ident::JsIdent::new("document")?.into();
+    let global_this: crate::domain::js_literal::name::Name =
+      crate::domain::js_literal::js_ident::JsIdent::new("globalThis")?.into();
+    let reflect: crate::domain::js_literal::name::Name =
+      crate::domain::js_literal::js_ident::JsIdent::new("Reflect")?.into();
+    let function: crate::domain::js_literal::name::Name =
+      crate::domain::js_literal::js_ident::JsIdent::new("Function")?.into();
+    let object: crate::domain::js_literal::name::Name =
+      crate::domain::js_literal::js_ident::JsIdent::new("Object")?.into();
+    let map: crate::domain::js_literal::name::Name =
+      crate::domain::js_literal::js_ident::JsIdent::new("Map")?.into();
+    let number: crate::domain::js_literal::name::Name =
+      crate::domain::js_literal::js_ident::JsIdent::new("Number")?.into();
     let ids = [
       crate::rust::decl_id::DeclId::new(0),
       crate::rust::decl_id::DeclId::new(1),
@@ -148,18 +156,18 @@ impl<'s> Scope<'s> {
   /// declared in ANY open frame.
   pub(crate) fn declare(
     &mut self,
-    candidate: &str,
+    candidate: &(impl crate::rust::binding_name::BindingName + ?Sized),
   ) -> std::result::Result<
     (
-      crate::domain::js_literal::js_ident::JsIdent,
+      crate::domain::js_literal::name::Name,
       crate::rust::decl_id::DeclId,
     ),
     crate::error::build_error::BuildError,
   > {
-    let name = crate::domain::js_literal::js_ident::JsIdent::new(candidate)?;
+    let name = candidate.checked()?;
     if self.frames.iter().any(|frame| frame.holds_name(&name)) {
       return std::result::Result::Err(crate::error::build_error::BuildError::Redeclared {
-        ident: std::string::String::from(candidate),
+        ident: std::string::String::from(name.as_str()),
       });
     }
     let id = self.allocate();
@@ -217,7 +225,8 @@ impl<'s> Scope<'s> {
     candidate: &str,
   ) -> std::result::Result<crate::rust::decl_ref::DeclRef, crate::error::build_error::BuildError>
   {
-    let name = crate::domain::js_literal::js_ident::JsIdent::new(candidate)?;
+    let name: crate::domain::js_literal::name::Name =
+      crate::domain::js_literal::js_ident::JsIdent::new(candidate)?.into();
     if let std::option::Option::Some(global) =
       self.ambients.iter().find(|global| *global.name() == name)
     {

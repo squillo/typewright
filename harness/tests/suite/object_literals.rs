@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-28T21:07:28Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): NEW own-property and static initialization vectors.
+//! - 2026-11-29T00:09:27Z @AI(PRD-875-EXT TW-11 take-in, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): the L8 pattern leaves convert their checked identifier `.into()` a `Name`, the binding type of pattern leaves and rests since the Unicode binding landing.
 
 #[test]
 fn computed_keys_and_spread_define_own_data_properties()
@@ -160,9 +161,9 @@ fn nested_rest_copies_the_remaining_inner_properties()
   let inner = Pattern::Object {
     properties: std::vec![property(
       "count",
-      Pattern::Name(crate::common::ident("count")?)
+      Pattern::Name(crate::common::ident("count")?.into())
     )?],
-    rest: Some(crate::common::ident("rest")?),
+    rest: Some(crate::common::ident("rest")?.into()),
   };
   let pattern =
     typewright::domain::ts_module::destructuring::Destructuring::new(Pattern::Object {

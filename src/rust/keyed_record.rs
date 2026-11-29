@@ -14,10 +14,11 @@
 //! Revision History
 //! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three", "Typed key, no guard", "Object type" and "Read and write"): NEW.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-28T22:22:43Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): retain the checked name when indexing a declared record.
 
 /// A declared object of `T` values with a closed key set.
 pub struct KeyedRecord<'s, T: crate::rust::ty::Ty> {
-  name: crate::domain::js_literal::js_ident::JsIdent,
+  name: crate::domain::js_literal::name::Name,
   refs: std::vec::Vec<crate::rust::decl_ref::DeclRef>,
   keys: std::vec::Vec<std::string::String>,
   brand: std::marker::PhantomData<fn(&'s ()) -> &'s ()>,
@@ -27,7 +28,7 @@ pub struct KeyedRecord<'s, T: crate::rust::ty::Ty> {
 impl<'s, T: crate::rust::ty::Ty> KeyedRecord<'s, T> {
   /// The record declared as `id`, printed as `name`, holding `keys`; only `Block::keyed_record` calls this.
   pub(crate) fn declared(
-    name: crate::domain::js_literal::js_ident::JsIdent,
+    name: crate::domain::js_literal::name::Name,
     id: crate::rust::decl_id::DeclId,
     keys: std::vec::Vec<std::string::String>,
   ) -> KeyedRecord<'s, T> {

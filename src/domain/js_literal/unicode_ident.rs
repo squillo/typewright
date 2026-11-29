@@ -21,15 +21,16 @@
 //! NOT DETECTED: confusables across scripts (a Cyrillic letter that renders as a Latin one). That is a
 //! lint for a reviewer, not a refusal here.
 //!
-//! WHERE IT IS USED: a binding (`Binding`) and a read (`Reference::Name`) hold a `name::Name`, which is this
-//! type or a `JsIdent`. A pattern's places, a function, a class and an import name still hold a `JsIdent`; each
-//! is widened in its own landing (`docs/rules/widening-a-shared-shape.md`).
+//! Bindings and reads hold a `name::Name`, which can hold this type or a `JsIdent`. Destructuring leaves,
+//! rest names, for-of items and catch parameters also hold a `Name`. Function, class and import names
+//! still hold a `JsIdent`.
 //!
 //! Revision History
 //! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): NEW.
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the NOT YET USABLE paragraph is replaced: a binding and a read take one through `name::Name`.
 //! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `typewright$html` refused (`GeneratorName`), as for the ASCII type.
 //! - 2026-11-28T21:14:17Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Reserve both script-loader bindings.
+//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): document the widened binding positions.
 
 /// A Unicode identifier that passed the check in the module documentation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]

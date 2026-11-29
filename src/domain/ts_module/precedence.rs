@@ -47,6 +47,7 @@
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `Precedence::of` takes an expression in any vocabulary; no level changes.
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` binds as an arrow does (`Assignment`), its arm appended last.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): rank the async value arrow as an assignment.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -121,6 +122,7 @@ impl Precedence {
       crate::domain::ts_module::expr::Expr::Crossing { value, .. } => Precedence::of(value),
       crate::domain::ts_module::expr::Expr::ValueArrow { .. } => Precedence::Assignment,
       crate::domain::ts_module::expr::Expr::ForeignGlobal(_) => Precedence::Primary,
+      crate::domain::ts_module::expr::Expr::AsyncValueArrow { .. } => Precedence::Assignment,
     }
   }
 

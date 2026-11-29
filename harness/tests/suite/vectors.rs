@@ -13,6 +13,8 @@
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
 //! - 2026-11-27T23:54:24Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): docs only: the root crate's typed pins are modules of its one suite now, `tests/suite/typed_*.rs`.
 //! - 2026-11-28T20:39:52Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): execute the typed iteration fixture and read each result.
+//! - 2026-11-28T22:17:33Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): run the typed await and promise adoption through the job queue.
+//! - 2026-11-28T22:22:43Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): run the shared Unicode pattern over an array and object.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -825,5 +827,60 @@ fn array_iteration_computes_each_result() -> std::result::Result<(), Failure> {
     observed,
     std::vec![],
     expect
+  )?])
+}
+
+// The byte-pinned program also feeds the independent parser.
+#[path = "../../../tests/fixtures/typed_async.rs"]
+mod typed_async;
+
+#[test]
+fn typed_async_resolves_the_checked_value() -> std::result::Result<(), Failure> {
+  // Test: observe the boolean delivered after the nested async calls and await.
+  // Justification: skipping the await compares a promise object with seven and delivers false.
+  let program = typed_async::program()?;
+  let mut body = program.body().to_vec();
+  let settled = crate::common::listener_of(std::vec![crate::common::set_global(
+    "settled",
+    crate::common::name("e")?
+  )?,])?;
+  body.push(crate::common::run(crate::common::call(
+    crate::common::name("result")?,
+    "then",
+    std::vec![settled],
+  )?));
+  let observed =
+    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  accept_all(std::vec![vector(
+    "typed async fulfilment",
+    std::vec![],
+    observed,
+    std::vec![],
+    std::vec![(&["settled"], json(serde_json::json!(true)))]
+  )?])
+}
+
+// The byte-pinned Unicode destructuring program.
+#[path = "../../../tests/fixtures/unicode_pattern.rs"]
+mod unicode_pattern;
+
+#[test]
+fn unicode_destructuring_reads_each_bound_value() -> std::result::Result<(), Failure> {
+  // Test: read the value, the remaining array and the remaining object through their Unicode bindings.
+  // Justification: executing the nested pattern checks that each printed name denotes the intended place.
+  let program = unicode_pattern::program()?;
+  let mut body = program.body().to_vec();
+  body.push(publish("values")?);
+  let observed =
+    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  accept_all(vec![vector(
+    "Unicode pattern bindings",
+    vec![],
+    observed,
+    vec![],
+    vec![(
+      &["values"],
+      json(serde_json::json!([2, [9], {"other": 5}, 2])),
+    )],
   )?])
 }

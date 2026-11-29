@@ -54,6 +54,9 @@
 //! - 2026-11-28T21:05:33Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): build fresh typed records with a computed string key and an optional same-type spread.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:44:08Z @AI(PRD-875-EXT CRIT-1 take-in, on Scott's ruling "we NEVER hardcord a vendor into typewright"): the three value-arrow tests build their scope for `Environment::Page`, since `Scope::new` now takes the environment its root block runs in.
+//! - 2026-11-28T22:15:44Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): build an async arrow inside its own frame and derive its settled return type.
+//! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): accept checked Unicode names at constant and parameter positions.
+//! - 2026-11-28T23:39:45Z @AI(PRD-875-EXT TW-11 take-in, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): `record_with` and its helper `declare_record` take a `BindingName`, as every typed binding does since the Unicode binding landing, so a record update can be named with a checked Unicode name.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -296,7 +299,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// prototype, `Print`), and so is a key written twice (`DuplicateKey`).
   pub fn record<T: crate::rust::ty::Ty>(
     &mut self,
-    name: &str,
+    name: &(impl crate::rust::binding_name::BindingName + ?Sized),
     entries: &[(&str, &crate::rust::ex::Ex<'s, T>)],
   ) -> std::result::Result<
     crate::rust::var::Var<'s, crate::rust::ts_record::TsRecord<T>>,
@@ -304,7 +307,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   > {
     let annotation = <crate::rust::ts_record::TsRecord<T> as crate::rust::ty::Ty>::ts_type()
       .ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from(name),
+        ident: std::string::String::from(name.text()),
       })?;
     let mut fields = std::vec::Vec::with_capacity(entries.len());
     let mut refs = std::vec::Vec::new();
@@ -325,7 +328,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// A base of the same type supplies the other own enumerable properties. The new value wins on a repeated key.
   pub fn record_with<T: crate::rust::ty::Ty>(
     &mut self,
-    name: &str,
+    name: &(impl crate::rust::binding_name::BindingName + ?Sized),
     base: std::option::Option<&crate::rust::ex::Ex<'s, crate::rust::ts_record::TsRecord<T>>>,
     key: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     value: &crate::rust::ex::Ex<'s, T>,
@@ -335,7 +338,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   > {
     let annotation = <crate::rust::ts_record::TsRecord<T> as crate::rust::ty::Ty>::ts_type()
       .ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from(name),
+        ident: std::string::String::from(name.text()),
       })?;
     let mut properties = std::vec::Vec::new();
     let mut refs = std::vec::Vec::new();
@@ -364,7 +367,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// Checks all reads before reserving the name and emitting the annotated declaration.
   fn declare_record<T: crate::rust::ty::Ty>(
     &mut self,
-    name: &str,
+    name: &(impl crate::rust::binding_name::BindingName + ?Sized),
     annotation: crate::domain::ts_module::types::TsType,
     init: crate::domain::ts_module::expr::Expr,
     refs: &[crate::rust::decl_ref::DeclRef],
@@ -387,7 +390,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// outside goes (`TsMap`): `set` is safe for every key, `__proto__` included.
   pub fn map<T: crate::rust::ty::Ty>(
     &mut self,
-    name: &str,
+    name: &(impl crate::rust::binding_name::BindingName + ?Sized),
   ) -> std::result::Result<
     crate::rust::var::Var<'s, crate::rust::ts_map::TsMap<T>>,
     crate::error::build_error::BuildError,
@@ -395,7 +398,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     let annotation =
       <crate::rust::ts_map::TsMap<T> as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
         crate::error::build_error::BuildError::Unannotatable {
-          ident: std::string::String::from(name),
+          ident: std::string::String::from(name.text()),
         }
       })?;
     let constructor = self.scope.map_ref();
@@ -502,7 +505,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// (`set_key`) or a read (`RecordKey::get`) needs no run-time check.
   pub fn keyed_record<T: crate::rust::ty::Ty>(
     &mut self,
-    name: &str,
+    name: &(impl crate::rust::binding_name::BindingName + ?Sized),
     entries: &[(&str, &crate::rust::ex::Ex<'s, T>)],
   ) -> std::result::Result<
     crate::rust::keyed_record::KeyedRecord<'s, T>,
@@ -510,7 +513,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   > {
     let value_type = <T as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
       crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from(name),
+        ident: std::string::String::from(name.text()),
       }
     })?;
     let mut members = std::vec::Vec::with_capacity(entries.len());
@@ -610,7 +613,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// annotated with the type, derived from the marker. A type with no spelling there is `Unannotatable`.
   pub fn constant<T: crate::rust::ty::Ty>(
     &mut self,
-    name: &str,
+    name: &(impl crate::rust::binding_name::BindingName + ?Sized),
     init: &crate::rust::ex::Ex<'s, T>,
   ) -> std::result::Result<crate::rust::var::Var<'s, T>, crate::error::build_error::BuildError> {
     self.scope.check(init.refs())?;
@@ -622,7 +625,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     let annotation = if fresh && <T as crate::rust::ty::Ty>::widens() {
       std::option::Option::Some(<T as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
         crate::error::build_error::BuildError::Unannotatable {
-          ident: std::string::String::from(name),
+          ident: std::string::String::from(name.text()),
         }
       })?)
     } else {
@@ -714,7 +717,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     &mut self,
     target: &crate::rust::var::Var<'s, crate::rust::document::Document>,
     _key: E,
-    param: &str,
+    param: &(impl crate::rust::binding_name::BindingName + ?Sized),
     capture: bool,
     handler: F,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>
@@ -836,7 +839,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// `Unannotatable`, naming the parameter.
   fn parameter<A: crate::rust::ty::Ty>(
     &mut self,
-    name: &str,
+    name: &(impl crate::rust::binding_name::BindingName + ?Sized),
   ) -> std::result::Result<
     (
       crate::domain::ts_module::binding::Binding,
@@ -878,7 +881,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// `add_event_listener` builds its listener with it.
   pub fn void_arrow1<A, F>(
     &mut self,
-    param: &str,
+    param: &(impl crate::rust::binding_name::BindingName + ?Sized),
     body: F,
   ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn1::Fn1<A, crate::rust::ts_void::TsVoid>>
   where
@@ -902,7 +905,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// yet is refused as `Unannotatable`, and a name given twice is refused as the scope refuses it.
   pub fn void_arrow2<A, B, F>(
     &mut self,
-    params: [&str; 2],
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 2],
     body: F,
   ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn2::Fn2<A, B, crate::rust::ts_void::TsVoid>>
   where
@@ -931,7 +934,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// refuses it.
   pub fn void_arrow3<A, B, C, F>(
     &mut self,
-    params: [&str; 3],
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 3],
     body: F,
   ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn3::Fn3<A, B, C, crate::rust::ts_void::TsVoid>>
   where
@@ -963,7 +966,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// scope refuses it.
   pub fn void_arrow4<A, B, C, D, F>(
     &mut self,
-    params: [&str; 4],
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 4],
     body: F,
   ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn4::Fn4<A, B, C, D, crate::rust::ts_void::TsVoid>>
   where
@@ -998,7 +1001,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// scope refuses it.
   pub fn void_arrow5<A, B, C, D, E, F>(
     &mut self,
-    params: [&str; 5],
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 5],
     body: F,
   ) -> crate::rust::arrow::Arrow<
     's,
@@ -1160,7 +1163,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     &mut self,
     target: &crate::rust::ex::Ex<'s, T>,
     _key: K,
-    param: &str,
+    param: &(impl crate::rust::binding_name::BindingName + ?Sized),
     capture: bool,
     handler: F,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>
@@ -1203,7 +1206,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// Builds an arrow whose body must give a value of type `U`.
   pub fn arrow1<A, U, F>(
     &mut self,
-    param: &str,
+    param: &(impl crate::rust::binding_name::BindingName + ?Sized),
     body: F,
   ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn1::Fn1<A, U>>
   where
@@ -1221,7 +1224,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       let (binding, arg) = me.parameter::<A>(param)?;
       let mut inner = me.child::<U>();
       let value = body(&mut inner, &arg)?;
-      inner.finish_value_arrow(std::vec![binding], value)
+      inner.finish_value_arrow::<U>(std::vec![binding], value, false)
     })?;
     std::result::Result::Ok(crate::rust::ex::Ex::from_parts(arrow, free))
   }
@@ -1229,7 +1232,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// Builds an arrow whose two parameters are bound in order and whose body gives a value of type `U`.
   pub fn arrow2<A, B, U, F>(
     &mut self,
-    params: [&str; 2],
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 2],
     body: F,
   ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn2::Fn2<A, B, U>>
   where
@@ -1250,22 +1253,23 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       let (second, b) = me.parameter::<B>(params[1])?;
       let mut inner = me.child::<U>();
       let value = body(&mut inner, &a, &b)?;
-      inner.finish_value_arrow(std::vec![first, second], value)
+      inner.finish_value_arrow::<U>(std::vec![first, second], value, false)
     })?;
     std::result::Result::Ok(crate::rust::ex::Ex::from_parts(arrow, free))
   }
 
   /// Checks the final read before the frame closes. Only preceding statements need a block body.
-  fn finish_value_arrow(
+  fn finish_value_arrow<Return: crate::rust::ty::Ty>(
     mut self,
     params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
     value: crate::rust::ex::Ex<'s, R>,
+    asynchronous: bool,
   ) -> std::result::Result<
     crate::domain::ts_module::expr::Expr,
     crate::error::build_error::BuildError,
   > {
     let returns =
-      R::ts_type().ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
+      Return::ts_type().ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
         ident: std::string::String::from("return"),
       })?;
     self.scope.check(value.refs())?;
@@ -1273,14 +1277,22 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     let result = value.expr().clone();
     let returns = std::option::Option::Some(returns);
     std::result::Result::Ok(if self.stmts.is_empty() {
-      crate::domain::ts_module::expr::Expr::value_arrow(params, returns, result)
+      if asynchronous {
+        crate::domain::ts_module::expr::Expr::async_value_arrow(params, returns, result)
+      } else {
+        crate::domain::ts_module::expr::Expr::value_arrow(params, returns, result)
+      }
     } else {
       self
         .stmts
         .push(crate::domain::ts_module::stmt::Stmt::Return(
           std::option::Option::Some(result),
         ));
-      crate::domain::ts_module::expr::Expr::arrow(params, returns, self.stmts)
+      if asynchronous {
+        crate::domain::ts_module::expr::Expr::async_arrow(params, returns, self.stmts)
+      } else {
+        crate::domain::ts_module::expr::Expr::arrow(params, returns, self.stmts)
+      }
     })
   }
 
@@ -1381,6 +1393,104 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       self.scope.script_urls.push(S::URL);
     }
     Ok(())
+  }
+
+  /// Builds a one-parameter async arrow. Promise resolution determines its return annotation.
+  pub fn async_arrow1<A, U, F>(
+    &mut self,
+    param: &(impl crate::rust::binding_name::BindingName + ?Sized),
+    body: F,
+  ) -> crate::rust::arrow::Arrow<
+    's,
+    crate::rust::fn1::Fn1<A, crate::rust::promise::Promise<U::Value>>,
+  >
+  where
+    A: crate::rust::ty::Ty,
+    U: crate::rust::awaited::Awaited,
+    F: FnOnce(
+      &mut crate::rust::async_block::AsyncBlock<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let (arrow, free) = self.framed(|me| {
+      let (binding, arg) = me.parameter::<A>(param)?;
+      me.async_body(std::vec![binding], |inner| body(inner, &arg))
+    })?;
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(arrow, free))
+  }
+
+  /// Builds an async arrow with no parameters.
+  pub fn async_arrow<U, F>(
+    &mut self,
+    body: F,
+  ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn0::Fn0<crate::rust::promise::Promise<U::Value>>>
+  where
+    U: crate::rust::awaited::Awaited,
+    F: FnOnce(
+      &mut crate::rust::async_block::AsyncBlock<'s, '_, U, At>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let (arrow, free) = self.framed(|me| me.async_body(std::vec![], body))?;
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(arrow, free))
+  }
+
+  /// Builds the body while its parameter frame is open.
+  fn async_body<U, F>(
+    &mut self,
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    body: F,
+  ) -> std::result::Result<
+    crate::domain::ts_module::expr::Expr,
+    crate::error::build_error::BuildError,
+  >
+  where
+    U: crate::rust::awaited::Awaited,
+    F: FnOnce(
+      &mut crate::rust::async_block::AsyncBlock<'s, '_, U, At>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let mut inner = crate::rust::async_block::AsyncBlock {
+      block: self.child::<U>(),
+    };
+    let value = body(&mut inner)?;
+    inner
+      .block
+      .finish_value_arrow::<crate::rust::promise::Promise<U::Value>>(params, value, true)
+  }
+  /// An async effect with no parameters. Completion fulfils its promise with `undefined`.
+  pub fn async_void_arrow<F>(
+    &mut self,
+    body: F,
+  ) -> crate::rust::arrow::Arrow<
+    's,
+    crate::rust::fn0::Fn0<crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+  >
+  where
+    F: FnOnce(
+      &mut crate::rust::async_block::AsyncBlock<'s, '_, crate::rust::ts_void::TsVoid, At>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let (stmts, free) = self.framed(|me| {
+      let mut inner = crate::rust::async_block::AsyncBlock { block: me.child() };
+      body(&mut inner)?;
+      Ok(inner.block.into_stmts())
+    })?;
+    let arrow = crate::domain::ts_module::expr::Expr::async_arrow(
+      std::vec![],
+      <crate::rust::promise::Promise<crate::rust::ts_void::TsVoid> as crate::rust::ty::Ty>::ts_type(
+      ),
+      stmts,
+    );
+    Ok(crate::rust::ex::Ex::from_parts(arrow, free))
   }
 }
 

@@ -26,6 +26,8 @@
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `a_unicode_name_is_declared_written_and_read_by_its_text`.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): run match arms through the Boa vector harness.
+//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): convert the ASCII fixture names at widened pattern positions.
+//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -798,7 +800,7 @@ fn the_loops_the_jumps_and_a_try_run_as_the_language_says() -> std::result::Resu
   let body = std::vec![
     global("total", number(0.0))?,
     crate::common::Stmt::ForOf {
-      item: crate::common::ident("n")?,
+      item: crate::common::ident("n")?.into(),
       iterable: crate::common::Expr::array(std::vec![
         number(1.0),
         number(2.0),
@@ -831,7 +833,7 @@ fn the_loops_the_jumps_and_a_try_run_as_the_language_says() -> std::result::Resu
       block: std::vec![crate::common::Stmt::Throw(crate::common::text("boom"))],
       rest: typewright::domain::ts_module::try_rest::TryRest::CatchFinally(
         typewright::domain::ts_module::try_rest::CatchClause {
-          param: std::option::Option::Some(crate::common::ident("failure")?),
+          param: std::option::Option::Some(crate::common::ident("failure")?.into()),
           body: std::vec![global("caught", crate::common::name("failure")?)?],
         },
         std::vec![global("ran", crate::common::Expr::boolean(true))?],
@@ -1461,7 +1463,7 @@ fn a_destructuring_binds_each_place_its_default_and_its_rest() -> std::result::R
   let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
   let number = crate::common::Expr::number;
   let name = |text: &str| -> std::result::Result<Pattern, Failure> {
-    std::result::Result::Ok(Pattern::Name(ident(text)?))
+    std::result::Result::Ok(Pattern::Name(ident(text)?.into()))
   };
   let property = |key: &str,
                   value: Pattern,
@@ -1493,7 +1495,7 @@ fn a_destructuring_binds_each_place_its_default_and_its_rest() -> std::result::R
         std::option::Option::Some(number(7.0))
       )?,
     ],
-    rest: std::option::Option::Some(ident("others")?),
+    rest: std::option::Option::Some(ident("others")?.into()),
   })?;
   let nested = typewright::domain::ts_module::destructuring::Destructuring::new(Pattern::Object {
     properties: std::vec![property(
@@ -1504,7 +1506,7 @@ fn a_destructuring_binds_each_place_its_default_and_its_rest() -> std::result::R
           std::option::Option::None,
           element(name("third")?, std::option::Option::None),
         ],
-        rest: std::option::Option::Some(ident("tail")?),
+        rest: std::option::Option::Some(ident("tail")?.into()),
       },
       std::option::Option::None,
     )?,],

@@ -9,12 +9,13 @@
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): compare declared Unicode and ASCII names by emitted text.
 
 /// One open scope.
 #[derive(Debug, Default)]
 pub(crate) struct Frame {
   ids: std::vec::Vec<crate::rust::decl_id::DeclId>,
-  names: std::vec::Vec<crate::domain::js_literal::js_ident::JsIdent>,
+  names: std::vec::Vec<crate::domain::js_literal::name::Name>,
   used: std::vec::Vec<crate::rust::decl_ref::DeclRef>,
 }
 
@@ -28,7 +29,7 @@ impl Frame {
   pub(crate) fn declare(
     &mut self,
     id: crate::rust::decl_id::DeclId,
-    name: crate::domain::js_literal::js_ident::JsIdent,
+    name: crate::domain::js_literal::name::Name,
   ) {
     self.ids.push(id);
     self.names.push(name);
@@ -45,7 +46,7 @@ impl Frame {
   }
 
   /// Whether `name` is declared in this frame.
-  pub(crate) fn holds_name(&self, name: &crate::domain::js_literal::js_ident::JsIdent) -> bool {
+  pub(crate) fn holds_name(&self, name: &crate::domain::js_literal::name::Name) -> bool {
     self.names.contains(name)
   }
 
@@ -69,9 +70,9 @@ impl Frame {
 
 #[cfg(test)]
 mod tests {
-  fn name(text: &str) -> crate::domain::js_literal::js_ident::JsIdent {
+  fn name(text: &str) -> crate::domain::js_literal::name::Name {
     match crate::domain::js_literal::js_ident::JsIdent::new(text) {
-      std::result::Result::Ok(name) => name,
+      std::result::Result::Ok(name) => name.into(),
       std::result::Result::Err(refusal) => std::panic!("fixture name {text:?}: {refusal}"),
     }
   }

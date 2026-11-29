@@ -24,6 +24,7 @@
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `NotAPattern`, `TrailingHole` and `DuplicateBinding`, appended last, produced by `destructuring::Destructuring::new`.
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `DuplicateTypeMember`, appended LAST: two members of an interface with one name.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing, SEC-4, on Scott's ruling "One reductive landing first"): `ScriptInTrustedHtml`'s doc no longer says the check never accepts markup that is not inert. It never accepts markup whose own parse creates a script element, and markup that runs code another way is accepted (the LIMITS in `html_sink`). Docs only; the message and its test are unchanged.
+//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): return the repeated pattern name in either validated form.
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -154,7 +155,7 @@ pub enum PrintError {
   )]
   DuplicateBinding {
     /// The repeated name.
-    name: crate::domain::js_literal::js_ident::JsIdent,
+    name: crate::domain::js_literal::name::Name,
   },
   /// Two members of an interface with one name. TypeScript refuses the interface (a duplicate identifier,
   /// TS2300). Returned only by `domain::ts_module::interface_decl::InterfaceDecl::new`. Appended last.

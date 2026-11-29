@@ -2,20 +2,20 @@
 //!
 //! `Ascii` holds a `JsIdent`, the narrow ASCII check every generated name has used; `Unicode` holds a
 //! `UnicodeIdent`, for a name that needs letters beyond ASCII, which a caller has to choose (Scott's rulings,
-//! 2026-11-13, and 2026-11-18, "A name enum per position"). `JsIdent` stays ASCII. A position that takes a
-//! name takes a `Name` through `Into`, so a `JsIdent` converts and existing call sites keep compiling.
+//! 2026-11-13, and 2026-11-18, "A name enum per position"). `JsIdent` stays ASCII. Binding and reference
+//! constructors accept `Into<Name>`. For a public field of type `Name`, pass `ident.into()`.
 //!
 //! ONE NAME, ONE TEXT. Equality and hashing are by text: a `Unicode` name whose text is ASCII is the same name
 //! as the `Ascii` name of that text, because the two print the same program. The printer writes the text raw,
 //! as it writes other non-ASCII text (the output is UTF-8; *The One Encoder*).
 //!
-//! The positions that take one: `binding::Binding`'s name (a `const`, a `let`, a parameter) and
-//! `reference::Reference::Name` (a read and an assignment target). The other places a name stands (a pattern's
-//! places, a function, a class, an import) still take a `JsIdent`. A printer for a language with other identifier
-//! rules (Python normalises identifiers with NFKC) refuses a `Unicode` name rather than print one.
+//! A const, let, parameter, destructuring leaf or rest, for-of item and catch parameter can bind a `Name`.
+//! `Reference::Name` reads or assigns one. Function, class and import names still take a `JsIdent`.
+//! A future Python printer must account for NFKC normalization before accepting a Unicode name.
 //!
 //! Revision History
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): NEW.
+//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): document checked pattern names.
 
 /// A declared or read name.
 #[derive(Debug, Clone)]

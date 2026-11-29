@@ -55,6 +55,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): test only: `each_html_sink_write_prints_as_the_ordinary_assignment_or_call` loses its `document.write` row with the deleted variant (edited with Scott's permission); no printed byte changes.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): print match arms through the switch layout.
+//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -135,7 +136,7 @@ pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
         writer.spaced(crate::domain::ts_module::token::Token::Catch);
         if let std::option::Option::Some(param) = &clause.param {
           writer.token(crate::domain::ts_module::token::Token::OpenParen);
-          writer.ident(param);
+          writer.name(param);
           writer.token(crate::domain::ts_module::token::Token::CloseParen);
           writer.space();
         }
@@ -156,7 +157,7 @@ pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       writer.token(crate::domain::ts_module::token::Token::OpenParen);
       writer.token(crate::domain::ts_module::token::Token::Const);
       writer.space();
-      writer.ident(item);
+      writer.name(item);
       writer.spaced(crate::domain::ts_module::token::Token::Of);
       crate::domain::ts_module::expr_printer::print_expr(writer, iterable, projection);
       writer.token(crate::domain::ts_module::token::Token::CloseParen);
@@ -972,7 +973,7 @@ mod tests {
     // parameter prints no parentheses; an empty pair there is a SyntaxError.
     let clause =
       |param: std::option::Option<&str>| crate::domain::ts_module::try_rest::CatchClause {
-        param: param.map(ident),
+        param: param.map(|text| ident(text).into()),
         body: std::vec![call_stmt("report")],
       };
     let guarded = |rest| crate::domain::ts_module::stmt::Stmt::Try {
@@ -1012,7 +1013,7 @@ mod tests {
     // Justification: the `for`..`of` binding is always `const` and never annotated, so there is nothing
     // to erase; `of` needs a space on both sides or it joins the names around it.
     let each = crate::domain::ts_module::stmt::Stmt::ForOf {
-      item: ident("item"),
+      item: ident("item").into(),
       iterable: name("items"),
       body: std::vec![call_stmt("refresh")],
     };

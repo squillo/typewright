@@ -11,6 +11,7 @@
 //! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): NEW.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_pattern` and `print_default` take a pattern in any vocabulary; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): print the checked names of leaves and rest bindings.
 
 /// Writes `pattern`.
 pub(crate) fn print_pattern<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -19,7 +20,7 @@ pub(crate) fn print_pattern<V: crate::domain::ts_module::vocabulary::Vocabulary>
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   match pattern {
-    crate::domain::ts_module::pattern::Pattern::Name(name) => writer.ident(name),
+    crate::domain::ts_module::pattern::Pattern::Name(name) => writer.name(name),
     crate::domain::ts_module::pattern::Pattern::Object { properties, rest } => {
       writer.token(crate::domain::ts_module::token::Token::OpenBrace);
       if properties.is_empty() && rest.is_none() {
@@ -79,7 +80,7 @@ fn print_default<V: crate::domain::ts_module::vocabulary::Vocabulary>(
 /// Writes `...rest` when there is one, after a separator when entries precede it.
 fn print_rest(
   writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
-  rest: std::option::Option<&crate::domain::js_literal::js_ident::JsIdent>,
+  rest: std::option::Option<&crate::domain::js_literal::name::Name>,
   after_entries: bool,
 ) {
   if let std::option::Option::Some(name) = rest {
@@ -87,7 +88,7 @@ fn print_rest(
       writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
     }
     writer.token(crate::domain::ts_module::token::Token::Spread);
-    writer.ident(name);
+    writer.name(name);
   }
 }
 
@@ -95,8 +96,10 @@ fn print_rest(
 mod tests {
   type Pattern = crate::domain::ts_module::pattern::Pattern;
 
-  fn ident(text: &str) -> crate::domain::js_literal::js_ident::JsIdent {
-    crate::domain::js_literal::js_ident::JsIdent::new(text).unwrap()
+  fn ident(text: &str) -> crate::domain::js_literal::name::Name {
+    crate::domain::js_literal::js_ident::JsIdent::new(text)
+      .unwrap()
+      .into()
   }
 
   fn name(text: &str) -> Pattern {

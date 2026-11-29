@@ -370,7 +370,7 @@ X366-the-defined-guard-returns-never	src/rust/block.rs	    self.push_early_retur
 X367-the-array-drops-its-first-element	src/rust/block.rs	    let items = std::iter::once(first).chain(rest.iter().copied());	    let items = rest.iter().copied();	1	-
 X368-an-array-keeps-no-reads	src/rust/block.rs	      refs.extend(item.refs().iter().cloned());	      let _ = item.refs();	1	-
 X369-the-index-keeps-no-reads	src/rust/ts_array.rs	      [self.refs(), index.refs()].concat(),	      self.refs().to_vec(),	1	-
-X370-an-unannotatable-record-names-another-binding	src/rust/block.rs	          ident: std::string::String::from(name),	          ident: std::string::String::from("record"),	1	-
+X370-an-unannotatable-record-names-another-binding	src/rust/block.rs	ident: std::string::String::from(name.text()),	ident: std::string::String::from("record"),	1	-
 X371-a-record-keeps-a-key-written-twice	src/rust/block.rs	      if entries[..index].iter().any(|(earlier, _)| earlier == key) {	      if index > entries.len() {	1	-
 X372-a-record-holds-null-values	src/rust/block.rs	      fields.push((*key, value.expr().clone()));	      fields.push((*key, crate::domain::ts_module::expr::Expr::null()));	1	-
 X373-a-record-keeps-no-reads	src/rust/block.rs	      refs.extend(value.refs().iter().cloned());	      let _ = value.refs();	1	-
@@ -394,7 +394,7 @@ X390-set-keeps-only-key-reads	src/rust/ts_map.rs	      &[key.refs(), value.refs(
 X391-get-keeps-no-reads	src/rust/ts_map.rs	    self.call_method("get", std::vec![key.expr().clone()], key.refs())	    self.call_method("get", std::vec![key.expr().clone()], &[])	1	-
 X392-has-keeps-no-reads	src/rust/ts_map.rs	    self.call_method("has", std::vec![key.expr().clone()], key.refs())	    self.call_method("has", std::vec![key.expr().clone()], &[])	1	-
 X393-a-map-is-not-annotated	src/rust/block.rs	    let binding = crate::domain::ts_module::binding::Binding::typed(ident.clone(), annotation);	    let binding = crate::domain::ts_module::binding::Binding::untyped(ident.clone()); let _ = annotation;	2	-
-X394-an-unannotatable-map-names-another-binding	src/rust/block.rs	          ident: std::string::String::from(name),	          ident: std::string::String::from("map"),	1	-
+X394-an-unannotatable-map-names-another-binding	src/rust/block.rs	ident: std::string::String::from(name.text()),	ident: std::string::String::from("map"),	2	-
 X395-map-is-not-ambient	src/rust/scope.rs	    root.declare(ids[5], map.clone());	    let _ = &map;	1	-
 X396-the-map-constructs-an-object	src/rust/block.rs	      crate::domain::ts_module::expr::Expr::ident(constructor.name().clone()),	      crate::domain::ts_module::expr::Expr::ident(crate::domain::js_literal::js_ident::JsIdent::new("Object")?),	1	-
 X397-the-slot-checks-finite-not-integer	src/rust/block.rs	      crate::domain::ts_module::member_name::MemberName::new("isInteger")?,	      crate::domain::ts_module::member_name::MemberName::new("isFinite")?,	1	-
@@ -677,7 +677,7 @@ X679-arity-2-capture-lost	src/rust/block.rs	from_parts(arrow, free)	from_parts(a
 X680-binary-first-name	src/rust/block.rs	me.parameter::<A>(params[0])	me.parameter::<A>(params[1])	1	-
 X681-binary-second-name	src/rust/block.rs	me.parameter::<B>(params[1])	me.parameter::<B>(params[0])	1	-
 X682-binary-bindings-reversed	src/rust/block.rs	std::vec![first, second], value	std::vec![second, first], value	1	-
-X683-return-type-from-void	src/rust/block.rs	R::ts_type().ok_or_else	<crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type().ok_or_else	1	-
+X683-return-type-from-void	src/rust/block.rs	Return::ts_type().ok_or_else	<crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type().ok_or_else	1	-
 X684-unspellable-result-misnamed	src/rust/block.rs	String::from("return")	String::from("parameter")	1	-
 X685-unchecked-return	src/rust/block.rs	self.scope.check(value.refs())?;	self.scope.check(&[])?;	1	-
 X686-uncaptured-return	src/rust/block.rs	self.scope.record_used(value.refs());	self.scope.record_used(&[]);	1	-
@@ -772,7 +772,7 @@ X773-static-value-not-audited	src/domain/environment/audit.rs	expr(entry.value()
 X774-spread-source-not-audited	src/domain/environment/audit.rs	expr(source, environment, port, bound)	std::result::Result::Ok(())	1	-
 X775-computed-key-not-audited	src/domain/environment/audit.rs	expr(key, environment, port, bound)?;	let _ = key;	1	-
 X776-computed-value-not-audited	src/domain/environment/audit.rs	expr(value, environment, port, bound)	std::result::Result::Ok(())	10	-
-X777-update-misnames-unannotatable	src/rust/block.rs	ident: std::string::String::from(name)	ident: std::string::String::new()	2	-
+X777-update-misnames-unannotatable	src/rust/block.rs	ident: std::string::String::from(name.text())	ident: std::string::String::new()	2	-
 X778-update-forgets-base-scope	src/rust/block.rs	refs.extend_from_slice(base.refs());	let _ = base;	1	-
 X779-update-forgets-key-scope	src/rust/block.rs	refs.extend_from_slice(key.refs());	let _ = key;	1	-
 X780-update-forgets-value-scope	src/rust/block.rs	refs.extend_from_slice(value.refs());	let _ = value;	1	-
@@ -827,3 +827,59 @@ X825-sender-loses-its-capability	src/domain/environment/capability_members.rs	ca
 X826-union-loses-the-scalar	src/rust/value_or_array.rs	value.clone(),	crate::domain::ts_module::types::TsType::Null,	1	-
 X827-union-loses-the-array	src/rust/value_or_array.rs	crate::domain::ts_module::types::TsType::array(value),	value,	1	-
 X828-element-widening-is-lost	src/rust/value_or_array.rs	T::widens()	false	1	-
+# --- TW-11: typed async arrows, promise adoption and checked Unicode bindings.
+X829-value-arrow-loses-async	src/domain/ts_module/expr.rs	    Expr::AsyncValueArrow {	    Expr::ValueArrow {	1	-
+X830-async-callee-is-ungrouped	src/domain/ts_module/precedence.rs	Expr::AsyncValueArrow { .. } => Precedence::Assignment	Expr::AsyncValueArrow { .. } => Precedence::Primary	1	-
+X831-async-keyword-changed	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::Async);	writer.fixed("sync");	2	-
+X832-async-signature-glued	src/domain/ts_module/expr_printer.rs	writer.space();	();	3	-
+X833-sync-expression	src/rust/block.rs	if asynchronous {	if false {	1	-
+X834-sync-block	src/rust/block.rs	if asynchronous {	if false {	2	-
+X835-rename-async-parameter	src/rust/block.rs	me.parameter::<A>(param)?	me.parameter::<A>("other")?	3	-
+X836-omit-async-parameter	src/rust/block.rs	me.async_body(std::vec![binding],	me.async_body(std::vec![],	1	-
+X837-lose-unary-capture	src/rust/block.rs	from_parts(arrow, free)	from_parts(arrow, std::vec![])	4	-
+X838-lose-nullary-capture	src/rust/block.rs	from_parts(arrow, free)	from_parts(arrow, std::vec![])	5	-
+X839-lose-effect-capture	src/rust/block.rs	from_parts(arrow, free)	from_parts(arrow, std::vec![])	6	-
+X840-result-annotation-is-raw	src/rust/block.rs	finish_value_arrow::<crate::rust::promise::Promise<U::Value>>	finish_value_arrow::<U>	1	-
+X841-invent-nullary-parameter	src/rust/block.rs	me.async_body(std::vec![], body)	me.async_body(std::vec![crate::domain::ts_module::binding::Binding::untyped(crate::domain::js_literal::js_ident::JsIdent::new("extra")?)], body)	1	-
+X842-discard-effect-statements	src/rust/block.rs	Ok(inner.block.into_stmts())	Ok(std::vec![])	1	-
+X843-effect-returns-void	src/rust/block.rs	<crate::rust::promise::Promise<crate::rust::ts_void::TsVoid> as crate::rust::ty::Ty>::ts_type(	<crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type(	1	-
+X844-binding-skips-await	src/rust/async_block.rs	crate::domain::ts_module::expr::Expr::await_of(promise.expr().clone())	promise.expr().clone()	1	-
+X845-binding-drops-promise-read	src/rust/async_block.rs	promise.refs().to_vec()	std::vec![]	1	-
+X846-effect-skips-await	src/rust/async_block.rs	crate::domain::ts_module::expr::Expr::await_of(promise.expr().clone())	promise.expr().clone()	2	-
+X847-effect-drops-promise-read	src/rust/async_block.rs	promise.refs().to_vec()	std::vec![]	2	-
+X848-await-renames-binding	src/rust/async_block.rs	self.block.constant(name, &awaited)	self.block.constant("other", &awaited)	1	-
+X849-await-effect-omitted	src/rust/async_block.rs	self.block.run(&value)	Ok(())	1	-
+X850-add-nullary-argument	src/rust/fn0.rs	Expr::call(self.expr().clone(), std::vec![])	Expr::call(self.expr().clone(), std::vec![crate::domain::ts_module::expr::Expr::null()])	1	-
+X851-nullary-call-forgets-callee	src/rust/fn0.rs	self.refs().to_vec()	std::vec![]	1	-
+X852-unary-call-replaces-callee	src/rust/fn1.rs	self.expr().clone(),	crate::domain::ts_module::expr::Expr::null(),	1	-
+X853-unary-call-drops-argument	src/rust/fn1.rs	std::vec![arg.expr().clone()]	std::vec![]	1	-
+X854-unary-call-forgets-callee	src/rust/fn1.rs	[self.refs(), arg.refs()].concat()	arg.refs().to_vec()	1	-
+X855-unary-call-forgets-argument	src/rust/fn1.rs	[self.refs(), arg.refs()].concat()	self.refs().to_vec()	1	-
+X856-void-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	1	-
+X857-string-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	3	-
+X858-boolean-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	4	-
+X859-unknown-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	5	-
+X860-array-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	6	-
+X861-readonly-array-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	7	-
+X862-class-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	8	-
+X863-map-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	9	-
+X864-unwrap-only-once	src/rust/awaited.rs	type Value = T::Value;	type Value = T;	1	-
+X865-nullable-loses-alternative	src/rust/awaited.rs	type Value = crate::rust::nullable::Nullable<T::Value>;	type Value = T::Value;	1	-
+X866-or-undefined-loses-alternative	src/rust/awaited.rs	type Value = crate::rust::or_undefined::OrUndefined<T::Value>;	type Value = T::Value;	1	-
+X867-unicode-diagnostic-loses-spelling	src/rust/binding_name.rs	    self.as_str()	    "other"	1	-
+X868-name-diagnostic-loses-spelling	src/rust/binding_name.rs	    self.as_str()	    "other"	2	-
+X869-raw-name-changed	src/rust/binding_name.rs	self.as_ref()	"other"	1	-
+X870-raw-name-unchecked	src/rust/binding_name.rs	JsIdent::new(self.text())	JsIdent::new("other")	1	-
+X871-checked-unicode-reverts-to-ascii	src/rust/binding_name.rs	Ok(self.clone().into())	crate::domain::js_literal::js_ident::JsIdent::new(self.as_str()).map(Into::into)	1	-
+X872-checked-name-reverts-to-ascii	src/rust/binding_name.rs	Ok(self.clone())	crate::domain::js_literal::js_ident::JsIdent::new(self.as_str()).map(Into::into)	1	-
+X873-scope-refuses-checked-unicode	src/rust/scope.rs	let name = candidate.checked()?;	let name: crate::domain::js_literal::name::Name = crate::domain::js_literal::js_ident::JsIdent::new(candidate.text())?.into();	1	-
+X874-leaf-loses-unicode-spelling	src/domain/ts_module/pattern_printer.rs	writer.name(name)	writer.fixed("other")	1	-
+X875-rest-loses-unicode-spelling	src/domain/ts_module/pattern_printer.rs	writer.name(name)	writer.fixed("other")	2	-
+X876-unicode-words-fuse	src/domain/ts_module/script_writer.rs	unicode_ident::is_xid_continue(ch)	ch.is_ascii_alphanumeric() || ch == '_'	1	-
+X877-dollar-fuses-with-unicode	src/domain/ts_module/script_writer.rs	unicode_ident::is_xid_continue(ch) || ch == '$'	unicode_ident::is_xid_continue(ch)	1	-
+X878-loop-renames-its-item	src/domain/ts_module/stmt_printer.rs	writer.name(item);	writer.fixed("other");	1	-
+X879-catch-renames-its-parameter	src/domain/ts_module/stmt_printer.rs	writer.name(param);	writer.fixed("other");	1	-
+X880-model-omits-async-params	src/domain/ts_module/expr.rs	      params,	      params: vec![],	4	-
+X881-model-omits-async-result	src/domain/ts_module/expr.rs	      returns,	      returns: None,	4	-
+X882-model-replaces-async-body	src/domain/ts_module/expr.rs	value: std::boxed::Box::new(value),	value: std::boxed::Box::new(Expr::null()),	5	-
+X883-effect-swallows-refusal	src/rust/block.rs	      body(&mut inner)?;	      let _ = body(&mut inner);	2	-

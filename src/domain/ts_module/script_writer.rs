@@ -38,6 +38,7 @@
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `name`, which writes a `js_literal::name::Name` (a binding's or a read's) as its text.
 //! - 2026-11-18T19:40:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `declare_wrapper`, `wrapper_in_scope`, `note_sink` and `sinks_printed`, the state the Trusted Types prelude needs; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T22:27:14Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): separate adjacent Unicode identifier characters at token boundaries.
 
 /// The printer's output buffer and position.
 #[derive(Debug)]
@@ -277,9 +278,9 @@ fn needs_space(out: &str, next: char) -> bool {
   }
 }
 
-/// An identifier character as a generated name spells one (`JsIdent`'s ASCII set).
+/// An identifier character in either validated name form. Dollar is the extra ECMAScript continuation character.
 fn is_word_char(ch: char) -> bool {
-  ch.is_ascii_alphanumeric() || ch == '_' || ch == '$'
+  unicode_ident::is_xid_continue(ch) || ch == '$'
 }
 
 #[cfg(test)]
@@ -490,5 +491,14 @@ mod tests {
       writer.number(value);
       std::assert_eq!(writer.finish(), expected, "{value:?}");
     }
+  }
+
+  #[test]
+  fn unicode_name_boundaries_separate_words_and_untagged_templates() {
+    // Test: a non-ASCII letter, combining continuation, astral letter and dollar all delimit printed words.
+    // Justification: joining adjacent name characters merges tokens, and a name touching a backtick tags it.
+    std::assert_eq!(glued(&["π", "in", "𐐀"]), "π in 𐐀");
+    std::assert_eq!(glued(&["a\u{0305}", "`v`"]), "a\u{0305} `v`");
+    std::assert_eq!(glued(&["$", "π"]), "$ π");
   }
 }

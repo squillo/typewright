@@ -68,3 +68,5 @@ D62-forget-foreign-bind	tests/corpus/digest.rs	vars.push(binding);	let _ = bindi
 D63-ignore-classic-erasure	tests/corpus/digest.rs	    if typed {	    if true {	1	-
 D64-drop-foreign-read	tests/corpus/digest.rs	out.push_str(&format!("(name {})", name.as_str()));	out.push_str("(name other)");	1	-
 D65-skip-import-only-contract	tests/corpus/digest.rs	if html || !module.foreign_globals().is_empty() {	if html {	1	-
+# --- TW-11: typed async arrows, promise adoption and checked Unicode bindings.
+D66-value-arrow-drops-async	tests/corpus/digest.rs	"(asyncvaluearrow"	"(valuearrow"	1	-

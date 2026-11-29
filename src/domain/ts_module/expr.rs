@@ -56,6 +56,7 @@
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow`, an arrow whose body is the one value it returns, and `value_arrow`, each appended last.
 //! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): build named properties through the checked property constructor.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): add the expression-bodied async arrow.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -224,6 +225,15 @@ pub enum Expr<
   },
   /// A bare host read requiring a matching module declaration during audit.
   ForeignGlobal(crate::domain::js_literal::js_ident::JsIdent),
+  /// An async arrow that evaluates one expression and resolves to its value.
+  AsyncValueArrow {
+    /// The parameters, in order.
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding<V>>,
+    /// The return annotation, if any.
+    returns: std::option::Option<crate::domain::ts_module::types::TsType<V>>,
+    /// The value the arrow returns.
+    value: std::boxed::Box<Expr<V>>,
+  },
 }
 
 impl Expr {
@@ -677,6 +687,19 @@ impl Expr {
     value: Expr,
   ) -> Expr {
     Expr::ValueArrow {
+      params,
+      returns,
+      value: std::boxed::Box::new(value),
+    }
+  }
+
+  /// An async arrow whose body is one expression.
+  pub fn async_value_arrow(
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    returns: std::option::Option<crate::domain::ts_module::types::TsType>,
+    value: Expr,
+  ) -> Expr {
+    Expr::AsyncValueArrow {
       params,
       returns,
       value: std::boxed::Box::new(value),

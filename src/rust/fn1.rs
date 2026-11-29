@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-11-22T22:10:42Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.
+//! - 2026-11-28T22:15:44Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): call a unary function with its exact parameter type.
 
 /// A function of one parameter of type `A`, returning `R`.
 #[derive(Debug)]
@@ -20,6 +21,19 @@ impl<A: crate::rust::ty::Ty, R: crate::rust::ty::Ty> crate::rust::ty::Ty for Fn1
 }
 
 impl<A: crate::rust::ty::Ty, R: crate::rust::ty::Ty> crate::rust::non_null::NonNull for Fn1<A, R> {}
+
+impl<'s, A: crate::rust::ty::Ty, R: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, Fn1<A, R>> {
+  /// Calls the function with its declared argument and preserves both sets of reads.
+  pub fn call1(&self, arg: &crate::rust::ex::Ex<'s, A>) -> crate::rust::ex::Ex<'s, R> {
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::call(
+        self.expr().clone(),
+        std::vec![arg.expr().clone()],
+      ),
+      [self.refs(), arg.refs()].concat(),
+    )
+  }
+}
 
 #[cfg(test)]
 mod tests {

@@ -7,21 +7,25 @@
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): carry the validated name through reads and narrowing.
 
 /// One use of a declaration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeclRef {
   id: crate::rust::decl_id::DeclId,
-  name: crate::domain::js_literal::js_ident::JsIdent,
+  name: crate::domain::js_literal::name::Name,
 }
 
 impl DeclRef {
   /// A use of the declaration `id`, printed as `name`.
   pub(crate) fn new(
     id: crate::rust::decl_id::DeclId,
-    name: crate::domain::js_literal::js_ident::JsIdent,
+    name: impl Into<crate::domain::js_literal::name::Name>,
   ) -> DeclRef {
-    DeclRef { id, name }
+    DeclRef {
+      id,
+      name: name.into(),
+    }
   }
 
   /// The declaration used.
@@ -30,7 +34,7 @@ impl DeclRef {
   }
 
   /// The printed name.
-  pub(crate) fn name(&self) -> &crate::domain::js_literal::js_ident::JsIdent {
+  pub(crate) fn name(&self) -> &crate::domain::js_literal::name::Name {
     &self.name
   }
 }

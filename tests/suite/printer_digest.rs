@@ -55,6 +55,9 @@
 //! - 2026-11-28T20:40:46Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): a test that a value arrow digests as `(valuearrow ...)`, appended last.
 //! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): pin the switch tree of a match.
 //! - 2026-11-28T21:05:33Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): pin and emit all four forms in a projected class.
+//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): convert the ASCII fixture names at widened pattern positions.
+//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
+//! - 2026-11-29T00:09:27Z @AI(PRD-875-EXT TW-11 take-in, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): the L8 pattern leaves convert their checked identifier `.into()` a `Name`, the binding type of pattern leaves and rests since the Unicode binding landing.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -890,14 +893,14 @@ fn throw_try_the_loops_and_the_jumps_digest_with_their_own_words() -> Result<(),
     block: vec![Stmt::Throw(name("a")?)],
     rest: typewright::domain::ts_module::try_rest::TryRest::CatchFinally(
       typewright::domain::ts_module::try_rest::CatchClause {
-        param: Some(id("e")?),
+        param: Some(id("e")?.into()),
         body: vec![Stmt::Return(None)],
       },
       vec![Stmt::Expression(name("b")?)],
     ),
   };
   let each = Stmt::ForOf {
-    item: id("x")?,
+    item: id("x")?.into(),
     iterable: name("xs")?,
     body: vec![Stmt::Continue],
   };
@@ -1221,18 +1224,18 @@ fn a_destructuring_digests_each_place_in_order() -> Result<(), Failure> {
     properties: vec![
       typewright::domain::ts_module::pattern_property::PatternProperty {
         key: typewright::domain::ts_module::member_name::MemberName::new("a")?,
-        value: Pattern::Name(id("b")?),
+        value: Pattern::Name(id("b")?.into()),
         default: Some(Expr::number(1.0)),
       },
     ],
-    rest: Some(id("c")?),
+    rest: Some(id("c")?.into()),
   })?;
   let array = typewright::domain::ts_module::destructuring::Destructuring::new(Pattern::Array {
     elements: vec![
       None,
       Some(
         typewright::domain::ts_module::pattern_element::PatternElement {
-          value: Pattern::Name(id("e")?),
+          value: Pattern::Name(id("e")?.into()),
           default: None,
         },
       ),
@@ -2412,7 +2415,7 @@ fn a_layout_takes_its_children_from_props_and_renders_them_after_a_child_compone
         properties: vec![
           typewright::domain::ts_module::pattern_property::PatternProperty {
             key: typewright::domain::ts_module::member_name::MemberName::new("children")?,
-            value: Pattern::Name(id("children")?),
+            value: Pattern::Name(id("children")?.into()),
             default: None,
           },
         ],
@@ -2561,7 +2564,7 @@ fn l8_properties_nested_rest_and_static_blocks_round_trip() -> Result<(), Failur
         key: typewright::domain::ts_module::member_name::MemberName::new("a")?,
         value: Pattern::Object {
           properties: vec![],
-          rest: Some(id("r")?),
+          rest: Some(id("r")?.into()),
         },
         default: None,
       },

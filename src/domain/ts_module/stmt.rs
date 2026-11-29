@@ -29,6 +29,7 @@
 //! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `CrossingFunction { environment, function }`, appended last.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): doc only: `HtmlSink`'s list of APIs loses `document.write`, whose sink write is deleted.
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): add a match whose selected arm always exits.
+//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): store the checked lexical binding in the control statement.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -88,7 +89,7 @@ pub enum Stmt<
   /// allows none there.
   ForOf {
     /// The name bound to each value.
-    item: crate::domain::js_literal::js_ident::JsIdent,
+    item: crate::domain::js_literal::name::Name,
     /// The iterable.
     iterable: crate::domain::ts_module::expr::Expr<V>,
     /// The loop body.
