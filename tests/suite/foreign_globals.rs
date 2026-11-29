@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-28T21:09:51Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Projection, corpus, environment and scope tests.
 //! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): two tests appended last: a pinned digest prints `integrity` and `crossOrigin` before `src` (corpus pair `foreign_script_integrity`), and a malformed digest fails before emission.
+//! - 2026-11-29T17:30:17Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Pin the added function arities, argument scope and environment checks.
 
 type Failure = Box<dyn std::error::Error>;
 type Env = typewright::domain::environment::target_environment::Environment;
@@ -572,4 +573,98 @@ fn a_malformed_digest_fails_before_emission() -> Result<(), Failure> {
       .contains("['https://scripts.example/v1/sdk.js'].includes(url)")
   );
   Ok(())
+}
+
+#[test]
+fn foreign_calls_print_the_declared_parameters_and_results() -> Result<(), Failure> {
+  // Test: nest the zero-, two- and three-argument calls and audit the printed pair for its page.
+  // Justification: each result feeds a typed position and the oracle sees the exact parameter order and erasure.
+  type Bool = typewright::rust::ts_boolean::TsBoolean;
+  type Void = typewright::rust::ts_void::TsVoid;
+  let start = Global::<typewright::rust::fn0::Fn0<Number>>::function0("widgetStart", &[Env::Page])?;
+  let check = Global::<typewright::rust::fn2::Fn2<Text, Number, Bool>>::function2(
+    "widgetCheck",
+    &[Env::Page],
+  )?;
+  let setup = Global::<typewright::rust::fn3::Fn3<Number, Bool, Text, Void>>::function3(
+    "widgetSetup",
+    &[Env::Page],
+  )?;
+  let module = Script::iife(KIND, STYLE, |b| {
+    let start = b.foreign_call0(&start)?;
+    let size = b.constant("size", &start)?;
+    let ready = b.foreign_call2(&check, &b.string("ready"), &size)?;
+    let setup = b.foreign_call3(&setup, &size, &ready, &b.string("install"))?;
+    b.run(&setup)
+  })?;
+  let port = typewright::adapters::chromium_scripting::ChromiumScripting;
+  let (ts, js) =
+    crate::corpus_environment::emit_for_environment("foreign_arities", &module, Env::Page, &port)?;
+  let body = "(function () {\n  const size = widgetStart();\n  widgetSetup(size, widgetCheck('ready', size), 'install');\n})();\n";
+  assert_eq!(std::fs::read_to_string(js)?, body);
+  assert_eq!(
+    std::fs::read_to_string(ts)?,
+    format!(
+      "declare var widgetStart: () => number;\ndeclare var widgetCheck: (a: string, b: number) => boolean;\ndeclare var widgetSetup: (a: number, b: boolean, c: string) => void;\n{body}"
+    )
+  );
+  Ok(())
+}
+
+#[test]
+fn each_foreign_argument_keeps_its_own_reads() -> Result<(), Failure> {
+  // Test: let one closed binding reach each argument position while the other arguments are literals.
+  // Justification: a call that drops just one argument's reads would admit a use outside its lexical scope.
+  let pair = Global::<typewright::rust::fn2::Fn2<Number, Number, Number>>::function2(
+    "widgetPair",
+    &[Env::Page],
+  )?;
+  let triple = Global::<typewright::rust::fn3::Fn3<Number, Number, Number, Number>>::function3(
+    "widgetTriple",
+    &[Env::Page],
+  )?;
+  for arity in [2, 3] {
+    for closed in 0..arity {
+      let refused = Script::iife(KIND, STYLE, |b| {
+        let mut escaped = None;
+        b.if_(&b.boolean(true), |b| {
+          escaped = Some(b.constant("local", &b.number(1.0))?);
+          Ok(())
+        })?;
+        let local = escaped.unwrap();
+        let literal = b.number(0.0);
+        let arg = |pos| if pos == closed { &*local } else { &literal };
+        let call = if arity == 2 {
+          b.foreign_call2(&pair, arg(0), arg(1))?
+        } else {
+          b.foreign_call3(&triple, arg(0), arg(1), arg(2))?
+        };
+        b.run(&call)
+      });
+      assert!(
+        matches!(refused, Err(typewright::error::build_error::BuildError::OutOfScope { ident }) if ident == "local")
+      );
+    }
+  }
+  Ok(())
+}
+
+#[test]
+fn foreign_signatures_check_types_in_every_advertised_environment() {
+  // Test: place a page-only type in the result or a later parameter and include a worker in the contract.
+  // Justification: a function available in several environments must have a usable signature in all of them.
+  type Video = typewright::rust::html_video_element::HtmlVideoElement;
+  let places = &[Env::Page, Env::Worker];
+  for result in [
+    Global::<typewright::rust::fn0::Fn0<Video>>::function0("Widget", places).map(drop),
+    Global::<typewright::rust::fn2::Fn2<Text, Video, Number>>::function2("Widget", places)
+      .map(drop),
+    Global::<typewright::rust::fn3::Fn3<Text, Number, Video, Number>>::function3("Widget", places)
+      .map(drop),
+  ] {
+    assert!(matches!(
+      result,
+      Err(typewright::error::build_error::BuildError::ForeignAnnotation { .. })
+    ));
+  }
 }

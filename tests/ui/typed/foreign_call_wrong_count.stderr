@@ -1,0 +1,15 @@
+error[E0061]: this method takes 3 arguments but 2 arguments were supplied
+  --> tests/ui/typed/foreign_call_wrong_count.rs:15:13
+   |
+15 |   let _ = b.foreign_call2(host, &b.number(1.0));
+   |             ^^^^^^^^^^^^^---------------------- argument #3 of type `&Ex<'_, TsNumber>` is missing
+   |
+note: method defined here
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_call2<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, T: crate::rust::ty::Ty>(
+   |          ^^^^^^^^^^^^^
+help: provide the argument
+   |
+15 |   let _ = b.foreign_call2(host, &b.number(1.0), /* &Ex<'_, TsNumber> */);
+   |                                               +++++++++++++++++++++++++

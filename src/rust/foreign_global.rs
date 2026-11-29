@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Typed value and unary function contracts.
+//! - 2026-11-29T17:31:17Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Derive nullary, binary and ternary host signatures from their markers.
 
 /// A host contract. Only constructors that derive the TypeScript annotation can mint a typed handle.
 #[derive(Debug)]
@@ -49,6 +50,27 @@ impl<T: crate::rust::ty::Ty> ForeignGlobal<T> {
       marker: std::marker::PhantomData,
     })
   }
+
+  fn declare_function<R: crate::rust::ty::Ty>(
+    name: &str,
+    environments: &[crate::domain::environment::target_environment::Environment],
+    parameters: impl std::iter::IntoIterator<
+      Item = (&'static str, crate::domain::ts_module::types::TsType),
+    >,
+  ) -> std::result::Result<Self, crate::error::build_error::BuildError> {
+    let params = parameters
+      .into_iter()
+      .map(|(label, ty)| {
+        (
+          crate::domain::js_literal::js_ident::JsIdent::fixed(label),
+          ty,
+        )
+      })
+      .collect();
+    let signature =
+      crate::domain::ts_module::types::TsType::function(params, Self::annotation::<R>(name)?);
+    Self::new(name, signature, environments)
+  }
 }
 
 impl<A: crate::rust::ty::Ty, R: crate::rust::ty::Ty> ForeignGlobal<crate::rust::fn1::Fn1<A, R>> {
@@ -67,6 +89,55 @@ impl<A: crate::rust::ty::Ty, R: crate::rust::ty::Ty> ForeignGlobal<crate::rust::
         returns: std::boxed::Box::new(Self::annotation::<R>(name)?),
       },
       environments,
+    )
+  }
+}
+
+impl<R: crate::rust::ty::Ty> ForeignGlobal<crate::rust::fn0::Fn0<R>> {
+  /// Declares a host function of no arguments with the given result type.
+  pub fn function0(
+    name: &str,
+    environments: &[crate::domain::environment::target_environment::Environment],
+  ) -> std::result::Result<Self, crate::error::build_error::BuildError> {
+    Self::declare_function::<R>(name, environments, [])
+  }
+}
+
+impl<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, R: crate::rust::ty::Ty>
+  ForeignGlobal<crate::rust::fn2::Fn2<A, B, R>>
+{
+  /// Declares a host function of two arguments with the given result type.
+  pub fn function2(
+    name: &str,
+    environments: &[crate::domain::environment::target_environment::Environment],
+  ) -> std::result::Result<Self, crate::error::build_error::BuildError> {
+    Self::declare_function::<R>(
+      name,
+      environments,
+      [
+        ("a", Self::annotation::<A>(name)?),
+        ("b", Self::annotation::<B>(name)?),
+      ],
+    )
+  }
+}
+
+impl<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, C: crate::rust::ty::Ty, R: crate::rust::ty::Ty>
+  ForeignGlobal<crate::rust::fn3::Fn3<A, B, C, R>>
+{
+  /// Declares a host function of three arguments with the given result type.
+  pub fn function3(
+    name: &str,
+    environments: &[crate::domain::environment::target_environment::Environment],
+  ) -> std::result::Result<Self, crate::error::build_error::BuildError> {
+    Self::declare_function::<R>(
+      name,
+      environments,
+      [
+        ("a", Self::annotation::<A>(name)?),
+        ("b", Self::annotation::<B>(name)?),
+        ("c", Self::annotation::<C>(name)?),
+      ],
     )
   }
 }

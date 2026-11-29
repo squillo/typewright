@@ -911,3 +911,25 @@ X904-boolean-union-loses-boolean	src/rust/value_or_boolean.rs	crate::domain::ts_
 X905-dictionary-widening-is-lost	src/rust/value_or_boolean.rs	T::widens()	false	1	-
 X906-css-union-loses-number	src/rust/number_or_css_numeric_value.rs	crate::domain::ts_module::types::TsType::Number,	crate::domain::ts_module::types::TsType::String,	1	-
 X907-css-union-loses-numeric-class	src/rust/number_or_css_numeric_value.rs	crate::rust::dom::css::css_numeric_value::CssNumericValue as crate::rust::ty::Ty	crate::rust::dom::css::css_style_value::CssStyleValue as crate::rust::ty::Ty	1	-
+# --- Foreign function arity: typed declarations, calls and every argument read.
+X908-parameter-label	src/rust/foreign_global.rs	JsIdent::fixed(label)	JsIdent::fixed("x")	1	-
+X909-parameter-order	src/rust/foreign_global.rs	::function(params, Self::annotation::<R>(name)?)	::function({ let mut reversed: std::vec::Vec<_> = params; reversed.reverse(); reversed }, Self::annotation::<R>(name)?)	1	-
+X910-result-type	src/rust/foreign_global.rs	Self::annotation::<R>(name)?	crate::domain::ts_module::types::TsType::Null	1	-
+X911-contract-name	src/rust/foreign_global.rs	Self::new(name, signature, environments)	Self::new("Widget", signature, environments)	1	-
+X912-contract-environment	src/rust/foreign_global.rs	Self::new(name, signature, environments)	Self::new(name, signature, &[crate::domain::environment::target_environment::Environment::Page])	1	-
+X913-nullary-declaration	src/rust/foreign_global.rs	Self::declare_function::<R>(name, environments, [])	Self::declare_function::<R>(name, environments, [("a", crate::domain::ts_module::types::TsType::Number)])	1	-
+X914-2-parameter-a	src/rust/foreign_global.rs	("a", Self::annotation::<A>(name)?)	("a", Self::annotation::<B>(name)?)	1	-
+X915-2-parameter-b	src/rust/foreign_global.rs	("b", Self::annotation::<B>(name)?)	("b", Self::annotation::<A>(name)?)	1	-
+X916-3-parameter-a	src/rust/foreign_global.rs	("a", Self::annotation::<A>(name)?)	("a", Self::annotation::<B>(name)?)	2	-
+X917-3-parameter-b	src/rust/foreign_global.rs	("b", Self::annotation::<B>(name)?)	("b", Self::annotation::<C>(name)?)	2	-
+X918-3-parameter-c	src/rust/foreign_global.rs	("c", Self::annotation::<C>(name)?)	("c", Self::annotation::<A>(name)?)	1	-
+X919-nullary-call	src/rust/block.rs	Ok(self.foreign_read(global)?.call0())	Ok(crate::rust::ex::Ex::from_parts(self.foreign_read(global)?.expr().clone(), std::vec![]))	1	-
+X920-2-callee	src/rust/block.rs	callee.expr().clone(),	crate::domain::ts_module::expr::Expr::undefined(),	3	-
+X921-2-call-order	src/rust/block.rs	std::vec![a.expr().clone(), b.expr().clone()]	std::vec![b.expr().clone(), b.expr().clone()]	1	-
+X922-2-reads-a	src/rust/block.rs	[a.refs(), b.refs()].concat()	[b.refs()].concat()	1	-
+X923-2-reads-b	src/rust/block.rs	[a.refs(), b.refs()].concat()	[a.refs()].concat()	1	-
+X924-3-callee	src/rust/block.rs	callee.expr().clone(),	crate::domain::ts_module::expr::Expr::undefined(),	4	-
+X925-3-call-order	src/rust/block.rs	std::vec![a.expr().clone(), b.expr().clone(), c.expr().clone()]	std::vec![b.expr().clone(), b.expr().clone(), c.expr().clone()]	1	-
+X926-3-reads-a	src/rust/block.rs	[a.refs(), b.refs(), c.refs()].concat()	[b.refs(), c.refs()].concat()	1	-
+X927-3-reads-b	src/rust/block.rs	[a.refs(), b.refs(), c.refs()].concat()	[a.refs(), c.refs()].concat()	1	-
+X928-3-reads-c	src/rust/block.rs	[a.refs(), b.refs(), c.refs()].concat()	[a.refs(), b.refs()].concat()	1	-

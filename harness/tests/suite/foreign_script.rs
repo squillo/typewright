@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-28T21:11:18Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Execute the loader, its URL rule and a supplied global.
 //! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): a test appended last: a pinned digest and CORS reach the attached script element.
+//! - 2026-11-29T17:31:47Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Execute nullary and ternary foreign functions installed by the host.
 
 type Failure = Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -215,6 +216,73 @@ fn a_pinned_digest_reaches_the_attached_script_with_cors() -> Result<(), Failure
       serde_json::json!("anonymous"),
       serde_json::json!(<Pinned as typewright::rust::script_url::ScriptUrl>::URL),
     ]
+  );
+  Ok(())
+}
+
+#[test]
+fn a_nullary_host_result_reaches_the_middle_of_a_ternary_call() -> Result<(), Failure> {
+  // Test: the host returns a number from widgetStart and records the arguments received by widgetSetup.
+  // Justification: Boa observes both the result crossing back into the script and the order of the three values.
+  type Global<T> = typewright::rust::foreign_global::ForeignGlobal<T>;
+  type Number = typewright::rust::ts_number::TsNumber;
+  type Setup = typewright::rust::fn3::Fn3<
+    typewright::rust::ts_string::TsString,
+    Number,
+    typewright::rust::ts_boolean::TsBoolean,
+    typewright::rust::ts_void::TsVoid,
+  >;
+  type Ty = typewright::domain::ts_module::types::TsType;
+  let page = &[typewright::domain::environment::target_environment::Environment::Page];
+  let start = Global::<typewright::rust::fn0::Fn0<Number>>::function0("widgetStart", page)?;
+  let setup = Global::<Setup>::function3("widgetSetup", page)?;
+  let script = typewright::rust::script::Script::iife(KIND, STYLE, |b| {
+    let size = b.foreign_call0(&start)?;
+    let call = b.foreign_call3(&setup, &b.string("ready"), &size, &b.boolean(true))?;
+    b.run(&call)
+  })?;
+  let param = |name, ty| -> Result<_, Failure> {
+    Ok(typewright::domain::ts_module::binding::Binding::typed(
+      crate::common::ident(name)?,
+      ty,
+    ))
+  };
+  let host = Module::iife(
+    KIND,
+    STYLE,
+    vec![
+      crate::common::set_global(
+        "widgetStart",
+        Expr::value_arrow(vec![], Some(Ty::Number), Expr::number(17.0)),
+      )?,
+      crate::common::set_global(
+        "widgetSetup",
+        Expr::arrow(
+          vec![
+            param("label", Ty::String)?,
+            param("size", Ty::Number)?,
+            param("ready", Ty::Boolean)?,
+          ],
+          Some(Ty::Void),
+          vec![crate::common::set_global(
+            "observed",
+            Expr::array(vec![
+              crate::common::name("label")?,
+              crate::common::name("size")?,
+              crate::common::name("ready")?,
+            ]),
+          )?],
+        ),
+      )?,
+    ],
+  );
+  let session = Session::module(&script)
+    .prelude(&host)
+    .read("observed")
+    .build()?;
+  assert_eq!(
+    typewright_boa::kit::read_values::read_values(&session)?,
+    vec![serde_json::json!(["ready", 17, true])]
   );
   Ok(())
 }
