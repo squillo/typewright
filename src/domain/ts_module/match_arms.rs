@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): NEW.
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arm of `reaches` is deleted (with row X728), and so are the three `Switch` checks of `loops_and_switches_consume_their_own_breaks`; its loop and nested-match checks stay.
+//! - 2026-11-29T02:57:46Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): a last test pins a nested match whose fallback finishes, the case only the deleted `Switch` checks covered (row X749 survived the VM judge without it).
 
 /// Ordered cases and an optional final fallback. Each body has its own scope.
 #[derive(Debug, Clone, PartialEq)]
@@ -299,6 +300,38 @@ mod tests {
         }]
         .as_slice()
       )
+    );
+  }
+
+  #[test]
+  fn a_nested_match_whose_fallback_finishes_lets_its_arm_finish() {
+    // Test: a nested match whose one case returns and whose fallback finishes can finish, so the outer arm gets
+    // its break; a nested match with no cases and no fallback finishes too. With every arm leaving, it cannot.
+    // Justification: the nested fallback gets its own break, which leaves only the nested match; a check that
+    // looked only at the cases would let the outer arm fall into the next one.
+    let done = || Stmt::Return(None);
+    let case = |body| crate::domain::ts_module::switch_case::SwitchCase {
+      test: Expr::string("a"),
+      body,
+    };
+    let nested = |cases, fallback| Stmt::Match {
+      subject: Expr::string("m"),
+      arms: Arms::new(cases, fallback),
+    };
+    check(
+      std::vec![nested(
+        std::vec![case(std::vec![done()])],
+        Some(std::vec![])
+      )],
+      true,
+    );
+    check(std::vec![nested(std::vec![], None)], true);
+    check(
+      std::vec![nested(
+        std::vec![case(std::vec![done()])],
+        Some(std::vec![done()])
+      )],
+      false,
     );
   }
 }
