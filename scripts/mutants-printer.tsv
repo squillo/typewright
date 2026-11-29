@@ -1025,3 +1025,7 @@ X1011-lose-boolean-dictionary-entry	src/rust/non_callable.rs	impl<T: crate::rust
 X1012-lose-data-entry	src/rust/awaited.rs	impl crate::rust::non_callable::NonCallable for $ty {}	#[cfg(any())] impl crate::rust::non_callable::NonCallable for $ty {}	1	-
 X1013-readonly-widens-by-container	src/rust/array_of.rs	if <A::Item as crate::rust::ty::Ty>::widens()	if A::widens()	1	-
 X1014-readonly-cast-as-mutable	src/rust/array_of.rs	A::ts_type().ok_or_else	<crate::rust::ts_array::TsArray<A::Item> as crate::rust::ty::Ty>::ts_type().ok_or_else	1	-
+# --- TW-7 string or URL: exact arms, feature placement and destination exclusions.
+X1015-annotation-string	src/rust/string_or_url.rs	crate::domain::ts_module::types::TsType::String,	crate::domain::ts_module::types::TsType::Number,	1	-
+X1016-annotation-url	src/rust/string_or_url.rs	<crate::rust::dom::net::url::Url as crate::rust::ty::Ty>	<crate::rust::ts_boolean::TsBoolean as crate::rust::ty::Ty>	1	-
+X1017-nullable-string-enters-required-union	src/rust/string_or_url.rs	impl<T: crate::rust::extends::Extends<crate::rust::ts_string::TsString>>	impl<T: crate::rust::assignable::Assignable<crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>>	1	-

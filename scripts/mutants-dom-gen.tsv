@@ -1050,7 +1050,7 @@ DG1071-number-pair-drops-third-arm	dom-gen/src/map_type.rs	crate::lib_type::LibT
 DG1072-boolean-pair-drops-third-arm	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Boolean),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Boolean), ..	1	-
 DG1073-number-pair-admits-unknown	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	_,	1	-
 DG1074-boolean-pair-admits-unknown	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	_,	2	-
-DG1075-all-owners-claim-primitive-unions	dom-gen/src/area_files.rs	if text.contains("crate::rust::string_or_") {	if true {	1	-
+DG1075-all-owners-claim-primitive-unions	dom-gen/src/area_files.rs	text.contains("crate::rust::string_or_boolean::")	true	1	-
 DG1076-owner-loses-union-date	dom-gen/src/area_files.rs	+ primitive_union_line(&all) +	+ "" +	1	-
 DG1077-area-loses-union-date	dom-gen/src/area_files.rs	+ primitive_union_line(eponym_whole)	+ ""	1	-
 DG1078-prelude-loses-union-date	dom-gen/src/render_prelude.rs	the new mixed primitive member traits, re-exported.	the earlier member traits, re-exported.	1	-
@@ -1095,3 +1095,23 @@ DG1114-include-key-maps	dom-gen/src/area_files.rs	!dom.constructors.contains_key
 DG1115-wrong-feature	dom-gen/src/area_files.rs	dom-{area}\")]\nsettled_data!	dom-core\")]\nsettled_data!	1	-
 DG1116-lose-marker-separator	dom-gen/src/area_files.rs	data.join(",\n  ")	data.join("\n  ")	1	-
 DG1117-missing-generated-table	dom-gen/src/area_files.rs	String::from("src/rust/dom_settled.rs"),	String::from("src/rust/other_settled.rs"),	1	-
+# --- TW-7 string or URL: exact arms, feature placement and destination exclusions.
+DG1118-wrong-scalar	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number),	3	-
+DG1119-other-object	dom-gen/src/map_type.rs	name == "URL" && arguments.is_empty()	name == "Request" && arguments.is_empty()	1	-
+DG1120-applied-url	dom-gen/src/map_type.rs	name == "URL" && arguments.is_empty()	name == "URL"	1	-
+DG1121-third-arm	dom-gen/src/map_type.rs	] if name == "URL"	..] if name == "URL"	1	-
+DG1122-missing-marker	dom-gen/src/map_type.rs	let (_, area) = places.get(name)?;	let area = places.get(name).and_then(|(_, area)| area.clone());	2	-
+DG1123-missing-feature	dom-gen/src/map_type.rs	areas: area.iter().cloned().collect(),	areas: std::collections::BTreeSet::new(),	3	-
+DG1124-wrong-marker	dom-gen/src/map_type.rs	primitive("string_or_url", "StringOrUrl")	primitive("ts_string", "TsString")	1	-
+DG1125-number-history	dom-gen/src/area_files.rs	|| text.contains("crate::rust::string_or_number::")	|| false	1	-
+DG1126-boolean-history	dom-gen/src/area_files.rs	if text.contains("crate::rust::string_or_boolean::")	if false	1	-
+DG1127-spurious-url-history	dom-gen/src/area_files.rs	if text.contains("crate::rust::string_or_url::StringOrUrl")	if true	1	-
+DG1128-ordinary-owner-history	dom-gen/src/area_files.rs	+ url_union_line(&all) +	+ "" +	1	-
+DG1129-area-owner-history	dom-gen/src/area_files.rs	+ url_union_line(eponym_whole)	+ ""	1	-
+DG1130-missing-url-edge	dom-gen/src/area_files.rs	else if *name == "URL"	else if false	1	-
+DG1131-wrong-url-edge	dom-gen/src/area_files.rs	Extends<crate::rust::string_or_url::StringOrUrl> for {rust}	Extends<crate::rust::string_or_url::StringOrUrl> for crate::rust::ts_number::TsNumber	1	-
+DG1132-history-push-exclusion	dom-gen/exclusions.toml	member = "pushState"	member = "back"	1	-
+DG1133-history-replace-exclusion	dom-gen/exclusions.toml	member = "replaceState"	member = "forward"	1	-
+DG1134-precommit-exclusion	dom-gen/exclusions.toml	member = "redirect"	member = "addHandler"	1	-
+DG1135-protocol-exclusion	dom-gen/exclusions.toml	member = "registerProtocolHandler"	member = "registerHandler"	1	-
+DG1136-response-exclusion	dom-gen/exclusions.toml	member = "redirect"	member = "error"	2	-

@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): its string or URL members, generated.
 
 /// The DOM's `Navigator`.
 #[derive(Debug)]
@@ -231,6 +232,15 @@ pub trait NavigatorMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.sendBeacon(url)` (lib.dom.d.ts line 25892); it does not take `data?` yet.
+  #[cfg(feature = "dom-net")]
+  fn send_beacon<A0: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>>(
+    &self,
+    url: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.share(data?)` (lib.dom.d.ts line 25899).
   fn share<
     O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::window::share_data::ShareData>,
@@ -396,6 +406,18 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::window::navigator::N
       &[],
       [crate::rust::optional_parts::OptionalParts::parts(options)],
     )
+  }
+  #[cfg(feature = "dom-net")]
+  fn send_beacon<
+    A0: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+  >(
+    &self,
+    url: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("sendBeacon", std::vec![url.expr().clone()], url.refs())
   }
   fn share<
     O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::dom::window::share_data::ShareData>,

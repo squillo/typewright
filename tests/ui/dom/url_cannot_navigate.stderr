@@ -1,0 +1,5 @@
+error[E0576]: cannot find method or associated constant `assign` in trait `typewright::rust::dom::window::location::LocationMembers`
+  --> tests/ui/dom/url_cannot_navigate.rs:12:76
+   |
+12 |   let _ = <_ as typewright::rust::dom::window::location::LocationMembers>::assign(location, url);
+   |                                                                            ^^^^^^ not found in `typewright::rust::dom::window::location::LocationMembers`

@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
+//! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): its string or URL members, generated.
 
 /// The DOM's `URL`.
 #[derive(Debug)]
@@ -468,6 +469,44 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::url::Url>> UrlM
 
 // The statics of `URL`, read off its class (`Block::class_of`).
 impl<'s> crate::rust::ex::Ex<'s, crate::rust::class_of::ClassOf<crate::rust::dom::net::url::Url>> {
+  /// `self.canParse(url, base?)` (lib.dom.d.ts line 37404).
+  pub fn can_parse<
+    A0: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::string_or_url::StringOrUrl>,
+  >(
+    &self,
+    url: &crate::rust::ex::Ex<'s, A0>,
+    base: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "canParse",
+      std::vec![url.expr().clone()],
+      url.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(base)],
+    )
+  }
+  /// `self.parse(url, base?)` (lib.dom.d.ts line 37416).
+  pub fn parse<
+    A0: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+    O0: crate::rust::optional_arg::OptionalArg<'s, crate::rust::string_or_url::StringOrUrl>,
+  >(
+    &self,
+    url: &crate::rust::ex::Ex<'s, A0>,
+    base: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::dom::net::url::Url>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "parse",
+      std::vec![url.expr().clone()],
+      url.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(base)],
+    )
+  }
   /// `self.revokeObjectURL(url)` (lib.dom.d.ts line 37422).
   pub fn revoke_object_url<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
@@ -481,3 +520,6 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::class_of::ClassOf<crate::rust::dom
     self.call_method("revokeObjectURL", std::vec![url.expr().clone()], url.refs())
   }
 }
+
+#[diagnostic::do_not_recommend]
+impl crate::rust::extends::Extends<crate::rust::string_or_url::StringOrUrl> for Url {}

@@ -11,6 +11,7 @@
 //! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): the check also reads the vendored lib.webworker.d.ts (`lib_dom` takes the file's name), so the ten hand variants' `in_worker` are facts: the first test's 140 facts and 118 agreeing are 150 and 128, as "Re-pin both" permits; a test, appended last, breaks an `in_worker` answer.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): a test, appended last: the HTML-sink entries of `exclusions.toml` name exactly the core's `HTML_SINK_NAMES`, read from `../src`, and a break on either side, made in memory, is refused.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the hand sources and the core's HTML-sink names (the security landing's test) are read from `crate_root::crate_root()`; no expected value changed.
+//! - 2026-11-29T18:17:35Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): pin destination exclusions independently of other unmapped parameters.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -424,4 +425,43 @@ fn the_html_sinks_the_exclusion_table_lists_are_the_names_the_core_refuses() {
   std::assert!(
     typewright_dom_gen::check_sink_names::check_sink_names(&dropped, &table(&exclusions)).is_err()
   );
+}
+
+#[test]
+fn the_url_destinations_stay_excluded_when_their_parameter_maps()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: read the validated production table and check each URL destination by owner and operation.
+  // Justification: later support for other parameters or overloads must preserve the same boundary for both arms.
+  let dom = lib_dom("lib.dom.d.ts");
+  let text = std::fs::read_to_string(
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("exclusions.toml"),
+  )?;
+  let table = typewright_dom_gen::read_exclusions::read_exclusions(&text, &dom)?;
+  for (entries, owner, member) in [
+    (&table.write, "Location", "href"),
+    (&table.call, "Location", "assign"),
+    (&table.call, "Location", "replace"),
+    (&table.call, "Window", "open"),
+    (&table.call, "Document", "open"),
+    (&table.call, "Navigation", "navigate"),
+    (&table.call, "ServiceWorkerContainer", "register"),
+    (&table.call, "Worklet", "addModule"),
+    (&table.call, "History", "pushState"),
+    (&table.call, "History", "replaceState"),
+    (&table.call, "NavigationPrecommitController", "redirect"),
+    (
+      &table.call,
+      "NavigatorContentUtils",
+      "registerProtocolHandler",
+    ),
+    (&table.statics, "Response", "redirect"),
+  ] {
+    std::assert!(
+      entries
+        .iter()
+        .any(|entry| entry.owner == owner && entry.member == member),
+      "{owner}.{member}"
+    );
+  }
+  std::result::Result::Ok(())
 }

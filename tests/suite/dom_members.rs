@@ -46,6 +46,7 @@
 //! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): pin both ICE server URL arguments and their shared annotation in the oracle corpus.
 //! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): pin the primitive, dictionary and CSS union calls and their annotations.
 //! - 2026-11-29T17:34:38Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): re-pin dictionary expressions with their lib type at construction.
+//! - 2026-11-29T18:17:35Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): pin URL parsing and the beacon destination in the corpus.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -1793,5 +1794,73 @@ fn css_numeric_arms_and_their_subtypes_keep_the_css_type()
     "(function () {\n  const measure = (unit: CSSUnitValue, value: number | CSSNumericValue): void => {\n    const timing: ComputedEffectTiming = ({ activeDuration: unit, localTime: value, startTime: 1 } as ComputedEffectTiming);\n    const sum = unit.add(value);\n  };\n})();\n"
   );
   crate::corpus::emit("member_css_numeric_union", &module)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn url_parsing_accepts_both_arms_and_a_string_literal()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: parse and test URLs with both argument orders, a forwarded union and an omitted base.
+  // Justification: the URL parser accepts either arm without granting a script or navigation capability.
+  type Url = typewright::rust::dom::net::url::Url;
+  type Address = typewright::rust::string_or_url::StringOrUrl;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let inspect = b.void_arrow2::<Url, Address, _>(["base", "address"], |h, base, address| {
+        let class = h.class_of::<Url>()?;
+        let parsed = class.parse(&h.string("path"), &**base)?;
+        h.constant("parsed", &parsed)?;
+        let valid = class.can_parse(base, &**address)?;
+        h.constant("valid", &valid)?;
+        let literal = h.literal(typewright::rust::dom::core::request_mode::RequestMode::Cors);
+        h.constant(
+          "relative",
+          &class.can_parse(&literal, std::option::Option::None)?,
+        )?;
+        std::result::Result::Ok(())
+      })?;
+      b.constant("inspect", &inspect)?;
+      std::result::Result::Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const inspect = (base: URL, address: string | URL): void => {\n    const parsed = URL.parse('path', base);\n    const valid = URL.canParse(base, address);\n    const relative = URL.canParse('cors');\n  };\n})();\n"
+  );
+  crate::corpus::emit("member_string_or_url", &module)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn send_beacon_accepts_a_url_without_a_body()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: pass a URL object to the page navigator and read its boolean result.
+  // Justification: the destination maps even though the optional BodyInit still waits for its marker.
+  type Url = typewright::rust::dom::net::url::Url;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let send = b.void_arrow1::<Url, _>("destination", |h, destination| {
+        let queued = typewright::rust::dom::window::navigator::NavigatorMembers::send_beacon(
+          &h.navigator()?,
+          destination,
+        )?;
+        h.constant("queued", &queued)?;
+        std::result::Result::Ok(())
+      })?;
+      b.constant("send", &send)?;
+      std::result::Result::Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const send = (destination: URL): void => {\n    const queued = navigator.sendBeacon(destination);\n  };\n})();\n"
+  );
+  crate::corpus::emit("member_url_beacon", &module)?;
   std::result::Result::Ok(())
 }

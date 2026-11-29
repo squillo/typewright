@@ -75,6 +75,7 @@
 //! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): record the owners and dictionaries changed by scalar-or-array unions.
 //! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): generate dictionary-arm subtype evidence and date the new union members.
 //! - 2026-11-29T17:42:33Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Emit the additional identity resolutions from the placed DOM value markers.
+//! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): generate the URL union edge and date its members.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -258,8 +259,17 @@ pub fn area_files(
     }
   };
   let primitive_union_line = |text: &str| {
-    if text.contains("crate::rust::string_or_") {
+    if text.contains("crate::rust::string_or_boolean::")
+      || text.contains("crate::rust::string_or_number::")
+    {
       "//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling \"Structural name (Recommended)\"): its mixed primitive union members, generated.\n"
+    } else {
+      ""
+    }
+  };
+  let url_union_line = |text: &str| {
+    if text.contains("crate::rust::string_or_url::StringOrUrl") {
+      "//! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling \"Structural name (Recommended)\"): its string or URL members, generated.\n"
     } else {
       ""
     }
@@ -410,6 +420,11 @@ pub fn area_files(
           + &std::format!(
             "\nimpl crate::rust::boolean_dictionary::BooleanDictionary for {rust} {{}}\n\n#[diagnostic::do_not_recommend]\nimpl<T: crate::rust::extends::Extends<{rust}>> crate::rust::extends::Extends<crate::rust::value_or_boolean::ValueOrBoolean<{rust}>> for T {{}}\n"
           )
+      } else if *name == "URL" {
+        whole
+          + &std::format!(
+            "\n#[diagnostic::do_not_recommend]\nimpl crate::rust::extends::Extends<crate::rust::string_or_url::StringOrUrl> for {rust} {{}}\n"
+          )
       } else {
         whole
       };
@@ -531,7 +546,7 @@ pub fn area_files(
               + crate::array_line::array_line(&all, &array_paths, false)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
           )
-        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&all) + primitive_union_line(&all) + "\n" + &all,
+        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&all) + primitive_union_line(&all) + url_union_line(&all) + "\n" + &all,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names
@@ -618,7 +633,8 @@ pub fn area_files(
             names.iter().any(|name| union_born.contains(*name)),
           )
           + crate::named_union_line::named_union_line(eponym_whole)
-          + primitive_union_line(eponym_whole)),
+          + primitive_union_line(eponym_whole)
+          + url_union_line(eponym_whole)),
       ),
     ));
     files.extend(own_files);
@@ -1328,6 +1344,55 @@ interface Plain { readonly size: number; }
     let prelude = &files["src/rust/dom/prelude.rs"];
     std::assert!(prelude.contains("the new mixed primitive member traits, re-exported."));
     std::assert!(prelude.contains("core::options::OptionsMembers"));
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn an_area_with_a_url_argument_records_the_url_union_once()
+  -> std::result::Result<(), crate::dom_gen_error::DomGenError> {
+    // Test: place a URL union call in its area's own file and give a mixed primitive argument to a separate owner.
+    // Justification: the new member gets its own revision, and earlier primitive unions retain their original scope.
+    let source = "type Text = string;\ninterface Core { check(url: URL | string): boolean; }\ninterface URL { readonly href: string; }\ninterface Plain { count(value: string | number): void; }";
+    let dom = crate::parse_declarations::parse_declarations(source)?;
+    let areas = crate::read_area_table::read_area_table(
+      "[[area]]\nname = \"core\"\nnames = [\"Core\", \"URL\", \"Plain\"]\n",
+    )?;
+    let exclusions = crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom)?;
+    let files: std::collections::BTreeMap<_, _> = super::area_files(
+      &crate::crate_root::crate_root(),
+      &dom,
+      &source.lines().collect::<std::vec::Vec<_>>(),
+      &crate::hand_surface::HandSurface::default(),
+      &[("Core", "Core"), ("URL", "Url"), ("Plain", "Plain")]
+        .map(|(lib, rust)| (lib.into(), rust.into()))
+        .into(),
+      &crate::tables::Tables {
+        areas: &areas,
+        exclusions: &exclusions,
+        keys: &crate::key_ledger::KeyLedger::default(),
+      },
+    )?
+    .files
+    .into_iter()
+    .collect();
+    for path in ["core", "core/url"] {
+      let owner = &files[&std::format!("src/rust/dom/{path}.rs")];
+      std::assert_eq!(
+        owner
+          .matches("its string or URL members, generated.")
+          .count(),
+        1
+      );
+      std::assert!(!owner.contains("its mixed primitive union members, generated."));
+    }
+    std::assert!(!files["src/rust/dom/core/plain.rs"].contains("TW-7 string or URL"));
+    std::assert!(
+      files["src/rust/dom/core/plain.rs"].contains("its mixed primitive union members, generated.")
+    );
+    std::assert!(
+      files["src/rust/dom/core/url.rs"]
+        .contains("Extends<crate::rust::string_or_url::StringOrUrl> for Url")
+    );
     std::result::Result::Ok(())
   }
 }

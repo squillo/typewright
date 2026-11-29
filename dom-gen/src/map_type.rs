@@ -20,6 +20,7 @@
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): map a scalar and its mutable array to one marker, including the nullable form.
 //! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): map finite alias-expanded unions of supported primitives and DOM types.
+//! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): map the exact string and URL pair with the URL marker's area.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).
@@ -148,6 +149,16 @@ pub fn map_type(
               crate::mapped_type::MappedType {
                 areas: area.iter().cloned().collect(),
                 ..primitive("number_or_css_numeric_value", "NumberOrCssNumericValue")
+              }
+            }
+            [
+              crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),
+              crate::lib_type::LibType::Reference { name, arguments },
+            ] if name == "URL" && arguments.is_empty() => {
+              let (_, area) = places.get(name)?;
+              crate::mapped_type::MappedType {
+                areas: area.iter().cloned().collect(),
+                ..primitive("string_or_url", "StringOrUrl")
               }
             }
             _ => return std::option::Option::None,
@@ -685,5 +696,67 @@ mod tests {
         std::option::Option::None
       );
     }
+  }
+
+  #[test]
+  fn string_or_url_needs_both_exact_arms_and_the_url_area() {
+    // Test: map either order, an alias, nullable and array positions. Reject a third arm or a missing URL marker.
+    // Justification: a caller must be able to pass every declared arm with only the required features enabled.
+    let dom = crate::parse_declarations::parse_declarations(
+      "
+        type Direct = string | URL;
+        type Reverse = URL | string;
+        type Address = URL;
+        type Alias = Address | string;
+        type Maybe = URL | null | string;
+        type List = Direct[];
+        type Extra = URL | string | number;
+        type OtherObject = URL | Window | string;
+        type Wrong = string | Request;
+        type Applied = string | URL<number>;
+        type WrongScalar = URL | number;
+      ",
+    )
+    .unwrap();
+    let places = ["URL", "Request", "Window"]
+      .map(|name| {
+        (
+          name.to_owned(),
+          (name.to_owned(), std::option::Option::Some("net".to_owned())),
+        )
+      })
+      .into();
+    let map = |name: &str| super::map_type(&dom, &places, &dom.type_aliases[name].ty);
+    let union = map("Direct").unwrap();
+    std::assert_eq!(union.rust, "crate::rust::string_or_url::StringOrUrl");
+    std::assert_eq!(union.areas, ["net".to_owned()].into());
+    std::assert!(!union.nullable);
+    for name in ["Reverse", "Alias"] {
+      std::assert_eq!(map(name).unwrap(), union);
+    }
+    let maybe = map("Maybe").unwrap();
+    std::assert!(maybe.nullable);
+    std::assert_eq!(
+      maybe.rust,
+      std::format!("crate::rust::nullable::Nullable<{}>", union.rust)
+    );
+    std::assert_eq!(maybe.areas, union.areas);
+    let list = map("List").unwrap();
+    std::assert_eq!(
+      list.rust,
+      std::format!("crate::rust::ts_array::TsArray<{}>", union.rust)
+    );
+    std::assert_eq!(list.areas, union.areas);
+    for name in ["Extra", "OtherObject", "Wrong", "Applied", "WrongScalar"] {
+      std::assert_eq!(map(name), std::option::Option::None, "{name}");
+    }
+    std::assert!(
+      super::map_type(
+        &dom,
+        &std::collections::BTreeMap::new(),
+        &dom.type_aliases["Direct"].ty
+      )
+      .is_none()
+    );
   }
 }

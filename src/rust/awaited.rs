@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): NEW.
 //! - 2026-11-29T17:42:34Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Resolve ordinary values, functions, unions and records whose entries cannot be called.
+//! - 2026-11-29T18:45:21Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Settled payloads only (Recommended)"): A string or a URL object is settled data.
 
 /// The value after JavaScript recursively adopts promises. The marker set is sealed by `Ty`.
 pub trait Awaited: crate::rust::ty::Ty {
@@ -84,6 +85,8 @@ settled_data!(crate::rust::string_or_number::StringOrNumber);
 settled_data!(crate::rust::string_or_boolean::StringOrBoolean);
 #[cfg(feature = "dom-css")]
 settled_data!(crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue);
+#[cfg(feature = "dom-net")]
+settled_data!(crate::rust::string_or_url::StringOrUrl);
 
 impl<T: crate::rust::non_callable::NonCallable> Awaited for crate::rust::ts_record::TsRecord<T> {
   type Value = Self;
@@ -205,6 +208,8 @@ mod tests {
     assert!(identity::<
       crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
     >());
+    #[cfg(feature = "dom-net")]
+    assert!(identity::<crate::rust::string_or_url::StringOrUrl>());
   }
 
   #[test]

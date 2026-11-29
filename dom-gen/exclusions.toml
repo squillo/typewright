@@ -360,3 +360,29 @@ reason = "a script-loading sink: the module at the URL is fetched and run"
 owner = "Navigation"
 member = "navigate"
 reason = "a navigation sink: the page goes to any URL, as a `location.href` write does"
+
+# URL objects carry the caller's destination just as strings do.
+[[call]]
+owner = "History"
+member = "pushState"
+reason = "a navigation sink: the caller chooses the new history entry's URL"
+
+[[call]]
+owner = "History"
+member = "replaceState"
+reason = "a navigation sink: the caller chooses the replacement history entry's URL"
+
+[[call]]
+owner = "NavigationPrecommitController"
+member = "redirect"
+reason = "a navigation sink: it changes the destination of the pending navigation"
+
+[[call]]
+owner = "NavigatorContentUtils"
+member = "registerProtocolHandler"
+reason = "a navigation sink: the registered URL handles subsequent protocol navigations"
+
+[[static]]
+owner = "Response"
+member = "redirect"
+reason = "its redirect response can supply the destination of an intercepted navigation or script request"

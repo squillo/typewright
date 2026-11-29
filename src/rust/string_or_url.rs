@@ -1,0 +1,84 @@
+//! The TypeScript union `string | URL`.
+//!
+//! Revision History
+//! - 2026-11-29T18:14:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): NEW.
+
+/// A string (including a string-literal type) or a URL object.
+#[derive(Debug)]
+pub enum StringOrUrl {}
+
+impl crate::rust::seal::Seal for StringOrUrl {}
+
+impl crate::rust::ty::Ty for StringOrUrl {
+  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
+    std::option::Option::Some(crate::domain::ts_module::types::TsType::union(
+      crate::domain::ts_module::types::TsType::String,
+      <crate::rust::dom::net::url::Url as crate::rust::ty::Ty>::ts_type()?,
+    ))
+  }
+}
+
+impl crate::rust::non_null::NonNull for StringOrUrl {}
+
+#[diagnostic::do_not_recommend]
+impl<T: crate::rust::extends::Extends<crate::rust::ts_string::TsString>>
+  crate::rust::extends::Extends<StringOrUrl> for T
+{
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn either_arm_lifts_to_the_nullable_union() {
+    // Test: pass a string, a URL, a literal, the union, and their nullable forms to a nullable union parameter.
+    // Justification: optional nullability preserves both union arms and literal widening.
+    type Maybe<T> = crate::rust::nullable::Nullable<T>;
+    type Union = super::StringOrUrl;
+    type Text = crate::rust::ts_string::TsString;
+    type Url = crate::rust::dom::net::url::Url;
+    type Mode = crate::rust::dom::core::request_mode::RequestMode;
+    fn accepts<T: crate::rust::assignable::Assignable<Maybe<Union>>>() {}
+    accepts::<Text>();
+    accepts::<Url>();
+    accepts::<Mode>();
+    accepts::<Union>();
+    accepts::<Maybe<Text>>();
+    accepts::<Maybe<Url>>();
+    accepts::<Maybe<Mode>>();
+    accepts::<Maybe<Union>>();
+    type Type = crate::domain::ts_module::types::TsType;
+    std::assert_eq!(
+      <Maybe<Union> as crate::rust::ty::Ty>::ts_type(),
+      std::option::Option::Some(Type::or_null(Type::union(
+        Type::String,
+        <Url as crate::rust::ty::Ty>::ts_type().unwrap(),
+      ))),
+    );
+  }
+
+  #[test]
+  fn a_nullable_string_cannot_supply_a_required_address() {
+    // Test: method lookup selects the direct implementation only for an assignable marker.
+    // Justification: widening a string literal must never widen a possibly null string to a required address.
+    trait AcceptsAddress {
+      fn accepts_address(self) -> bool;
+    }
+    impl<T: crate::rust::assignable::Assignable<super::StringOrUrl>> AcceptsAddress
+      for &std::marker::PhantomData<T>
+    {
+      fn accepts_address(self) -> bool {
+        true
+      }
+    }
+    impl<T> AcceptsAddress for &&std::marker::PhantomData<T> {
+      fn accepts_address(self) -> bool {
+        false
+      }
+    }
+    type Text = crate::rust::ts_string::TsString;
+    std::assert!((&std::marker::PhantomData::<Text>).accepts_address());
+    std::assert!(
+      !(&std::marker::PhantomData::<crate::rust::nullable::Nullable<Text>>).accepts_address()
+    );
+  }
+}
