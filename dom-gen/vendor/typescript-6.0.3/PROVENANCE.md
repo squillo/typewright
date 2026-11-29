@@ -44,13 +44,14 @@ release, so a new release gets a new directory.
 
 ## Unicode identifier scanner excerpt
 
-`identifier-ranges.txt` contains the two complete declaration lines for
+`src/domain/js_literal/typescript_identifier_ranges.txt` (in the root crate, beside the two tables generated from it, so the
+root's tests hash what they read) contains the two complete declaration lines for
 `unicodeESNextIdentifierStart` and `unicodeESNextIdentifierPart` from
 `package/lib/typescript.js` in the same release, in source order, including their line feeds.
 The excerpt is 19,269 bytes. Its SHA-256 is
 `7990e5e600f98d0467bf304ef681ee89745ce8dd2c264a60a22392cda680e072`.
 It is covered by the TypeScript licence above. Extract it from the unpacked tarball with
-`rg '^var unicodeESNextIdentifier(Start|Part) = ' package/lib/typescript.js > identifier-ranges.txt`.
+`rg '^var unicodeESNextIdentifier(Start|Part) = ' package/lib/typescript.js > typescript_identifier_ranges.txt`.
 On a compiler update, replace the excerpt and its digest in this file and in `tests/vendored.rs`.
 The root crate's `the_scanner_tables_are_fresh` test re-derives both Rust constants from the excerpt
 and compares their source bytes.

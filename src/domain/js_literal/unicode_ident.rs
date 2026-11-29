@@ -33,6 +33,7 @@
 //! - 2026-11-28T21:14:17Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Reserve both script-loader bindings.
 //! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): document the widened binding positions.
 //! - 2026-11-29T17:32:37Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Check non-ASCII characters against the pinned scanner before minting a name.
+//! - 2026-11-29T18:14:33Z @AI(PRD-875-EXT FU take-in, on Scott's ruling "Intersect with TS 6.0.3 (Recommended)"): the freshness test reads the scanner excerpt from beside the tables, inside the root's hashed package files, so the mutation key covers what it reads (mutate's `parity_reads` refused the include from `dom-gen/vendor/`).
 
 /// A Unicode identifier that passed the check in the module documentation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -413,7 +414,7 @@ mod tests {
   fn the_scanner_tables_are_fresh() {
     // Test: regenerate each Rust constant from the two vendored JavaScript array declarations.
     // Justification: a changed endpoint or a swapped table silently changes which names can print.
-    let source = include_str!("../../../dom-gen/vendor/typescript-6.0.3/identifier-ranges.txt");
+    let source = include_str!("typescript_identifier_ranges.txt");
     let mut lines = source.lines();
     for (position, rust) in [
       ("Start", include_str!("typescript_identifier_start.rs")),
