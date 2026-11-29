@@ -1,6 +1,6 @@
 # Provenance of the vendored TypeScript 6.0.3 files
 
-These four files are copied byte for byte from the npm release of TypeScript 6.0.3. They are dom-gen's whole input:
+These four files are copied byte for byte from the npm release of TypeScript 6.0.3. They supply the DOM declarations and their licences:
 the model is built from `lib.dom.d.ts` and `lib.webworker.d.ts`, and the two licence texts come with them.
 
 ## Source
@@ -41,3 +41,16 @@ same declarations that `tsc` would type-check their output against.
 To move to a new release, replace all four files from that release's tarball, record its URL, integrity, paths,
 sizes and digests here, and update the pins in `src/vendored_files.rs`. The vendor directory is named after the
 release, so a new release gets a new directory.
+
+## Unicode identifier scanner excerpt
+
+`identifier-ranges.txt` contains the two complete declaration lines for
+`unicodeESNextIdentifierStart` and `unicodeESNextIdentifierPart` from
+`package/lib/typescript.js` in the same release, in source order, including their line feeds.
+The excerpt is 19,269 bytes. Its SHA-256 is
+`7990e5e600f98d0467bf304ef681ee89745ce8dd2c264a60a22392cda680e072`.
+It is covered by the TypeScript licence above. Extract it from the unpacked tarball with
+`rg '^var unicodeESNextIdentifier(Start|Part) = ' package/lib/typescript.js > identifier-ranges.txt`.
+On a compiler update, replace the excerpt and its digest in this file and in `tests/vendored.rs`.
+The root crate's `the_scanner_tables_are_fresh` test re-derives both Rust constants from the excerpt
+and compares their source bytes.

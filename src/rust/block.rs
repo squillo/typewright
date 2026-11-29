@@ -59,6 +59,8 @@
 //! - 2026-11-28T23:39:45Z @AI(PRD-875-EXT TW-11 take-in, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): `record_with` and its helper `declare_record` take a `BindingName`, as every typed binding does since the Unicode binding landing, so a record update can be named with a checked Unicode name.
 //! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): `load_script` refuses a malformed `ScriptUrl::INTEGRITY` and passes a digest to the loader.
 //! - 2026-11-29T17:31:17Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Call zero-, two- and three-argument host functions with their declared types.
+//! - 2026-11-29T17:34:37Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): keep the existing widening-const annotation for an asserted dictionary literal.
+//! - 2026-11-29T17:32:59Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Record a successful load in the current frame.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -619,8 +621,12 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     init: &crate::rust::ex::Ex<'s, T>,
   ) -> std::result::Result<crate::rust::var::Var<'s, T>, crate::error::build_error::BuildError> {
     self.scope.check(init.refs())?;
+    let literal = match init.expr() {
+      crate::domain::ts_module::expr::Expr::As { value, .. } => value.as_ref(),
+      expr => expr,
+    };
     let fresh = std::matches!(
-      init.expr(),
+      literal,
       crate::domain::ts_module::expr::Expr::Object(_)
         | crate::domain::ts_module::expr::Expr::Array(_)
     );
@@ -1396,9 +1402,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::rust::script_loader::ScriptLoader::load(S::URL, on_load.expr(), S::INTEGRITY),
       on_load.refs(),
     )?;
-    if !self.scope.script_urls.contains(&S::URL) {
-      self.scope.script_urls.push(S::URL);
-    }
+    self.scope.record_script_load(S::URL);
     Ok(())
   }
 

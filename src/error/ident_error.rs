@@ -16,6 +16,7 @@
 //! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `KeyIsAName`, appended last, for `IndexKey::string`.
 //! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `GeneratorName` appended, last.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `HtmlSinkName`'s doc names the one table, `HTML_SINK_NAMES`, now eleven names; the message is unchanged.
+//! - 2026-11-29T17:32:37Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Name an identifier character the pinned scanner refuses.
 
 /// Why a candidate name was refused as a [`crate::domain::js_literal::js_ident::JsIdent`].
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -146,6 +147,18 @@ pub enum IdentError {
   GeneratorName {
     /// The candidate as given.
     ident: std::string::String,
+  },
+  /// The character passes XID but the pinned TypeScript scanner refuses it in this position.
+  #[error(
+    "TypeScript 6.0.3 cannot read {found:?} at byte {index} in identifier {ident:?}: choose another spelling"
+  )]
+  PinnedCompilerCharacter {
+    /// The candidate as given.
+    ident: std::string::String,
+    /// The offending character.
+    found: char,
+    /// The byte offset of the character in `ident`.
+    index: usize,
   },
 }
 

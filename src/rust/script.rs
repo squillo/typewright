@@ -17,6 +17,7 @@
 //! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `iife` builds for `InPage` (its output unchanged); `content_script_iife`, `service_worker_iife` and `worker_iife`, each fixing its place; one private builder behind the four; tests.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-29T17:32:59Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Build the policy from the finished root body’s reads.
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -219,11 +220,9 @@ impl Script {
     let mut root = crate::rust::block::Block::root(&mut scope);
     build(&mut root)?;
     let mut body = root.into_stmts();
-    if !scope.script_urls.is_empty() {
-      body.insert(
-        0,
-        crate::rust::script_loader::ScriptLoader::policy(&scope.script_urls),
-      );
+    let urls = scope.script_urls();
+    if !urls.is_empty() {
+      body.insert(0, crate::rust::script_loader::ScriptLoader::policy(&urls));
     }
     let mut module = crate::domain::ts_module::module::TsModule::iife(kind, style, body);
     module.foreign = scope.foreign;

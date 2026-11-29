@@ -10,6 +10,7 @@
 //!
 //! Revision History
 //! - 2026-11-23T06:51:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): NEW.
+//! - 2026-11-29T17:34:37Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): carry the generated lib type on the checked object.
 
 /// A value of the dictionary `D` being built: the members set so far, by their place in `D`'s declaration order.
 pub struct Dictionary<'s, D: crate::rust::ty::Ty> {
@@ -49,7 +50,8 @@ impl<'s, D: crate::rust::ty::Ty> Dictionary<'s, D> {
     self
   }
 
-  /// `{ key: value, … }`: the members set, in declaration order, as a value of `D` that reads what they read.
+  /// `({ key: value, … } as D)`: the members set, in declaration order. The lib type keeps omitted
+  /// optional members readable. The value reads what its members read.
   ///
   /// # Errors
   ///
@@ -64,10 +66,14 @@ impl<'s, D: crate::rust::ty::Ty> Dictionary<'s, D> {
       entries.push((key, expr));
       refs.extend(reads);
     }
-    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(
-      crate::domain::ts_module::expr::Expr::object(entries)?,
-      refs,
-    ))
+    let object = crate::domain::ts_module::expr::Expr::object(entries)?;
+    let value = match D::ts_type() {
+      std::option::Option::Some(ty @ crate::domain::ts_module::types::TsType::Lib(_)) => {
+        crate::domain::ts_module::expr::Expr::as_type(object, ty)
+      }
+      _ => object,
+    };
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(value, refs))
   }
 }
 

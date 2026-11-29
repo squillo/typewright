@@ -16,7 +16,8 @@
 //! 4. it is in Unicode Normalization Form C. A name that is not is REFUSED, never rewritten (Scott's
 //!    ruling, 2026-11-15), so a composed and a decomposed spelling of one visible name can never both
 //!    be accepted, and the printed bytes are always the caller's;
-//! 5. it is not a reserved word and not a restricted global: the same two lists `JsIdent` asks.
+//! 5. it passes the reserved-word, restricted-global and generator-name checks of `JsIdent`;
+//! 6. the TypeScript 6.0.3 scanner accepts each non-ASCII character at its position.
 //!
 //! NOT DETECTED: confusables across scripts (a Cyrillic letter that renders as a Latin one). That is a
 //! lint for a reviewer, not a refusal here.
@@ -31,6 +32,7 @@
 //! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `typewright$html` refused (`GeneratorName`), as for the ASCII type.
 //! - 2026-11-28T21:14:17Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Reserve both script-loader bindings.
 //! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): document the widened binding positions.
+//! - 2026-11-29T17:32:37Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Check non-ASCII characters against the pinned scanner before minting a name.
 
 /// A Unicode identifier that passed the check in the module documentation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -123,6 +125,24 @@ fn check(candidate: &str) -> std::result::Result<(), crate::error::ident_error::
     return std::result::Result::Err(crate::error::ident_error::IdentError::GeneratorName {
       ident: given(),
     });
+  }
+  for (index, found) in candidate.char_indices().filter(|(_, ch)| !ch.is_ascii()) {
+    let ranges = if index == 0 {
+      super::typescript_identifier_start::RANGES
+    } else {
+      super::typescript_identifier_part::RANGES
+    };
+    let code = u32::from(found);
+    let next = ranges.partition_point(|&(_, high)| high < code);
+    if ranges.get(next).is_none_or(|&(low, _)| code < low) {
+      return std::result::Result::Err(
+        crate::error::ident_error::IdentError::PinnedCompilerCharacter {
+          ident: given(),
+          found,
+          index,
+        },
+      );
+    }
   }
   std::result::Result::Ok(())
 }
@@ -340,5 +360,90 @@ mod tests {
         "{candidate:?}"
       );
     }
+  }
+
+  #[test]
+  fn each_unicode_character_must_pass_xid_and_the_pinned_scanner() {
+    // Test: admit π and a continuation-only mark. Refuse the new Cyrillic letter in either
+    // position and retain the XID refusal for a Greek character the scanner accepts.
+    // Justification: either table alone admits names outside the Rust binding contract.
+    for name in ["π", "$\u{301}", "ª", "πª", "\u{323af}"] {
+      std::assert_eq!(super::UnicodeIdent::new(name).unwrap().as_str(), name);
+    }
+    for (name, index) in [("\u{1c89}", 0), ("π$\u{1c89}", 3)] {
+      let error = refusal(name);
+      std::assert_eq!(
+        error,
+        crate::error::ident_error::IdentError::PinnedCompilerCharacter {
+          ident: name.to_owned(),
+          found: '\u{1c89}',
+          index,
+        }
+      );
+      std::assert_eq!(
+        error.to_string(),
+        std::format!(
+          "TypeScript 6.0.3 cannot read 'Ᲊ' at byte {index} in identifier {name:?}: choose another spelling"
+        )
+      );
+    }
+    // U+323B0 is just past the last start range. There is no next range to inspect.
+    std::assert!(std::matches!(
+      refusal("\u{323b0}"),
+      crate::error::ident_error::IdentError::PinnedCompilerCharacter { index: 0, .. }
+    ));
+    std::assert_eq!(
+      refusal("\u{037a}"),
+      crate::error::ident_error::IdentError::UnicodeStart {
+        ident: "\u{037a}".to_owned(),
+        found: '\u{037a}',
+      }
+    );
+    std::assert_eq!(
+      refusal("$\u{037a}"),
+      crate::error::ident_error::IdentError::UnicodeCharacter {
+        ident: "$\u{037a}".to_owned(),
+        found: '\u{037a}',
+        index: 1,
+      }
+    );
+  }
+
+  #[test]
+  fn the_scanner_tables_are_fresh() {
+    // Test: regenerate each Rust constant from the two vendored JavaScript array declarations.
+    // Justification: a changed endpoint or a swapped table silently changes which names can print.
+    let source = include_str!("../../../dom-gen/vendor/typescript-6.0.3/identifier-ranges.txt");
+    let mut lines = source.lines();
+    for (position, rust) in [
+      ("Start", include_str!("typescript_identifier_start.rs")),
+      ("Part", include_str!("typescript_identifier_part.rs")),
+    ] {
+      let prefix = std::format!("var unicodeESNextIdentifier{position} = ");
+      let array = lines
+        .next()
+        .unwrap()
+        .strip_prefix(&prefix)
+        .unwrap()
+        .strip_suffix(';')
+        .unwrap();
+      // The JavaScript source spells one integer as `6e3`. Every scalar is exact in f64.
+      let endpoints: std::vec::Vec<f64> = serde_json::from_str(array).unwrap();
+      let (pairs, remainder) = endpoints.as_chunks::<2>();
+      std::assert!(remainder.is_empty());
+      let mut generated =
+        std::string::String::from("pub(super) const RANGES: &[(u32, u32)] = &[\n");
+      for [low, high] in pairs {
+        generated.push_str(&std::format!("  ({low}, {high}),\n"));
+      }
+      generated.push_str("];\n");
+      let (_, committed) = rust.split_once("\n\n").unwrap();
+      std::assert_eq!(
+        committed,
+        generated,
+        "stale TypeScript identifier {position} ranges"
+      );
+    }
+    std::assert!(lines.next().is_none());
   }
 }

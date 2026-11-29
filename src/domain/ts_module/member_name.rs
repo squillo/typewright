@@ -27,6 +27,7 @@
 //! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `fixed`, crate-private, for a member name the printer writes itself; a debug build asserts it passes `new`.
 //! - 2026-11-18T20:17:37Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `new` refuses every name of `html_sink_names::HTML_SINK_NAMES`, still as `HtmlSinkName`: the five `HtmlSinkApi::member_names` gave (now deleted) and `setHTMLUnsafe`, `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc` and `execCommand`; a test, appended last, pins the six.
+//! - 2026-11-29T17:33:35Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Carry the Unicode scanner refusal through the exhaustive match.
 
 /// A name that may follow `.` in a member access: `JsIdent`'s shape, reserved words allowed.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -79,14 +80,15 @@ impl MemberName {
         | crate::error::ident_error::IdentError::InvalidStart { .. }
         | crate::error::ident_error::IdentError::InvalidCharacter { .. }
         | crate::error::ident_error::IdentError::HtmlSinkName { .. }
-        // `JsIdent::new` never returns the four `UnicodeIdent` refusals; they are carried through, like
+        // `JsIdent::new` never returns the `UnicodeIdent` refusals; they are carried through, like
         // every other refusal, so this match stays exhaustive and nothing is swallowed.
         | crate::error::ident_error::IdentError::UnicodeStart { .. }
         | crate::error::ident_error::IdentError::UnicodeCharacter { .. }
         | crate::error::ident_error::IdentError::HiddenCharacter { .. }
         | crate::error::ident_error::IdentError::NotNormalized { .. }
         // `JsIdent::new` never returns the index-key refusal either; carried through the same way.
-        | crate::error::ident_error::IdentError::KeyIsAName { .. }),
+        | crate::error::ident_error::IdentError::KeyIsAName { .. }
+        | crate::error::ident_error::IdentError::PinnedCompilerCharacter { .. }),
       ) => std::result::Result::Err(refusal),
     }
   }

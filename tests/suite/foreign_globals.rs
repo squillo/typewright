@@ -4,6 +4,8 @@
 //! - 2026-11-28T21:09:51Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Projection, corpus, environment and scope tests.
 //! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): two tests appended last: a pinned digest prints `integrity` and `crossOrigin` before `src` (corpus pair `foreign_script_integrity`), and a malformed digest fails before emission.
 //! - 2026-11-29T17:30:17Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Pin the added function arities, argument scope and environment checks.
+//! - 2026-11-29T17:29:11Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Pin discarded and refused nested loads and committed policy order.
+//! - 2026-11-29T17:29:04Z @AI(PRD-875-EXT environment audit, on Scott's ruling "Refuse in every env (Recommended)"): pin printed foreign types and the scopes of module runs and constructor arguments.
 
 type Failure = Box<dyn std::error::Error>;
 type Env = typewright::domain::environment::target_environment::Environment;
@@ -667,4 +669,154 @@ fn foreign_signatures_check_types_in_every_advertised_environment() {
       Err(typewright::error::build_error::BuildError::ForeignAnnotation { .. })
     ));
   }
+}
+
+#[test]
+fn dropping_a_loader_arrow_leaves_the_script_empty() -> Result<(), Failure> {
+  // Test: discard a successfully built arrow whose body requests a load.
+  // Justification: building an unused function must not create a policy when the script runs.
+  let empty = Script::iife(KIND, STYLE, |_| Ok(()))?;
+  let discarded = Script::iife(KIND, STYLE, |b| {
+    let ready = b.void_arrow(|_| Ok(()))?;
+    let unused = b.void_arrow(|inner| inner.load_script::<Source>(&ready))?;
+    drop(unused);
+    Ok(())
+  })?;
+  assert_eq!(
+    typewright::domain::compile_native::compile_native(&discarded).js(),
+    typewright::domain::compile_native::compile_native(&empty).js(),
+  );
+  crate::corpus::emit("discarded_loader", &discarded)?;
+  Ok(())
+}
+
+#[test]
+fn the_policy_uses_only_committed_loads_in_body_order() -> Result<(), Failure> {
+  // Test: build arrows in one order and commit them in another after discarding and refusing nested loads.
+  // Justification: the policy must admit each emitted source once, even when callbacks are reused.
+  struct Other;
+  impl typewright::rust::script_url::ScriptUrl for Other {
+    const URL: &'static str = "https://other.example/asset.js";
+  }
+  struct Unused;
+  impl typewright::rust::script_url::ScriptUrl for Unused {
+    const URL: &'static str = "https://unused.example/asset.js";
+  }
+
+  let module = Script::iife(KIND, STYLE, |b| {
+    let ready = b.void_arrow(|_| Ok(()))?;
+    let later = b.void_arrow(|inner| inner.load_script::<Source>(&ready))?;
+    drop(b.void_arrow(|inner| inner.load_script::<Unused>(&ready))?);
+    let failed = b.if_(&b.boolean(true), |inner| {
+      inner.load_script::<Unused>(&ready)?;
+      inner.constant("document", &inner.boolean(true))?;
+      Ok(())
+    });
+    assert!(matches!(
+      failed,
+      Err(typewright::error::build_error::BuildError::Redeclared { .. })
+    ));
+    let first = b.void_arrow(|inner| inner.load_script::<Other>(&ready))?;
+    b.if_(&b.boolean(true), |inner| inner.run(&first.call0()))?;
+    b.load_script::<Other>(&later)?;
+    Ok(())
+  })?;
+  let (ts, js) = crate::corpus::emit("committed_loaders", &module)?;
+  for path in [ts, js] {
+    let code = std::fs::read_to_string(path)?;
+    assert!(code.contains(
+      "['https://other.example/asset.js', 'https://scripts.example/v1/sdk.js'].includes(url)"
+    ));
+    assert!(!code.contains("unused.example"));
+    assert_eq!(code.matches("?.createPolicy(").count(), 1);
+    assert_eq!(code.matches(".appendChild(").count(), 3);
+  }
+  Ok(())
+}
+
+#[test]
+fn a_run_local_does_not_shadow_a_foreign_export() -> Result<(), Failure> {
+  // Test: an IIFE binds its own Widget, then a module export reads the host's Widget.
+  // Justification: the printed IIFE ends before the export and its bindings are private.
+  type Item = typewright::domain::ts_module::module_item::ModuleItem;
+  let name = Ident::new("Widget")?;
+  let mut module = Module::module(
+    STYLE,
+    vec![
+      Item::Run(vec![Stmt::Const {
+        binding: typewright::domain::ts_module::binding::Binding::untyped(name.clone()),
+        init: Expr::number(1.0),
+      }]),
+      Item::ExportDefault(Expr::ForeignGlobal(name)),
+    ],
+  );
+  module.declare_foreign(&Decl::new("Widget", Type::String, &[Env::Page])?)?;
+  assert_eq!(
+    typewright::domain::environment::audit::audit(
+      &module,
+      Env::Page,
+      &typewright::adapters::chromium_scripting::ChromiumScripting
+    ),
+    Ok(()),
+  );
+  Ok(())
+}
+
+#[test]
+fn a_constructor_parameter_binds_its_super_argument() -> Result<(), Failure> {
+  // Test: a derived class passes its own string parameter to Error's constructor.
+  // Justification: the parameter is available before super executes in every environment.
+  let name = Ident::new("process")?;
+  let class = typewright::domain::ts_module::class_decl::ClassDecl::new(
+    Ident::new("LocalError")?,
+    Some(Expr::ident(Ident::new("Error")?)),
+    vec![],
+    Some(
+      typewright::domain::ts_module::class_constructor::ClassConstructor {
+        params: vec![typewright::domain::ts_module::binding::Binding::typed(
+          name.clone(),
+          Type::String,
+        )],
+        super_args: Some(vec![Expr::ident(name)]),
+        body: vec![],
+      },
+    ),
+    vec![],
+  )?;
+  let module = Module::iife(KIND, STYLE, vec![Stmt::Class(class)]);
+  for env in Env::ALL {
+    assert_eq!(
+      typewright::domain::environment::audit::audit(
+        &module,
+        env,
+        &typewright::adapters::chromium_scripting::ChromiumScripting
+      ),
+      Ok(())
+    );
+  }
+  Ok(())
+}
+
+#[test]
+fn a_worker_checks_even_an_unused_printed_foreign_type() -> Result<(), Failure> {
+  // Test: an empty worker program carries a declaration whose annotation requires the DOM.
+  // Justification: the TypeScript printer emits the annotation even when the body has no reads.
+  let mut module = Module::module(STYLE, vec![]);
+  module.declare_foreign(&Decl::new(
+    "WidgetNode",
+    Type::Dom(typewright::domain::ts_module::dom_interface::DomInterface::Element),
+    &[Env::Page],
+  )?)?;
+  let audit = typewright::domain::environment::audit::audit(
+    &module,
+    Env::Worker,
+    &typewright::adapters::chromium_scripting::ChromiumScripting,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  assert!(
+    audit.is_err() || !artifact.ts().contains("WidgetNode: Element"),
+    "{audit:?}\n{}",
+    artifact.ts()
+  );
+  Ok(())
 }

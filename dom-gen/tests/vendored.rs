@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-29T17:32:37Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Pin the scanner excerpt used by UnicodeIdent.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -47,4 +48,23 @@ fn every_vendored_file_has_its_pinned_sha256() {
       pinned.sha256
     );
   }
+}
+
+#[test]
+fn the_identifier_ranges_have_the_release_bytes() {
+  // Test: the scanner excerpt has the SHA-256 recorded in PROVENANCE.md.
+  // Justification: a table regenerated from a different compiler would describe a different contract.
+  let directory = typewright_dom_gen::crate_root::crate_root()
+    .join("dom-gen")
+    .join(typewright_dom_gen::vendor_directory::VENDOR_DIRECTORY);
+  let excerpt = typewright_dom_gen::vendored_file::VendoredFile {
+    name: "identifier-ranges.txt",
+    sha256: "7990e5e600f98d0467bf304ef681ee89745ce8dd2c264a60a22392cda680e072",
+  };
+  typewright_dom_gen::read_vendored::read_vendored(&directory, &excerpt).unwrap();
+  std::assert!(
+    std::fs::read_to_string(directory.join("PROVENANCE.md"))
+      .unwrap()
+      .contains(excerpt.sha256)
+  );
 }

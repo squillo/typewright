@@ -10,6 +10,7 @@
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): compare declared Unicode and ASCII names by emitted text.
+//! - 2026-11-29T17:32:59Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Collect each loader source once in committed read order.
 
 /// One open scope.
 #[derive(Debug, Default)]
@@ -65,6 +66,17 @@ impl Frame {
       .collect();
     free.dedup();
     free
+  }
+
+  /// The distinct script sources in the order their loads occur in this body's reads.
+  pub(crate) fn script_urls(&self) -> std::vec::Vec<&'static str> {
+    let mut urls = std::vec::Vec::new();
+    for url in self.used.iter().filter_map(|read| read.script_url) {
+      if !urls.contains(&url) {
+        urls.push(url);
+      }
+    }
+    urls
   }
 }
 

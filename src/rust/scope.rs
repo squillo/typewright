@@ -25,6 +25,7 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads and gated globals, on Scott's rulings "Reserve read class names" and "Read holds the name"): `ambients`, a field appended LAST, and `ambient`, appended LAST: a global read by its name (a class, a generated global) is declared in the root frame on its first read, and refused while the script's own declaration holds the name; their tests, appended LAST.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): validate declaration inputs once and reserve by spelling in every frame.
+//! - 2026-11-29T17:29:11Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Reserve generator spellings after name resolution. Collect loader sources from committed reads.
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {
@@ -41,7 +42,6 @@ pub(crate) struct Scope<'s> {
   /// first read.
   ambients: std::vec::Vec<crate::rust::decl_ref::DeclRef>,
   pub(crate) foreign: std::vec::Vec<crate::domain::ts_module::decl::ForeignDecl>,
-  pub(crate) script_urls: std::vec::Vec<&'static str>,
   pub(crate) environment: crate::domain::environment::target_environment::Environment,
 }
 
@@ -93,7 +93,6 @@ impl<'s> Scope<'s> {
       number: crate::rust::decl_ref::DeclRef::new(ids[6], number),
       ambients: std::vec::Vec::new(),
       foreign: std::vec::Vec::new(),
-      script_urls: std::vec::Vec::new(),
       environment,
     })
   }
@@ -165,6 +164,14 @@ impl<'s> Scope<'s> {
     crate::error::build_error::BuildError,
   > {
     let name = candidate.checked()?;
+    if crate::domain::js_literal::generator_name::GeneratorName::reserved(name.as_str()) {
+      return Err(
+        crate::error::ident_error::IdentError::GeneratorName {
+          ident: name.as_str().to_owned(),
+        }
+        .into(),
+      );
+    }
     if self.frames.iter().any(|frame| frame.holds_name(&name)) {
       return std::result::Result::Err(crate::error::build_error::BuildError::Redeclared {
         ident: std::string::String::from(name.as_str()),
@@ -244,6 +251,18 @@ impl<'s> Scope<'s> {
     let global = crate::rust::decl_ref::DeclRef::new(id, name);
     self.ambients.push(global.clone());
     std::result::Result::Ok(global)
+  }
+
+  /// The loader reads the root document. Its URL travels with that read through nested bodies.
+  pub(crate) fn record_script_load(&mut self, url: &'static str) {
+    let mut document = self.document.refs()[0].clone();
+    document.script_url = Some(url);
+    self.record_used(&[document]);
+  }
+
+  /// Only reads committed to the root body contribute a source to the policy.
+  pub(crate) fn script_urls(&self) -> std::vec::Vec<&'static str> {
+    self.frames[0].script_urls()
   }
 }
 
@@ -405,5 +424,57 @@ mod tests {
       })
     );
     std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_checked_author_binding_still_reserves_generator_names() {
+    // Test: use an already-formed model name at the author declaration boundary.
+    // Justification: both forms of an author's input must respect the generator's reservation.
+    let reserved = crate::domain::js_literal::generator_name::GeneratorName::ScriptPolicy;
+    let name = crate::domain::js_literal::name::Name::from(
+      crate::domain::js_literal::js_ident::JsIdent::generated(reserved),
+    );
+    let mut scope = script_scope();
+    let from_text = scope.declare(name.as_str()).unwrap_err();
+    std::assert_eq!(scope.declare(&name).unwrap_err(), from_text);
+  }
+
+  #[test]
+  fn declaration_checks_the_resolved_spelling_before_allocating_an_id()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a consumer supplies harmless diagnostic text but resolves each generator-owned name.
+    // Justification: every representation must get the same refusal without consuming a declaration id.
+    struct Candidate(crate::domain::js_literal::name::Name);
+    impl crate::rust::binding_name::BindingName for Candidate {
+      fn text(&self) -> &str {
+        "label"
+      }
+
+      fn checked(
+        &self,
+      ) -> Result<crate::domain::js_literal::name::Name, crate::error::ident_error::IdentError>
+      {
+        Ok(self.0.clone())
+      }
+    }
+
+    type Generator = crate::domain::js_literal::generator_name::GeneratorName;
+    let mut scope = script_scope();
+    for reserved in [
+      Generator::Html,
+      Generator::ScriptPolicy,
+      Generator::ScriptElement,
+    ] {
+      let name = crate::domain::js_literal::js_ident::JsIdent::generated(reserved);
+      let refusal = crate::error::ident_error::IdentError::GeneratorName {
+        ident: name.as_str().to_owned(),
+      };
+      std::assert_eq!(scope.declare(&Candidate(name.into())), Err(refusal.into()));
+    }
+    std::assert_eq!(
+      scope.declare("label")?.1,
+      script_scope().declare("label")?.1
+    );
+    Ok(())
   }
 }

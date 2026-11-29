@@ -27,6 +27,7 @@
 //! writes through (audited as any expression), are the vocabulary's answers (`Vocabulary::interface_text`,
 //! `node_interface_text`, `sink_target`).
 //!
+//! Every printed foreign declaration needs a type available in the output environment.
 //! A marked foreign read requires its module's declaration, including in a crossing's destination.
 //! The audit checks its annotation and its declared environments. A bare free name or a direct
 //! global-object property matching a declaration observes the same environment restriction.
@@ -66,6 +67,7 @@
 //! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arms of the declaration walk and the statement audit are deleted; a `Match` arm is audited as one scoped block per case.
 //! - 2026-11-29T00:44:33Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Refuse in every env (Recommended)"): a free Node.js global the program does not declare (`NodeGlobal`) and an import or type import of a Node.js built-in module (`NodeModule`) are refused in every environment; two tests appended last.
+//! - 2026-11-29T17:31:42Z @AI(PRD-875-EXT environment audit, on Scott's ruling "Refuse in every env (Recommended)"): check printed ambient types and respect module IIFE and constructor scopes.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -99,19 +101,33 @@ pub fn audit<
     crossings: port,
     declarations: module.foreign_globals(),
   };
+  let annotations = || {
+    context
+      .declarations
+      .iter()
+      .try_for_each(|decl| ty(decl.ty(), environment))
+  };
   let mut bound = std::vec::Vec::new();
-  match module.items() {
-    std::option::Option::Some(items) => {
-      for item in items {
-        item_names(item, &mut bound);
-      }
-      for item in items {
-        module_item(item, environment, &context, &mut bound)?;
-      }
-      std::result::Result::Ok(())
-    }
-    std::option::Option::None => block(module.body(), environment, &context, &mut bound),
+  let std::option::Option::Some(items) = module.items() else {
+    annotations()?;
+    return block(module.body(), environment, &context, &mut bound);
+  };
+  for item in items {
+    item_names(item, &mut bound);
   }
+  // The printer places the ambient declarations immediately after the leading imports.
+  let mut items = items.iter().peekable();
+  while let Some(import) = items.next_if(|item| {
+    matches!(
+      item,
+      crate::domain::ts_module::module_item::ModuleItem::Import { .. }
+        | crate::domain::ts_module::module_item::ModuleItem::ImportType { .. }
+    )
+  }) {
+    module_item(import, environment, &context, &mut bound)?;
+  }
+  annotations()?;
+  items.try_for_each(|item| module_item(item, environment, &context, &mut bound))
 }
 
 /// The refusal type, named once.
@@ -145,7 +161,6 @@ fn item_names<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     | crate::domain::ts_module::module_item::ModuleItem::ExportLet { binding, .. } => {
       bound.push(std::string::String::from(binding.name().as_str()));
     }
-    crate::domain::ts_module::module_item::ModuleItem::Run(stmts) => declared(stmts, bound),
     crate::domain::ts_module::module_item::ModuleItem::ExportFunction(function) => {
       bound.push(std::string::String::from(function.name.as_str()));
     }
@@ -156,7 +171,8 @@ fn item_names<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     | crate::domain::ts_module::module_item::ModuleItem::ExportDefault(_)
     | crate::domain::ts_module::module_item::ModuleItem::ImportType { .. }
     | crate::domain::ts_module::module_item::ModuleItem::ExportInterface(_)
-    | crate::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(_) => {}
+    | crate::domain::ts_module::module_item::ModuleItem::ExportTypeAlias(_)
+    | crate::domain::ts_module::module_item::ModuleItem::Run(_) => {}
   }
 }
 
@@ -193,9 +209,9 @@ fn module_item<
         .iter()
         .try_for_each(|value| expr(value, environment, port, bound))
     }
-    crate::domain::ts_module::module_item::ModuleItem::Run(stmts) => stmts
-      .iter()
-      .try_for_each(|one| stmt(one, environment, port, bound)),
+    crate::domain::ts_module::module_item::ModuleItem::Run(body) => {
+      block(body, environment, port, bound)
+    }
     crate::domain::ts_module::module_item::ModuleItem::ExportFunction(function) => {
       function_decl(function, environment, port, bound)
     }
@@ -215,11 +231,17 @@ fn module_item<
   }
 }
 
-/// The names the statements of one block bind in it.
-fn declared<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+/// Binds this body's declarations before walking its leading super arguments and statements.
+fn statements<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
   stmts: &[crate::domain::ts_module::stmt::Stmt<V>],
+  environment: Environment,
+  port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
-) {
+  super_args: &[crate::domain::ts_module::expr::Expr<V>],
+) -> Audited {
   for one in stmts {
     match one {
       crate::domain::ts_module::stmt::Stmt::Const { binding, .. }
@@ -252,6 +274,12 @@ fn declared<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       | crate::domain::ts_module::stmt::Stmt::Match { .. } => {}
     }
   }
+  for arg in super_args {
+    expr(arg, environment, port, bound)?;
+  }
+  stmts
+    .iter()
+    .try_for_each(|one| stmt(one, environment, port, bound))
 }
 
 /// The names `pattern` binds.
@@ -330,10 +358,7 @@ fn block<
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   let outer = bound.len();
-  declared(stmts, bound);
-  let answer = stmts
-    .iter()
-    .try_for_each(|one| stmt(one, environment, port, bound));
+  let answer = statements(stmts, environment, port, bound, &[]);
   bound.truncate(outer);
   answer
 }
@@ -349,6 +374,7 @@ fn function_body<
   environment: Environment,
   port: &super::audit_context::AuditContext<'_, P>,
   bound: &mut std::vec::Vec<std::string::String>,
+  super_args: &[crate::domain::ts_module::expr::Expr<V>],
 ) -> Audited {
   for param in params {
     binding_type(param, environment)?;
@@ -362,7 +388,7 @@ fn function_body<
       .iter()
       .map(|param| std::string::String::from(param.name().as_str())),
   );
-  let answer = block(body, environment, port, bound);
+  let answer = statements(body, environment, port, bound, super_args);
   bound.truncate(outer);
   answer
 }
@@ -384,6 +410,7 @@ fn function_decl<
     environment,
     port,
     bound,
+    &[],
   )
 }
 
@@ -412,11 +439,6 @@ fn class_decl<
       .try_for_each(|value| expr(value, environment, port, bound))?;
   }
   if let std::option::Option::Some(constructor) = class.constructor() {
-    if let std::option::Option::Some(args) = &constructor.super_args {
-      args
-        .iter()
-        .try_for_each(|value| expr(value, environment, port, bound))?;
-    }
     function_body(
       &constructor.params,
       std::option::Option::None,
@@ -424,6 +446,7 @@ fn class_decl<
       environment,
       port,
       bound,
+      constructor.super_args.as_deref().unwrap_or_default(),
     )?;
   }
   class.methods().iter().try_for_each(|method| {
@@ -434,6 +457,7 @@ fn class_decl<
       environment,
       port,
       bound,
+      &[],
     )
   })?;
   class
@@ -636,7 +660,15 @@ fn expr<
       params,
       returns,
       body,
-    } => function_body(params, returns.as_ref(), body, environment, port, bound),
+    } => function_body(
+      params,
+      returns.as_ref(),
+      body,
+      environment,
+      port,
+      bound,
+      &[],
+    ),
     crate::domain::ts_module::expr::Expr::Assign { target, value } => {
       reference(target, environment, port, bound)?;
       expr(value, environment, port, bound)
@@ -717,6 +749,7 @@ fn expr<
       environment,
       port,
       bound,
+      &[],
     ),
     crate::domain::ts_module::expr::Expr::ForeignGlobal(name) => {
       if bound.iter().any(|local| local == name.as_str()) {
@@ -2011,5 +2044,167 @@ mod tests {
         refused("node:path")
       );
     }
+  }
+
+  #[test]
+  fn printed_foreign_types_are_checked_between_the_leading_imports_and_the_body() {
+    // Test: the second annotation needs the DOM. Only a leading import can be refused first.
+    // Justification: each refusal identifies the first unavailable name in the TypeScript projection.
+    type Item = crate::domain::ts_module::module_item::ModuleItem;
+    type Module = crate::domain::ts_module::module::TsModule;
+    type Decl = crate::domain::ts_module::decl::ForeignDecl;
+    type Ty = crate::domain::ts_module::types::TsType;
+    let worker = Environment::Worker;
+    let style = crate::domain::ts_module::print_style::PrintStyle::SingleQuote;
+    let port = crate::adapters::chromium_scripting::ChromiumScripting;
+    let check = |mut module: Module| {
+      let ty = Ty::Dom(crate::domain::ts_module::dom_interface::DomInterface::Element);
+      module
+        .declare_foreign(&Decl::new("WidgetText", Ty::String, &[Environment::Page]).unwrap())
+        .unwrap();
+      module
+        .declare_foreign(&Decl::new("WidgetNode", ty, &[Environment::Page]).unwrap())
+        .unwrap();
+      super::audit(&module, worker, &port)
+    };
+    let host = host_type(worker, "Element");
+    let run = Item::Run(vec![Stmt::Expression(free("process"))]);
+    let import = Item::Import {
+      specifier: "node:fs".into(),
+      clause: crate::domain::ts_module::import_clause::ImportClause::SideEffect,
+    };
+    let type_import = Item::ImportType {
+      specifier: "node:fs".into(),
+      names: vec![],
+    };
+    let classic = Module::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      style,
+      vec![Stmt::Expression(free("process"))],
+    );
+    std::assert_eq!(check(classic), host);
+    for import in [import, type_import] {
+      std::assert_eq!(
+        check(Module::module(style, vec![run.clone(), import.clone()])),
+        host
+      );
+      std::assert_eq!(
+        check(Module::module(
+          style,
+          vec![
+            Item::Import {
+              specifier: "./local.js".into(),
+              clause: crate::domain::ts_module::import_clause::ImportClause::SideEffect,
+            },
+            import,
+            run.clone(),
+          ]
+        )),
+        Err(Refusal::NodeModule {
+          environment: worker,
+          specifier: "node:fs".into()
+        })
+      );
+    }
+  }
+
+  #[test]
+  fn a_run_binds_a_node_spelling_only_inside_its_own_iife() {
+    // Test: a run reads its own process, then a sibling run reads the free name.
+    // Justification: each run prints a separate function with its own declarations.
+    type Item = crate::domain::ts_module::module_item::ModuleItem;
+    let check = |items| {
+      super::audit(
+        &crate::domain::ts_module::module::TsModule::module(
+          crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+          items,
+        ),
+        Environment::Page,
+        &crate::adapters::chromium_scripting::ChromiumScripting,
+      )
+    };
+    let read = Stmt::Expression(free("process"));
+    let scoped = Item::Run(vec![constant("process"), read.clone()]);
+    std::assert_eq!(check(vec![scoped.clone()]), OK);
+    std::assert_eq!(
+      check(vec![scoped, Item::Run(vec![read])]),
+      Err(Refusal::NodeGlobal {
+        environment: Environment::Page,
+        name: "process".into()
+      })
+    );
+  }
+
+  #[test]
+  fn constructor_annotations_super_arguments_and_statements_are_audited_in_order() {
+    // Test: a forbidden parameter type precedes a free name in super, which precedes a free name in the body.
+    // Justification: parameter scope must preserve the first refusal even when several parts need host names.
+    type Ty = crate::domain::ts_module::types::TsType;
+    let check = |ty, second_arg| {
+      let ctor = crate::domain::ts_module::class_constructor::ClassConstructor {
+        params: vec![crate::domain::ts_module::binding::Binding::typed(
+          name("process"),
+          ty,
+        )],
+        super_args: Some(vec![free("process"), second_arg]),
+        body: vec![
+          Stmt::Function(function("module", &[], vec![])),
+          Stmt::Expression(free("Buffer")),
+        ],
+      };
+      let class = crate::domain::ts_module::class_decl::ClassDecl::new(
+        name("LocalError"),
+        Some(free("Error")),
+        vec![],
+        Some(ctor),
+        vec![],
+      )
+      .unwrap();
+      audited(vec![Stmt::Class(class)], Environment::Worker)
+    };
+    let node = |name: &str| {
+      Err(Refusal::NodeGlobal {
+        environment: Environment::Worker,
+        name: name.into(),
+      })
+    };
+    let element = Ty::Dom(crate::domain::ts_module::dom_interface::DomInterface::Element);
+    std::assert_eq!(
+      check(element, free("require")),
+      host_type(Environment::Worker, "Element")
+    );
+    std::assert_eq!(check(Ty::String, free("require")), node("require"));
+    std::assert_eq!(check(Ty::String, free("module")), node("Buffer"));
+  }
+
+  #[test]
+  fn a_foreign_annotation_must_also_exist_at_a_crossed_read() {
+    // Test: the page can print Element, but the destination worker cannot use that contract.
+    // Justification: checking the output library alone would miss a refusal inside serialized code.
+    struct ToWorker;
+    impl crate::ports::crossing_port::CrossingPort for ToWorker {
+      fn hands(&self, from: Environment, to: Environment) -> Option<&'static [&'static str]> {
+        (from == Environment::Page && to == Environment::Worker).then_some(&["postMessage"])
+      }
+    }
+    let ty = crate::domain::ts_module::types::TsType::Dom(
+      crate::domain::ts_module::dom_interface::DomInterface::Element,
+    );
+    let decl =
+      crate::domain::ts_module::decl::ForeignDecl::new("WidgetNode", ty, &[Environment::Worker])
+        .unwrap();
+    let mut module = crate::domain::ts_module::module::TsModule::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      vec![Stmt::Expression(Expr::crossing(
+        Environment::Worker,
+        Expr::ForeignGlobal(decl.name().clone()),
+      ))],
+    );
+    module.declare_foreign(&decl).unwrap();
+    std::assert_eq!(
+      super::audit(&module, Environment::Page, &ToWorker),
+      host_type(Environment::Worker, "Element")
+    );
   }
 }

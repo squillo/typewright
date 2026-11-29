@@ -17,6 +17,7 @@
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `name`, the `Name` a declaration or a read holds (`Ascii` or `Unicode`).
 //! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `trusted_html_wrapper` declared, the reserved name of the printer's Trusted Types wrapper.
 //! - 2026-11-28T21:14:17Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Declare the shared generator name set.
+//! - 2026-11-29T17:32:37Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Declare the two pinned scanner tables.
 
 pub mod encode;
 pub mod encode_comment;
@@ -38,3 +39,8 @@ pub mod unicode_ident;
 
 // The names owned by the generator.
 pub(crate) mod generator_name;
+
+// The inclusive identifier starts in the pinned TypeScript scanner.
+mod typescript_identifier_start;
+// The inclusive identifier continuations in the pinned TypeScript scanner.
+mod typescript_identifier_part;

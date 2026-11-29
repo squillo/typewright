@@ -45,6 +45,7 @@
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/dom_members.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise. The per-item feature gates are gone: `main.rs` gates the module.
 //! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): pin both ICE server URL arguments and their shared annotation in the oracle corpus.
 //! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): pin the primitive, dictionary and CSS union calls and their annotations.
+//! - 2026-11-29T17:34:38Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): re-pin dictionary expressions with their lib type at construction.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -494,7 +495,7 @@ const BUILDER_TS: &str = r#"(function () {
       return;
     }
     const rate = 48000;
-    target.configure({ codec: 'opus', numberOfChannels: 2, sampleRate: rate });
+    target.configure(({ codec: 'opus', numberOfChannels: 2, sampleRate: rate } as AudioDecoderConfig));
   }, true);
 })();
 "#;
@@ -557,7 +558,7 @@ const BUILDER_ORDER_TS: &str = r#"(function () {
     if (!(target instanceof GPUDevice)) {
       return;
     }
-    const buffer = target.createBuffer({ label: 'staging', mappedAtCreation: true, size: 4, usage: 1 });
+    const buffer = target.createBuffer(({ label: 'staging', mappedAtCreation: true, size: 4, usage: 1 } as GPUBufferDescriptor));
   }, true);
 })();
 "#;
@@ -626,7 +627,7 @@ const LITERAL_TS: &str = r#"(function () {
     const state = document.visibilityState;
     const hidden = state === 'hidden';
     target.id = state;
-    const shadow = target.attachShadow({ mode: 'open', slotAssignment: 'manual' });
+    const shadow = target.attachShadow(({ mode: 'open', slotAssignment: 'manual' } as ShadowRootInit));
   }, true);
 })();
 "#;
@@ -695,7 +696,7 @@ const LITERAL_CONST_TS: &str = r#"(function () {
       return;
     }
     const modes: ShadowRootMode[] = ['open', 'closed'];
-    const init: ShadowRootInit = { mode: 'open' };
+    const init: ShadowRootInit = ({ mode: 'open' } as ShadowRootInit);
     const shadow = target.attachShadow(init);
   }, true);
 })();
@@ -1519,7 +1520,7 @@ const ARRAYS_TS: &str = r#"(function () {
     }
     target.ariaControlsElements = [control];
     target.ariaControlsElements = controls;
-    const init = { attributeFilter: names };
+    const init = ({ attributeFilter: names } as MutationObserverInit);
     navigator.serviceWorker.getRegistrations().then((registrations: readonly ServiceWorkerRegistration[]): void => {
       const registration = registrations[0];
     }).catch((): void => {});
@@ -1659,7 +1660,7 @@ fn ice_server_urls_accept_both_arms_and_return_the_same_union()
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(
     artifact.ts(),
-    "(function () {\n  const constraint = { exact: 'cors' };\n  const single = { urls: 'stun:example.org' };\n  const listed = { urls: ['stun:example.org'] };\n  const copy = { urls: single.urls };\n  const build = (urls: string | string[]): void => {\n    const server = { urls: urls };\n  };\n})();\n"
+    "(function () {\n  const constraint = ({ exact: 'cors' } as ConstrainDOMStringParameters);\n  const single = ({ urls: 'stun:example.org' } as RTCIceServer);\n  const listed = ({ urls: ['stun:example.org'] } as RTCIceServer);\n  const copy = ({ urls: single.urls } as RTCIceServer);\n  const build = (urls: string | string[]): void => {\n    const server = ({ urls: urls } as RTCIceServer);\n  };\n})();\n"
   );
   crate::corpus::emit("member_value_or_array", &module)?;
   std::result::Result::Ok(())
@@ -1709,7 +1710,7 @@ fn mixed_primitive_dictionary_fields_keep_both_alternatives()
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(
     artifact.ts(),
-    "(function () {\n  const values = { exact: true, ideal: 'cors' };\n  const exact = values.exact;\n  const fast: OptionalEffectTiming = { duration: 12 };\n  const automatic: OptionalEffectTiming = { duration: 'auto' };\n  const forward = (flag: string | boolean, duration: string | number): void => {\n    const caps = { echoCancellation: [flag] };\n    const timing: OptionalEffectTiming = { duration: duration };\n  };\n})();\n"
+    "(function () {\n  const values = ({ exact: true, ideal: 'cors' } as ConstrainBooleanOrDOMStringParameters);\n  const exact = values.exact;\n  const fast: OptionalEffectTiming = ({ duration: 12 } as OptionalEffectTiming);\n  const automatic: OptionalEffectTiming = ({ duration: 'auto' } as OptionalEffectTiming);\n  const forward = (flag: string | boolean, duration: string | number): void => {\n    const caps = ({ echoCancellation: [flag] } as MediaTrackCapabilities);\n    const timing: OptionalEffectTiming = ({ duration: duration } as OptionalEffectTiming);\n  };\n})();\n"
   );
   crate::corpus::emit("member_mixed_primitives", &module)?;
   std::result::Result::Ok(())
@@ -1750,7 +1751,7 @@ fn boolean_dictionary_arguments_round_trip_through_media_constraints()
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(
     artifact.ts(),
-    "(function () {\n  const stream = { audio: { noiseSuppression: { ideal: true } }, video: false };\n  const audio = stream.audio;\n  const forward = (value: MediaTrackConstraints | boolean): void => {\n    const copy = { audio: value };\n  };\n})();\n"
+    "(function () {\n  const stream = ({ audio: ({ noiseSuppression: ({ ideal: true } as ConstrainBooleanParameters) } as MediaTrackConstraints), video: false } as MediaStreamConstraints);\n  const audio = stream.audio;\n  const forward = (value: MediaTrackConstraints | boolean): void => {\n    const copy = ({ audio: value } as MediaStreamConstraints);\n  };\n})();\n"
   );
   crate::corpus::emit("member_boolean_dictionary", &module)?;
   std::result::Result::Ok(())
@@ -1789,7 +1790,7 @@ fn css_numeric_arms_and_their_subtypes_keep_the_css_type()
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(
     artifact.ts(),
-    "(function () {\n  const measure = (unit: CSSUnitValue, value: number | CSSNumericValue): void => {\n    const timing: ComputedEffectTiming = { activeDuration: unit, localTime: value, startTime: 1 };\n    const sum = unit.add(value);\n  };\n})();\n"
+    "(function () {\n  const measure = (unit: CSSUnitValue, value: number | CSSNumericValue): void => {\n    const timing: ComputedEffectTiming = ({ activeDuration: unit, localTime: value, startTime: 1 } as ComputedEffectTiming);\n    const sum = unit.add(value);\n  };\n})();\n"
   );
   crate::corpus::emit("member_css_numeric_union", &module)?;
   std::result::Result::Ok(())

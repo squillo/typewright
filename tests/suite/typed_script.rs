@@ -44,6 +44,8 @@
 //! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): pin a literal match on a narrowed constant.
 //! - 2026-11-28T22:17:33Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): pin both async projections, scope refusals and the corpus pair.
 //! - 2026-11-28T22:22:43Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): pin typed Unicode reads and spelling collisions.
+//! - 2026-11-29T17:29:05Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): cover reads of omitted dictionary members.
+//! - 2026-11-29T17:29:06Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Pin the review's Unicode binding.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -1330,4 +1332,48 @@ fn typed_async_refusals_close_the_body_frame()
     Ok(())
   })?;
   Ok(())
+}
+
+#[cfg(feature = "dom-webrtc")]
+#[test]
+fn an_ice_server_without_a_username_can_read_its_optional_member()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: build a server with only urls, bind it, then read the optional username.
+  // Justification: TypeScript must know the dictionary's optional members when an initializer omits them.
+  let module = script_of(|b| {
+    let built = typewright::rust::dom::webrtc::rtc_ice_server::RtcIceServer::new(
+      &b.string("stun:example.org"),
+    )
+    .build()?;
+    let server = b.constant("server", &built)?;
+    let user =
+      typewright::rust::dom::webrtc::rtc_ice_server::RtcIceServerMembers::username(&*server)?;
+    b.constant("user", &user)?;
+    let direct =
+      typewright::rust::dom::webrtc::rtc_ice_server::RtcIceServerMembers::username(&built)?;
+    b.constant("direct", &direct)?;
+    Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const server = ({ urls: 'stun:example.org' } as RTCIceServer);\n  const user = server.username;\n  const direct = ({ urls: 'stun:example.org' } as RTCIceServer).username;\n})();\n"
+  );
+  crate::corpus::emit("member_optional_ice_username", &module)?;
+  Ok(())
+}
+
+#[test]
+fn a_unicode_binding_is_readable_by_the_pinned_typescript() {
+  // Test: U+1C89 is an NFC letter outside TypeScript 6.0.3's identifier-start table.
+  // Justification: the JavaScript identifier check also admits names to the TypeScript printer.
+  let built = script_of(|b| {
+    let name = typewright::domain::js_literal::unicode_ident::UnicodeIdent::new("\u{1c89}")?;
+    b.constant(&name, &b.number(1.0))?;
+    Ok(())
+  });
+  if let Ok(module) = built {
+    let artifact = typewright::domain::compile_native::compile_native(&module);
+    assert!(!artifact.ts().contains('\u{1c89}'), "{}", artifact.ts());
+  }
 }

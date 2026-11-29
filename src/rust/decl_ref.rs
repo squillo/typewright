@@ -8,12 +8,15 @@
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): carry the validated name through reads and narrowing.
+//! - 2026-11-29T17:32:59Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Carry the validated source on a script loader’s document read.
 
 /// One use of a declaration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeclRef {
   id: crate::rust::decl_id::DeclId,
   name: crate::domain::js_literal::name::Name,
+  /// The validated source when a loader uses the document to attach its script.
+  pub(crate) script_url: std::option::Option<&'static str>,
 }
 
 impl DeclRef {
@@ -25,6 +28,7 @@ impl DeclRef {
     DeclRef {
       id,
       name: name.into(),
+      script_url: None,
     }
   }
 

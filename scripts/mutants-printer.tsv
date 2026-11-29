@@ -497,7 +497,7 @@ X493-a-position-key-ends-the-chain	src/domain/environment/audit.rs	std::result::
 X494-a-computed-key-keeps-the-chain	src/domain/environment/audit.rs	std::result::Result::Ok(false)	std::result::Result::Ok(rooted)	3	-
 X495-a-computed-key-is-not-read	src/domain/environment/audit.rs	expr(computed, environment, port, bound)?;	();	1	-
 X496-a-call-continues-the-chain	src/domain/environment/audit.rs	.map(|()| false)	.map(|()| true)	1	-
-X497-a-block-binds-nothing	src/domain/environment/audit.rs	declared(stmts, bound);	();	1	-
+X497-a-block-binds-nothing	src/domain/environment/audit.rs	for one in stmts {	for one in stmts.iter().take(0) {	1	-
 X498-a-const-binds-nothing	src/domain/environment/audit.rs	bound.push(std::string::String::from(binding.name().as_str()));	();	2	-
 X499-a-function-name-binds-nothing	src/domain/environment/audit.rs	bound.push(std::string::String::from(function.name.as_str()));	();	2	-
 X500-a-default-import-binds-nothing	src/domain/environment/audit.rs	bound.push(std::string::String::from(local.as_str()));	();	1	-
@@ -668,7 +668,7 @@ X671-a-value-arrow-has-no-arrow	src/domain/ts_module/expr_printer.rs	writer.spac
 X672-a-value-arrow-drops-its-return-annotation	src/domain/ts_module/expr_printer.rs	print_signature(writer, params, returns.as_ref(), projection);	print_signature(writer, params, std::option::Option::None, projection);	1	-
 X673-a-value-arrow-binds-tightest	src/domain/ts_module/precedence.rs	Expr::ValueArrow { .. } => Precedence::Assignment,	Expr::ValueArrow { .. } => Precedence::Primary,	1	-
 X674-a-value-arrow-value-is-not-audited	src/domain/environment/audit.rs	std::option::Option::Some((**value).clone()),	std::option::Option::None,	1	-
-X675-a-value-arrow-binds-no-parameter	src/domain/environment/audit.rs	      params,	      &[],	4	-
+X675-a-value-arrow-binds-no-parameter	src/domain/environment/audit.rs	      params,	      &[],	6	-
 # --- I2+I3 (iteration landing, Scott's rulings "Expression body when it can" and "Full combinator set"): typed value arrows (arrow1, arrow2), the ValueTy bound, and the array combinators of ArrayOf.
 X676-unary-parameter-renamed	src/rust/block.rs	me.parameter::<A>(param)?	me.parameter::<A>("other")?	2	-
 X677-unary-parameter-omitted	src/rust/block.rs	std::vec![binding], value	std::vec![], value	1	-
@@ -770,7 +770,7 @@ X772-static-block-not-audited	src/domain/environment/audit.rs	block(body, enviro
 X773-static-value-not-audited	src/domain/environment/audit.rs	expr(entry.value(), environment, port, bound)	std::result::Result::Ok(())	1	-
 X774-spread-source-not-audited	src/domain/environment/audit.rs	expr(source, environment, port, bound)	std::result::Result::Ok(())	1	-
 X775-computed-key-not-audited	src/domain/environment/audit.rs	expr(key, environment, port, bound)?;	let _ = key;	1	-
-X776-computed-value-not-audited	src/domain/environment/audit.rs	expr(value, environment, port, bound)	std::result::Result::Ok(())	10	-
+X776-computed-value-not-audited	src/domain/environment/audit.rs	expr(value, environment, port, bound)	std::result::Result::Ok(())	9	-
 X777-update-misnames-unannotatable	src/rust/block.rs	ident: std::string::String::from(name.text())	ident: std::string::String::new()	2	-
 X778-update-forgets-base-scope	src/rust/block.rs	refs.extend_from_slice(base.refs());	let _ = base;	1	-
 X779-update-forgets-key-scope	src/rust/block.rs	refs.extend_from_slice(key.refs());	let _ = key;	1	-
@@ -798,7 +798,7 @@ X799-forget-read-contract	src/rust/block.rs	declaration.register(&mut self.scope
 X800-lose-argument-reads	src/rust/block.rs	argument.refs().to_vec(),	vec![],	1	-
 X801-permit-invalid-source	src/rust/block.rs	if !crate::rust::script_loader::ScriptLoader::valid(S::URL) {	if false {	1	-
 X802-lose-ready-captures	src/rust/block.rs	      on_load.refs(),	      &[],	1	-
-X803-repeat-allowlist-entry	src/rust/block.rs	if !self.scope.script_urls.contains(&S::URL) {	if true {	1	-
+X803-repeat-allowlist-entry	src/rust/frame.rs	if !urls.contains(&url) {	if true {	1	-
 X804-lose-module-declarations	src/domain/environment/audit.rs	declarations: module.foreign_globals(),	declarations: &[],	1	-
 X805-wrong-read-site	src/domain/environment/audit_context.rs	if decl.available_in(environment)	if true	1	-
 X806-skip-foreign-type	src/domain/environment/audit_context.rs	=> super::audit::ty(decl.ty(), environment),	=> Ok(()),	1	-
@@ -812,7 +812,7 @@ X813-skip-foreign-declarations	src/domain/ts_module/trusted_types_declaration_pr
 X814-lose-module-declaration	src/domain/ts_module/trusted_types_declaration_printer.rs	writer.ident(name);	writer.ident(&crate::domain::js_literal::js_ident::JsIdent::fixed("other"));	1	-
 X815-omit-classic-declare	src/domain/ts_module/trusted_types_declaration_printer.rs	if !in_module {	if false {	1	-
 X816-empty-module-declares-local	src/domain/ts_module/module_item_printer.rs	let in_module = shown.is_empty() ||	let in_module = false ||	1	-
-X817-omit-url-policy	src/rust/script.rs	if !scope.script_urls.is_empty() {	if false {	1	-
+X817-omit-url-policy	src/rust/script.rs	if !urls.is_empty() {	if false {	1	-
 X818-wrong-content-script-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::ContentScript,	crate::domain::environment::target_environment::Environment::Page,	1	-
 X819-wrong-worker-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::Worker,	crate::domain::environment::target_environment::Environment::ServiceWorker,	1	-
 X820-wrong-page-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::Page,	crate::domain::environment::target_environment::Environment::ContentScript,	1	-
@@ -933,3 +933,56 @@ X925-3-call-order	src/rust/block.rs	std::vec![a.expr().clone(), b.expr().clone()
 X926-3-reads-a	src/rust/block.rs	[a.refs(), b.refs(), c.refs()].concat()	[b.refs(), c.refs()].concat()	1	-
 X927-3-reads-b	src/rust/block.rs	[a.refs(), b.refs(), c.refs()].concat()	[a.refs(), c.refs()].concat()	1	-
 X928-3-reads-c	src/rust/block.rs	[a.refs(), b.refs(), c.refs()].concat()	[a.refs(), b.refs()].concat()	1	-
+# --- FD: dictionary lib types at construction and widening const annotations
+X929-omit-dictionary-assertion	src/rust/dictionary.rs	crate::domain::ts_module::expr::Expr::as_type(object, ty)	object	1	-
+X930-assert-a-non-lib-marker	src/rust/dictionary.rs	ty @ crate::domain::ts_module::types::TsType::Lib(_)	ty	1	-
+X931-drop-widening-dictionary-const-annotation	src/rust/block.rs	crate::domain::ts_module::expr::Expr::As { value, .. } => value.as_ref(),	crate::domain::ts_module::expr::Expr::As { .. } => init.expr(),	1	-
+# --- FU: Unicode identifier admission against the pinned TypeScript scanner.
+X932-skip-non-ascii	src/domain/js_literal/unicode_ident.rs	filter(|(_, ch)| !ch.is_ascii())	filter(|(_, ch)| ch.is_ascii())	1	-
+X933-swap-positions	src/domain/js_literal/unicode_ident.rs	if index == 0 {	if index != 0 {	1	-
+X934-drop-start-table	src/domain/js_literal/unicode_ident.rs	super::typescript_identifier_start::RANGES	&[] as &[(u32, u32)]	1	-
+X935-start-ranges-for-continuations	src/domain/js_literal/unicode_ident.rs	super::typescript_identifier_part::RANGES	super::typescript_identifier_start::RANGES	1	-
+X936-truncate-scalar	src/domain/js_literal/unicode_ident.rs	let code = u32::from(found);	let code = u32::from(found as u8);	1	-
+X937-exclude-upper-edge	src/domain/js_literal/unicode_ident.rs	high < code	high <= code	1	-
+X938-exclude-lower-edge	src/domain/js_literal/unicode_ident.rs	code < low	code <= low	1	-
+X939-admit-gap	src/domain/js_literal/unicode_ident.rs	if ranges.get(next).is_none_or(|&(low, _)| code < low) {	if false {	1	-
+X940-lose-candidate	src/domain/js_literal/unicode_ident.rs	          ident: given(),	          ident: std::string::String::new(),	1	-
+X941-lose-character	src/domain/js_literal/unicode_ident.rs	          found,	          found: 'x',	1	-
+X942-lose-byte-offset	src/domain/js_literal/unicode_ident.rs	          index,	          index: 0,	1	-
+X943-misname-compiler	src/error/ident_error.rs	TypeScript 6.0.3 cannot read	TypeScript 5.0 cannot read	1	-
+X944-empty-start-ranges	src/domain/js_literal/typescript_identifier_start.rs	const RANGES: &[(u32, u32)] = &[	const RANGES: &[(u32, u32)] = &[]; const _: &[(u32, u32)] = &[	1	-
+X945-empty-part-ranges	src/domain/js_literal/typescript_identifier_part.rs	const RANGES: &[(u32, u32)] = &[	const RANGES: &[(u32, u32)] = &[]; const _: &[(u32, u32)] = &[	1	-
+X946-shorten-start-range	src/domain/js_literal/typescript_identifier_start.rs	(196608, 201546),	(196608, 196608),	1	-
+X947-shorten-part-range	src/domain/js_literal/typescript_identifier_part.rs	(196608, 201546),	(196608, 196608),	1	-
+X948-admit-after-last-range	src/domain/js_literal/unicode_ident.rs	ranges.get(next).is_none_or(	ranges.get(next).is_some_and(	1	-
+# --- FS: resolved binding names and the committed loader policy.
+X949-check-diagnostic-spelling	src/rust/scope.rs	GeneratorName::reserved(name.as_str())	GeneratorName::reserved(candidate.text())	1	-
+X950-report-diagnostic-spelling	src/rust/scope.rs	ident: name.as_str().to_owned(),	ident: candidate.text().to_owned(),	1	-
+X951-consume-id-on-refusal	src/rust/scope.rs	GeneratorName::reserved(name.as_str()) {	GeneratorName::reserved(name.as_str()) { self.allocate();	1	-
+X952-ordinary-read-adds-source	src/rust/decl_ref.rs	script_url: None,	script_url: Some("https://extra.example/asset.js"),	1	-
+X953-use-another-load-source	src/rust/block.rs	self.scope.record_script_load(S::URL);	self.scope.record_script_load("https://other.example/asset.js");	1	-
+X954-lose-load-source	src/rust/scope.rs	document.script_url = Some(url);	document.script_url = None;	1	-
+X955-register-uncommitted-load	src/rust/scope.rs	self.record_used(&[document]);	self.frames[0].record_used(&[document]);	1	-
+X956-read-only-first-source	src/rust/frame.rs	self.used.iter().filter_map(|read| read.script_url)	self.used.iter().filter_map(|read| read.script_url).take(1)	1	-
+X957-reverse-committed-order	src/rust/frame.rs	urls.push(url);	urls.insert(0, url);	1	-
+X958-ignore-root-reads	src/rust/scope.rs	self.frames[0].script_urls()	crate::rust::frame::Frame::new().script_urls()	1	-
+X959-emit-policy-for-empty-body	src/rust/script.rs	if !urls.is_empty() {	if true {	1	-
+X960-policy-admits-only-first-source	src/rust/script.rs	ScriptLoader::policy(&urls)	ScriptLoader::policy(&urls[..1])	1	-
+# --- environment audit: printed foreign declarations, module IIFEs and constructor super arguments
+X961-first-ambient-type-only	src/domain/environment/audit.rs	.try_for_each(|decl| ty(decl.ty(), environment))	.take(1).try_for_each(|decl| ty(decl.ty(), environment))	1	-
+X962-classic-skips-ambient-types	src/domain/environment/audit.rs	annotations()?;	();	1	-
+X963-module-skips-ambient-types	src/domain/environment/audit.rs	annotations()?;	();	2	-
+X964-value-import-after-annotations	src/domain/environment/audit.rs	crate::domain::ts_module::module_item::ModuleItem::Import { .. }	crate::domain::ts_module::module_item::ModuleItem::Comment(_)	1	-
+X965-type-import-after-annotations	src/domain/environment/audit.rs	| crate::domain::ts_module::module_item::ModuleItem::ImportType { .. }	if true	1	-
+X966-run-before-annotations	src/domain/environment/audit.rs	| crate::domain::ts_module::module_item::ModuleItem::ImportType { .. }	| crate::domain::ts_module::module_item::ModuleItem::ImportType { .. } | crate::domain::ts_module::module_item::ModuleItem::Run(_)	1	-
+X967-leading-import-unchecked	src/domain/environment/audit.rs	module_item(import, environment, &context, &mut bound)?;	let _ = import;	1	-
+X968-skip-remaining-items	src/domain/environment/audit.rs	items.try_for_each(|item| module_item(item, environment, &context, &mut bound))	Ok(())	1	-
+X969-run-names-leak	src/domain/environment/audit.rs	block(body, environment, port, bound)	statements(body, environment, port, bound, &[])	1	-
+X970-run-has-no-own-bindings	src/domain/environment/audit.rs	block(body, environment, port, bound)	body.iter().try_for_each(|one| stmt(one, environment, port, bound))	1	-
+X971-block-skips-statements	src/domain/environment/audit.rs	statements(stmts, environment, port, bound, &[])	statements(&stmts[..0], environment, port, bound, &[])	1	-
+X972-super-loses-bindings	src/domain/environment/audit.rs	expr(arg, environment, port, bound)?;	expr(arg, environment, port, &mut std::vec::Vec::new())?;	1	-
+X973-first-super-argument-only	src/domain/environment/audit.rs	for arg in super_args {	for arg in super_args.iter().take(1) {	1	-
+X974-omit-constructor-super	src/domain/environment/audit.rs	constructor.super_args.as_deref().unwrap_or_default(),	&[],	1	-
+X975-function-skips-statements	src/domain/environment/audit.rs	statements(body, environment, port, bound, super_args)	statements(&body[..0], environment, port, bound, super_args)	1	-
+X976-only-first-leading-import	src/domain/environment/audit.rs	while let Some(import) = items.next_if	if let Some(import) = items.next_if	1	-
+X977-run-const-at-module-scope	src/domain/environment/audit.rs	| crate::domain::ts_module::module_item::ModuleItem::Run(_) => {}	=> {} crate::domain::ts_module::module_item::ModuleItem::Run(body) => { for stmt in body { if let crate::domain::ts_module::stmt::Stmt::Const { binding, .. } = stmt { bound.push(binding.name().as_str().to_owned()); } } }	1	-
