@@ -7,6 +7,7 @@
 //! - 2026-11-20T04:37:25Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW.
 //! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): `HostType`'s doc says a name lib.webworker.d.ts declares too is not refused (doc only; no message or expected value changes).
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-29T00:44:33Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Refuse in every env (Recommended)"): `NodeGlobal` and `NodeModule`, appended last, and their message test.
 
 /// A refusal from the environment audit.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -72,6 +73,27 @@ pub enum EnvironmentRefusal {
     /// The name at the read.
     name: std::string::String,
   },
+  /// The program reads a free name only Node.js defines (`node_surface::NodeSurface`) and does not declare it.
+  /// Appended last (TW-10 E2, Scott's ruling "Refuse in every env (Recommended)").
+  #[error(
+    "the Node.js global {name:?} is refused in a {environment}: typewright prints browser scripts, and a {environment} has no Node.js globals"
+  )]
+  NodeGlobal {
+    /// Where the program was audited to run.
+    environment: crate::domain::environment::target_environment::Environment,
+    /// The name as the program spells it.
+    name: std::string::String,
+  },
+  /// The program imports a Node.js built-in module (`node_surface::NodeSurface`). Appended last (TW-10 E2).
+  #[error(
+    "the Node.js module {specifier:?} is refused in a {environment}: typewright prints browser scripts, and a {environment} cannot load a Node.js built-in"
+  )]
+  NodeModule {
+    /// Where the program was audited to run.
+    environment: crate::domain::environment::target_environment::Environment,
+    /// The specifier as the program writes it.
+    specifier: std::string::String,
+  },
 }
 
 #[cfg(test)]
@@ -124,6 +146,29 @@ mod tests {
       }
       .to_string(),
       "a crossing from a page to a page is refused: the crossing port names no host call that hands code from a page to a page"
+    );
+  }
+
+  #[test]
+  fn the_node_refusals_name_the_name_or_the_module_and_why() {
+    // Test: each Node.js refusal's message, word for word.
+    // Justification: the message is what an author reads; it names the spelling, the environment and the reason.
+    type Environment = crate::domain::environment::target_environment::Environment;
+    std::assert_eq!(
+      super::EnvironmentRefusal::NodeGlobal {
+        environment: Environment::Page,
+        name: std::string::String::from("require"),
+      }
+      .to_string(),
+      "the Node.js global \"require\" is refused in a page: typewright prints browser scripts, and a page has no Node.js globals"
+    );
+    std::assert_eq!(
+      super::EnvironmentRefusal::NodeModule {
+        environment: Environment::Worker,
+        specifier: std::string::String::from("node:fs"),
+      }
+      .to_string(),
+      "the Node.js module \"node:fs\" is refused in a worker: typewright prints browser scripts, and a worker cannot load a Node.js built-in"
     );
   }
 }

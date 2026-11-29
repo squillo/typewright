@@ -65,6 +65,7 @@
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
 //! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arms of the declaration walk and the statement audit are deleted; a `Match` arm is audited as one scoped block per case.
+//! - 2026-11-29T00:44:33Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Refuse in every env (Recommended)"): a free Node.js global the program does not declare (`NodeGlobal`) and an import or type import of a Node.js built-in module (`NodeModule`) are refused in every environment; two tests appended last.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -170,6 +171,15 @@ fn module_item<
   bound: &mut std::vec::Vec<std::string::String>,
 ) -> Audited {
   match item {
+    crate::domain::ts_module::module_item::ModuleItem::Import { specifier, .. }
+    | crate::domain::ts_module::module_item::ModuleItem::ImportType { specifier, .. }
+      if crate::domain::environment::node_surface::NodeSurface::module(specifier) =>
+    {
+      std::result::Result::Err(Refusal::NodeModule {
+        environment,
+        specifier: specifier.clone(),
+      })
+    }
     crate::domain::ts_module::module_item::ModuleItem::Import { .. }
     | crate::domain::ts_module::module_item::ModuleItem::ImportType { .. }
     | crate::domain::ts_module::module_item::ModuleItem::Comment(_) => std::result::Result::Ok(()),
@@ -757,6 +767,12 @@ fn reference<
       if port.declaration(spelled).is_some() {
         port.foreign(spelled, environment)?;
         return Ok(false);
+      }
+      if crate::domain::environment::node_surface::NodeSurface::ambient(spelled) {
+        return std::result::Result::Err(Refusal::NodeGlobal {
+          environment,
+          name: std::string::String::from(spelled),
+        });
       }
       match crate::domain::environment::capability_members::capability_of(spelled) {
         std::option::Option::None => std::result::Result::Ok(false),
@@ -1874,5 +1890,126 @@ mod tests {
       audited(vec![Stmt::Expression(host)], worker),
       global(worker, Capability::Dom, "document")
     );
+  }
+
+  #[test]
+  fn a_free_node_global_is_refused_in_every_environment_unless_the_program_declares_it() {
+    // Test: in each of the four environments, a free `process` read and a `require('x')` call are refused as
+    // Node.js globals; a `const process`, a parameter `require`, and an import binding `module` from a module
+    // that is not a built-in are the program's own, and `config.process` is a member, never judged.
+    // Justification: no browser environment defines them, so the free read fails when it runs; a declared name
+    // shadows the global, and a member of that spelling is ordinary DOM (`GPUProgrammableStage.module`).
+    let node = |environment, spelled: &str| {
+      std::result::Result::Err(Refusal::NodeGlobal {
+        environment,
+        name: std::string::String::from(spelled),
+      })
+    };
+    let required = Expr::call(free("require"), std::vec![Expr::string("x")]);
+    for environment in Environment::ALL {
+      std::assert_eq!(
+        read(free("process"), environment),
+        node(environment, "process")
+      );
+      std::assert_eq!(
+        read(required.clone(), environment),
+        node(environment, "require")
+      );
+      std::assert_eq!(
+        audited(
+          std::vec![constant("process"), Stmt::Expression(free("process"))],
+          environment
+        ),
+        OK
+      );
+      std::assert_eq!(
+        audited(
+          std::vec![Stmt::Function(function(
+            "load",
+            &["require"],
+            std::vec![Stmt::Expression(required.clone())],
+          ))],
+          environment
+        ),
+        OK
+      );
+      std::assert_eq!(read(member(free("config"), "process"), environment), OK);
+      let imported = crate::domain::ts_module::module::TsModule::module(
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        std::vec![
+          crate::domain::ts_module::module_item::ModuleItem::Import {
+            specifier: std::string::String::from("./loader.js"),
+            clause: crate::domain::ts_module::import_clause::ImportClause::Default(name("module")),
+          },
+          crate::domain::ts_module::module_item::ModuleItem::Run(std::vec![Stmt::Expression(
+            free("module")
+          )]),
+        ],
+      );
+      let port = crate::adapters::chromium_scripting::ChromiumScripting;
+      std::assert_eq!(super::audit(&imported, environment, &port), OK);
+    }
+  }
+
+  #[test]
+  fn an_import_of_a_node_built_in_is_refused_and_a_browser_module_is_not() {
+    // Test: `import 'node:fs'`, `import x from 'fs/promises'` and `import type {} from 'node:buffer'` are each
+    // refused in each environment; `import './fs.js'` is read. A refused import before a refused read is the
+    // first refusal.
+    // Justification: a browser cannot load a Node.js built-in, and a type import from one names types only
+    // Node.js declares; the audit answers with the first refusal in source order.
+    let import = |specifier: &str| crate::domain::ts_module::module_item::ModuleItem::Import {
+      specifier: std::string::String::from(specifier),
+      clause: crate::domain::ts_module::import_clause::ImportClause::SideEffect,
+    };
+    let imported = |items| {
+      crate::domain::ts_module::module::TsModule::module(
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        items,
+      )
+    };
+    let port = crate::adapters::chromium_scripting::ChromiumScripting;
+    for environment in Environment::ALL {
+      let refused = |specifier: &str| {
+        std::result::Result::Err(Refusal::NodeModule {
+          environment,
+          specifier: std::string::String::from(specifier),
+        })
+      };
+      std::assert_eq!(
+        super::audit(&imported(std::vec![import("node:fs")]), environment, &port),
+        refused("node:fs")
+      );
+      let default = crate::domain::ts_module::module_item::ModuleItem::Import {
+        specifier: std::string::String::from("fs/promises"),
+        clause: crate::domain::ts_module::import_clause::ImportClause::Default(name("files")),
+      };
+      std::assert_eq!(
+        super::audit(&imported(std::vec![default]), environment, &port),
+        refused("fs/promises")
+      );
+      let types = crate::domain::ts_module::module_item::ModuleItem::ImportType {
+        specifier: std::string::String::from("node:buffer"),
+        names: std::vec::Vec::new(),
+      };
+      std::assert_eq!(
+        super::audit(&imported(std::vec![types]), environment, &port),
+        refused("node:buffer")
+      );
+      std::assert_eq!(
+        super::audit(&imported(std::vec![import("./fs.js")]), environment, &port),
+        OK
+      );
+      let both = std::vec![
+        import("node:path"),
+        crate::domain::ts_module::module_item::ModuleItem::Run(std::vec![Stmt::Expression(free(
+          "process"
+        ))]),
+      ];
+      std::assert_eq!(
+        super::audit(&imported(both), environment, &port),
+        refused("node:path")
+      );
+    }
   }
 }

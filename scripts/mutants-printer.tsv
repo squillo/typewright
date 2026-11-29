@@ -882,3 +882,18 @@ X880-model-omits-async-params	src/domain/ts_module/expr.rs	      params,	      p
 X881-model-omits-async-result	src/domain/ts_module/expr.rs	      returns,	      returns: None,	4	-
 X882-model-replaces-async-body	src/domain/ts_module/expr.rs	value: std::boxed::Box::new(value),	value: std::boxed::Box::new(Expr::null()),	5	-
 X883-effect-swallows-refusal	src/rust/block.rs	      body(&mut inner)?;	      let _ = body(&mut inner);	2	-
+
+# --- TW-10 E2: Node.js globals and built-in modules are refused in every environment.
+X884-node-ambient-names-ignored	src/domain/environment/node_surface.rs	    Self::AMBIENT.contains(&name)	    false	1	-
+X885-node-scheme-letter-case	src/domain/environment/node_surface.rs	scheme.eq_ignore_ascii_case(Self::SCHEME)	scheme == Self::SCHEME	1	-
+X886-node-scheme-ignored	src/domain/environment/node_surface.rs	.is_some_and(|scheme| scheme.eq_ignore_ascii_case(Self::SCHEME))	.is_some_and(|_| false)	1	-
+X887-node-modules-ignored	src/domain/environment/node_surface.rs	|| Self::MODULES.contains(&specifier)	|| false	1	-
+X888-node-module-prefix-match	src/domain/environment/node_surface.rs	|| Self::MODULES.contains(&specifier)	|| Self::MODULES.iter().any(|known| specifier.starts_with(known))	1	-
+X889-node-list-loses-process	src/domain/environment/node_surface.rs	    "process",	    "processes",	1	-
+X890-node-list-misspells-dirname	src/domain/environment/node_surface.rs	    "__dirname",	    "__dirnam",	1	-
+X891-node-global-read-admitted	src/domain/environment/audit.rs	      if crate::domain::environment::node_surface::NodeSurface::ambient(spelled) {	      if false {	1	-
+X892-node-module-import-admitted	src/domain/environment/audit.rs	      if crate::domain::environment::node_surface::NodeSurface::module(specifier) =>	      if false =>	1	-
+X893-node-refusal-loses-the-name	src/domain/environment/audit.rs	          name: std::string::String::from(spelled),	          name: std::string::String::new(),	1	-
+X894-node-refusal-loses-the-specifier	src/domain/environment/audit.rs	specifier: specifier.clone(),	specifier: std::string::String::new(),	1	-
+X895-node-global-message	src/domain/environment/environment_refusal.rs	and a {environment} has no Node.js globals	and a {environment} has no globals	1	-
+X896-node-module-message	src/domain/environment/environment_refusal.rs	cannot load a Node.js built-in"	cannot load it"	1	-

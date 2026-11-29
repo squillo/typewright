@@ -15,6 +15,7 @@
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-10 E1): NEW.
 //! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `environment_refusal` and `audit`, appended last.
 //! - 2026-11-28T21:17:32Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-29T00:44:33Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Refuse in every env (Recommended)"): `node_surface`, appended last.
 
 pub mod capability;
 pub mod capability_members;
@@ -27,3 +28,6 @@ pub mod environment_refusal;
 
 // Per-module host declarations and the crossing port.
 mod audit_context;
+
+// The Node.js-only names and module specifiers the audit refuses, appended last (TW-10 E2).
+mod node_surface;
