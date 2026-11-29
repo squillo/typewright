@@ -15,6 +15,8 @@
 //! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): the new mixed primitive member traits, re-exported.
 //! - 2026-11-29T03:08:18Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): the member traits introduced by named union arms, re-exported.
 //! - 2026-11-29T19:21:47Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): the collection member traits, re-exported.
+//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): the new hash dictionary traits, re-exported.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::AnimationMembers;
@@ -126,6 +128,9 @@ pub use crate::rust::dom::canvas::canvas_text_drawing_styles::CanvasTextDrawingS
 
 #[cfg(feature = "dom-canvas")]
 pub use crate::rust::dom::canvas::canvas_transform::CanvasTransformMembers;
+
+#[cfg(feature = "dom-canvas")]
+pub use crate::rust::dom::canvas::canvas_user_interface::CanvasUserInterfaceMembers;
 
 #[cfg(feature = "dom-canvas")]
 pub use crate::rust::dom::canvas::image_bitmap::ImageBitmapMembers;
@@ -800,7 +805,19 @@ pub use crate::rust::dom::crypto::ec_key_import_params::EcKeyImportParamsMembers
 pub use crate::rust::dom::crypto::ecdh_key_derive_params::EcdhKeyDeriveParamsMembers;
 
 #[cfg(feature = "dom-crypto")]
+pub use crate::rust::dom::crypto::ecdsa_params::EcdsaParamsMembers;
+
+#[cfg(feature = "dom-crypto")]
+pub use crate::rust::dom::crypto::hmac_import_params::HmacImportParamsMembers;
+
+#[cfg(feature = "dom-crypto")]
+pub use crate::rust::dom::crypto::hmac_key_gen_params::HmacKeyGenParamsMembers;
+
+#[cfg(feature = "dom-crypto")]
 pub use crate::rust::dom::crypto::json_web_key::JsonWebKeyMembers;
+
+#[cfg(feature = "dom-crypto")]
+pub use crate::rust::dom::crypto::rsa_hashed_import_params::RsaHashedImportParamsMembers;
 
 #[cfg(feature = "dom-crypto")]
 pub use crate::rust::dom::crypto::rsa_other_primes_info::RsaOtherPrimesInfoMembers;
@@ -2447,6 +2464,9 @@ pub use crate::rust::dom::webgl::ovr_multiview_2::OvrMultiview2Members;
 pub use crate::rust::dom::webgl::web_gl_2_rendering_context_base::WebGl2RenderingContextBaseMembers;
 
 #[cfg(feature = "dom-webgl")]
+pub use crate::rust::dom::webgl::web_gl_2_rendering_context_overloads::WebGl2RenderingContextOverloadsMembers;
+
+#[cfg(feature = "dom-webgl")]
 pub use crate::rust::dom::webgl::web_gl_active_info::WebGlActiveInfoMembers;
 
 #[cfg(feature = "dom-webgl")]
@@ -2457,6 +2477,9 @@ pub use crate::rust::dom::webgl::web_gl_context_event_init::WebGlContextEventIni
 
 #[cfg(feature = "dom-webgl")]
 pub use crate::rust::dom::webgl::web_gl_rendering_context_base::WebGlRenderingContextBaseMembers;
+
+#[cfg(feature = "dom-webgl")]
+pub use crate::rust::dom::webgl::web_gl_rendering_context_overloads::WebGlRenderingContextOverloadsMembers;
 
 #[cfg(feature = "dom-webgl")]
 pub use crate::rust::dom::webgl::web_gl_shader_precision_format::WebGlShaderPrecisionFormatMembers;

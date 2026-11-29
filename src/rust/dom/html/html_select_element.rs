@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `HTMLSelectElement`.
 #[derive(Debug)]
@@ -329,6 +330,21 @@ pub trait HtmlSelectElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.remove()` (lib.dom.d.ts line 20610). Supplied-width overload.
+  fn remove_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.remove(index)` (lib.dom.d.ts line 20611). Supplied-width overload.
+  fn remove_1<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
+    &self,
+    index: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.reportValidity()` (lib.dom.d.ts line 20617).
   fn report_validity(
     &self,
@@ -608,6 +624,23 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("namedItem", std::vec![name.expr().clone()], name.refs())
+  }
+  fn remove_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("remove", std::vec::Vec::new(), &[])
+  }
+  fn remove_1<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
+    &self,
+    index: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("remove", std::vec![index.expr().clone()], index.refs())
   }
   fn report_validity(
     &self,

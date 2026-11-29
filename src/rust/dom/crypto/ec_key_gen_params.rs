@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): its algorithm identifier support, generated.
 
 /// The DOM's `EcKeyGenParams`.
 #[derive(Debug)]
@@ -69,4 +70,10 @@ impl crate::rust::dom::crypto::ec_key_gen_params::EcKeyGenParams {
       .member(0, "name", name)
       .member(1, "namedCurve", named_curve)
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl crate::rust::extends::Extends<crate::rust::string_or_algorithm::StringOrAlgorithm>
+  for EcKeyGenParams
+{
 }

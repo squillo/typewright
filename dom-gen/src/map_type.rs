@@ -22,6 +22,7 @@
 //! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): map finite alias-expanded unions of supported primitives and DOM types.
 //! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): map the exact string and URL pair with the URL marker's area.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through map type.
+//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): recognize the exact string and Algorithm pair after alias expansion.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).
@@ -160,6 +161,16 @@ pub fn map_type(
               crate::mapped_type::MappedType {
                 areas: area.iter().cloned().collect(),
                 ..primitive("string_or_url", "StringOrUrl")
+              }
+            }
+            [
+              crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),
+              crate::lib_type::LibType::Reference { name, arguments },
+            ] if name == "Algorithm" && arguments.is_empty() => {
+              let (_, area) = places.get(name)?;
+              crate::mapped_type::MappedType {
+                areas: area.iter().cloned().collect(),
+                ..primitive("string_or_algorithm", "StringOrAlgorithm")
               }
             }
             _ => return std::option::Option::None,
@@ -736,6 +747,85 @@ mod tests {
     std::assert_eq!(union.areas, ["net".to_owned()].into());
     std::assert!(!union.nullable);
     for name in ["Reverse", "Alias"] {
+      std::assert_eq!(map(name).unwrap(), union);
+    }
+    let maybe = map("Maybe").unwrap();
+    std::assert!(maybe.nullable);
+    std::assert_eq!(
+      maybe.rust,
+      std::format!("crate::rust::nullable::Nullable<{}>", union.rust)
+    );
+    std::assert_eq!(maybe.areas, union.areas);
+    let list = map("List").unwrap();
+    std::assert_eq!(
+      list.rust,
+      std::format!("crate::rust::ts_array::TsArray<{}>", union.rust)
+    );
+    std::assert_eq!(list.areas, union.areas);
+    for name in ["Extra", "OtherObject", "Wrong", "Applied", "WrongScalar"] {
+      std::assert_eq!(map(name), std::option::Option::None, "{name}");
+    }
+    std::assert!(
+      super::map_type(
+        &dom,
+        &std::collections::BTreeMap::new(),
+        &dom.type_aliases["Direct"].ty
+      )
+      .is_none()
+    );
+  }
+
+  #[test]
+  fn string_or_algorithm_needs_both_exact_arms_and_the_algorithm_area() {
+    // Test: map either order, an alias, nullable and array positions. Reject a third arm or a missing Algorithm marker.
+    // Justification: a caller must be able to pass every declared arm with only the required features enabled.
+    let dom = crate::parse_declarations::parse_declarations(
+      "
+        interface Algorithm { name: string; }
+        interface RsaHashedImportParams extends Algorithm { hash: HashAlgorithmIdentifier; }
+        type Direct = string | Algorithm;
+        type Reverse = Algorithm | string;
+        type AlgorithmIdentifier = Algorithm | string;
+        type HashAlgorithmIdentifier = AlgorithmIdentifier;
+        type Nested = HashAlgorithmIdentifier;
+        type ObjectArm = Algorithm;
+        type Alias = ObjectArm | string;
+        type Maybe = Algorithm | null | string;
+        type List = Direct[];
+        type Extra = Algorithm | string | number;
+        type OtherObject = Algorithm | Window | string;
+        type Wrong = string | RsaHashedImportParams;
+        type Applied = string | Algorithm<number>;
+        type WrongScalar = Algorithm | number;
+      ",
+    )
+    .unwrap();
+    let places = ["Algorithm", "RsaHashedImportParams", "Window"]
+      .map(|name| {
+        (
+          name.to_owned(),
+          (
+            name.to_owned(),
+            std::option::Option::Some("crypto".to_owned()),
+          ),
+        )
+      })
+      .into();
+    let map = |name: &str| super::map_type(&dom, &places, &dom.type_aliases[name].ty);
+    let union = map("Direct").unwrap();
+    std::assert_eq!(
+      union.rust,
+      "crate::rust::string_or_algorithm::StringOrAlgorithm"
+    );
+    std::assert_eq!(union.areas, ["crypto".to_owned()].into());
+    std::assert!(!union.nullable);
+    for name in [
+      "Reverse",
+      "Alias",
+      "AlgorithmIdentifier",
+      "HashAlgorithmIdentifier",
+      "Nested",
+    ] {
       std::assert_eq!(map(name).unwrap(), union);
     }
     let maybe = map("Maybe").unwrap();

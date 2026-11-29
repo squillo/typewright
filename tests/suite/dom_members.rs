@@ -48,6 +48,8 @@
 //! - 2026-11-29T17:34:38Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): re-pin dictionary expressions with their lib type at construction.
 //! - 2026-11-29T18:17:35Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): pin URL parsing and the beacon destination in the corpus.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): pin collection method calls and scope checks.
+//! - 2026-11-29T20:12:32Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): pin the four hash dictionaries and the page certificate call.
+//! - 2026-11-29T20:13:25Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): pin calls through both branches and their exact result types.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -2168,4 +2170,188 @@ fn a_collection_read_keeps_its_receiver_and_index_in_scope() {
       })
     );
   }
+}
+
+#[test]
+fn algorithm_hash_dictionaries() -> Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: build all four newly reachable dictionaries, read each hash, and set and read both optional lengths.
+  // Justification: both input arms, dictionary subtypes and a forwarded union must print with the declared field types.
+  type Algorithm = typewright::rust::dom::crypto::algorithm::Algorithm;
+  type Union = typewright::rust::string_or_algorithm::StringOrAlgorithm;
+  type Import = typewright::rust::dom::crypto::hmac_import_params::HmacImportParams;
+  type Gen = typewright::rust::dom::crypto::hmac_key_gen_params::HmacKeyGenParams;
+  type Ec = typewright::rust::dom::crypto::ecdsa_params::EcdsaParams;
+  type Rsa = typewright::rust::dom::crypto::rsa_hashed_import_params::RsaHashedImportParams;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let inspect = b.void_arrow1::<Union, _>("identifier", |h, identifier| {
+        let sha = h.string("SHA-256");
+        let name = h.string("HMAC");
+        let len = h.number(256.0);
+        let base = h.constant("algorithm", &Algorithm::new(&sha).build()?)?;
+        let rsa = h.constant("rsa", &Rsa::new(&h.string("RSA-PSS"), &sha).build()?)?;
+        let ec = h.constant("ec", &Ec::new(&h.string("ECDSA"), &base).build()?)?;
+        let import = h.constant("importParams", &Import::new(&name, identifier).length(&len).build()?)?;
+        let key_gen = h.constant("gen", &Gen::new(&name, &rsa).length(&len).build()?)?;
+        h.constant("rsaHash", &typewright::rust::dom::crypto::rsa_hashed_import_params::RsaHashedImportParamsMembers::hash(&*rsa)?)?;
+        h.constant("ecHash", &typewright::rust::dom::crypto::ecdsa_params::EcdsaParamsMembers::hash(&*ec)?)?;
+        h.constant("importHash", &typewright::rust::dom::crypto::hmac_import_params::HmacImportParamsMembers::hash(&*import)?)?;
+        h.constant("importLength", &typewright::rust::dom::crypto::hmac_import_params::HmacImportParamsMembers::length(&*import)?)?;
+        h.constant("genHash", &typewright::rust::dom::crypto::hmac_key_gen_params::HmacKeyGenParamsMembers::hash(&*key_gen)?)?;
+        h.constant("genLength", &typewright::rust::dom::crypto::hmac_key_gen_params::HmacKeyGenParamsMembers::length(&*key_gen)?)?;
+        Ok(())
+      })?;
+      b.constant("inspect", &inspect)?;
+      Ok(())
+    },
+  )?;
+  crate::corpus::emit("member_algorithm_hash", &module)?;
+  assert_eq!(
+    typewright::domain::compile_native::compile_native(&module).ts(),
+    r#"(function () {
+  const inspect = (identifier: string | Algorithm): void => {
+    const algorithm = ({ name: 'SHA-256' } as Algorithm);
+    const rsa = ({ name: 'RSA-PSS', hash: 'SHA-256' } as RsaHashedImportParams);
+    const ec = ({ name: 'ECDSA', hash: algorithm } as EcdsaParams);
+    const importParams = ({ name: 'HMAC', hash: identifier, length: 256 } as HmacImportParams);
+    const gen = ({ name: 'HMAC', hash: rsa, length: 256 } as HmacKeyGenParams);
+    const rsaHash = rsa.hash;
+    const ecHash = ec.hash;
+    const importHash = importParams.hash;
+    const importLength = importParams.length;
+    const genHash = gen.hash;
+    const genLength = gen.length;
+  };
+})();
+"#
+  );
+  Ok(())
+}
+
+#[test]
+fn algorithm_certificate() -> Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: pass a generated Algorithm descendant to the page-only static and bind its promised certificate.
+  // Justification: the algorithm is platform data and the whole result has an exact Rust marker.
+  type Peer = typewright::rust::dom::webrtc::rtc_peer_connection::RtcPeerConnection;
+  type Ec = typewright::rust::dom::crypto::ec_key_gen_params::EcKeyGenParams;
+  type Certificate = typewright::rust::dom::webrtc::rtc_certificate::RtcCertificate;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let options = Ec::new(&b.string("ECDSA"), &b.string("P-256")).build()?;
+      let options = b.constant("options", &options)?;
+      let result: typewright::rust::ex::Ex<'_, typewright::rust::promise::Promise<Certificate>> =
+        b.class_of::<Peer>()?.generate_certificate(&options)?;
+      b.constant("certificate", &result)?;
+      Ok(())
+    },
+  )?;
+  crate::corpus::emit("member_algorithm_certificate", &module)?;
+  assert_eq!(
+    typewright::domain::compile_native::compile_native(&module).ts(),
+    r#"(function () {
+  const options = ({ name: 'ECDSA', namedCurve: 'P-256' } as EcKeyGenParams);
+  const certificate = RTCPeerConnection.generateCertificate(options);
+})();
+"#
+  );
+  Ok(())
+}
+
+#[test]
+fn finite_overloads_print_only_the_supplied_tuple()
+-> Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: send each supported range and scroll width, both connect destinations and both cookie inputs.
+  // Justification: the Rust method selects the native signature, printed argument order and exact return.
+  type Input = typewright::rust::dom::html::html_input_element::HtmlInputElement;
+  type Node = typewright::rust::dom::webaudio::audio_node::AudioNode;
+  type Param = typewright::rust::dom::webaudio::audio_param::AudioParam;
+  type Store = typewright::rust::dom::net::cookie_store::CookieStore;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let edit = b.void_arrow1::<Input,_>("input", |h,input| {
+        let text=h.string("abc");
+        let start=h.number(1.0);
+        let end=h.number(4.0);
+        let mode=h.literal(typewright::rust::dom::html::selection_mode::SelectionMode::Preserve);
+        h.run(&typewright::rust::dom::html::html_input_element::HtmlInputElementMembers::set_range_text_1(&**input,&text)?)?;
+        h.run(&typewright::rust::dom::html::html_input_element::HtmlInputElementMembers::set_range_text_3(&**input,&text,&start,&end)?)?;
+        h.run(&typewright::rust::dom::html::html_input_element::HtmlInputElementMembers::set_range_text_4(&**input,&text,&start,&end,&mode)?)?;
+        h.run(&typewright::rust::dom::core::element::ElementMembers::scroll_to_0(&**input)?)?;
+        let options=typewright::rust::dom::core::scroll_to_options::ScrollToOptions::new().build()?;
+        h.run(&typewright::rust::dom::core::element::ElementMembers::scroll_to_1(&**input,&options)?)?;
+        h.run(&typewright::rust::dom::core::element::ElementMembers::scroll_to_2(&**input,&start,&end)?)?;
+        Ok(())
+      })?;
+      b.constant("edit", &edit)?;
+      let connect = b.void_arrow3::<Node, Node, Param, _>(
+        ["source", "node", "param"],
+        |h, source, node, param| {
+          let connected: typewright::rust::ex::Ex<'_, Node> =
+            typewright::rust::dom::webaudio::audio_node::AudioNodeMembers::connect_1_node(
+              &**source, node,
+            )?;
+          h.constant("connected", &connected)?;
+          let wired: typewright::rust::ex::Ex<'_, typewright::rust::ts_void::TsVoid> =
+            typewright::rust::dom::webaudio::audio_node::AudioNodeMembers::connect_1_param(
+              &**source, param,
+            )?;
+          h.run(&wired)?;
+          Ok(())
+        },
+      )?;
+      b.constant("connect", &connect)?;
+      let remove = b.void_arrow1::<Store, _>("store", |h, store| {
+        let name = h.string("sid");
+        let options =
+          typewright::rust::dom::net::cookie_store_delete_options::CookieStoreDeleteOptions::new(
+            &name,
+          )
+          .build()?;
+        h.run(
+          &typewright::rust::dom::net::cookie_store::CookieStoreMembers::delete_1_string(
+            &**store, &name,
+          )?,
+        )?;
+        h.run(
+          &typewright::rust::dom::net::cookie_store::CookieStoreMembers::delete_1_options(
+            &**store, &options,
+          )?,
+        )?;
+        Ok(())
+      })?;
+      b.constant("remove", &remove)?;
+      Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"(function () {
+  const edit = (input: HTMLInputElement): void => {
+    input.setRangeText('abc');
+    input.setRangeText('abc', 1, 4);
+    input.setRangeText('abc', 1, 4, 'preserve');
+    input.scrollTo();
+    input.scrollTo(({} as ScrollToOptions));
+    input.scrollTo(1, 4);
+  };
+  const connect = (source: AudioNode, node: AudioNode, param: AudioParam): void => {
+    const connected = source.connect(node);
+    source.connect(param);
+  };
+  const remove = (store: CookieStore): void => {
+    store.delete('sid');
+    store.delete(({ name: 'sid' } as CookieStoreDeleteOptions));
+  };
+})();
+"#
+  );
+  crate::corpus::emit("member_finite_overloads", &module)?;
+  Ok(())
 }

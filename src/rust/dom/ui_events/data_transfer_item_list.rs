@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `DataTransferItemList`.
 #[derive(Debug)]
@@ -44,6 +45,37 @@ pub trait DataTransferItemListMembers<'s>: crate::rust::member_seal::MemberSeal 
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.add(data, type_)` (lib.dom.d.ts line 12338). Supplied-width overload.
+  fn add_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    data: &crate::rust::ex::Ex<'s, A0>,
+    type_: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::ui_events::data_transfer_item::DataTransferItem,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.add(data)` (lib.dom.d.ts line 12339). Supplied-width overload.
+  #[cfg(feature = "dom-files-storage")]
+  fn add_1<A0: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::file::File>>(
+    &self,
+    data: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::ui_events::data_transfer_item::DataTransferItem,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.clear()` (lib.dom.d.ts line 12345).
@@ -87,6 +119,43 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("length")
+  }
+  fn add_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    data: &crate::rust::ex::Ex<'s, A0>,
+    type_: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::ui_events::data_transfer_item::DataTransferItem,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "add",
+      std::vec![data.expr().clone(), type_.expr().clone()],
+      &[data.refs(), type_.refs()].concat(),
+    )
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn add_1<A0: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::file::File>>(
+    &self,
+    data: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::dom::ui_events::data_transfer_item::DataTransferItem,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("add", std::vec![data.expr().clone()], data.refs())
   }
   fn clear(
     &self,

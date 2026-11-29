@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `FormData`.
 #[derive(Debug)]
@@ -38,6 +39,46 @@ impl crate::rust::instance_class::InstanceClass for FormData {
 /// The generated members of `FormData`, for every value whose type extends it. Call one by its full path
 /// (`FormDataMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait FormDataMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.append(name, value)` (lib.dom.d.ts line 15043). Supplied-width overload.
+  fn append_2_string<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.append(name, blob_value)` (lib.dom.d.ts line 15044). Supplied-width overload.
+  #[cfg(feature = "dom-files-storage")]
+  fn append_2_blob<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    blob_value: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.append(name, blob_value, filename)` (lib.dom.d.ts line 15044). Supplied-width overload.
+  #[cfg(feature = "dom-files-storage")]
+  fn append_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    blob_value: &crate::rust::ex::Ex<'s, A1>,
+    filename: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.delete(name)` (lib.dom.d.ts line 15050).
   fn delete<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
@@ -54,11 +95,110 @@ pub trait FormDataMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.set(name, value)` (lib.dom.d.ts line 15075). Supplied-width overload.
+  fn set_2_string<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.set(name, blob_value)` (lib.dom.d.ts line 15076). Supplied-width overload.
+  #[cfg(feature = "dom-files-storage")]
+  fn set_2_blob<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    blob_value: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.set(name, blob_value, filename)` (lib.dom.d.ts line 15076). Supplied-width overload.
+  #[cfg(feature = "dom-files-storage")]
+  fn set_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    blob_value: &crate::rust::ex::Ex<'s, A1>,
+    filename: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::html::form_data::FormData>>
   FormDataMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn append_2_string<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "append",
+      std::vec![name.expr().clone(), value.expr().clone()],
+      &[name.refs(), value.refs()].concat(),
+    )
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn append_2_blob<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    blob_value: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "append",
+      std::vec![name.expr().clone(), blob_value.expr().clone()],
+      &[name.refs(), blob_value.refs()].concat(),
+    )
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn append_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    blob_value: &crate::rust::ex::Ex<'s, A1>,
+    filename: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "append",
+      std::vec![
+        name.expr().clone(),
+        blob_value.expr().clone(),
+        filename.expr().clone()
+      ],
+      &[name.refs(), blob_value.refs(), filename.refs()].concat(),
+    )
+  }
   fn delete<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,
     name: &crate::rust::ex::Ex<'s, A0>,
@@ -76,5 +216,64 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::html::form_data::For
     crate::error::build_error::BuildError,
   > {
     self.call_method("has", std::vec![name.expr().clone()], name.refs())
+  }
+  fn set_2_string<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "set",
+      std::vec![name.expr().clone(), value.expr().clone()],
+      &[name.refs(), value.refs()].concat(),
+    )
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn set_2_blob<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    blob_value: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "set",
+      std::vec![name.expr().clone(), blob_value.expr().clone()],
+      &[name.refs(), blob_value.refs()].concat(),
+    )
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn set_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    blob_value: &crate::rust::ex::Ex<'s, A1>,
+    filename: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "set",
+      std::vec![
+        name.expr().clone(),
+        blob_value.expr().clone(),
+        filename.expr().clone()
+      ],
+      &[name.refs(), blob_value.refs(), filename.refs()].concat(),
+    )
   }
 }

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `CanvasUserInterface`.
 #[derive(Debug)]
@@ -20,3 +21,71 @@ impl crate::rust::ty::Ty for CanvasUserInterface {
 }
 
 impl crate::rust::non_null::NonNull for CanvasUserInterface {}
+
+/// The generated members of `CanvasUserInterface`, for every value whose type extends it. Call one by its full path
+/// (`CanvasUserInterfaceMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait CanvasUserInterfaceMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.drawFocusIfNeeded(element)` (lib.dom.d.ts line 10529). Supplied-width overload.
+  fn draw_focus_if_needed_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::element::Element>,
+  >(
+    &self,
+    element: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.drawFocusIfNeeded(path, element)` (lib.dom.d.ts line 10530). Supplied-width overload.
+  fn draw_focus_if_needed_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::element::Element>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    element: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::canvas::canvas_user_interface::CanvasUserInterface,
+    >,
+> CanvasUserInterfaceMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn draw_focus_if_needed_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::element::Element>,
+  >(
+    &self,
+    element: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "drawFocusIfNeeded",
+      std::vec![element.expr().clone()],
+      element.refs(),
+    )
+  }
+  fn draw_focus_if_needed_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::element::Element>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    element: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "drawFocusIfNeeded",
+      std::vec![path.expr().clone(), element.expr().clone()],
+      &[path.refs(), element.refs()].concat(),
+    )
+  }
+}

@@ -27,6 +27,8 @@
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-29T03:08:18Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): keep members introduced by primitive and DOM unions out of the first member revision.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through generated member.
+//! - 2026-11-29T20:11:35Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): keep the new algorithm signatures out of pre-array class history.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): distinguish supplied-width calls in documentation and historical views.
 
 /// A read, a write, a call, an index read or a keyed call of one member, with the 1-based line that declares it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -193,8 +195,13 @@ impl GeneratedMember {
               .join(", ")
           ),
         };
+        let overload = if self.is_overload() {
+          " Supplied-width overload."
+        } else {
+          ""
+        };
         std::format!(
-          "/// `self.{dom}({})` (lib.dom.d.ts line {line}){waiting}.\n",
+          "/// `self.{dom}({})` (lib.dom.d.ts line {line}){waiting}.{overload}\n",
           names.join(", ")
         )
       }
@@ -413,12 +420,51 @@ impl GeneratedMember {
   pub fn before_arrays(&self, born: &[std::string::String]) -> bool {
     let signature = self.signature();
     self.before_collections()
+      && !signature.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")
       && !crate::names_array::names_array(&signature)
       && !born.iter().any(|path| signature.contains(path.as_str()))
   }
   /// Whether the signature was available before collection markers.
   pub fn before_collections(&self) -> bool {
-    crate::collection_line::collection_line(&self.signature(), false).is_empty()
+    !self.is_overload()
+      && crate::collection_line::collection_line(&self.signature(), false).is_empty()
+  }
+  /// Only finite instance calls have a generated name derived from the JS name and supplied width.
+  pub fn is_overload(&self) -> bool {
+    matches!(self, Self::Call {rust, dom, parameters, ..} if {
+      let base = crate::fold_member_name::fold_member_name(dom);
+      let width = std::format!("{}_{}",base.trim_end_matches('_'),parameters.len());
+      rust == &width || rust.strip_prefix(&width).is_some_and(|suffix| suffix.starts_with('_'))
+    })
+  }
+  /// Parameter names document the source. Two finite descriptors forward the same call when
+  /// their member, ordered parameter types and result agree.
+  pub fn same_overload(&self, other: &Self) -> bool {
+    let (
+      Self::Call {
+        dom,
+        parameters,
+        returns,
+        ..
+      },
+      Self::Call {
+        dom: next,
+        parameters: args,
+        returns: value,
+        ..
+      },
+    ) = (self, other)
+    else {
+      return false;
+    };
+    self.is_overload()
+      && other.is_overload()
+      && dom == next
+      && returns == value
+      && parameters
+        .iter()
+        .map(|(_, ty)| ty)
+        .eq(args.iter().map(|(_, ty)| ty))
   }
 }
 

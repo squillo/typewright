@@ -11,6 +11,7 @@
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `XMLHttpRequest`.
 #[derive(Debug)]
@@ -205,6 +206,72 @@ pub trait XmlHttpRequestMembers<'s>: crate::rust::member_seal::MemberSeal {
     name: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.open(method, url)` (lib.dom.d.ts line 42045). Supplied-width overload.
+  fn open_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+  >(
+    &self,
+    method: &crate::rust::ex::Ex<'s, A0>,
+    url: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.open(method, url, async_)` (lib.dom.d.ts line 42046). Supplied-width overload.
+  fn open_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
+    &self,
+    method: &crate::rust::ex::Ex<'s, A0>,
+    url: &crate::rust::ex::Ex<'s, A1>,
+    async_: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.open(method, url, async_, username)` (lib.dom.d.ts line 42046). Supplied-width overload.
+  fn open_4<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+    A3: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
+    &self,
+    method: &crate::rust::ex::Ex<'s, A0>,
+    url: &crate::rust::ex::Ex<'s, A1>,
+    async_: &crate::rust::ex::Ex<'s, A2>,
+    username: &crate::rust::ex::Ex<'s, A3>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.open(method, url, async_, username, password)` (lib.dom.d.ts line 42046). Supplied-width overload.
+  fn open_5<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+    A3: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A4: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
+    &self,
+    method: &crate::rust::ex::Ex<'s, A0>,
+    url: &crate::rust::ex::Ex<'s, A1>,
+    async_: &crate::rust::ex::Ex<'s, A2>,
+    username: &crate::rust::ex::Ex<'s, A3>,
+    password: &crate::rust::ex::Ex<'s, A4>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
   /// `self.overrideMimeType(mime)` (lib.dom.d.ts line 42052).
@@ -414,6 +481,114 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::xml_http_reques
       "getResponseHeader",
       std::vec![name.expr().clone()],
       name.refs(),
+    )
+  }
+  fn open_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+  >(
+    &self,
+    method: &crate::rust::ex::Ex<'s, A0>,
+    url: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "open",
+      std::vec![method.expr().clone(), url.expr().clone()],
+      &[method.refs(), url.refs()].concat(),
+    )
+  }
+  fn open_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
+    &self,
+    method: &crate::rust::ex::Ex<'s, A0>,
+    url: &crate::rust::ex::Ex<'s, A1>,
+    async_: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "open",
+      std::vec![
+        method.expr().clone(),
+        url.expr().clone(),
+        async_.expr().clone()
+      ],
+      &[method.refs(), url.refs(), async_.refs()].concat(),
+    )
+  }
+  fn open_4<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+    A3: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
+    &self,
+    method: &crate::rust::ex::Ex<'s, A0>,
+    url: &crate::rust::ex::Ex<'s, A1>,
+    async_: &crate::rust::ex::Ex<'s, A2>,
+    username: &crate::rust::ex::Ex<'s, A3>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "open",
+      std::vec![
+        method.expr().clone(),
+        url.expr().clone(),
+        async_.expr().clone(),
+        username.expr().clone()
+      ],
+      &[method.refs(), url.refs(), async_.refs(), username.refs()].concat(),
+    )
+  }
+  fn open_5<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+    A3: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+    A4: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+      >,
+  >(
+    &self,
+    method: &crate::rust::ex::Ex<'s, A0>,
+    url: &crate::rust::ex::Ex<'s, A1>,
+    async_: &crate::rust::ex::Ex<'s, A2>,
+    username: &crate::rust::ex::Ex<'s, A3>,
+    password: &crate::rust::ex::Ex<'s, A4>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "open",
+      std::vec![
+        method.expr().clone(),
+        url.expr().clone(),
+        async_.expr().clone(),
+        username.expr().clone(),
+        password.expr().clone()
+      ],
+      &[
+        method.refs(),
+        url.refs(),
+        async_.refs(),
+        username.refs(),
+        password.refs(),
+      ]
+      .concat(),
     )
   }
   fn override_mime_type<

@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `CookieStore`.
 #[derive(Debug)]
@@ -74,6 +75,132 @@ pub trait CookieStoreMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.delete(name)` (lib.dom.d.ts line 11004). Supplied-width overload.
+  fn delete_1_string<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.delete(options)` (lib.dom.d.ts line 11005). Supplied-width overload.
+  fn delete_1_options<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::net::cookie_store_delete_options::CookieStoreDeleteOptions,
+      >,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.get(name)` (lib.dom.d.ts line 11011). Supplied-width overload.
+  fn get_1_string<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.get()` (lib.dom.d.ts line 11012). Supplied-width overload.
+  fn get_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.get(options)` (lib.dom.d.ts line 11012). Supplied-width overload.
+  fn get_1_options<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::net::cookie_store_get_options::CookieStoreGetOptions,
+      >,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getAll(name)` (lib.dom.d.ts line 11018). Supplied-width overload.
+  fn get_all_1_string<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getAll()` (lib.dom.d.ts line 11019). Supplied-width overload.
+  fn get_all_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getAll(options)` (lib.dom.d.ts line 11019). Supplied-width overload.
+  fn get_all_1_options<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::net::cookie_store_get_options::CookieStoreGetOptions,
+      >,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.set(name, value)` (lib.dom.d.ts line 11025). Supplied-width overload.
+  fn set_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.set(options)` (lib.dom.d.ts line 11026). Supplied-width overload.
+  fn set_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::net::cookie_init::CookieInit>,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::cookie_store::CookieStore>>
@@ -112,6 +239,146 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::cookie_store::C
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "onchange", value)
+  }
+  fn delete_1_string<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("delete", std::vec![name.expr().clone()], name.refs())
+  }
+  fn delete_1_options<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::net::cookie_store_delete_options::CookieStoreDeleteOptions,
+      >,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("delete", std::vec![options.expr().clone()], options.refs())
+  }
+  fn get_1_string<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("get", std::vec![name.expr().clone()], name.refs())
+  }
+  fn get_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("get", std::vec::Vec::new(), &[])
+  }
+  fn get_1_options<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::net::cookie_store_get_options::CookieStoreGetOptions,
+      >,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::nullable::Nullable<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("get", std::vec![options.expr().clone()], options.refs())
+  }
+  fn get_all_1_string<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getAll", std::vec![name.expr().clone()], name.refs())
+  }
+  fn get_all_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getAll", std::vec::Vec::new(), &[])
+  }
+  fn get_all_1_options<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::net::cookie_store_get_options::CookieStoreGetOptions,
+      >,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::ts_array::TsArray<crate::rust::dom::net::cookie_list_item::CookieListItem>,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("getAll", std::vec![options.expr().clone()], options.refs())
+  }
+  fn set_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    name: &crate::rust::ex::Ex<'s, A0>,
+    value: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "set",
+      std::vec![name.expr().clone(), value.expr().clone()],
+      &[name.refs(), value.refs()].concat(),
+    )
+  }
+  fn set_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::net::cookie_init::CookieInit>,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("set", std::vec![options.expr().clone()], options.refs())
   }
 }
 

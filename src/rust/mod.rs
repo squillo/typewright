@@ -47,6 +47,7 @@
 //! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): expose the primitive pairs and boolean-or-dictionary markers with dom-core and the CSS numeric union with dom-css.
 //! - 2026-11-29T17:50:33Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Declare the record entry proof.
 //! - 2026-11-29T18:14:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): expose the union with the URL marker.
+//! - 2026-11-29T20:10:57Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): expose the union with the Algorithm dictionary.
 
 pub mod any_function;
 pub mod block;
@@ -218,3 +219,6 @@ mod dom_settled;
 // A string or a URL object.
 #[cfg(feature = "dom-net")]
 pub mod string_or_url;
+// A string or an Algorithm dictionary.
+#[cfg(feature = "dom-crypto")]
+pub mod string_or_algorithm;

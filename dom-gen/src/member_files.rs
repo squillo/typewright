@@ -77,6 +77,7 @@
 //! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): use the array epoch for the earlier member views.
 //! - 2026-11-29T03:03:42Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): date boolean-or-dictionary arguments on hand markers.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): derive collection and pre-collection member views.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): reject shadowed overloads and preserve generated history.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -167,22 +168,26 @@ pub fn member_files(
       crate::dictionary_reads::dictionary_reads(dom, lines, places, owner)
     } else {
       crate::owner_members::owner_members(dom, lines, exclusions, places, owner, &lookup)?
-    }
-    .into_iter()
-    .filter(|member| {
+    };
+    let visible = |member: &crate::generated_member::GeneratedMember| {
       !surface.every_value.contains(member.rust())
         && !surface.members.iter().any(|hand| {
-          hand.rust_name == member.rust()
-            && !(hand.dom_name == member.dom() && hand.access == member.access())
+          let different = hand.rust_name == member.rust()
+            && !(hand.dom_name == member.dom() && hand.access == member.access());
+          (different || (member.is_overload() && hand.rust_name == member.rust()))
             && receivers
               .get(hand.receiver.as_str())
               .is_some_and(|theirs| !theirs.is_disjoint(mine))
         })
-    })
-    .collect::<std::vec::Vec<crate::generated_member::GeneratedMember>>();
-    let (lost, members): (std::vec::Vec<_>, std::vec::Vec<_>) = members
-      .into_iter()
-      .partition(|member| sinks.contains(member.dom()));
+    };
+    if let Some(member) = members.iter().find(|m| m.is_overload() && !visible(m)) {
+      return Err(crate::dom_gen_error::DomGenError::Members {
+        reason: std::format!("hand member shadows {owner}.{}", member.rust()),
+      });
+    }
+    let members = members.into_iter().filter(visible);
+    let (lost, members): (std::vec::Vec<_>, std::vec::Vec<_>) =
+      members.partition(|member| sinks.contains(member.dom()));
     if !lost.is_empty() {
       sunk.insert(owner.clone());
     }
@@ -329,6 +334,12 @@ pub fn member_files(
         let agreed = rest
           .iter()
           .all(|(_, other)| other.signature() == first.signature() && other.body() == first.body());
+        let agreed = agreed || rest.iter().all(|(_, other)| first.same_overload(other));
+        if !agreed && providers.iter().any(|(_, m)| m.is_overload()) {
+          return Err(crate::dom_gen_error::DomGenError::Members {
+            reason: std::format!("inequivalent inherited overloads named {marker}.{name}"),
+          });
+        }
         if first_owner != marker && !agreed {
           continue;
         }
@@ -615,6 +626,7 @@ pub fn member_files(
           + "\n"
           + crate::named_union_line::named_union_line(&before_collections)
           + crate::collection_line::collection_line(&all, false)
+          + crate::overload_line::overload_line(&all, false)
           + "\n"
           + &all,
       ));
@@ -629,6 +641,18 @@ pub fn member_files(
     ));
   }
   code.prelude = crate::render_prelude::render_prelude(&prelude);
+  if kept.values().any(|members| {
+    !members.is_empty()
+      && members
+        .iter()
+        .all(crate::generated_member::GeneratedMember::is_overload)
+  }) {
+    code.prelude = code.prelude.replacen(
+      "\n\n#[cfg",
+      &std::format!("\n{}\n#[cfg", crate::overload_line::overload_line("", true)),
+      1,
+    );
+  }
   std::result::Result::Ok(code)
 }
 
@@ -1725,5 +1749,92 @@ mod tests {
         }
       );
     }
+  }
+  #[test]
+  fn overload_names_are_checked_on_the_receiver_and_each_descendant() {
+    // Test: collide with a folded property on the owner, an inherited name and a hand method.
+    // Justification: every public prelude path must preserve the same call contract.
+    let source = "type Tag = string;\ninterface Camera { play(): void; play(n:number):void; }\ninterface Child extends Camera { play0:string; }";
+    let build = |source: &str, every: bool| {
+      let dom = crate::parse_declarations::parse_declarations(source).unwrap();
+      let surface = crate::hand_surface::HandSurface {
+        every_value: if every {
+          std::collections::BTreeSet::from(["play_0".to_owned()])
+        } else {
+          Default::default()
+        },
+        ..Default::default()
+      };
+      let places = ["Camera", "Child"]
+        .into_iter()
+        .map(|n| (n.to_owned(), (n.to_owned(), Some("core".to_owned()))))
+        .collect();
+      let exclusions =
+        crate::read_exclusions::read_exclusions("deprecated = \"old\"", &dom).unwrap();
+      super::member_files(
+        &dom,
+        &source.lines().collect::<std::vec::Vec<_>>(),
+        &exclusions,
+        &surface,
+        &places,
+        &Default::default(),
+        &Default::default(),
+      )
+    };
+    assert!(
+      build(source, false)
+        .unwrap_err()
+        .to_string()
+        .contains("inequivalent inherited overloads named Child.play_0")
+    );
+    let own = source.replace("play(n:number):void;", "play(n:number):void; play0:string;");
+    assert!(
+      build(&own, false)
+        .unwrap_err()
+        .to_string()
+        .contains("would both be `play_0`")
+    );
+    assert!(
+      build(&own.replace("play", "type"), false)
+        .is_err_and(|e| e.to_string().contains("would both be `type_0`"))
+    );
+    for conflicting in ["play(x:number):void;", "play(x:string):string;"] {
+      let parents = std::format!(
+        "type Stop=number; interface Camera {{ play():void; play(x:string):void; }} interface Child extends Camera {{ play():void; {conflicting} }}"
+      );
+      assert!(build(&parents, false).is_err_and(|e| {
+        e.to_string()
+          .contains("inequivalent inherited overloads named Child.play_1")
+      }));
+    }
+    let single = source.replace("play0:string;", "");
+    assert!(
+      build(&single, true)
+        .unwrap_err()
+        .to_string()
+        .contains("hand member shadows Camera.play_0")
+    );
+    let code = build(&single, false).unwrap();
+    assert!(
+      code.prelude.contains("finite overloads by supplied width")
+        && code.prelude.contains("CameraMembers")
+    );
+    assert!(
+      code.items["Camera"].contains("Supplied-width overload.")
+        && !code.before_collections.contains_key("Camera")
+    );
+  }
+  #[test]
+  fn inherited_overloads_with_different_parameter_names_share_one_forwarder() {
+    // Test: two parents declare the same complete tuples using different argument names.
+    // Justification: a prelude call forwards once with the same argument types, order and JS name.
+    let code = code_of(
+      "type Stop = number;\ninterface Left { run(a:string):number; run():void; }\ninterface Right { run(b:string):number; run():void; }\ninterface Both extends Left, Right {}\ninterface Hand {}",
+      &["Left", "Right", "Both"],
+      &[],
+    );
+    assert!(
+      code.items["Both"].contains("pub fn run_1<") && code.items["Both"].contains("pub fn run_0(")
+    );
   }
 }

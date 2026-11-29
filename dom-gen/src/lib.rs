@@ -26,6 +26,7 @@
 //! - 2026-11-28T21:20:00Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Declare the extra global name table generator.
 //! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): share the boolean dictionary arms, union history and finite alias expansion.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): register the collection generator modules.
+//! - 2026-11-29T20:11:12Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): expose the finite overload selector and its checks.
 
 #![forbid(unsafe_code)]
 
@@ -294,3 +295,15 @@ pub mod render_generic_marker;
 
 /// Revision history of generic collection members.
 pub mod collection_line;
+
+/// Overload selection for finite instance calls.
+pub mod overload_selection;
+
+/// Overload disjoint for finite instance calls.
+pub mod overload_disjoint;
+
+/// Overload label for finite instance calls.
+pub mod overload_label;
+
+/// The history of generated overloads.
+pub mod overload_line;

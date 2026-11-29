@@ -10,6 +10,7 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `HTMLTextAreaElement`.
 #[derive(Debug)]
@@ -462,6 +463,44 @@ pub trait HtmlTextAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.setRangeText(replacement)` (lib.dom.d.ts line 21532). Supplied-width overload.
+  fn set_range_text_1<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    replacement: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setRangeText(replacement, start, end)` (lib.dom.d.ts line 21533). Supplied-width overload.
+  fn set_range_text_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    replacement: &crate::rust::ex::Ex<'s, A0>,
+    start: &crate::rust::ex::Ex<'s, A1>,
+    end: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setRangeText(replacement, start, end, selection_mode)` (lib.dom.d.ts line 21533). Supplied-width overload.
+  fn set_range_text_4<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::dom::html::selection_mode::SelectionMode>,
+  >(
+    &self,
+    replacement: &crate::rust::ex::Ex<'s, A0>,
+    start: &crate::rust::ex::Ex<'s, A1>,
+    end: &crate::rust::ex::Ex<'s, A2>,
+    selection_mode: &crate::rust::ex::Ex<'s, A3>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.setSelectionRange(start, end, direction?)` (lib.dom.d.ts line 21539).
   fn set_selection_range<
     A0: crate::rust::assignable::Assignable<
@@ -891,6 +930,74 @@ impl<
       "setCustomValidity",
       std::vec![error.expr().clone()],
       error.refs(),
+    )
+  }
+  fn set_range_text_1<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    replacement: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setRangeText",
+      std::vec![replacement.expr().clone()],
+      replacement.refs(),
+    )
+  }
+  fn set_range_text_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    replacement: &crate::rust::ex::Ex<'s, A0>,
+    start: &crate::rust::ex::Ex<'s, A1>,
+    end: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setRangeText",
+      std::vec![
+        replacement.expr().clone(),
+        start.expr().clone(),
+        end.expr().clone()
+      ],
+      &[replacement.refs(), start.refs(), end.refs()].concat(),
+    )
+  }
+  fn set_range_text_4<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::dom::html::selection_mode::SelectionMode>,
+  >(
+    &self,
+    replacement: &crate::rust::ex::Ex<'s, A0>,
+    start: &crate::rust::ex::Ex<'s, A1>,
+    end: &crate::rust::ex::Ex<'s, A2>,
+    selection_mode: &crate::rust::ex::Ex<'s, A3>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setRangeText",
+      std::vec![
+        replacement.expr().clone(),
+        start.expr().clone(),
+        end.expr().clone(),
+        selection_mode.expr().clone()
+      ],
+      &[
+        replacement.refs(),
+        start.refs(),
+        end.refs(),
+        selection_mode.refs(),
+      ]
+      .concat(),
     )
   }
   fn set_selection_range<

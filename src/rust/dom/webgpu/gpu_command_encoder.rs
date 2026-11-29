@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `GPUCommandEncoder`.
 #[derive(Debug)]
@@ -77,6 +78,66 @@ pub trait GpuCommandEncoderMembers<'s>: crate::rust::member_seal::MemberSeal {
     buffer: &crate::rust::ex::Ex<'s, A0>,
     offset: O0,
     size: O1,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.copyBufferToBuffer(source, destination)` (lib.dom.d.ts line 15421). Supplied-width overload.
+  fn copy_buffer_to_buffer_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+  >(
+    &self,
+    source: &crate::rust::ex::Ex<'s, A0>,
+    destination: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.copyBufferToBuffer(source, destination, size)` (lib.dom.d.ts line 15421). Supplied-width overload.
+  fn copy_buffer_to_buffer_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    source: &crate::rust::ex::Ex<'s, A0>,
+    destination: &crate::rust::ex::Ex<'s, A1>,
+    size: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.copyBufferToBuffer(source, source_offset, destination, destination_offset)` (lib.dom.d.ts line 15422). Supplied-width overload.
+  fn copy_buffer_to_buffer_4<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    source: &crate::rust::ex::Ex<'s, A0>,
+    source_offset: &crate::rust::ex::Ex<'s, A1>,
+    destination: &crate::rust::ex::Ex<'s, A2>,
+    destination_offset: &crate::rust::ex::Ex<'s, A3>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.copyBufferToBuffer(source, source_offset, destination, destination_offset, size)` (lib.dom.d.ts line 15422). Supplied-width overload.
+  fn copy_buffer_to_buffer_5<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    source: &crate::rust::ex::Ex<'s, A0>,
+    source_offset: &crate::rust::ex::Ex<'s, A1>,
+    destination: &crate::rust::ex::Ex<'s, A2>,
+    destination_offset: &crate::rust::ex::Ex<'s, A3>,
+    size: &crate::rust::ex::Ex<'s, A4>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -164,6 +225,114 @@ impl<
         crate::rust::optional_parts::OptionalParts::parts(offset),
         crate::rust::optional_parts::OptionalParts::parts(size),
       ],
+    )
+  }
+  fn copy_buffer_to_buffer_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+  >(
+    &self,
+    source: &crate::rust::ex::Ex<'s, A0>,
+    destination: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "copyBufferToBuffer",
+      std::vec![source.expr().clone(), destination.expr().clone()],
+      &[source.refs(), destination.refs()].concat(),
+    )
+  }
+  fn copy_buffer_to_buffer_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    source: &crate::rust::ex::Ex<'s, A0>,
+    destination: &crate::rust::ex::Ex<'s, A1>,
+    size: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "copyBufferToBuffer",
+      std::vec![
+        source.expr().clone(),
+        destination.expr().clone(),
+        size.expr().clone()
+      ],
+      &[source.refs(), destination.refs(), size.refs()].concat(),
+    )
+  }
+  fn copy_buffer_to_buffer_4<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    source: &crate::rust::ex::Ex<'s, A0>,
+    source_offset: &crate::rust::ex::Ex<'s, A1>,
+    destination: &crate::rust::ex::Ex<'s, A2>,
+    destination_offset: &crate::rust::ex::Ex<'s, A3>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "copyBufferToBuffer",
+      std::vec![
+        source.expr().clone(),
+        source_offset.expr().clone(),
+        destination.expr().clone(),
+        destination_offset.expr().clone()
+      ],
+      &[
+        source.refs(),
+        source_offset.refs(),
+        destination.refs(),
+        destination_offset.refs(),
+      ]
+      .concat(),
+    )
+  }
+  fn copy_buffer_to_buffer_5<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::dom::webgpu::gpu_buffer::GpuBuffer>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    source: &crate::rust::ex::Ex<'s, A0>,
+    source_offset: &crate::rust::ex::Ex<'s, A1>,
+    destination: &crate::rust::ex::Ex<'s, A2>,
+    destination_offset: &crate::rust::ex::Ex<'s, A3>,
+    size: &crate::rust::ex::Ex<'s, A4>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "copyBufferToBuffer",
+      std::vec![
+        source.expr().clone(),
+        source_offset.expr().clone(),
+        destination.expr().clone(),
+        destination_offset.expr().clone(),
+        size.expr().clone()
+      ],
+      &[
+        source.refs(),
+        source_offset.refs(),
+        destination.refs(),
+        destination_offset.refs(),
+        size.refs(),
+      ]
+      .concat(),
     )
   }
   fn finish<

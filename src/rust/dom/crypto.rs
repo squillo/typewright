@@ -8,6 +8,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the hand markers' member modules, or the eponym's members, generated.
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): its algorithm identifier support, generated.
 
 pub mod aes_derived_key_params;
 pub mod aes_key_algorithm;
@@ -18,10 +19,14 @@ pub mod crypto_key_pair;
 pub mod ec_key_gen_params;
 pub mod ec_key_import_params;
 pub mod ecdh_key_derive_params;
+pub mod ecdsa_params;
+pub mod hmac_import_params;
+pub mod hmac_key_gen_params;
 pub mod json_web_key;
 pub mod key_format;
 pub mod key_type;
 pub mod key_usage;
+pub mod rsa_hashed_import_params;
 pub mod rsa_oaep_params;
 pub mod rsa_other_primes_info;
 pub mod rsa_pss_params;

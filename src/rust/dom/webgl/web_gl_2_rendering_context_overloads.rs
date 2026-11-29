@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `WebGL2RenderingContextOverloads`.
 #[derive(Debug)]
@@ -20,3 +21,28 @@ impl crate::rust::ty::Ty for WebGl2RenderingContextOverloads {
 }
 
 impl crate::rust::non_null::NonNull for WebGl2RenderingContextOverloads {}
+
+/// The generated members of `WebGL2RenderingContextOverloads`, for every value whose type extends it. Call one by its full path
+/// (`WebGl2RenderingContextOverloadsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait WebGl2RenderingContextOverloadsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.bufferData(target, size, usage)` (lib.dom.d.ts line 39631). Supplied-width overload.
+  fn buffer_data_3_size<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    target: &crate::rust::ex::Ex<'s, A0>,
+    size: &crate::rust::ex::Ex<'s, A1>,
+    usage: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webgl::web_gl_2_rendering_context_overloads::WebGl2RenderingContextOverloads>> WebGl2RenderingContextOverloadsMembers<'s> for crate::rust::ex::Ex<'s, I> {
+fn buffer_data_3_size<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>, A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>, A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(&self, target: &crate::rust::ex::Ex<'s, A0>, size: &crate::rust::ex::Ex<'s, A1>, usage: &crate::rust::ex::Ex<'s, A2>) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>, crate::error::build_error::BuildError> {
+self.call_method("bufferData", std::vec![target.expr().clone(), size.expr().clone(), usage.expr().clone()], &[target.refs(), size.refs(), usage.refs()].concat())
+}
+}

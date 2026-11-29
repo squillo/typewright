@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `CanvasImageData`.
 #[derive(Debug)]
@@ -25,6 +26,44 @@ impl crate::rust::non_null::NonNull for CanvasImageData {}
 /// The generated members of `CanvasImageData`, for every value whose type extends it. Call one by its full path
 /// (`CanvasImageDataMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait CanvasImageDataMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.createImageData(sw, sh)` (lib.dom.d.ts line 10347). Supplied-width overload.
+  fn create_image_data_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    sw: &crate::rust::ex::Ex<'s, A0>,
+    sh: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::image_data::ImageData>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createImageData(sw, sh, settings)` (lib.dom.d.ts line 10347). Supplied-width overload.
+  fn create_image_data_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::image_data_settings::ImageDataSettings,
+      >,
+  >(
+    &self,
+    sw: &crate::rust::ex::Ex<'s, A0>,
+    sh: &crate::rust::ex::Ex<'s, A1>,
+    settings: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::image_data::ImageData>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createImageData(image_data)` (lib.dom.d.ts line 10348). Supplied-width overload.
+  fn create_image_data_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::image_data::ImageData>,
+  >(
+    &self,
+    image_data: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::image_data::ImageData>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getImageData(sx, sy, sw, sh, settings?)` (lib.dom.d.ts line 10350).
   fn get_image_data<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
@@ -46,6 +85,20 @@ pub trait CanvasImageDataMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::canvas::image_data::ImageData>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.putImageData(image_data, dx, dy)` (lib.dom.d.ts line 10352). Supplied-width overload.
+  fn put_image_data_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::image_data::ImageData>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    image_data: &crate::rust::ex::Ex<'s, A0>,
+    dx: &crate::rust::ex::Ex<'s, A1>,
+    dy: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -53,6 +106,63 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::canvas::canvas_image_data::CanvasImageData>,
 > CanvasImageDataMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn create_image_data_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    sw: &crate::rust::ex::Ex<'s, A0>,
+    sh: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::image_data::ImageData>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createImageData",
+      std::vec![sw.expr().clone(), sh.expr().clone()],
+      &[sw.refs(), sh.refs()].concat(),
+    )
+  }
+  fn create_image_data_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::image_data_settings::ImageDataSettings,
+      >,
+  >(
+    &self,
+    sw: &crate::rust::ex::Ex<'s, A0>,
+    sh: &crate::rust::ex::Ex<'s, A1>,
+    settings: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::image_data::ImageData>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createImageData",
+      std::vec![
+        sw.expr().clone(),
+        sh.expr().clone(),
+        settings.expr().clone()
+      ],
+      &[sw.refs(), sh.refs(), settings.refs()].concat(),
+    )
+  }
+  fn create_image_data_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::image_data::ImageData>,
+  >(
+    &self,
+    image_data: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::canvas::image_data::ImageData>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createImageData",
+      std::vec![image_data.expr().clone()],
+      image_data.refs(),
+    )
+  }
   fn get_image_data<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
     A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
@@ -83,6 +193,29 @@ impl<
       ],
       &[sx.refs(), sy.refs(), sw.refs(), sh.refs()].concat(),
       [crate::rust::optional_parts::OptionalParts::parts(settings)],
+    )
+  }
+  fn put_image_data_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::image_data::ImageData>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    image_data: &crate::rust::ex::Ex<'s, A0>,
+    dx: &crate::rust::ex::Ex<'s, A1>,
+    dy: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "putImageData",
+      std::vec![
+        image_data.expr().clone(),
+        dx.expr().clone(),
+        dy.expr().clone()
+      ],
+      &[image_data.refs(), dx.refs(), dy.refs()].concat(),
     )
   }
 }

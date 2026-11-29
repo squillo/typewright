@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `AudioNode`.
 #[derive(Debug)]
@@ -120,6 +121,139 @@ pub trait AudioNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.connect(destination_node)` (lib.dom.d.ts line 4438). Supplied-width overload.
+  fn connect_1_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_node::AudioNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.connect(destination_node, output)` (lib.dom.d.ts line 4438). Supplied-width overload.
+  fn connect_2_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_node::AudioNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.connect(destination_node, output, input)` (lib.dom.d.ts line 4438). Supplied-width overload.
+  fn connect_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+    input: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_node::AudioNode>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.connect(destination_param)` (lib.dom.d.ts line 4439). Supplied-width overload.
+  fn connect_1_param<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_param::AudioParam>,
+  >(
+    &self,
+    destination_param: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.connect(destination_param, output)` (lib.dom.d.ts line 4439). Supplied-width overload.
+  fn connect_2_param<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_param::AudioParam>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_param: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.disconnect()` (lib.dom.d.ts line 4445). Supplied-width overload.
+  fn disconnect_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.disconnect(output)` (lib.dom.d.ts line 4446). Supplied-width overload.
+  fn disconnect_1_output<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    output: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.disconnect(destination_node)` (lib.dom.d.ts line 4447). Supplied-width overload.
+  fn disconnect_1_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.disconnect(destination_node, output)` (lib.dom.d.ts line 4448). Supplied-width overload.
+  fn disconnect_2_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.disconnect(destination_node, output, input)` (lib.dom.d.ts line 4449). Supplied-width overload.
+  fn disconnect_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+    input: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.disconnect(destination_param)` (lib.dom.d.ts line 4450). Supplied-width overload.
+  fn disconnect_1_param<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_param::AudioParam>,
+  >(
+    &self,
+    destination_param: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.disconnect(destination_param, output)` (lib.dom.d.ts line 4451). Supplied-width overload.
+  fn disconnect_2_param<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_param::AudioParam>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_param: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::audio_node::AudioNode>>
@@ -212,5 +346,202 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::webaudio::audio_node
     crate::error::build_error::BuildError,
   > {
     self.read_member("numberOfOutputs")
+  }
+  fn connect_1_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_node::AudioNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "connect",
+      std::vec![destination_node.expr().clone()],
+      destination_node.refs(),
+    )
+  }
+  fn connect_2_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_node::AudioNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "connect",
+      std::vec![destination_node.expr().clone(), output.expr().clone()],
+      &[destination_node.refs(), output.refs()].concat(),
+    )
+  }
+  fn connect_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+    input: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::webaudio::audio_node::AudioNode>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "connect",
+      std::vec![
+        destination_node.expr().clone(),
+        output.expr().clone(),
+        input.expr().clone()
+      ],
+      &[destination_node.refs(), output.refs(), input.refs()].concat(),
+    )
+  }
+  fn connect_1_param<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_param::AudioParam>,
+  >(
+    &self,
+    destination_param: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "connect",
+      std::vec![destination_param.expr().clone()],
+      destination_param.refs(),
+    )
+  }
+  fn connect_2_param<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_param::AudioParam>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_param: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "connect",
+      std::vec![destination_param.expr().clone(), output.expr().clone()],
+      &[destination_param.refs(), output.refs()].concat(),
+    )
+  }
+  fn disconnect_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("disconnect", std::vec::Vec::new(), &[])
+  }
+  fn disconnect_1_output<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    output: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "disconnect",
+      std::vec![output.expr().clone()],
+      output.refs(),
+    )
+  }
+  fn disconnect_1_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "disconnect",
+      std::vec![destination_node.expr().clone()],
+      destination_node.refs(),
+    )
+  }
+  fn disconnect_2_node<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "disconnect",
+      std::vec![destination_node.expr().clone(), output.expr().clone()],
+      &[destination_node.refs(), output.refs()].concat(),
+    )
+  }
+  fn disconnect_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_node::AudioNode>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_node: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+    input: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "disconnect",
+      std::vec![
+        destination_node.expr().clone(),
+        output.expr().clone(),
+        input.expr().clone()
+      ],
+      &[destination_node.refs(), output.refs(), input.refs()].concat(),
+    )
+  }
+  fn disconnect_1_param<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_param::AudioParam>,
+  >(
+    &self,
+    destination_param: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "disconnect",
+      std::vec![destination_param.expr().clone()],
+      destination_param.refs(),
+    )
+  }
+  fn disconnect_2_param<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::webaudio::audio_param::AudioParam>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    destination_param: &crate::rust::ex::Ex<'s, A0>,
+    output: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "disconnect",
+      std::vec![destination_param.expr().clone(), output.expr().clone()],
+      &[destination_param.refs(), output.refs()].concat(),
+    )
   }
 }

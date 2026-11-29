@@ -2,7 +2,7 @@
 //!
 //! A member is offered when every type it names maps (`map_type`), and it is none of these: marked `@deprecated`
 //! (a getter's mark covers its setter); excluded in `dom-gen/exclusions.toml` (a `write` entry drops only the write);
-//! optional; a method with overloads, type parameters or a `this` type; a method of more than six parameters (with
+//! optional; a singleton method with type parameters or a `this` type; a method of more than six parameters (with
 //! `&self` past the seven arguments clippy allows a function); a constant. Each of those waits for its mechanism or
 //! its ruling. A writable property gives a read and a write (`set_` and its name); a getter and setter pair gives the
 //! same. A method's optional and rest parameters are taken as `trailing_parameters` gives them, up to the first that
@@ -21,6 +21,7 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): a method's shape and types, its trailing parameters included, are mapped by `map_call`, where the rule moved whole so the class reads and the globals share it; no rule and no expected value changes.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag maps' `lookup` order, a parameter appended LAST; a keyed member is offered before the deprecated check, and the tests pass no lookup but the new one.
 //! - 2026-11-29T03:10:57Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): keep the unmappable test inputs wider than the supported primitive pairs.
+//! - 2026-11-29T20:11:12Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): dispatch merged methods before singleton deprecation.
 
 /// The members of the interface `owner` of `dom` to generate, in the file's order, given the file's `lines`, the
 /// `exclusions`, the marker `places` (as `map_type` takes them) and the tag maps' `lookup` order.
@@ -64,7 +65,7 @@ pub fn owner_members(
       .members
       .iter()
       .filter(|member| {
-        member.key == crate::member_key::MemberKey::Name(std::string::String::from(name))
+        matches!(&member.key, crate::member_key::MemberKey::Name(key) | crate::member_key::MemberKey::Text(key) if key == name)
       })
       .collect();
     if let std::option::Option::Some(keyed) =
@@ -72,6 +73,26 @@ pub fn owner_members(
       && !excluded(exclusions.call.as_slice(), name)
     {
       generated.push(keyed);
+    }
+    if declared.len() > 1
+      && declared
+        .iter()
+        .all(|member| matches!(member.kind, crate::member_kind::MemberKind::Method { .. }))
+    {
+      generated.extend(
+        crate::overload_selection::OverloadSelection::select(
+          dom,
+          lines,
+          places,
+          owner,
+          name,
+          &declared,
+          excluded(&exclusions.call, name)
+            || crate::html_sink_members::html_sink_members(exclusions).contains(name),
+        )?
+        .calls,
+      );
+      continue;
     }
     if declared
       .iter()
@@ -207,7 +228,7 @@ mod tests {
     // `size` (a read and a write each, the second from a getter and setter), `type` (`type_` and `set_type`),
     // `has` (two parameters), `stop` (void), `tail` (a rest parameter), `maybe_arg` (an optional parameter), `find`
     // (a nullable marker), and `html`'s read. Not offered: an optional property, two deprecated members (one a
-    // getter, which takes its setter with it), a constant, an overload, a generic, an optional method, a parameter or
+    // getter, which takes its setter with it), a constant, a generic, an optional method, a parameter or
     // a property of a union type, and the excluded call.
     // Justification: each skipped kind waits for a mechanism or a ruling, and an excluded write is a sink; a rest or
     // optional parameter of a type that maps no longer waits (Scott's ruling "Given or None", re-pinned by "Re-pin
@@ -250,6 +271,8 @@ mod tests {
         ("set_type", write, 6),
         ("has", call, 14),
         ("stop", call, 15),
+        ("over_1_string", call, 16),
+        ("over_1_number", call, 17),
         ("tail", call, 19),
         ("maybe_arg", call, 20),
         ("find", call, 22),
@@ -628,6 +651,47 @@ mod tests {
         "deprecated = \"old\"\n[[call]]\nowner = \"Probe\"\nmember = \"make\"\nreason = \"sink\"\n"
       ),
       std::vec::Vec::new()
+    );
+  }
+  #[test]
+  fn an_excluded_open_suppresses_every_overload() {
+    // Test: with two reopened methods, a checked call exclusion removes both supplied widths.
+    // Justification: applying policy after renaming would expose the excluded navigation capability.
+    let source =
+      "interface Document { open(): void; }\ninterface Document { open(url:string):void; }";
+    let dom = crate::parse_declarations::parse_declarations(source).unwrap();
+    let table=crate::read_exclusions::read_exclusions("deprecated = \"old\"\n[[call]]\nowner = \"Document\"\nmember = \"open\"\nreason = \"navigation\"",&dom).unwrap();
+    assert!(
+      super::owner_members(
+        &dom,
+        &source.lines().collect::<std::vec::Vec<_>>(),
+        &table,
+        &Default::default(),
+        "Document",
+        &[]
+      )
+      .unwrap()
+      .is_empty()
+    );
+  }
+  #[test]
+  fn a_sink_name_is_refused_before_overload_naming() {
+    // Test: another owner's HTML sink has two unlabelled, otherwise mappable signatures on Probe.
+    // Justification: suffixing before applying the sink policy could expose the call or fail generation for a dead name.
+    let source = "interface Sink { load(s:string): void; }\ninterface Probe { load(s:string):void; load(n:number):void; }";
+    let dom = crate::parse_declarations::parse_declarations(source).unwrap();
+    let table=crate::read_exclusions::read_exclusions("deprecated = \"old\"\n[[call]]\nowner = \"Sink\"\nmember = \"load\"\nreason = \"an HTML sink\"",&dom).unwrap();
+    assert!(
+      super::owner_members(
+        &dom,
+        &source.lines().collect::<std::vec::Vec<_>>(),
+        &table,
+        &Default::default(),
+        "Probe",
+        &[]
+      )
+      .unwrap()
+      .is_empty()
     );
   }
 }

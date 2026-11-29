@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-29T17:42:33Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): NEW.
+//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): its algorithm identifier support, generated.
 
 #[cfg(feature = "dom-core")]
 settled_data!(
@@ -418,10 +419,14 @@ settled_data!(
   crate::rust::dom::crypto::ec_key_gen_params::EcKeyGenParams,
   crate::rust::dom::crypto::ec_key_import_params::EcKeyImportParams,
   crate::rust::dom::crypto::ecdh_key_derive_params::EcdhKeyDeriveParams,
+  crate::rust::dom::crypto::ecdsa_params::EcdsaParams,
+  crate::rust::dom::crypto::hmac_import_params::HmacImportParams,
+  crate::rust::dom::crypto::hmac_key_gen_params::HmacKeyGenParams,
   crate::rust::dom::crypto::json_web_key::JsonWebKey,
   crate::rust::dom::crypto::key_format::KeyFormat,
   crate::rust::dom::crypto::key_type::KeyType,
   crate::rust::dom::crypto::key_usage::KeyUsage,
+  crate::rust::dom::crypto::rsa_hashed_import_params::RsaHashedImportParams,
   crate::rust::dom::crypto::rsa_oaep_params::RsaOaepParams,
   crate::rust::dom::crypto::rsa_other_primes_info::RsaOtherPrimesInfo,
   crate::rust::dom::crypto::rsa_pss_params::RsaPssParams,

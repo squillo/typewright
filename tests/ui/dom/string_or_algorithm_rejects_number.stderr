@@ -1,0 +1,25 @@
+error[E0277]: the trait bound `TsNumber: Assignable<StringOrAlgorithm>` is not satisfied
+  --> tests/ui/dom/string_or_algorithm_rejects_number.rs:12:101
+   |
+12 |   let _ = typewright::rust::dom::crypto::rsa_hashed_import_params::RsaHashedImportParams::new(name, number);
+   |                                                                                                     ^^^^^^ the trait `Extends<StringOrAlgorithm>` is not implemented for `TsNumber`
+   |
+   = help: the following other types implement trait `Extends<P>`:
+             `TsArray<T>` implements `Extends<TsReadonlyArray<T>>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::document_or_shadow_root::DocumentOrShadowRoot>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::font_face_source::FontFaceSource>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::global_event_handlers::GlobalEventHandlers>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::node::Node>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::non_element_parent_node::NonElementParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::parent_node::ParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBase>`
+           and $N others
+   = note: required for `TsNumber` to implement `Assignable<StringOrAlgorithm>`
+note: required by a bound in `typewright::rust::dom::crypto::rsa_hashed_import_params::RsaHashedImportParams::new`
+  --> src/rust/dom/crypto/rsa_hashed_import_params.rs
+   |
+   |   pub fn new<
+   |          --- required by a bound in this associated function
+...
+   |     A1: crate::rust::assignable::Assignable<crate::rust::string_or_algorithm::StringOrAlgorithm>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `RsaHashedImportParams::new`

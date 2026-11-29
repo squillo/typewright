@@ -13,6 +13,8 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
+//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): its algorithm identifier support, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `RTCPeerConnection`.
 #[derive(Debug)]
@@ -405,6 +407,27 @@ pub trait RtcPeerConnectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_signaling_state::RtcSignalingState>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.addIceCandidate()` (lib.dom.d.ts line 29505). Supplied-width overload.
+  fn add_ice_candidate_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.addIceCandidate(candidate)` (lib.dom.d.ts line 29505). Supplied-width overload.
+  fn add_ice_candidate_1<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webrtc::rtc_ice_candidate_init::RtcIceCandidateInit,
+        >,
+      >,
+  >(
+    &self,
+    candidate: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.addTrack(track, ...streams)` (lib.dom.d.ts line 29513).
   #[cfg(feature = "dom-media")]
   fn add_track<
@@ -426,6 +449,35 @@ pub trait RtcPeerConnectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.createAnswer()` (lib.dom.d.ts line 29531). Supplied-width overload.
+  fn create_answer_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webrtc::rtc_session_description_init::RtcSessionDescriptionInit,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createAnswer(options)` (lib.dom.d.ts line 29531). Supplied-width overload.
+  fn create_answer_1<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_answer_options::RtcAnswerOptions,
+      >,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webrtc::rtc_session_description_init::RtcSessionDescriptionInit,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.createDataChannel(label, data_channel_dict?)` (lib.dom.d.ts line 29539).
   fn create_data_channel<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
@@ -439,6 +491,35 @@ pub trait RtcPeerConnectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     data_channel_dict: O0,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::webrtc::rtc_data_channel::RtcDataChannel>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createOffer()` (lib.dom.d.ts line 29545). Supplied-width overload.
+  fn create_offer_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webrtc::rtc_session_description_init::RtcSessionDescriptionInit,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.createOffer(options)` (lib.dom.d.ts line 29545). Supplied-width overload.
+  fn create_offer_1<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_offer_options::RtcOfferOptions,
+      >,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webrtc::rtc_session_description_init::RtcSessionDescriptionInit,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.getConfiguration()` (lib.dom.d.ts line 29553).
@@ -527,6 +608,27 @@ pub trait RtcPeerConnectionMembers<'s>: crate::rust::member_seal::MemberSeal {
     configuration: O0,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setLocalDescription()` (lib.dom.d.ts line 29601). Supplied-width overload.
+  fn set_local_description_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setLocalDescription(description)` (lib.dom.d.ts line 29601). Supplied-width overload.
+  fn set_local_description_1<A0: crate::rust::assignable::Assignable<crate::rust::dom::webrtc::rtc_local_session_description_init::RtcLocalSessionDescriptionInit>>(&self, description: &crate::rust::ex::Ex<'s, A0>) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>, crate::error::build_error::BuildError>;
+  /// `self.setRemoteDescription(description)` (lib.dom.d.ts line 29609). Supplied-width overload.
+  fn set_remote_description_1<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_session_description_init::RtcSessionDescriptionInit,
+      >,
+  >(
+    &self,
+    description: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
     crate::error::build_error::BuildError,
   >;
 }
@@ -924,6 +1026,33 @@ impl<
   > {
     self.read_member("signalingState")
   }
+  fn add_ice_candidate_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("addIceCandidate", std::vec::Vec::new(), &[])
+  }
+  fn add_ice_candidate_1<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::dom::webrtc::rtc_ice_candidate_init::RtcIceCandidateInit,
+        >,
+      >,
+  >(
+    &self,
+    candidate: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "addIceCandidate",
+      std::vec![candidate.expr().clone()],
+      candidate.refs(),
+    )
+  }
   #[cfg(feature = "dom-media")]
   fn add_track<
     A0: crate::rust::assignable::Assignable<
@@ -954,6 +1083,41 @@ impl<
   > {
     self.call_method("close", std::vec::Vec::new(), &[])
   }
+  fn create_answer_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webrtc::rtc_session_description_init::RtcSessionDescriptionInit,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createAnswer", std::vec::Vec::new(), &[])
+  }
+  fn create_answer_1<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_answer_options::RtcAnswerOptions,
+      >,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webrtc::rtc_session_description_init::RtcSessionDescriptionInit,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createAnswer",
+      std::vec![options.expr().clone()],
+      options.refs(),
+    )
+  }
   fn create_data_channel<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
     O0: crate::rust::optional_arg::OptionalArg<
@@ -975,6 +1139,41 @@ impl<
       [crate::rust::optional_parts::OptionalParts::parts(
         data_channel_dict,
       )],
+    )
+  }
+  fn create_offer_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webrtc::rtc_session_description_init::RtcSessionDescriptionInit,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("createOffer", std::vec::Vec::new(), &[])
+  }
+  fn create_offer_1<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_offer_options::RtcOfferOptions,
+      >,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<
+        crate::rust::dom::webrtc::rtc_session_description_init::RtcSessionDescriptionInit,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "createOffer",
+      std::vec![options.expr().clone()],
+      options.refs(),
     )
   }
   fn get_configuration(
@@ -1087,6 +1286,69 @@ impl<
       [crate::rust::optional_parts::OptionalParts::parts(
         configuration,
       )],
+    )
+  }
+  fn set_local_description_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("setLocalDescription", std::vec::Vec::new(), &[])
+  }
+  fn set_local_description_1<A0: crate::rust::assignable::Assignable<crate::rust::dom::webrtc::rtc_local_session_description_init::RtcLocalSessionDescriptionInit>>(&self, description: &crate::rust::ex::Ex<'s, A0>) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>, crate::error::build_error::BuildError>{
+    self.call_method(
+      "setLocalDescription",
+      std::vec![description.expr().clone()],
+      description.refs(),
+    )
+  }
+  fn set_remote_description_1<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_session_description_init::RtcSessionDescriptionInit,
+      >,
+  >(
+    &self,
+    description: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setRemoteDescription",
+      std::vec![description.expr().clone()],
+      description.refs(),
+    )
+  }
+}
+
+// The statics of `RTCPeerConnection`, read off its class (`Block::class_of`).
+impl<'s>
+  crate::rust::ex::Ex<
+    's,
+    crate::rust::class_of::ClassOf<
+      crate::rust::dom::webrtc::rtc_peer_connection::RtcPeerConnection,
+    >,
+  >
+{
+  /// `self.generateCertificate(keygen_algorithm)` (lib.dom.d.ts line 29626).
+  #[cfg(feature = "dom-crypto")]
+  pub fn generate_certificate<
+    A0: crate::rust::assignable::Assignable<crate::rust::string_or_algorithm::StringOrAlgorithm>,
+  >(
+    &self,
+    keygen_algorithm: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::promise::Promise<crate::rust::dom::webrtc::rtc_certificate::RtcCertificate>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "generateCertificate",
+      std::vec![keygen_algorithm.expr().clone()],
+      keygen_algorithm.refs(),
     )
   }
 }

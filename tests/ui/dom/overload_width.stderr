@@ -1,0 +1,22 @@
+error[E0576]: cannot find method or associated constant `set_range_text_2` in trait `typewright::rust::dom::html::html_input_element::HtmlInputElementMembers`
+  --> tests/ui/dom/overload_width.rs:11:99
+   |
+11 |     let _ = <Receiver as typewright::rust::dom::html::html_input_element::HtmlInputElementMembers>::set_range_text_2;
+   |                                                                                                     ^^^^^^^^^^^^^^^^
+   |
+  ::: src/rust/dom/html/html_input_element.rs
+   |
+   | /   fn set_range_text_1<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+   | |     &self,
+   | |     replacement: &crate::rust::ex::Ex<'s, A0>,
+   | |   ) -> std::result::Result<
+   | |     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+   | |     crate::error::build_error::BuildError,
+   | |   >;
+   | |____- similarly named associated function `set_range_text_1` defined here
+   |
+help: an associated function with a similar name exists
+   |
+11 -   let _ = <Receiver as typewright::rust::dom::html::html_input_element::HtmlInputElementMembers>::set_range_text_2;
+11 +   let _ = <Receiver as typewright::rust::dom::html::html_input_element::HtmlInputElementMembers>::set_range_text_1;
+   |

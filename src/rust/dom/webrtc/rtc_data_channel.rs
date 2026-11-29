@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `RTCDataChannel`.
 #[derive(Debug)]
@@ -313,6 +314,25 @@ pub trait RtcDataChannelMembers<'s>: crate::rust::member_seal::MemberSeal {
   /// `self.close()` (lib.dom.d.ts line 29025).
   fn close(
     &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.send(data)` (lib.dom.d.ts line 29031). Supplied-width overload.
+  fn send_1_string<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    data: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.send(data)` (lib.dom.d.ts line 29032). Supplied-width overload.
+  #[cfg(feature = "dom-files-storage")]
+  fn send_1_blob<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+  >(
+    &self,
+    data: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -623,6 +643,27 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("close", std::vec::Vec::new(), &[])
+  }
+  fn send_1_string<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    &self,
+    data: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("send", std::vec![data.expr().clone()], data.refs())
+  }
+  #[cfg(feature = "dom-files-storage")]
+  fn send_1_blob<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::files_storage::blob::Blob>,
+  >(
+    &self,
+    data: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("send", std::vec![data.expr().clone()], data.refs())
   }
 }
 

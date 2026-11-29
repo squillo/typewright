@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `CanvasDrawPath`.
 #[derive(Debug)]
@@ -32,6 +33,181 @@ pub trait CanvasDrawPathMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.clip()` (lib.dom.d.ts line 10290). Supplied-width overload.
+  fn clip_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clip(fill_rule)` (lib.dom.d.ts line 10290). Supplied-width overload.
+  fn clip_1_rule<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    fill_rule: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clip(path)` (lib.dom.d.ts line 10291). Supplied-width overload.
+  fn clip_1_path<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.clip(path, fill_rule)` (lib.dom.d.ts line 10291). Supplied-width overload.
+  fn clip_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    fill_rule: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fill()` (lib.dom.d.ts line 10293). Supplied-width overload.
+  fn fill_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fill(fill_rule)` (lib.dom.d.ts line 10293). Supplied-width overload.
+  fn fill_1_rule<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    fill_rule: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fill(path)` (lib.dom.d.ts line 10294). Supplied-width overload.
+  fn fill_1_path<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.fill(path, fill_rule)` (lib.dom.d.ts line 10294). Supplied-width overload.
+  fn fill_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    fill_rule: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isPointInPath(x, y)` (lib.dom.d.ts line 10296). Supplied-width overload.
+  fn is_point_in_path_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isPointInPath(x, y, fill_rule)` (lib.dom.d.ts line 10296). Supplied-width overload.
+  fn is_point_in_path_3_rule<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    fill_rule: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isPointInPath(path, x, y)` (lib.dom.d.ts line 10297). Supplied-width overload.
+  fn is_point_in_path_3_path<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isPointInPath(path, x, y, fill_rule)` (lib.dom.d.ts line 10297). Supplied-width overload.
+  fn is_point_in_path_4<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+    fill_rule: &crate::rust::ex::Ex<'s, A3>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isPointInStroke(x, y)` (lib.dom.d.ts line 10299). Supplied-width overload.
+  fn is_point_in_stroke_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.isPointInStroke(path, x, y)` (lib.dom.d.ts line 10300). Supplied-width overload.
+  fn is_point_in_stroke_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.stroke()` (lib.dom.d.ts line 10302). Supplied-width overload.
+  fn stroke_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.stroke(path)` (lib.dom.d.ts line 10303). Supplied-width overload.
+  fn stroke_1<A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>>(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -46,5 +222,243 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.call_method("beginPath", std::vec::Vec::new(), &[])
+  }
+  fn clip_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("clip", std::vec::Vec::new(), &[])
+  }
+  fn clip_1_rule<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    fill_rule: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "clip",
+      std::vec![fill_rule.expr().clone()],
+      fill_rule.refs(),
+    )
+  }
+  fn clip_1_path<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("clip", std::vec![path.expr().clone()], path.refs())
+  }
+  fn clip_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    fill_rule: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "clip",
+      std::vec![path.expr().clone(), fill_rule.expr().clone()],
+      &[path.refs(), fill_rule.refs()].concat(),
+    )
+  }
+  fn fill_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("fill", std::vec::Vec::new(), &[])
+  }
+  fn fill_1_rule<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    fill_rule: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "fill",
+      std::vec![fill_rule.expr().clone()],
+      fill_rule.refs(),
+    )
+  }
+  fn fill_1_path<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("fill", std::vec![path.expr().clone()], path.refs())
+  }
+  fn fill_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    fill_rule: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "fill",
+      std::vec![path.expr().clone(), fill_rule.expr().clone()],
+      &[path.refs(), fill_rule.refs()].concat(),
+    )
+  }
+  fn is_point_in_path_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isPointInPath",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  fn is_point_in_path_3_rule<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    fill_rule: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isPointInPath",
+      std::vec![x.expr().clone(), y.expr().clone(), fill_rule.expr().clone()],
+      &[x.refs(), y.refs(), fill_rule.refs()].concat(),
+    )
+  }
+  fn is_point_in_path_3_path<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isPointInPath",
+      std::vec![path.expr().clone(), x.expr().clone(), y.expr().clone()],
+      &[path.refs(), x.refs(), y.refs()].concat(),
+    )
+  }
+  fn is_point_in_path_4<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::dom::canvas::canvas_fill_rule::CanvasFillRule>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+    fill_rule: &crate::rust::ex::Ex<'s, A3>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isPointInPath",
+      std::vec![
+        path.expr().clone(),
+        x.expr().clone(),
+        y.expr().clone(),
+        fill_rule.expr().clone()
+      ],
+      &[path.refs(), x.refs(), y.refs(), fill_rule.refs()].concat(),
+    )
+  }
+  fn is_point_in_stroke_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isPointInStroke",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  fn is_point_in_stroke_3<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+    x: &crate::rust::ex::Ex<'s, A1>,
+    y: &crate::rust::ex::Ex<'s, A2>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "isPointInStroke",
+      std::vec![path.expr().clone(), x.expr().clone(), y.expr().clone()],
+      &[path.refs(), x.refs(), y.refs()].concat(),
+    )
+  }
+  fn stroke_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("stroke", std::vec::Vec::new(), &[])
+  }
+  fn stroke_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::canvas::path_2d::Path2d>,
+  >(
+    &self,
+    path: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("stroke", std::vec![path.expr().clone()], path.refs())
   }
 }

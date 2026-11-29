@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 /// The DOM's `CanvasTransform`.
 #[derive(Debug)]
@@ -56,6 +57,45 @@ pub trait CanvasTransformMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
     x: &crate::rust::ex::Ex<'s, A0>,
     y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setTransform(a, b, c, d, e, f)` (lib.dom.d.ts line 10519). Supplied-width overload.
+  fn set_transform_6<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    a: &crate::rust::ex::Ex<'s, A0>,
+    b: &crate::rust::ex::Ex<'s, A1>,
+    c: &crate::rust::ex::Ex<'s, A2>,
+    d: &crate::rust::ex::Ex<'s, A3>,
+    e: &crate::rust::ex::Ex<'s, A4>,
+    f: &crate::rust::ex::Ex<'s, A5>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setTransform()` (lib.dom.d.ts line 10520). Supplied-width overload.
+  fn set_transform_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.setTransform(transform)` (lib.dom.d.ts line 10520). Supplied-width overload.
+  fn set_transform_1<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::dom_matrix_2d_init::DomMatrix2dInit,
+      >,
+  >(
+    &self,
+    transform: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -139,6 +179,63 @@ impl<
       "scale",
       std::vec![x.expr().clone(), y.expr().clone()],
       &[x.refs(), y.refs()].concat(),
+    )
+  }
+  fn set_transform_6<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A4: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A5: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    a: &crate::rust::ex::Ex<'s, A0>,
+    b: &crate::rust::ex::Ex<'s, A1>,
+    c: &crate::rust::ex::Ex<'s, A2>,
+    d: &crate::rust::ex::Ex<'s, A3>,
+    e: &crate::rust::ex::Ex<'s, A4>,
+    f: &crate::rust::ex::Ex<'s, A5>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setTransform",
+      std::vec![
+        a.expr().clone(),
+        b.expr().clone(),
+        c.expr().clone(),
+        d.expr().clone(),
+        e.expr().clone(),
+        f.expr().clone()
+      ],
+      &[a.refs(), b.refs(), c.refs(), d.refs(), e.refs(), f.refs()].concat(),
+    )
+  }
+  fn set_transform_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("setTransform", std::vec::Vec::new(), &[])
+  }
+  fn set_transform_1<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::core::dom_matrix_2d_init::DomMatrix2dInit,
+      >,
+  >(
+    &self,
+    transform: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "setTransform",
+      std::vec![transform.expr().clone()],
+      transform.refs(),
     )
   }
   fn transform<

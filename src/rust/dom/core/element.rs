@@ -19,6 +19,7 @@
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): no member whose name `MemberName` refuses (`HTML_SINK_NAMES`) is generated here, generated.
 //! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 //! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
+//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::element::Element
@@ -600,6 +601,64 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.scroll()` (lib.dom.d.ts line 13842). Supplied-width overload.
+  fn scroll_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scroll(options)` (lib.dom.d.ts line 13842). Supplied-width overload.
+  fn scroll_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::scroll_to_options::ScrollToOptions>,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scroll(x, y)` (lib.dom.d.ts line 13843). Supplied-width overload.
+  fn scroll_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollBy()` (lib.dom.d.ts line 13849). Supplied-width overload.
+  fn scroll_by_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollBy(options)` (lib.dom.d.ts line 13849). Supplied-width overload.
+  fn scroll_by_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::scroll_to_options::ScrollToOptions>,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollBy(x, y)` (lib.dom.d.ts line 13850). Supplied-width overload.
+  fn scroll_by_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.scrollIntoView(arg?)` (lib.dom.d.ts line 13856).
   fn scroll_into_view<
     O0: crate::rust::optional_arg::OptionalArg<
@@ -611,6 +670,35 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
   >(
     &self,
     arg: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollTo()` (lib.dom.d.ts line 13862). Supplied-width overload.
+  fn scroll_to_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollTo(options)` (lib.dom.d.ts line 13862). Supplied-width overload.
+  fn scroll_to_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::scroll_to_options::ScrollToOptions>,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scrollTo(x, y)` (lib.dom.d.ts line 13863). Supplied-width overload.
+  fn scroll_to_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1314,6 +1402,82 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       [crate::rust::optional_parts::OptionalParts::parts(options)],
     )
   }
+  fn scroll_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("scroll", std::vec::Vec::new(), &[])
+  }
+  fn scroll_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::scroll_to_options::ScrollToOptions>,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("scroll", std::vec![options.expr().clone()], options.refs())
+  }
+  fn scroll_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "scroll",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  fn scroll_by_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("scrollBy", std::vec::Vec::new(), &[])
+  }
+  fn scroll_by_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::scroll_to_options::ScrollToOptions>,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "scrollBy",
+      std::vec![options.expr().clone()],
+      options.refs(),
+    )
+  }
+  fn scroll_by_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "scrollBy",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
   fn scroll_into_view<
     O0: crate::rust::optional_arg::OptionalArg<
         's,
@@ -1333,6 +1497,46 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       std::vec::Vec::new(),
       &[],
       [crate::rust::optional_parts::OptionalParts::parts(arg)],
+    )
+  }
+  fn scroll_to_0(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("scrollTo", std::vec::Vec::new(), &[])
+  }
+  fn scroll_to_1<
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::scroll_to_options::ScrollToOptions>,
+  >(
+    &self,
+    options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "scrollTo",
+      std::vec![options.expr().clone()],
+      options.refs(),
+    )
+  }
+  fn scroll_to_2<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    &self,
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "scrollTo",
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
     )
   }
   fn set_pointer_capture<

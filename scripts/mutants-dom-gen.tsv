@@ -1170,3 +1170,81 @@ DG1187-owner-reads-late-arrays	dom-gen/src/area_files.rs	array_line(&before_coll
 DG1188-omit-module-declaration	dom-gen/src/area_files.rs	pub mod {file};	// mod {file};	1	-
 DG1189-generic-trait-loses-element	dom-gen/src/render_member_trait.rs	{name}<'s{argument}> for	{name}<'s> for	1	-
 DG1190-inherent-loses-bound	dom-gen/src/render_shared_members.rs	impl<'s{bounded}> crate::rust::ex::Ex	impl<'s> crate::rust::ex::Ex	1	-
+# --- TW-7 string or Algorithm: exact arms, inheritance, feature ownership and history.
+DG1191-wrong-scalar	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number),	4	-
+DG1192-narrow-object	dom-gen/src/map_type.rs	name == "Algorithm" && arguments.is_empty()	name == "RsaHashedImportParams" && arguments.is_empty()	1	-
+DG1193-applied-object	dom-gen/src/map_type.rs	name == "Algorithm" && arguments.is_empty()	name == "Algorithm"	1	-
+DG1194-extra-arm	dom-gen/src/map_type.rs	] if name == "Algorithm"	..] if name == "Algorithm"	1	-
+DG1195-missing-marker	dom-gen/src/map_type.rs	let (_, area) = places.get(name)?;	let area = places.get(name).and_then(|(_, area)| area.clone());	3	-
+DG1196-lost-area	dom-gen/src/map_type.rs	areas: area.iter().cloned().collect(),	areas: std::collections::BTreeSet::new(),	4	-
+DG1197-wrong-marker	dom-gen/src/map_type.rs	primitive("string_or_algorithm", "StringOrAlgorithm")	primitive("ts_string", "TsString")	1	-
+DG1198-optional-born	dom-gen/src/area_files.rs	          !optional	          true	1	-
+DG1199-unrelated-born	dom-gen/src/area_files.rs	mapped.rust == "crate::rust::string_or_algorithm::StringOrAlgorithm"	true	1	-
+DG1200-spurious-history	dom-gen/src/area_files.rs	if changed {	if true {	1	-
+DG1201-omit-settled-history	dom-gen/src/area_files.rs	algorithm_line(!algorithm_born.is_empty())	algorithm_line(false)	1	-
+DG1202-non-dictionary-edge	dom-gen/src/area_files.rs	} else if dictionaries.contains(*name)	} else if true	1	-
+DG1203-missing-base	dom-gen/src/area_files.rs	(*name == "Algorithm" || ancestors.iter()	(false || ancestors.iter()	1	-
+DG1204-missing-descendant	dom-gen/src/area_files.rs	ancestors.iter().any(|parent| parent == "Algorithm")	ancestors.iter().any(|parent| parent == "URL")	1	-
+DG1205-wrong-edge	dom-gen/src/area_files.rs	Extends<crate::rust::string_or_algorithm::StringOrAlgorithm> for {rust}	Extends<crate::rust::ts_string::TsString> for {rust}	1	-
+DG1206-wrong-birth-date	dom-gen/src/area_files.rs	else if algorithm_born.contains(*name) {	else if false {	1	-
+DG1207-duplicate-birth-history	dom-gen/src/area_files.rs	!algorithm_born.contains(*name) && all.contains	all.contains	1	-
+DG1208-omit-owner-history	dom-gen/src/area_files.rs	&& all.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")	&& false	1	-
+DG1209-omit-area-history	dom-gen/src/area_files.rs	names.iter().any(|name| algorithm_born.contains(*name))	false	1	-
+DG1210-omit-eponym-history	dom-gen/src/area_files.rs	|| eponym_whole.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")	|| false	1	-
+DG1211-backdate-static	dom-gen/src/generated_member.rs	&& !signature.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")	&& true	1	-
+DG1212-omit-exports-history	dom-gen/src/render_prelude.rs	TW-7 string or Algorithm, on Scott	TW-7 unrelated, on Scott	2	-
+# --- TW-7 overloads: selection, supplied widths, naming and forwarding
+DG1213-formal-width	dom-gen/src/overload_selection.rs	"{}_{width}", base.trim_end_matches('_')	"{}_{}", base.trim_end_matches('_'), sig.parameters.len()	1	-
+DG1214-reverse-operands	dom-gen/src/overload_selection.rs	parameters: prefix.to_vec(),	parameters: prefix.iter().rev().cloned().collect(),	1	-
+DG1215-group-only-by-return	dom-gen/src/overload_selection.rs	previous != &identity	matches!(previous, (_, result) if result != &identity.1)	1	-
+DG1216-skip-earlier	dom-gen/src/overload_selection.rs	in &signatures {	in signatures.iter().skip(1) {	1	-
+DG1217-admit-excluded-open	dom-gen/src/owner_members.rs	          excluded(&exclusions.call, name)	          false	1	-
+DG1218-admit-excluded-branch	dom-gen/src/overload_selection.rs	if excluded {	if false {	1	-
+DG1219-listener-scope	dom-gen/src/overload_selection.rs	"addEventListener" | "removeEventListener"	"addEventListener"	1	-
+DG1220-literal-family	dom-gen/src/overload_selection.rs	matches!(p.ty, crate::lib_type::LibType::Literal(_))	false	1	-
+DG1221-keyed-family	dom-gen/src/overload_selection.rs	matches!(p.constraint, Some(crate::lib_type::LibType::Keyof(_)))	false	1	-
+DG1222-iterable-twin	dom-gen/src/overload_selection.rs	&p.ty), "Iterable"	&p.ty), "Iterator"	1	-
+DG1223-deprecated-sibling	dom-gen/src/overload_selection.rs	if crate::is_deprecated::is_deprecated(lines, line)	if false	1	-
+DG1224-optional-method	dom-gen/src/overload_selection.rs	} else if optional {	} else if false {	1	-
+DG1225-formal-limit	dom-gen/src/overload_selection.rs	sig.parameters.len() > 6	sig.parameters.len() > 7	1	-
+DG1226-variadic-width	dom-gen/src/overload_selection.rs	} else if sig.parameters.iter().any(|p| p.rest) {	} else if false {	1	-
+DG1227-generic-shape	dom-gen/src/overload_selection.rs	!sig.type_parameters.is_empty() || sig.this.is_some()	!sig.type_parameters.is_empty() && sig.this.is_some()	1	-
+DG1228-source-line	dom-gen/src/overload_selection.rs	result.refused.push((line, None, reason))	result.refused.push((line + 1, None, reason))	1	-
+DG1229-unmapped-result	dom-gen/src/overload_selection.rs	"unmapped required tuple or result"	"unmapped trailing argument"	1	-
+DG1230-drop-first-prefix	dom-gen/src/overload_selection.rs	in required..=sig.parameters.len()	in required + 1..=sig.parameters.len()	1	-
+DG1231-stop-too-early	dom-gen/src/overload_selection.rs	parameters.extend(trailing.optional);	parameters.extend(trailing.optional.into_iter().take(0));	1	-
+DG1232-report-tail-width	dom-gen/src/overload_selection.rs	(line, Some(width), "unmapped trailing argument")	(line, None, "unmapped trailing argument")	1	-
+DG1233-width-applicability	dom-gen/src/overload_selection.rs	minimum(sig) <= width	minimum(sig) < width	1	-
+DG1234-alias-equivalence	dom-gen/src/overload_selection.rs	expanded.as_ref().unwrap_or(ty)	ty	1	-
+DG1235-suffix-after-filter	dom-gen/src/overload_selection.rs	distinct |= !sibling.parameters.iter().any(|p| p.rest)	distinct |= crate::map_call::map_call(dom, places, sibling).is_some() && !sibling.parameters.iter().any(|p| p.rest)	1	-
+DG1236-competing-results	dom-gen/src/overload_selection.rs	canonical(&sig.returns) != canonical(&sibling.returns)	false	1	-
+DG1237-ignore-overlap	dom-gen/src/overload_selection.rs	if disputed {	if false {	1	-
+DG1238-merge-repeated-call	dom-gen/src/overload_selection.rs	seen.insert(rust.clone(), identity);	seen.insert(std::format!("unused_{rust}"), identity);	1	-
+DG1239-primitive-overlap	dom-gen/src/overload_disjoint.rs	return admitted != other;	return false;	1	-
+DG1240-omit-subtypes	dom-gen/src/overload_disjoint.rs	(name != base && !ancestors.contains(base))	(name != base)	1	-
+DG1241-witness-is-present	dom-gen/src/overload_disjoint.rs	crate::find_member::find_member(dom, name, witness).is_none()	true	1	-
+DG1242-wrong-audio-witness	dom-gen/src/overload_disjoint.rs	=> "numberOfInputs"	=> "automationRate"	1	-
+DG1243-hide-hand-collision	dom-gen/src/member_files.rs	m.is_overload() && !visible(m)	false	1	-
+DG1244-inherited-collision	dom-gen/src/member_files.rs	if !agreed && providers.iter().any(|(_, m)| m.is_overload())	if false	1	-
+DG1245-drop-forwarder	dom-gen/src/member_files.rs	agreed || rest.iter().all(|(_, other)| first.same_overload(other))	agreed	1	-
+DG1246-historical-view	dom-gen/src/generated_member.rs	!self.is_overload()	true	1	-
+DG1247-documentation	dom-gen/src/generated_member.rs	let overload = if self.is_overload()	let overload = if false	1	-
+DG1248-prelude-history	dom-gen/src/overload_line.rs	if introduced_trait || text.contains	if false || text.contains	1	-
+DG1249-label-node	dom-gen/src/overload_label.rs	Some("node")	Some("wrong")	1	-
+DG1250-label-param	dom-gen/src/overload_label.rs	Some("param")	Some("wrong")	1	-
+DG1251-label-output	dom-gen/src/overload_label.rs	Some("output")	Some("wrong")	1	-
+DG1252-label-rule	dom-gen/src/overload_label.rs	Some("rule")	Some("wrong")	1	-
+DG1253-label-path	dom-gen/src/overload_label.rs	Some("path")	Some("wrong")	1	-
+DG1254-label-string	dom-gen/src/overload_label.rs	Some("string")	Some("wrong")	1	-
+DG1255-label-options	dom-gen/src/overload_label.rs	Some("options")	Some("wrong")	1	-
+DG1256-label-blob	dom-gen/src/overload_label.rs	Some("blob")	Some("wrong")	1	-
+DG1257-label-size	dom-gen/src/overload_label.rs	Some("size")	Some("wrong")	1	-
+DG1258-label-number	dom-gen/src/overload_label.rs	Some("number")	Some("wrong")	1	-
+DG1259-name-a-sink	dom-gen/src/owner_members.rs	|| crate::html_sink_members::html_sink_members(exclusions).contains(name),	|| false,	1	-
+DG1260-inherited-return	dom-gen/src/generated_member.rs	&& returns == value	&& true	1	-
+DG1261-inherited-operand-types	dom-gen/src/generated_member.rs	.eq(args.iter().map(|(_, ty)| ty))	.count() == args.len()	1	-
+DG1262-unknown-heritage	dom-gen/src/overload_disjoint.rs	.all(|parent| dom.interfaces.contains_key(parent))	.all(|_| true)	1	-
+DG1263-optional-discriminator	dom-gen/src/overload_disjoint.rs	optional: false,	optional: _,	1	-
+DG1264-omit-overload-history	dom-gen/src/overload_line.rs	text.contains(" Supplied-width overload.")	false	1	-
+DG1265-keep-keyword-escape	dom-gen/src/overload_selection.rs	base.trim_end_matches('_')	base	1	-
+DG1266-label-before-alias-expansion	dom-gen/src/overload_selection.rs	.map(|p| crate::render_type::render_type(&canonical(&p.ty)))	.map(|p| crate::render_type::render_type(&p.ty))	1	-
