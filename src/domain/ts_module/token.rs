@@ -59,6 +59,7 @@
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `Interface` (`interface`), appended LAST, with its spelling and its place in the keyword list the token tests read.
 //! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New `TsReadonlyArray<T>`"): `Readonly` (`readonly`), appended LAST, the type operator of `readonly T[]`; the test list holds it.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): doc only: `Switch` names `Stmt::Match`, the one statement that prints it.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -204,7 +205,7 @@ pub(crate) enum Token {
   StarStar,
   /// `in` (`BinaryOp::In`), a reserved word.
   In,
-  /// `switch` (`Stmt::Switch`), a reserved word. Appended last (TW-11 L7), as `Case` below.
+  /// `switch` (`Stmt::Match`), a reserved word. Appended last (TW-11 L7), as `Case` below.
   Switch,
   /// `case`, a reserved word.
   Case,

@@ -123,6 +123,7 @@
 //! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): digest ordered object properties and static initialization statements.
 //! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
+//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arm is deleted; `switch_digest` reads `Match`.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -517,11 +518,6 @@ fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, ou
     }
     typewright::domain::ts_module::stmt::Stmt::Break => out.push_str("(break)"),
     typewright::domain::ts_module::stmt::Stmt::Continue => out.push_str("(continue)"),
-    typewright::domain::ts_module::stmt::Stmt::Switch {
-      discriminant,
-      cases,
-      default,
-    } => switch_digest(discriminant, cases, default.as_deref(), typed, out),
     typewright::domain::ts_module::stmt::Stmt::Match { subject, arms } => {
       switch_digest(subject, arms.cases(), arms.otherwise(), typed, out)
     }

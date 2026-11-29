@@ -30,6 +30,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): doc only: `HtmlSink`'s list of APIs loses `document.write`, whose sink write is deleted.
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): add a match whose selected arm always exits.
 //! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): store the checked lexical binding in the control statement.
+//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the variant `Switch` is deleted. `Match`, the replacement whose every arm exits, is the one statement that prints `switch`; nothing in typewright or the OS built `Switch`.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -107,17 +108,6 @@ pub enum Stmt<
   Break,
   /// `continue;` (unlabelled), with the same unchecked rule as `Break`.
   Continue,
-  /// `switch (discriminant) { case test: { body } … default: { body } }` (`switch_case::SwitchCase`). Every
-  /// case body prints as a block, and the one `default`, if any, prints after every case. Appended last
-  /// (TW-11 L7).
-  Switch {
-    /// The value each case's test is compared with, by `===`.
-    discriminant: crate::domain::ts_module::expr::Expr<V>,
-    /// The cases, in order.
-    cases: std::vec::Vec<crate::domain::ts_module::switch_case::SwitchCase<V>>,
-    /// The statements of `default:`; `None` prints no `default`.
-    default: std::option::Option<std::vec::Vec<Stmt<V>>>,
-  },
   /// `class Name[ extends Base] { … }` (`class_decl::ClassDecl`, checked when built). A declaration ends at its
   /// closing brace: it takes no semicolon. Appended last (TW-11 L8).
   Class(crate::domain::ts_module::class_decl::ClassDecl<V>),

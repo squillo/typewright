@@ -56,6 +56,7 @@
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): print match arms through the switch layout.
 //! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
+//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arm and its byte-pin test are deleted. `print_switch` now prints only `Match`; a new last test pins a match with no fallback, with only a fallback and with neither, the shapes the deleted test pinned.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -181,11 +182,6 @@ pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       writer.token(crate::domain::ts_module::token::Token::Continue);
       writer.token(crate::domain::ts_module::token::Token::Semicolon);
     }
-    crate::domain::ts_module::stmt::Stmt::Switch {
-      discriminant,
-      cases,
-      default,
-    } => print_switch(writer, discriminant, cases, default.as_deref(), projection),
     crate::domain::ts_module::stmt::Stmt::Match { subject, arms } => {
       print_switch(writer, subject, arms.cases(), arms.otherwise(), projection)
     }
@@ -1031,78 +1027,6 @@ mod tests {
   }
 
   #[test]
-  fn a_switch_prints_each_case_as_a_block_and_its_default_last() {
-    // Test: a `switch` with a case that breaks, an empty case that falls through, a string case and a
-    // `default`; one with no `default`; and one with neither cases nor `default`.
-    // Justification: each body is its own block, so two cases may declare the same name; `default` is
-    // written once and last; an empty case is `{}` and still falls through, as a bare `case 2:` would.
-    let case = |test, body| crate::domain::ts_module::switch_case::SwitchCase { test, body };
-    let number = crate::domain::ts_module::expr::Expr::number;
-    let choice = crate::domain::ts_module::stmt::Stmt::Switch {
-      discriminant: name("mode"),
-      cases: std::vec![
-        case(
-          number(1.0),
-          std::vec![
-            call_stmt("open"),
-            crate::domain::ts_module::stmt::Stmt::Break
-          ]
-        ),
-        case(number(2.0), std::vec![]),
-        case(
-          crate::domain::ts_module::expr::Expr::string("last"),
-          std::vec![call_stmt("close")]
-        ),
-      ],
-      default: std::option::Option::Some(std::vec![call_stmt("report")]),
-    };
-    let text = "switch (mode) {
-  case 1: {
-    open();
-    break;
-  }
-  case 2: {}
-  case 'last': {
-    close();
-  }
-  default: {
-    report();
-  }
-}";
-    pins(&choice, text, text);
-    let no_default = crate::domain::ts_module::stmt::Stmt::Switch {
-      discriminant: name("mode"),
-      cases: std::vec![case(number(1.0), std::vec![call_stmt("open")])],
-      default: std::option::Option::None,
-    };
-    let no_default_text = "switch (mode) {
-  case 1: {
-    open();
-  }
-}";
-    pins(&no_default, no_default_text, no_default_text);
-    let only_default = crate::domain::ts_module::stmt::Stmt::Switch {
-      discriminant: name("mode"),
-      cases: std::vec![],
-      default: std::option::Option::Some(std::vec![]),
-    };
-    pins(
-      &only_default,
-      "switch (mode) {
-  default: {}
-}",
-      "switch (mode) {
-  default: {}
-}",
-    );
-    let empty = crate::domain::ts_module::stmt::Stmt::Switch {
-      discriminant: name("mode"),
-      cases: std::vec![],
-      default: std::option::Option::None,
-    };
-    pins(&empty, "switch (mode) {}", "switch (mode) {}");
-  }
-  #[test]
   fn a_crossing_function_prints_as_its_declaration_and_a_marked_string_is_still_grouped() {
     // Test: a crossing function with a typed parameter prints byte for byte as the same `Stmt::Function`, in
     // both projections; a marked string statement prints `('use strict');` as the bare one does.
@@ -1168,5 +1092,36 @@ mod tests {
     };
     let text = "switch (mode) {\n  case empty: {\n    break;\n  }\n  case done: {\n    return;\n  }\n  case fail: {\n    throw error;\n  }\n  case stop: {\n    break;\n  }\n  case again: {\n    continue;\n  }\n  case work: {\n    run();\n    break;\n  }\n  default: {\n    act();\n    break;\n  }\n}";
     pins(&choice, text, text);
+  }
+  #[test]
+  fn a_match_without_a_fallback_or_without_cases_keeps_its_shape() {
+    // Test: a match with one case and no fallback, one with only a fallback, and one with neither.
+    // Justification: with no fallback no `default` is printed; a lone fallback still prints as `default:` and
+    // breaks; a match with nothing to test prints `switch (mode) {}` on one line.
+    type Stmt = crate::domain::ts_module::stmt::Stmt;
+    let arms = crate::domain::ts_module::match_arms::MatchArms::new;
+    let no_default = Stmt::Match {
+      subject: name("mode"),
+      arms: arms(
+        std::vec![crate::domain::ts_module::switch_case::SwitchCase {
+          test: crate::domain::ts_module::expr::Expr::number(1.0),
+          body: std::vec![call_stmt("open")],
+        }],
+        std::option::Option::None,
+      ),
+    };
+    let no_default_text = "switch (mode) {\n  case 1: {\n    open();\n    break;\n  }\n}";
+    pins(&no_default, no_default_text, no_default_text);
+    let only_default = Stmt::Match {
+      subject: name("mode"),
+      arms: arms(std::vec![], std::option::Option::Some(std::vec![])),
+    };
+    let only_default_text = "switch (mode) {\n  default: {\n    break;\n  }\n}";
+    pins(&only_default, only_default_text, only_default_text);
+    let empty = Stmt::Match {
+      subject: name("mode"),
+      arms: arms(std::vec![], std::option::Option::None),
+    };
+    pins(&empty, "switch (mode) {}", "switch (mode) {}");
   }
 }

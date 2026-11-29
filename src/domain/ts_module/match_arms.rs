@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): NEW.
+//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arm of `reaches` is deleted (with row X728), and so are the three `Switch` checks of `loops_and_switches_consume_their_own_breaks`; its loop and nested-match checks stay.
 
 /// Ordered cases and an optional final fallback. Each body has its own scope.
 #[derive(Debug, Clone, PartialEq)]
@@ -109,9 +110,6 @@ impl<V: crate::domain::ts_module::vocabulary::Vocabulary> MatchArms<V> {
       {
         next && Self::reaches(body, false, true, may_miss)
       }
-      crate::domain::ts_module::stmt::Stmt::Switch { cases, default, .. } => {
-        next && Self::switch_completes(cases, default.as_deref(), may_miss)
-      }
       crate::domain::ts_module::stmt::Stmt::Match { arms, .. } => {
         next && Self::switch_completes(arms.cases(), arms.otherwise(), may_miss)
       }
@@ -211,20 +209,6 @@ mod tests {
       test: Expr::string("a"),
       body,
     };
-    let switch = |body, default| Stmt::Switch {
-      discriminant: Expr::string("m"),
-      cases: std::vec![case(body)],
-      default,
-    };
-    check(std::vec![switch(std::vec![], None)], true);
-    check(
-      std::vec![switch(std::vec![], Some(std::vec![done()]))],
-      false,
-    );
-    check(
-      std::vec![switch(std::vec![Stmt::Break], Some(std::vec![done()]))],
-      true,
-    );
     let nested = |body| Stmt::Match {
       subject: Expr::string("m"),
       arms: Arms::new(std::vec![case(body)], Some(std::vec![done()])),

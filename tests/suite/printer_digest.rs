@@ -58,6 +58,7 @@
 //! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): convert the ASCII fixture names at widened pattern positions.
 //! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
 //! - 2026-11-29T00:09:27Z @AI(PRD-875-EXT TW-11 take-in, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): the L8 pattern leaves convert their checked identifier `.into()` a `Name`, the binding type of pattern leaves and rests since the Unicode binding landing.
+//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` digest test is deleted; the `Match` digest test reads the same grammar.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -1010,33 +1011,6 @@ fn negation_power_and_in_digest_with_their_own_words() -> Result<(), Failure> {
       name("o")?
     )),
     "(program (iife (expr (binary in (str \"k\") (name o)))))"
-  );
-  Ok(())
-}
-
-#[test]
-fn a_switch_digests_its_cases_in_order_and_its_default_last() -> Result<(), Failure> {
-  // Test: a `switch` on `a` with a case that breaks, an empty string case and a `default`, and one with nothing.
-  // Justification: written by hand from the grammar: `(switch EXPR (case EXPR (body STMT*))* [(default (body
-  // STMT*))])`. A `default` under the word `case`, or the cases in another order, would let a printer that
-  // moved or merged them agree with the model.
-  let case = |test, body| typewright::domain::ts_module::switch_case::SwitchCase { test, body };
-  let choice = Stmt::Switch {
-    discriminant: name("a")?,
-    cases: vec![
-      case(Expr::number(1.0), vec![Stmt::Break]),
-      case(Expr::string("b"), vec![]),
-    ],
-    default: Some(vec![Stmt::Expression(name("c")?)]),
-  };
-  let empty = Stmt::Switch {
-    discriminant: name("d")?,
-    cases: vec![],
-    default: None,
-  };
-  std::assert_eq!(
-    of_body(vec![choice, empty], false),
-    "(program (iife (switch (name a) (case (num 0x3ff0000000000000) (body (break))) (case (str \"b\") (body)) (default (body (expr (name c))))) (switch (name d))))"
   );
   Ok(())
 }

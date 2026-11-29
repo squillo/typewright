@@ -722,7 +722,6 @@ X724-match-finally-cannot-break-a-loop	src/domain/ts_module/match_arms.rs	on_bre
 X725-match-ignores-the-try-body	src/domain/ts_module/match_arms.rs	Self::reaches(block, next, on_break, may_miss)	false	1	-
 X726-match-ignores-a-catch	src/domain/ts_module/match_arms.rs	.is_some_and(|clause| Self::reaches(&clause.body, next, on_break, may_miss))	.is_some_and(|_| false)	1	-
 X727-match-a-loop-always-completes	src/domain/ts_module/match_arms.rs	next && Self::reaches(body, false, true, may_miss)	next	1	-
-X728-match-forgets-a-switch-default	src/domain/ts_module/match_arms.rs	Self::switch_completes(cases, default.as_deref(), may_miss)	Self::switch_completes(cases, None, may_miss)	1	-
 X729-match-forgets-a-nested-match-default	src/domain/ts_module/match_arms.rs	Self::switch_completes(arms.cases(), arms.otherwise(), may_miss)	Self::switch_completes(arms.cases(), None, may_miss)	1	-
 X730-match-no-case-cannot-miss	src/domain/ts_module/match_arms.rs	(may_miss && default.is_none())	false	1	-
 X731-match-ignores-an-inner-case-break	src/domain/ts_module/match_arms.rs	.any(|case| Self::reaches(&case.body, false, true, may_miss))	.any(|_| false)	1	-

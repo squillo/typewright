@@ -64,6 +64,7 @@
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
 //! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
+//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arms of the declaration walk and the statement audit are deleted; a `Match` arm is audited as one scoped block per case.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -238,7 +239,6 @@ fn declared<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       | crate::domain::ts_module::stmt::Stmt::While { .. }
       | crate::domain::ts_module::stmt::Stmt::Break
       | crate::domain::ts_module::stmt::Stmt::Continue
-      | crate::domain::ts_module::stmt::Stmt::Switch { .. }
       | crate::domain::ts_module::stmt::Stmt::Match { .. } => {}
     }
   }
@@ -541,39 +541,6 @@ fn stmt<
         block(otherwise, environment, port, bound)?;
       }
       std::result::Result::Ok(())
-    }
-    crate::domain::ts_module::stmt::Stmt::Switch {
-      discriminant,
-      cases,
-      default,
-    } => {
-      expr(discriminant, environment, port, bound)?;
-      // Every case of a `switch` shares the one block the braces make.
-      let outer = bound.len();
-      for case in cases {
-        declared(&case.body, bound);
-      }
-      if let std::option::Option::Some(otherwise) = default {
-        declared(otherwise, bound);
-      }
-      let answer = cases
-        .iter()
-        .try_for_each(|case| {
-          expr(&case.test, environment, port, bound)?;
-          case
-            .body
-            .iter()
-            .try_for_each(|inner| stmt(inner, environment, port, bound))
-        })
-        .and_then(|()| {
-          default.iter().try_for_each(|otherwise| {
-            otherwise
-              .iter()
-              .try_for_each(|inner| stmt(inner, environment, port, bound))
-          })
-        });
-      bound.truncate(outer);
-      answer
     }
     crate::domain::ts_module::stmt::Stmt::Class(class) => {
       class_decl(class, environment, port, bound)
