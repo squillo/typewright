@@ -1,11 +1,7 @@
 # TYPEWRIGHT_BOOK — The typewright Book
 
 The narrative, fundamentals and reference for **typewright**: typed Rust builders that print
-TypeScript, and the JavaScript that TypeScript erases to. This book is to typewright what the
-RACONTEUR_BOOK and the N_BOOK are to their frameworks: a chaptered, citable book with a fixed
-layout (`1. Getting Started`, `2. Fundamentals`, `3. Reference`). The maintainers keep authoring and
-planning notes in underscore-prefixed directories beside the chapters; that is working material, it is
-not part of this book, and a public cut of the book leaves it out.
+TypeScript, and the JavaScript that TypeScript erases to. The public book has three numbered parts. Its reference sections have stable numbers.
 
 It describes what is in the repository today, read from the source, the tests and the scripts.
 Where the source states a limit, the chapter states it too. Where a claim has no test behind it,
@@ -14,19 +10,18 @@ the chapter says so, or the claim is not in the chapter.
 ## Where this book lives
 
 `TYPEWRIGHT_BOOK/` sits at the root of the crate, beside `README.md`, so it travels with the
-crate when the repository is cut. That home is a default, not a rule: moving the directory
-changes no code, because nothing in the crate reads it. The numbered chapters never link out of
-the crate.
+crate when the repository is cut. Two repository tests read this path. One resolves names in Rust samples.
+The other checks the public tree for underscore-prefixed paths.
 
 ## How to read it
 
 | Tier | Directory | What it holds |
 |---|---|---|
 | 1 | `1. Getting Started/` | What typewright is, the smallest program end to end, the anatomy of a program, and how to verify one. Start here. |
-| 2 | `2. Fundamentals/` | One concept per chapter: the encoder, validated names, the body model, the printer and its two projections, the typed layer, the typed HTML sink, the vectors and the Boa harness, the independent oracle, the mutation gates, writing a test, the Svelte component printer, the data model, the Rust front end, environments and the capability audit. Flat `N.` files. |
+| 2 | `2. Fundamentals/` | One concept per chapter: the encoder, validated names, the body model, the printer and its two projections, the typed layer, the typed HTML sink, the vectors and the Boa harness, the independent oracle, the mutation gates, writing a test, the Svelte component printer, the data model, the Rust front end, environments and the capability audit, and foreign globals and script loading. Flat `N.` files. |
 | 3 | `3. Reference/` | Numbered topic directories; `§N.M` resolves to `3. Reference/N. <Topic>/M. <Chapter>.md`. Module map, error enums, the examples with the test that pins each, the cargo roots, the commands, the verification ladder, the glossary. |
 
-Read the three Getting Started chapters in order, then Fundamentals 1 to 5, which are the
+Read the four Getting Started chapters in order, then Fundamentals 1 to 5, which are the
 generator. Chapters 6 to 9 are what stands behind the generator's claims. Reference is for
 looking things up.
 
@@ -38,7 +33,7 @@ looking things up.
 | `src/**` `//!` and `///` docs | The authority on each item. This book summarises them and links nothing into them; where the two disagree, the source wins and the book is the defect. |
 | `src/examples/` | Complete programs, shared by the byte pins and the Boa vectors. Reference §2.0 and §2.1 list each with the test that pins it. |
 | `tests/` | Byte pins, properties, compile-fail cases, the corpus writer. |
-| `oracle/`, `harness/`, `mutate/` | The three dev-only cargo roots: the independent check, the Boa harness, the mutation orchestrator. |
+| `oracle/`, `harness/`, `mutate/`, `dom-gen/` | Four dev-only cargo roots provide the independent check, the Boa harness, the mutation orchestrator and the DOM generator. |
 | `scripts/` | `verify.sh`, `mutate.sh`, `mutate-all.sh` and the mutant lists. Not a cargo root. |
 | `TYPEWRIGHT_BOOK/` (this) | The narrative, fundamentals and reference. |
 
@@ -53,15 +48,13 @@ What the repository is not, stated once so no chapter has to repeat it:
 - It is unpublished. Its licence is Apache-2.0 (`LICENSE` at the repository root); the manifest's
   `license` and `publish` keys are the current statement.
 - Its examples have not been run in a browser and are not claimed to be `tsc`-clean.
-- The typed layer covers a small subset of the DOM, not the DOM. The model layer checks names
+- The default typed layer has a small DOM vocabulary. Feature flags enable generated areas of lib.dom. The model layer checks names
   and shapes, not types; the typed-layer guarantees do not cover programs built from it.
 - A green run is not accessibility conformance evidence, and no chapter claims one.
 
 ## Citation resolution
 
-No code cites a section of this book at the time of writing. That
-freedom is one-way: **the moment code cites a section, that number is pinned**, and a published
-section is never renumbered. `3. Reference/0. Doctrine/` is reserved from the outset so the §0
+A code citation pins its section number. Published sections keep their numbers. `3. Reference/0. Doctrine/` is reserved from the outset so the §0
 space stays free for doctrine pins; new Reference topics start at higher ordinals.
 
 ## Working material
@@ -99,6 +92,8 @@ because the work is planned and not built: everything tracked as planned work.
 - [11. The Svelte Component Printer](./2.%20Fundamentals/11.%20The%20Svelte%20Component%20Printer.md)
 - [12. The Data Model](./2.%20Fundamentals/12.%20The%20Data%20Model.md)
 - [13. The Rust Front End](./2.%20Fundamentals/13.%20The%20Rust%20Front%20End.md)
+- [14. Environments and the Audit](./2.%20Fundamentals/14.%20Environments%20and%20the%20Audit.md)
+- [15. Foreign Globals and Script Loading](./2.%20Fundamentals/15.%20Foreign%20Globals%20and%20Script%20Loading.md)
 
 ### 3. Reference
 
