@@ -986,3 +986,42 @@ X974-omit-constructor-super	src/domain/environment/audit.rs	constructor.super_ar
 X975-function-skips-statements	src/domain/environment/audit.rs	statements(body, environment, port, bound, super_args)	statements(&body[..0], environment, port, bound, super_args)	1	-
 X976-only-first-leading-import	src/domain/environment/audit.rs	while let Some(import) = items.next_if	if let Some(import) = items.next_if	1	-
 X977-run-const-at-module-scope	src/domain/environment/audit.rs	| crate::domain::ts_module::module_item::ModuleItem::Run(_) => {}	=> {} crate::domain::ts_module::module_item::ModuleItem::Run(body) => { for stmt in body { if let crate::domain::ts_module::stmt::Stmt::Const { binding, .. } = stmt { bound.push(binding.name().as_str().to_owned()); } } }	1	-
+
+# --- typed fixes: settled promise payloads, sparse find and fresh array receivers
+X978-unsettled-then	src/rust/promise.rs	T: crate::rust::awaited::Awaited<Value = T>	T: crate::rust::ty::Ty	1	-
+X979-narrow-find	src/rust/array_of.rs	        crate::rust::or_undefined::OrUndefined<A::Item>,	        impl crate::rust::ty::Ty,	1	-
+X980-bare-unary	src/rust/array_of.rs	let receiver = self.combinator_receiver()?;	let receiver = self;	1	-
+X981-bare-reduce	src/rust/array_of.rs	self.combinator_receiver()?.call_method(	self.call_method(	1	-
+X982-ascribe-plain	src/rust/array_of.rs	if <A::Item as crate::rust::ty::Ty>::widens()	if true	1	-
+X983-ascribe-name	src/rust/array_of.rs	&& matches!(self.expr(), crate::domain::ts_module::expr::Expr::Array(_))	&& true	1	-
+X984-wrong-annotation	src/rust/array_of.rs	as_type(self.expr().clone(), ty)	as_type(self.expr().clone(), crate::domain::ts_module::types::TsType::Number)	1	-
+X985-empty-receiver	src/rust/array_of.rs	as_type(self.expr().clone(), ty)	as_type(crate::domain::ts_module::expr::Expr::array(vec![]), ty)	1	-
+X986-drop-receiver-reads	src/rust/array_of.rs	self.refs().to_vec(),	vec![],	1	-
+X987-unnamed-refusal	src/rust/array_of.rs	String::from("array receiver")	String::from("value")	1	-
+X988-forge-unspellable	src/rust/array_of.rs	A::ts_type().ok_or_else	A::ts_type().or(Some(crate::domain::ts_module::types::TsType::Number)).ok_or_else	1	-
+X989-data-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	10	-
+X990-record-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	11	-
+X991-function-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	12	-
+X992-arrow-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	13	-
+X993-class-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	14	-
+X994-scalar-array-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	15	-
+X995-boolean-dictionary-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	16	-
+X996-function-record-settles	src/rust/awaited.rs	impl<T: crate::rust::non_callable::NonCallable> Awaited	impl<T: crate::rust::ty::Ty> Awaited	1	-
+X997-promised-scalar-arm-settles	src/rust/awaited.rs	NonNull + Awaited<Value = T>> Awaited	NonNull + Awaited> Awaited	1	-
+X998-callable-nullable	src/rust/non_callable.rs	NonNull + NonCallable> NonCallable	NonNull> NonCallable	1	-
+X999-callable-optional	src/rust/non_callable.rs	NonNull + NonCallable> NonCallable	NonNull> NonCallable	2	-
+X1000-callable-scalar-array	src/rust/non_callable.rs	NonNull + NonCallable> NonCallable	NonNull> NonCallable	3	-
+X1001-lose-TsVoid	src/rust/non_callable.rs	impl NonCallable for crate::rust::ts_void::TsVoid {}	#[cfg(any())] impl NonCallable for crate::rust::ts_void::TsVoid {}	1	-
+X1002-lose-TsBoolean	src/rust/non_callable.rs	impl NonCallable for crate::rust::ts_boolean::TsBoolean {}	#[cfg(any())] impl NonCallable for crate::rust::ts_boolean::TsBoolean {}	1	-
+X1003-lose-TsNumber	src/rust/non_callable.rs	impl NonCallable for crate::rust::ts_number::TsNumber {}	#[cfg(any())] impl NonCallable for crate::rust::ts_number::TsNumber {}	1	-
+X1004-lose-TsString	src/rust/non_callable.rs	impl NonCallable for crate::rust::ts_string::TsString {}	#[cfg(any())] impl NonCallable for crate::rust::ts_string::TsString {}	1	-
+X1005-lose-dom-class	src/rust/non_callable.rs	impl<T: crate::rust::instance_class::InstanceClass> NonCallable for T {}	#[cfg(any())] impl<T: crate::rust::instance_class::InstanceClass> NonCallable for T {}	1	-
+X1006-reject-callable-elements-Promise	src/rust/non_callable.rs	impl<T: crate::rust::ty::Ty> NonCallable for crate::rust::promise::Promise	impl<T: NonCallable> NonCallable for crate::rust::promise::Promise	1	-
+X1007-reject-callable-elements-TsArray	src/rust/non_callable.rs	impl<T: crate::rust::ty::Ty> NonCallable for crate::rust::ts_array::TsArray	impl<T: NonCallable> NonCallable for crate::rust::ts_array::TsArray	1	-
+X1008-reject-callable-elements-TsReadonlyArray	src/rust/non_callable.rs	impl<T: crate::rust::ty::Ty> NonCallable for crate::rust::ts_readonly_array::TsReadonlyArray	impl<T: NonCallable> NonCallable for crate::rust::ts_readonly_array::TsReadonlyArray	1	-
+X1009-reject-callable-elements-TsMap	src/rust/non_callable.rs	impl<T: crate::rust::ty::Ty> NonCallable for crate::rust::ts_map::TsMap	impl<T: NonCallable> NonCallable for crate::rust::ts_map::TsMap	1	-
+X1010-reject-callable-elements-TsRecord	src/rust/non_callable.rs	impl<T: crate::rust::ty::Ty> NonCallable for crate::rust::ts_record::TsRecord	impl<T: NonCallable> NonCallable for crate::rust::ts_record::TsRecord	1	-
+X1011-lose-boolean-dictionary-entry	src/rust/non_callable.rs	impl<T: crate::rust::boolean_dictionary::BooleanDictionary> NonCallable	#[cfg(any())] impl<T: crate::rust::boolean_dictionary::BooleanDictionary> NonCallable	1	-
+X1012-lose-data-entry	src/rust/awaited.rs	impl crate::rust::non_callable::NonCallable for $ty {}	#[cfg(any())] impl crate::rust::non_callable::NonCallable for $ty {}	1	-
+X1013-readonly-widens-by-container	src/rust/array_of.rs	if <A::Item as crate::rust::ty::Ty>::widens()	if A::widens()	1	-
+X1014-readonly-cast-as-mutable	src/rust/array_of.rs	A::ts_type().ok_or_else	<crate::rust::ts_array::TsArray<A::Item> as crate::rust::ty::Ty>::ts_type().ok_or_else	1	-

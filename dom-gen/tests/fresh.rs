@@ -9,6 +9,7 @@
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the area files, a file left behind below `src/rust/dom/`, and the `dom-*` features.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the checkout is `crate_root::crate_root()`, the runner's private snapshot when `TYPEWRIGHT_ROOT` is set; no expected value changed.
+//! - 2026-11-29T18:14:21Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Require the generated promise payload table.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -30,6 +31,14 @@ fn every_generated_file_is_what_the_generator_writes() {
     std::result::Result::Err(error) => std::panic!("{error}"),
   };
   std::assert!(generated.files.len() > 5);
+  // The payload module is included by rust/mod.rs, outside the directory scanned for orphan files below.
+  std::assert!(
+    generated
+      .files
+      .iter()
+      .any(|(path, _)| path == "src/rust/dom_settled.rs"),
+    "the generator must emit the DOM promise payload table"
+  );
   for (path, text) in &generated.files {
     let checked_in = std::fs::read_to_string(root.join(path)).unwrap_or_default();
     std::assert!(

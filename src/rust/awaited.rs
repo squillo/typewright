@@ -1,7 +1,8 @@
-//! The result of promise resolution for the types the async builders accept.
+//! The value delivered by promise resolution to an await or a fulfilment handler.
 //!
 //! Revision History
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): NEW.
+//! - 2026-11-29T17:42:34Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Resolve ordinary values, functions, unions and records whose entries cannot be called.
 
 /// The value after JavaScript recursively adopts promises. The marker set is sealed by `Ty`.
 pub trait Awaited: crate::rust::ty::Ty {
@@ -65,6 +66,67 @@ where
   type Value = crate::rust::or_undefined::OrUndefined<T::Value>;
 }
 
+macro_rules! settled_data {
+  ($($ty:ty),+ $(,)?) => { $(
+    impl crate::rust::awaited::Awaited for $ty {
+      type Value = Self;
+    }
+    impl crate::rust::non_callable::NonCallable for $ty {}
+  )+ };
+}
+
+settled_data!(crate::rust::document::Document);
+settled_data!(crate::rust::event_target::EventTarget);
+settled_data!(crate::rust::global_this::GlobalThis);
+#[cfg(feature = "dom-core")]
+settled_data!(crate::rust::string_or_number::StringOrNumber);
+#[cfg(feature = "dom-core")]
+settled_data!(crate::rust::string_or_boolean::StringOrBoolean);
+#[cfg(feature = "dom-css")]
+settled_data!(crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue);
+
+impl<T: crate::rust::non_callable::NonCallable> Awaited for crate::rust::ts_record::TsRecord<T> {
+  type Value = Self;
+}
+
+impl Awaited for crate::rust::any_function::AnyFunction {
+  type Value = Self;
+}
+
+macro_rules! settled_function {
+  ($module:ident::$function:ident<$($param:ident),+>) => {
+    impl<$($param: crate::rust::ty::Ty),+> Awaited for crate::rust::$module::$function<$($param),+> {
+      type Value = Self;
+    }
+  };
+}
+
+settled_function!(fn0::Fn0<R>);
+settled_function!(fn1::Fn1<A, R>);
+settled_function!(fn2::Fn2<A, B, R>);
+settled_function!(fn3::Fn3<A, B, C, R>);
+settled_function!(fn4::Fn4<A, B, C, D, R>);
+settled_function!(fn5::Fn5<A, B, C, D, E, R>);
+
+#[cfg(feature = "dom-core")]
+impl<C: crate::rust::instance_class::InstanceClass> Awaited for crate::rust::class_of::ClassOf<C> {
+  type Value = Self;
+}
+
+#[cfg(feature = "dom-core")]
+impl<T: crate::rust::non_null::NonNull + Awaited<Value = T>> Awaited
+  for crate::rust::value_or_array::ValueOrArray<T>
+{
+  type Value = Self;
+}
+
+#[cfg(feature = "dom-core")]
+impl<T: crate::rust::boolean_dictionary::BooleanDictionary> Awaited
+  for crate::rust::value_or_boolean::ValueOrBoolean<T>
+{
+  type Value = Self;
+}
+
 #[cfg(test)]
 mod tests {
   #[test]
@@ -101,5 +163,130 @@ mod tests {
       crate::rust::or_undefined::OrUndefined<P>,
       crate::rust::or_undefined::OrUndefined<N>,
     >());
+  }
+
+  #[test]
+  fn ordinary_payloads_have_identity_resolution() {
+    // Test: check each additional kind of settled payload, including records whose values may themselves be promises.
+    // Justification: admitting ordinary .then calls requires the associated value to be exactly the original marker.
+    fn identity<T: super::Awaited>() -> bool {
+      std::any::TypeId::of::<T>() == std::any::TypeId::of::<T::Value>()
+    }
+    type N = crate::rust::ts_number::TsNumber;
+    type Record<T> = crate::rust::ts_record::TsRecord<T>;
+    assert!(identity::<crate::rust::document::Document>());
+    assert!(identity::<crate::rust::event_target::EventTarget>());
+    assert!(identity::<crate::rust::global_this::GlobalThis>());
+    assert!(identity::<crate::rust::any_function::AnyFunction>());
+    assert!(identity::<crate::rust::fn0::Fn0<N>>());
+    assert!(identity::<crate::rust::fn1::Fn1<N, N>>());
+    assert!(identity::<crate::rust::fn2::Fn2<N, N, N>>());
+    assert!(identity::<crate::rust::fn3::Fn3<N, N, N, N>>());
+    assert!(identity::<crate::rust::fn4::Fn4<N, N, N, N, N>>());
+    assert!(identity::<crate::rust::fn5::Fn5<N, N, N, N, N, N>>());
+    assert!(identity::<Record<crate::rust::promise::Promise<N>>>());
+    #[cfg(feature = "dom-core")]
+    {
+      assert!(identity::<crate::rust::dom::core::request_mode::RequestMode>());
+      assert!(identity::<crate::rust::dom::core::request_init::RequestInit>());
+      assert!(identity::<
+        crate::rust::class_of::ClassOf<crate::rust::element::Element>,
+      >());
+      assert!(identity::<crate::rust::value_or_array::ValueOrArray<N>>());
+      assert!(identity::<crate::rust::string_or_number::StringOrNumber>());
+      assert!(identity::<crate::rust::string_or_boolean::StringOrBoolean>());
+      assert!(identity::<
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions,
+        >,
+      >());
+    }
+    #[cfg(feature = "dom-css")]
+    assert!(identity::<
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >());
+  }
+
+  #[test]
+  fn direct_then_is_absent_for_payloads_that_can_be_adopted() {
+    // Test: a callable then entry, an adopted union arm or a promise cannot reach the direct emitter.
+    // Justification: the printer mutation gate must notice a weakened bound even while it skips the UI suite.
+    type N = crate::rust::ts_number::TsNumber;
+    type P<T> = crate::rust::promise::Promise<T>;
+    type Record<T> = crate::rust::ts_record::TsRecord<T>;
+    type F = crate::rust::any_function::AnyFunction;
+    type Handler<T> = crate::rust::fn1::Fn1<T, crate::rust::ts_void::TsVoid>;
+    // An available inherent method wins over this test-only fallback and returns Ok.
+    trait MissingThen<'s, T: crate::rust::ty::Ty> {
+      fn then(&self, _: &crate::rust::ex::Ex<'s, Handler<T>>) -> Result<(), ()> {
+        Err(())
+      }
+    }
+    impl<'s, T: crate::rust::ty::Ty> MissingThen<'s, T> for crate::rust::ex::Ex<'s, P<T>> {}
+    fn expr<T: crate::rust::ty::Ty>() -> crate::rust::ex::Ex<'static, T> {
+      crate::rust::ex::Ex::from_parts(crate::domain::ts_module::expr::Expr::undefined(), vec![])
+    }
+    macro_rules! record_accepts {
+      ($($entry:ty),+ $(,)?) => { $(
+        assert!(expr::<P<Record<$entry>>>().then(&expr()).is_ok(), stringify!($entry));
+      )+ };
+    }
+    record_accepts!(
+      crate::rust::ts_void::TsVoid,
+      crate::rust::ts_boolean::TsBoolean,
+      N,
+      crate::rust::ts_string::TsString,
+      crate::rust::element::Element,
+      crate::rust::document::Document,
+      P<F>,
+      crate::rust::ts_array::TsArray<F>,
+      crate::rust::ts_readonly_array::TsReadonlyArray<F>,
+      crate::rust::ts_map::TsMap<F>,
+      Record<F>,
+      crate::rust::nullable::Nullable<N>,
+      crate::rust::or_undefined::OrUndefined<N>,
+    );
+    #[cfg(feature = "dom-core")]
+    record_accepts!(
+      crate::rust::dom::core::request_mode::RequestMode,
+      crate::rust::value_or_array::ValueOrArray<N>,
+      crate::rust::value_or_boolean::ValueOrBoolean<
+        crate::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions,
+      >,
+    );
+    assert!(expr::<P<P<N>>>().then(&expr::<Handler<P<N>>>()).is_err());
+    assert!(
+      expr::<P<Record<F>>>()
+        .then(&expr::<Handler<Record<F>>>())
+        .is_err()
+    );
+    assert!(
+      expr::<P<Record<crate::rust::unknown::Unknown>>>()
+        .then(&expr())
+        .is_err()
+    );
+    assert!(
+      expr::<P<Record<crate::rust::nullable::Nullable<F>>>>()
+        .then(&expr())
+        .is_err()
+    );
+    assert!(
+      expr::<P<Record<crate::rust::or_undefined::OrUndefined<F>>>>()
+        .then(&expr())
+        .is_err()
+    );
+    #[cfg(feature = "dom-core")]
+    {
+      assert!(
+        expr::<P<crate::rust::value_or_array::ValueOrArray<P<N>>>>()
+          .then(&expr())
+          .is_err()
+      );
+      assert!(
+        expr::<P<Record<crate::rust::value_or_array::ValueOrArray<F>>>>()
+          .then(&expr())
+          .is_err()
+      );
+    }
   }
 }

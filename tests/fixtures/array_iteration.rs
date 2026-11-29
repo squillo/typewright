@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-28T20:39:52Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): NEW.
+//! - 2026-11-29T17:40:44Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Predicate takes T | undefined"): Use a predicate that selects present numbers.
 
 pub fn program() -> std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -22,7 +23,13 @@ pub fn program() -> std::result::Result<
       let keep = b.constant("keep", &test)?;
       b.constant("mapped", &xs.map(&keep)?)?;
       b.constant("filtered", &xs.filter(&keep)?)?;
-      let found = b.constant("found", &xs.find(&keep)?)?;
+      let present = b.arrow1::<typewright::rust::or_undefined::OrUndefined<
+        typewright::rust::ts_number::TsNumber,
+      >, _, _>("item", |inner, item| {
+        Ok(item.is_undefined().strict_eq(&inner.boolean(false)))
+      })?;
+      let present = b.constant("present", &present)?;
+      let found = b.constant("found", &xs.find(&present)?)?;
       let first = b.guard_defined(&found)?;
       b.constant("first", &first)?;
       b.constant("any", &xs.some(&keep)?)?;
@@ -39,7 +46,7 @@ pub fn program() -> std::result::Result<
         std::result::Result::Ok(n.strict_eq(&inner.number(9.0)))
       })?;
       let empty = b.constant("empty", &xs.filter(&never)?)?;
-      b.constant("missing", &empty.find(&keep)?)?;
+      b.constant("missing", &empty.find(&present)?)?;
       b.constant("seed", &empty.reduce(&fold, &b.boolean(true))?)?;
       let visited = b.constant("visited", &b.array(&b.number(0.0), &[]))?;
       let visit = b.void_arrow1("item", |inner, item| inner.run(&visited.push(item)?))?;

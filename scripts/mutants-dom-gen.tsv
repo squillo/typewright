@@ -1087,3 +1087,11 @@ DG1108-omit-scrollintoviewoptions	dom-gen/src/boolean_dictionary.rs	"ScrollIntoV
 DG1109-omit-mediatrackconstraints	dom-gen/src/boolean_dictionary.rs	"MediaTrackConstraints"	"Unsupported"	1	-
 DG1110-omit-constrainbooleanparameters	dom-gen/src/boolean_dictionary.rs	"ConstrainBooleanParameters"	"Unsupported"	1	-
 DG1111-unlisted-dictionary-becomes-a-boolean-arm	dom-gen/src/boolean_dictionary.rs	| "ConstrainBooleanParameters"	| "ConstrainBooleanParameters" | "ScrollOptions"	1	-
+
+# --- typed fixes: settled promise payloads, sparse find and fresh array receivers
+DG1112-omit-dom-data	dom-gen/src/area_files.rs	if !data.is_empty() {	if false {	1	-
+DG1113-include-dom-classes	dom-gen/src/area_files.rs	!dom.constructors.contains_key(**name) && !maps.contains(**name)	!maps.contains(**name)	1	-
+DG1114-include-key-maps	dom-gen/src/area_files.rs	!dom.constructors.contains_key(**name) && !maps.contains(**name)	!dom.constructors.contains_key(**name)	1	-
+DG1115-wrong-feature	dom-gen/src/area_files.rs	dom-{area}\")]\nsettled_data!	dom-core\")]\nsettled_data!	1	-
+DG1116-lose-marker-separator	dom-gen/src/area_files.rs	data.join(",\n  ")	data.join("\n  ")	1	-
+DG1117-missing-generated-table	dom-gen/src/area_files.rs	String::from("src/rust/dom_settled.rs"),	String::from("src/rust/other_settled.rs"),	1	-

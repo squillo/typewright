@@ -45,6 +45,7 @@
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): expose async bodies and promise resolution types.
 //! - 2026-11-28T22:21:00Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): expose the checked input to a typed declaration.
 //! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): expose the primitive pairs and boolean-or-dictionary markers with dom-core and the CSS numeric union with dom-css.
+//! - 2026-11-29T17:50:33Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Declare the record entry proof.
 
 pub mod any_function;
 pub mod block;
@@ -187,6 +188,7 @@ pub(crate) mod script_loader;
 #[cfg(feature = "dom-core")]
 pub mod value_or_array;
 // What an async return or await resolves to.
+#[macro_use]
 pub mod awaited;
 // A body in which an await may be emitted.
 pub mod async_block;
@@ -207,3 +209,8 @@ pub mod number_or_css_numeric_value;
 // The dictionaries admitted by the boolean union family.
 #[cfg(feature = "dom-core")]
 pub mod boolean_dictionary;
+
+// The sealed entry types of a record that promise resolution preserves.
+pub(crate) mod non_callable;
+// Identity resolution for the generated DOM markers without a class.
+mod dom_settled;

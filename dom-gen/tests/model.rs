@@ -14,6 +14,7 @@
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): a test that the refused tags are `script` alone, which the HTML and SVG tag maps declare, appended LAST.
+//! - 2026-11-29T18:00:32Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Check the pinned DOM declarations behind identity promise resolution.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -285,4 +286,25 @@ fn the_refused_tags_are_script_which_the_html_and_svg_tag_maps_declare() {
       std::vec!["HTMLElementTagNameMap", "SVGElementTagNameMap"]
     )]
   );
+}
+
+#[test]
+fn dom_markers_do_not_declare_a_promise_fulfilment_method() {
+  // Test: scan both pinned interface models for a then member or an ES promise ancestor.
+  // Justification: identity resolution for a DOM marker depends on the declaration the host implements.
+  for file in ["lib.dom.d.ts", "lib.webworker.d.ts"] {
+    let declarations = model(file);
+    for name in declarations.interfaces.keys() {
+      assert!(
+        typewright_dom_gen::find_member::find_member(&declarations, name, "then").is_none(),
+        "{file}: {name}.then"
+      );
+      assert!(
+        !typewright_dom_gen::ancestors::ancestors(&declarations, name)
+          .iter()
+          .any(|ancestor| matches!(ancestor.as_str(), "Promise" | "PromiseLike")),
+        "{file}: {name} extends a promise"
+      );
+    }
+  }
 }

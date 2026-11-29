@@ -1,7 +1,7 @@
 //! `Promise<T>`: TypeScript's `Promise<T>`, and its one handled-rejection form.
 //!
 //! `ts_type` is `Promise<T>` when `T` has a spelling and `None` when it has none (Scott's ruling "Spell it"), so a
-//! promise is annotated exactly when its value can be. `then` is offered for every `Promise<T>` with a
+//! promise is annotated exactly when its value can be. `then` is offered for `Promise<T>` when `T` is already settled, with a
 //! `(value: T) => void` handler only (Scott's ruling "Exact `then`"); its result is exactly `Promise<void>`, the
 //! promise `catch` is offered on. `catch` is offered for `Promise<void>` with a `() => void` handler only, the form
 //! whose result type is exactly `Promise<void>`. A wider `then` or `catch` needs a value-returning arrow or a union
@@ -12,6 +12,7 @@
 //! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): the same annotation-contract test.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's rulings "Spell it" and "Exact `then`"): `ts_type` spells `Promise<T>` from `T`'s spelling; `then`, appended LAST; the spelling test is re-pinned by the first ruling and renamed for what it now pins; the `then` tests, appended LAST.
+//! - 2026-11-29T17:38:20Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Require the fulfilment parameter to equal the adopted value.
 
 /// `Promise<T>`.
 #[derive(Debug)]
@@ -40,10 +41,10 @@ impl<'s> crate::rust::ex::Ex<'s, Promise<crate::rust::ts_void::TsVoid>> {
   }
 }
 
-impl<'s, T: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, Promise<T>> {
+impl<'s, T: crate::rust::awaited::Awaited<Value = T>> crate::rust::ex::Ex<'s, Promise<T>> {
   /// `self.then(on_fulfilled)`: `on_fulfilled` runs with the promise's value once it is fulfilled. The handler is
   /// exactly `(value: T) => void` (Scott's ruling "Exact `then`"), so the result is a `Promise<void>`, which `catch`
-  /// handles.
+  /// handles. For a nested promise, `AsyncBlock::await_const` binds the settled value.
   pub fn then(
     &self,
     on_fulfilled: &crate::rust::ex::Ex<'s, crate::rust::fn1::Fn1<T, crate::rust::ts_void::TsVoid>>,

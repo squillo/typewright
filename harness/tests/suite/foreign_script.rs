@@ -4,6 +4,7 @@
 //! - 2026-11-28T21:11:18Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Execute the loader, its URL rule and a supplied global.
 //! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): a test appended last: a pinned digest and CORS reach the attached script element.
 //! - 2026-11-29T17:31:47Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Execute nullary and ternary foreign functions installed by the host.
+//! - 2026-11-29T17:29:18Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Predicate takes T | undefined"): Port the review regression.
 
 type Failure = Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -283,6 +284,65 @@ fn a_nullary_host_result_reaches_the_middle_of_a_ternary_call() -> Result<(), Fa
   assert_eq!(
     typewright_boa::kit::read_values::read_values(&session)?,
     vec![serde_json::json!(["ready", 17, true])]
+  );
+  Ok(())
+}
+
+#[test]
+fn find_calls_its_non_null_predicate_only_for_present_rows() -> Result<(), Failure> {
+  // Test: the host supplies a two-slot array with a hole followed by the row [7].
+  // Justification: a predicate typed to receive a row must be able to call an array method on it.
+  type N = typewright::rust::ts_number::TsNumber;
+  type Row = typewright::rust::ts_array::TsArray<N>;
+  type Rows = typewright::rust::ts_array::TsArray<Row>;
+  type Global<T> = typewright::rust::foreign_global::ForeignGlobal<T>;
+  let page = [typewright::domain::environment::target_environment::Environment::Page];
+  let rows = Global::<Rows>::value("sampleRows", &page)?;
+  let output = Global::<typewright::rust::ts_array::TsArray<Row>>::value("chosenRows", &page)?;
+  let program = typewright::rust::script::Script::iife(KIND, STYLE, |b| {
+    let data = b.foreign_read(&rows)?;
+    let chosen = b.foreign_read(&output)?;
+    let select =
+      b.arrow1::<typewright::rust::or_undefined::OrUndefined<Row>, _, _>("row", |inner, row| {
+        // A void arrow can return at the hole. Its caller still returns a boolean.
+        let matches = inner.constant("matches", &inner.array(&inner.boolean(false), &[]))?;
+        let check = inner.void_arrow(|check| {
+          let row = check.guard_defined(row)?;
+          let seven =
+            check.arrow1::<N, _, _>("value", |b, value| Ok(value.strict_eq(&b.number(7.0))))?;
+          check.run(&matches.push(&row.some(&seven)?)?)
+        })?;
+        inner.run(&check.call0())?;
+        let yes = inner
+          .arrow1::<typewright::rust::ts_boolean::TsBoolean, _, _>("matched", |_, matched| {
+            Ok((**matched).clone())
+          })?;
+        matches.some(&yes)
+      })?;
+    let hit = b.constant("hit", &data.find(&select)?)?;
+    let hit = b.guard_defined(&hit)?;
+    b.run(&chosen.push(&hit)?)
+  })?;
+  let setup = Module::iife(
+    KIND,
+    STYLE,
+    vec![
+      crate::common::set_global(
+        "sampleRows",
+        Expr::construct(crate::common::name("Array")?, vec![Expr::number(1.0)]),
+      )?,
+      Stmt::Expression(crate::common::call(
+        crate::common::name("sampleRows")?,
+        "push",
+        vec![Expr::array(vec![Expr::number(7.0)])],
+      )?),
+      crate::common::set_global("chosenRows", Expr::array(vec![]))?,
+    ],
+  );
+  let session = Session::module(&program).prelude(&setup).read("chosenRows");
+  assert_eq!(
+    typewright_boa::kit::read_values::read_values(&session.build()?)?,
+    vec![serde_json::json!([[7]])]
   );
   Ok(())
 }

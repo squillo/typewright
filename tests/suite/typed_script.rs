@@ -46,6 +46,7 @@
 //! - 2026-11-28T22:22:43Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): pin typed Unicode reads and spelling collisions.
 //! - 2026-11-29T17:29:05Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): cover reads of omitted dictionary members.
 //! - 2026-11-29T17:29:06Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Pin the review's Unicode binding.
+//! - 2026-11-29T17:29:18Z @AI(PRD-875-EXT typed fixes, astra review finding 4, with Scott's ruling "Predicate takes T | undefined" for the two find lines): Port the fresh-array review regression; the iteration pin's find calls take the hole-aware predicate.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -1019,7 +1020,8 @@ fn array_iteration_prints_both_projections_and_emits_the_pair()
   const keep = (item: number): boolean => item !== 1;
   const mapped = xs.map(keep);
   const filtered = xs.filter(keep);
-  const found = xs.find(keep);
+  const present = (item: number | undefined): boolean => item === undefined === false;
+  const found = xs.find(present);
   if (found === undefined) {
     return;
   }
@@ -1032,7 +1034,7 @@ fn array_iteration_prints_both_projections_and_emits_the_pair()
   };
   const reduced = xs.reduce(fold, false);
   const empty = xs.filter((n: number): boolean => n === 9);
-  const missing = empty.find(keep);
+  const missing = empty.find(present);
   const seed = empty.reduce(fold, true);
   const visited = [0];
   xs.forEach((item: number): void => {
@@ -1048,7 +1050,8 @@ fn array_iteration_prints_both_projections_and_emits_the_pair()
   const keep = (item) => item !== 1;
   const mapped = xs.map(keep);
   const filtered = xs.filter(keep);
-  const found = xs.find(keep);
+  const present = (item) => item === undefined === false;
+  const found = xs.find(present);
   if (found === undefined) {
     return;
   }
@@ -1061,7 +1064,7 @@ fn array_iteration_prints_both_projections_and_emits_the_pair()
   };
   const reduced = xs.reduce(fold, false);
   const empty = xs.filter((n) => n === 9);
-  const missing = empty.find(keep);
+  const missing = empty.find(present);
   const seed = empty.reduce(fold, true);
   const visited = [0];
   xs.forEach((item) => {
@@ -1376,4 +1379,65 @@ fn a_unicode_binding_is_readable_by_the_pinned_typescript() {
     let artifact = typewright::domain::compile_native::compile_native(&module);
     assert!(!artifact.ts().contains('\u{1c89}'), "{}", artifact.ts());
   }
+}
+
+#[cfg(feature = "dom-core")]
+#[test]
+fn a_fresh_literal_enum_array_keeps_its_callback_element_type()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: call map directly on the array of one DOM enum member.
+  // Justification: a bare literal receiver widens to string[], which rejects the narrower callback.
+  type Mode = typewright::rust::dom::core::request_mode::RequestMode;
+  let module = script_of(|b| {
+    let modes = b.array(&b.literal(Mode::Cors), &[]);
+    let callback = b.arrow1::<Mode, _, _>("mode", |_, mode| Ok((**mode).clone()))?;
+    b.constant("modes", &modes.map(&callback)?)?;
+    let pred =
+      b.arrow1::<Mode, _, _>("mode", |b, mode| Ok(mode.strict_eq(&b.literal(Mode::Cors))))?;
+    let maybe = b
+      .arrow1::<typewright::rust::or_undefined::OrUndefined<Mode>, _, _>("mode", |_, mode| {
+        Ok(mode.is_undefined())
+      })?;
+    let action = b.void_arrow1::<Mode, _>("mode", |_, _| Ok(()))?;
+    let fold = b.arrow2::<Mode, Mode, _, _>(["acc", "item"], |_, _, item| Ok((**item).clone()))?;
+    b.run(&modes.filter(&pred)?)?;
+    b.run(&modes.some(&pred)?)?;
+    b.run(&modes.every(&pred)?)?;
+    b.run(&modes.find(&maybe)?)?;
+    b.run(&modes.for_each(&action)?)?;
+    b.run(&modes.reduce(&fold, &b.literal(Mode::Cors))?)?;
+    let bound = b.constant("bound", &modes)?;
+    b.run(&bound.map(&callback)?)?;
+    let plain = b.array(&b.number(1.0), &[]);
+    let identity =
+      b.arrow1::<typewright::rust::ts_number::TsNumber, _, _>("n", |_, n| Ok((**n).clone()))?;
+    b.run(&plain.map(&identity)?)?;
+    Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  assert!(
+    !artifact.ts().contains("['cors'].map((mode: RequestMode)"),
+    "{}",
+    artifact.ts()
+  );
+  for method in [
+    "map", "filter", "some", "every", "find", "forEach", "reduce",
+  ] {
+    assert!(
+      artifact
+        .ts()
+        .contains(&format!("(['cors'] as RequestMode[]).{method}(")),
+      "{}",
+      artifact.ts()
+    );
+    assert!(
+      artifact.js().contains(&format!("(['cors']).{method}(")),
+      "{}",
+      artifact.js()
+    );
+  }
+  assert!(artifact.ts().contains("bound.map("), "{}", artifact.ts());
+  assert!(artifact.ts().contains("[1].map("), "{}", artifact.ts());
+  crate::corpus::emit("fresh-array-combinators", &module)?;
+  Ok(())
 }

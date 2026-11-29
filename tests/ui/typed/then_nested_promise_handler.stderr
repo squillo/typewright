@@ -1,0 +1,13 @@
+error[E0599]: the method `then` exists for struct `Ex<'_, Promise<Promise<TsNumber>>>`, but its trait bounds were not satisfied
+  --> tests/ui/typed/then_nested_promise_handler.rs:24:18
+   |
+24 |       b.run(&job.then(&consume)?)
+   |                  ^^^^ method cannot be called on `Ex<'_, Promise<Promise<TsNumber>>>` due to unsatisfied trait bounds
+   |
+  ::: src/rust/promise.rs
+   |
+   | pub struct Promise<T>(std::marker::PhantomData<fn() -> T>);
+   | --------------------- doesn't satisfy `<_ as Awaited>::Value = Promise<TsNumber>`
+   |
+   = note: the following trait bounds were not satisfied:
+           `<Promise<TsNumber> as Awaited>::Value = Promise<TsNumber>`
