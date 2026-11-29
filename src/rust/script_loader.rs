@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-28T21:07:03Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. HTTPS validation and a closure-held allowlisted policy.
 //! - 2026-11-28T22:44:08Z @AI(PRD-875-EXT CRIT-1 take-in, on Scott's ruling "we NEVER hardcord a vendor into typewright"): the policy's rules object holds its one entry as `ObjectProperty::Named`, the object literal's entry type since L8.
+//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): `load` takes the optional digest (a parameter appended last) and sets `integrity` and `crossOrigin` before `src`; `valid_integrity`, appended last, and its boundary test.
 
 /// The model nodes and the admission rule of the constant script loader.
 pub(crate) struct ScriptLoader;
@@ -114,9 +115,11 @@ impl ScriptLoader {
   }
 
   /// Builds a fresh element, assigns its source and only then attaches it to the document.
+  /// With an integrity digest, it sets `integrity` and `crossOrigin` before the source.
   pub(crate) fn load(
     url: &str,
     on_load: &crate::domain::ts_module::expr::Expr,
+    integrity: std::option::Option<&str>,
   ) -> crate::domain::ts_module::stmt::Stmt {
     type Expr = crate::domain::ts_module::expr::Expr;
     type Stmt = crate::domain::ts_module::stmt::Stmt;
@@ -144,7 +147,13 @@ impl ScriptLoader {
       Expr::string(url),
       Expr::method_call(policy(), member("createScriptURL"), vec![Expr::string(url)]),
     );
-    Stmt::Block(vec![
+    let set = |property, value| {
+      Stmt::Expression(Expr::assign(
+        crate::domain::ts_module::reference::Reference::member(element(), member(property)),
+        value,
+      ))
+    };
+    let mut body = vec![
       Stmt::Const {
         binding: Binding::untyped(Ident::generated(
           crate::domain::js_literal::generator_name::GeneratorName::ScriptElement,
@@ -160,16 +169,29 @@ impl ScriptLoader {
         member("addEventListener"),
         vec![Expr::string("load"), on_load.clone()],
       )),
-      Stmt::Expression(Expr::assign(
-        crate::domain::ts_module::reference::Reference::member(element(), member("src")),
-        source,
-      )),
-      Stmt::Expression(Expr::method_call(
-        Expr::member(document(), member("documentElement")),
-        member("appendChild"),
-        vec![element()],
-      )),
-    ])
+    ];
+    if let Some(digest) = integrity {
+      body.push(set("integrity", Expr::string(digest)));
+      body.push(set("crossOrigin", Expr::string("anonymous")));
+    }
+    body.push(set("src", source));
+    body.push(Stmt::Expression(Expr::method_call(
+      Expr::member(document(), member("documentElement")),
+      member("appendChild"),
+      vec![element()],
+    )));
+    Stmt::Block(body)
+  }
+
+  /// Accepts exactly one SHA-384 digest: `sha384-` and 64 characters of the standard base64 alphabet, which
+  /// decode to 48 bytes with no padding. Other algorithms, options and lists of digests are refused.
+  pub(crate) fn valid_integrity(digest: &str) -> bool {
+    digest.strip_prefix("sha384-").is_some_and(|encoded| {
+      encoded.len() == 64
+        && encoded
+          .bytes()
+          .all(|b| b.is_ascii_alphanumeric() || b == b'+' || b == b'/')
+    })
   }
 }
 
@@ -223,5 +245,39 @@ mod tests {
       "https://{}a/a",
       "abc.".repeat(64)
     )));
+  }
+
+  #[test]
+  fn an_integrity_digest_is_one_sha384_in_standard_base64() {
+    // Test: pin the digest grammar at each boundary: the prefix, the length, the alphabet and extra syntax.
+    // Justification: a browser ignores an unknown algorithm or a malformed digest, so a script would then run
+    // unpinned; the check refuses those at build time instead.
+    let encoded = "xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu";
+    std::assert!(super::ScriptLoader::valid_integrity(&format!(
+      "sha384-{encoded}"
+    )));
+    std::assert!(super::ScriptLoader::valid_integrity(&format!(
+      "sha384-{}",
+      "A".repeat(64)
+    )));
+    for digest in [
+      std::string::String::new(),
+      std::string::String::from(encoded),
+      format!("sha256-{encoded}"),
+      format!("SHA384-{encoded}"),
+      format!("sha384{encoded}"),
+      format!("sha384-{}", &encoded[..63]),
+      format!("sha384-{encoded}A"),
+      format!("sha384-{}", "A".repeat(88)),
+      format!("sha384-{}=", &encoded[..63]),
+      format!("sha384-{}-", &encoded[..63]),
+      format!("sha384-{}_", &encoded[..63]),
+      format!("sha384-{} ", &encoded[..63]),
+      format!("sha384-{encoded}?opt"),
+      format!("sha384-{encoded} sha384-{encoded}"),
+      format!("sha384-{}é", &encoded[..62]),
+    ] {
+      std::assert!(!super::ScriptLoader::valid_integrity(&digest), "{digest:?}");
+    }
   }
 }

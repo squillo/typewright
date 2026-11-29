@@ -63,8 +63,16 @@ K68-policy-is-required	src/rust/script_loader.rs	TypeMember::optional(	TypeMembe
 K69-bypass-policy	src/rust/script_loader.rs	member("createScriptURL"), vec![Expr::string(url)]	member("createHTML"), vec![Expr::string(url)]	1	-
 K70-use-script-type-as-tag	src/rust/script_loader.rs	vec![Expr::string("script")],	vec![Expr::string("link")],	1	-
 K71-wait-for-wrong-event	src/rust/script_loader.rs	vec![Expr::string("load"), on_load.clone()]	vec![Expr::string("error"), on_load.clone()]	1	-
-K72-wrong-sink	src/rust/script_loader.rs	Reference::member(element(), member("src"))	Reference::member(element(), member("href"))	1	-
+K72-wrong-sink	src/rust/script_loader.rs	body.push(set("src", source));	body.push(set("href", source));	1	-
 K73-omit-attachment	src/rust/script_loader.rs	member("appendChild"),	member("removeChild"),	1	-
 K74-attach-elsewhere	src/rust/script_loader.rs	member("documentElement")	member("body")	1	-
 K75-different-fallback-url	src/rust/script_loader.rs	      Expr::string(url),	      Expr::string(""),	1	-
 K76-reverse-policy-check	src/rust/script_loader.rs	BinaryOp::StrictEquals	BinaryOp::StrictNotEquals	1	-
+
+# --- CRIT-1 integrity: an optional SHA-384 digest, set with CORS before the source.
+K77-integrity-not-set	src/rust/script_loader.rs	      body.push(set("integrity", Expr::string(digest)));	      let _ = digest;	1	-
+K78-cors-credentials	src/rust/script_loader.rs	Expr::string("anonymous")	Expr::string("use-credentials")	1	-
+K79-digest-other-algorithm	src/rust/script_loader.rs	digest.strip_prefix("sha384-")	digest.strip_prefix("sha512-")	1	-
+K80-digest-any-length	src/rust/script_loader.rs	encoded.len() == 64	encoded.len() >= 64	1	-
+K81-digest-base64url	src/rust/script_loader.rs	|| b == b'+' || b == b'/')	|| b == b'+' || b == b'/' || b == b'_')	1	-
+K82-digest-without-plus	src/rust/script_loader.rs	|| b == b'+' || b == b'/')	|| b == b'/')	1	-

@@ -897,3 +897,7 @@ X893-node-refusal-loses-the-name	src/domain/environment/audit.rs	          name:
 X894-node-refusal-loses-the-specifier	src/domain/environment/audit.rs	specifier: specifier.clone(),	specifier: std::string::String::new(),	1	-
 X895-node-global-message	src/domain/environment/environment_refusal.rs	and a {environment} has no Node.js globals	and a {environment} has no globals	1	-
 X896-node-module-message	src/domain/environment/environment_refusal.rs	cannot load a Node.js built-in"	cannot load it"	1	-
+
+# --- CRIT-1 integrity: load_script checks and passes the digest.
+X897-integrity-unchecked	src/rust/block.rs	    if S::INTEGRITY	    if false && S::INTEGRITY	1	-
+X898-integrity-dropped	src/rust/block.rs	ScriptLoader::load(S::URL, on_load.expr(), S::INTEGRITY)	ScriptLoader::load(S::URL, on_load.expr(), None)	1	-

@@ -13,6 +13,7 @@
 //!   appended LAST; the message test names the new candidate.
 //! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's ruling "Typed key, no guard"): `UnknownKey` (a key asked of a keyed record that was not declared with it), appended LAST; the message test names it.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): `InvalidScriptIntegrity`, appended last.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -93,6 +94,9 @@ pub enum BuildError {
     #[source]
     reason: crate::domain::environment::environment_refusal::EnvironmentRefusal,
   },
+  /// A script's integrity constant failed the digest check (`ScriptUrl::INTEGRITY`). Appended last.
+  #[error("a script's integrity digest needs `sha384-` and the base64 of exactly 48 bytes")]
+  InvalidScriptIntegrity,
 }
 
 #[cfg(test)]

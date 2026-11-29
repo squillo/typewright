@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-28T21:11:18Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Execute the loader, its URL rule and a supplied global.
+//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): a test appended last: a pinned digest and CORS reach the attached script element.
 
 type Failure = Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -162,6 +163,58 @@ fn a_csp_policy_refusal_stops_the_loader() -> Result<(), Failure> {
       .to_string()
       .contains("the policy \"typewright-script-url\" is disallowed"),
     "{error}"
+  );
+  Ok(())
+}
+
+#[test]
+fn a_pinned_digest_reaches_the_attached_script_with_cors() -> Result<(), Failure> {
+  // Test: the attached element holds the digest as `integrity`, `'anonymous'` as `crossOrigin`, and the URL as `src`.
+  // Justification: Boa runs the printed statements against its DOM. It fetches nothing, so a browser's refusal of
+  // other bytes is not exercised here; the suite's byte pins and the oracle prove the statement order.
+  struct Pinned;
+  impl typewright::rust::script_url::ScriptUrl for Pinned {
+    const URL: &'static str = "https://scripts.example/v1/pinned.js";
+    const INTEGRITY: Option<&'static str> =
+      Some("sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu");
+  }
+  let program = typewright::rust::script::Script::iife(KIND, STYLE, |b| {
+    let ready = b.void_arrow(|_| Ok(()))?;
+    b.load_script::<Pinned>(&ready)
+  })?;
+  let script = || {
+    crate::common::call(
+      crate::common::name("document")?,
+      "querySelector",
+      vec![Expr::string("script")],
+    )
+  };
+  let read = |global: &str, property: &str| -> Result<Stmt, Failure> {
+    crate::common::set_global(global, crate::common::dot(script()?, property)?)
+  };
+  let prelude = Module::iife(
+    KIND,
+    STYLE,
+    vec![crate::common::set_global(
+      "probe",
+      crate::common::thunk(vec![
+        read("integrity", "integrity")?,
+        read("crossOrigin", "crossOrigin")?,
+        read("source", "src")?,
+      ]),
+    )?],
+  );
+  let session = Session::module(&program)
+    .prelude(&prelude)
+    .kickoff(crate::common::example_pages::probe_kickoff()?)
+    .reads(&["integrity", "crossOrigin", "source"]);
+  assert_eq!(
+    typewright_boa::kit::read_values::read_values(&session.build()?)?,
+    vec![
+      serde_json::json!(<Pinned as typewright::rust::script_url::ScriptUrl>::INTEGRITY),
+      serde_json::json!("anonymous"),
+      serde_json::json!(<Pinned as typewright::rust::script_url::ScriptUrl>::URL),
+    ]
   );
   Ok(())
 }

@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-28T21:09:51Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Projection, corpus, environment and scope tests.
+//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): two tests appended last: a pinned digest prints `integrity` and `crossOrigin` before `src` (corpus pair `foreign_script_integrity`), and a malformed digest fails before emission.
 
 type Failure = Box<dyn std::error::Error>;
 type Env = typewright::domain::environment::target_environment::Environment;
@@ -469,5 +470,106 @@ fn html_and_script_url_policies_share_a_module_with_a_foreign_callback() -> Resu
     assert!(text.contains("createPolicy('typewright-script-url',"));
   }
   crate::corpus::emit("foreign_mixed_policies", &module)?;
+  Ok(())
+}
+
+#[test]
+fn a_pinned_digest_sets_integrity_and_cors_before_the_source() -> Result<(), Failure> {
+  // Test: a source with a SHA-384 digest prints `integrity` and `crossOrigin = 'anonymous'` after the listener and
+  // before `src`, in both projections, and the pair goes through the oracle; a source without one prints neither.
+  // Justification: a browser checks the digest only when both are set before the fetch, which `src` starts; a
+  // cross-origin digest needs CORS. The fixture digest is the SHA-384 of `typewright fixture script\n`.
+  struct Pinned;
+  impl typewright::rust::script_url::ScriptUrl for Pinned {
+    const URL: &'static str = "https://scripts.example/v1/pinned.js";
+    const INTEGRITY: Option<&'static str> =
+      Some("sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu");
+  }
+  let module = Script::iife(KIND, STYLE, |b| {
+    let ready = b.void_arrow(|_| Ok(()))?;
+    b.load_script::<Pinned>(&ready)
+  })?;
+  let port = typewright::adapters::chromium_scripting::ChromiumScripting;
+  let (ts, js) = crate::corpus_environment::emit_for_environment(
+    "foreign_script_integrity",
+    &module,
+    Env::Page,
+    &port,
+  )?;
+  let js_text = r#"(function () {
+  const typewright$scriptPolicy = (globalThis).trustedTypes?.createPolicy('typewright-script-url', { createScriptURL: (url) => {
+    if (['https://scripts.example/v1/pinned.js'].includes(url)) {
+      return url;
+    }
+    throw 'Undeclared script URL';
+  } });
+  {
+    const typewright$script = document.createElement('script');
+    typewright$script.addEventListener('load', () => {});
+    typewright$script.integrity = 'sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu';
+    typewright$script.crossOrigin = 'anonymous';
+    typewright$script.src = typewright$scriptPolicy === undefined ? 'https://scripts.example/v1/pinned.js' : typewright$scriptPolicy.createScriptURL('https://scripts.example/v1/pinned.js');
+    document.documentElement.appendChild(typewright$script);
+  }
+})();
+"#;
+  assert_eq!(std::fs::read_to_string(js)?, js_text);
+  let ts_text = js_text.replace("(globalThis)", "(globalThis as { trustedTypes?: { createPolicy: (name: string, rules: { createScriptURL: (url: string) => string }) => { createScriptURL: (url: string) => string } } })")
+    .replace("(url) =>", "(url: string): string =>").replace("() =>", "(): void =>");
+  assert_eq!(std::fs::read_to_string(ts)?, ts_text);
+  let plain = Script::iife(KIND, STYLE, |b| {
+    let ready = b.void_arrow(|_| Ok(()))?;
+    b.load_script::<Source>(&ready)
+  })?;
+  let plain = typewright::domain::compile_native::compile_native(&plain);
+  assert!(!plain.js().contains("integrity") && !plain.js().contains("crossOrigin"));
+  Ok(())
+}
+
+#[test]
+fn a_malformed_digest_fails_before_emission() -> Result<(), Failure> {
+  // Test: a digest of another algorithm, one a character short, and one with a base64url character are each
+  // refused at build time; a refused load prints no element and leaves its URL out of the policy.
+  // Justification: a browser ignores a digest it cannot read and runs the script unpinned, so the refusal must come
+  // before any byte is printed.
+  struct OtherAlgorithm;
+  impl typewright::rust::script_url::ScriptUrl for OtherAlgorithm {
+    const URL: &'static str = "https://scripts.example/v1/a.js";
+    const INTEGRITY: Option<&'static str> =
+      Some("sha256-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu");
+  }
+  struct Short;
+  impl typewright::rust::script_url::ScriptUrl for Short {
+    const URL: &'static str = "https://scripts.example/v1/b.js";
+    const INTEGRITY: Option<&'static str> =
+      Some("sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+L");
+  }
+  struct UrlSafe;
+  impl typewright::rust::script_url::ScriptUrl for UrlSafe {
+    const URL: &'static str = "https://scripts.example/v1/c.js";
+    const INTEGRITY: Option<&'static str> =
+      Some("sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+L_");
+  }
+  let refused = |result: Result<(), typewright::error::build_error::BuildError>| {
+    matches!(
+      result,
+      Err(typewright::error::build_error::BuildError::InvalidScriptIntegrity)
+    )
+  };
+  let module = Script::iife(KIND, STYLE, |b| {
+    let ready = b.void_arrow(|_| Ok(()))?;
+    assert!(refused(b.load_script::<OtherAlgorithm>(&ready)));
+    assert!(refused(b.load_script::<Short>(&ready)));
+    assert!(refused(b.load_script::<UrlSafe>(&ready)));
+    b.load_script::<Source>(&ready)
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  assert_eq!(artifact.js().matches(".appendChild(").count(), 1);
+  assert!(!artifact.js().contains("integrity"));
+  assert!(
+    artifact
+      .js()
+      .contains("['https://scripts.example/v1/sdk.js'].includes(url)")
+  );
   Ok(())
 }

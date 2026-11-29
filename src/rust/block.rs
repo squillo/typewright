@@ -57,6 +57,7 @@
 //! - 2026-11-28T22:15:44Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): build an async arrow inside its own frame and derive its settled return type.
 //! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): accept checked Unicode names at constant and parameter positions.
 //! - 2026-11-28T23:39:45Z @AI(PRD-875-EXT TW-11 take-in, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): `record_with` and its helper `declare_record` take a `BindingName`, as every typed binding does since the Unicode binding landing, so a record update can be named with a checked Unicode name.
+//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): `load_script` refuses a malformed `ScriptUrl::INTEGRITY` and passes a digest to the loader.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -1385,8 +1386,13 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     if !crate::rust::script_loader::ScriptLoader::valid(S::URL) {
       return Err(crate::error::build_error::BuildError::InvalidScriptUrl);
     }
+    if S::INTEGRITY
+      .is_some_and(|digest| !crate::rust::script_loader::ScriptLoader::valid_integrity(digest))
+    {
+      return Err(crate::error::build_error::BuildError::InvalidScriptIntegrity);
+    }
     self.push(
-      crate::rust::script_loader::ScriptLoader::load(S::URL, on_load.expr()),
+      crate::rust::script_loader::ScriptLoader::load(S::URL, on_load.expr(), S::INTEGRITY),
       on_load.refs(),
     )?;
     if !self.scope.script_urls.contains(&S::URL) {

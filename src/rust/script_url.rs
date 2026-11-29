@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-28T21:07:03Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Associated constant for a script source.
+//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): the optional `INTEGRITY` digest, appended last, defaulting to `None`.
 
 /// Implement this on a consumer type to authorize one script source. The loader accepts
 /// absolute HTTPS URLs with an ASCII DNS host, optional port and an unescaped path.
@@ -37,4 +38,32 @@
 pub trait ScriptUrl {
   /// The exact URL assigned to the private script element.
   const URL: &'static str;
+
+  /// An optional subresource-integrity digest of the script: `sha384-` and the base64 of 48 bytes. With one, the
+  /// loader sets the element's `integrity` to it and its `crossOrigin` to `'anonymous'` (a cross-origin digest
+  /// needs CORS) before its source, so a browser that fetches different bytes refuses to run them. `None`, the
+  /// default, leaves the load as it was: some hosts serve a script that changes and cannot be pinned. A
+  /// malformed digest is refused when the script is built (`BuildError::InvalidScriptIntegrity`).
+  ///
+  /// ```
+  /// struct PinnedSource;
+  /// impl typewright::rust::script_url::ScriptUrl for PinnedSource {
+  ///   const URL: &'static str = "https://scripts.example/v1/sdk.js";
+  ///   const INTEGRITY: std::option::Option<&'static str> = std::option::Option::Some(
+  ///     "sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu",
+  ///   );
+  /// }
+  /// let module = typewright::rust::script::Script::iife(
+  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  ///   |block| {
+  ///     let ready = block.void_arrow(|_| std::result::Result::Ok(()))?;
+  ///     block.load_script::<PinnedSource>(&ready)
+  ///   },
+  /// )?;
+  /// let js = typewright::domain::compile_native::compile_native(&module).js().to_owned();
+  /// std::assert!(js.contains("typewright$script.crossOrigin = 'anonymous';"));
+  /// # std::result::Result::<(), typewright::error::build_error::BuildError>::Ok(())
+  /// ```
+  const INTEGRITY: std::option::Option<&'static str> = std::option::Option::None;
 }
