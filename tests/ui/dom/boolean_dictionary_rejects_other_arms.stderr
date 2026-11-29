@@ -1,0 +1,108 @@
+error[E0277]: the trait bound `TsNumber: BooleanDictionary` is not satisfied
+  --> tests/ui/dom/boolean_dictionary_rejects_other_arms.rs:20:22
+   |
+20 | fn invalid_marker(_: typewright::rust::value_or_boolean::ValueOrBoolean<typewright::rust::ts_number::TsNumber>) {}
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `BooleanDictionary` is not implemented for `TsNumber`
+   |
+   = help: the following other types implement trait `BooleanDictionary`:
+             typewright::rust::dom::core::add_event_listener_options::AddEventListenerOptions
+             typewright::rust::dom::core::constrain_boolean_parameters::ConstrainBooleanParameters
+             typewright::rust::dom::core::event_listener_options::EventListenerOptions
+             typewright::rust::dom::core::import_node_options::ImportNodeOptions
+             typewright::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions
+             typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints
+note: required by a bound in `ValueOrBoolean`
+  --> src/rust/value_or_boolean.rs
+   |
+   | pub struct ValueOrBoolean<T: crate::rust::boolean_dictionary::BooleanDictionary>(
+   |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ValueOrBoolean`
+
+error[E0277]: the trait bound `TsNumber: Assignable<ValueOrBoolean<typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints>>` is not satisfied
+  --> tests/ui/dom/boolean_dictionary_rejects_other_arms.rs:14:31
+   |
+14 |   let _ = Stream::new().audio(n);
+   |                               ^ unsatisfied trait bound
+   |
+   = help: the trait `Extends<ValueOrBoolean<typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints>>` is not implemented for `TsNumber`
+   = help: the following other types implement trait `Extends<P>`:
+             `TsArray<T>` implements `Extends<TsReadonlyArray<T>>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::document_or_shadow_root::DocumentOrShadowRoot>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::font_face_source::FontFaceSource>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::global_event_handlers::GlobalEventHandlers>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::node::Node>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::non_element_parent_node::NonElementParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::parent_node::ParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBase>`
+           and $N others
+   = note: required for `TsNumber` to implement `Assignable<ValueOrBoolean<typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints>>`
+note: required by a bound in `media_stream_constraints::<impl Dictionary<'s, typewright::rust::dom::media::media_stream_constraints::MediaStreamConstraints>>::audio`
+  --> src/rust/dom/media/media_stream_constraints.rs
+   |
+   |     pub fn audio<
+   |            ----- required by a bound in this associated function
+   |       V: crate::rust::assignable::Assignable<
+   |  ________^
+   | |         crate::rust::value_or_boolean::ValueOrBoolean<
+   | |           crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+   | |         >,
+   | |       >,
+   | |_______^ required by this bound in `media_stream_constraints::<impl Dictionary<'s, MediaStreamConstraints>>::audio`
+
+error[E0277]: the trait bound `typewright::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions: Assignable<ValueOrBoolean<typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints>>` is not satisfied
+  --> tests/ui/dom/boolean_dictionary_rejects_other_arms.rs:15:31
+   |
+15 |   let _ = Stream::new().video(scroll);
+   |                               ^^^^^^ unsatisfied trait bound
+   |
+help: the trait `Extends<ValueOrBoolean<typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints>>` is not implemented for `typewright::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions`
+      but trait `Extends<typewright::rust::dom::core::scroll_options::ScrollOptions>` is implemented for it
+  --> src/rust/dom/core/scroll_into_view_options.rs
+   |
+   | / impl crate::rust::extends::Extends<crate::rust::dom::core::scroll_options::ScrollOptions>
+   | |   for ScrollIntoViewOptions
+   | |___________________________^
+   = help: for that trait implementation, expected `typewright::rust::dom::core::scroll_options::ScrollOptions`, found `ValueOrBoolean<typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints>`
+   = note: required for `typewright::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions` to implement `Assignable<ValueOrBoolean<typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints>>`
+note: required by a bound in `media_stream_constraints::<impl Dictionary<'s, typewright::rust::dom::media::media_stream_constraints::MediaStreamConstraints>>::video`
+  --> src/rust/dom/media/media_stream_constraints.rs
+   |
+   |     pub fn video<
+   |            ----- required by a bound in this associated function
+   |       V: crate::rust::assignable::Assignable<
+   |  ________^
+   | |         crate::rust::value_or_boolean::ValueOrBoolean<
+   | |           crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+   | |         >,
+   | |       >,
+   | |_______^ required by this bound in `media_stream_constraints::<impl Dictionary<'s, MediaStreamConstraints>>::video`
+
+error[E0277]: the trait bound `ValueOrBoolean<typewright::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions>: Assignable<ValueOrBoolean<typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints>>` is not satisfied
+  --> tests/ui/dom/boolean_dictionary_rejects_other_arms.rs:16:31
+   |
+16 |   let _ = Stream::new().audio(union);
+   |                               ^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `Extends<ValueOrBoolean<typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints>>` is not implemented for `ValueOrBoolean<typewright::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions>`
+   = help: the following other types implement trait `Extends<P>`:
+             `TsArray<T>` implements `Extends<TsReadonlyArray<T>>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::document_or_shadow_root::DocumentOrShadowRoot>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::font_face_source::FontFaceSource>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::global_event_handlers::GlobalEventHandlers>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::node::Node>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::non_element_parent_node::NonElementParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::parent_node::ParentNode>`
+             `typewright::rust::document::Document` implements `Extends<typewright::rust::dom::core::x_path_evaluator_base::XPathEvaluatorBase>`
+           and $N others
+   = note: required for `ValueOrBoolean<typewright::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions>` to implement `Assignable<ValueOrBoolean<typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints>>`
+note: required by a bound in `media_stream_constraints::<impl Dictionary<'s, typewright::rust::dom::media::media_stream_constraints::MediaStreamConstraints>>::audio`
+  --> src/rust/dom/media/media_stream_constraints.rs
+   |
+   |     pub fn audio<
+   |            ----- required by a bound in this associated function
+   |       V: crate::rust::assignable::Assignable<
+   |  ________^
+   | |         crate::rust::value_or_boolean::ValueOrBoolean<
+   | |           crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+   | |         >,
+   | |       >,
+   | |_______^ required by this bound in `media_stream_constraints::<impl Dictionary<'s, MediaStreamConstraints>>::audio`

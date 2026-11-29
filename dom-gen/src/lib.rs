@@ -24,6 +24,7 @@
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): `html_sink_members` and `sink_member_line`, appended LAST.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): `crate_root`, appended LAST.
 //! - 2026-11-28T21:20:00Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Declare the extra global name table generator.
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): share the boolean dictionary arms, union history and finite alias expansion.
 
 #![forbid(unsafe_code)]
 
@@ -271,3 +272,9 @@ pub mod crate_root;
 
 // Additional occupied names in the two platform value namespaces.
 mod web_global_names;
+// The named dictionary arms of boolean unions.
+mod boolean_dictionary;
+// The generated revision for unions of a primitive and a DOM type.
+mod named_union_line;
+// Expand finite alias chains in structural union arms.
+mod expand_union;

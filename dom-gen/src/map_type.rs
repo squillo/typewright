@@ -8,9 +8,9 @@
 //! `T`'s areas, when `T` maps to `V`, and `Promise<void>` is `Promise<TsVoid>` (Scott's ruling "Spell it"). `T[]` is
 //! `TsArray<E>` and `ReadonlyArray<T>` is `TsReadonlyArray<E>`, with `T`'s areas and never nullable, when `T` maps to
 //! `E` and is not itself nullable (Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only"
-//! and "Refuse for now"), so `T[] | null` is `Nullable<TsArray<E>>`. A scalar and its array map to `ValueOrArray<T>`. Every other type (a literal, another union, an
-//! array of a nullable element, any other generic, `any`) waits for the mechanism that gives it a marker, and its
-//! member is not generated until then.
+//! and "Refuse for now"), so `T[] | null` is `Nullable<TsArray<E>>`. A scalar and its array map to `ValueOrArray<T>`.
+//! `string | number`, `string | boolean`, and `number | CSSNumericValue` have structural markers. A boolean and a
+//! supported dictionary map to `ValueOrBoolean<T>`. Named arms retain their area. Types without a marker wait.
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
@@ -19,6 +19,7 @@
 //! - 2026-11-26T14:56:15Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only", "Refuse for now" and "Swap to Missing[]"): `T[]` and `ReadonlyArray<T>` (of one argument) map by their own arms, before the last, through `map_array`; the two tests that used `string[]` as a type that does not map use `Missing[]`, and no expected value changed; the arrays test, appended LAST.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): map a scalar and its mutable array to one marker, including the nullable form.
+//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): map finite alias-expanded unions of supported primitives and DOM types.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).
@@ -94,24 +95,63 @@ pub fn map_type(
             })
         }
         _ => {
+          let expanded = crate::expand_union::expand_union(
+            ty,
+            &dom.type_aliases,
+            &mut std::collections::BTreeSet::new(),
+          )?;
+          let ty = &expanded;
           let crate::lib_type::LibType::Union(arms) = crate::normalize_type::normalize_type(ty)
           else {
             return std::option::Option::None;
           };
           // The normalized set puts null before the scalar keyword and the array last.
           let non_null = arms.strip_prefix(std::slice::from_ref(&null));
-          let [
-            scalar @ crate::lib_type::LibType::Keyword(_),
-            crate::lib_type::LibType::Array(element),
-          ] = non_null.unwrap_or(&arms)
-          else {
-            return std::option::Option::None;
+          let mut union = match non_null.unwrap_or(&arms) {
+            [
+              scalar @ crate::lib_type::LibType::Keyword(_),
+              crate::lib_type::LibType::Array(element),
+            ] => {
+              if scalar != element.as_ref() {
+                return std::option::Option::None;
+              }
+              crate::map_array::map_array(dom, places, "value_or_array::ValueOrArray", scalar)?
+            }
+            [
+              crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),
+              crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number),
+            ] => primitive("string_or_number", "StringOrNumber"),
+            [
+              crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),
+              crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Boolean),
+            ] => primitive("string_or_boolean", "StringOrBoolean"),
+            [
+              crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Boolean),
+              dictionary @ crate::lib_type::LibType::Reference { name, .. },
+            ] if crate::boolean_dictionary::boolean_dictionary(name)
+              && dom.interfaces.get(name).is_some_and(|interface| {
+                interface.class == crate::interface_class::InterfaceClass::Dictionary
+              }) =>
+            {
+              crate::map_array::map_array(
+                dom,
+                places,
+                "value_or_boolean::ValueOrBoolean",
+                dictionary,
+              )?
+            }
+            [
+              crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number),
+              crate::lib_type::LibType::Reference { name, arguments },
+            ] if name == "CSSNumericValue" && arguments.is_empty() => {
+              let (_, area) = places.get(name)?;
+              crate::mapped_type::MappedType {
+                areas: area.iter().cloned().collect(),
+                ..primitive("number_or_css_numeric_value", "NumberOrCssNumericValue")
+              }
+            }
+            _ => return std::option::Option::None,
           };
-          if scalar != element.as_ref() {
-            return std::option::Option::None;
-          }
-          let mut union =
-            crate::map_array::map_array(dom, places, "value_or_array::ValueOrArray", scalar)?;
           if non_null.is_some() {
             union.rust = std::format!("crate::rust::nullable::Nullable<{}>", union.rust);
             union.nullable = true;
@@ -522,5 +562,128 @@ mod tests {
       std::option::Option::Some((returns.rust, returns.nullable)),
       map("A")
     );
+  }
+
+  #[test]
+  fn mixed_primitive_pairs_keep_every_arm() {
+    // Test: aliases and permutations share the structural marker, including inside arrays and under null.
+    // Justification: narrowing a wider set to a recognized pair would give reads a false type.
+    let dom = crate::parse_declarations::parse_declarations(
+      "type A = number | string; type B = string | number | string; type C = (boolean | string)[]; type D = string | null | boolean; type E = unknown | string; type F = boolean | number | string; type G = A; type H = string | boolean | Missing; type I = unknown | number; type J = unknown | boolean; interface Probe { call(x: G): B; }",
+    ).unwrap();
+    let places = std::collections::BTreeMap::new();
+    let map = |alias: &str| super::map_type(&dom, &places, &dom.type_aliases[alias].ty);
+    let number = "crate::rust::string_or_number::StringOrNumber";
+    let boolean = "crate::rust::string_or_boolean::StringOrBoolean";
+    let a = map("A").unwrap();
+    std::assert_eq!(a.rust, number);
+    std::assert!(!a.nullable && a.areas.is_empty());
+    std::assert_eq!(map("B"), map("G"));
+    std::assert_eq!(map("G"), std::option::Option::Some(a.clone()));
+    std::assert_eq!(
+      map("C").unwrap().rust,
+      std::format!("crate::rust::ts_array::TsArray<{boolean}>")
+    );
+    let d = map("D").unwrap();
+    std::assert!(d.nullable);
+    std::assert_eq!(
+      d.rust,
+      std::format!("crate::rust::nullable::Nullable<{boolean}>")
+    );
+    std::assert_eq!(map("E"), std::option::Option::None);
+    std::assert_eq!(map("H"), std::option::Option::None);
+    std::assert_eq!(map("I"), std::option::Option::None);
+    std::assert_eq!(map("J"), std::option::Option::None);
+    std::assert_eq!(map("F"), std::option::Option::None);
+    let crate::member_kind::MemberKind::Method { signature, .. } =
+      &dom.interfaces["Probe"].members[0].kind
+    else {
+      std::panic!("expected Probe.call");
+    };
+    let (parameters, returns, _) = crate::map_call::map_call(&dom, &places, signature).unwrap();
+    std::assert_eq!(parameters[0].1, a);
+    std::assert_eq!(returns, a);
+  }
+
+  #[test]
+  fn named_union_arms_keep_their_area_and_require_the_whole_shape() {
+    // Test: map both orders, aliases inside unions, nested arrays and nullable CSS values. Reject partial shapes.
+    // Justification: a named arm needs its feature and every possible result must fit the marker.
+    let dom = crate::parse_declarations::parse_declarations(
+      "interface ScrollIntoViewOptions { flag?: boolean; } interface Rogue { other?: string; }\ntype Stamp = number; type Tick = Stamp; type Pair = string | Tick; type Nest = Pair | Tick; type Arr = Stamp[] | Tick; type Cycle = Cycle | string; type Generic<T> = number; type Bad = string | Generic<number>; type BadBare = string | Generic; type Loop = string | Cycle; type B = ScrollIntoViewOptions | boolean; type C = number | CSSNumericValue; type D = CSSNumericValue | number | null; type E = (CSSNumericValue | number)[]; type F = CSSNumericValue | number | string; type G = boolean | CSSNumericValue; type H = boolean | ScrollIntoViewOptions<string>; type I = number | CSSNumericValue<string>; type J = boolean | Rogue; type K = boolean | ImportNodeOptions; type L = number | ScrollIntoViewOptions; type M = string | Stamp<boolean>; type N = number | ScrollIntoViewOptions | boolean; type O = null | number | CSSNumericValue | number; interface CSSNumericValue { f(): void; } interface ImportNodeOptions { f(): void; }",
+    ).unwrap();
+    let places = [
+      "ScrollIntoViewOptions",
+      "CSSNumericValue",
+      "Rogue",
+      "ImportNodeOptions",
+    ]
+    .map(|name| {
+      (
+        name.to_owned(),
+        (
+          name.to_owned(),
+          std::option::Option::Some(
+            if name == "CSSNumericValue" {
+              "css"
+            } else {
+              "core"
+            }
+            .to_owned(),
+          ),
+        ),
+      )
+    })
+    .into_iter()
+    .collect();
+    let map = |name: &str| super::map_type(&dom, &places, &dom.type_aliases[name].ty);
+    let boolean = map("B").unwrap();
+    std::assert_eq!(
+      boolean.rust,
+      "crate::rust::value_or_boolean::ValueOrBoolean<ScrollIntoViewOptions>"
+    );
+    std::assert_eq!(boolean.areas, ["core".to_owned()].into());
+    let css = map("C").unwrap();
+    std::assert_eq!(
+      css.rust,
+      "crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue"
+    );
+    std::assert_eq!(css.areas, ["css".to_owned()].into());
+    let nullable = map("D").unwrap();
+    std::assert!(nullable.nullable);
+    std::assert_eq!(
+      nullable.rust,
+      std::format!("crate::rust::nullable::Nullable<{}>", css.rust)
+    );
+    std::assert_eq!(nullable.areas, css.areas);
+    std::assert_eq!(
+      map("E").unwrap().rust,
+      std::format!("crate::rust::ts_array::TsArray<{}>", css.rust)
+    );
+    std::assert_eq!(
+      map("Pair").unwrap().rust,
+      "crate::rust::string_or_number::StringOrNumber"
+    );
+    std::assert_eq!(map("Pair"), map("Nest"));
+    std::assert_eq!(
+      map("Arr").unwrap().rust,
+      "crate::rust::value_or_array::ValueOrArray<crate::rust::ts_number::TsNumber>"
+    );
+    for name in [
+      "Loop", "Bad", "BadBare", "F", "G", "H", "I", "J", "K", "L", "M", "N",
+    ] {
+      std::assert_eq!(map(name), std::option::Option::None, "{name}");
+    }
+    std::assert_eq!(map("D"), map("O"));
+    for name in ["B", "C"] {
+      std::assert_eq!(
+        super::map_type(
+          &dom,
+          &std::collections::BTreeMap::new(),
+          &dom.type_aliases[name].ty
+        ),
+        std::option::Option::None
+      );
+    }
   }
 }

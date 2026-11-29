@@ -44,6 +44,7 @@
 //! - 2026-11-26T15:47:32Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>", "Exact element only" and "Refuse for now"): the array members' test, appended LAST, writing `member_arrays` to the oracle's corpus.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/dom_members.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise. The per-item feature gates are gone: `main.rs` gates the module.
 //! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): pin both ICE server URL arguments and their shared annotation in the oracle corpus.
+//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): pin the primitive, dictionary and CSS union calls and their annotations.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -836,11 +837,11 @@ fn an_optional_argument_left_out_at_the_end_prints_nothing_and_before_a_given_on
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
   // Test: on a click target narrowed to `HTMLCanvasElement`, `toDataURL(type?, quality?)` is called with both left
   // out, with `type` given, and with only `quality` given, printing `()`, `('image/png')` and `(undefined, 0.5)`;
-  // `cloneNode(subtree?)` takes `true`; and `scrollIntoView(arg?: boolean | ScrollIntoViewOptions)`, whose one
-  // parameter does not map yet, is offered without it.
+  // `cloneNode(subtree?)` takes `true`; and `scrollIntoView(arg?: boolean | ScrollIntoViewOptions)`, with its optional
+  // union argument omitted, prints an empty argument list.
   // Justification: an optional parameter is passed by position, so one left out before a given one must hold its
-  // place with `undefined`, while one left out at the end prints nothing, as a script would write the call; and a
-  // call that stops before an unmapped optional parameter is one TypeScript accepts.
+  // place with `undefined`, while one left out at the end prints nothing, as a script would write the call; including
+  // the omitted boolean-or-dictionary argument.
   let module = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
@@ -882,8 +883,10 @@ fn an_optional_argument_left_out_at_the_end_prints_nothing_and_before_a_given_on
           let copy =
             typewright::rust::dom::core::node::NodeMembers::clone_node(&*canvas, &h.boolean(true))?;
           h.constant("copy", &copy)?;
-          let scrolled =
-            typewright::rust::dom::core::element::ElementMembers::scroll_into_view(&*canvas)?;
+          let scrolled = typewright::rust::dom::core::element::ElementMembers::scroll_into_view(
+            &*canvas,
+            std::option::Option::None,
+          )?;
           h.run(&scrolled)?;
           std::result::Result::Ok(())
         },
@@ -1659,5 +1662,135 @@ fn ice_server_urls_accept_both_arms_and_return_the_same_union()
     "(function () {\n  const constraint = { exact: 'cors' };\n  const single = { urls: 'stun:example.org' };\n  const listed = { urls: ['stun:example.org'] };\n  const copy = { urls: single.urls };\n  const build = (urls: string | string[]): void => {\n    const server = { urls: urls };\n  };\n})();\n"
   );
   crate::corpus::emit("member_value_or_array", &module)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn mixed_primitive_dictionary_fields_keep_both_alternatives()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: build the two union fields from each arm and forward typed unions through a function and an array.
+  // Justification: an author can pass either arm, and a typed read must retain every possible value.
+  type Constraint = typewright::rust::dom::core::constrain_boolean_or_dom_string_parameters::ConstrainBooleanOrDomStringParameters;
+  type Timing = typewright::rust::dom::animation::optional_effect_timing::OptionalEffectTiming;
+  type Flag = typewright::rust::string_or_boolean::StringOrBoolean;
+  type Duration = typewright::rust::string_or_number::StringOrNumber;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let mode = b.literal(typewright::rust::dom::core::request_mode::RequestMode::Cors);
+      let values = Constraint::new()
+        .exact(&b.boolean(true))
+        .ideal(&mode)
+        .build()?;
+      let values = b.constant("values", &values)?;
+      let exact: typewright::rust::ex::Ex<'_, typewright::rust::or_undefined::OrUndefined<Flag>> =
+        typewright::rust::dom::core::constrain_boolean_or_dom_string_parameters::ConstrainBooleanOrDomStringParametersMembers::exact(&*values)?;
+      b.constant("exact", &exact)?;
+      b.constant("fast", &Timing::new().duration(&b.number(12.0)).build()?)?;
+      b.constant(
+        "automatic",
+        &Timing::new().duration(&b.string("auto")).build()?,
+      )?;
+      let forward =
+        b.void_arrow2::<Flag, Duration, _>(["flag", "duration"], |h, flag, duration| {
+          let caps =
+            typewright::rust::dom::media::media_track_capabilities::MediaTrackCapabilities::new()
+              .echo_cancellation(&h.array(flag, &[]))
+              .build()?;
+          h.constant("caps", &caps)?;
+          h.constant("timing", &Timing::new().duration(duration).build()?)?;
+          std::result::Result::Ok(())
+        })?;
+      b.constant("forward", &forward)?;
+      std::result::Result::Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const values = { exact: true, ideal: 'cors' };\n  const exact = values.exact;\n  const fast: OptionalEffectTiming = { duration: 12 };\n  const automatic: OptionalEffectTiming = { duration: 'auto' };\n  const forward = (flag: string | boolean, duration: string | number): void => {\n    const caps = { echoCancellation: [flag] };\n    const timing: OptionalEffectTiming = { duration: duration };\n  };\n})();\n"
+  );
+  crate::corpus::emit("member_mixed_primitives", &module)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn boolean_dictionary_arguments_round_trip_through_media_constraints()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: set media constraints with booleans, dictionaries and a typed union read in an arrow.
+  // Justification: a caller can give either alternative and forward a value that could be either.
+  type Track = typewright::rust::dom::media::media_track_constraints::MediaTrackConstraints;
+  type Stream = typewright::rust::dom::media::media_stream_constraints::MediaStreamConstraints;
+  type Constraint =
+    typewright::rust::dom::core::constrain_boolean_parameters::ConstrainBooleanParameters;
+  type TrackOrFlag = typewright::rust::value_or_boolean::ValueOrBoolean<Track>;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let filter = Constraint::new().ideal(&b.boolean(true)).build()?;
+      let track = Track::new().noise_suppression(&filter).build()?;
+      let stream = Stream::new()
+        .audio(&track)
+        .video(&b.boolean(false))
+        .build()?;
+      let stream = b.constant("stream", &stream)?;
+      let audio: typewright::rust::ex::Ex<'_, typewright::rust::or_undefined::OrUndefined<TrackOrFlag>> =
+        typewright::rust::dom::media::media_stream_constraints::MediaStreamConstraintsMembers::audio(&*stream)?;
+      b.constant("audio", &audio)?;
+      let forward = b.void_arrow1::<TrackOrFlag, _>("value", |h, value| {
+        h.constant("copy", &Stream::new().audio(value).build()?)?;
+        std::result::Result::Ok(())
+      })?;
+      b.constant("forward", &forward)?;
+      std::result::Result::Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const stream = { audio: { noiseSuppression: { ideal: true } }, video: false };\n  const audio = stream.audio;\n  const forward = (value: MediaTrackConstraints | boolean): void => {\n    const copy = { audio: value };\n  };\n})();\n"
+  );
+  crate::corpus::emit("member_boolean_dictionary", &module)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn css_numeric_arms_and_their_subtypes_keep_the_css_type()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: set a timing field from a number, a CSSUnitValue and a union, then pass a union to a rest argument.
+  // Justification: a CSS numeric subtype passes as a numeric value and its union keeps both alternatives in print.
+  type Timing = typewright::rust::dom::animation::computed_effect_timing::ComputedEffectTiming;
+  type Unit = typewright::rust::dom::css::css_unit_value::CssUnitValue;
+  type Numeric = typewright::rust::number_or_css_numeric_value::NumberOrCssNumericValue;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let measure = b.void_arrow2::<Unit, Numeric, _>(["unit", "value"], |h, unit, value| {
+        let timing = Timing::new()
+          .start_time(&h.number(1.0))
+          .active_duration(unit)
+          .local_time(value)
+          .build()?;
+        h.constant("timing", &timing)?;
+        let sum = typewright::rust::dom::css::css_numeric_value::CssNumericValueMembers::add(
+          &**unit,
+          &[value],
+        )?;
+        h.constant("sum", &sum)?;
+        std::result::Result::Ok(())
+      })?;
+      b.constant("measure", &measure)?;
+      std::result::Result::Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const measure = (unit: CSSUnitValue, value: number | CSSNumericValue): void => {\n    const timing: ComputedEffectTiming = { activeDuration: unit, localTime: value, startTime: 1 };\n    const sum = unit.add(value);\n  };\n})();\n"
+  );
+  crate::corpus::emit("member_css_numeric_union", &module)?;
   std::result::Result::Ok(())
 }

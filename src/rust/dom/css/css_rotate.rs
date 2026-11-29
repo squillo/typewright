@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 
 /// The DOM's `CSSRotate`.
 #[derive(Debug)]
@@ -62,6 +63,63 @@ pub trait CssRotateMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.x` (lib.dom.d.ts line 6292).
+  fn x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.x = value;` (lib.dom.d.ts line 6292).
+  fn set_x<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.y` (lib.dom.d.ts line 6298).
+  fn y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.y = value;` (lib.dom.d.ts line 6298).
+  fn set_y<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.z` (lib.dom.d.ts line 6304).
+  fn z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.z = value;` (lib.dom.d.ts line 6304).
+  fn set_z<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
 }
 
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_rotate::CssRotate>>
@@ -85,5 +143,68 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_rotate::Css
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "angle", value)
+  }
+  fn x(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("x")
+  }
+  fn set_x<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "x", value)
+  }
+  fn y(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("y")
+  }
+  fn set_y<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "y", value)
+  }
+  fn z(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue>,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("z")
+  }
+  fn set_z<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "z", value)
   }
 }

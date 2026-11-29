@@ -1,0 +1,40 @@
+//! Expand transparent aliases before comparing the members of a union.
+//!
+//! Revision History
+//! - 2026-11-29T03:08:18Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): NEW.
+
+/// Expand bare non-generic aliases in union and array arms. A recursive arm has no finite expansion.
+pub(crate) fn expand_union<'a>(
+  ty: &'a crate::lib_type::LibType,
+  aliases: &'a std::collections::BTreeMap<std::string::String, crate::type_alias::TypeAlias>,
+  active: &mut std::collections::BTreeSet<&'a str>,
+) -> std::option::Option<crate::lib_type::LibType> {
+  match ty {
+    crate::lib_type::LibType::Reference { name, arguments }
+      if arguments.is_empty()
+        && let std::option::Option::Some(alias) = aliases.get(name)
+        && alias.type_parameters.is_empty() =>
+    {
+      if !active.insert(name) {
+        return std::option::Option::None;
+      }
+      let expanded = expand_union(&alias.ty, aliases, active);
+      active.remove(name.as_str());
+      expanded
+    }
+    crate::lib_type::LibType::Union(arms) => {
+      std::option::Option::Some(crate::lib_type::LibType::Union(
+        arms
+          .iter()
+          .map(|arm| expand_union(arm, aliases, active))
+          .collect::<std::option::Option<_>>()?,
+      ))
+    }
+    crate::lib_type::LibType::Array(element) => {
+      std::option::Option::Some(crate::lib_type::LibType::Array(std::boxed::Box::new(
+        expand_union(element, aliases, active)?,
+      )))
+    }
+    other => std::option::Option::Some(other.clone()),
+  }
+}

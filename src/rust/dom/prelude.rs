@@ -12,6 +12,8 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Plain Ex, like TsArray"): the traits of the owners whose first members take optional or rest arguments, or read by index, generated.
 //! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): the traits of the owners whose first members take or give arrays, and of the dictionaries arrays made buildable, and the paths of the dictionaries they moved, generated.
 //! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): the new union member traits, re-exported.
+//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): the new mixed primitive member traits, re-exported.
+//! - 2026-11-29T03:08:18Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): the member traits introduced by named union arms, re-exported.
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::AnimationMembers;
@@ -24,6 +26,15 @@ pub use crate::rust::dom::animation::animation_event::AnimationEventMembers;
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::animation_event_init::AnimationEventInitMembers;
+
+#[cfg(feature = "dom-animation")]
+pub use crate::rust::dom::animation::animation_playback_event::AnimationPlaybackEventMembers;
+
+#[cfg(feature = "dom-animation")]
+pub use crate::rust::dom::animation::animation_timeline::AnimationTimelineMembers;
+
+#[cfg(feature = "dom-animation")]
+pub use crate::rust::dom::animation::computed_effect_timing::ComputedEffectTimingMembers;
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::computed_keyframe::ComputedKeyframeMembers;
@@ -195,6 +206,9 @@ pub use crate::rust::dom::core::client_query_options::ClientQueryOptionsMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::console::ConsoleMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::constrain_boolean_or_dom_string_parameters::ConstrainBooleanOrDomStringParametersMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::constrain_boolean_parameters::ConstrainBooleanParametersMembers;
@@ -899,6 +913,9 @@ pub use crate::rust::dom::css::css_rule::CssRuleMembers;
 pub use crate::rust::dom::css::css_rule_list::CssRuleListMembers;
 
 #[cfg(feature = "dom-css")]
+pub use crate::rust::dom::css::css_scale::CssScaleMembers;
+
+#[cfg(feature = "dom-css")]
 pub use crate::rust::dom::css::css_scope_rule::CssScopeRuleMembers;
 
 #[cfg(feature = "dom-css")]
@@ -1397,6 +1414,9 @@ pub use crate::rust::dom::media::audio_configuration::AudioConfigurationMembers;
 pub use crate::rust::dom::media::canvas_capture_media_stream_track::CanvasCaptureMediaStreamTrackMembers;
 
 #[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::display_media_stream_options::DisplayMediaStreamOptionsMembers;
+
+#[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::image_capture::ImageCaptureMembers;
 
 #[cfg(feature = "dom-media")]
@@ -1518,6 +1538,9 @@ pub use crate::rust::dom::media::media_stream_track_event_init::MediaStreamTrack
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_track_capabilities::MediaTrackCapabilitiesMembers;
+
+#[cfg(feature = "dom-media")]
+pub use crate::rust::dom::media::media_track_constraint_set::MediaTrackConstraintSetMembers;
 
 #[cfg(feature = "dom-media")]
 pub use crate::rust::dom::media::media_track_constraints::MediaTrackConstraintsMembers;

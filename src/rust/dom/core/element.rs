@@ -17,6 +17,7 @@
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): its members keyed by a tag (`TagIn` for one map, `TagKey` for a lookup), generated.
 //! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): no member whose name `MemberName` refuses (`HTML_SINK_NAMES`) is generated here, generated.
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::element::Element
@@ -585,9 +586,17 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.scrollIntoView()` (lib.dom.d.ts line 13856); it does not take `arg?` yet.
-  fn scroll_into_view(
+  /// `self.scrollIntoView(arg?)` (lib.dom.d.ts line 13856).
+  fn scroll_into_view<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions,
+        >,
+      >,
+  >(
     &self,
+    arg: O0,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -1273,13 +1282,26 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       [crate::rust::optional_parts::OptionalParts::parts(options)],
     )
   }
-  fn scroll_into_view(
+  fn scroll_into_view<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions,
+        >,
+      >,
+  >(
     &self,
+    arg: O0,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
   > {
-    self.call_method("scrollIntoView", std::vec::Vec::new(), &[])
+    self.call_trailing(
+      "scrollIntoView",
+      std::vec::Vec::new(),
+      &[],
+      [crate::rust::optional_parts::OptionalParts::parts(arg)],
+    )
   }
   fn set_pointer_capture<
     A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,

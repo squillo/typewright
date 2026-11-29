@@ -9,6 +9,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 
 /// The DOM's `CSSNumericValue`.
 #[derive(Debug)]
@@ -46,51 +47,79 @@ impl crate::rust::instance_class::InstanceClass for CssNumericValue {
 /// The generated members of `CSSNumericValue`, for every value whose type extends it. Call one by its full path
 /// (`CssNumericValueMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait CssNumericValueMembers<'s>: crate::rust::member_seal::MemberSeal {
-  /// `self.add()` (lib.dom.d.ts line 5913); it does not take `...values` yet.
+  /// `self.add(...values)` (lib.dom.d.ts line 5913).
   fn add(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.div()` (lib.dom.d.ts line 5919); it does not take `...values` yet.
+  /// `self.div(...values)` (lib.dom.d.ts line 5919).
   fn div(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.equals()` (lib.dom.d.ts line 5925); it does not take `...value` yet.
+  /// `self.equals(...value)` (lib.dom.d.ts line 5925).
   fn equals(
     &self,
+    value: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.max()` (lib.dom.d.ts line 5931); it does not take `...values` yet.
+  /// `self.max(...values)` (lib.dom.d.ts line 5931).
   fn max(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.min()` (lib.dom.d.ts line 5937); it does not take `...values` yet.
+  /// `self.min(...values)` (lib.dom.d.ts line 5937).
   fn min(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.mul()` (lib.dom.d.ts line 5943); it does not take `...values` yet.
+  /// `self.mul(...values)` (lib.dom.d.ts line 5943).
   fn mul(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.sub()` (lib.dom.d.ts line 5949); it does not take `...values` yet.
+  /// `self.sub(...values)` (lib.dom.d.ts line 5949).
   fn sub(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
@@ -127,59 +156,136 @@ impl<
 {
   fn add(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
   > {
-    self.call_method("add", std::vec::Vec::new(), &[])
+    self.call_trailing(
+      "add",
+      std::vec::Vec::new(),
+      &[],
+      values
+        .iter()
+        .map(|item| crate::rust::optional_parts::OptionalParts::parts(*item)),
+    )
   }
   fn div(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
   > {
-    self.call_method("div", std::vec::Vec::new(), &[])
+    self.call_trailing(
+      "div",
+      std::vec::Vec::new(),
+      &[],
+      values
+        .iter()
+        .map(|item| crate::rust::optional_parts::OptionalParts::parts(*item)),
+    )
   }
   fn equals(
     &self,
+    value: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   > {
-    self.call_method("equals", std::vec::Vec::new(), &[])
+    self.call_trailing(
+      "equals",
+      std::vec::Vec::new(),
+      &[],
+      value
+        .iter()
+        .map(|item| crate::rust::optional_parts::OptionalParts::parts(*item)),
+    )
   }
   fn max(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
   > {
-    self.call_method("max", std::vec::Vec::new(), &[])
+    self.call_trailing(
+      "max",
+      std::vec::Vec::new(),
+      &[],
+      values
+        .iter()
+        .map(|item| crate::rust::optional_parts::OptionalParts::parts(*item)),
+    )
   }
   fn min(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
   > {
-    self.call_method("min", std::vec::Vec::new(), &[])
+    self.call_trailing(
+      "min",
+      std::vec::Vec::new(),
+      &[],
+      values
+        .iter()
+        .map(|item| crate::rust::optional_parts::OptionalParts::parts(*item)),
+    )
   }
   fn mul(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
   > {
-    self.call_method("mul", std::vec::Vec::new(), &[])
+    self.call_trailing(
+      "mul",
+      std::vec::Vec::new(),
+      &[],
+      values
+        .iter()
+        .map(|item| crate::rust::optional_parts::OptionalParts::parts(*item)),
+    )
   }
   fn sub(
     &self,
+    values: &[&crate::rust::ex::Ex<
+      's,
+      crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+    >],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::css::css_numeric_value::CssNumericValue>,
     crate::error::build_error::BuildError,
   > {
-    self.call_method("sub", std::vec::Vec::new(), &[])
+    self.call_trailing(
+      "sub",
+      std::vec::Vec::new(),
+      &[],
+      values
+        .iter()
+        .map(|item| crate::rust::optional_parts::OptionalParts::parts(*item)),
+    )
   }
   fn to<A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
     &self,

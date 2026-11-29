@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 
 /// The DOM's `EventListenerOptions`.
 #[derive(Debug)]
@@ -78,4 +79,13 @@ impl<'s>
   ) -> Self {
     self.member(0, "capture", value)
   }
+}
+
+impl crate::rust::boolean_dictionary::BooleanDictionary for EventListenerOptions {}
+
+#[diagnostic::do_not_recommend]
+impl<T: crate::rust::extends::Extends<EventListenerOptions>>
+  crate::rust::extends::Extends<crate::rust::value_or_boolean::ValueOrBoolean<EventListenerOptions>>
+  for T
+{
 }

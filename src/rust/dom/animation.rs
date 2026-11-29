@@ -12,6 +12,7 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 
 pub mod animation_effect;
 pub mod animation_event;
@@ -70,6 +71,34 @@ impl crate::rust::instance_class::InstanceClass for Animation {
 /// The generated members of `Animation`, for every value whose type extends it. Call one by its full path
 /// (`AnimationMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.currentTime` (lib.dom.d.ts line 3578).
+  #[cfg(feature = "dom-css")]
+  fn current_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.currentTime = value;` (lib.dom.d.ts line 3578).
+  #[cfg(feature = "dom-css")]
+  fn set_current_time<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.effect` (lib.dom.d.ts line 3584).
   fn effect(
     &self,
@@ -271,6 +300,34 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.startTime` (lib.dom.d.ts line 3644).
+  #[cfg(feature = "dom-css")]
+  fn start_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.startTime = value;` (lib.dom.d.ts line 3644).
+  #[cfg(feature = "dom-css")]
+  fn set_start_time<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.timeline` (lib.dom.d.ts line 3650).
   fn timeline(
     &self,
@@ -361,6 +418,36 @@ pub trait AnimationMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation>>
   AnimationMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  #[cfg(feature = "dom-css")]
+  fn current_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("currentTime")
+  }
+  #[cfg(feature = "dom-css")]
+  fn set_current_time<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "currentTime", value)
+  }
   fn effect(
     &self,
   ) -> std::result::Result<
@@ -579,6 +666,36 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::animation::Animation
     crate::error::build_error::BuildError,
   > {
     self.read_member("replaceState")
+  }
+  #[cfg(feature = "dom-css")]
+  fn start_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("startTime")
+  }
+  #[cfg(feature = "dom-css")]
+  fn set_start_time<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+        >,
+      >,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "startTime", value)
   }
   fn timeline(
     &self,

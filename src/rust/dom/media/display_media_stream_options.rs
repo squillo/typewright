@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 
 /// The DOM's `DisplayMediaStreamOptions`.
 #[derive(Debug)]
@@ -23,9 +24,115 @@ impl crate::rust::ty::Ty for DisplayMediaStreamOptions {
 
 impl crate::rust::non_null::NonNull for DisplayMediaStreamOptions {}
 
+/// The generated members of `DisplayMediaStreamOptions`, for every value whose type extends it. Call one by its full path
+/// (`DisplayMediaStreamOptionsMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait DisplayMediaStreamOptionsMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.audio` (lib.dom.d.ts line 636).
+  fn audio(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.video` (lib.dom.d.ts line 637).
+  fn video(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::media::display_media_stream_options::DisplayMediaStreamOptions,
+    >,
+> DisplayMediaStreamOptionsMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn audio(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("audio")
+  }
+  fn video(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+        >,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("video")
+  }
+}
+
 impl crate::rust::dom::media::display_media_stream_options::DisplayMediaStreamOptions {
   /// A new `DisplayMediaStreamOptions` from its required members, the parameters in declaration order (lib.dom.d.ts line 635). Each setter adds an optional member, and `build` gives the value.
   pub fn new<'s>() -> crate::rust::dictionary::Dictionary<'s, Self> {
     crate::rust::dictionary::Dictionary::empty()
+  }
+}
+
+impl<'s>
+  crate::rust::dictionary::Dictionary<
+    's,
+    crate::rust::dom::media::display_media_stream_options::DisplayMediaStreamOptions,
+  >
+{
+  /// Sets `audio` (lib.dom.d.ts line 636).
+  pub fn audio<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(0, "audio", value)
+  }
+  /// Sets `video` (lib.dom.d.ts line 637).
+  pub fn video<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "video", value)
   }
 }

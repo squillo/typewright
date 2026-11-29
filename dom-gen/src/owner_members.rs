@@ -20,6 +20,7 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): a number index signature whose type maps and is not nullable is an index read, after the named members; the first test's match names the variant; the index tests, appended LAST.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): a method's shape and types, its trailing parameters included, are mapped by `map_call`, where the rule moved whole so the class reads and the globals share it; no rule and no expected value changes.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag maps' `lookup` order, a parameter appended LAST; a keyed member is offered before the deprecated check, and the tests pass no lookup but the new one.
+//! - 2026-11-29T03:10:57Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): keep the unmappable test inputs wider than the supported primitive pairs.
 
 /// The members of the interface `owner` of `dom` to generate, in the file's order, given the file's `lines`, the
 /// `exclusions`, the marker `places` (as `map_type` takes them) and the tag maps' `lookup` order.
@@ -172,7 +173,7 @@ pub fn owner_members(
 
 #[cfg(test)]
 mod tests {
-  const SOURCE: &str = "interface Probe {\n    readonly id: string;\n    title: string;\n    get size(): number;\n    set size(value: number);\n    type: string;\n    readonly maybe?: string;\n    /** @deprecated */\n    old: string;\n    /** @deprecated */\n    get gone(): string;\n    set gone(value: string);\n    readonly ZERO: 0;\n    has(key: string, deep: boolean): boolean;\n    stop(): void;\n    over(a: string): void;\n    over(a: number): void;\n    pick<T>(a: T): T;\n    tail(...rest: string[]): void;\n    maybeArg(a?: string): void;\n    optionalMethod?(): void;\n    find(key: string): Node | null;\n    wide(a: string | number): void;\n    html: string;\n    run(code: string): void;\n    readonly wider: string | number;\n}\ninterface Node { a: string; }\n";
+  const SOURCE: &str = "interface Probe {\n    readonly id: string;\n    title: string;\n    get size(): number;\n    set size(value: number);\n    type: string;\n    readonly maybe?: string;\n    /** @deprecated */\n    old: string;\n    /** @deprecated */\n    get gone(): string;\n    set gone(value: string);\n    readonly ZERO: 0;\n    has(key: string, deep: boolean): boolean;\n    stop(): void;\n    over(a: string): void;\n    over(a: number): void;\n    pick<T>(a: T): T;\n    tail(...rest: string[]): void;\n    maybeArg(a?: string): void;\n    optionalMethod?(): void;\n    find(key: string): Node | null;\n    wide(a: string | number | boolean): void;\n    html: string;\n    run(code: string): void;\n    readonly wider: string | number | boolean;\n}\ninterface Node { a: string; }\n";
 
   fn generated(
     exclusions: &str,
@@ -507,7 +508,7 @@ mod tests {
     );
   }
 
-  const INDEXED: &str = "interface Probe {\n    [index: number]: Node;\n    [name: string]: string;\n}\ninterface Nulls { [index: number]: Node | null; }\ninterface Wide { [index: number]: string | number; }\ninterface Old {\n    /** @deprecated */\n    [index: number]: string;\n}\ninterface Node { a: string; }\n";
+  const INDEXED: &str = "interface Probe {\n    [index: number]: Node;\n    [name: string]: string;\n}\ninterface Nulls { [index: number]: Node | null; }\ninterface Wide { [index: number]: string | number | boolean; }\ninterface Old {\n    /** @deprecated */\n    [index: number]: string;\n}\ninterface Node { a: string; }\n";
 
   #[test]
   fn a_number_index_signature_of_a_mapped_non_null_type_is_an_index_read() {

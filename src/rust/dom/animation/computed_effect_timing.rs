@@ -7,6 +7,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 
 /// The DOM's `ComputedEffectTiming`.
 #[derive(Debug)]
@@ -31,6 +32,101 @@ impl crate::rust::non_null::NonNull for ComputedEffectTiming {}
 impl crate::rust::extends::Extends<crate::rust::dom::core::effect_timing::EffectTiming>
   for ComputedEffectTiming
 {
+}
+
+/// The generated members of `ComputedEffectTiming`, for every value whose type extends it. Call one by its full path
+/// (`ComputedEffectTimingMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ComputedEffectTimingMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.activeDuration` (lib.dom.d.ts line 437).
+  #[cfg(feature = "dom-css")]
+  fn active_duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.endTime` (lib.dom.d.ts line 439).
+  #[cfg(feature = "dom-css")]
+  fn end_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.startTime` (lib.dom.d.ts line 442).
+  #[cfg(feature = "dom-css")]
+  fn start_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::animation::computed_effect_timing::ComputedEffectTiming,
+    >,
+> ComputedEffectTimingMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-css")]
+  fn active_duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("activeDuration")
+  }
+  #[cfg(feature = "dom-css")]
+  fn end_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("endTime")
+  }
+  #[cfg(feature = "dom-css")]
+  fn start_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("startTime")
+  }
 }
 
 impl crate::rust::dom::animation::computed_effect_timing::ComputedEffectTiming {
@@ -110,6 +206,18 @@ impl<'s>
   ) -> Self {
     self.member(8, "playbackRate", value)
   }
+  /// Sets `activeDuration` (lib.dom.d.ts line 437).
+  #[cfg(feature = "dom-css")]
+  pub fn active_duration<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(9, "activeDuration", value)
+  }
   /// Sets `currentIteration` (lib.dom.d.ts line 438).
   pub fn current_iteration<
     V: crate::rust::assignable::Assignable<
@@ -121,6 +229,32 @@ impl<'s>
   ) -> Self {
     self.member(10, "currentIteration", value)
   }
+  /// Sets `endTime` (lib.dom.d.ts line 439).
+  #[cfg(feature = "dom-css")]
+  pub fn end_time<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(11, "endTime", value)
+  }
+  /// Sets `localTime` (lib.dom.d.ts line 440).
+  #[cfg(feature = "dom-css")]
+  pub fn local_time<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::nullable::Nullable<
+          crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(12, "localTime", value)
+  }
   /// Sets `progress` (lib.dom.d.ts line 441).
   pub fn progress<
     V: crate::rust::assignable::Assignable<
@@ -131,5 +265,17 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(13, "progress", value)
+  }
+  /// Sets `startTime` (lib.dom.d.ts line 442).
+  #[cfg(feature = "dom-css")]
+  pub fn start_time<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(14, "startTime", value)
   }
 }

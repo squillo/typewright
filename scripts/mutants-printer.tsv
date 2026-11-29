@@ -901,3 +901,13 @@ X896-node-module-message	src/domain/environment/environment_refusal.rs	cannot lo
 # --- CRIT-1 integrity: load_script checks and passes the digest.
 X897-integrity-unchecked	src/rust/block.rs	    if S::INTEGRITY	    if false && S::INTEGRITY	1	-
 X898-integrity-dropped	src/rust/block.rs	ScriptLoader::load(S::URL, on_load.expr(), S::INTEGRITY)	ScriptLoader::load(S::URL, on_load.expr(), None)	1	-
+# --- TW-7 general unions: the primitive, dictionary and CSS union markers.
+X899-number-pair-loses-string	src/rust/string_or_number.rs	crate::domain::ts_module::types::TsType::String,	crate::domain::ts_module::types::TsType::Null,	1	-
+X900-number-pair-loses-number	src/rust/string_or_number.rs	crate::domain::ts_module::types::TsType::Number,	crate::domain::ts_module::types::TsType::Null,	1	-
+X901-boolean-pair-loses-string	src/rust/string_or_boolean.rs	crate::domain::ts_module::types::TsType::String,	crate::domain::ts_module::types::TsType::Null,	1	-
+X902-boolean-pair-loses-boolean	src/rust/string_or_boolean.rs	crate::domain::ts_module::types::TsType::Boolean,	crate::domain::ts_module::types::TsType::Null,	1	-
+X903-boolean-union-loses-dictionary	src/rust/value_or_boolean.rs	T::ts_type()?,	crate::domain::ts_module::types::TsType::Number,	1	-
+X904-boolean-union-loses-boolean	src/rust/value_or_boolean.rs	crate::domain::ts_module::types::TsType::Boolean,	crate::domain::ts_module::types::TsType::Null,	1	-
+X905-dictionary-widening-is-lost	src/rust/value_or_boolean.rs	T::widens()	false	1	-
+X906-css-union-loses-number	src/rust/number_or_css_numeric_value.rs	crate::domain::ts_module::types::TsType::Number,	crate::domain::ts_module::types::TsType::String,	1	-
+X907-css-union-loses-numeric-class	src/rust/number_or_css_numeric_value.rs	crate::rust::dom::css::css_numeric_value::CssNumericValue as crate::rust::ty::Ty	crate::rust::dom::css::css_style_value::CssStyleValue as crate::rust::ty::Ty	1	-

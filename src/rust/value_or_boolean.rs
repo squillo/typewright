@@ -1,0 +1,70 @@
+//! A boolean or the value of a named dictionary.
+//!
+//! Revision History
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): NEW.
+
+/// The union `T | boolean`. The lib alias `ConstrainBoolean` uses `ConstrainBooleanParameters` for `T`.
+#[derive(Debug)]
+pub struct ValueOrBoolean<T: crate::rust::boolean_dictionary::BooleanDictionary>(
+  std::marker::PhantomData<fn() -> T>,
+);
+
+impl<T: crate::rust::boolean_dictionary::BooleanDictionary> crate::rust::seal::Seal
+  for ValueOrBoolean<T>
+{
+}
+
+impl<T: crate::rust::boolean_dictionary::BooleanDictionary> crate::rust::ty::Ty
+  for ValueOrBoolean<T>
+{
+  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
+    std::option::Option::Some(crate::domain::ts_module::types::TsType::union(
+      T::ts_type()?,
+      crate::domain::ts_module::types::TsType::Boolean,
+    ))
+  }
+
+  fn widens() -> bool {
+    T::widens()
+  }
+}
+
+impl<T: crate::rust::boolean_dictionary::BooleanDictionary> crate::rust::non_null::NonNull
+  for ValueOrBoolean<T>
+{
+}
+
+#[diagnostic::do_not_recommend]
+impl<T: crate::rust::boolean_dictionary::BooleanDictionary>
+  crate::rust::extends::Extends<ValueOrBoolean<T>> for crate::rust::ts_boolean::TsBoolean
+{
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn the_dictionary_arm_controls_widening_and_spelling() {
+    // Test: a literal-bearing option widens, a plain option keeps its spelling, and a dictionary subtype passes.
+    // Justification: the union can describe an inferred initializer only as precisely as its dictionary arm.
+    type Scroll = super::ValueOrBoolean<
+      crate::rust::dom::core::scroll_into_view_options::ScrollIntoViewOptions,
+    >;
+    type Listen =
+      super::ValueOrBoolean<crate::rust::dom::core::event_listener_options::EventListenerOptions>;
+    std::assert!(<Scroll as crate::rust::ty::Ty>::widens());
+    std::assert!(!<Listen as crate::rust::ty::Ty>::widens());
+    std::assert_eq!(
+      <Listen as crate::rust::ty::Ty>::ts_type(),
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::union(
+        crate::domain::ts_module::types::TsType::Lib(
+          crate::domain::ts_module::lib_type::LibType::EventListenerOptions
+        ),
+        crate::domain::ts_module::types::TsType::Boolean
+      ))
+    );
+    fn admits<T: crate::rust::assignable::Assignable<Listen>>() {}
+    admits::<crate::rust::dom::core::add_event_listener_options::AddEventListenerOptions>();
+    admits::<crate::rust::ts_boolean::TsBoolean>();
+    admits::<Listen>();
+  }
+}

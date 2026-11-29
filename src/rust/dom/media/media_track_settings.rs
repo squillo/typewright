@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its mixed primitive union members, generated.
 
 /// The DOM's `MediaTrackSettings`.
 #[derive(Debug)]
@@ -83,6 +84,16 @@ pub trait MediaTrackSettingsMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::or_undefined::OrUndefined<crate::rust::ts_string::TsString>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.echoCancellation` (lib.dom.d.ts line 1616).
+  fn echo_cancellation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::string_or_boolean::StringOrBoolean>,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -269,6 +280,17 @@ impl<
   > {
     self.read_member("displaySurface")
   }
+  fn echo_cancellation(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::string_or_boolean::StringOrBoolean>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("echoCancellation")
+  }
   fn facing_mode(
     &self,
   ) -> std::result::Result<
@@ -452,6 +474,15 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(5, "displaySurface", value)
+  }
+  /// Sets `echoCancellation` (lib.dom.d.ts line 1616).
+  pub fn echo_cancellation<
+    V: crate::rust::assignable::Assignable<crate::rust::string_or_boolean::StringOrBoolean>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(6, "echoCancellation", value)
   }
   /// Sets `facingMode` (lib.dom.d.ts line 1617).
   pub fn facing_mode<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(

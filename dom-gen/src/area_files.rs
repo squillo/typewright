@@ -73,6 +73,7 @@
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the four tests pass `crate_root::crate_root()` as the crate root (only `format_rust` reads it, for `.rustfmt.toml`); no expected value changed.
 //! - 2026-11-28T20:38:53Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): emit every literal variant in declaration order.
 //! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): record the owners and dictionaries changed by scalar-or-array unions.
+//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): generate dictionary-arm subtype evidence and date the new union members.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -255,6 +256,13 @@ pub fn area_files(
       ""
     }
   };
+  let primitive_union_line = |text: &str| {
+    if text.contains("crate::rust::string_or_") {
+      "//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling \"Structural name (Recommended)\"): its mixed primitive union members, generated.\n"
+    } else {
+      ""
+    }
+  };
   let places = place(&paths, &placed);
   let code = crate::member_files::member_files(
     dom,
@@ -379,6 +387,16 @@ pub fn area_files(
           .get(*name)
           .map(std::string::String::as_str)
           .unwrap_or_default();
+      let whole = if dictionaries.contains(*name)
+        && crate::boolean_dictionary::boolean_dictionary(name)
+      {
+        whole
+          + &std::format!(
+            "\nimpl crate::rust::boolean_dictionary::BooleanDictionary for {rust} {{}}\n\n#[diagnostic::do_not_recommend]\nimpl<T: crate::rust::extends::Extends<{rust}>> crate::rust::extends::Extends<crate::rust::value_or_boolean::ValueOrBoolean<{rust}>> for T {{}}\n"
+          )
+      } else {
+        whole
+      };
       let early = text(code.before_arrays.get(*name))
         + code
           .class_and_global_before_arrays
@@ -497,7 +515,7 @@ pub fn area_files(
               + crate::array_line::array_line(&all, &array_paths, false)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
           )
-        }.trim_end().to_owned() + "\n" + revision + "\n" + &all,
+        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&all) + primitive_union_line(&all) + "\n" + &all,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names
@@ -582,7 +600,9 @@ pub fn area_files(
           + union_line(
             eponym_whole,
             names.iter().any(|name| union_born.contains(*name)),
-          )),
+          )
+          + crate::named_union_line::named_union_line(eponym_whole)
+          + primitive_union_line(eponym_whole)),
       ),
     ));
     files.extend(own_files);
@@ -1223,6 +1243,71 @@ interface Plain { readonly size: number; }
       files["src/rust/dom/prelude.rs"].contains("the new union member traits, re-exported.")
     );
     std::assert!(!files["src/rust/dom/core/plain.rs"].contains("TW-7 unions"));
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn mixed_primitives_date_the_changed_owners_and_reach_the_prelude()
+  -> std::result::Result<(), crate::dom_gen_error::DomGenError> {
+    // Test: generate a mixed argument and result, a second owner's optional union, and an unrelated owner.
+    // Justification: the area owning its own trait and an ordinary file must record this addition once each.
+    let source = "interface ScrollIntoViewOptions { direction?: string; }\ninterface Options { flag?: string | boolean; scroll?: ScrollIntoViewOptions | boolean; }\ntype Input = number | string;\ninterface Core { choose(input: Input): boolean | string; move(input: boolean | ScrollIntoViewOptions): void; }\ninterface Plain { readonly size: number; }\n";
+    let dom = crate::parse_declarations::parse_declarations(source)?;
+    let areas = crate::read_area_table::read_area_table(
+      "[[area]]\nname = \"core\"\nnames = [\"Core\", \"Plain\"]\n",
+    )?;
+    let exclusions = crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom)?;
+    let generated = super::area_files(
+      &crate::crate_root::crate_root(),
+      &dom,
+      &source.lines().collect::<std::vec::Vec<_>>(),
+      &crate::hand_surface::HandSurface::default(),
+      &["Core", "Options", "Plain", "ScrollIntoViewOptions"]
+        .map(|name| (name.into(), name.into()))
+        .into_iter()
+        .collect(),
+      &crate::tables::Tables {
+        areas: &areas,
+        exclusions: &exclusions,
+        keys: &crate::key_ledger::KeyLedger::default(),
+      },
+    )?;
+    let files: std::collections::BTreeMap<_, _> = generated.files.into_iter().collect();
+    for path in ["core", "core/options"] {
+      let text = &files[&std::format!("src/rust/dom/{path}.rs")];
+      std::assert_eq!(
+        text
+          .matches("its mixed primitive union members, generated.")
+          .count(),
+        1,
+        "{path}"
+      );
+    }
+    let core = &files["src/rust/dom/core.rs"];
+    std::assert!(core.contains("fn choose<"));
+    std::assert!(core.contains("Assignable<crate::rust::string_or_number::StringOrNumber>"));
+    std::assert!(
+      files["src/rust/dom/core/options.rs"]
+        .contains("::OrUndefined<crate::rust::string_or_boolean::StringOrBoolean>")
+    );
+    std::assert!(!files["src/rust/dom/core/plain.rs"].contains("TW-7 general unions"));
+    for path in ["core", "core/options", "core/scroll_into_view_options"] {
+      let owner = &files[&std::format!("src/rust/dom/{path}.rs")];
+      std::assert_eq!(
+        owner
+          .matches("its unions of a primitive and a named DOM type, generated.")
+          .count(),
+        1,
+        "{path}"
+      );
+    }
+    std::assert!(
+      files["src/rust/dom/core/scroll_into_view_options.rs"]
+        .contains("impl<T: crate::rust::extends::Extends<ScrollIntoViewOptions>>")
+    );
+    let prelude = &files["src/rust/dom/prelude.rs"];
+    std::assert!(prelude.contains("the new mixed primitive member traits, re-exported."));
+    std::assert!(prelude.contains("core::options::OptionsMembers"));
     std::result::Result::Ok(())
   }
 }

@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its mixed primitive union members, generated.
 
 /// The DOM's `ConstrainBooleanOrDOMStringParameters`.
 #[derive(Debug)]
@@ -23,9 +24,56 @@ impl crate::rust::ty::Ty for ConstrainBooleanOrDomStringParameters {
 
 impl crate::rust::non_null::NonNull for ConstrainBooleanOrDomStringParameters {}
 
+/// The generated members of `ConstrainBooleanOrDOMStringParameters`, for every value whose type extends it. Call one by its full path
+/// (`ConstrainBooleanOrDomStringParametersMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait ConstrainBooleanOrDomStringParametersMembers<'s>:
+  crate::rust::member_seal::MemberSeal
+{
+  /// `self.exact` (lib.dom.d.ts line 458).
+  fn exact(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::string_or_boolean::StringOrBoolean>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.ideal` (lib.dom.d.ts line 459).
+  fn ideal(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::string_or_boolean::StringOrBoolean>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::constrain_boolean_or_dom_string_parameters::ConstrainBooleanOrDomStringParameters>> ConstrainBooleanOrDomStringParametersMembers<'s> for crate::rust::ex::Ex<'s, I> {
+fn exact(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::string_or_boolean::StringOrBoolean>>, crate::error::build_error::BuildError> {
+self.read_member("exact")
+}
+fn ideal(&self) -> std::result::Result<crate::rust::ex::Ex<'s, crate::rust::or_undefined::OrUndefined<crate::rust::string_or_boolean::StringOrBoolean>>, crate::error::build_error::BuildError> {
+self.read_member("ideal")
+}
+}
+
 impl crate::rust::dom::core::constrain_boolean_or_dom_string_parameters::ConstrainBooleanOrDomStringParameters {
   /// A new `ConstrainBooleanOrDOMStringParameters` from its required members, the parameters in declaration order (lib.dom.d.ts line 457). Each setter adds an optional member, and `build` gives the value.
   pub fn new<'s>() -> crate::rust::dictionary::Dictionary<'s, Self> {
     crate::rust::dictionary::Dictionary::empty()
+  }
+}
+
+impl<'s> crate::rust::dictionary::Dictionary<'s, crate::rust::dom::core::constrain_boolean_or_dom_string_parameters::ConstrainBooleanOrDomStringParameters> {
+  /// Sets `exact` (lib.dom.d.ts line 458).
+  pub fn exact<V: crate::rust::assignable::Assignable<crate::rust::string_or_boolean::StringOrBoolean>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {
+    self.member(0, "exact", value)
+  }
+  /// Sets `ideal` (lib.dom.d.ts line 459).
+  pub fn ideal<V: crate::rust::assignable::Assignable<crate::rust::string_or_boolean::StringOrBoolean>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {
+    self.member(1, "ideal", value)
   }
 }

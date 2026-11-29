@@ -12,6 +12,7 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): NEW: the call mapping `owner_members` held, its
 //!   trailing parameters included, moved here whole (no rule changes), so the class reads and the globals share it.
 //! - 2026-11-25T18:23:38Z @AI(PRD-875-EXT TW-7 (c) class reads): it returns a `MappedCall`, the same tuple named, so its signature is one clippy's `type_complexity` accepts.
+//! - 2026-11-29T03:10:57Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): keep the unmappable test inputs wider than the supported primitive pairs.
 
 /// `signature` as a generated call's required parameters (each Rust name with its type), its return and its
 /// trailing parameters (`Trailing`), given `places` (as `map_type` takes them).
@@ -77,7 +78,7 @@ mod tests {
     // Justification: a call is generated exactly when its signature maps, so a shape that waits for its mechanism
     // (overloads aside) must give nothing here, or a member would take arguments its function never accepts; and the
     // members, the class reads and the globals all take their shapes from here.
-    let source = "interface Node { a: string; }\ninterface Probe {\n    a(key: string, nearNode: Node): void;\n    b(): number;\n    c(a: string, b: string, c: string, d: string, e: string, f: string): void;\n    d<T>(a: T): void;\n    e(this: Node): void;\n    f(a?: string): void;\n    g(...a: string[]): void;\n    h(a: string, b: string, c: string, d: string, e: string, f: string, g: string): void;\n    i(a: string | number): void;\n    j(): string | number;\n}\n";
+    let source = "interface Node { a: string; }\ninterface Probe {\n    a(key: string, nearNode: Node): void;\n    b(): number;\n    c(a: string, b: string, c: string, d: string, e: string, f: string): void;\n    d<T>(a: T): void;\n    e(this: Node): void;\n    f(a?: string): void;\n    g(...a: string[]): void;\n    h(a: string, b: string, c: string, d: string, e: string, f: string, g: string): void;\n    i(a: string | number | boolean): void;\n    j(): string | number | boolean;\n}\n";
     let dom = match crate::parse_declarations::parse_declarations(source) {
       std::result::Result::Ok(dom) => dom,
       std::result::Result::Err(error) => std::panic!("{error}"),

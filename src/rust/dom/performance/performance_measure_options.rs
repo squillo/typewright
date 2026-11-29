@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its mixed primitive union members, generated.
 
 /// The DOM's `PerformanceMeasureOptions`.
 #[derive(Debug)]
@@ -36,6 +37,26 @@ pub trait PerformanceMeasureOptionsMembers<'s>: crate::rust::member_seal::Member
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.end` (lib.dom.d.ts line 1912).
+  fn end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::string_or_number::StringOrNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.start` (lib.dom.d.ts line 1913).
+  fn start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::string_or_number::StringOrNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
 }
 
 impl<
@@ -55,6 +76,28 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("duration")
+  }
+  fn end(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::string_or_number::StringOrNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("end")
+  }
+  fn start(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::string_or_number::StringOrNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("start")
   }
 }
 
@@ -77,5 +120,23 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(1, "duration", value)
+  }
+  /// Sets `end` (lib.dom.d.ts line 1912).
+  pub fn end<
+    V: crate::rust::assignable::Assignable<crate::rust::string_or_number::StringOrNumber>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "end", value)
+  }
+  /// Sets `start` (lib.dom.d.ts line 1913).
+  pub fn start<
+    V: crate::rust::assignable::Assignable<crate::rust::string_or_number::StringOrNumber>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(3, "start", value)
   }
 }

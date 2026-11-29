@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 
 /// The DOM's `AnimationTimeline`.
 #[derive(Debug)]
@@ -30,5 +31,71 @@ impl crate::rust::instance_class::InstanceClass for AnimationTimeline {
         crate::domain::ts_module::lib_class::LibClass::AnimationTimeline,
       ),
     )
+  }
+}
+
+/// The generated members of `AnimationTimeline`, for every value whose type extends it. Call one by its full path
+/// (`AnimationTimelineMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait AnimationTimelineMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.currentTime` (lib.dom.d.ts line 3815).
+  #[cfg(feature = "dom-css")]
+  fn current_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.duration` (lib.dom.d.ts line 3821).
+  #[cfg(feature = "dom-css")]
+  fn duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<crate::rust::dom::animation::animation_timeline::AnimationTimeline>,
+> AnimationTimelineMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  #[cfg(feature = "dom-css")]
+  fn current_time(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("currentTime")
+  }
+  #[cfg(feature = "dom-css")]
+  fn duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::nullable::Nullable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("duration")
   }
 }

@@ -7,6 +7,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its mixed primitive union members, generated.
 
 /// The DOM's `OptionalEffectTiming`.
 #[derive(Debug)]
@@ -50,6 +51,16 @@ pub trait OptionalEffectTimingMembers<'s>: crate::rust::member_seal::MemberSeal 
       crate::rust::or_undefined::OrUndefined<
         crate::rust::dom::core::playback_direction::PlaybackDirection,
       >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.duration` (lib.dom.d.ts line 1767).
+  fn duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::string_or_number::StringOrNumber>,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -145,6 +156,17 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("direction")
+  }
+  fn duration(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::or_undefined::OrUndefined<crate::rust::string_or_number::StringOrNumber>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("duration")
   }
   fn easing(
     &self,
@@ -244,6 +266,15 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(1, "direction", value)
+  }
+  /// Sets `duration` (lib.dom.d.ts line 1767).
+  pub fn duration<
+    V: crate::rust::assignable::Assignable<crate::rust::string_or_number::StringOrNumber>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "duration", value)
   }
   /// Sets `easing` (lib.dom.d.ts line 1768).
   pub fn easing<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(

@@ -75,6 +75,7 @@
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): every member named in `html_sink_members` is left out of `kept`, so of every view, and its owner is recorded in `MemberCode::sunk`; a hand members file whose owner lost one carries the `sink_member_line`, last.
 //! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): use the array epoch for the earlier member views.
+//! - 2026-11-29T03:03:42Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): date boolean-or-dictionary arguments on hand markers.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -555,7 +556,13 @@ pub fn member_files(
             + crate::tag_line::tag_line(&items)
             + crate::array_line::array_line(&all, &born_paths, false)
             + crate::sink_member_line::sink_member_line(code.sunk.contains(&marker.lib))),
-        ) + &all,
+        )
+        .trim_end()
+        .to_owned()
+          + "\n"
+          + crate::named_union_line::named_union_line(&all)
+          + "\n"
+          + &all,
       ));
     }
   }

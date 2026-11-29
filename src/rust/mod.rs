@@ -44,6 +44,7 @@
 //! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): expose the scalar-or-array marker with generated members.
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): expose async bodies and promise resolution types.
 //! - 2026-11-28T22:21:00Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): expose the checked input to a typed declaration.
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): expose the primitive pairs and boolean-or-dictionary markers with dom-core and the CSS numeric union with dom-css.
 
 pub mod any_function;
 pub mod block;
@@ -191,3 +192,18 @@ pub mod awaited;
 pub mod async_block;
 // Names accepted at typed binding positions.
 pub mod binding_name;
+// A string or a number.
+#[cfg(feature = "dom-core")]
+pub mod string_or_number;
+// A string or a boolean.
+#[cfg(feature = "dom-core")]
+pub mod string_or_boolean;
+// A boolean or a named dictionary.
+#[cfg(feature = "dom-core")]
+pub mod value_or_boolean;
+// A number or a CSS numeric value.
+#[cfg(feature = "dom-css")]
+pub mod number_or_css_numeric_value;
+// The dictionaries admitted by the boolean union family.
+#[cfg(feature = "dom-core")]
+pub mod boolean_dictionary;

@@ -1043,3 +1043,47 @@ DG1065-area-loses-its-history	dom-gen/src/area_files.rs	if declares	if false	1	-
 DG1066-birth-is-counted-twice	dom-gen/src/area_files.rs	let revision = if union_born.contains(*name) {	let revision = if false {	1	-
 DG1067-union-dictionary-predates-its-marker	dom-gen/src/area_files.rs	} else if union_born.contains(*name) {	} else if false {	1	-
 DG1068-new-exports-lose-their-date	dom-gen/src/render_prelude.rs	the new union member traits, re-exported.	the existing member traits, re-exported.	1	-
+# --- TW-7 general unions: structural primitive pairs, named DOM arms, alias expansion and generated history.
+DG1069-number-pair-becomes-boolean	dom-gen/src/map_type.rs	primitive("string_or_number", "StringOrNumber")	primitive("string_or_boolean", "StringOrBoolean")	1	-
+DG1070-boolean-pair-becomes-number	dom-gen/src/map_type.rs	primitive("string_or_boolean", "StringOrBoolean")	primitive("string_or_number", "StringOrNumber")	1	-
+DG1071-number-pair-drops-third-arm	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number), ..	1	-
+DG1072-boolean-pair-drops-third-arm	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Boolean),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Boolean), ..	1	-
+DG1073-number-pair-admits-unknown	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	_,	1	-
+DG1074-boolean-pair-admits-unknown	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	_,	2	-
+DG1075-all-owners-claim-primitive-unions	dom-gen/src/area_files.rs	if text.contains("crate::rust::string_or_") {	if true {	1	-
+DG1076-owner-loses-union-date	dom-gen/src/area_files.rs	+ primitive_union_line(&all) +	+ "" +	1	-
+DG1077-area-loses-union-date	dom-gen/src/area_files.rs	+ primitive_union_line(eponym_whole)	+ ""	1	-
+DG1078-prelude-loses-union-date	dom-gen/src/render_prelude.rs	the new mixed primitive member traits, re-exported.	the earlier member traits, re-exported.	1	-
+DG1079-alias-arms-stay-opaque	dom-gen/src/map_type.rs	let ty = &expanded;	let _ = &expanded;	1	-
+DG1080-generic-reference-ignores-arguments	dom-gen/src/expand_union.rs	if arguments.is_empty()	if true	1	-
+DG1081-generic-alias-treated-as-concrete	dom-gen/src/expand_union.rs	&& alias.type_parameters.is_empty()	&& true	1	-
+DG1082-cycle-invents-a-number	dom-gen/src/expand_union.rs	return std::option::Option::None;	return std::option::Option::Some(crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number));	1	-
+DG1083-sibling-alias-seen-as-recursion	dom-gen/src/expand_union.rs	active.remove(name.as_str());	let _ = name;	1	-
+DG1084-nested-union-loses-alternatives	dom-gen/src/expand_union.rs	.map(|arm| expand_union(arm, aliases, active))	.take(1).map(|arm| expand_union(arm, aliases, active))	1	-
+DG1085-array-element-alias-stays-opaque	dom-gen/src/expand_union.rs	expand_union(element, aliases, active)?,	element.as_ref().clone(),	1	-
+DG1086-unknown-arms-become-numbers	dom-gen/src/expand_union.rs	other.clone()	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number)	1	-
+DG1087-boolean-dictionary-admits-unlisted-names	dom-gen/src/map_type.rs	if crate::boolean_dictionary::boolean_dictionary(name)	if true	1	-
+DG1088-a-class-is-a-dictionary	dom-gen/src/map_type.rs	interface.class == crate::interface_class::InterfaceClass::Dictionary	true	1	-
+DG1089-dictionary-target-becomes-an-array	dom-gen/src/map_type.rs	"value_or_boolean::ValueOrBoolean",	"ts_array::TsArray",	1	-
+DG1090-number-accepts-any-dom-name	dom-gen/src/map_type.rs	name == "CSSNumericValue" && arguments.is_empty()	arguments.is_empty()	1	-
+DG1091-css-arm-ignores-generics	dom-gen/src/map_type.rs	name == "CSSNumericValue" && arguments.is_empty()	name == "CSSNumericValue"	1	-
+DG1092-css-union-loses-feature	dom-gen/src/map_type.rs	areas: area.iter().cloned().collect(),	areas: std::collections::BTreeSet::new(),	2	-
+DG1093-css-union-spells-only-number	dom-gen/src/map_type.rs	primitive("number_or_css_numeric_value", "NumberOrCssNumericValue")	primitive("ts_number", "TsNumber")	1	-
+DG1094-boolean-union-takes-number	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Boolean),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number),	2	-
+DG1095-css-union-takes-string	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	2	-
+DG1096-omit-dictionary-evidence	dom-gen/src/area_files.rs	&& crate::boolean_dictionary::boolean_dictionary(name)	&& false	1	-
+DG1097-dictionary-heirs-lose-injection	dom-gen/src/area_files.rs	impl<T: crate::rust::extends::Extends<{rust}>> crate::rust::extends::Extends<crate::rust::value_or_boolean::ValueOrBoolean<{rust}>> for T	impl crate::rust::extends::Extends<crate::rust::value_or_boolean::ValueOrBoolean<{rust}>> for {rust}	1	-
+DG1098-owner-misses-named-union-history	dom-gen/src/area_files.rs	+ crate::named_union_line::named_union_line(&all) +	+ "" +	1	-
+DG1099-area-misses-named-union-history	dom-gen/src/area_files.rs	+ crate::named_union_line::named_union_line(eponym_whole)	+ ""	1	-
+DG1100-hand-member-misses-union-history	dom-gen/src/member_files.rs	+ crate::named_union_line::named_union_line(&all)	+ ""	1	-
+DG1101-unrelated-owner-claims-named-unions	dom-gen/src/named_union_line.rs	if text.contains("crate::rust::value_or_boolean::ValueOrBoolean<")	if true	1	-
+DG1102-css-owner-loses-history	dom-gen/src/named_union_line.rs	|| text.contains("crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue")	|| false	1	-
+DG1103-new-css-trait-claims-earlier-members	dom-gen/src/generated_member.rs	&& crate::named_union_line::named_union_line(&self.signature()).is_empty()	&& true	1	-
+DG1104-new-named-traits-lose-prelude-history	dom-gen/src/render_prelude.rs	the member traits introduced by named union arms, re-exported.	the previous member traits, re-exported.	1	-
+DG1105-omit-addeventlisteneroptions	dom-gen/src/boolean_dictionary.rs	"AddEventListenerOptions"	"Unsupported"	1	-
+DG1106-omit-eventlisteneroptions	dom-gen/src/boolean_dictionary.rs	"EventListenerOptions"	"Unsupported"	1	-
+DG1107-omit-importnodeoptions	dom-gen/src/boolean_dictionary.rs	"ImportNodeOptions"	"Unsupported"	1	-
+DG1108-omit-scrollintoviewoptions	dom-gen/src/boolean_dictionary.rs	"ScrollIntoViewOptions"	"Unsupported"	1	-
+DG1109-omit-mediatrackconstraints	dom-gen/src/boolean_dictionary.rs	"MediaTrackConstraints"	"Unsupported"	1	-
+DG1110-omit-constrainbooleanparameters	dom-gen/src/boolean_dictionary.rs	"ConstrainBooleanParameters"	"Unsupported"	1	-
+DG1111-unlisted-dictionary-becomes-a-boolean-arm	dom-gen/src/boolean_dictionary.rs	| "ConstrainBooleanParameters"	| "ConstrainBooleanParameters" | "ScrollOptions"	1	-

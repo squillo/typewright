@@ -7,6 +7,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
+//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 
 /// The DOM's `MediaTrackConstraints`.
 #[derive(Debug)]
@@ -87,6 +88,45 @@ impl<'s>
     crate::rust::dom::media::media_track_constraints::MediaTrackConstraints,
   >
 {
+  /// Sets `autoGainControl` (lib.dom.d.ts line 1589).
+  pub fn auto_gain_control<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::core::constrain_boolean_parameters::ConstrainBooleanParameters,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(1, "autoGainControl", value)
+  }
+  /// Sets `backgroundBlur` (lib.dom.d.ts line 1590).
+  pub fn background_blur<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::core::constrain_boolean_parameters::ConstrainBooleanParameters,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "backgroundBlur", value)
+  }
+  /// Sets `noiseSuppression` (lib.dom.d.ts line 1599).
+  pub fn noise_suppression<
+    V: crate::rust::assignable::Assignable<
+        crate::rust::value_or_boolean::ValueOrBoolean<
+          crate::rust::dom::core::constrain_boolean_parameters::ConstrainBooleanParameters,
+        >,
+      >,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(11, "noiseSuppression", value)
+  }
   /// Sets `advanced` (lib.dom.d.ts line 1606).
   pub fn advanced<
     V: crate::rust::assignable::Assignable<
@@ -100,4 +140,14 @@ impl<'s>
   ) -> Self {
     self.member(15, "advanced", value)
   }
+}
+
+impl crate::rust::boolean_dictionary::BooleanDictionary for MediaTrackConstraints {}
+
+#[diagnostic::do_not_recommend]
+impl<T: crate::rust::extends::Extends<MediaTrackConstraints>>
+  crate::rust::extends::Extends<
+    crate::rust::value_or_boolean::ValueOrBoolean<MediaTrackConstraints>,
+  > for T
+{
 }

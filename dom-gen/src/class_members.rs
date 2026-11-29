@@ -11,6 +11,7 @@
 //!
 //! Revision History
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): NEW.
+//! - 2026-11-29T03:10:57Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): keep the unmappable test inputs wider than the supported primitive pairs.
 
 /// The statics of the class `owner` of `dom` to generate, in the file's order, given the file's `lines`, the
 /// `exclusions` and the marker `places` (as `map_type` takes them); none when `owner` has no constructor object.
@@ -99,7 +100,7 @@ pub fn class_members(
 
 #[cfg(test)]
 mod tests {
-  const SOURCE: &str = "interface Probe { }\ninterface Node { a: string; }\ndeclare var Probe: {\n    prototype: Probe;\n    new(): Probe;\n    readonly ZERO: 0;\n    readonly label: string;\n    readonly maybe?: string;\n    /** @deprecated */\n    readonly old: string;\n    readonly wide: string | number;\n    find(key: string): Node | null;\n    stop(): void;\n    over(a: string): void;\n    over(a: number): void;\n    pick<T>(a: T): T;\n    unsafe(markup: string): Node;\n    maybeRun?(): void;\n    get size(): number;\n    set size(value: number);\n    get count(): number;\n};\n";
+  const SOURCE: &str = "interface Probe { }\ninterface Node { a: string; }\ndeclare var Probe: {\n    prototype: Probe;\n    new(): Probe;\n    readonly ZERO: 0;\n    readonly label: string;\n    readonly maybe?: string;\n    /** @deprecated */\n    readonly old: string;\n    readonly wide: string | number | boolean;\n    find(key: string): Node | null;\n    stop(): void;\n    over(a: string): void;\n    over(a: number): void;\n    pick<T>(a: T): T;\n    unsafe(markup: string): Node;\n    maybeRun?(): void;\n    get size(): number;\n    set size(value: number);\n    get count(): number;\n};\n";
 
   fn generated(
     source: &str,

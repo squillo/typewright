@@ -25,6 +25,7 @@
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `Keyed`, appended LAST: a call keyed by a tag; its arms in each method, and its test, appended LAST. A keyed member is neither `before_promise` nor `earlier`, a later mechanism's, so no earlier line is derived from it (Scott's ruling "Earlier lines on earlier text").
 //! - 2026-11-26T14:27:20Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `before_arrays`, appended LAST: whether a mechanism before arrays generated the member (its signature names no array marker and no dictionary only arrays made buildable); its test, appended LAST.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-29T03:08:18Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): keep members introduced by primitive and DOM unions out of the first member revision.
 
 /// A read, a write, a call, an index read or a keyed call of one member, with the 1-based line that declares it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -386,6 +387,7 @@ impl GeneratedMember {
   /// earlier line").
   pub fn earlier(&self) -> bool {
     self.before_promise()
+      && crate::named_union_line::named_union_line(&self.signature()).is_empty()
       && match self {
         GeneratedMember::Read { .. } | GeneratedMember::Write { .. } => true,
         GeneratedMember::Call { trailing, .. } => *trailing == crate::trailing::Trailing::default(),
