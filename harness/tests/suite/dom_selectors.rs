@@ -13,6 +13,7 @@
 //!   every-entry-point error test covers both `querySelectorAll`s.
 //! - 2026-10-24T22:20:00Z @AI(PRD-875-EXT P1): the local `refusal` delegates to `common::refusal` (same behaviour).
 //! - 2026-10-24T22:10:00Z @AI(PRD-875-EXT P1): the helpers (`element`, `nest`, `on_page`, `ask`, `keep`, `is`, `read`, `all_true`) moved to `common` (the tree tests share them), bodies unchanged; no test and no expected value changed.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): distinguish a missing item from a missing indexed read in Boa.
 
 type Failure = crate::common::Failure;
 type Expr = crate::common::Expr;
@@ -690,6 +691,38 @@ fn query_selector_all_on_an_element_searches_only_below_it() -> Result<(), Failu
       serde_json::json!(0),
       serde_json::json!(-1)
     ]
+  );
+  Ok(())
+}
+
+#[test]
+fn a_missing_collection_element_distinguishes_item_from_index() -> Result<(), Failure> {
+  // Test: compare both reads beyond the same list's end to their precise sentinels inside Boa.
+  // Justification: JSON alone would erase the difference between missing and null.
+  let list = crate::common::name("list")?;
+  let body = vec![
+    all("list", "document", ".missing")?,
+    crate::common::keep(
+      "itemNull",
+      crate::common::same(
+        crate::common::call(list.clone(), "item", vec![Expr::number(99.0)])?,
+        Expr::null(),
+      ),
+    )?,
+    crate::common::keep(
+      "indexUndefined",
+      crate::common::same(
+        Expr::index(
+          list,
+          typewright::domain::ts_module::index_key::IndexKey::position(99),
+        ),
+        Expr::undefined(),
+      ),
+    )?,
+  ];
+  assert_eq!(
+    crate::common::read(body, &["itemNull", "indexUndefined"])?,
+    vec![serde_json::json!(true), serde_json::json!(true)]
   );
   Ok(())
 }

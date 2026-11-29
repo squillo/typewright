@@ -26,6 +26,7 @@
 //! - 2026-11-26T14:27:20Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `before_arrays`, appended LAST: whether a mechanism before arrays generated the member (its signature names no array marker and no dictionary only arrays made buildable); its test, appended LAST.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-29T03:08:18Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): keep members introduced by primitive and DOM unions out of the first member revision.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through generated member.
 
 /// A read, a write, a call, an index read or a keyed call of one member, with the 1-based line that declares it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -400,7 +401,8 @@ impl GeneratedMember {
   /// optional-and-rest and index lines read only these, as the earlier lines read only the earlier ones (Scott's
   /// rulings "Out of every earlier line" and "Earlier lines on earlier text").
   pub fn before_promise(&self) -> bool {
-    !std::matches!(self, GeneratedMember::Keyed { .. })
+    self.before_collections()
+      && !std::matches!(self, GeneratedMember::Keyed { .. })
       && !self.signature().contains("crate::rust::promise::Promise<")
   }
 
@@ -410,8 +412,13 @@ impl GeneratedMember {
   /// of Scott's rulings "Earlier lines on earlier text" and "Out of every earlier line").
   pub fn before_arrays(&self, born: &[std::string::String]) -> bool {
     let signature = self.signature();
-    !crate::names_array::names_array(&signature)
+    self.before_collections()
+      && !crate::names_array::names_array(&signature)
       && !born.iter().any(|path| signature.contains(path.as_str()))
+  }
+  /// Whether the signature was available before collection markers.
+  pub fn before_collections(&self) -> bool {
+    crate::collection_line::collection_line(&self.signature(), false).is_empty()
   }
 }
 
@@ -910,5 +917,25 @@ mod tests {
         .collect::<std::vec::Vec<_>>(),
       std::vec![false, false, false, false, false, true, true, true]
     );
+  }
+
+  #[test]
+  fn a_collection_signature_is_absent_from_all_earlier_views() {
+    // Test: the only new member on an owner is a collection read.
+    // Justification: none of the old views may claim a trait or an array introduced through a collection.
+    let member = super::GeneratedMember::Read {
+      rust: "children".into(),
+      dom: "children".into(),
+      line: 1,
+      ty: crate::mapped_type::MappedType {
+        rust: "crate::rust::dom::core::node_list_of::NodeListOf<X>".into(),
+        areas: Default::default(),
+        nullable: false,
+      },
+    };
+    assert!(!member.before_collections());
+    assert!(!member.earlier());
+    assert!(!member.before_promise());
+    assert!(!member.before_arrays(&[]));
   }
 }

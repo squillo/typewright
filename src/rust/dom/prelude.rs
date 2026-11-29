@@ -14,6 +14,7 @@
 //! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): the new union member traits, re-exported.
 //! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): the new mixed primitive member traits, re-exported.
 //! - 2026-11-29T03:08:18Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): the member traits introduced by named union arms, re-exported.
+//! - 2026-11-29T19:21:47Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): the collection member traits, re-exported.
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::AnimationMembers;
@@ -415,6 +416,9 @@ pub use crate::rust::dom::core::html_collection::HtmlCollectionMembers;
 pub use crate::rust::dom::core::html_collection_base::HtmlCollectionBaseMembers;
 
 #[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::html_collection_of::HtmlCollectionOfMembers;
+
+#[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::html_element::HtmlElementMembers;
 
 #[cfg(feature = "dom-core")]
@@ -476,6 +480,9 @@ pub use crate::rust::dom::core::node_iterator::NodeIteratorMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::node_list::NodeListMembers;
+
+#[cfg(feature = "dom-core")]
+pub use crate::rust::dom::core::node_list_of::NodeListOfMembers;
 
 #[cfg(feature = "dom-core")]
 pub use crate::rust::dom::core::non_document_type_child_node::NonDocumentTypeChildNodeMembers;
@@ -1208,6 +1215,9 @@ pub use crate::rust::dom::html::html_canvas_element::HtmlCanvasElementMembers;
 
 #[cfg(feature = "dom-html")]
 pub use crate::rust::dom::html::html_data_element::HtmlDataElementMembers;
+
+#[cfg(feature = "dom-html")]
+pub use crate::rust::dom::html::html_data_list_element::HtmlDataListElementMembers;
 
 #[cfg(feature = "dom-html")]
 pub use crate::rust::dom::html::html_details_element::HtmlDetailsElementMembers;

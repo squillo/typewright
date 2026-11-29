@@ -1,4 +1,4 @@
-//! `ScriptArtifact { kind, ts, js }`: one generated script, both projections, and no digest.
+//! `ScriptArtifact`: one generated script, three projections, and no digest.
 //!
 //! `ts` is the TypeScript projection (for review and for the type verdict in QA); `js` is the
 //! JavaScript projection a page or a worker runs, the type-erased projection of the same program
@@ -29,8 +29,9 @@
 //! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
 //!   the `allow(dead_code)` attribute on `new` is deleted: `domain::compile_native::compile_native`
 //!   now calls it, as the one builder. Nothing else changes.
+//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): expose the audit projection and share identical TS bytes.
 
-/// One generated script: its kind and its TypeScript and JavaScript projections.
+/// One generated script with its kind, shipped projections and audit TypeScript.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ScriptArtifact {
   /// Classic script or ES module.
@@ -39,6 +40,8 @@ pub struct ScriptArtifact {
   ts: std::string::String,
   /// The JavaScript projection.
   js: std::string::String,
+  /// Stored only when the audit projection adds annotations.
+  audit_ts: std::option::Option<std::string::String>,
 }
 
 impl ScriptArtifact {
@@ -49,7 +52,12 @@ impl ScriptArtifact {
     ts: std::string::String,
     js: std::string::String,
   ) -> ScriptArtifact {
-    ScriptArtifact { kind, ts, js }
+    ScriptArtifact {
+      kind,
+      ts,
+      js,
+      audit_ts: None,
+    }
   }
 
   /// Classic script or ES module.
@@ -65,6 +73,17 @@ impl ScriptArtifact {
   /// The JavaScript projection.
   pub fn js(&self) -> &str {
     &self.js
+  }
+
+  /// Keeps distinct audit bytes from the same printer.
+  pub(crate) fn with_audit_ts(mut self, audit: std::string::String) -> Self {
+    self.audit_ts = (audit != self.ts).then_some(audit);
+    self
+  }
+
+  /// TypeScript with all spellable derived annotations.
+  pub fn audit_ts(&self) -> &str {
+    self.audit_ts.as_deref().unwrap_or(&self.ts)
   }
 }
 

@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
 
 /// The DOM's `HTMLProgressElement`.
 #[derive(Debug)]
@@ -104,6 +105,18 @@ impl crate::rust::instance_class::InstanceClass for HtmlProgressElement {
 /// The generated members of `HTMLProgressElement`, for every value whose type extends it. Call one by its full path
 /// (`HtmlProgressElementMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait HtmlProgressElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.labels` (lib.dom.d.ts line 20324).
+  fn labels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::node_list_of::NodeListOf<
+        crate::rust::dom::html::html_label_element::HtmlLabelElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.max` (lib.dom.d.ts line 20330).
   fn max(
     &self,
@@ -152,6 +165,19 @@ impl<
   I: crate::rust::extends::Extends<crate::rust::dom::html::html_progress_element::HtmlProgressElement>,
 > HtmlProgressElementMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn labels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::node_list_of::NodeListOf<
+        crate::rust::dom::html::html_label_element::HtmlLabelElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("labels")
+  }
   fn max(
     &self,
   ) -> std::result::Result<

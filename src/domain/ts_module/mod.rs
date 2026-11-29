@@ -54,6 +54,7 @@
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): declare the arms of a match.
 //! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): expose the object property model.
 //! - 2026-11-28T21:27:42Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Declare the shared factory type constructor.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): expose checked DOM generic annotations.
 
 pub mod decl;
 pub mod expr;
@@ -173,3 +174,6 @@ pub mod match_arms;
 pub mod object_property;
 // The factory type built from the policy method in use.
 pub(crate) mod trusted_types_factory_type;
+
+/// Checked generic DOM annotations.
+pub mod dom_generic;

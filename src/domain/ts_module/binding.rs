@@ -7,8 +7,8 @@
 //! after a `.` is `member_name::MemberName`, which asks the same check. `ident` stays W0-A's
 //! placeholder for the model's identifier node.
 //!
-//! The optional annotation is the binding's one type slot: the TypeScript projection prints it as
-//! `name: Type` (`binding_printer`), the JavaScript projection erases it, and the Python printer
+//! The binding has one type slot. Shipped TypeScript prints explicit annotations. Audit TypeScript
+//! also prints inferred bindings with a stored type. JavaScript erases the slot. The Python printer
 //! (W5-HERMES) maps it to its own annotation or refuses the type. A destructuring declaration binds a
 //! pattern, not a `Binding` (`stmt::Stmt::ConstPattern`, `destructuring::Destructuring`).
 //!
@@ -23,6 +23,7 @@
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the name is a `js_literal::name::Name` (`Ascii` or `Unicode`); `typed` and `untyped` take any `Into<Name>`, so a `JsIdent` still builds one; `name()` returns the `Name`.
 //! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Binding` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `name` and `annotation` are at every vocabulary, for the generic printer and audit; the builders stay Page's.
+//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): retain the derived type once for either TypeScript policy.
 
 /// A declared name and its optional type annotation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -31,8 +32,10 @@ pub struct Binding<
 > {
   /// The bound name, already checked.
   name: crate::domain::js_literal::name::Name,
-  /// The type annotation, printed only in the TypeScript projection.
+  /// The stored type, when the model has a spelling for it.
   annotation: std::option::Option<crate::domain::ts_module::types::TsType<V>>,
+  /// Only the audit projection prints an inferred binding's derived type.
+  audit_only: bool,
 }
 
 impl Binding {
@@ -56,6 +59,7 @@ impl Binding {
     Binding {
       name: name.into(),
       annotation: std::option::Option::Some(annotation),
+      audit_only: false,
     }
   }
 
@@ -64,6 +68,19 @@ impl Binding {
     Binding {
       name: name.into(),
       annotation: std::option::Option::None,
+      audit_only: false,
+    }
+  }
+
+  /// Retains the marker's spelling for a binding inferred in shipped TypeScript.
+  pub(crate) fn inferred(
+    name: impl std::convert::Into<crate::domain::js_literal::name::Name>,
+    annotation: std::option::Option<crate::domain::ts_module::types::TsType>,
+  ) -> Binding {
+    Binding {
+      name: name.into(),
+      audit_only: annotation.is_some(),
+      annotation,
     }
   }
 }
@@ -74,8 +91,15 @@ impl<V: crate::domain::ts_module::vocabulary::Vocabulary> Binding<V> {
     &self.name
   }
 
-  /// The type annotation, if any.
+  /// The annotation printed in shipped TypeScript.
   pub fn annotation(&self) -> std::option::Option<&crate::domain::ts_module::types::TsType<V>> {
+    self.annotation.as_ref().filter(|_| !self.audit_only)
+  }
+
+  /// Includes the derived type of an inferred binding.
+  pub(crate) fn audit_annotation(
+    &self,
+  ) -> std::option::Option<&crate::domain::ts_module::types::TsType<V>> {
     self.annotation.as_ref()
   }
 }

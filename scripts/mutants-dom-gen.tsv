@@ -437,7 +437,7 @@ DG427-a-generic-is-not-set-apart	dom-gen/src/build_lib_tables.rs	if needs_argume
 DG428-classes-and-types-are-swapped	dom-gen/src/build_lib_tables.rs	} else if is_class {	} else if !is_class {	1	-
 DG429-hand-names-are-read-as-variants	dom-gen/src/generated_files.rs	.map(|interface| interface.text.clone())	.map(|interface| interface.variant.clone())	1	-
 DG430-the-class-file-holds-the-types	dom-gen/src/generated_files.rs	&tables.classes,	&tables.types,	1	-
-DG431-the-type-file-has-is-node	dom-gen/src/generated_files.rs	LIB_TYPE_DOC, &tables.types, true, false)	LIB_TYPE_DOC, &tables.types, true, true)	1	-
+DG431-the-type-file-has-is-node	dom-gen/src/generated_files.rs	        true,	        false,	4	-
 DG432-the-generic-file-holds-the-types	dom-gen/src/generated_files.rs	&tables.generics,	&tables.types,	1	-
 DG433-the-width-is-101	dom-gen/src/render_lib_enum.rs	const WIDTH: usize = 100;	const WIDTH: usize = 101;	1	-
 DG434-an-or-arm-of-100-columns-splits	dom-gen/src/render_lib_enum.rs	if line.len() <= WIDTH {	if line.len() < WIDTH {	1	-
@@ -594,8 +594,8 @@ DG585-many-areas-run-together	dom-gen/src/render_cfg.rs	features.join(", ")	feat
 DG586-a-member-is-never-gated	dom-gen/src/render_member_trait.rs	let cfg = crate::render_cfg::render_cfg(areas);	let cfg = std::string::String::new();	1	-
 DG587-a-declarations-cfg-precedes-its-doc	dom-gen/src/render_member_trait.rs	"{}{cfg}{};\n",	"{cfg}{}{};\n",	1	-
 DG588-a-definition-is-ungated	dom-gen/src/render_member_trait.rs	"{cfg}{} {{\n{}\n}}\n",	"{} {{\n{}\n}}\n",	1	-
-DG589-the-trait-is-unsealed	dom-gen/src/render_member_trait.rs	pub trait {name}<'s>: crate::rust::member_seal::MemberSeal {{	pub trait {name}<'s> {{	1	-
-DG590-the-blanket-extends-the-lib-name	dom-gen/src/render_member_trait.rs	impl<'s, I: crate::rust::extends::Extends<{owner}>>	impl<'s, I: crate::rust::extends::Extends<{lib}>>	1	-
+DG589-the-trait-is-unsealed	dom-gen/src/render_member_trait.rs	pub trait {name}<'s{bounded}>: crate::rust::member_seal::MemberSeal {{	pub trait {name}<'s{bounded}> {{	1	-
+DG590-the-blanket-extends-the-lib-name	dom-gen/src/render_member_trait.rs	impl<'s{bounded}, I: crate::rust::extends::Extends<{owner}>>	impl<'s{bounded}, I: crate::rust::extends::Extends<{lib}>>	1	-
 DG591-no-member-is-an-empty-impl	dom-gen/src/render_shared_members.rs	if members.is_empty() {	if false {	1	-
 DG592-the-owners-run-together	dom-gen/src/render_shared_members.rs	owners.join(" and ")	owners.join(", ")	1	-
 DG593-an-owner-is-unquoted	dom-gen/src/render_shared_members.rs	.map(|owner| std::format!("`{owner}`"))	.map(|owner| owner.clone())	1	-
@@ -979,7 +979,7 @@ DG1005-a-born-dictionarys-builder-is-in-the-views	dom-gen/src/member_files.rs	if
 DG1006-a-class-read-view-keeps-an-array	dom-gen/src/member_files.rs	.filter(|(member, _)| member.before_arrays(&born_paths))	.filter(|_| true)	1	-
 DG1007-a-global-view-keeps-an-array	dom-gen/src/member_files.rs	.filter(|(member, _)| member.before_arrays(&born_paths))	.filter(|_| true)	2	-
 DG1008-a-hand-files-lines-read-every-item	dom-gen/src/member_files.rs	let (items, all) = (early, items);	let (items, all) = (items.clone(), items);	1	-
-DG1009-a-hand-files-array-line-reads-the-early-items	dom-gen/src/member_files.rs	crate::array_line::array_line(&all, &born_paths, false)	crate::array_line::array_line(&items, &born_paths, false)	1	-
+DG1009-a-hand-files-array-line-reads-the-early-items	dom-gen/src/member_files.rs	crate::array_line::array_line(&before_collections, &born_paths, false)	crate::array_line::array_line(&items, &born_paths, false)	1	-
 DG1010-a-born-dictionary-is-not-new-with-arrays	dom-gen/src/area_files.rs	} else if born.contains(*name) {	} else if false {	1	-
 DG1011-the-placement-before-arrays-places-the-born	dom-gen/src/area_files.rs	&placeable.difference(&born).cloned().collect(),	&placeable,	1	-
 DG1012-a-move-by-arrays-counts-for-literal-enums	dom-gen/src/area_files.rs	.filter(|name| before_areas.get(*name) != literal_areas.get(*name))	.filter(|_| true)	1	-
@@ -990,7 +990,7 @@ DG1016-a-files-literal-enums-line-reads-every-widening	dom-gen/src/area_files.rs
 DG1017-widened-before-reads-every-item	dom-gen/src/area_files.rs	    &code.before_arrays,	    &code.items,	1	-
 DG1018-an-area-modules-earlier-lines-read-every-name	dom-gen/src/area_files.rs	let listing: std::string::String = early_names	let listing: std::string::String = names	1	-
 DG1019-an-area-module-is-reshaped-by-any-module	dom-gen/src/area_files.rs	.filter(|name| placeable.contains(*name))	.filter(|_| true)	1	-
-DG1020-an-area-modules-later-lines-read-every-item	dom-gen/src/area_files.rs	let (eponym_whole, eponym_earlier, eponym_prior, eponym_items) = eponym	let (eponym_items, eponym_earlier, eponym_prior, eponym_whole) = eponym	1	-
+DG1020-an-area-modules-later-lines-read-every-item	dom-gen/src/area_files.rs	(eponym_whole, eponym_earlier, eponym_prior, eponym_items, eponym_before_collections)	(eponym_items, eponym_earlier, eponym_prior, eponym_whole, eponym_before_collections)	1	-
 DG1021-a-moved-literal-type-gets-no-arrays-line	dom-gen/src/area_files.rs	paths.get(*name).map(std::string::String::as_str).unwrap_or_default(),	"",	1	-
 DG1022-a-literal-doc-drops-its-later-lines	dom-gen/src/render_literal_enum_doc.rs	generated.\n{later}\n"	generated.\n\n"	1	-
 DG1023-the-sink-check-reads-every-entry	dom-gen/src/html_sink_members.rs	.filter(|entry| entry.reason.starts_with("an HTML sink"))	.filter(|_| true)	1	-
@@ -1051,8 +1051,8 @@ DG1072-boolean-pair-drops-third-arm	dom-gen/src/map_type.rs	crate::lib_type::Lib
 DG1073-number-pair-admits-unknown	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	_,	1	-
 DG1074-boolean-pair-admits-unknown	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	_,	2	-
 DG1075-all-owners-claim-primitive-unions	dom-gen/src/area_files.rs	text.contains("crate::rust::string_or_boolean::")	true	1	-
-DG1076-owner-loses-union-date	dom-gen/src/area_files.rs	+ primitive_union_line(&all) +	+ "" +	1	-
-DG1077-area-loses-union-date	dom-gen/src/area_files.rs	+ primitive_union_line(eponym_whole)	+ ""	1	-
+DG1076-owner-loses-union-date	dom-gen/src/area_files.rs	+ primitive_union_line(&before_collections) +	+ "" +	1	-
+DG1077-area-loses-union-date	dom-gen/src/area_files.rs	+ primitive_union_line(eponym_before_collections)	+ ""	1	-
 DG1078-prelude-loses-union-date	dom-gen/src/render_prelude.rs	the new mixed primitive member traits, re-exported.	the earlier member traits, re-exported.	1	-
 DG1079-alias-arms-stay-opaque	dom-gen/src/map_type.rs	let ty = &expanded;	let _ = &expanded;	1	-
 DG1080-generic-reference-ignores-arguments	dom-gen/src/expand_union.rs	if arguments.is_empty()	if true	1	-
@@ -1073,9 +1073,9 @@ DG1094-boolean-union-takes-number	dom-gen/src/map_type.rs	crate::lib_type::LibTy
 DG1095-css-union-takes-string	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	2	-
 DG1096-omit-dictionary-evidence	dom-gen/src/area_files.rs	&& crate::boolean_dictionary::boolean_dictionary(name)	&& false	1	-
 DG1097-dictionary-heirs-lose-injection	dom-gen/src/area_files.rs	impl<T: crate::rust::extends::Extends<{rust}>> crate::rust::extends::Extends<crate::rust::value_or_boolean::ValueOrBoolean<{rust}>> for T	impl crate::rust::extends::Extends<crate::rust::value_or_boolean::ValueOrBoolean<{rust}>> for {rust}	1	-
-DG1098-owner-misses-named-union-history	dom-gen/src/area_files.rs	+ crate::named_union_line::named_union_line(&all) +	+ "" +	1	-
-DG1099-area-misses-named-union-history	dom-gen/src/area_files.rs	+ crate::named_union_line::named_union_line(eponym_whole)	+ ""	1	-
-DG1100-hand-member-misses-union-history	dom-gen/src/member_files.rs	+ crate::named_union_line::named_union_line(&all)	+ ""	1	-
+DG1098-owner-misses-named-union-history	dom-gen/src/area_files.rs	+ crate::named_union_line::named_union_line(&before_collections) +	+ "" +	1	-
+DG1099-area-misses-named-union-history	dom-gen/src/area_files.rs	+ crate::named_union_line::named_union_line(eponym_before_collections)	+ ""	1	-
+DG1100-hand-member-misses-union-history	dom-gen/src/member_files.rs	+ crate::named_union_line::named_union_line(&before_collections)	+ ""	1	-
 DG1101-unrelated-owner-claims-named-unions	dom-gen/src/named_union_line.rs	if text.contains("crate::rust::value_or_boolean::ValueOrBoolean<")	if true	1	-
 DG1102-css-owner-loses-history	dom-gen/src/named_union_line.rs	|| text.contains("crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue")	|| false	1	-
 DG1103-new-css-trait-claims-earlier-members	dom-gen/src/generated_member.rs	&& crate::named_union_line::named_union_line(&self.signature()).is_empty()	&& true	1	-
@@ -1106,8 +1106,8 @@ DG1124-wrong-marker	dom-gen/src/map_type.rs	primitive("string_or_url", "StringOr
 DG1125-number-history	dom-gen/src/area_files.rs	|| text.contains("crate::rust::string_or_number::")	|| false	1	-
 DG1126-boolean-history	dom-gen/src/area_files.rs	if text.contains("crate::rust::string_or_boolean::")	if false	1	-
 DG1127-spurious-url-history	dom-gen/src/area_files.rs	if text.contains("crate::rust::string_or_url::StringOrUrl")	if true	1	-
-DG1128-ordinary-owner-history	dom-gen/src/area_files.rs	+ url_union_line(&all) +	+ "" +	1	-
-DG1129-area-owner-history	dom-gen/src/area_files.rs	+ url_union_line(eponym_whole)	+ ""	1	-
+DG1128-ordinary-owner-history	dom-gen/src/area_files.rs	+ url_union_line(&before_collections) +	+ "" +	1	-
+DG1129-area-owner-history	dom-gen/src/area_files.rs	+ url_union_line(eponym_before_collections)	+ ""	1	-
 DG1130-missing-url-edge	dom-gen/src/area_files.rs	else if *name == "URL"	else if false	1	-
 DG1131-wrong-url-edge	dom-gen/src/area_files.rs	Extends<crate::rust::string_or_url::StringOrUrl> for {rust}	Extends<crate::rust::string_or_url::StringOrUrl> for crate::rust::ts_number::TsNumber	1	-
 DG1132-history-push-exclusion	dom-gen/exclusions.toml	member = "pushState"	member = "back"	1	-
@@ -1115,3 +1115,58 @@ DG1133-history-replace-exclusion	dom-gen/exclusions.toml	member = "replaceState"
 DG1134-precommit-exclusion	dom-gen/exclusions.toml	member = "redirect"	member = "addHandler"	1	-
 DG1135-protocol-exclusion	dom-gen/exclusions.toml	member = "registerProtocolHandler"	member = "registerHandler"	1	-
 DG1136-response-exclusion	dom-gen/exclusions.toml	member = "redirect"	member = "error"	2	-
+# --- TW-7 collections: checked model, generated members and their history.
+DG1137-wrong-base	dom-gen/src/collection.rs	("Element", "HTMLCollectionBase")	("Element", "HTMLCollection")	1	-
+DG1138-head-arity	dom-gen/src/collection.rs	let [parameter] =	let [parameter, ..] =	1	-
+DG1139-multiple-parents	dom-gen/src/collection.rs	let [parent] =	let [parent, ..] =	1	-
+DG1140-head-class	dom-gen/src/collection.rs	interface.class != crate::interface_class::InterfaceClass::Other	false	1	-
+DG1141-allow-default	dom-gen/src/collection.rs	|| parameter.default.is_some()	|| false	1	-
+DG1142-head-bound	dom-gen/src/collection.rs	name == bound && arguments.is_empty()	arguments.is_empty()	1	-
+DG1143-allow-applied-bound	dom-gen/src/collection.rs	name == bound && arguments.is_empty()	name == bound	1	-
+DG1144-allow-other-base	dom-gen/src/collection.rs	|| parent.name != base	|| false	1	-
+DG1145-allow-applied-base	dom-gen/src/collection.rs	|| !parent.arguments.is_empty()	|| false	1	-
+DG1146-omit-marker	dom-gen/src/generic_marker_names.rs	.map(|interface| interface.name.clone())	.skip(1).map(|interface| interface.name.clone())	1	-
+DG1147-element-arity	dom-gen/src/map_collection.rs	  ] = arguments	    ..] = arguments	1	-
+DG1148-nested-element	dom-gen/src/map_collection.rs	if !arguments.is_empty()	if false	1	-
+DG1149-omit-self-bound	dom-gen/src/map_collection.rs	|| element == collection.bound	|| false	1	-
+DG1150-omit-ancestors	dom-gen/src/map_collection.rs	ancestor == collection.bound	ancestor == ""	1	-
+DG1151-lose-local-param	dom-gen/src/map_collection.rs	element == collection.parameter && path == element	false	1	-
+DG1152-html-admit-type-only	dom-gen/src/map_collection.rs	&& !dom.constructors.contains_key(element)	&& false	1	-
+DG1153-wrong-core-area	dom-gen/src/map_collection.rs	String::from("core")	String::from("html")	1	-
+DG1154-lose-element-area	dom-gen/src/map_collection.rs	      .cloned()	      .take(0).cloned()	1	-
+DG1155-nullable-marker	dom-gen/src/map_collection.rs	    nullable: false,	    nullable: true,	1	-
+DG1156-skip-mapping	dom-gen/src/map_type.rs	crate::map_collection::map_collection(dom, places, name, arguments)	None	1	-
+DG1157-wrong-item	dom-gen/src/render_generic_marker.rs	&& dom == "item"	&& dom == "never"	1	-
+DG1158-wrong-param-scope	dom-gen/src/render_generic_marker.rs	local.insert(parameter.to_owned(),	local.insert(name.to_owned(),	1	-
+DG1159-lose-inherent	dom-gen/src/render_generic_marker.rs	base.rust() == member.rust()	base.rust() == "never"	1	-
+DG1160-wrong-marker-head	dom-gen/src/render_generic_marker.rs	lib_generic::LibGeneric::{rust}	lib_generic::LibGeneric::MessageEventTarget	1	-
+DG1161-wrong-base-edge	dom-gen/src/render_generic_marker.rs	Extends<{base}> for {marker}	Extends<{parameter}> for {marker}	1	-
+DG1162-wrong-resolution	dom-gen/src/render_generic_marker.rs	type Value = Self;	type Value = {parameter};	1	-
+DG1163-missing-noncallable	dom-gen/src/render_generic_marker.rs	impl<{bounded}> crate::rust::non_callable::NonCallable for {marker} {{}}	// collection resolution proof omitted	1	-
+DG1164-marker-seal	dom-gen/src/render_generic_marker.rs	impl<{bounded}> crate::rust::seal::Seal for {marker} {{}}	// seal omitted	1	-
+DG1165-lose-nonnull	dom-gen/src/render_generic_marker.rs	impl<{bounded}> crate::rust::non_null::NonNull for {marker} {{}}	// non-null proof omitted	1	-
+DG1166-collection-no-bound	dom-gen/src/render_generic_marker.rs	{parameter}: {bound}	{parameter}: crate::rust::ty::Ty	1	-
+DG1167-missing-nodelist-history	dom-gen/src/collection_line.rs	node_list_of::NodeListOf<	node_list_of::Nodes<	1	-
+DG1168-missing-html-history	dom-gen/src/collection_line.rs	html_collection_of::HtmlCollectionOf<	html_collection_of::Elements<	1	-
+DG1169-missing-module-history	dom-gen/src/collection_line.rs	if declares	if false	1	-
+DG1170-include-new-signatures	dom-gen/src/generated_member.rs	collection_line(&self.signature(), false).is_empty()	collection_line("", false).is_empty()	1	-
+DG1171-stale-promise-view	dom-gen/src/generated_member.rs	    self.before_collections()	    true	1	-
+DG1172-stale-array-view	dom-gen/src/generated_member.rs	    self.before_collections()	    true	2	-
+DG1173-unsafe-other-views	dom-gen/src/member_files.rs	if !crate::collection_line::collection_line(text, false).is_empty()	if false	1	-
+DG1174-prelude-head	dom-gen/src/render_prelude.rs	the collection member traits, re-exported.	the old member traits, re-exported.	1	-
+DG1175-missing-prelude-trait	dom-gen/src/member_files.rs	::{module}::{rust}Members	::{module}::{rust}BaseMembers	1	-
+DG1176-eponym-reads-late-arrays	dom-gen/src/area_files.rs	array_line(eponym_before_collections, &array_paths, reshaped)	array_line(eponym_whole, &array_paths, reshaped)	1	-
+DG1177-previous-owner-view	dom-gen/src/area_files.rs	text(code.before_collections.get(*name))	text(code.items.get(*name))	1	-
+DG1178-root-element-fact	dom-gen/src/build_lib_tables.rs	is_element: name == "Element"	is_element: name == "Node"	1	-
+DG1179-derived-element-fact	dom-gen/src/build_lib_tables.rs	|ancestor| ancestor == "Element"	|ancestor| ancestor == "Node"	1	-
+DG1180-generated-element-flag	dom-gen/src/render_lib_enum.rs	|entry| entry.is_element	|entry| entry.is_node	1	-
+DG1181-omit-element-table	dom-gen/src/render_lib_enum.rs	if with_is_element {	if false {	1	-
+DG1182-misread-element-fact	dom-gen/src/read_dom_interface_fn.rs	"is_element" => tables	"is_mixin" => tables	1	-
+DG1183-wrong-hand-bound	dom-gen/src/check_dom_interfaces.rs	interface.text == "Element"	interface.text == "Node"	1	-
+DG1184-drop-hand-element-read	dom-gen/src/read_hand_surface.rs	.ok_or_else(|| missing("is_element"))	.or(Some(false)).ok_or_else(|| missing("is_element"))	1	-
+DG1185-wrong-element-variant	dom-gen/src/read_hand_surface.rs	              .get(&variant)	              .get("Element")	1	-
+DG1186-wrong-collection-area	dom-gen/src/area_files.rs	if placed.remove(name).as_deref() != Some("core")	if placed.remove(name).is_none()	1	-
+DG1187-owner-reads-late-arrays	dom-gen/src/area_files.rs	array_line(&before_collections, &array_paths, false)	array_line(&all, &array_paths, false)	1	-
+DG1188-omit-module-declaration	dom-gen/src/area_files.rs	pub mod {file};	// mod {file};	1	-
+DG1189-generic-trait-loses-element	dom-gen/src/render_member_trait.rs	{name}<'s{argument}> for	{name}<'s> for	1	-
+DG1190-inherent-loses-bound	dom-gen/src/render_shared_members.rs	impl<'s{bounded}> crate::rust::ex::Ex	impl<'s> crate::rust::ex::Ex	1	-

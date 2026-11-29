@@ -9,6 +9,7 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
 
 /// The DOM's `HTMLTextAreaElement`.
 #[derive(Debug)]
@@ -181,6 +182,18 @@ pub trait HtmlTextAreaElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<
       's,
       crate::rust::nullable::Nullable<crate::rust::dom::html::html_form_element::HtmlFormElement>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.labels` (lib.dom.d.ts line 21400).
+  fn labels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::node_list_of::NodeListOf<
+        crate::rust::dom::html::html_label_element::HtmlLabelElement,
+      >,
     >,
     crate::error::build_error::BuildError,
   >;
@@ -565,6 +578,19 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("form")
+  }
+  fn labels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::node_list_of::NodeListOf<
+        crate::rust::dom::html::html_label_element::HtmlLabelElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("labels")
   }
   fn max_length(
     &self,

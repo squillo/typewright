@@ -2,9 +2,9 @@
 //!
 //! The JavaScript is the type-erased projection of the typed TypeScript program, compiled by the Rust
 //! compiler in-process with no Node in any build (Scott's R-Q, scoped by F4; PRD-875 plan D4). The
-//! model admits erasable syntax only, so the compile is the one printer run twice over the same value:
-//! once in the TypeScript projection (for review and the QA type verdict) and once in the JavaScript
-//! projection (what runs). The two differ exactly by the erasable slots (a binding's annotation, an
+//! model admits erasable syntax only, so the compile is the one printer run three times over the same value:
+//! for shipped TypeScript, runnable JavaScript and audit TypeScript with spellable derived types.
+//! The shipped TypeScript and JavaScript differ exactly by the erasable slots (a binding's annotation, an
 //! arrow's return annotation), and the JavaScript equals the TypeScript of the same program written
 //! without them. The unit tests below prove that on a small module and prove determinism, the kind
 //! carried and that no HTML script-data hazard or raw U+2028/U+2029 survives into either projection;
@@ -35,9 +35,9 @@
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `compile_native` compiles a module in any vocabulary, `V` inferred from the module, so every caller compiles unchanged; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): print the QA text from the same module.
 
-/// Compiles `module` to its artifact: its kind, its TypeScript projection and its JavaScript
-/// projection, both printed by the one printer from the same typed value.
+/// Compiles `module` to its artifact: its kind and three projections printed from the same typed value.
 ///
 /// ```
 /// let ready = typewright::domain::js_literal::js_ident::JsIdent::new("ready")?;
@@ -76,6 +76,10 @@ pub fn compile_native<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       crate::domain::ts_module::projection::Projection::JavaScript,
     ),
   )
+  .with_audit_ts(crate::domain::ts_module::printer::print_module(
+    module,
+    crate::domain::ts_module::projection::Projection::AuditTypeScript,
+  ))
 }
 
 #[cfg(test)]

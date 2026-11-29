@@ -2,7 +2,7 @@
 //!
 //! A fixture that builds a `TsModule` calls `emit`, which compiles it and writes its TypeScript and
 //! JavaScript projections side by side under `CARGO_TARGET_TMPDIR/typewright-corpus/` as
-//! `<name>.<kind>.ts` and `<name>.<kind>.js` (`<kind>` is `classic` or `module`), plus
+//! `<name>.<kind>.ts`, `<name>.<kind>.audit.ts` and `<name>.<kind>.js` (`<kind>` is `classic` or `module`), plus
 //! `<name>.<kind>.digest`: the structural digest of the MODEL (`digest`), one line per projection, that the
 //! oracle compares with its own digest of oxc's parse of the printed text. The `.ts` and `.js` files are
 //! the generator's own bytes, unmodified: a verifier reads them and trusts nothing else about the
@@ -23,6 +23,7 @@
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `emit` writes a `.shipped` marker beside every pair, holding `PUBLISH_GLOBAL`: the one spelling, passed to the oracle as data.
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6): `emit` removes an earlier `.environment` marker of the same name, so a pair written with no environment never keeps a label (`environment.rs` writes the label).
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): declared once by `tests/suite/main.rs` (the doc says so); no code changes.
+//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): emit the audit sibling under the same stem.
 
 pub mod digest;
 
@@ -62,6 +63,7 @@ pub fn emit(
   let digests = directory.join([stem.as_str(), ".digest"].concat());
   std::fs::write(&typescript, artifact.ts())?;
   std::fs::write(&javascript, artifact.js())?;
+  std::fs::write(typescript.with_extension("audit.ts"), artifact.audit_ts())?;
   std::fs::write(
     &digests,
     std::format!(

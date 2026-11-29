@@ -1,0 +1,24 @@
+error[E0277]: the trait bound `InWorker: Has<typewright::rust::dom::Dom>` is not satisfied
+  --> tests/ui/dom/collection_read_in_a_worker.rs:12:84
+   |
+12 |       let wide = typewright::rust::dom::core::document::DocumentMembers::forms(&*b.document())?;
+   |                                                                                    ^^^^^^^^ the trait `Has<typewright::rust::dom::Dom>` is not implemented for `InWorker`
+   |
+help: the following other types implement trait `Has<C>`
+  --> src/rust/in_page.rs
+   |
+   | impl crate::rust::has::Has<crate::rust::dom::Dom> for InPage {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `InPage`
+   |
+  ::: src/rust/in_content_script.rs
+   |
+   | impl crate::rust::has::Has<crate::rust::dom::Dom> for InContentScript {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `InContentScript`
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::document`
+  --> src/rust/block.rs
+   |
+   |   pub fn document(&self) -> crate::rust::var::Var<'s, crate::rust::document::Document>
+   |          -------- required by a bound in this associated function
+   |   where
+   |     At: crate::rust::has::Has<crate::rust::dom::Dom>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::document`

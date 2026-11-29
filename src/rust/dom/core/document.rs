@@ -14,6 +14,7 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): its members keyed by a tag (`TagIn` for one map, `TagKey` for a lookup), generated.
+//! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::document::Document
@@ -190,6 +191,32 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.embeds` (lib.dom.d.ts line 12692).
+  #[cfg(feature = "dom-html")]
+  fn embeds(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_embed_element::HtmlEmbedElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.forms` (lib.dom.d.ts line 12705).
+  #[cfg(feature = "dom-html")]
+  fn forms(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_form_element::HtmlFormElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.fragmentDirective` (lib.dom.d.ts line 12711).
   #[cfg(feature = "dom-window")]
   fn fragment_directive(
@@ -218,6 +245,19 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.images` (lib.dom.d.ts line 12742).
+  #[cfg(feature = "dom-html")]
+  fn images(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_image_element::HtmlImageElement,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.implementation` (lib.dom.d.ts line 12748).
@@ -405,6 +445,19 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   >;
+  /// `self.plugins` (lib.dom.d.ts line 12805).
+  #[cfg(feature = "dom-html")]
+  fn plugins(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_embed_element::HtmlEmbedElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.readyState` (lib.dom.d.ts line 12811).
   fn ready_state(
     &self,
@@ -417,6 +470,19 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.scripts` (lib.dom.d.ts line 12830).
+  #[cfg(feature = "dom-html")]
+  fn scripts(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_script_element::HtmlScriptElement,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.scrollingElement` (lib.dom.d.ts line 12836).
@@ -635,6 +701,32 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
+  /// `self.getElementsByClassName(class_names)` (lib.dom.d.ts line 13086).
+  fn get_elements_by_class_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    class_names: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<crate::rust::element::Element>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getElementsByName(element_name)` (lib.dom.d.ts line 13092).
+  fn get_elements_by_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    element_name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::node_list_of::NodeListOf<crate::rust::html_element::HtmlElement>,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getSelection()` (lib.dom.d.ts line 13118).
   fn get_selection(
     &self,
@@ -826,6 +918,34 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.read_member("documentURI")
   }
+  #[cfg(feature = "dom-html")]
+  fn embeds(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_embed_element::HtmlEmbedElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("embeds")
+  }
+  #[cfg(feature = "dom-html")]
+  fn forms(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_form_element::HtmlFormElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("forms")
+  }
   #[cfg(feature = "dom-window")]
   fn fragment_directive(
     &self,
@@ -859,6 +979,20 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
     crate::error::build_error::BuildError,
   > {
     self.read_member("hidden")
+  }
+  #[cfg(feature = "dom-html")]
+  fn images(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_image_element::HtmlImageElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("images")
   }
   fn implementation(
     &self,
@@ -1061,6 +1195,20 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
   > {
     self.read_member("pictureInPictureEnabled")
   }
+  #[cfg(feature = "dom-html")]
+  fn plugins(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_embed_element::HtmlEmbedElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("plugins")
+  }
   fn ready_state(
     &self,
   ) -> std::result::Result<
@@ -1076,6 +1224,20 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
     crate::error::build_error::BuildError,
   > {
     self.read_member("referrer")
+  }
+  #[cfg(feature = "dom-html")]
+  fn scripts(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_script_element::HtmlScriptElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("scripts")
   }
   fn scrolling_element(
     &self,
@@ -1364,6 +1526,42 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
       "getElementById",
       std::vec![element_id.expr().clone()],
       element_id.refs(),
+    )
+  }
+  fn get_elements_by_class_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    class_names: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<crate::rust::element::Element>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getElementsByClassName",
+      std::vec![class_names.expr().clone()],
+      class_names.refs(),
+    )
+  }
+  fn get_elements_by_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    element_name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::node_list_of::NodeListOf<crate::rust::html_element::HtmlElement>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getElementsByName",
+      std::vec![element_name.expr().clone()],
+      element_name.refs(),
     )
   }
   fn get_selection(

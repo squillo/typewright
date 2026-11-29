@@ -267,7 +267,7 @@ X263-the-digest-word-for-a-spread	tests/corpus/digest.rs	out.push_str("(spread "
 X264-the-unknown-marker-has-no-spelling	src/rust/unknown.rs	std::option::Option::Some(crate::domain::ts_module::types::TsType::Unknown)	std::option::Option::None	1	-
 X265-the-digest-word-for-a-type-name-is-dom	tests/corpus/digest.rs	std::format!("(ty name {})", interface.text())	std::format!("(ty dom {})", interface.text())	1	-
 X266-a-named-type-prints-nothing	src/domain/ts_module/type_printer.rs	TsType::Named(name) => writer.ident(name.ident()),	TsType::Named(name) => (),	1	-
-X267-a-generic-prints-its-arguments-reversed	src/domain/ts_module/type_printer.rs	generic.arguments().iter().enumerate()	generic.arguments().iter().rev().enumerate()	1	-
+X267-a-generic-prints-its-arguments-reversed	src/domain/ts_module/type_printer.rs	arguments.iter().enumerate()	arguments.iter().rev().enumerate()	1	-
 X268-a-generic-prints-no-name	src/domain/ts_module/type_printer.rs	writer.ident(generic.name().ident());	();	1	-
 X269-array-is-a-type-name	src/domain/ts_module/type_name.rs	"Array",	"Arrays",	1	-
 X270-a-dom-spelling-is-a-type-name	src/domain/ts_module/type_name.rs	match dom || RESERVED.contains(&text)	match RESERVED.contains(&text)	1	-
@@ -352,7 +352,7 @@ X348-the-global-block-in-every-module	src/domain/ts_module/module_item_printer.r
 X349-the-prelude-before-the-imports	src/domain/ts_module/module_item_printer.rs	    .count();	    .count() * 0;	1	-
 X350-the-iife-declares-a-global-block	src/domain/ts_module/printer.rs	          false,	          true,	1	-
 X351-markup-sinks-alone-get-no-script	src/domain/svelte/print_component.rs	component.script.is_empty() && served == 0 {	component.script.is_empty() {	1	-
-X352-the-module-script-in-javascript	src/domain/svelte/print_component.rs	&& projection == crate::domain::ts_module::projection::Projection::TypeScript	&& projection != crate::domain::ts_module::projection::Projection::TypeScript	1	-
+X352-the-module-script-in-javascript	src/domain/svelte/print_component.rs	with_prelude.get() && projection.prints_types()	with_prelude.get() && !projection.prints_types()	1	-
 X353-every-component-gets-a-module-script	src/domain/svelte/print_component.rs	with_prelude.set(prelude);	with_prelude.set(true);	1	-
 X354-markup-sinks-are-not-served	src/domain/svelte/print_component.rs	*served += writer.sinks_printed();	*served += 0;	1	-
 X355-markup-has-no-wrapper-in-scope	src/domain/svelte/print_component.rs	writer.declare_wrapper();	writer.sinks_printed();	1	-
@@ -1029,3 +1029,35 @@ X1014-readonly-cast-as-mutable	src/rust/array_of.rs	A::ts_type().ok_or_else	<cra
 X1015-annotation-string	src/rust/string_or_url.rs	crate::domain::ts_module::types::TsType::String,	crate::domain::ts_module::types::TsType::Number,	1	-
 X1016-annotation-url	src/rust/string_or_url.rs	<crate::rust::dom::net::url::Url as crate::rust::ty::Ty>	<crate::rust::ts_boolean::TsBoolean as crate::rust::ty::Ty>	1	-
 X1017-nullable-string-enters-required-union	src/rust/string_or_url.rs	impl<T: crate::rust::extends::Extends<crate::rust::ts_string::TsString>>	impl<T: crate::rust::assignable::Assignable<crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>>	1	-
+# --- TW-7 collections: checked model, generated members and their history.
+X1018-reject-known-head	src/domain/ts_module/dom_generic.rs	if !matches!	if matches!	1	-
+X1019-accept-extra-arguments	src/domain/ts_module/dom_generic.rs	let [element] = arguments.as_slice()	let [element, ..] = arguments.as_slice()	1	-
+X1020-wrong-arity-report	src/domain/ts_module/dom_generic.rs	count: arguments.len()	count: 1	1	-
+X1021-wrong-class-canonicality	src/domain/ts_module/dom_generic.rs	if class.is_node()	if !class.is_node()	1	-
+X1022-reverse-type-only-node-bound	src/domain/ts_module/dom_generic.rs	if node.is_node()	if !node.is_node()	1	-
+X1023-accept-non-element-node	src/domain/ts_module/dom_generic.rs	if class.is_element()	if class.is_node()	1	-
+X1024-lose-bound-refusal	src/domain/ts_module/dom_generic.rs	_ => Err(crate::error::print_error::PrintError::DomArgumentBound	_ => Err(crate::error::print_error::PrintError::UnmodelledDomGeneric	1	-
+X1025-drop-checked-arguments	src/domain/ts_module/dom_generic.rs	    &self.arguments	    &[]	1	-
+X1026-fold-wrong-head	src/domain/ts_module/types.rs	LibGeneric::NodeListOf, [Self::Dom(class)]	LibGeneric::HtmlCollectionOf, [Self::Dom(class)]	1	-
+X1027-wrong-folded-class	src/domain/ts_module/types.rs	NodeInterface::new(*class)	NodeInterface::new(crate::domain::ts_module::dom_interface::DomInterface::Element)	1	-
+X1028-wrong-page-spelling	src/domain/ts_module/page.rs	    name.text()	    "NodeListOf"	1	-
+X1029-omit-head	src/domain/ts_module/type_printer.rs	writer.fixed(V::lib_generic_text(generic.name()));	writer.fixed("");	1	-
+X1030-omit-element	src/domain/ts_module/type_printer.rs	print_arguments(writer, generic.arguments());	print_arguments::<V>(writer, &[]);	2	-
+X1031-admit-worker	src/domain/environment/audit.rs	host_type(environment, V::lib_generic_text(of.name()), false)	host_type(environment, V::lib_generic_text(of.name()), true)	1	-
+X1032-worker-reports-element	src/domain/environment/audit.rs	host_type(environment, V::lib_generic_text(of.name()), false)	host_type(environment, "Element", false)	1	-
+X1033-class-table-uses-node	src/domain/ts_module/dom_interface.rs	LibClass::is_element(class)	LibClass::is_node(class)	1	-
+# --- Audit TypeScript: derived slots, artifact bytes and independent corpus checks.
+X1034-audit-erases-all-types	src/domain/ts_module/projection.rs	Projection::AuditTypeScript => true	Projection::AuditTypeScript => false	1	-
+X1035-inferred-const-loses-marker	src/rust/block.rs	Binding::inferred(ident.clone(), T::ts_type())	Binding::inferred(ident.clone(), None)	1	-
+X1036-ship-inferred-annotation	src/domain/ts_module/binding.rs	audit_only: annotation.is_some()	audit_only: false	1	-
+X1037-hide-explicit-annotation	src/domain/ts_module/binding.rs	annotation: std::option::Option::Some(annotation),	annotation: std::option::Option::None,	1	-
+X1038-ignore-binding-policy	src/domain/ts_module/binding.rs	self.annotation.as_ref().filter(|_| !self.audit_only)	self.annotation.as_ref()	1	-
+X1039-audit-reads-shipped-slot	src/domain/ts_module/binding_printer.rs	binding.audit_annotation()	binding.annotation()	1	-
+X1040-audit-reads-shipped-accessor	src/domain/ts_module/binding.rs	self.annotation.as_ref()	self.annotation()	2	-
+X1041-compile-wrong-projection	src/domain/compile_native.rs	Projection::AuditTypeScript,	Projection::TypeScript,	1	-
+X1042-discard-distinct-audit	src/domain/artifact/script_artifact.rs	(audit != self.ts).then_some(audit)	(audit == self.ts).then_some(audit)	1	-
+X1043-fallback-to-javascript	src/domain/artifact/script_artifact.rs	self.audit_ts.as_deref().unwrap_or(&self.ts)	self.audit_ts.as_deref().unwrap_or(&self.js)	1	-
+X1044-write-shipped-in-audit	tests/corpus/mod.rs	typescript.with_extension("audit.ts"), artifact.audit_ts()	typescript.with_extension("audit.ts"), artifact.ts()	1	-
+X1045-wrong-audit-suffix	tests/corpus/mod.rs	typescript.with_extension("audit.ts")	typescript.with_extension("audited.ts")	1	-
+X1046-audit-module-tag-missing	src/domain/svelte/print_component.rs	with_prelude.get() && projection.prints_types()	with_prelude.get() && projection == crate::domain::ts_module::projection::Projection::TypeScript	1	-
+X1047-audit-instance-tag-missing	src/domain/svelte/print_component.rs	out.push_str(if projection.prints_types()	out.push_str(if projection == crate::domain::ts_module::projection::Projection::TypeScript	1	-

@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through render member trait.
 
 /// The trait `name` for the lib interface `lib` (marker at `owner`), offering `members`, each with the areas its
 /// `cfg` line names.
@@ -17,7 +18,11 @@ pub fn render_member_trait(
     crate::generated_member::GeneratedMember,
     std::collections::BTreeSet<std::string::String>,
   )],
+  parameter: Option<(&str, &str)>,
 ) -> std::string::String {
+  let (argument, bounded) = parameter
+    .map(|(name, bound)| (std::format!(", {name}"), std::format!(", {name}: {bound}")))
+    .unwrap_or_default();
   let mut declarations = std::string::String::new();
   let mut definitions = std::string::String::new();
   for (member, areas) in members {
@@ -34,7 +39,7 @@ pub fn render_member_trait(
     ));
   }
   std::format!(
-    "\n/// The generated members of `{lib}`, for every value whose type extends it. Call one by its full path\n/// (`{name}::member(&value)`), or bring the trait into scope with the prelude.\npub trait {name}<'s>: crate::rust::member_seal::MemberSeal {{\n{declarations}}}\n\nimpl<'s, I: crate::rust::extends::Extends<{owner}>> {name}<'s> for crate::rust::ex::Ex<'s, I> {{\n{definitions}}}\n"
+    "\n/// The generated members of `{lib}`, for every value whose type extends it. Call one by its full path\n/// (`{name}::member(&value)`), or bring the trait into scope with the prelude.\npub trait {name}<'s{bounded}>: crate::rust::member_seal::MemberSeal {{\n{declarations}}}\n\nimpl<'s{bounded}, I: crate::rust::extends::Extends<{owner}>> {name}<'s{argument}> for crate::rust::ex::Ex<'s, I> {{\n{definitions}}}\n"
   )
 }
 
@@ -64,7 +69,8 @@ mod tests {
         &[
           (read("a", 1), std::collections::BTreeSet::new()),
           (read("b", 2), media)
-        ]
+        ],
+        None
       ),
       "\n/// The generated members of `Node`, for every value whose type extends it. Call one by its full path\n/// (`NodeMembers::member(&value)`), or bring the trait into scope with the prelude.\npub trait NodeMembers<'s>: crate::rust::member_seal::MemberSeal {\n/// `self.a` (lib.dom.d.ts line 1).\nfn a(&self) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError>;\n/// `self.b` (lib.dom.d.ts line 2).\n#[cfg(feature = \"dom-media\")]\nfn b(&self) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError>;\n}\n\nimpl<'s, I: crate::rust::extends::Extends<Node>> NodeMembers<'s> for crate::rust::ex::Ex<'s, I> {\nfn a(&self) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {\nself.read_member(\"a\")\n}\n#[cfg(feature = \"dom-media\")]\nfn b(&self) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {\nself.read_member(\"b\")\n}\n}\n"
     );

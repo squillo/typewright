@@ -61,6 +61,7 @@
 //! - 2026-11-29T17:31:17Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Call zero-, two- and three-argument host functions with their declared types.
 //! - 2026-11-29T17:34:37Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): keep the existing widening-const annotation for an asserted dictionary literal.
 //! - 2026-11-29T17:32:59Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Record a successful load in the current frame.
+//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): keep a spellable inferred const type for QA.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -645,7 +646,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
         crate::domain::ts_module::binding::Binding::typed(ident.clone(), ty)
       }
       std::option::Option::None => {
-        crate::domain::ts_module::binding::Binding::untyped(ident.clone())
+        crate::domain::ts_module::binding::Binding::inferred(ident.clone(), T::ts_type())
       }
     };
     self.push(

@@ -32,6 +32,7 @@
 //! - 2026-11-21T01:12:27Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `TsType::Lib` prints the vocabulary's `lib_type_text` through the writer's closed-table `fixed`, as `Dom` does; no existing byte changes.
 //! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New `TsReadonlyArray<T>`"): `TsType::ReadonlyArrayOf` prints `readonly T[]`, grouping a union, function or readonly-array element; an array of readonly arrays groups its element, `(readonly T[])[]`; `is_readonly_array`, appended last; no existing byte changes.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): print the checked head and reuse the type argument printer.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -151,14 +152,7 @@ pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     }),
     crate::domain::ts_module::types::TsType::Generic(generic) => {
       writer.ident(generic.name().ident());
-      writer.token(crate::domain::ts_module::token::Token::LessThan);
-      for (index, argument) in generic.arguments().iter().enumerate() {
-        if index > 0 {
-          writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
-        }
-        print_type(writer, argument);
-      }
-      writer.token(crate::domain::ts_module::token::Token::GreaterThan);
+      print_arguments(writer, generic.arguments());
     }
     crate::domain::ts_module::types::TsType::ReadonlyArrayOf(element) => {
       // `readonly` reads the array type after it, so its element is grouped where `T[]`'s is, and where it is
@@ -173,7 +167,25 @@ pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       writer.token(crate::domain::ts_module::token::Token::OpenBracket);
       writer.token(crate::domain::ts_module::token::Token::CloseBracket);
     }
+    crate::domain::ts_module::types::TsType::DomOf(generic) => {
+      writer.fixed(V::lib_generic_text(generic.name()));
+      print_arguments(writer, generic.arguments());
+    }
   }
+}
+
+fn print_arguments<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  arguments: &[crate::domain::ts_module::types::TsType<V>],
+) {
+  writer.token(crate::domain::ts_module::token::Token::LessThan);
+  for (index, argument) in arguments.iter().enumerate() {
+    if index > 0 {
+      writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
+    }
+    print_type(writer, argument);
+  }
+  writer.token(crate::domain::ts_module::token::Token::GreaterThan);
 }
 
 /// Writes `ty`, in parentheses when `grouped`.
@@ -587,6 +599,40 @@ mod tests {
     ];
     for (ty, expected) in cases {
       std::assert_eq!(typed(&ty), expected, "{ty:?}");
+    }
+  }
+
+  #[test]
+  fn checked_collections_print_with_the_original_generic_spacing() {
+    // Test: print a type-only node list and an element collection in every array and nullable position.
+    // Justification: only the outer constructor determines grouping and the generic name comes from its vocabulary.
+    type Ty = crate::domain::ts_module::types::TsType;
+    type Head = crate::domain::ts_module::lib_generic::LibGeneric;
+    let children = Ty::dom_of(
+      Head::NodeListOf,
+      vec![Ty::Lib(
+        crate::domain::ts_module::lib_type::LibType::ChildNode,
+      )],
+    )
+    .unwrap();
+    let forms = Ty::dom_of(
+      Head::HtmlCollectionOf,
+      vec![Ty::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::HtmlFormElement,
+      )],
+    )
+    .unwrap();
+    for (ty, text) in [
+      (children, "NodeListOf< ChildNode>"),
+      (forms, "HTMLCollectionOf< HTMLFormElement>"),
+    ] {
+      assert_eq!(typed(&ty), text);
+      assert_eq!(typed(&ty.clone().or_null()), std::format!("{text} | null"));
+      assert_eq!(typed(&Ty::array(ty.clone())), std::format!("{text}[]"));
+      assert_eq!(
+        typed(&Ty::readonly_array(ty)),
+        std::format!("readonly {text}[]")
+      );
     }
   }
 }

@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
 
 /// The DOM's `HTMLTableSectionElement`.
 #[derive(Debug)]
@@ -111,6 +112,18 @@ impl crate::rust::instance_class::InstanceClass for HtmlTableSectionElement {
 /// The generated members of `HTMLTableSectionElement`, for every value whose type extends it. Call one by its full path
 /// (`HtmlTableSectionElementMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait HtmlTableSectionElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.rows` (lib.dom.d.ts line 21274).
+  fn rows(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_table_row_element::HtmlTableRowElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.deleteRow(index)` (lib.dom.d.ts line 21287).
   fn delete_row<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
@@ -136,6 +149,19 @@ impl<
     >,
 > HtmlTableSectionElementMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  fn rows(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_table_row_element::HtmlTableRowElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("rows")
+  }
   fn delete_row<A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
     &self,
     index: &crate::rust::ex::Ex<'s, A0>,

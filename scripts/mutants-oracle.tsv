@@ -303,3 +303,26 @@ O296-computed-value-lost	oracle/src/digest.rs	expr(&property.value, out);	out.pu
 # --- TW-11: typed async arrows, promise adoption and checked Unicode bindings.
 O297-async-value-read-as-sync	oracle/src/digest.rs	if arrow.r#async {	if false {	1	-
 O298-generic-async-arrow-accepted	oracle/src/digest.rs	if arrow.type_parameters.is_none() && arrow.params.rest.is_none()	if arrow.params.rest.is_none()	1	-
+# --- Audit TypeScript: derived slots, artifact bytes and independent corpus checks.
+O299-misclassify-audit	oracle/src/corpus.rs	name.ends_with(".audit.ts")	name.ends_with(".audits.ts")	1	-
+O300-skip-audit	oracle/src/corpus.rs	check_one(path, !audits.is_empty())	check_one(path, false)	1	-
+O301-accept-orphan	oracle/src/corpus.rs	if !typescript.contains(&audit.with_extension("").with_extension("ts"))	if false && !typescript.contains(&audit.with_extension("").with_extension("ts"))	1	-
+O302-read-shipped-for-audit	oracle/src/corpus.rs	let audit_path = typescript.with_extension("audit.ts");	let audit_path = typescript.with_extension("ts");	1	-
+O303-omit-independent-erasure	oracle/src/corpus.rs	check_pair(&audit, &js_text, kind)	check_pair(&ts_text, &js_text, kind)	1	-
+O304-ignore-audit-digest	oracle/src/corpus.rs	digest(&audit).map_err(in_pair)?,	digest(&ts_text).map_err(in_pair)?,	1	-
+O305-include-audit-slots	oracle/src/corpus.rs	crate::digest_mode::DigestMode::WithoutAnnotations,	crate::digest_mode::DigestMode::Full,	1	-
+O306-erase-shipped-digest-slots	oracle/src/digest.rs	program_digest(source, language, kind, crate::digest_mode::DigestMode::Full)	program_digest(source, language, kind, crate::digest_mode::DigestMode::WithoutAnnotations)	1	-
+O307-discard-digest-policy	oracle/src/digest.rs	    mode,	    mode: crate::digest_mode::DigestMode::Full,	1	-
+O308-retain-variable-type	oracle/src/digest.rs	.filter(|_| out.mode == crate::digest_mode::DigestMode::Full);	.filter(|_| true);	1	-
+O309-retain-parameter-type	oracle/src/digest.rs	.filter(|_| out.mode == crate::digest_mode::DigestMode::Full),	.filter(|_| true),	1	-
+O310-retain-return-type	oracle/src/digest.rs	let returns = returns.filter(|_| out.mode == crate::digest_mode::DigestMode::Full);	let returns = returns;	1	-
+O311-retain-field-type	oracle/src/digest.rs	let typed = out.mode == crate::digest_mode::DigestMode::Full;	let typed = true;	1	-
+O312-bypass-model-comparison	oracle/src/check_digest.rs	compare_digests(found, expected, language)	compare_digests(expected.to_owned(), expected, language)	1	-
+O313-keep-type-import	oracle/src/digest.rs	=> !import.import_kind.is_type(),	=> true,	1	-
+O314-keep-type-declaration	oracle/src/digest.rs	declaration => !declaration.is_typescript_syntax(),	_ => true,	1	-
+O315-retain-assertion-in-erasure	oracle/src/digest.rs	if out.mode == crate::digest_mode::DigestMode::Erased =>	if false =>	1	-
+O316-negate-unstripped-literal	oracle/src/digest.rs	unary.argument.get_inner_expression()	&unary.argument	1	-
+O317-erase-with-annotations-only	oracle/src/corpus.rs	crate::digest_mode::DigestMode::Erased,	crate::digest_mode::DigestMode::WithoutAnnotations,	1	-
+O318-bypass-structural-erasure	oracle/src/corpus.rs	compare_digests(erased, &expected, js_language)	compare_digests(expected.clone(), &expected, js_language)	1	-
+O319-read-audit-for-js-digest	oracle/src/corpus.rs	digest(&js_text, js_language, kind)	digest(&audit, language, kind)	1	-
+O320-drop-expression-digest-types	oracle/src/digest.rs	mode: crate::digest_mode::DigestMode::Full,	mode: crate::digest_mode::DigestMode::WithoutAnnotations,	1	-

@@ -12,6 +12,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): a test, appended last: the HTML-sink entries of `exclusions.toml` name exactly the core's `HTML_SINK_NAMES`, read from `../src`, and a break on either side, made in memory, is refused.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the hand sources and the core's HTML-sink names (the security landing's test) are read from `crate_root::crate_root()`; no expected value changed.
 //! - 2026-11-29T18:17:35Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): pin destination exclusions independently of other unmapped parameters.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): check the ten hand element facts.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -65,7 +66,7 @@ fn check(
 #[test]
 fn the_hand_markers_agree_with_lib_dom_through_the_ledger() {
   // Test: over the seven hand markers (21 members, 5 event keys, the 10-variant DomInterface table), the check
-  // compares 150 facts (the ten `in_worker` answers among them, all agreeing); 128 agree exactly and the 22 that differ are exactly the ledger's entries, each of a kind
+  // compares 160 facts (including the ten hand element answers); 138 agree exactly and the 22 that differ are exactly the ledger's entries, each of a kind
   // the check proved: 2 no-spelling, 5 ancestors-subset, 10 owner-subtype, 1 redeclared, 1 parameter-subtype and 3
   // event-supertype. That corrects the study's count of 7 (the ledger's header maps them).
   // Justification: this is step (a)'s proof that each hand marker is a sound narrowing of the file; a count that
@@ -124,14 +125,14 @@ fn the_hand_markers_agree_with_lib_dom_through_the_ledger() {
     ]
   );
   std::assert_eq!((members, keys, variants), (21, 5, 10));
-  std::assert_eq!(agreement.findings.len(), 150);
+  std::assert_eq!(agreement.findings.len(), 160);
   std::assert_eq!(
     agreement
       .findings
       .iter()
       .filter(|finding| finding.agrees)
       .count(),
-    128
+    138
   );
   let ledger = match typewright_dom_gen::parse_ledger::parse_ledger(LEDGER) {
     std::result::Result::Ok(ledger) => ledger,

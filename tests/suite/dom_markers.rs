@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/dom_markers.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise. The per-item feature gates are gone: `main.rs` gates the module.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): check canonical spellings and promise resolution.
 
 /// The narrowing program's TypeScript projection, byte for byte.
 const NARROWED_TS: &str = r#"(function () {
@@ -104,5 +105,53 @@ fn each_kind_of_generated_marker_spells_its_type_through_its_own_table() {
         typewright::domain::ts_module::lib_class::LibClass::Window
       )
     ))
+  );
+}
+
+#[test]
+fn collection_elements_select_one_tree_and_resolve_to_themselves() {
+  // Test: spell a class and a type-only node list and require identity promise resolution for both collection heads.
+  // Justification: an accepted marker always has a spelling and its resolved value retains its exact element.
+  type Children = typewright::rust::dom::core::node_list_of::NodeListOf<Child>;
+  type Child = typewright::rust::dom::core::child_node::ChildNode;
+  type Div = typewright::rust::dom::html::html_div_element::HtmlDivElement;
+  type Divs = typewright::rust::dom::core::node_list_of::NodeListOf<Div>;
+  type Elements = typewright::rust::dom::core::html_collection_of::HtmlCollectionOf<Div>;
+  type Ty = typewright::domain::ts_module::types::TsType;
+  fn settled<T: typewright::rust::awaited::Awaited<Value = T>>() {}
+  settled::<Children>();
+  settled::<Elements>();
+  settled::<typewright::rust::ts_record::TsRecord<Children>>();
+  settled::<typewright::rust::ts_record::TsRecord<Elements>>();
+  assert!(
+    matches!(<Children as typewright::rust::ty::Ty>::ts_type(),Some(Ty::DomOf(of)) if of.arguments() == [<Child as typewright::rust::ty::Ty>::ts_type().unwrap()])
+  );
+  assert!(
+    matches!(<Divs as typewright::rust::ty::Ty>::ts_type(),Some(Ty::NodeListOf(node)) if node.interface().text() == "HTMLDivElement")
+  );
+  assert!(
+    matches!(<Elements as typewright::rust::ty::Ty>::ts_type(),Some(Ty::DomOf(of)) if of.name().text()=="HTMLCollectionOf" && of.arguments()==[<Div as typewright::rust::ty::Ty>::ts_type().unwrap()])
+  );
+}
+
+#[test]
+fn type_only_cell_elements_follow_the_checked_model_bound() {
+  // Test: the deprecated type-only cell interfaces spell in node lists. A collection that requires an element class has no annotation for them.
+  // Justification: both markers extend Element in Rust, while their model spelling belongs to LibType.
+  type DataCell =
+    typewright::rust::dom::html::html_table_data_cell_element::HtmlTableDataCellElement;
+  type HeaderCell =
+    typewright::rust::dom::html::html_table_header_cell_element::HtmlTableHeaderCellElement;
+  type Nodes<T> = typewright::rust::dom::core::node_list_of::NodeListOf<T>;
+  type Elements<T> = typewright::rust::dom::core::html_collection_of::HtmlCollectionOf<T>;
+  assert!(<Nodes<DataCell> as typewright::rust::ty::Ty>::ts_type().is_some());
+  assert!(<Nodes<HeaderCell> as typewright::rust::ty::Ty>::ts_type().is_some());
+  assert_eq!(
+    <Elements<DataCell> as typewright::rust::ty::Ty>::ts_type(),
+    None
+  );
+  assert_eq!(
+    <Elements<HeaderCell> as typewright::rust::ty::Ty>::ts_type(),
+    None
   );
 }

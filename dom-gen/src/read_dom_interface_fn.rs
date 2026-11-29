@@ -1,11 +1,12 @@
 //! `read_dom_interface_fn`: one fn of `impl DomInterface` into the tables.
 //!
-//! `text`, `is_node`, `has_class` and `in_worker` are read; any other fn is refused, so a fact added to
+//! `text`, `is_node`, `has_class`, `in_worker` and `is_element` are read; any other fn is refused, so a fact added to
 //! `DomInterface` cannot go unchecked: the check must learn it first.
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): `in_worker` is read, as `has_class` is; the test's example of an unknown fn is `in_shared_worker`, re-pinned by "Re-pin both", and a test, appended last, reads `in_worker`.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through read dom interface fn.
 
 fn text(literal: &syn::Lit) -> std::option::Option<std::string::String> {
   match literal {
@@ -46,6 +47,10 @@ pub fn read_dom_interface_fn(
       .extend(crate::read_match_arms::read_match_arms(function, flag).ok_or_else(unread)?),
     "in_worker" => tables
       .in_worker
+      .get_or_insert_default()
+      .extend(crate::read_match_arms::read_match_arms(function, flag).ok_or_else(unread)?),
+    "is_element" => tables
+      .is_element
       .get_or_insert_default()
       .extend(crate::read_match_arms::read_match_arms(function, flag).ok_or_else(unread)?),
     _ => return std::result::Result::Err(refused("is a fn the agreement check does not know")),

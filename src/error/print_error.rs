@@ -25,6 +25,7 @@
 //! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `DuplicateTypeMember`, appended LAST: two members of an interface with one name.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing, SEC-4, on Scott's ruling "One reductive landing first"): `ScriptInTrustedHtml`'s doc no longer says the check never accepts markup that is not inert. It never accepts markup whose own parse creates a script element, and markup that runs code another way is accepted (the LIMITS in `html_sink`). Docs only; the message and its test are unchanged.
 //! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): return the repeated pattern name in either validated form.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): name the four checked DOM generic refusals.
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -163,6 +164,32 @@ pub enum PrintError {
   DuplicateTypeMember {
     /// The repeated name.
     name: std::string::String,
+  },
+  /// The collection takes one argument.
+  #[error("`{}` requires one type argument, received {count}", .name.text())]
+  DomArgumentCount {
+    /// The generic name.
+    name: crate::domain::ts_module::lib_generic::LibGeneric,
+    /// The supplied count.
+    count: usize,
+  },
+  /// The element does not satisfy the collection bound.
+  #[error("the type argument is outside the bound of `{}`", .name.text())]
+  DomArgumentBound {
+    /// The generic name.
+    name: crate::domain::ts_module::lib_generic::LibGeneric,
+  },
+  /// A node class already has a list spelling.
+  #[error("use the node-list tree for `{}` of a node class", .name.text())]
+  DomClassNodeList {
+    /// The generic name.
+    name: crate::domain::ts_module::lib_generic::LibGeneric,
+  },
+  /// This DOM generic has no checked construction rule.
+  #[error("`{}` has no checked generic rule", .name.text())]
+  UnmodelledDomGeneric {
+    /// The generic name.
+    name: crate::domain::ts_module::lib_generic::LibGeneric,
   },
 }
 

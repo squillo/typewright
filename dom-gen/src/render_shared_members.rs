@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through render shared members.
 
 /// The inherent impl for `Ex<'s, marker>` declaring `members`, each with the owners that offer it and the areas its
 /// `cfg` line names; nothing when there are none.
@@ -16,6 +17,7 @@ pub fn render_shared_members(
     std::vec::Vec<std::string::String>,
     std::collections::BTreeSet<std::string::String>,
   )],
+  bounded: &str,
 ) -> std::string::String {
   if members.is_empty() {
     return std::string::String::new();
@@ -35,7 +37,7 @@ pub fn render_shared_members(
       member.body()
     ));
   }
-  std::format!("\nimpl<'s> crate::rust::ex::Ex<'s, {marker}> {{\n{methods}}}\n")
+  std::format!("\nimpl<'s{bounded}> crate::rust::ex::Ex<'s, {marker}> {{\n{methods}}}\n")
 }
 
 #[cfg(test)]
@@ -46,7 +48,7 @@ mod tests {
     // its doc, the owners that offer it and its `cfg` line.
     // Justification: the method must be public to be called and gated as its types are, or it shadows nothing and
     // breaks the build without its area.
-    std::assert_eq!(super::render_shared_members("Text", &[]), "");
+    std::assert_eq!(super::render_shared_members("Text", &[], ""), "");
     let read = crate::generated_member::GeneratedMember::Read {
       rust: std::string::String::from("a"),
       dom: std::string::String::from("a"),
@@ -67,7 +69,8 @@ mod tests {
             std::string::String::from("Slottable")
           ],
           std::iter::once(std::string::String::from("html")).collect()
-        )]
+        )],
+        ""
       ),
       "\nimpl<'s> crate::rust::ex::Ex<'s, Text> {\n/// `self.a` (lib.dom.d.ts line 3).\n///\n/// Offered by `Text` and `Slottable`; this settles which one a method call means.\n#[cfg(feature = \"dom-html\")]\npub fn a(&self) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {\nself.read_member(\"a\")\n}\n}\n"
     );

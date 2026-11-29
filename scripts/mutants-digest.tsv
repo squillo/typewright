@@ -70,3 +70,7 @@ D64-drop-foreign-read	tests/corpus/digest.rs	out.push_str(&format!("(name {})", 
 D65-skip-import-only-contract	tests/corpus/digest.rs	if html || !module.foreign_globals().is_empty() {	if html {	1	-
 # --- TW-11: typed async arrows, promise adoption and checked Unicode bindings.
 D66-value-arrow-drops-async	tests/corpus/digest.rs	"(asyncvaluearrow"	"(valuearrow"	1	-
+# --- TW-7 collections: checked model, generated members and their history.
+D67-digest-head	tests/corpus/digest.rs	if *of.name() ==	if *of.name() !=	1	-
+D68-digest-generic-name	tests/corpus/digest.rs	out.push_str(of.name().text());	out.push_str("List");	1	-
+D69-digest-argument	tests/corpus/digest.rs	for argument in of.arguments() {	for argument in of.arguments().iter().skip(1) {	1	-

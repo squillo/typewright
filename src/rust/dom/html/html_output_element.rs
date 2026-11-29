@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
 
 /// The DOM's `HTMLOutputElement`.
 #[derive(Debug)]
@@ -148,6 +149,18 @@ pub trait HtmlOutputElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.labels` (lib.dom.d.ts line 20165).
+  fn labels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::node_list_of::NodeListOf<
+        crate::rust::dom::html::html_label_element::HtmlLabelElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.name = value;` (lib.dom.d.ts line 20171).
   fn set_name<
     R: crate::rust::ty::Ty,
@@ -282,6 +295,19 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "htmlFor", value)
+  }
+  fn labels(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::node_list_of::NodeListOf<
+        crate::rust::dom::html::html_label_element::HtmlLabelElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("labels")
   }
   fn set_name<
     R: crate::rust::ty::Ty,

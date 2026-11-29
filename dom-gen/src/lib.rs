@@ -25,6 +25,7 @@
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): `crate_root`, appended LAST.
 //! - 2026-11-28T21:20:00Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Declare the extra global name table generator.
 //! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): share the boolean dictionary arms, union history and finite alias expansion.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): register the collection generator modules.
 
 #![forbid(unsafe_code)]
 
@@ -278,3 +279,18 @@ mod boolean_dictionary;
 mod named_union_line;
 // Expand finite alias chains in structural union arms.
 mod expand_union;
+
+/// The checked declarations of the two generic collection markers.
+pub mod collection;
+
+/// Generic interfaces for which the model checks the element bound.
+pub mod generic_marker_names;
+
+/// Map a generic collection only when the element satisfies its bound.
+pub mod map_collection;
+
+/// A collection marker and its declared members.
+pub mod render_generic_marker;
+
+/// Revision history of generic collection members.
+pub mod collection_line;

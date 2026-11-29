@@ -21,6 +21,7 @@
 //!   of each kind still parses but digests differently).
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): `GOOD_DIGEST` re-pinned from `(ty dom Event)` to `(ty name Event)`; nothing else changed.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): one test, appended last: a raw U+2028 in either projection of a pair is refused by the corpus walk's raw-text scan, naming the pair and the projection.
+//! - 2026-11-29T19:28:12Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin audit parse, erasure, annotation-only comparison and inventory.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -499,4 +500,105 @@ fn a_raw_line_separator_in_either_projection_is_refused_naming_the_pair() -> std
     }
   }
   std::result::Result::Ok(())
+}
+
+#[test]
+fn every_generated_script_has_an_audit_sibling()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: every generated JavaScript stem has the audit file, even if a writer dropped all of them.
+  // Justification: pair-only historical fixtures are accepted by the reader.
+  let directory = std::env::var("TYPEWRIGHT_CORPUS")?;
+  let mut count = 0;
+  for entry in std::fs::read_dir(directory)? {
+    let path = entry?.path();
+    if path.extension() == Some(std::ffi::OsStr::new("js")) {
+      std::assert!(
+        path.with_extension("audit.ts").is_file(),
+        "missing audit sibling of {}",
+        path.display()
+      );
+      count += 1;
+    }
+  }
+  std::assert!(count > 0);
+  Ok(())
+}
+
+#[test]
+fn audit_compares_only_executable_annotation_slots()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: add annotations to executable slots, then independently change an erased declaration,
+  // an assertion, runtime syntax outside the digest vocabulary, and the audit grammar.
+  // Justification: erasure and the annotation-insensitive TypeScript digest catch different edits.
+  let dir = scratch("audit-types")?;
+  let ts = "import type { T } from './types'; export type Id = number; const { n } = { n: -(1 as number) }; const big = 1n; function f(a) { return a as Id; } class C { x = 1; }";
+  let js = "const { n } = { n: -1 }; const big = 1n; function f(a) { return a; } class C { x = 1; } export {};";
+  let audit = "import type { T } from './types'; export type Id = number; const { n }: { n: number } = { n: -(1 as number) }; const big: bigint = 1n; function f(a: number): number { return a as Id; } class C { x: number = 1; }";
+  let kind = typewright_oracle::source_kind::SourceKind::Module;
+  let ts_digest =
+    typewright_oracle::digest::digest(ts, typewright_oracle::language::Language::TypeScript, kind)?;
+  let js_digest =
+    typewright_oracle::digest::digest(js, typewright_oracle::language::Language::JavaScript, kind)?;
+  std::fs::write(dir.join("slots.module.ts"), ts)?;
+  std::fs::write(dir.join("slots.module.js"), js)?;
+  std::fs::write(
+    dir.join("slots.module.digest"),
+    std::format!("ts {ts_digest}\njs {js_digest}\n"),
+  )?;
+  let path = dir.join("slots.module.audit.ts");
+  std::fs::write(&path, audit)?;
+  std::assert_eq!(typewright_oracle::corpus::check_corpus(&dir)?, 1);
+  for bad in [
+    audit.replace("Id = number", "Id = string"),
+    audit.replace("as Id", "as string"),
+    audit.replace("1n", "2n"),
+    audit.replace("a: number", "a: ;"),
+  ] {
+    std::fs::write(&path, bad)?;
+    std::assert!(typewright_oracle::corpus::check_corpus(&dir).is_err());
+  }
+  std::fs::write(&path, audit)?;
+  std::fs::write(dir.join("other.module.audit.ts"), audit)?;
+  std::assert!(typewright_oracle::corpus::check_corpus(&dir).is_err());
+  Ok(())
+}
+
+#[test]
+fn audit_erasure_keeps_the_raw_javascript_digest()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: the normalized pair agrees but the two import forms have distinct raw AST digests.
+  // Justification: normalization folds an empty named import to an import for effect.
+  let dir = scratch("audit-raw-digest")?;
+  let ts = "import {} from './data';";
+  let js = "import './data';";
+  let kind = typewright_oracle::source_kind::SourceKind::Module;
+  let ts_digest =
+    typewright_oracle::digest::digest(ts, typewright_oracle::language::Language::TypeScript, kind)?;
+  let js_digest =
+    typewright_oracle::digest::digest(js, typewright_oracle::language::Language::JavaScript, kind)?;
+  std::fs::write(dir.join("shape.module.ts"), ts)?;
+  std::fs::write(dir.join("shape.module.js"), js)?;
+  std::fs::write(
+    dir.join("shape.module.digest"),
+    std::format!("ts {ts_digest}\njs {js_digest}\n"),
+  )?;
+  std::assert_eq!(typewright_oracle::corpus::check_corpus(&dir)?, 1);
+  std::fs::write(dir.join("shape.module.audit.ts"), ts)?;
+  std::assert!(typewright_oracle::corpus::check_corpus(&dir).is_err());
+  Ok(())
+}
+
+#[test]
+fn audit_modes_preserve_the_full_expression_digest() {
+  // Test: a standalone expression still digests both a typed parameter and its return.
+  // Justification: the Svelte reader shares the sink with the audit digest.
+  let digest = typewright_oracle::digest::expression_digest(
+    "(x: number): number => x",
+    typewright_oracle::language::Language::TypeScript,
+  )
+  .unwrap();
+  std::assert_eq!(
+    digest,
+    "(valuearrow (params (bind x (ty number))) (returns (ty number)) (name x))"
+  );
 }

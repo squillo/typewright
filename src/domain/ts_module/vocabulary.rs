@@ -30,6 +30,7 @@
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `LibType` and `lib_type_text`, appended last: the type-only lib names `TsType::Lib` holds; `Bare`'s is uninhabited.
 //! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): `interface_in_worker` and `lib_type_in_worker`, appended last: whether a worker's script may name the interface or the type, which the capability audit reads where there is no DOM; `Bare` answers each with no arm.
 //! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): add the generic DOM name and spelling.
 
 /// The types a host vocabulary puts in the body model's host-specific positions.
 pub trait Vocabulary: std::fmt::Debug + Clone + Copy + PartialEq + Eq + std::hash::Hash {
@@ -63,6 +64,10 @@ pub trait Vocabulary: std::fmt::Debug + Clone + Copy + PartialEq + Eq + std::has
   fn interface_in_worker(interface: &Self::Interface) -> bool;
   /// Whether a worker's script may name the type `ty`: the capability audit admits it where there is no DOM.
   fn lib_type_in_worker(ty: &Self::LibType) -> bool;
+  /// The name of a DOM type that needs arguments.
+  type LibGeneric: std::fmt::Debug + Clone + PartialEq + Eq + std::hash::Hash;
+  /// Its TypeScript spelling.
+  fn lib_generic_text(name: &Self::LibGeneric) -> &'static str;
 }
 
 #[cfg(test)]
@@ -111,6 +116,10 @@ mod tests {
 
     fn lib_type_in_worker(ty: &std::convert::Infallible) -> bool {
       match *ty {}
+    }
+    type LibGeneric = std::convert::Infallible;
+    fn lib_generic_text(name: &Self::LibGeneric) -> &'static str {
+      match *name {}
     }
   }
 

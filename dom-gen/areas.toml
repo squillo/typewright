@@ -26,7 +26,7 @@ names = ["Node", "CharacterData", "Text", "Comment", "CDATASection", "Processing
   "TextDecoderCommon", "TextEncoderCommon", "ErrorEvent", "PromiseRejectionEvent", "ImportMeta", "Console",
   "DOMMatrix", "DOMMatrixReadOnly", "DOMPoint", "DOMPointReadOnly", "DOMQuad", "DOMRect", "DOMRectList",
   "DOMRectReadOnly", "ClientRect", "CaretPosition", "XPathEvaluatorBase", "Animatable", "ElementCSSInlineStyle",
-  "HTMLOrSVGElement", "FontFaceSource", "LinkStyle", "AnimationFrameProvider", "WindowEventHandlers"]
+  "HTMLOrSVGElement", "FontFaceSource", "LinkStyle", "AnimationFrameProvider", "WindowEventHandlers", "NodeListOf", "HTMLCollectionOf"]
 
 [[area]]
 name = "ui-events"

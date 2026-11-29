@@ -59,6 +59,8 @@
 //! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
 //! - 2026-11-29T00:09:27Z @AI(PRD-875-EXT TW-11 take-in, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): the L8 pattern leaves convert their checked identifier `.into()` a `Name`, the binding type of pattern leaves and rests since the Unicode binding landing.
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` digest test is deleted; the `Match` digest test reads the same grammar.
+//! - 2026-11-29T19:38:10Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): pin both node-list trees and the generic HTML collection reading.
+//! - 2026-11-29T19:27:46Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin both audit script tags when a component writes a sink.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -2599,5 +2601,67 @@ fn l8_properties_nested_rest_and_static_blocks_round_trip() -> Result<(), Failur
     );
   }
   crate::corpus::emit("l8_properties_rest_static", &module)?;
+  Ok(())
+}
+
+#[test]
+fn checked_collection_digest_keeps_the_element_and_erases_the_annotation() -> Result<(), Failure> {
+  // Test: the class and type-only node lists use the same digest word. The HTML collection keeps its head.
+  // Justification: the independent oxc reading sees only the printed type and JavaScript erases all three annotations.
+  type Head = typewright::domain::ts_module::lib_generic::LibGeneric;
+  let element = Ty::Dom(typewright::domain::ts_module::dom_interface::DomInterface::Element);
+  let child = Ty::Lib(typewright::domain::ts_module::lib_type::LibType::ChildNode);
+  for (head, argument, word) in [
+    (Head::NodeListOf, child, "(ty nodelist (ty name ChildNode))"),
+    (
+      Head::NodeListOf,
+      element.clone(),
+      "(ty nodelist (ty name Element))",
+    ),
+    (
+      Head::HtmlCollectionOf,
+      element,
+      "(ty generic HTMLCollectionOf (ty name Element))",
+    ),
+  ] {
+    let stmt = Stmt::Let {
+      binding: typed("items", Ty::dom_of(head, vec![argument])?)?,
+      init: None,
+    };
+    assert_eq!(
+      of_body(vec![stmt.clone()], true),
+      std::format!("(program (iife (let (bind items {word}))))")
+    );
+    assert_eq!(
+      of_body(vec![stmt], false),
+      "(program (iife (let (bind items))))"
+    );
+  }
+  Ok(())
+}
+
+#[test]
+fn audit_component_keeps_the_typescript_prelude() -> Result<(), Failure> {
+  // Test: a sink needs both the TypeScript module declaration and the instance script.
+  // Justification: Svelte uses the same projection switch as standalone scripts.
+  let built = Component {
+    imports: vec![],
+    script: vec![write_p()?],
+    markup: vec![],
+  };
+  let text = typewright::domain::svelte::print_component::print_component(
+    &built,
+    typewright::domain::ts_module::projection::Projection::AuditTypeScript,
+  );
+  std::assert!(
+    text.starts_with(
+      &[
+        MODULE_SCRIPT,
+        "<script lang=\"ts\">\n",
+        script_prelude(true)
+      ]
+      .concat()
+    )
+  );
   Ok(())
 }

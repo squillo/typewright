@@ -47,6 +47,7 @@
 //! - 2026-11-29T17:29:05Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): cover reads of omitted dictionary members.
 //! - 2026-11-29T17:29:06Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Pin the review's Unicode binding.
 //! - 2026-11-29T17:29:18Z @AI(PRD-875-EXT typed fixes, astra review finding 4, with Scott's ruling "Predicate takes T | undefined" for the two find lines): Port the fresh-array review regression; the iteration pin's find calls take the hole-aware predicate.
+//! - 2026-11-29T19:27:46Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin derived types and corpus bytes at the typed entry points.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -1439,5 +1440,117 @@ fn a_fresh_literal_enum_array_keeps_its_callback_element_type()
   assert!(artifact.ts().contains("bound.map("), "{}", artifact.ts());
   assert!(artifact.ts().contains("[1].map("), "{}", artifact.ts());
   crate::corpus::emit("fresh-array-combinators", &module)?;
+  Ok(())
+}
+
+#[test]
+fn audit_const_bytes_reach_the_corpus()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: read all three files for a typed numeric const.
+  // Justification: the third filename and its contents are part of the compiler recipe's input.
+  let module = script_of(|block| {
+    block.constant("count", &block.number(7.0))?;
+    Ok(())
+  })?;
+  let audit = crate::corpus::directory().join("audit_number.classic.audit.ts");
+  if audit.exists() {
+    std::fs::remove_file(&audit)?;
+  }
+  let (ts, js) = crate::corpus::emit("audit_number", &module)?;
+  let shipped = "(function () {\n  const count = 7;\n})();\n";
+  std::assert_eq!(std::fs::read_to_string(&ts)?, shipped);
+  std::assert_eq!(std::fs::read_to_string(js)?, shipped);
+  std::assert_eq!(
+    std::fs::read_to_string(audit)?,
+    "(function () {\n  const count: number = 7;\n})();\n"
+  );
+  Ok(())
+}
+
+#[test]
+fn audit_environment_and_async_bytes()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: pin an audited DOM lookup, worker binding and async callback signatures.
+  // Justification: each spelling comes from the Rust environment or return marker.
+  for (_, module, env) in a_script_of_each_environment()? {
+    let artifact = typewright::domain::compile_for_environment::compile_for_environment(
+      &module,
+      env,
+      &typewright::adapters::chromium_scripting::ChromiumScripting,
+    )?;
+    let expected = match env {
+      typewright::domain::environment::target_environment::Environment::Page
+      | typewright::domain::environment::target_environment::Environment::ContentScript => {
+        r#"(function () {
+  const MEDIA: string = '[data-role="media"]';
+  const found: Element | null = document.querySelector(MEDIA);
+})();
+"#
+      }
+      _ => {
+        r#"(function () {
+  const ready: boolean = true;
+})();
+"#
+      }
+    };
+    std::assert_eq!(artifact.audit_ts(), expected);
+  }
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&typed_async::program()?).audit_ts(),
+    r#"(function () {
+  const pending: Promise< number> = (async (): Promise< number> => 7)();
+  const adopted: Promise< number> = (async (input: Promise< number>): Promise< number> => input)(pending);
+  const result: Promise< boolean> = (async (job: Promise< number>): Promise< boolean> => {
+    const value: number = await job;
+    return value === 7;
+  })(adopted);
+  (async (): Promise< void> => {
+    await result;
+  })();
+})();
+"#
+  );
+  Ok(())
+}
+
+#[cfg(feature = "dom-webrtc")]
+#[test]
+fn audit_dictionary_bytes() -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: the generated dictionary's binding carries its interface type.
+  // Justification: omitted optional properties still belong to the Rust marker.
+  let module = script_of(|b| {
+    let server = typewright::rust::dom::webrtc::rtc_ice_server::RtcIceServer::new(
+      &b.string("stun:example.org"),
+    )
+    .build()?;
+    b.constant("server", &server)?;
+    Ok(())
+  })?;
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&module).audit_ts(),
+    "(function () {\n  const server: RTCIceServer = ({ urls: 'stun:example.org' } as RTCIceServer);\n})();\n"
+  );
+  Ok(())
+}
+
+#[test]
+fn audit_listener_keeps_the_event_key_type()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: the click key supplies the callback parameter type.
+  // Justification: audit printing must preserve the signature chosen by the listener builder.
+  let module = script_of(|b| {
+    b.add_event_listener(
+      &b.document(),
+      typewright::rust::click::Click,
+      "event",
+      false,
+      |_, _| Ok(()),
+    )
+  })?;
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&module).audit_ts(),
+    "(function () {\n  document.addEventListener('click', (event: MouseEvent): void => {}, false);\n})();\n"
+  );
   Ok(())
 }

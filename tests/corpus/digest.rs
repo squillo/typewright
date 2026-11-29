@@ -124,6 +124,7 @@
 //! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arm is deleted; `switch_digest` reads `Match`.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): digest the checked collection annotation.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -1351,6 +1352,19 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
       for member in members {
         out.push(' ');
         ty(member, out);
+      }
+      out.push(')');
+    }
+    typewright::domain::ts_module::types::TsType::DomOf(of) => {
+      if *of.name() == typewright::domain::ts_module::lib_generic::LibGeneric::NodeListOf {
+        out.push_str("(ty nodelist");
+      } else {
+        out.push_str("(ty generic ");
+        out.push_str(of.name().text());
+      }
+      for argument in of.arguments() {
+        out.push(' ');
+        ty(argument, out);
       }
       out.push(')');
     }

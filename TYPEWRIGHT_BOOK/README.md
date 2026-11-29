@@ -18,7 +18,7 @@ The other checks the public tree for underscore-prefixed paths.
 | Tier | Directory | What it holds |
 |---|---|---|
 | 1 | `1. Getting Started/` | What typewright is, the smallest program end to end, the anatomy of a program, and how to verify one. Start here. |
-| 2 | `2. Fundamentals/` | One concept per chapter: the encoder, validated names, the body model, the printer and its two projections, the typed layer, the typed HTML sink, the vectors and the Boa harness, the independent oracle, the mutation gates, writing a test, the Svelte component printer, the data model, the Rust front end, environments and the capability audit, and foreign globals and script loading. Flat `N.` files. |
+| 2 | `2. Fundamentals/` | One concept per chapter: the encoder, validated names, the body model, the printer and its three projections, the typed layer, the typed HTML sink, the vectors and the Boa harness, the independent oracle, the mutation gates, writing a test, the Svelte component printer, the data model, the Rust front end, environments and the capability audit, and foreign globals and script loading. Flat `N.` files. |
 | 3 | `3. Reference/` | Numbered topic directories; `§N.M` resolves to `3. Reference/N. <Topic>/M. <Chapter>.md`. Module map, error enums, the examples with the test that pins each, the cargo roots, the commands, the verification ladder, the glossary. |
 
 Read the four Getting Started chapters in order, then Fundamentals 1 to 5, which are the
@@ -82,7 +82,7 @@ because the work is planned and not built: everything tracked as planned work.
 - [1. The One Encoder](./2.%20Fundamentals/1.%20The%20One%20Encoder.md)
 - [2. Validated Names](./2.%20Fundamentals/2.%20Validated%20Names.md)
 - [3. The Body Model](./2.%20Fundamentals/3.%20The%20Body%20Model.md)
-- [4. The One Printer and Two Projections](./2.%20Fundamentals/4.%20The%20One%20Printer%20and%20Two%20Projections.md)
+- [4. The One Printer and Three Projections](./2.%20Fundamentals/4.%20The%20One%20Printer%20and%20Two%20Projections.md)
 - [5. The Typed Layer](./2.%20Fundamentals/5.%20The%20Typed%20Layer.md)
 - [6. The Typed HTML Sink](./2.%20Fundamentals/6.%20The%20Typed%20HTML%20Sink.md)
 - [7. Vectors and the Boa Harness](./2.%20Fundamentals/7.%20Vectors%20and%20the%20Boa%20Harness.md)

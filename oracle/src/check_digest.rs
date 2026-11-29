@@ -9,6 +9,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T22:35:00Z @AI(PRD-875-EXT P2): NEW.
+//! - 2026-11-29T19:25:07Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): share the structural mismatch diagnostic.
 
 /// `Ok` when both projections' digests equal the model's.
 pub fn check_digest(
@@ -40,6 +41,15 @@ fn compare(
   expected: &str,
 ) -> std::result::Result<(), crate::oracle_error::OracleError> {
   let found = crate::digest::digest(text, language, kind)?;
+  compare_digests(found, expected, language)
+}
+
+/// Compare two digests and report the first differing byte.
+pub(crate) fn compare_digests(
+  found: std::string::String,
+  expected: &str,
+  language: crate::language::Language,
+) -> std::result::Result<(), crate::oracle_error::OracleError> {
   if found == expected {
     return std::result::Result::Ok(());
   }

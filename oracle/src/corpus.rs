@@ -15,6 +15,7 @@
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): the listing also takes the printed Svelte components (`<name>.ts.svelte`, `<name>.js.svelte`) and their model digests (`<name>.svelte-digest`), which `check_svelte_corpus` checks; `list` and `Listing` are crate-visible for it. `check_corpus` reads pairs only, as before.
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): a pair may carry a `.environment` marker naming the environment it runs in, for a type checker to choose its library; a marker with no pair, or not exactly one non-blank line, is refused. No type verdict is run.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): after the digest check, each projection's printed text is scanned for a raw script-data hazard or line separator (`check_raw_text`).
+//! - 2026-11-29T19:25:08Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): recognize audit siblings and verify their erasure and type-slot digest.
 
 /// A refusal about one path.
 fn refuse(path: &std::path::Path, reason: &str) -> crate::oracle_error::OracleError {
@@ -40,6 +41,8 @@ pub(crate) struct Listing {
   pub(crate) component_digests: std::vec::Vec<std::path::PathBuf>,
   /// The `.environment` markers: a pair that has one names the environment it runs in.
   pub(crate) environments: std::vec::Vec<std::path::PathBuf>,
+  /// Audit TypeScript siblings.
+  audits: std::vec::Vec<std::path::PathBuf>,
 }
 
 /// The `.ts`, `.js`, `.digest`, `.shipped`, `.svelte`, `.svelte-digest` and `.environment` files of the directory,
@@ -56,10 +59,19 @@ pub(crate) fn list(
     components: std::vec::Vec::new(),
     component_digests: std::vec::Vec::new(),
     environments: std::vec::Vec::new(),
+    audits: std::vec::Vec::new(),
   };
   for entry in entries {
     let path = entry.map_err(|e| refuse(directory, &e.to_string()))?.path();
     match path.extension().and_then(|extension| extension.to_str()) {
+      std::option::Option::Some("ts")
+        if path
+          .file_name()
+          .and_then(|name| name.to_str())
+          .is_some_and(|name| name.ends_with(".audit.ts")) =>
+      {
+        listing.audits.push(path)
+      }
       std::option::Option::Some("ts") => listing.typescript.push(path),
       std::option::Option::Some("js") => listing.javascript.push(path),
       std::option::Option::Some("digest") => listing.digests.push(path),
@@ -87,6 +99,7 @@ pub(crate) fn list(
 /// The pair `<stem>.ts` / `<stem>.js` named by the TypeScript path, checked.
 fn check_one(
   typescript: &std::path::Path,
+  check_audit: bool,
 ) -> std::result::Result<(), crate::oracle_error::OracleError> {
   let stem_path = typescript.with_extension("");
   let pair = stem_path
@@ -122,6 +135,37 @@ fn check_one(
     .map_err(in_pair)?;
   crate::check_raw_text::check_raw_text(&js_text, crate::language::Language::JavaScript)
     .map_err(in_pair)?;
+  if check_audit {
+    let audit_path = typescript.with_extension("audit.ts");
+    let audit =
+      std::fs::read_to_string(&audit_path).map_err(|e| refuse(&audit_path, &e.to_string()))?;
+    crate::check_pair::check_pair(&audit, &js_text, kind).map_err(in_pair)?;
+    let language = crate::language::Language::TypeScript;
+    let erased = crate::digest::program_digest(
+      &audit,
+      language,
+      kind,
+      crate::digest_mode::DigestMode::Erased,
+    )
+    .map_err(in_pair)?;
+    let js_language = crate::language::Language::JavaScript;
+    let expected = crate::digest::digest(&js_text, js_language, kind).map_err(in_pair)?;
+    crate::check_digest::compare_digests(erased, &expected, js_language).map_err(in_pair)?;
+    let digest = |text: &str| {
+      crate::digest::program_digest(
+        text,
+        language,
+        kind,
+        crate::digest_mode::DigestMode::WithoutAnnotations,
+      )
+    };
+    crate::check_digest::compare_digests(
+      digest(&audit).map_err(in_pair)?,
+      &digest(&ts_text).map_err(in_pair)?,
+      language,
+    )
+    .map_err(in_pair)?;
+  }
   let marker = typescript.with_extension("shipped");
   if !marker.is_file() {
     return std::result::Result::Ok(());
@@ -163,8 +207,17 @@ pub fn check_corpus(
     digests,
     shipped,
     environments,
+    audits,
     ..
   } = list(directory)?;
+  for audit in &audits {
+    if !typescript.contains(&audit.with_extension("").with_extension("ts")) {
+      return Err(refuse(
+        audit,
+        "an .audit.ts with no shipped TypeScript sibling",
+      ));
+    }
+  }
   if typescript.is_empty() && javascript.is_empty() && digests.is_empty() {
     return std::result::Result::Err(crate::oracle_error::OracleError::EmptyCorpus {
       directory: directory.display().to_string(),
@@ -210,7 +263,7 @@ pub fn check_corpus(
         "a .ts with no .digest beside it (a pair with no model digest verifies nothing about the tree)",
       ));
     }
-    check_one(path)?;
+    check_one(path, !audits.is_empty())?;
   }
   std::result::Result::Ok(typescript.len())
 }

@@ -25,6 +25,7 @@
 //! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `ALL`, every interface in declaration order, read by `type_name::TypeName::new`; a test pins it to the test module's own list.
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Lib(LibClass)`, appended last: a lib.dom name with a global class, from the generated table, answered in `text` and `is_node` by that table; `ALL` stays the ten hand variants.
 //! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): `in_worker`, appended last: whether lib.webworker.d.ts declares the interface's class too (`Event` and `Response` of the hand variants; a `Lib` class by its generated table), which the capability audit admits where there is no DOM; dom-gen's agreement check holds the hand answers to the vendored file. A test, appended last.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): classify element interfaces.
 
 /// A DOM interface a generated script names as a type or reads as a class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -137,6 +138,22 @@ impl DomInterface {
       | DomInterface::HtmlButtonElement
       | DomInterface::KeyboardEvent => false,
       DomInterface::Lib(class) => crate::domain::ts_module::lib_class::LibClass::in_worker(class),
+    }
+  }
+  /// Whether this class is an element. Checked against the vendored heritage.
+  pub const fn is_element(self) -> bool {
+    match self {
+      DomInterface::Element
+      | DomInterface::HtmlElement
+      | DomInterface::HtmlVideoElement
+      | DomInterface::HtmlFormElement
+      | DomInterface::HtmlInputElement
+      | DomInterface::HtmlButtonElement => true,
+      DomInterface::Event
+      | DomInterface::MouseEvent
+      | DomInterface::KeyboardEvent
+      | DomInterface::Response => false,
+      DomInterface::Lib(class) => crate::domain::ts_module::lib_class::LibClass::is_element(class),
     }
   }
 }

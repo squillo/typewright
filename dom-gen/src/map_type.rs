@@ -21,6 +21,7 @@
 //! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): map a scalar and its mutable array to one marker, including the nullable form.
 //! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): map finite alias-expanded unions of supported primitives and DOM types.
 //! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): map the exact string and URL pair with the URL marker's area.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through map type.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).
@@ -203,6 +204,9 @@ pub fn map_type(
         }
         _ => std::option::Option::None,
       }
+    }
+    crate::lib_type::LibType::Reference { name, arguments } => {
+      crate::map_collection::map_collection(dom, places, name, arguments)
     }
     _ => std::option::Option::None,
   }

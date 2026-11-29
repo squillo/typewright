@@ -18,6 +18,7 @@
 //! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): no member whose name `MemberName` refuses (`HTML_SINK_NAMES`) is generated here, generated.
 //! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
+//! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::element::Element
@@ -452,6 +453,19 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_list::DomRectList>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.getElementsByClassName(class_names)` (lib.dom.d.ts line 13723).
+  fn get_elements_by_class_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    class_names: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<crate::rust::element::Element>,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.getHTML(options?)` (lib.dom.d.ts line 13749).
@@ -1090,6 +1104,24 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
     crate::error::build_error::BuildError,
   > {
     self.call_method("getClientRects", std::vec::Vec::new(), &[])
+  }
+  fn get_elements_by_class_name<
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    &self,
+    class_names: &crate::rust::ex::Ex<'s, A0>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<crate::rust::element::Element>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method(
+      "getElementsByClassName",
+      std::vec![class_names.expr().clone()],
+      class_names.refs(),
+    )
   }
   fn get_html<
     O0: crate::rust::optional_arg::OptionalArg<

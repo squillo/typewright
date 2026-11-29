@@ -41,6 +41,7 @@
 //! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Lib(V::LibType)`, appended last: a lib.dom type name with no global class (Scott's ruling "Two tables"), spelled by the vocabulary's `lib_type_text`.
 //! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New `TsReadonlyArray<T>`" and "Reserve and re-pin"): `ReadonlyArrayOf`, appended last: `readonly T[]`, the type of an array the program reads but does not change; its builder `readonly_array` and a test, appended last.
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): choose the canonical checked collection tree.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -105,6 +106,8 @@ pub enum TsType<
   /// `readonly T[]`: an array the program reads but does not change (lib.dom's `ReadonlyArray<T>`). An element that
   /// is a union, a function or itself a readonly array prints in parentheses, `readonly (A | B)[]`. Appended last.
   ReadonlyArrayOf(std::boxed::Box<TsType<V>>),
+  /// A checked generic DOM annotation.
+  DomOf(crate::domain::ts_module::dom_generic::DomGeneric<V>),
 }
 
 impl TsType {
@@ -173,6 +176,19 @@ impl TsType {
   pub fn readonly_array(element: TsType) -> TsType {
     TsType::ReadonlyArrayOf(std::boxed::Box::new(element))
   }
+  /// Checks a DOM collection and preserves the original spelling tree for class node lists.
+  pub fn dom_of(
+    name: crate::domain::ts_module::lib_generic::LibGeneric,
+    arguments: std::vec::Vec<Self>,
+  ) -> Result<Self, crate::error::print_error::PrintError> {
+    if let (crate::domain::ts_module::lib_generic::LibGeneric::NodeListOf, [Self::Dom(class)]) =
+      (name, arguments.as_slice())
+    {
+      return crate::domain::ts_module::node_interface::NodeInterface::new(*class)
+        .map(Self::NodeListOf);
+    }
+    crate::domain::ts_module::dom_generic::DomGeneric::new(name, arguments).map(Self::DomOf)
+  }
 }
 
 #[cfg(test)]
@@ -203,5 +219,26 @@ mod tests {
       super::TsType::ReadonlyArrayOf(std::boxed::Box::new(super::TsType::String))
     );
     std::assert_ne!(readonly, super::TsType::array(super::TsType::String));
+  }
+
+  #[test]
+  fn class_node_lists_fold_to_the_existing_tree() {
+    // Test: the builder folds a label class, refuses a response, and delegates all other shapes to DomGeneric.
+    // Justification: a class node list already has an injective spelling and remains equal to the original model value.
+    type Class = crate::domain::ts_module::dom_interface::DomInterface;
+    let class = Class::Lib(crate::domain::ts_module::lib_class::LibClass::HtmlLabelElement);
+    let head = crate::domain::ts_module::lib_generic::LibGeneric::NodeListOf;
+    assert_eq!(
+      super::TsType::dom_of(head, vec![super::TsType::Dom(class)]),
+      Ok(super::TsType::node_list(
+        crate::domain::ts_module::node_interface::NodeInterface::new(class).unwrap()
+      ))
+    );
+    assert_eq!(
+      super::TsType::dom_of(head, vec![super::TsType::Dom(Class::Response)]),
+      Err(crate::error::print_error::PrintError::NotANode {
+        interface: Class::Response
+      })
+    );
   }
 }

@@ -10,6 +10,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the area files, a file left behind below `src/rust/dom/`, and the `dom-*` features.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the checkout is `crate_root::crate_root()`, the runner's private snapshot when `TYPEWRIGHT_ROOT` is set; no expected value changed.
 //! - 2026-11-29T18:14:21Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Require the generated promise payload table.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): pin collection output and history.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -39,6 +40,36 @@ fn every_generated_file_is_what_the_generator_writes() {
       .any(|(path, _)| path == "src/rust/dom_settled.rs"),
     "the generator must emit the DOM promise payload table"
   );
+  let generated_text = |path: &str| {
+    generated
+      .files
+      .iter()
+      .find(|(file, _)| file == path)
+      .expect("collection output")
+      .1
+      .as_str()
+  };
+  for (module, marker) in [
+    ("node_list_of", "NodeListOf"),
+    ("html_collection_of", "HtmlCollectionOf"),
+  ] {
+    let text = generated_text(&std::format!("src/rust/dom/core/{module}.rs"));
+    for expected in [
+      "type Value = Self;",
+      "crate::rust::non_callable::NonCallable",
+      "pub fn item",
+      "pub fn index",
+    ] {
+      assert!(text.contains(expected), "{marker}: {expected}");
+    }
+    assert!(
+      generated_text("src/rust/dom/prelude.rs")
+        .contains(&std::format!("{module}::{marker}Members"))
+    );
+    assert!(!generated_text("src/rust/dom_settled.rs").contains(&std::format!("::{module}::")));
+  }
+  let options = generated_text("src/rust/dom/html/html_data_list_element.rs");
+  assert!(options.contains("TW-7 collections") && !options.contains("its member trait, generated"));
   for (path, text) in &generated.files {
     let checked_in = std::fs::read_to_string(root.join(path)).unwrap_or_default();
     std::assert!(

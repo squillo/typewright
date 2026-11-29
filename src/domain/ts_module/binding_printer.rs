@@ -10,6 +10,7 @@
 //! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the name is written by `ScriptWriter::name` (a `Name`, ASCII or Unicode).
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_binding` writes a binding in any vocabulary; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): select the audit binding slot at the shared printer.
 
 /// Writes a binding: its name, then its annotation in the TypeScript projection.
 pub(crate) fn print_binding<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -20,7 +21,11 @@ pub(crate) fn print_binding<V: crate::domain::ts_module::vocabulary::Vocabulary>
   writer.name(binding.name());
   crate::domain::ts_module::annotation_printer::print_annotation(
     writer,
-    binding.annotation(),
+    if projection == crate::domain::ts_module::projection::Projection::AuditTypeScript {
+      binding.audit_annotation()
+    } else {
+      binding.annotation()
+    },
     projection,
   );
 }

@@ -22,6 +22,7 @@
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): the names of the `Block` methods, read into `block_methods`; their test, appended LAST.
 //! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): each variant's `in_worker` is read when `impl DomInterface` has the fn, as `has_class` is; the test literals gain `in_worker: None`, and a test, appended last, reads it and refuses a variant missing from it.
 //! - 2026-11-28T20:57:53Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): keep methods restricted to an array out of the methods every value has.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through read hand surface.
 
 fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
   block.items.iter().filter_map(|item| match item {
@@ -269,6 +270,16 @@ pub fn read_hand_surface(
           .ok_or_else(|| missing("is_node"))?,
         has_class,
         in_worker,
+        is_element: tables
+          .is_element
+          .as_ref()
+          .map(|table| {
+            table
+              .get(&variant)
+              .copied()
+              .ok_or_else(|| missing("is_element"))
+          })
+          .transpose()?,
         variant,
       });
   }
@@ -446,14 +457,16 @@ mod tests {
               text: std::string::String::from("Element"),
               is_node: true,
               has_class: std::option::Option::None,
-              in_worker: std::option::Option::None
+              in_worker: std::option::Option::None,
+              is_element: std::option::Option::None
             },
             crate::hand_dom_interface::HandDomInterface {
               variant: std::string::String::from("Event"),
               text: std::string::String::from("Event"),
               is_node: false,
               has_class: std::option::Option::None,
-              in_worker: std::option::Option::None
+              in_worker: std::option::Option::None,
+              is_element: std::option::Option::None
             },
           ]
         );
@@ -666,5 +679,29 @@ mod tests {
     )])?;
     std::assert!(!surface.every_value.contains("for_each"));
     std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn element_facts_are_read_by_variant_and_a_missing_arm_is_refused() {
+    // Test: two different hand answers survive reading, and a missing arm identifies the variant.
+    // Justification: the model's class bound must agree with lib.dom for every hand class.
+    let table = |arms: &str| {
+      TABLE.replace("pub const fn is_node",&std::format!("pub const fn is_element(self) -> bool {{ match self {{ {arms} }} }}\n      pub const fn is_node"))
+    };
+    let source = table("DomInterface::Element => true, DomInterface::Event => false");
+    let hand = read(&[("d.rs", &source)]).unwrap();
+    assert_eq!(
+      hand
+        .dom_interfaces
+        .iter()
+        .map(|i| i.is_element)
+        .collect::<std::vec::Vec<_>>(),
+      [Some(true), Some(false)]
+    );
+    let source = table("DomInterface::Element => true");
+    assert_eq!(
+      read(&[("d.rs", &source)]).unwrap_err(),
+      "d.rs: `DomInterface::Event` has no `is_element` arm"
+    );
   }
 }

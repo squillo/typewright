@@ -179,7 +179,7 @@ moving it changes no code. Start with `TYPEWRIGHT_BOOK/README.md`, which lists e
 | Part | What it holds |
 |---|---|
 | `1. Getting Started/` | What typewright is, the smallest program end to end, the anatomy of a program, and how to verify one. |
-| `2. Fundamentals/` | One concept per chapter: the encoder, validated names, the body model, the printer and its two projections, the typed layer, the typed HTML sink, the vectors and the Boa harness, the independent oracle, and the mutation gates with the receipt. |
+| `2. Fundamentals/` | One concept per chapter: the encoder, validated names, the body model, the printer and its three projections, the typed layer, the typed HTML sink, the vectors and the Boa harness, the independent oracle, and the mutation gates with the receipt. |
 | `3. Reference/` | The module map, the error enums, the model and typed-layer reference, each example with the test that pins it, the cargo roots, the commands, the verification ladder and a glossary. |
 
 The book describes what is in the tree and says where a claim has no test behind it. Where this README

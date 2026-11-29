@@ -42,6 +42,7 @@
 //! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `print_node` prints a component tag as `<Name />` and a render tag as `{@render call}`.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): write TypeScript script tags in audit mode.
 
 /// `component` as the text of a `.svelte` file, with its script in `projection`.
 pub fn print_component(
@@ -100,9 +101,7 @@ pub fn print_component(
     ),
   };
   let mut out = std::string::String::new();
-  if with_prelude.get()
-    && projection == crate::domain::ts_module::projection::Projection::TypeScript
-  {
+  if with_prelude.get() && projection.prints_types() {
     out.push_str("<script module lang=\"ts\">\n");
     let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
@@ -119,9 +118,10 @@ pub fn print_component(
     out.push_str("</script>\n");
   }
   if let std::option::Option::Some(script) = script {
-    out.push_str(match projection {
-      crate::domain::ts_module::projection::Projection::TypeScript => "<script lang=\"ts\">\n",
-      crate::domain::ts_module::projection::Projection::JavaScript => "<script>\n",
+    out.push_str(if projection.prints_types() {
+      "<script lang=\"ts\">\n"
+    } else {
+      "<script>\n"
     });
     out.push_str(&script);
     out.push_str("</script>\n");

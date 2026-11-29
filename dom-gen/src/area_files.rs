@@ -76,6 +76,7 @@
 //! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): generate dictionary-arm subtype evidence and date the new union members.
 //! - 2026-11-29T17:42:33Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Emit the additional identity resolutions from the placed DOM value markers.
 //! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): generate the URL union edge and date its members.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): generate the collection modules and preserve earlier history views.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -95,7 +96,20 @@ pub fn area_files(
     .map(|marker| marker.lib.clone())
     .collect();
   let markers = crate::marker_names::marker_names(dom, &hand);
-  let mut placed = crate::assign_areas::assign_areas(dom, table, &markers, &hand)?;
+  let collections = crate::generic_marker_names::generic_marker_names(dom);
+  let all_markers = markers
+    .iter()
+    .chain(&collections)
+    .cloned()
+    .collect::<std::vec::Vec<_>>();
+  let mut placed = crate::assign_areas::assign_areas(dom, table, &all_markers, &hand)?;
+  for name in &collections {
+    if placed.remove(name).as_deref() != Some("core") {
+      return Err(crate::dom_gen_error::DomGenError::Areas {
+        reason: std::format!("`{name}` must be in core"),
+      });
+    }
+  }
   let rust_name = |lib: &str| {
     rust_names
       .get(lib)
@@ -402,32 +416,37 @@ pub fn area_files(
       let items = text(members);
       let earlier = text(earlier_members);
       let prior = text(code.before_promise.get(*name));
-      let whole = items.clone()
-        + code
-          .class_and_global_items
-          .get(*name)
-          .map(std::string::String::as_str)
-          .unwrap_or_default()
-        + code
-          .targets
-          .get(*name)
-          .map(std::string::String::as_str)
-          .unwrap_or_default();
-      let whole = if dictionaries.contains(*name)
-        && crate::boolean_dictionary::boolean_dictionary(name)
-      {
-        whole
-          + &std::format!(
-            "\nimpl crate::rust::boolean_dictionary::BooleanDictionary for {rust} {{}}\n\n#[diagnostic::do_not_recommend]\nimpl<T: crate::rust::extends::Extends<{rust}>> crate::rust::extends::Extends<crate::rust::value_or_boolean::ValueOrBoolean<{rust}>> for T {{}}\n"
-          )
-      } else if *name == "URL" {
-        whole
-          + &std::format!(
-            "\n#[diagnostic::do_not_recommend]\nimpl crate::rust::extends::Extends<crate::rust::string_or_url::StringOrUrl> for {rust} {{}}\n"
-          )
-      } else {
-        whole
-      };
+      let with_support =
+        |items: String, class_and_global: &std::collections::BTreeMap<String, String>| {
+          let whole = items
+            + class_and_global
+              .get(*name)
+              .map(std::string::String::as_str)
+              .unwrap_or_default()
+            + code
+              .targets
+              .get(*name)
+              .map(std::string::String::as_str)
+              .unwrap_or_default();
+          if dictionaries.contains(*name) && crate::boolean_dictionary::boolean_dictionary(name) {
+            whole
+              + &std::format!(
+                "\nimpl crate::rust::boolean_dictionary::BooleanDictionary for {rust} {{}}\n\n#[diagnostic::do_not_recommend]\nimpl<T: crate::rust::extends::Extends<{rust}>> crate::rust::extends::Extends<crate::rust::value_or_boolean::ValueOrBoolean<{rust}>> for T {{}}\n"
+              )
+          } else if *name == "URL" {
+            whole
+              + &std::format!(
+                "\n#[diagnostic::do_not_recommend]\nimpl crate::rust::extends::Extends<crate::rust::string_or_url::StringOrUrl> for {rust} {{}}\n"
+              )
+          } else {
+            whole
+          }
+        };
+      let whole = with_support(items, &code.class_and_global_items);
+      let before_collections = with_support(
+        text(code.before_collections.get(*name)),
+        &code.class_and_global_before_collections,
+      );
       let early = text(code.before_arrays.get(*name))
         + code
           .class_and_global_before_arrays
@@ -441,7 +460,7 @@ pub fn area_files(
           .unwrap_or_default();
       let file = crate::fold_member_name::fold_member_name(name);
       if file == module {
-        eponym = std::option::Option::Some((whole, earlier, prior, early));
+        eponym = std::option::Option::Some((whole, earlier, prior, early, before_collections));
         altered |= earlier_members.is_some();
         continue;
       }
@@ -461,7 +480,7 @@ pub fn area_files(
       let revision = if union_born.contains(*name) {
         ""
       } else {
-        union_line(&all, false)
+        union_line(&before_collections, false)
       };
       own_files.push((
         std::format!("src/rust/dom/{module}/{file}.rs"),
@@ -506,7 +525,7 @@ pub fn area_files(
             &rust,
             line,
             &(std::string::String::from(crate::promise_line::promise_line(&whole))
-              + crate::array_line::array_line(&all, &array_paths, widened)
+              + crate::array_line::array_line(&before_collections, &array_paths, widened)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
             "//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings \"Enum is the marker\" and \"N prefix, Empty\"): NEW, generated: a dictionary a script can build now that its members' literal types map, with its reads and its builder.\n",
           )
@@ -522,7 +541,7 @@ pub fn area_files(
               &literal_enum_paths,
               widening.contains(*name),
             ) + crate::promise_line::promise_line(&whole)
-              + crate::array_line::array_line(&all, &array_paths, widened)
+              + crate::array_line::array_line(&before_collections, &array_paths, widened)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
             "//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings \"Plan's builder\", \"Read trait\", \"Extends edges\" and \"Skip unmapped\"): NEW, generated.\n",
           )
@@ -543,10 +562,10 @@ pub fn area_files(
               + crate::global_line::global_line(&whole)
               + crate::listen_line::listen_line(&whole)
               + crate::tag_line::tag_line(&whole)
-              + crate::array_line::array_line(&all, &array_paths, false)
+              + crate::array_line::array_line(&before_collections, &array_paths, false)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
           )
-        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&all) + primitive_union_line(&all) + url_union_line(&all) + "\n" + &all,
+        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&before_collections) + primitive_union_line(&before_collections) + url_union_line(&before_collections) + crate::collection_line::collection_line(&all,false) + "\n" + &all,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names
@@ -554,7 +573,20 @@ pub fn area_files(
       .map(|name| crate::fold_member_name::fold_member_name(name))
       .filter(|file| *file != module)
       .collect();
+    let mut collection_modules = std::string::String::new();
     if core.as_ref() == std::option::Option::Some(area) {
+      for name in &collections {
+        let file = crate::fold_member_name::fold_member_name(name);
+        own_files.push((
+          std::format!("src/rust/dom/{module}/{file}.rs"),
+          crate::render_generic_marker::render_generic_marker(
+            dom, &places, name, lines, exclusions,
+          )?,
+        ));
+        collection_modules.push_str(&std::format!(
+          "\n/// The checked `{name}` collection.\npub mod {file};\n"
+        ));
+      }
       for (hand, text) in &code.hand_files {
         if own_modules.contains(hand) {
           return std::result::Result::Err(crate::dom_gen_error::DomGenError::Members {
@@ -572,17 +604,19 @@ pub fn area_files(
       }
     }
     // The later lines read the eponym as the mechanisms before arrays left it, and the arrays line all of it.
-    let (eponym_whole, eponym_earlier, eponym_prior, eponym_items) = eponym
-      .as_ref()
-      .map(|(whole, earlier, prior, early)| {
-        (
-          whole.as_str(),
-          earlier.as_str(),
-          prior.as_str(),
-          early.as_str(),
-        )
-      })
-      .unwrap_or_default();
+    let (eponym_whole, eponym_earlier, eponym_prior, eponym_items, eponym_before_collections) =
+      eponym
+        .as_ref()
+        .map(|(whole, earlier, prior, early, before_collections)| {
+          (
+            whole.as_str(),
+            earlier.as_str(),
+            prior.as_str(),
+            early.as_str(),
+            before_collections.as_str(),
+          )
+        })
+        .unwrap_or_default();
     let map_listing: std::string::String = names
       .iter()
       .filter(|name| maps.contains(**name))
@@ -613,7 +647,7 @@ pub fn area_files(
       crate::render_area_module::render_area_module(
         area,
         &own_modules,
-        eponym.as_ref().map(|(items, _, _, _)| items.as_str()),
+        eponym.as_ref().map(|(items, _, _, _, _)| items.as_str()),
         altered,
         &(std::string::String::from(crate::assignable_line::assignable_line(eponym_earlier))
           + crate::function_line::function_line(eponym_earlier)
@@ -627,15 +661,19 @@ pub fn area_files(
           + crate::key_map_line::key_map_line(&map_listing, &map_paths)
           + crate::listen_line::listen_line(eponym_items)
           + crate::tag_line::tag_line(eponym_items)
-          + crate::array_line::array_line(eponym_whole, &array_paths, reshaped)
+          + crate::array_line::array_line(eponym_before_collections, &array_paths, reshaped)
           + union_line(
-            eponym_whole,
+            eponym_before_collections,
             names.iter().any(|name| union_born.contains(*name)),
           )
-          + crate::named_union_line::named_union_line(eponym_whole)
-          + primitive_union_line(eponym_whole)
-          + url_union_line(eponym_whole)),
-      ),
+          + crate::named_union_line::named_union_line(eponym_before_collections)
+          + primitive_union_line(eponym_before_collections)
+          + url_union_line(eponym_before_collections)
+          + crate::collection_line::collection_line(
+            eponym_whole,
+            core.as_ref() == Some(area) && !collections.is_empty(),
+          )),
+      ) + &collection_modules,
     ));
     files.extend(own_files);
   }
@@ -1394,5 +1432,142 @@ interface Plain { readonly size: number; }
         .contains("Extends<crate::rust::string_or_url::StringOrUrl> for Url")
     );
     std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn collection_files_preserve_history_bounds_and_owner_methods() {
+    // Test: render two collections, a type-only node and owners whose first members include a collection.
+    // Justification: the new methods and proofs belong to this revision and must not appear in earlier views.
+    let source = r#"type Start = string;
+interface Node {}
+interface ChildNode extends Node {}
+interface Element extends Node {}
+declare var Element: {prototype:Element};
+interface NodeList { item(i:number):Node | null; [i:number]:Node; forEach(f:(n:Node,i:number,list:NodeList)=>void):void; }
+interface HTMLCollectionBase { item(i:number):Element | null; [i:number]:Element; }
+interface NodeListOf<TNode extends Node> extends NodeList { item(i:number):TNode; forEach(f:(n:TNode,i:number,list:NodeListOf<TNode>)=>void):void; [i:number]:TNode; }
+interface HTMLCollectionOf<T extends Element> extends HTMLCollectionBase { item(i:number):T | null; namedItem(n:string):T | null; [i:number]:T; }
+interface Fresh { readonly children: HTMLCollectionOf<Element>; readonly lists: NodeListOf<ChildNode>[]; }
+interface Html { accept(lists: NodeListOf<ChildNode>[]): void; }
+"#;
+    let dom = crate::parse_declarations::parse_declarations(source).unwrap();
+    let lines = source.lines().collect::<std::vec::Vec<_>>();
+    let areas=crate::read_area_table::read_area_table(r#"[[area]]
+name="core"
+names=["Node","ChildNode","Element","NodeList","HTMLCollectionBase","NodeListOf","HTMLCollectionOf","Fresh"]
+[[area]]
+name="html"
+names=["Html"]
+"#).unwrap();
+    let exclusions = crate::read_exclusions::read_exclusions("deprecated = \"old\"", &dom).unwrap();
+    let rust_names = dom
+      .interfaces
+      .keys()
+      .map(|name| (name.clone(), crate::fold_type_name::fold_type_name(name)))
+      .collect();
+    let keys = crate::key_ledger::KeyLedger::default();
+    let tables = crate::tables::Tables {
+      areas: &areas,
+      exclusions: &exclusions,
+      keys: &keys,
+    };
+    let result = super::area_files(
+      &crate::crate_root::crate_root(),
+      &dom,
+      &lines,
+      &crate::hand_surface::HandSurface::default(),
+      &rust_names,
+      &tables,
+    )
+    .unwrap();
+    let file = |path: &str| {
+      result
+        .files
+        .iter()
+        .find(|(name, _)| name == path)
+        .unwrap()
+        .1
+        .as_str()
+    };
+    let node = file("src/rust/dom/core/node_list_of.rs");
+    let element = file("src/rust/dom/core/html_collection_of.rs");
+    for (text, head, param, base) in [
+      (node, "NodeListOf", "TNode", "NodeList"),
+      (element, "HtmlCollectionOf", "T", "HtmlCollectionBase"),
+    ] {
+      for spelling in [
+        std::format!("pub struct {head}<{param}>"),
+        std::format!("LibGeneric::{head}"),
+        std::format!(
+          "::{}::{base}>",
+          crate::fold_member_name::fold_member_name(base)
+        ),
+      ] {
+        assert!(text.contains(&spelling), "{spelling}");
+      }
+      for fragment in [
+        "crate::rust::seal::Seal",
+        "crate::rust::ty::Ty",
+        "crate::rust::non_null::NonNull",
+        "::types::TsType::dom_of",
+        "type Value = Self;",
+        "crate::rust::non_callable::NonCallable",
+        "pub fn item",
+        "pub fn index",
+        "crate::rust::or_undefined::OrUndefined<",
+      ] {
+        assert!(text.contains(fragment), "{fragment}");
+      }
+      assert!(text.contains(&std::format!("crate::rust::nullable::Nullable<{param}>")));
+    }
+    assert!(node.contains("pub fn for_each") && node.contains("node_list_of::NodeListOf<TNode>"));
+    assert!(element.contains("fn named_item") && !element.contains("pub fn named_item"));
+    let prelude = file("src/rust/dom/prelude.rs");
+    for name in [
+      "TW-7 collections",
+      "HtmlCollectionOfMembers",
+      "NodeListOfMembers",
+      "FreshMembers",
+    ] {
+      assert!(prelude.contains(name), "{name}");
+    }
+    for path in ["src/rust/dom/core/fresh.rs", "src/rust/dom/html.rs"] {
+      let history = file(path).split("///").next().unwrap();
+      assert!(
+        history.contains("TW-7 collections")
+          && !history.contains("its member trait")
+          && !history.contains("TW-7 (c) arrays")
+          && !history.contains("TW-7 (c)-3"),
+        "{history}"
+      );
+    }
+    let core = file("src/rust/dom/core.rs");
+    for fragment in [
+      "TW-7 collections",
+      "pub mod node_list_of;",
+      "pub mod html_collection_of;",
+    ] {
+      assert!(core.contains(fragment), "{fragment}");
+    }
+    let mut misplaced = areas.clone();
+    misplaced.area[0].names.retain(|name| name != "NodeListOf");
+    misplaced.area[1].names.push("NodeListOf".to_owned());
+    let result = super::area_files(
+      &crate::crate_root::crate_root(),
+      &dom,
+      &lines,
+      &crate::hand_surface::HandSurface::default(),
+      &rust_names,
+      &crate::tables::Tables {
+        areas: &misplaced,
+        ..tables
+      },
+    );
+    assert_eq!(
+      result.unwrap_err(),
+      crate::dom_gen_error::DomGenError::Areas {
+        reason: "`NodeListOf` must be in core".to_owned()
+      }
+    );
   }
 }

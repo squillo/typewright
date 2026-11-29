@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through render lib enum.
 
 /// rustfmt's default line width, which the crate's `.rustfmt.toml` keeps.
 const WIDTH: usize = 100;
@@ -67,6 +68,7 @@ pub fn render_lib_enum(
   entries: &[crate::lib_entry::LibEntry],
   with_in_worker: bool,
   with_is_node: bool,
+  with_is_element: bool,
 ) -> std::string::String {
   let mut text = std::string::String::from(module_doc);
   text.push_str(&std::format!(
@@ -123,6 +125,16 @@ pub fn render_lib_enum(
       &mut text,
     );
   }
+  if with_is_element {
+    flag(
+      name,
+      "Whether it is `Element` or extends `Element`.",
+      "is_element",
+      entries,
+      |entry| entry.is_element,
+      &mut text,
+    );
+  }
   text.push_str("}\n");
   text
 }
@@ -140,6 +152,7 @@ mod tests {
       text: std::string::String::from(text),
       in_worker,
       is_node,
+      is_element: false,
     }
   }
 
@@ -153,13 +166,13 @@ mod tests {
     // variant answered exactly once.
     let entries = [entry("A", "A", true, true), entry("Bb", "BB", false, false)];
     std::assert_eq!(
-      super::render_lib_enum("T", "//! Doc.\n\n/// T.\n", &entries, true, true),
+      super::render_lib_enum("T", "//! Doc.\n\n/// T.\n", &entries, true, true, false),
       "//! Doc.\n\n/// T.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\npub enum T {\n  /// `A`.\n  A,\n  /// `BB`.\n  Bb,\n}\n\nimpl T {\n  /// Every variant, in the order of the ledger `dom-gen/lib-names.txt`.\n  pub const ALL: [T; 2] = [\n    T::A,\n    T::Bb,\n  ];\n\n  /// The TypeScript spelling.\n  pub const fn text(self) -> &'static str {\n    match self {\n      T::A => \"A\",\n      T::Bb => \"BB\",\n    }\n  }\n\n  /// Whether lib.webworker.d.ts has it too (the module documentation says what that means for this table).\n  pub const fn in_worker(self) -> bool {\n    match self {\n      T::A => true,\n      T::Bb => false,\n    }\n  }\n\n  /// Whether it is `Node` or extends `Node`, the one kind of type a `NodeListOf<T>` may hold.\n  pub const fn is_node(self) -> bool {\n    match self {\n      T::A => true,\n      T::Bb => false,\n    }\n  }\n}\n"
     );
-    let without = super::render_lib_enum("T", "", &entries, true, false);
+    let without = super::render_lib_enum("T", "", &entries, true, false, false);
     std::assert!(!without.contains("is_node"), "{without}");
     std::assert!(without.contains("in_worker"), "{without}");
-    let bare = super::render_lib_enum("T", "", &entries, false, false);
+    let bare = super::render_lib_enum("T", "", &entries, false, false, false);
     std::assert!(
       !bare.contains("in_worker") && !bare.contains("is_node"),
       "{bare}"
@@ -168,7 +181,8 @@ mod tests {
       bare.ends_with("      T::Bb => \"BB\",\n    }\n  }\n}\n"),
       "{bare}"
     );
-    let all_in = super::render_lib_enum("T", "", &[entry("A", "A", true, false)], true, false);
+    let all_in =
+      super::render_lib_enum("T", "", &[entry("A", "A", true, false)], true, false, false);
     std::assert!(all_in.contains("      T::A => true,\n    }"), "{all_in}");
     std::assert!(!all_in.contains("=> false"), "{all_in}");
   }
@@ -180,7 +194,14 @@ mod tests {
     // Justification: the core's `cargo fmt --check` covers the generated files, so a line rustfmt would rewrite fails
     // verify; the split must be rustfmt's own.
     let long = "L".repeat(60);
-    let text = super::render_lib_enum("T", "", &[entry(&long, &long, false, false)], true, false);
+    let text = super::render_lib_enum(
+      "T",
+      "",
+      &[entry(&long, &long, false, false)],
+      true,
+      false,
+      false,
+    );
     std::assert!(
       text.contains(&std::format!(
         "      T::{long} => {{\n        \"{long}\"\n      }}\n"
@@ -194,13 +215,13 @@ mod tests {
       .iter()
       .map(|name| entry(name, name, true, false))
       .collect();
-    let text = super::render_lib_enum("T", "", &many, true, false);
+    let text = super::render_lib_enum("T", "", &many, true, false, false);
     std::assert!(
       text.contains("      T::Name00\n      | T::Name01\n"),
       "{text}"
     );
     std::assert!(text.contains("      | T::Name11 => true,\n"), "{text}");
-    let few = super::render_lib_enum("T", "", &many[..2], true, false);
+    let few = super::render_lib_enum("T", "", &many[..2], true, false, false);
     std::assert!(
       few.contains("      T::Name00 | T::Name01 => true,\n"),
       "{few}"
@@ -214,12 +235,26 @@ mod tests {
     // Justification: rustfmt's limit is 100 columns inclusive; an arm one column either side of it is where a wrong
     // comparison or width would make the checked-in file one `cargo fmt --check` rewrites.
     let fits = "V".repeat(42);
-    let text = super::render_lib_enum("T", "", &[entry(&fits, &fits, false, false)], false, false);
+    let text = super::render_lib_enum(
+      "T",
+      "",
+      &[entry(&fits, &fits, false, false)],
+      false,
+      false,
+      false,
+    );
     let line = std::format!("      T::{fits} => \"{fits}\",\n");
     std::assert_eq!(line.len(), 101);
     std::assert!(text.contains(&line), "{text}");
     let over = std::format!("{fits}W");
-    let text = super::render_lib_enum("T", "", &[entry(&fits, &over, false, false)], false, false);
+    let text = super::render_lib_enum(
+      "T",
+      "",
+      &[entry(&fits, &over, false, false)],
+      false,
+      false,
+      false,
+    );
     std::assert!(
       text.contains(&std::format!("      T::{fits} => {{\n")),
       "{text}"
@@ -235,6 +270,7 @@ mod tests {
       ],
       true,
       false,
+      false,
     );
     let one = std::format!("      T::{left} | T::{right} => true,\n");
     std::assert_eq!(one.len(), 101);
@@ -248,6 +284,7 @@ mod tests {
         entry(&wider, &wider, true, false),
       ],
       true,
+      false,
       false,
     );
     std::assert!(

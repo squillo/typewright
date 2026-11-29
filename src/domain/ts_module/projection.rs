@@ -1,6 +1,6 @@
-//! `Projection::{TypeScript, JavaScript}`: which of the two renderings of one typed program to print.
+//! `Projection::{TypeScript, JavaScript, AuditTypeScript}`: which rendering of one typed program to print.
 //!
-//! One printer, two projections; the JavaScript projection is the TypeScript projection with every
+//! One printer, three projections; the JavaScript projection is the TypeScript projection with every
 //! annotation and type node removed (plan M1B, D4; the model admits erasable syntax only, so erasure
 //! is the whole compile, Scott's R-Q). The printer asks `prints_types` only where TypeScript syntax
 //! stands: the annotation slots (`annotation_printer`, `return_annotation_printer`), a type assertion
@@ -18,14 +18,17 @@
 //!   one reader, the annotation slot; the invariant's proof lives in `tests/erasure_projection.rs`.
 //! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): the module paragraph lists every reader of `prints_types` (the return annotation, the type assertion and now the type import had joined the annotation slot); docs only.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): add the QA projection.
 
 /// Which rendering of a typed program the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Projection {
-  /// The typed program, every erasable slot printed: for review and the QA type verdict.
+  /// The typed program with its shipped annotations.
   TypeScript,
   /// The type-erased program a page or worker runs.
   JavaScript,
+  /// TypeScript with every available derived annotation.
+  AuditTypeScript,
 }
 
 impl Projection {
@@ -34,6 +37,7 @@ impl Projection {
     match self {
       Projection::TypeScript => true,
       Projection::JavaScript => false,
+      Projection::AuditTypeScript => true,
     }
   }
 }

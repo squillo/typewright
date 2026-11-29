@@ -2,6 +2,7 @@
 //!
 //! For a variant `V`:
 //! - `DomInterface::V text`: `text` spells the lib type whose naming-rule name is `V`;
+//! - `DomInterface::V is_element`: whether the class is or extends Element;
 //! - `DomInterface::V is_node`: `is_node` is whether that type is `Node` or has `Node` among its ancestors;
 //! - `DomInterface::V has_class` (when `DomInterface` has the fn): whether the file declares a constructor object
 //!   (`declare var V: { prototype: V; new(..): V }`) for it;
@@ -11,6 +12,7 @@
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): `worker`, lib.webworker's model, a parameter appended last: a variant's `in_worker` (when `DomInterface` has the fn) is whether that file declares its constructor object; the fixture's literals gain `in_worker`, and a test, appended last, checks it.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through check dom interfaces.
 
 /// The findings for every `DomInterface` variant of `surface` against `declarations` (lib.dom's model) and
 /// `worker` (lib.webworker's).
@@ -49,6 +51,16 @@ pub fn check_dom_interfaces(
         "in_worker",
         in_worker,
         worker.constructors.contains_key(&interface.text),
+      ));
+    }
+    if let Some(element) = interface.is_element {
+      facts.push((
+        "is_element",
+        element,
+        interface.text == "Element"
+          || crate::ancestors::ancestors(declarations, &interface.text)
+            .iter()
+            .any(|ancestor| ancestor == "Element"),
       ));
     }
     for (name, hand, lib) in facts {
@@ -91,6 +103,7 @@ mod tests {
           is_node,
           has_class,
           in_worker: std::option::Option::None,
+          is_element: None,
         }
       };
     let surface = crate::hand_surface::HandSurface {
@@ -181,6 +194,7 @@ mod tests {
         is_node,
         has_class: std::option::Option::None,
         in_worker,
+        is_element: None,
       }
     };
     let surface = crate::hand_surface::HandSurface {

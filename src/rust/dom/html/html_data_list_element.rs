@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
 
 /// The DOM's `HTMLDataListElement`.
 #[derive(Debug)]
@@ -96,6 +97,45 @@ impl crate::rust::instance_class::InstanceClass for HtmlDataListElement {
         crate::domain::ts_module::lib_class::LibClass::HtmlDataListElement,
       ),
     )
+  }
+}
+
+/// The generated members of `HTMLDataListElement`, for every value whose type extends it. Call one by its full path
+/// (`HtmlDataListElementMembers::member(&value)`), or bring the trait into scope with the prelude.
+pub trait HtmlDataListElementMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.options` (lib.dom.d.ts line 17573).
+  fn options(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_option_element::HtmlOptionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+}
+
+impl<
+  's,
+  I: crate::rust::extends::Extends<
+      crate::rust::dom::html::html_data_list_element::HtmlDataListElement,
+    >,
+> HtmlDataListElementMembers<'s> for crate::rust::ex::Ex<'s, I>
+{
+  fn options(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_option_element::HtmlOptionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("options")
   }
 }
 

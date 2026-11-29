@@ -1,0 +1,25 @@
+error[E0277]: the trait bound `TsString: Extends<typewright::rust::dom::core::node::Node>` is not satisfied
+  --> tests/ui/dom/node_list_of_a_non_node.rs:11:12
+   |
+11 |   let _ = <List as typewright::rust::ty::Ty>::ts_type();
+   |            ^^^^ the trait `Extends<typewright::rust::dom::core::node::Node>` is not implemented for `TsString`
+   |
+   = help: the following other types implement trait `Extends<P>`:
+             typewright::rust::document::Document
+             typewright::rust::dom::core::attr::Attr
+             typewright::rust::dom::core::cdata_section::CdataSection
+             typewright::rust::dom::core::character_data::CharacterData
+             typewright::rust::dom::core::child_node::ChildNode
+             typewright::rust::dom::core::comment::Comment
+             typewright::rust::dom::core::document_fragment::DocumentFragment
+             typewright::rust::dom::core::document_type::DocumentType
+           and $N others
+   = note: required for `typewright::rust::dom::core::node_list_of::NodeListOf<TsString>` to implement `rust::seal::Seal`
+note: required by a bound in `ts_type`
+  --> src/rust/ty.rs
+   |
+   | pub trait Ty: crate::rust::seal::Seal + 'static {
+   |               ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Ty::ts_type`
+   |   /// The model's spelling of this type, or `None` when the model cannot spell it yet.
+   |   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType>;
+   |      ------- required by a bound in this associated function

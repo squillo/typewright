@@ -47,6 +47,7 @@
 //! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): pin the primitive, dictionary and CSS union calls and their annotations.
 //! - 2026-11-29T17:34:38Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): re-pin dictionary expressions with their lib type at construction.
 //! - 2026-11-29T18:17:35Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): pin URL parsing and the beacon destination in the corpus.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): pin collection method calls and scope checks.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -1863,4 +1864,308 @@ fn send_beacon_accepts_a_url_without_a_body()
   );
   crate::corpus::emit("member_url_beacon", &module)?;
   std::result::Result::Ok(())
+}
+
+#[test]
+fn member_collections() -> Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: read generic members through base and derived traits, guard both missing values and consume a promised list.
+  // Justification: exact callback parameters, method names and the distinction between null and undefined survive printing.
+  type Children = typewright::rust::dom::core::node_list_of::NodeListOf<Child>;
+  type Child = typewright::rust::dom::core::child_node::ChildNode;
+  type Input = typewright::rust::dom::html::html_input_element::HtmlInputElement;
+  type Select = typewright::rust::dom::html::html_select_element::HtmlSelectElement;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let doc = b.document();
+      let list = b.constant(
+        "children",
+        &typewright::rust::dom::core::node::NodeMembers::child_nodes(&*doc)?,
+      )?;
+      let visit = b.void_arrow3::<Child, typewright::rust::ts_number::TsNumber, Children, _>(
+        ["node", "index", "parent"],
+        |h, _, index, parent| {
+          let item = h.constant("item", &parent.item(index)?)?;
+          h.guard_not_null(&item)?;
+          let slot = h.constant("slot", &parent.index(index))?;
+          h.guard_defined(&slot)?;
+          h.constant(
+            "length",
+            &typewright::rust::dom::core::node_list::NodeListMembers::length(&**parent)?,
+          )?;
+          Ok(())
+        },
+      )?;
+      b.run(&list.for_each(&visit)?)?;
+      let forms = typewright::rust::dom::core::document::DocumentMembers::forms(&*doc)?;
+      let form =
+        typewright::rust::dom::core::html_collection_of::HtmlCollectionOfMembers::named_item(
+          &forms,
+          &b.string("search"),
+        )?;
+      b.constant("form", &form)?;
+      b.constant(
+        "embeds",
+        &typewright::rust::dom::core::document::DocumentMembers::embeds(&*doc)?,
+      )?;
+      b.constant(
+        "images",
+        &typewright::rust::dom::core::document::DocumentMembers::images(&*doc)?,
+      )?;
+      b.constant(
+        "plugins",
+        &typewright::rust::dom::core::document::DocumentMembers::plugins(&*doc)?,
+      )?;
+      b.constant(
+        "scripts",
+        &typewright::rust::dom::core::document::DocumentMembers::scripts(&*doc)?,
+      )?;
+      b.constant(
+        "named",
+        &typewright::rust::dom::core::document::DocumentMembers::get_elements_by_name(
+          &*doc,
+          &b.string("field"),
+        )?,
+      )?;
+      b.constant(
+        "matches",
+        &typewright::rust::dom::core::document::DocumentMembers::get_elements_by_class_name(
+          &*doc,
+          &b.string("match"),
+        )?,
+      )?;
+      let button = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*doc,
+        typewright::rust::dom::tags::ButtonTag,
+      )?;
+      b.constant(
+        "buttonLabels",
+        &typewright::rust::dom::html::html_button_element::HtmlButtonElementMembers::labels(
+          &button,
+        )?,
+      )?;
+      let meter = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*doc,
+        typewright::rust::dom::tags::MeterTag,
+      )?;
+      b.constant(
+        "meterLabels",
+        &typewright::rust::dom::html::html_meter_element::HtmlMeterElementMembers::labels(&meter)?,
+      )?;
+      let output = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*doc,
+        typewright::rust::dom::tags::OutputTag,
+      )?;
+      b.constant(
+        "outputLabels",
+        &typewright::rust::dom::html::html_output_element::HtmlOutputElementMembers::labels(
+          &output,
+        )?,
+      )?;
+      let progress = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*doc,
+        typewright::rust::dom::tags::ProgressTag,
+      )?;
+      b.constant(
+        "progressLabels",
+        &typewright::rust::dom::html::html_progress_element::HtmlProgressElementMembers::labels(
+          &progress,
+        )?,
+      )?;
+      let select = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*doc,
+        typewright::rust::dom::tags::SelectTag,
+      )?;
+      b.constant(
+        "selectLabels",
+        &typewright::rust::dom::html::html_select_element::HtmlSelectElementMembers::labels(
+          &select,
+        )?,
+      )?;
+      let textarea = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*doc,
+        typewright::rust::dom::tags::TextAreaTag,
+      )?;
+      b.constant(
+        "textLabels",
+        &typewright::rust::dom::html::html_text_area_element::HtmlTextAreaElementMembers::labels(
+          &textarea,
+        )?,
+      )?;
+      let datalist = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*doc,
+        typewright::rust::dom::tags::DataListTag,
+      )?;
+      b.constant(
+        "options",
+        &typewright::rust::dom::html::html_data_list_element::HtmlDataListElementMembers::options(
+          &datalist,
+        )?,
+      )?;
+      let table = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*doc,
+        typewright::rust::dom::tags::TableTag,
+      )?;
+      b.constant(
+        "rows",
+        &typewright::rust::dom::html::html_table_element::HtmlTableElementMembers::rows(&table)?,
+      )?;
+      b.constant(
+        "bodies",
+        &typewright::rust::dom::html::html_table_element::HtmlTableElementMembers::t_bodies(
+          &table,
+        )?,
+      )?;
+      let tr = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*doc,
+        typewright::rust::dom::tags::TrTag,
+      )?;
+      b.constant(
+        "cells",
+        &typewright::rust::dom::html::html_table_row_element::HtmlTableRowElementMembers::cells(
+          &tr,
+        )?,
+      )?;
+      let tbody = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*doc,
+        typewright::rust::dom::tags::TBodyTag,
+      )?;
+      b.constant("sectionRows", &typewright::rust::dom::html::html_table_section_element::HtmlTableSectionElementMembers::rows(&tbody)?)?;
+      let div = typewright::rust::dom::core::document::DocumentMembers::create_element(
+        &*doc,
+        typewright::rust::dom::tags::DivTag,
+      )?;
+      b.constant(
+        "descendants",
+        &typewright::rust::dom::core::element::ElementMembers::get_elements_by_class_name(
+          &div,
+          &b.string("match"),
+        )?,
+      )?;
+      type PromisedChildren = typewright::rust::promise::Promise<Children>;
+      let inspect = b.void_arrow3::<Input, Select, PromisedChildren, _>(
+        ["input", "select", "promised"],
+        |h, input, select, promised| {
+          let labels = typewright::rust::dom::html::html_input_element::HtmlInputElementMembers::labels(&**input)?;
+          let labels = h.constant("labels", &labels)?;
+          h.guard_not_null(&labels)?;
+          let options = typewright::rust::dom::html::html_select_element::HtmlSelectElementMembers::selected_options(&**select)?;
+          h.constant("first", &options.item(&h.number(0.0))?)?;
+          h.constant("second", &options.index(&h.number(1.0)))?;
+          let handler = h.void_arrow1::<Children, _>("resolved", |body, resolved| {
+            body.run(&resolved.for_each(&visit)?)
+          })?;
+          h.run(&promised.then(&handler)?)
+        },
+      )?;
+      b.constant("inspect", &inspect)?;
+      Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  crate::corpus::emit("member_collections", &module)?;
+  assert_eq!(
+    artifact.ts(),
+    r#"(function () {
+  const children = document.childNodes;
+  children.forEach((node: ChildNode, index: number, parent: NodeListOf< ChildNode>): void => {
+    const item = parent.item(index);
+    if (item === null) {
+      return;
+    }
+    const slot = parent[index];
+    if (slot === undefined) {
+      return;
+    }
+    const length = parent.length;
+  });
+  const form = document.forms.namedItem('search');
+  const embeds = document.embeds;
+  const images = document.images;
+  const plugins = document.plugins;
+  const scripts = document.scripts;
+  const named = document.getElementsByName('field');
+  const matches = document.getElementsByClassName('match');
+  const buttonLabels = document.createElement('button').labels;
+  const meterLabels = document.createElement('meter').labels;
+  const outputLabels = document.createElement('output').labels;
+  const progressLabels = document.createElement('progress').labels;
+  const selectLabels = document.createElement('select').labels;
+  const textLabels = document.createElement('textarea').labels;
+  const options = document.createElement('datalist').options;
+  const rows = document.createElement('table').rows;
+  const bodies = document.createElement('table').tBodies;
+  const cells = document.createElement('tr').cells;
+  const sectionRows = document.createElement('tbody').rows;
+  const descendants = document.createElement('div').getElementsByClassName('match');
+  const inspect = (input: HTMLInputElement, select: HTMLSelectElement, promised: Promise< NodeListOf< ChildNode>>): void => {
+    const labels = input.labels;
+    if (labels === null) {
+      return;
+    }
+    const first = select.selectedOptions.item(0);
+    const second = select.selectedOptions[1];
+    promised.then((resolved: NodeListOf< ChildNode>): void => {
+      resolved.forEach((node: ChildNode, index: number, parent: NodeListOf< ChildNode>): void => {
+        const item = parent.item(index);
+        if (item === null) {
+          return;
+        }
+        const slot = parent[index];
+        if (slot === undefined) {
+          return;
+        }
+        const length = parent.length;
+      });
+    });
+  };
+})();
+"#
+  );
+  Ok(())
+}
+
+#[test]
+fn a_collection_read_keeps_its_receiver_and_index_in_scope() {
+  // Test: consume an item and an index read after the arrow that introduced the list or the index has closed.
+  // Justification: each missing-value wrapper must carry all references used by the underlying read.
+  type List = typewright::rust::dom::core::node_list_of::NodeListOf<
+    typewright::rust::dom::core::child_node::ChildNode,
+  >;
+  for receiver in [true, false] {
+    let result = typewright::rust::script::Script::iife(
+      typewright::domain::artifact::script_kind::ScriptKind::Classic,
+      typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let mut escaped_item = None;
+        let mut escaped_slot = None;
+        let outer = typewright::rust::dom::core::node::NodeMembers::child_nodes(&*b.document())?;
+        let _arrow = b.void_arrow2::<List, typewright::rust::ts_number::TsNumber, _>(
+          ["list", "index"],
+          |h, list, index| {
+            if receiver {
+              escaped_item = Some(list.item(&h.number(0.0))?);
+            } else {
+              escaped_slot = Some(outer.index(index));
+            }
+            Ok(())
+          },
+        )?;
+        if let Some(item) = escaped_item {
+          b.constant("item", &item)?;
+        }
+        if let Some(slot) = escaped_slot {
+          b.constant("slot", &slot)?;
+        }
+        Ok(())
+      },
+    );
+    assert_eq!(
+      result,
+      Err(typewright::error::build_error::BuildError::OutOfScope {
+        ident: if receiver { "list" } else { "index" }.to_owned()
+      })
+    );
+  }
 }

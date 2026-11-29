@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
 
 /// The DOM's `HTMLTableElement`.
 #[derive(Debug)]
@@ -131,6 +132,30 @@ pub trait HtmlTableElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     block: &mut crate::rust::block::Block<'s, '_, R, At>,
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.rows` (lib.dom.d.ts line 21047).
+  fn rows(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_table_row_element::HtmlTableRowElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.tBodies` (lib.dom.d.ts line 21067).
+  fn t_bodies(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.tFoot` (lib.dom.d.ts line 21073).
   fn t_foot(
     &self,
@@ -294,6 +319,32 @@ impl<
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "caption", value)
+  }
+  fn rows(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_table_row_element::HtmlTableRowElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("rows")
+  }
+  fn t_bodies(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::html_collection_of::HtmlCollectionOf<
+        crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("tBodies")
   }
   fn t_foot(
     &self,

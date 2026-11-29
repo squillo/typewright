@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through build lib tables.
 
 /// The entries of `order`, each placed by `dom` and given its `in_worker` from `worker`.
 pub fn build_lib_tables(
@@ -40,6 +41,7 @@ pub fn build_lib_tables(
       )
       .flatten()
       .any(|parameter| parameter.default.is_none());
+    let ancestors = crate::ancestors::ancestors(dom, name);
     let entry = crate::lib_entry::LibEntry {
       variant: variant.clone(),
       text: name.clone(),
@@ -48,10 +50,8 @@ pub fn build_lib_tables(
       } else {
         worker.interfaces.contains_key(name) || worker.type_aliases.contains_key(name)
       },
-      is_node: name == "Node"
-        || crate::ancestors::ancestors(dom, name)
-          .iter()
-          .any(|ancestor| ancestor == "Node"),
+      is_node: name == "Node" || ancestors.iter().any(|ancestor| ancestor == "Node"),
+      is_element: name == "Element" || ancestors.iter().any(|ancestor| ancestor == "Element"),
     };
     if needs_arguments {
       tables.generics.push(entry);
@@ -84,6 +84,7 @@ mod tests {
       text: std::string::String::from(text),
       in_worker,
       is_node,
+      is_element: false,
     }
   }
 
@@ -175,5 +176,35 @@ mod tests {
       }
       std::result::Result::Err(error) => std::panic!("{error}"),
     }
+  }
+
+  #[test]
+  fn collection_bound_tables_distinguish_nodes_and_elements() {
+    // Test: classify Element itself, a descendant, a non-element node, and an unrelated type.
+    // Justification: the checked model must use the correct bound for each collection.
+    let dom = parsed(
+      "type First=number;\ninterface Node {}\ninterface ChildNode extends Node {}\ninterface Element extends Node {}\ninterface Image extends Element {}\ninterface Other {}",
+    );
+    let names = ["Node", "ChildNode", "Element", "Image", "Other"].map(str::to_owned);
+    let tables = super::build_lib_tables(&dom, &parsed(""), &names).unwrap();
+    let rows = tables
+      .types
+      .iter()
+      .map(|t| (t.is_node, t.is_element))
+      .collect::<std::vec::Vec<_>>();
+    assert_eq!(
+      rows,
+      [
+        (true, false),
+        (true, false),
+        (true, true),
+        (true, true),
+        (false, false)
+      ]
+    );
+    let text =
+      crate::render_lib_enum::render_lib_enum("Probe", "", &tables.types, false, false, true);
+    assert!(text.contains("fn is_element(self) -> bool") && !text.contains("fn is_node"));
+    assert!(text.contains("Probe::Element | Probe::Image => true"));
   }
 }

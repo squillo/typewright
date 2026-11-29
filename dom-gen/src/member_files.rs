@@ -76,6 +76,7 @@
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): every member named in `html_sink_members` is left out of `kept`, so of every view, and its owner is recorded in `MemberCode::sunk`; a hand members file whose owner lost one carries the `sink_member_line`, last.
 //! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): use the array epoch for the earlier member views.
 //! - 2026-11-29T03:03:42Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): date boolean-or-dictionary arguments on hand markers.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): derive collection and pre-collection member views.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -217,19 +218,26 @@ pub fn member_files(
       .entry(std::string::String::from(*owner))
       .or_default()
       .push_str(&crate::render_member_trait::render_member_trait(
-        owner, &name, path, &gated,
+        owner, &name, path, &gated, None,
       ));
-    for (keep, target) in [
+    for (keep, target, pre_array) in [
       (
         crate::generated_member::GeneratedMember::earlier
           as fn(&crate::generated_member::GeneratedMember) -> bool,
         &mut code.earlier,
+        true,
       ),
       (
         crate::generated_member::GeneratedMember::before_promise,
         &mut code.before_promise,
+        true,
       ),
-      (|_| true, &mut code.before_arrays),
+      (|_| true, &mut code.before_arrays, true),
+      (
+        crate::generated_member::GeneratedMember::before_collections,
+        &mut code.before_collections,
+        false,
+      ),
     ] {
       let chosen: std::vec::Vec<(
         crate::generated_member::GeneratedMember,
@@ -237,7 +245,9 @@ pub fn member_files(
       )> = gated
         .iter()
         .filter(|(member, _)| keep(member))
-        .filter(|(member, _)| !born.contains(*owner) && member.before_arrays(&born_paths))
+        .filter(|(member, _)| {
+          !pre_array || (!born.contains(*owner) && member.before_arrays(&born_paths))
+        })
         .cloned()
         .collect();
       if !chosen.is_empty() {
@@ -245,7 +255,7 @@ pub fn member_files(
           .entry(std::string::String::from(*owner))
           .or_default()
           .push_str(&crate::render_member_trait::render_member_trait(
-            owner, &name, path, &chosen,
+            owner, &name, path, &chosen, None,
           ));
       }
     }
@@ -273,6 +283,11 @@ pub fn member_files(
       &mut code.before_promise,
     ),
     (|_| true, true, &mut code.before_arrays),
+    (
+      crate::generated_member::GeneratedMember::before_collections,
+      false,
+      &mut code.before_collections,
+    ),
     (|_| true, false, &mut code.items),
   ] {
     for (marker, owners) in &reach {
@@ -326,7 +341,8 @@ pub fn member_files(
           first.areas().difference(&owned).cloned().collect(),
         ));
       }
-      let text = crate::render_shared_members::render_shared_members(&places[*marker].0, &shared);
+      let text =
+        crate::render_shared_members::render_shared_members(&places[*marker].0, &shared, "");
       if !text.is_empty() {
         target
           .entry(std::string::String::from(*marker))
@@ -347,6 +363,11 @@ pub fn member_files(
     );
     code
       .items
+      .entry(owner.clone())
+      .or_default()
+      .push_str(&builder);
+    code
+      .before_collections
       .entry(owner.clone())
       .or_default()
       .push_str(&builder);
@@ -461,6 +482,23 @@ pub fn member_files(
       .or_default()
       .push_str(&crate::render_globals::render_globals(&home, &early));
   }
+  // These histories coincide until a class read, global or dictionary first exposes a collection.
+  for (owner, text) in code.class_and_global_items.iter().chain(
+    dictionaries
+      .iter()
+      .filter_map(|owner| code.items.get_key_value(owner)),
+  ) {
+    if !crate::collection_line::collection_line(text, false).is_empty() {
+      return Err(crate::dom_gen_error::DomGenError::Members {
+        reason: std::format!(
+          "collection in class, global or dictionary `{owner}` needs a historical view"
+        ),
+      });
+    }
+  }
+  code
+    .class_and_global_before_collections
+    .clone_from(&code.class_and_global_items);
   for (marker, (_, area)) in places {
     if let std::option::Option::Some(text) =
       crate::listen_target_impl::listen_target_impl(dom, places, marker, &closure(area_of(marker)))
@@ -470,6 +508,11 @@ pub fn member_files(
       } else {
         code
           .items
+          .entry(marker.clone())
+          .or_default()
+          .push_str(&text);
+        code
+          .before_collections
           .entry(marker.clone())
           .or_default()
           .push_str(&text);
@@ -520,6 +563,16 @@ pub fn member_files(
         .class_and_global_items
         .remove(&marker.lib)
         .unwrap_or_default();
+    let before_collections = edges.clone()
+      + &code
+        .before_collections
+        .remove(&marker.lib)
+        .unwrap_or_default()
+      + &constants
+      + &code
+        .class_and_global_before_collections
+        .remove(&marker.lib)
+        .unwrap_or_default();
     let early = edges
       + &code.before_arrays.remove(&marker.lib).unwrap_or_default()
       + &constants
@@ -554,17 +607,26 @@ pub fn member_files(
             + crate::global_line::global_line(&items)
             + crate::listen_line::listen_line(&items)
             + crate::tag_line::tag_line(&items)
-            + crate::array_line::array_line(&all, &born_paths, false)
+            + crate::array_line::array_line(&before_collections, &born_paths, false)
             + crate::sink_member_line::sink_member_line(code.sunk.contains(&marker.lib))),
         )
         .trim_end()
         .to_owned()
           + "\n"
-          + crate::named_union_line::named_union_line(&all)
+          + crate::named_union_line::named_union_line(&before_collections)
+          + crate::collection_line::collection_line(&all, false)
           + "\n"
           + &all,
       ));
     }
+  }
+  for name in crate::generic_marker_names::generic_marker_names(dom) {
+    let module = crate::fold_member_name::fold_member_name(&name);
+    let rust = crate::fold_type_name::fold_type_name(&name);
+    prelude.push((
+      core.clone(),
+      std::format!("crate::rust::dom::core::{module}::{rust}Members"),
+    ));
   }
   code.prelude = crate::render_prelude::render_prelude(&prelude);
   std::result::Result::Ok(code)
@@ -1608,5 +1670,60 @@ mod tests {
         && text.contains("fn load("),
       "{text}"
     );
+  }
+
+  #[test]
+  fn collection_history_refuses_unrepresented_dictionary_class_and_global_views() {
+    // Test: add a collection to a dictionary, a class read and a global in three independent inputs.
+    // Justification: accepting any of these would attach earlier revision lines to new collection code.
+    for (extra, dictionary, owner) in [
+      ("", true, "Probe"),
+      (
+        "declare var Probe: {prototype:Probe; readonly values:NodeListOf<Node>};",
+        false,
+        "Probe",
+      ),
+      (
+        "declare var values:NodeListOf<Node>;\ninterface Window {readonly values:NodeListOf<Node>;}",
+        false,
+        "Window",
+      ),
+    ] {
+      let source = std::format!(
+        "interface Probe {{children:NodeListOf<Node>;}}\ntype Start = string;\ninterface Node {{}}\ninterface NodeListOf<TNode extends Node> extends NodeList {{}}\n{extra}"
+      );
+      let dom = crate::parse_declarations::parse_declarations(&source).unwrap();
+      let places = ["Probe", "Node", "Window"]
+        .into_iter()
+        .map(|name| {
+          (
+            name.to_owned(),
+            (std::format!("path::{name}"), Some("core".to_owned())),
+          )
+        })
+        .collect();
+      let dict = if dictionary {
+        std::collections::BTreeSet::from(["Probe".to_owned()])
+      } else {
+        std::collections::BTreeSet::new()
+      };
+      let result = super::member_files(
+        &dom,
+        &source.lines().collect::<std::vec::Vec<_>>(),
+        &crate::read_exclusions::read_exclusions("deprecated=\"old\"", &dom).unwrap(),
+        &crate::hand_surface::HandSurface::default(),
+        &places,
+        &std::collections::BTreeMap::new(),
+        &dict,
+      );
+      assert_eq!(
+        result.unwrap_err(),
+        crate::dom_gen_error::DomGenError::Members {
+          reason: std::format!(
+            "collection in class, global or dictionary `{owner}` needs a historical view"
+          )
+        }
+      );
+    }
   }
 }

@@ -68,6 +68,8 @@
 //! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): convert the ASCII fixture names at widened pattern positions.
 //! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` corpus pair `switch` is deleted; the `match` pair is the switch statement the oracle verifies.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): check collection annotations against the corpus.
+//! - 2026-11-29T19:27:46Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin inference-only returns and destructured names in audit text.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -3876,5 +3878,94 @@ fn unicode_pattern_targets_round_trip() -> Result<(), Failure> {
   std::assert_eq!(artifact.ts(), expected);
   std::assert_eq!(artifact.js(), expected);
   crate::corpus::emit("unicode-pattern", &module)?;
+  Ok(())
+}
+
+#[test]
+fn domof_annotations_round_trip() -> Result<(), Failure> {
+  // Test: a bare collection, a nullable list and mutable and readonly arrays of collections.
+  // Justification: the parser must recover the checked element and grouping from the printed annotation.
+  type Ty = typewright::domain::ts_module::types::TsType;
+  type Head = typewright::domain::ts_module::lib_generic::LibGeneric;
+  type Class = typewright::domain::ts_module::dom_interface::DomInterface;
+  type Lib = typewright::domain::ts_module::lib_type::LibType;
+  let collection = |class| Ty::dom_of(Head::HtmlCollectionOf, vec![Ty::Dom(class)]);
+  let mut body = vec![];
+  for (name, ty) in [
+    ("elements", collection(Class::HtmlElement)?),
+    (
+      "children",
+      Ty::dom_of(Head::NodeListOf, vec![Ty::Lib(Lib::ChildNode)])?.or_null(),
+    ),
+    ("forms", Ty::array(collection(Class::HtmlFormElement)?)),
+    (
+      "readonlyForms",
+      Ty::readonly_array(collection(Class::HtmlFormElement)?),
+    ),
+  ] {
+    body.push(Stmt::Let {
+      binding: typewright::domain::ts_module::binding::Binding::typed(
+        typewright::domain::js_literal::js_ident::JsIdent::new(name)?,
+        ty,
+      ),
+      init: None,
+    });
+  }
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  assert_eq!(
+    artifact.ts(),
+    "(function () {\n  let elements: HTMLCollectionOf< HTMLElement>;\n  let children: NodeListOf< ChildNode> | null;\n  let forms: HTMLCollectionOf< HTMLFormElement>[];\n  let readonlyForms: readonly HTMLCollectionOf< HTMLFormElement>[];\n})();\n"
+  );
+  assert_eq!(
+    crate::corpus::digest::digest(&module, true),
+    "(program (iife (let (bind elements (ty generic HTMLCollectionOf (ty name HTMLElement)))) (let (bind children (ty union (ty nodelist (ty name ChildNode)) (ty null)))) (let (bind forms (ty array (ty generic HTMLCollectionOf (ty name HTMLFormElement))))) (let (bind readonlyForms (ty readonlyarray (ty generic HTMLCollectionOf (ty name HTMLFormElement)))))))"
+  );
+  crate::corpus::emit("domof", &module)?;
+  Ok(())
+}
+
+#[test]
+fn audit_preserves_model_inference_slots() -> Result<(), Failure> {
+  // Test: pin a destructuring and a contextually typed callback with inferred return.
+  // Justification: these model-only slots carry no Rust marker to print.
+  let pattern = unicode_pattern::program()?;
+  let callback = typewright::examples::theme_hook::hooks_server()?;
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&pattern).audit_ts(),
+    r#"(function () {
+  const [{ item: π, ...résidu }, ...余り] = [{ item: 2, other: 5 }, 9];
+  const values = [π, 余り, résidu];
+  for (const 数 of [π]) {
+    try {
+      throw 数;
+    } catch (誤) {
+      values.push(誤);
+    }
+  }
+})();
+"#
+  );
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&callback).audit_ts(),
+    r#"import { sequence } from '@sveltejs/kit/hooks';
+import type { Handle } from '@sveltejs/kit';
+export const handle: Handle = sequence(async (input) => {
+  const newTheme = input.event.url.searchParams.get('theme');
+  const cookieTheme = input.event.cookies.get('colortheme');
+  const theme = newTheme || cookieTheme;
+  if (theme === 'dark' || theme === 'light' || theme === 'system') {
+    return await input.resolve(input.event, { transformPageChunk: (chunk) => {
+      return chunk.html.replace('data-theme=""', `data-theme="${theme}"`);
+    } });
+  }
+  return await input.resolve(input.event);
+});
+"#
+  );
   Ok(())
 }

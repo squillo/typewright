@@ -11,6 +11,7 @@
 //! - 2026-11-26T14:28:06Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `before_arrays` and `class_and_global_before_arrays`, appended LAST: the items, and the class reads and globals, as the mechanisms before arrays left them, from which the later mechanisms' lines are derived; `earlier` and `before_promise` leave out what arrays generated too (doc).
 //! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): `sunk`, appended LAST: the owners that lost a member to the HTML-sink name rule.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through member code.
 
 /// What `member_files` renders.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -59,4 +60,9 @@ pub struct MemberCode {
   /// `MemberName::new` refuses, so it is in no view (Scott's ruling "Exclude in dom-gen"). Its file carries the
   /// `sink_member_line`.
   pub sunk: std::collections::BTreeSet<std::string::String>,
+  /// Complete members visible before collection mapping.
+  pub before_collections: std::collections::BTreeMap<std::string::String, std::string::String>,
+  /// Class and global declarations visible before collection mapping.
+  pub class_and_global_before_collections:
+    std::collections::BTreeMap<std::string::String, std::string::String>,
 }

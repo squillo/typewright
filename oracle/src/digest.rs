@@ -113,6 +113,7 @@
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): an arrow whose body is an expression digests as `(valuearrow (params BIND*) [(returns TYPE)] EXPR)` (`value_arrow_digest`, NEW, after `arrow_digest`); `parameters` is `signature`'s head, taken out ahead of it with its lines unchanged; an async expression-bodied arrow, or one with type parameters or a rest, is still unsupported.
 //! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): read spreads, computed data keys and static blocks from the parsed tree.
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): digest the async expression body independently.
+//! - 2026-11-29T19:25:07Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): read the same tree with executable annotation slots omitted.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -120,18 +121,34 @@ pub fn digest(
   language: crate::language::Language,
   kind: crate::source_kind::SourceKind,
 ) -> std::result::Result<std::string::String, crate::oracle_error::OracleError> {
+  program_digest(source, language, kind, crate::digest_mode::DigestMode::Full)
+}
+
+/// Digests the parsed tree directly. The mode selects which type slots contribute.
+pub(crate) fn program_digest(
+  source: &str,
+  language: crate::language::Language,
+  kind: crate::source_kind::SourceKind,
+  mode: crate::digest_mode::DigestMode,
+) -> std::result::Result<std::string::String, crate::oracle_error::OracleError> {
   let allocator = oxc::allocator::Allocator::default();
   let options = oxc::parser::ParseOptions {
     preserve_parens: false,
     ..oxc::parser::ParseOptions::default()
   };
-  let parsed = oxc::parser::Parser::new(&allocator, source, language.source_type(kind))
+  let mut parsed = oxc::parser::Parser::new(&allocator, source, language.source_type(kind))
     .with_options(options)
     .parse();
   if parsed.fatal_error || parsed.diagnostics.has_errors() {
     return std::result::Result::Err(crate::oracle_error::OracleError::Parse {
       language,
       diagnostics: crate::describe::describe(&parsed.diagnostics),
+    });
+  }
+  if mode == crate::digest_mode::DigestMode::Erased {
+    parsed.program.body.retain(|item| match item {
+      oxc::ast::ast::Statement::ImportDeclaration(import) => !import.import_kind.is_type(),
+      declaration => !declaration.is_typescript_syntax(),
     });
   }
   let mut out = Sink {
@@ -148,6 +165,7 @@ pub fn digest(
       })
       .collect(),
     next: 0,
+    mode,
   };
   for directive in &parsed.program.directives {
     out.push_str(" (directive ");
@@ -214,6 +232,7 @@ pub fn expression_digest(
       })
       .collect(),
     next: 0,
+    mode: crate::digest_mode::DigestMode::Full,
   };
   match (
     parsed.program.directives.is_empty(),
@@ -243,6 +262,7 @@ struct Sink<'s> {
   source: &'s str,
   comments: std::vec::Vec<PrintedComment>,
   next: usize,
+  mode: crate::digest_mode::DigestMode,
 }
 
 impl Sink<'_> {
@@ -673,18 +693,22 @@ fn variable(declaration: &oxc::ast::ast::VariableDeclaration, open: &str, out: &
   out.push_str(open);
   out.push_str(word);
   out.push(' ');
+  let annotation = one
+    .type_annotation
+    .as_deref()
+    .filter(|_| out.mode == crate::digest_mode::DigestMode::Full);
   match &one.id {
     oxc::ast::ast::BindingPattern::ObjectPattern(_)
     | oxc::ast::ast::BindingPattern::ArrayPattern(_) => {
       out.push_str("(destructure ");
       pattern_digest(&one.id, out);
-      if let std::option::Option::Some(annotation) = one.type_annotation.as_deref() {
+      if let std::option::Option::Some(annotation) = annotation {
         out.push(' ');
         ty(&annotation.type_annotation, out);
       }
       out.push(')');
     }
-    _ => binding(&one.id, one.type_annotation.as_deref(), out),
+    _ => binding(&one.id, annotation, out),
   }
   if let std::option::Option::Some(init) = &one.init {
     out.push(' ');
@@ -826,6 +850,11 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
     oxc::ast::ast::Expression::ComputedMemberExpression(access) => index_digest(access, out),
     oxc::ast::ast::Expression::CallExpression(call) => call_digest(call, out),
     oxc::ast::ast::Expression::ThisExpression(_) => out.push_str("(this)"),
+    oxc::ast::ast::Expression::TSAsExpression(assertion)
+      if out.mode == crate::digest_mode::DigestMode::Erased =>
+    {
+      expr(&assertion.expression, out);
+    }
     oxc::ast::ast::Expression::TSAsExpression(assertion) => {
       out.push_str("(as ");
       expr(&assertion.expression, out);
@@ -999,18 +1028,24 @@ fn unary_digest(unary: &oxc::ast::ast::UnaryExpression, out: &mut Sink<'_>) {
       expr(&unary.argument, out);
       out.push(')');
     }
-    oxc::ast::ast::UnaryOperator::UnaryNegation => match negated_number(&unary.argument) {
-      std::option::Option::Some(value) => {
-        out.push_str("(num ");
-        out.push_str(&num(-value));
-        out.push(')');
+    oxc::ast::ast::UnaryOperator::UnaryNegation => {
+      match negated_number(if out.mode == crate::digest_mode::DigestMode::Erased {
+        unary.argument.get_inner_expression()
+      } else {
+        &unary.argument
+      }) {
+        std::option::Option::Some(value) => {
+          out.push_str("(num ");
+          out.push_str(&num(-value));
+          out.push(')');
+        }
+        std::option::Option::None => {
+          out.push_str("(unary neg ");
+          expr(&unary.argument, out);
+          out.push(')');
+        }
       }
-      std::option::Option::None => {
-        out.push_str("(unary neg ");
-        expr(&unary.argument, out);
-        out.push(')');
-      }
-    },
+    }
     _ => out.push_str("(unsupported unary-operator)"),
   }
 }
@@ -1180,12 +1215,16 @@ fn parameters(
     } else {
       binding(
         &parameter.pattern,
-        parameter.type_annotation.as_deref(),
+        parameter
+          .type_annotation
+          .as_deref()
+          .filter(|_| out.mode == crate::digest_mode::DigestMode::Full),
         out,
       );
     }
   }
   out.push(')');
+  let returns = returns.filter(|_| out.mode == crate::digest_mode::DigestMode::Full);
   if let std::option::Option::Some(returns) = returns {
     out.push_str(" (returns ");
     ty(&returns.type_annotation, out);
@@ -1288,7 +1327,8 @@ fn class_member(member: &oxc::ast::ast::ClassElement, out: &mut Sink<'_>) {
             out.push_str("static ");
           }
           out.push_str(name.name.as_str());
-          if let std::option::Option::Some(annotation) = &field.type_annotation {
+          let typed = out.mode == crate::digest_mode::DigestMode::Full;
+          if typed && let Some(annotation) = &field.type_annotation {
             out.push(' ');
             ty(&annotation.type_annotation, out);
           }

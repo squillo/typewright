@@ -16,7 +16,7 @@
 //!   A string or a position key keeps the chain; a chain ends at a call, a computed key, or any other
 //!   expression. A member read on anything else is never judged, so `response.body` stays legal wherever
 //!   `response` came from;
-//! - where the environment has no DOM, a DOM interface (`Expr::DomClass`, `TsType::Dom`, `TsType::NodeListOf`,
+//! - where the environment has no DOM, a DOM interface (`Expr::DomClass`, `TsType::Dom`, `TsType::NodeListOf`, `TsType::DomOf`,
 //!   `TsType::Lib`) is refused (`HostType`), and so is an HTML sink write (`HtmlSink`). An interface or a lib type
 //!   that lib.webworker.d.ts declares too (`Response`, `Request`, `Blob`, `Event`) is read, as a worker has it
 //!   (Scott's ruling "Admit in_worker names"; `Vocabulary::interface_in_worker` and `lib_type_in_worker`). That
@@ -68,6 +68,7 @@
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arms of the declaration walk and the statement audit are deleted; a `Match` arm is audited as one scoped block per case.
 //! - 2026-11-29T00:44:33Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Refuse in every env (Recommended)"): a free Node.js global the program does not declare (`NodeGlobal`) and an import or type import of a Node.js built-in module (`NodeModule`) are refused in every environment; two tests appended last.
 //! - 2026-11-29T17:31:42Z @AI(PRD-875-EXT environment audit, on Scott's ruling "Refuse in every env (Recommended)"): check printed ambient types and respect module IIFE and constructor scopes.
+//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): audit collection heads in worker programs.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -953,6 +954,9 @@ pub(crate) fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     | crate::domain::ts_module::types::TsType::Named(_)
     | crate::domain::ts_module::types::TsType::StringLiteral(_)
     | crate::domain::ts_module::types::TsType::BooleanLiteral(_) => std::result::Result::Ok(()),
+    crate::domain::ts_module::types::TsType::DomOf(of) => {
+      host_type(environment, V::lib_generic_text(of.name()), false)
+    }
   }
 }
 
@@ -2206,5 +2210,32 @@ mod tests {
       super::audit(&module, Environment::Page, &ToWorker),
       host_type(Environment::Worker, "Element")
     );
+  }
+
+  #[test]
+  fn a_collection_requires_the_dom_by_its_generic_name() {
+    // Test: read both heads on a page and in each worker profile.
+    // Justification: the checked head is the first unavailable host type in this annotation.
+    type Ty = crate::domain::ts_module::types::TsType;
+    type Head = crate::domain::ts_module::lib_generic::LibGeneric;
+    type Class = crate::domain::ts_module::dom_interface::DomInterface;
+    type Lib = crate::domain::ts_module::lib_type::LibType;
+    for (head, element) in [
+      (Head::NodeListOf, Ty::Lib(Lib::ChildNode)),
+      (Head::HtmlCollectionOf, Ty::Dom(Class::HtmlElement)),
+    ] {
+      let ty = Ty::dom_of(head, vec![element]).expect("valid collection");
+      let stmt = Stmt::Let {
+        binding: crate::domain::ts_module::binding::Binding::typed(name("collection"), ty),
+        init: None,
+      };
+      for worker in [Environment::Worker, Environment::ServiceWorker] {
+        assert_eq!(
+          audited(vec![stmt.clone()], worker),
+          host_type(worker, head.text())
+        );
+      }
+      assert_eq!(audited(vec![stmt], Environment::Page), OK);
+    }
   }
 }

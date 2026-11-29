@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
 
 /// The DOM's `Node`.
 #[derive(Debug)]
@@ -47,6 +48,18 @@ pub trait NodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  >;
+  /// `self.childNodes` (lib.dom.d.ts line 26047).
+  fn child_nodes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::node_list_of::NodeListOf<
+        crate::rust::dom::core::child_node::ChildNode,
+      >,
+    >,
     crate::error::build_error::BuildError,
   >;
   /// `self.firstChild` (lib.dom.d.ts line 26053).
@@ -282,6 +295,19 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::node::Node>> N
     crate::error::build_error::BuildError,
   > {
     self.read_member("baseURI")
+  }
+  fn child_nodes(
+    &self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<
+      's,
+      crate::rust::dom::core::node_list_of::NodeListOf<
+        crate::rust::dom::core::child_node::ChildNode,
+      >,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    self.read_member("childNodes")
   }
   fn first_child(
     &self,
