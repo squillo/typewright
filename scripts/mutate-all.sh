@@ -33,6 +33,8 @@
 # construction. Their generator's code is mutated instead (mutants-dom-gen.tsv).
 #
 # Revision History
+# - 2026-11-30T19:32:35Z @AI(PRD-875-EXT SPD-1 step R10, found by the VM gate's first run): `target/` is made before the PRE-FLIGHT, whose
+#   findings are written there; on a fresh tree the redirect failed, the findings file was never written, and the check passed in silence.
 # - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the `dom-gen` row says lane A, as mutate/src/gates.rs does (parity_gates compares them); this tool makes no snapshot, so it still runs dom-gen in lane B, live: lane B is every gate but the oracle.
 # - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the digest, sink, syntax and printer judges name the crate's one test binary, `suite`, and skip its book_samples, examples_tour and typed_compile_fail modules (mutate/src/gates.rs says why and carries the same rows).
 # - 2026-11-21T01:28:29Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`; the GENERATED FILES paragraph says why the generated lib tables carry no mutants. mutate/src/gates.rs carries the same row.
@@ -107,6 +109,10 @@ selected() {
   [ -z "$only" ] && return 0
   case ",$only," in *",$1,"*) return 0 ;; *) return 1 ;; esac
 }
+
+# The PRE-FLIGHT writes its findings under target/, which a fresh tree does not have yet: without it the redirect
+# fails, no findings file is written, and the check passes in silence.
+mkdir -p "$ROOT/target" || exit 1
 
 # PRE-FLIGHT, in seconds, before any gate: every mutant's fragment must occur at least `nth` times in its file,
 # counted exactly as mutate.sh counts them (index() over each line, strings passed through ENVIRON so a backslash

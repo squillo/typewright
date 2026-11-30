@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-27T23:50:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-11-30T19:31:45Z @AI(PRD-875-EXT SPD-1 step R10, the VM gate's survivor RT02): the test also pins the `os:` line; on Linux the OS name, `linux`, is already in rustc's `host:` line, so the bare `contains` let a wrong OS survive.
 
 /// How long either tool may take to answer.
 const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
@@ -53,7 +54,7 @@ mod tests {
   #[test]
   fn the_real_toolchain_answers_with_its_release_and_host() {
     // Test: from this crate's own directory the identity holds a `release:` line, a `host:` line, a cargo version
-    // and this machine's OS and architecture.
+    // and this machine's OS and architecture, the OS as its own `os:` line.
     // Justification: the key must name the compiler that really built the mutant, and the answer must come from
     // the real tools, not a stub.
     let made = super::read_toolchain(std::path::Path::new(env!("CARGO_MANIFEST_DIR")));
@@ -63,6 +64,10 @@ mod tests {
     std::assert!(text.contains("cargo:\ncargo "), "{text}");
     std::assert!(text.contains(std::env::consts::OS), "{text}");
     std::assert!(text.ends_with(std::env::consts::ARCH), "{text}");
+    std::assert!(
+      text.contains(&std::format!("\nos: {}\n", std::env::consts::OS)),
+      "{text}"
+    );
   }
 
   #[test]
