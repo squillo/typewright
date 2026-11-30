@@ -19,7 +19,8 @@
 # Steps, in order; the first failure stops the run:
 #   1  clean      no tracked file is modified (the gate judges a commit, not a working tree)
 #   2  verify     bash scripts/verify.sh
-#   3  mutate     the runner over every gate it judges, with ONE served kill per gate killed again (--reverify 1)
+#   3  mutate     the runner over every gate it judges, with ONE served kill per gate killed again (--reverify 1),
+#                 each judge given 3600 s (--timeout 3600)
 #   4  corpus     the corpus is regenerated from the tree: step 3's mutants write pairs into the same directory, and
 #                 the receipt hashes that directory for the oracle gate
 #   5  receipt    receipt write, then receipt verify
@@ -46,6 +47,9 @@
 # - 2026-11-27T23:49:13Z @AI(PRD-875-EXT audit SPD-1 and REL-11, on Scott's ruling "Gate in the M1's Linux VM"): the bash output's age is read
 #   with GNU `stat -c %Y` first and BSD `stat -f %m` second. GNU stat takes `-f %m FILE` as a file-system query on two operands:
 #   it prints a dump and fails, so on Linux the old order captured the dump and a number and died with a wrong "older than".
+# - 2026-11-30T04:42:41Z @AI(PRD-875-EXT SPD-1 step R10, on Scott's ruling "Stop it, gate the newest (Recommended)"): step 3 gives
+#   each judge 3600 s (`--timeout 3600`; the runner's default is 1800). On 3416a20 the macOS gate's printer family crashed 29
+#   judges at 1800 s while new test binaries waited to run, and a family with one crash cannot pass.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -148,7 +152,7 @@ run "verify"
 bash scripts/verify.sh || die "verify.sh"
 
 run "mutate: every runner gate, one served kill per gate killed again"
-"$TOOL" run --repository . --only "$GATES" --ledger "$LEDGER" --output target/mutation-release --reverify 1 \
+"$TOOL" run --repository . --only "$GATES" --ledger "$LEDGER" --output target/mutation-release --reverify 1 --timeout 3600 \
   || die "a mutation gate did not hold (see target/mutation-release/*.out)"
 
 run "corpus: regenerated from the tree"
