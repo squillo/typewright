@@ -1,0 +1,5 @@
+error[E0599]: no variant, associated function, or constant named `new_0` found for enum `typewright::rust::dom::media::media_stream::MediaStream` in the current scope
+  --> tests/ui/dom/constructor_zero_width.rs:10:68
+   |
+10 |   let _ = typewright::rust::dom::media::media_stream::MediaStream::new_0;
+   |                                                                    ^^^^^ variant, associated function, or constant not found in `typewright::rust::dom::media::media_stream::MediaStream`

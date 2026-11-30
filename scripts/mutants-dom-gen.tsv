@@ -1248,3 +1248,53 @@ DG1263-optional-discriminator	dom-gen/src/overload_disjoint.rs	optional: false,	
 DG1264-omit-overload-history	dom-gen/src/overload_line.rs	text.contains(" Supplied-width overload.")	false	1	-
 DG1265-keep-keyword-escape	dom-gen/src/overload_selection.rs	base.trim_end_matches('_')	base	1	-
 DG1266-label-before-alias-expansion	dom-gen/src/overload_selection.rs	.map(|p| crate::render_type::render_type(&canonical(&p.ty)))	.map(|p| crate::render_type::render_type(&p.ty))	1	-
+# --- TW-7 string or URLPatternInit: exact arms, dictionary ancestry, earlier member forms and history.
+DG1267-wrong-scalar	dom-gen/src/map_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number),	5	-
+DG1268-other-object	dom-gen/src/map_type.rs	name == "URLPatternInit" && arguments.is_empty()	name == "URLPatternOptions" && arguments.is_empty()	1	-
+DG1269-applied-object	dom-gen/src/map_type.rs	name == "URLPatternInit" && arguments.is_empty()	name == "URLPatternInit"	1	-
+DG1270-extra-arm	dom-gen/src/map_type.rs	] if name == "URLPatternInit"	..] if name == "URLPatternInit"	1	-
+DG1271-missing-marker	dom-gen/src/map_type.rs	let (_, area) = places.get(name)?;	let area = places.get(name).and_then(|(_, area)| area.clone());	4	-
+DG1272-lost-area	dom-gen/src/map_type.rs	areas: area.iter().cloned().collect(),	areas: std::collections::BTreeSet::new(),	5	-
+DG1273-wrong-marker	dom-gen/src/map_type.rs	primitive("string_or_url_pattern_init", "StringOrUrlPatternInit")	primitive("ts_string", "TsString")	1	-
+DG1274-non-dictionary-edge	dom-gen/src/area_files.rs	let whole = if dictionaries.contains(*name)	let whole = if true	1	-
+DG1275-missing-base	dom-gen/src/area_files.rs	(*name == "URLPatternInit" || ancestors	(false || ancestors	1	-
+DG1276-missing-descendant	dom-gen/src/area_files.rs	ancestors.iter().any(|parent| parent == "URLPatternInit")	ancestors.iter().any(|parent| parent == "URL")	1	-
+DG1277-wrong-edge	dom-gen/src/area_files.rs	Extends<crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit> for {rust}	Extends<crate::rust::ts_string::TsString> for {rust}	1	-
+DG1278-spurious-history	dom-gen/src/area_files.rs	if text.contains("crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit") {	if true {	1	-
+DG1279-omit-owner-history	dom-gen/src/area_files.rs	+ url_pattern_line(&all) +	+ "" +	1	-
+DG1280-omit-area-history	dom-gen/src/area_files.rs	+ url_pattern_line(eponym_whole)	+ ""	1	-
+DG1281-keep-required-input	dom-gen/src/generated_member.rs	} if !parameters.iter().any(|(_, ty)| names(ty)) && !names(returns) => {	} if !names(returns) => {	1	-
+DG1282-keep-union-result	dom-gen/src/generated_member.rs	} if !parameters.iter().any(|(_, ty)| names(ty)) && !names(returns) => {	} if !parameters.iter().any(|(_, ty)| names(ty)) => {	1	-
+DG1283-ignore-rest	dom-gen/src/generated_member.rs	.chain(&trailing.rest)	.chain(std::iter::empty())	2	-
+DG1284-skip-cut-parameter	dom-gen/src/generated_member.rs	.skip(cut)	.skip(cut + 1)	1	-
+DG1285-drop-waiting-tail	dom-gen/src/generated_member.rs	.chain(trailing.waiting.iter().cloned())	.chain(std::iter::empty())	1	-
+DG1286-keep-cut-parameter	dom-gen/src/generated_member.rs	.take(cut)	.take(cut + 1)	1	-
+DG1287-keep-rest	dom-gen/src/generated_member.rs	rest: std::option::Option::None,	rest: trailing.rest.clone(),	1	-
+DG1288-keep-opened-member	dom-gen/src/generated_member.rs	member => (!member.signature().contains(union)).then(|| member.clone()),	member => std::option::Option::Some(member.clone()),	1	-
+DG1289-optional-waiting-name	dom-gen/src/generated_member.rs	std::format!("{name}?")	std::format!("{name}")	2	-
+DG1290-rest-waiting-name	dom-gen/src/generated_member.rs	std::format!("...{name}")	std::format!("{name}")	2	-
+DG1291-owner-views-hold-new-forms	dom-gen/src/member_files.rs	)> = historical	)> = gated	1	-
+DG1292-earlier-shared-new-forms	dom-gen/src/member_files.rs	&kept_before,	&kept,	1	-
+DG1293-promise-shared-new-forms	dom-gen/src/member_files.rs	&kept_before,	&kept,	2	-
+DG1294-arrays-shared-new-forms	dom-gen/src/member_files.rs	(|_| true, true, &mut code.before_arrays, &kept_before),	(|_| true, true, &mut code.before_arrays, &kept),	1	-
+DG1295-collections-shared-new-forms	dom-gen/src/member_files.rs	&kept_before,	&kept,	3	-
+DG1296-views-ignore-earlier-forms	dom-gen/src/member_files.rs	.filter_map(crate::generated_member::GeneratedMember::before_url_pattern_input)	.filter_map(|member| std::option::Option::Some(member.clone()))	1	-
+# --- TW-7 overloads slice 2: constructor selection, the zero allowlist, the constructor labels, the rendered arguments and reads, and the constructors' place and history.
+DG1297-admit-zero	dom-gen/src/constructor_selection.rs	!zero.contains(&owner)	zero.contains(&owner)	1	-
+DG1298-zero-allowlist-ignored	dom-gen/src/member_files.rs	crate::zero_constructors::ZERO_CONSTRUCTORS,	&["MediaStream"],	1	-
+DG1299-specialized-family-selected	dom-gen/src/constructor_selection.rs	if specialized {	if false && specialized {	1	-
+DG1300-bare-family-refused	dom-gen/src/constructor_selection.rs	signature.returns == bare	signature.returns != bare	1	-
+DG1301-single-constructor-selected	dom-gen/src/constructor_selection.rs	if declared.len() < 2 {	if declared.len() < 1 {	1	-
+DG1302-constructor-under-another-name	dom-gen/src/constructor_selection.rs	"new", &family	"constructor", &family	1	-
+DG1303-label-stream	dom-gen/src/overload_label.rs	Some("stream")	Some("wrong")	1	-
+DG1304-label-tracks	dom-gen/src/overload_label.rs	Some("tracks")	Some("wrong")	1	-
+DG1305-label-image-size	dom-gen/src/overload_label.rs	Some("size")	Some("wrong")	2	-
+DG1306-exchange-rendered-operands	dom-gen/src/render_constructors.rs	.map(|name| std::format!("{name}.expr().clone()"))	.rev().map(|name| std::format!("{name}.expr().clone()"))	1	-
+DG1307-drop-a-rendered-read	dom-gen/src/render_constructors.rs	std::format!("&[{}].concat()", reads.join(", ")),	std::format!("&[{}].concat()", reads[1..].join(", ")),	1	-
+DG1308-drop-the-single-read	dom-gen/src/render_constructors.rs	one.clone(),	std::format!("&{one}[..0]"),	1	-
+DG1309-constructor-history-omitted	dom-gen/src/constructor_line.rs	text.contains(" Supplied-width constructor.")	text.contains(" Supplied-width constructor!")	1	-
+DG1310-constructors-left-out-of-the-file	dom-gen/src/area_files.rs	.get(*name)	.get("")	16	-
+DG1311-own-file-history-omitted	dom-gen/src/area_files.rs	crate::constructor_line::constructor_line(&all)	crate::constructor_line::constructor_line("")	1	-
+DG1312-module-history-omitted	dom-gen/src/area_files.rs	crate::constructor_line::constructor_line(eponym_whole)	crate::constructor_line::constructor_line("")	1	-
+DG1313-label-url	dom-gen/src/overload_label.rs	Some("url")	Some("wrong")	1	-
+DG1314-label-pattern-options	dom-gen/src/overload_label.rs	=> Some("options"),	=> Some("wrong"),	2	-

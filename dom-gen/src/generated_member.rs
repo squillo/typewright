@@ -15,6 +15,11 @@
 //! A keyed call takes a tag key by value and passes its `NAME`, and its return type is the key's element in one map
 //! (`TagIn`) or in the lookup (`TagKey`), so the element is derived from the key, as an event is from an event key.
 //!
+//! A member that names `StringOrUrlPatternInit` has an earlier form, the one the mechanisms before that union
+//! generated (`before_url_pattern_input`): none when the union is a required parameter, its result or its type, and
+//! the same call stopped before its first optional or rest parameter of the union otherwise (Scott's ruling "Stop at
+//! first unmapped").
+//!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the two"): a write's value and a call's arguments are `Assignable` to their types; the write's and the two-argument call's pinned signatures are re-pinned by that ruling, and no other expected value changed.
@@ -29,6 +34,7 @@
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through generated member.
 //! - 2026-11-29T20:11:35Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): keep the new algorithm signatures out of pre-array class history.
 //! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): distinguish supplied-width calls in documentation and historical views.
+//! - 2026-11-29T21:33:12Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): `before_url_pattern_input`, appended LAST: the member as the mechanisms before that union generated it, for the views every earlier revision line reads; its test, appended LAST.
 
 /// A read, a write, a call, an index read or a keyed call of one member, with the 1-based line that declares it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -465,6 +471,61 @@ impl GeneratedMember {
         .iter()
         .map(|(_, ty)| ty)
         .eq(args.iter().map(|(_, ty)| ty))
+  }
+
+  /// The member as the mechanisms before `string | URLPatternInit` generated it, which every view an earlier revision
+  /// line reads holds in its place. Only that union maps to `StringOrUrlPatternInit`, so a member that names it as a
+  /// read or written type, an index value, a required parameter or a result had no earlier form: none. A call that
+  /// takes it at an optional or rest parameter stopped before that one (Scott's ruling "Stop at first unmapped"), and
+  /// its doc names that parameter and every later one as not taken yet. Any other member is unchanged.
+  pub fn before_url_pattern_input(&self) -> std::option::Option<Self> {
+    let union = "crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit";
+    let names = |ty: &crate::mapped_type::MappedType| ty.rust.contains(union);
+    match self {
+      GeneratedMember::Call {
+        rust,
+        dom,
+        parameters,
+        returns,
+        line,
+        trailing,
+      } if !parameters.iter().any(|(_, ty)| names(ty)) && !names(returns) => {
+        let std::option::Option::Some(cut) = trailing
+          .optional
+          .iter()
+          .chain(&trailing.rest)
+          .position(|(_, ty)| names(ty))
+        else {
+          return std::option::Option::Some(self.clone());
+        };
+        let left: std::vec::Vec<std::string::String> = trailing
+          .optional
+          .iter()
+          .map(|(name, _)| std::format!("{name}?"))
+          .chain(
+            trailing
+              .rest
+              .iter()
+              .map(|(name, _)| std::format!("...{name}")),
+          )
+          .skip(cut)
+          .chain(trailing.waiting.iter().cloned())
+          .collect();
+        std::option::Option::Some(GeneratedMember::Call {
+          rust: rust.clone(),
+          dom: dom.clone(),
+          parameters: parameters.clone(),
+          returns: returns.clone(),
+          line: *line,
+          trailing: crate::trailing::Trailing {
+            optional: trailing.optional.iter().take(cut).cloned().collect(),
+            rest: std::option::Option::None,
+            waiting: left,
+          },
+        })
+      }
+      member => (!member.signature().contains(union)).then(|| member.clone()),
+    }
   }
 }
 
@@ -983,5 +1044,152 @@ mod tests {
     assert!(!member.earlier());
     assert!(!member.before_promise());
     assert!(!member.before_arrays(&[]));
+  }
+
+  #[test]
+  fn a_member_of_the_url_pattern_input_has_its_earlier_form_or_none() {
+    // Test: a call taking the union at its first optional parameter, before a rest parameter, stops before it, its doc
+    // naming both; one taking it at its second optional parameter keeps the first; one taking it at its rest parameter
+    // keeps its optional one; a call that already waited keeps its waiting tail after the cut; a call taking the union
+    // as a required parameter or giving it, a read of it and an index read of it have no earlier form; a call and a
+    // read that do not name it are unchanged.
+    // Justification: every earlier revision line is derived from these forms, so the earlier views must hold each
+    // member exactly as the mechanisms before the union generated it (Scott's ruling "Stop at first unmapped").
+    let s = std::string::String::from;
+    let union = "crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit";
+    let text = ty("S", &[]);
+    let input = ty(union, &["core"]);
+    let call =
+      |parameters: std::vec::Vec<(std::string::String, crate::mapped_type::MappedType)>,
+       returns: crate::mapped_type::MappedType,
+       trailing: crate::trailing::Trailing| super::GeneratedMember::Call {
+        rust: s("test"),
+        dom: s("test"),
+        parameters,
+        returns,
+        line: 3,
+        trailing,
+      };
+    let trailing = |optional: &[(&str, &crate::mapped_type::MappedType)],
+                    rest: std::option::Option<(&str, &crate::mapped_type::MappedType)>,
+                    waiting: &[&str]| crate::trailing::Trailing {
+      optional: optional
+        .iter()
+        .map(|(name, ty)| (std::string::String::from(*name), (*ty).clone()))
+        .collect(),
+      rest: rest.map(|(name, ty)| (std::string::String::from(name), ty.clone())),
+      waiting: waiting
+        .iter()
+        .map(|name| std::string::String::from(*name))
+        .collect(),
+    };
+    let first = call(
+      std::vec![(s("key"), text.clone())],
+      ty("B", &[]),
+      trailing(
+        &[("input", &input), ("base_url", &text)],
+        Some(("more", &text)),
+        &[],
+      ),
+    );
+    let earlier = first.before_url_pattern_input().unwrap();
+    std::assert_eq!(
+      earlier,
+      call(
+        std::vec![(s("key"), text.clone())],
+        ty("B", &[]),
+        trailing(&[], None, &["input?", "base_url?", "...more"]),
+      )
+    );
+    std::assert_eq!(
+      earlier.doc(),
+      "/// `self.test(key)` (lib.dom.d.ts line 3); it does not take `input?`, `base_url?`, `...more` yet.\n"
+    );
+    std::assert!(!earlier.signature().contains(union));
+    std::assert_eq!(
+      call(
+        std::vec::Vec::new(),
+        ty("B", &[]),
+        trailing(&[("flag", &text), ("input", &input)], None, &[]),
+      )
+      .before_url_pattern_input(),
+      Some(call(
+        std::vec::Vec::new(),
+        ty("B", &[]),
+        trailing(&[("flag", &text)], None, &["input?"]),
+      ))
+    );
+    std::assert_eq!(
+      call(
+        std::vec::Vec::new(),
+        ty("B", &[]),
+        trailing(&[("flag", &text)], Some(("inputs", &input)), &[]),
+      )
+      .before_url_pattern_input(),
+      Some(call(
+        std::vec::Vec::new(),
+        ty("B", &[]),
+        trailing(&[("flag", &text)], None, &["...inputs"]),
+      ))
+    );
+    std::assert_eq!(
+      call(
+        std::vec::Vec::new(),
+        ty("B", &[]),
+        trailing(&[("input", &input)], None, &["later?"]),
+      )
+      .before_url_pattern_input(),
+      Some(call(
+        std::vec::Vec::new(),
+        ty("B", &[]),
+        trailing(&[], None, &["input?", "later?"]),
+      ))
+    );
+    let nullable = ty(
+      &std::format!("crate::rust::nullable::Nullable<{union}>"),
+      &["core"],
+    );
+    for member in [
+      call(
+        std::vec![(s("input"), input.clone())],
+        ty("B", &[]),
+        crate::trailing::Trailing::default(),
+      ),
+      call(
+        std::vec::Vec::new(),
+        ty(
+          &std::format!("crate::rust::ts_array::TsArray<{union}>"),
+          &["core"],
+        ),
+        crate::trailing::Trailing::default(),
+      ),
+      super::GeneratedMember::Read {
+        rust: s("inputs"),
+        dom: s("inputs"),
+        ty: nullable.clone(),
+        line: 4,
+      },
+      super::GeneratedMember::Index {
+        value: input.clone(),
+        line: 5,
+      },
+    ] {
+      std::assert_eq!(member.before_url_pattern_input(), None, "{member:?}");
+    }
+    for member in [
+      call(
+        std::vec![(s("key"), text.clone())],
+        ty("B", &[]),
+        trailing(&[("base_url", &text)], None, &["later?"]),
+      ),
+      super::GeneratedMember::Read {
+        rust: s("label"),
+        dom: s("label"),
+        ty: text.clone(),
+        line: 6,
+      },
+    ] {
+      std::assert_eq!(member.before_url_pattern_input(), Some(member.clone()));
+    }
   }
 }

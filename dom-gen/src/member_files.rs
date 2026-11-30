@@ -35,6 +35,11 @@
 //! as members are and kept in `class_and_global_items`, out of `earlier`; a hand marker's members file takes its own
 //! after its constants, with the `promise_line` and `global_line` of its items.
 //!
+//! A generated class whose constructor object declares two or more construct signatures also gets its checked
+//! constructor arguments, one function per supplied width (`constructor_selection`, `render_constructors`), each
+//! gated as a member is. They are kept in `MemberCode::constructors`, out of every earlier view, so only the full
+//! text of the class's file holds them.
+//!
 //! An event map or tag map among the places is no owner of anything (its keys are string literals, which no member
 //! reads), but it is where a target's `ListenTarget` impl points (`listen_target_impl`): a generated marker's impl
 //! goes to `MemberCode::targets`, a hand marker's into its members file. The tag maps' `lookup` order
@@ -49,6 +54,11 @@
 //! `MemberCode::class_and_global_before_arrays`. A hand members file's Promise, globals, listen and tag lines are
 //! derived from that text, and only the `array_line` from all of it (the arrays extension of Scott's rulings
 //! "Earlier lines on earlier text" and "Out of every earlier line").
+//!
+//! Every view but `items` holds each kept member as the mechanisms before `string | URLPatternInit` generated it
+//! (`GeneratedMember::before_url_pattern_input`), in an owner's trait and in the inherent methods its owners share: a
+//! member that union opened is left out, and a call it widened is the call it was, so no earlier revision line is
+//! derived from what the union added.
 //!
 //! No member named in `html_sink_members` is kept, of any owner or dictionary, in any view: `MemberName::new` refuses
 //! each of those names, so such a member would compile and then always fail (Scott's ruling "Exclude in dom-gen").
@@ -78,6 +88,8 @@
 //! - 2026-11-29T03:03:42Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): date boolean-or-dictionary arguments on hand markers.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): derive collection and pre-collection member views.
 //! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): reject shadowed overloads and preserve generated history.
+//! - 2026-11-29T21:33:36Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): every view before `items` holds each member's form before that union (`GeneratedMember::before_url_pattern_input`); its test, appended LAST.
+//! - 2026-11-29T21:38:41Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): each generated class's overloaded constructor, by supplied width, into `MemberCode::constructors`, apart from every earlier view.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -193,6 +205,22 @@ pub fn member_files(
     }
     kept.insert(owner.as_str(), members);
   }
+  // Each owner's members as the mechanisms before `string | URLPatternInit` generated them, for every view but `items`.
+  let kept_before: std::collections::BTreeMap<
+    &str,
+    std::vec::Vec<crate::generated_member::GeneratedMember>,
+  > = kept
+    .iter()
+    .map(|(owner, members)| {
+      (
+        *owner,
+        members
+          .iter()
+          .filter_map(crate::generated_member::GeneratedMember::before_url_pattern_input)
+          .collect(),
+      )
+    })
+    .collect();
   let mut code = crate::member_code::MemberCode {
     sunk,
     ..crate::member_code::MemberCode::default()
@@ -225,6 +253,18 @@ pub fn member_files(
       .push_str(&crate::render_member_trait::render_member_trait(
         owner, &name, path, &gated, None,
       ));
+    let historical: std::vec::Vec<(
+      crate::generated_member::GeneratedMember,
+      std::collections::BTreeSet<std::string::String>,
+    )> = kept_before[*owner]
+      .iter()
+      .map(|member| {
+        (
+          member.clone(),
+          member.areas().difference(&owned).cloned().collect(),
+        )
+      })
+      .collect();
     for (keep, target, pre_array) in [
       (
         crate::generated_member::GeneratedMember::earlier
@@ -247,7 +287,7 @@ pub fn member_files(
       let chosen: std::vec::Vec<(
         crate::generated_member::GeneratedMember,
         std::collections::BTreeSet<std::string::String>,
-      )> = gated
+      )> = historical
         .iter()
         .filter(|(member, _)| keep(member))
         .filter(|(member, _)| {
@@ -275,25 +315,28 @@ pub fn member_files(
     };
     prelude.push((area_of(owner), std::format!("{module}::{name}")));
   }
-  for (keep, early, target) in [
+  for (keep, early, target, source) in [
     (
       crate::generated_member::GeneratedMember::earlier
         as fn(&crate::generated_member::GeneratedMember) -> bool,
       true,
       &mut code.earlier,
+      &kept_before,
     ),
     (
       crate::generated_member::GeneratedMember::before_promise,
       true,
       &mut code.before_promise,
+      &kept_before,
     ),
-    (|_| true, true, &mut code.before_arrays),
+    (|_| true, true, &mut code.before_arrays, &kept_before),
     (
       crate::generated_member::GeneratedMember::before_collections,
       false,
       &mut code.before_collections,
+      &kept_before,
     ),
-    (|_| true, false, &mut code.items),
+    (|_| true, false, &mut code.items, &kept),
   ] {
     for (marker, owners) in &reach {
       if early && born.contains(*marker) {
@@ -304,7 +347,7 @@ pub fn member_files(
         std::vec::Vec<(&str, &crate::generated_member::GeneratedMember)>,
       > = std::collections::BTreeMap::new();
       for owner in owners {
-        for member in kept
+        for member in source
           .get(owner.as_str())
           .into_iter()
           .flatten()
@@ -459,6 +502,27 @@ pub fn member_files(
         .entry(owner.clone())
         .or_default()
         .push_str(&text);
+    }
+    let made: std::vec::Vec<(
+      crate::generated_member::GeneratedMember,
+      std::collections::BTreeSet<std::string::String>,
+    )> = crate::constructor_selection::constructor_selection(
+      dom,
+      lines,
+      places,
+      owner,
+      crate::zero_constructors::ZERO_CONSTRUCTORS,
+    )?
+    .calls
+    .into_iter()
+    .map(|call| {
+      let areas = call.areas().difference(&owned).cloned().collect();
+      (call, areas)
+    })
+    .collect();
+    let text = crate::render_constructors::render_constructors(owner, path, &made);
+    if !text.is_empty() {
+      code.constructors.insert(owner.clone(), text);
     }
   }
   for (home, members) in
@@ -1836,5 +1900,129 @@ mod tests {
     assert!(
       code.items["Both"].contains("pub fn run_1<") && code.items["Both"].contains("pub fn run_0(")
     );
+  }
+  #[test]
+  fn an_overloaded_constructor_is_its_classs_alone_and_in_no_earlier_view() {
+    // Test: `Probe`'s two construct signatures give `new_1` and `new_3` in `constructors`, with its `Constructed`
+    // impl; `Single`, with one construct signature, and the hand `Hand`, with two, get none; no view of the members,
+    // class reads or globals holds a constructor.
+    // Justification: the constructors are a later mechanism, so an earlier view that held one would date a class
+    // file's older lines from text they never saw; a single constructor waits for its own rollout, and a hand
+    // marker's file is not generated.
+    let code = code_of(
+      "interface Probe { readonly id: string; }
+declare var Probe: {
+    prototype: Probe;
+    new(label: string): Probe;
+    new(a: number, b: number, c: number): Probe;
+};
+interface Single { }
+declare var Single: {
+    new(a: number): Single;
+};
+interface Hand { }
+declare var Hand: {
+    new(a: string): Hand;
+    new(a: number, b: number): Hand;
+};
+",
+      &["Probe", "Single"],
+      &[],
+    );
+    std::assert_eq!(
+      code.constructors.keys().collect::<std::vec::Vec<_>>(),
+      ["Probe"]
+    );
+    let probe = &code.constructors["Probe"];
+    std::assert!(
+      probe.contains("pub fn new_1<'s, A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(label: &crate::rust::ex::Ex<'s, A0>)")
+        && probe.contains("pub fn new_3<'s,")
+        && probe.contains("impl crate::rust::constructed::Constructed for crate::rust::dom::core::probe::Probe {"),
+      "{probe}"
+    );
+    for view in [
+      &code.items,
+      &code.earlier,
+      &code.before_promise,
+      &code.before_arrays,
+      &code.before_collections,
+      &code.class_and_global_items,
+      &code.class_and_global_before_arrays,
+      &code.class_and_global_before_collections,
+    ] {
+      std::assert!(
+        view
+          .values()
+          .all(|text| !text.contains("Supplied-width constructor.")),
+        "{view:?}"
+      );
+    }
+  }
+
+  #[test]
+  fn every_view_before_items_holds_a_members_form_before_the_url_pattern_input() {
+    // Test: `Pattern`'s `test` takes the union at its first optional parameter and its `last` reads the union; `One`
+    // and `Two` each offer the same `check` of an optional union and the same `input` read of it, which `Both` shares.
+    // `items` holds the widened calls and both reads. Every earlier view holds `Pattern.test` and the shared
+    // `Both.check` as they stopped before the union, with their waiting docs, and neither read; no earlier view
+    // names the union at all.
+    // Justification: every earlier revision line is derived from these views, so a member the union opened, or the
+    // part of a call it widened, kept in one would stamp an earlier line on a file that mechanism never changed,
+    // and dropping a widened call would take away the line its earlier form earned.
+    let code = code_of(
+      "interface URLPatternInit { pathname?: string; }\ntype URLPatternInput = string | URLPatternInit;\ninterface Pattern { readonly hash: string; readonly last: URLPatternInput; test(input?: URLPatternInput, base?: string): boolean; }\ninterface One { readonly input: URLPatternInput; check(input?: URLPatternInput): boolean; }\ninterface Two { readonly input: URLPatternInput; check(input?: URLPatternInput): boolean; }\ninterface Both extends One, Two { }\ninterface Hand {}\n",
+      &["URLPatternInit", "Pattern", "One", "Two", "Both"],
+      &["URLPatternInit"],
+    );
+    let union = "crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit";
+    let pattern = &code.items["Pattern"];
+    assert!(
+      pattern.contains(union)
+        && pattern.contains("self.call_trailing(")
+        && pattern.contains("fn last("),
+      "{pattern}"
+    );
+    let both = &code.items["Both"];
+    assert!(
+      both.contains("pub fn check<") && both.contains("pub fn input(") && both.contains(union),
+      "{both}"
+    );
+    for (view, name) in [
+      (&code.before_collections, "before_collections"),
+      (&code.before_arrays, "before_arrays"),
+      (&code.before_promise, "before_promise"),
+    ] {
+      let pattern = &view["Pattern"];
+      assert!(
+        pattern.contains("fn test(")
+          && pattern.contains("; it does not take `input?`, `base?` yet.")
+          && pattern.contains("fn hash(")
+          && !pattern.contains("fn last("),
+        "{name}: {pattern}"
+      );
+      let both = &view["Both"];
+      assert!(
+        both.contains("pub fn check(") && !both.contains("pub fn input("),
+        "{name}: {both}"
+      );
+    }
+    let earlier = &code.earlier["Pattern"];
+    assert!(
+      earlier.contains("fn hash(") && !earlier.contains("fn last(") && !earlier.contains("fn test"),
+      "{earlier}"
+    );
+    assert!(
+      !code.earlier.contains_key("Both"),
+      "{:?}",
+      code.earlier.get("Both")
+    );
+    for view in [
+      &code.earlier,
+      &code.before_promise,
+      &code.before_arrays,
+      &code.before_collections,
+    ] {
+      assert!(view.values().all(|text| !text.contains(union)));
+    }
   }
 }

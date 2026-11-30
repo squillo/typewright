@@ -1,0 +1,96 @@
+//! The TypeScript union `string | URLPatternInit`.
+//!
+//! Revision History
+//! - 2026-11-29T21:29:10Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): NEW.
+
+/// A string (including a string-literal type) or a DOM URLPatternInit dictionary: lib.dom's `URLPatternInput`, the
+/// input a URL pattern matches.
+#[derive(Debug)]
+pub enum StringOrUrlPatternInit {}
+
+impl crate::rust::seal::Seal for StringOrUrlPatternInit {}
+
+impl crate::rust::ty::Ty for StringOrUrlPatternInit {
+  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
+    std::option::Option::Some(crate::domain::ts_module::types::TsType::union(
+      crate::domain::ts_module::types::TsType::String,
+      <crate::rust::dom::core::url_pattern_init::UrlPatternInit as crate::rust::ty::Ty>::ts_type()?,
+    ))
+  }
+}
+
+impl crate::rust::non_null::NonNull for StringOrUrlPatternInit {}
+
+#[diagnostic::do_not_recommend]
+impl<T: crate::rust::extends::Extends<crate::rust::ts_string::TsString>>
+  crate::rust::extends::Extends<StringOrUrlPatternInit> for T
+{
+}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn either_arm_lifts_to_the_nullable_union() {
+    // Test: pass a string, a URLPatternInit, a literal, the union, and their nullable forms to a nullable union parameter.
+    // Justification: optional nullability preserves both union arms and literal widening.
+    type Maybe<T> = crate::rust::nullable::Nullable<T>;
+    type Union = super::StringOrUrlPatternInit;
+    type Text = crate::rust::ts_string::TsString;
+    type Init = crate::rust::dom::core::url_pattern_init::UrlPatternInit;
+    type Mode = crate::rust::dom::core::request_mode::RequestMode;
+    fn accepts<T: crate::rust::assignable::Assignable<Maybe<Union>>>() {}
+    accepts::<Text>();
+    accepts::<Init>();
+    accepts::<Mode>();
+    accepts::<Union>();
+    accepts::<Maybe<Text>>();
+    accepts::<Maybe<Init>>();
+    accepts::<Maybe<Mode>>();
+    accepts::<Maybe<Union>>();
+    fn settled<T: crate::rust::awaited::Awaited>() -> bool {
+      std::any::TypeId::of::<T::Value>() == std::any::TypeId::of::<T>()
+    }
+    std::assert!(settled::<Union>());
+    type Type = crate::domain::ts_module::types::TsType;
+    std::assert_eq!(
+      <Maybe<Union> as crate::rust::ty::Ty>::ts_type(),
+      std::option::Option::Some(Type::or_null(Type::union(
+        Type::String,
+        <Init as crate::rust::ty::Ty>::ts_type().unwrap(),
+      ))),
+    );
+  }
+
+  #[test]
+  fn a_nullable_string_cannot_supply_a_required_pattern_input() {
+    // Test: method lookup selects the direct implementation only for an assignable marker: a string, but neither a
+    // possibly null string nor the URL pattern's options dictionary.
+    // Justification: widening a string literal must never widen a possibly null string to a required pattern input,
+    // and only the URLPatternInit dictionary fills the dictionary arm.
+    trait AcceptsInput {
+      fn accepts_input(self) -> bool;
+    }
+    impl<T: crate::rust::assignable::Assignable<super::StringOrUrlPatternInit>> AcceptsInput
+      for &std::marker::PhantomData<T>
+    {
+      fn accepts_input(self) -> bool {
+        true
+      }
+    }
+    impl<T> AcceptsInput for &&std::marker::PhantomData<T> {
+      fn accepts_input(self) -> bool {
+        false
+      }
+    }
+    type Text = crate::rust::ts_string::TsString;
+    std::assert!((&std::marker::PhantomData::<Text>).accepts_input());
+    std::assert!(
+      !(&std::marker::PhantomData::<crate::rust::nullable::Nullable<Text>>).accepts_input()
+    );
+    #[cfg(feature = "dom-net")]
+    std::assert!(
+      !(&std::marker::PhantomData::<crate::rust::dom::net::url_pattern_options::UrlPatternOptions>)
+        .accepts_input()
+    );
+  }
+}

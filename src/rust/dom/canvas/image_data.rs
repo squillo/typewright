@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
+//! - 2026-11-29T21:37:39Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): its checked constructor arguments by supplied width, for `Block::construct`, generated.
 
 /// The DOM's `ImageData`.
 #[derive(Debug)]
@@ -88,4 +89,48 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::canvas::image_data::
   > {
     self.read_member("width")
   }
+}
+
+// The constructor overloads of `ImageData`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::canvas::image_data::ImageData {
+  /// `new ImageData(sw, sh)` (lib.dom.d.ts line 22813). Supplied-width constructor.
+  pub fn new_2_size<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    sw: &crate::rust::ex::Ex<'s, A0>,
+    sh: &crate::rust::ex::Ex<'s, A1>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![sw.expr().clone(), sh.expr().clone()],
+      &[sw.refs(), sh.refs()].concat(),
+    )
+  }
+  /// `new ImageData(sw, sh, settings)` (lib.dom.d.ts line 22813). Supplied-width constructor.
+  pub fn new_3_size<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::dom::canvas::image_data_settings::ImageDataSettings,
+      >,
+  >(
+    sw: &crate::rust::ex::Ex<'s, A0>,
+    sh: &crate::rust::ex::Ex<'s, A1>,
+    settings: &crate::rust::ex::Ex<'s, A2>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![
+        sw.expr().clone(),
+        sh.expr().clone(),
+        settings.expr().clone()
+      ],
+      &[sw.refs(), sh.refs(), settings.refs()].concat(),
+    )
+  }
+}
+
+impl crate::rust::constructed::Constructed for crate::rust::dom::canvas::image_data::ImageData {
+  type Class = Self;
 }

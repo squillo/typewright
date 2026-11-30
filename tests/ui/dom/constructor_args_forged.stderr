@@ -1,0 +1,13 @@
+error[E0624]: associated function `new` is private
+  --> tests/ui/dom/constructor_args_forged.rs:13:6
+   |
+13 |     >::new(std::vec::Vec::new(), &[]);
+   |        ^^^ private associated function
+   |
+  ::: src/rust/ctor_args.rs
+   |
+   | /   pub(crate) fn new(
+   | |     operands: std::vec::Vec<crate::domain::ts_module::expr::Expr>,
+   | |     refs: &[crate::rust::decl_ref::DeclRef],
+   | |   ) -> CtorArgs<'s, R> {
+   | |______________________- private associated function defined here

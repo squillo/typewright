@@ -26,6 +26,9 @@
 //! `promise_line` of its items. An area module's eponym is its whole text, with its earlier text and its text before
 //! promises for the lines read from them.
 //!
+//! A generated class whose constructor is overloaded ends its file with its checked constructor arguments
+//! (`MemberCode::constructors`), after everything else. No line but the `constructor_line` is derived from them.
+//!
 //! Every dictionary a script can build, and every string-literal type, has a file of its own too, placed by
 //! `dictionary_areas` in one call: with the declarations that mention it when they agree, in the core otherwise. A
 //! literal type's file holds its Rust enum, which is also its marker.
@@ -49,6 +52,10 @@
 //! buildable or moved, when it is a literal type arrays moved (whose text names no path, not even its own), when a
 //! dictionary's marker widens only since arrays, or when an area module's modules are not the ones it declared before
 //! arrays (the arrays extension of Scott's rulings "Earlier lines on earlier text" and "Out of every earlier line").
+//!
+//! The `URLPatternInit` dictionary, and any dictionary that extends it, extends `StringOrUrlPatternInit`. That edge
+//! is in its file only, after every view an earlier line is derived from, and a file or area module that names the
+//! union carries that union's line.
 //!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
@@ -79,6 +86,8 @@
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): generate the collection modules and preserve earlier history views.
 //! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): emit the union edge for Algorithm and its dictionary descendants and date the affected files.
 //! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): date the generated owners that offer finite overloads.
+//! - 2026-11-29T21:34:53Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): emit the union edge for URLPatternInit and its dictionary descendants, in the file only, and date the files that name the union; its test, appended LAST.
+//! - 2026-11-29T21:39:16Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): a generated class's checked constructor arguments close its file's full text, out of every earlier view, and the file (or its area module, for an eponym) carries the `constructor_line`.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -290,6 +299,13 @@ pub fn area_files(
       ""
     }
   };
+  let url_pattern_line = |text: &str| {
+    if text.contains("crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit") {
+      "//! - 2026-11-29T21:34:53Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling \"Structural name (Recommended)\"): its string or URLPatternInit support, generated.\n"
+    } else {
+      ""
+    }
+  };
   let places = place(&paths, &placed);
   let algorithm_born: std::collections::BTreeSet<_> = dictionaries
     .iter()
@@ -473,7 +489,24 @@ pub fn area_files(
             whole
           }
         };
-      let whole = with_support(items, &code.class_and_global_items);
+      // The constructors close the full text only: no earlier view holds them.
+      let whole = with_support(items, &code.class_and_global_items)
+        + code
+          .constructors
+          .get(*name)
+          .map(std::string::String::as_str)
+          .unwrap_or_default();
+      // The URL pattern input's dictionary arm: new with that union, so in the file and in no earlier view.
+      let whole = if dictionaries.contains(*name)
+        && (*name == "URLPatternInit" || ancestors.iter().any(|parent| parent == "URLPatternInit"))
+      {
+        whole
+          + &std::format!(
+            "\n#[diagnostic::do_not_recommend]\nimpl crate::rust::extends::Extends<crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit> for {rust} {{}}\n"
+          )
+      } else {
+        whole
+      };
       let before_collections = with_support(
         text(code.before_collections.get(*name)),
         &code.class_and_global_before_collections,
@@ -598,7 +631,7 @@ pub fn area_files(
               + crate::array_line::array_line(&before_collections, &array_paths, false)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
           )
-        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&before_collections) + primitive_union_line(&before_collections) + url_union_line(&before_collections) + crate::collection_line::collection_line(&all,false) + algorithm_line(!algorithm_born.contains(*name) && all.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")) + crate::overload_line::overload_line(&all, false) + "\n" + &all,
+        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&before_collections) + primitive_union_line(&before_collections) + url_union_line(&before_collections) + crate::collection_line::collection_line(&all,false) + algorithm_line(!algorithm_born.contains(*name) && all.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")) + crate::overload_line::overload_line(&all, false) + url_pattern_line(&all) + crate::constructor_line::constructor_line(&all) + "\n" + &all,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names
@@ -710,7 +743,9 @@ pub fn area_files(
             names.iter().any(|name| algorithm_born.contains(*name))
               || eponym_whole.contains("crate::rust::string_or_algorithm::StringOrAlgorithm"),
           )
-          + crate::overload_line::overload_line(eponym_whole, false)),
+          + crate::overload_line::overload_line(eponym_whole, false)
+          + url_pattern_line(eponym_whole)
+          + crate::constructor_line::constructor_line(eponym_whole)),
       ) + &collection_modules,
     ));
     files.extend(own_files);
@@ -1693,6 +1728,162 @@ declare var Core: { prototype: Core; cert(x: AlgorithmIdentifier): Core; };
     assert!(!file("maybe").contains("NEW, generated. Its required algorithm identifier maps."));
     assert!(!file("plain").contains("TW-7 string or Algorithm"));
     assert!(!file("core").contains("its class's statics, read off"));
+    Ok(())
+  }
+
+  #[test]
+  fn a_class_with_an_overloaded_constructor_ends_its_file_with_it_and_dates_only_that()
+  -> std::result::Result<(), crate::dom_gen_error::DomGenError> {
+    // Test: `Probe` (core) and `Media` (the eponym of `media`) each declare two construct signatures and `Plain` one.
+    // `Probe`'s file ends with its `Constructed` impl and carries the constructors' line once; the `media` module,
+    // which declares `Media`, carries it once; `Plain`'s file and the core module carry none.
+    // Justification: the constructors are the last item of a class's file and the only text the line is derived
+    // from, so a file they did not change keeps its history byte for byte.
+    let source = "declare var d: D;\ninterface Probe { readonly id: string; }\ndeclare var Probe: {\n    prototype: Probe;\n    new(label: string): Probe;\n    new(a: number, b: number): Probe;\n};\ninterface Media { readonly id: string; }\ndeclare var Media: {\n    prototype: Media;\n    new(label: string): Media;\n    new(a: number, b: number): Media;\n};\ninterface Plain { readonly id: string; }\ndeclare var Plain: {\n    prototype: Plain;\n    new(a: number): Plain;\n};\n";
+    let dom = crate::parse_declarations::parse_declarations(source)?;
+    let areas = crate::read_area_table::read_area_table(
+      "[[area]]\nname = \"core\"\nnames = [\"Probe\", \"Plain\"]\n[[area]]\nname = \"media\"\nnames = [\"Media\"]\n",
+    )?;
+    let exclusions = crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom)?;
+    let files: std::collections::BTreeMap<_, _> = super::area_files(
+      &crate::crate_root::crate_root(),
+      &dom,
+      &source.lines().collect::<std::vec::Vec<_>>(),
+      &crate::hand_surface::HandSurface::default(),
+      &["Probe", "Media", "Plain"]
+        .map(|name| (name.into(), name.into()))
+        .into_iter()
+        .collect(),
+      &crate::tables::Tables {
+        areas: &areas,
+        exclusions: &exclusions,
+        keys: &crate::key_ledger::KeyLedger::default(),
+      },
+    )?
+    .files
+    .into_iter()
+    .collect();
+    let line = "TW-7 overloads slice 2";
+    let probe = &files["src/rust/dom/core/probe.rs"];
+    std::assert_eq!(probe.matches(line).count(), 1, "{probe}");
+    std::assert!(
+      probe.contains("pub fn new_1<'s,")
+        && probe.contains("pub fn new_2<")
+        && probe
+          .trim_end()
+          .ends_with("impl crate::rust::constructed::Constructed for crate::rust::dom::core::probe::Probe {\n  type Class = Self;\n}"),
+      "{probe}"
+    );
+    let media = &files["src/rust/dom/media.rs"];
+    std::assert_eq!(media.matches(line).count(), 1, "{media}");
+    std::assert!(media.contains("pub fn new_2<"), "{media}");
+    for path in ["src/rust/dom/core/plain.rs", "src/rust/dom/core.rs"] {
+      std::assert!(!files[path].contains(line), "{path}");
+      std::assert!(
+        !files[path].contains("Supplied-width constructor."),
+        "{path}"
+      );
+    }
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn url_pattern_input_edges_follow_dictionary_ancestry_and_only_the_files_that_name_it_claim_the_history()
+  -> std::result::Result<(), crate::dom_gen_error::DomGenError> {
+    // Test: generate the URLPatternInit dictionary, two generations of dictionary heirs, an unrelated dictionary, an
+    // interface that extends the dictionary, an owner whose optional pattern input precedes a string or URL base, and
+    // an area's own interface with a required pattern input.
+    // Justification: the dictionary and its dictionary descendants fill the union, nothing else does; a file that
+    // names the union carries its line once, and the owner's widened call keeps the earlier lines its earlier form
+    // earned without claiming the string or URL line its new base parameter would.
+    let source = "interface URLPatternInit { pathname?: string; }
+interface Heir extends URLPatternInit { port?: string; }
+interface Grand extends Heir { search?: string; }
+interface Plain { hash?: string; }
+type URLPatternInput = string | URLPatternInit;
+interface URL { readonly href: string; }
+interface Pattern { readonly hash: string; test(input?: URLPatternInput, base?: string | URL): boolean; }
+interface Core { check(input: URLPatternInput): void; }
+interface Other extends URLPatternInit {}
+";
+    let dom = crate::parse_declarations::parse_declarations(source)?;
+    let areas = crate::read_area_table::read_area_table(
+      "[[area]]\nname = \"core\"\nnames = [\"Core\", \"Other\"]\n[[area]]\nname = \"net\"\nnames = [\"URL\", \"Pattern\"]\n",
+    )?;
+    let exclusions = crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom)?;
+    let files: std::collections::BTreeMap<_, _> = super::area_files(
+      &crate::crate_root::crate_root(),
+      &dom,
+      &source.lines().collect::<std::vec::Vec<_>>(),
+      &crate::hand_surface::HandSurface::default(),
+      &dom
+        .interfaces
+        .keys()
+        .map(|name| (name.clone(), name.clone()))
+        .collect(),
+      &crate::tables::Tables {
+        areas: &areas,
+        exclusions: &exclusions,
+        keys: &crate::key_ledger::KeyLedger::default(),
+      },
+    )?
+    .files
+    .into_iter()
+    .collect();
+    let edge = "Extends<crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit> for";
+    let file = |stem: &str| {
+      files
+        .iter()
+        .find(|(path, _)| path.ends_with(&std::format!("/{stem}.rs")))
+        .unwrap()
+        .1
+        .split_whitespace()
+        .collect::<std::vec::Vec<_>>()
+        .join(" ")
+    };
+    for (stem, marker) in [
+      ("url_pattern_init", "URLPatternInit"),
+      ("heir", "Heir"),
+      ("grand", "Grand"),
+    ] {
+      assert!(
+        file(stem).contains(&std::format!("{edge} {marker} {{")),
+        "{stem}"
+      );
+    }
+    for stem in ["plain", "other", "pattern", "url"] {
+      assert!(!file(stem).contains(edge), "{stem}");
+    }
+    let line = "TW-7 string or URLPatternInit, on Scott's ruling \"Structural name (Recommended)\"): its string or URLPatternInit support, generated.";
+    for stem in ["url_pattern_init", "heir", "grand", "pattern", "core"] {
+      assert_eq!(file(stem).matches(line).count(), 1, "{stem}");
+    }
+    for stem in ["plain", "other", "url", "net", "dom_settled", "prelude"] {
+      assert!(
+        !file(stem).contains("TW-7 string or URLPatternInit"),
+        "{stem}"
+      );
+    }
+    let pattern = file("pattern");
+    let compact = pattern.replace(' ', "");
+    assert!(compact.contains(
+      "O0:crate::rust::optional_arg::OptionalArg<'s,crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit"
+    ));
+    assert!(compact.contains(
+      "O1:crate::rust::optional_arg::OptionalArg<'s,crate::rust::string_or_url::StringOrUrl"
+    ));
+    assert_eq!(
+      pattern
+        .matches("its members take optional and rest arguments, generated.")
+        .count(),
+      1
+    );
+    assert!(!pattern.contains("its string or URL members, generated."));
+    let core = file("core");
+    assert!(core.replace(' ', "").contains(
+      "crate::rust::assignable::Assignable<crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit"
+    ));
+    assert!(!core.contains("its members take `Assignable` arguments, generated."));
     Ok(())
   }
 }

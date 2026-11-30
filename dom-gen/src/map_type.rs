@@ -9,8 +9,9 @@
 //! `TsArray<E>` and `ReadonlyArray<T>` is `TsReadonlyArray<E>`, with `T`'s areas and never nullable, when `T` maps to
 //! `E` and is not itself nullable (Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only"
 //! and "Refuse for now"), so `T[] | null` is `Nullable<TsArray<E>>`. A scalar and its array map to `ValueOrArray<T>`.
-//! `string | number`, `string | boolean`, and `number | CSSNumericValue` have structural markers. A boolean and a
-//! supported dictionary map to `ValueOrBoolean<T>`. Named arms retain their area. Types without a marker wait.
+//! `string | number`, `string | boolean`, `number | CSSNumericValue`, `string | URL`, `string | Algorithm` and
+//! `string | URLPatternInit` have structural markers. A boolean and a supported dictionary map to `ValueOrBoolean<T>`.
+//! Named arms retain their area. Types without a marker wait.
 //!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
@@ -23,6 +24,7 @@
 //! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): map the exact string and URL pair with the URL marker's area.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through map type.
 //! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): recognize the exact string and Algorithm pair after alias expansion.
+//! - 2026-11-29T21:31:12Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): map the exact string and URLPatternInit pair, lib.dom's `URLPatternInput`, with the dictionary marker's area; its test, appended LAST.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).
@@ -171,6 +173,16 @@ pub fn map_type(
               crate::mapped_type::MappedType {
                 areas: area.iter().cloned().collect(),
                 ..primitive("string_or_algorithm", "StringOrAlgorithm")
+              }
+            }
+            [
+              crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),
+              crate::lib_type::LibType::Reference { name, arguments },
+            ] if name == "URLPatternInit" && arguments.is_empty() => {
+              let (_, area) = places.get(name)?;
+              crate::mapped_type::MappedType {
+                areas: area.iter().cloned().collect(),
+                ..primitive("string_or_url_pattern_init", "StringOrUrlPatternInit")
               }
             }
             _ => return std::option::Option::None,
@@ -841,6 +853,80 @@ mod tests {
       std::format!("crate::rust::ts_array::TsArray<{}>", union.rust)
     );
     std::assert_eq!(list.areas, union.areas);
+    for name in ["Extra", "OtherObject", "Wrong", "Applied", "WrongScalar"] {
+      std::assert_eq!(map(name), std::option::Option::None, "{name}");
+    }
+    std::assert!(
+      super::map_type(
+        &dom,
+        &std::collections::BTreeMap::new(),
+        &dom.type_aliases["Direct"].ty
+      )
+      .is_none()
+    );
+  }
+
+  #[test]
+  fn string_or_url_pattern_init_needs_both_exact_arms_and_the_dictionary_area() {
+    // Test: map either order, the `URLPatternInput` alias, an alias of it, a dictionary alias arm, nullable and array
+    // positions. Reject a third arm, another dictionary, an applied dictionary, another scalar or a missing marker.
+    // Justification: a caller must be able to pass every declared arm with only the required features enabled.
+    let dom = crate::parse_declarations::parse_declarations(
+      "
+        interface URLPatternInit { pathname?: string; }
+        interface URLPatternOptions { ignoreCase?: boolean; }
+        type Direct = string | URLPatternInit;
+        type Reverse = URLPatternInit | string;
+        type URLPatternInput = string | URLPatternInit;
+        type Nested = URLPatternInput;
+        type Parts = URLPatternInit;
+        type Alias = Parts | string;
+        type Maybe = URLPatternInit | null | string;
+        type List = URLPatternInput[];
+        type Extra = URLPatternInit | string | number;
+        type OtherObject = URLPatternInit | URLPatternOptions | string;
+        type Wrong = string | URLPatternOptions;
+        type Applied = string | URLPatternInit<number>;
+        type WrongScalar = URLPatternInit | number;
+      ",
+    )
+    .unwrap();
+    let places = ["URLPatternInit", "URLPatternOptions"]
+      .map(|name| {
+        (
+          name.to_owned(),
+          (
+            name.to_owned(),
+            std::option::Option::Some("core".to_owned()),
+          ),
+        )
+      })
+      .into();
+    let map = |name: &str| super::map_type(&dom, &places, &dom.type_aliases[name].ty);
+    let union = map("Direct").unwrap();
+    std::assert_eq!(
+      union.rust,
+      "crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit"
+    );
+    std::assert_eq!(union.areas, ["core".to_owned()].into());
+    std::assert!(!union.nullable);
+    for name in ["Reverse", "URLPatternInput", "Nested", "Alias"] {
+      std::assert_eq!(map(name).unwrap(), union, "{name}");
+    }
+    let maybe = map("Maybe").unwrap();
+    std::assert!(maybe.nullable);
+    std::assert_eq!(
+      maybe.rust,
+      std::format!("crate::rust::nullable::Nullable<{}>", union.rust)
+    );
+    std::assert_eq!(maybe.areas, union.areas);
+    let list = map("List").unwrap();
+    std::assert_eq!(
+      list.rust,
+      std::format!("crate::rust::ts_array::TsArray<{}>", union.rust)
+    );
+    std::assert_eq!(list.areas, union.areas);
+    std::assert!(!list.nullable);
     for name in ["Extra", "OtherObject", "Wrong", "Applied", "WrongScalar"] {
       std::assert_eq!(map(name), std::option::Option::None, "{name}");
     }

@@ -8,17 +8,18 @@
 //! signature.
 //!
 //! A global the script reads by its name holds that name from its first read: a class (`instanceof C`, `class_of`,
-//! `class_constant`) and, with `dom-core`, a generated global (`innerWidth`). The script cannot declare the name
-//! afterwards, and a read while one of the script's own declarations holds it is `Redeclared`, since the name would
-//! read that declaration (Scott's rulings "Reserve read class names" and "Read holds the name"). The printed bytes
-//! are those of a plain read.
+//! `class_constant`, `construct`) and, with `dom-core`, a generated global (`innerWidth`). The script cannot declare
+//! the name afterwards, and a read while one of the script's own declarations holds it is `Redeclared`, since the
+//! name would read that declaration (Scott's rulings "Reserve read class names" and "Read holds the name"). The
+//! printed bytes are those of a plain read.
 //!
 //! The type `At` is where the script runs (TW-10 E3): every block of a script carries the place its `Script`
 //! constructor fixed, and `document` exists only where `At: Has<Dom>`. A DOM value the typed layer can hold (an
-//! element, an event, a node list) is reached from `document`, from a class (`class_of`) or from a generated
-//! global, and each of those asks `Has<Dom>`, so the DOM stays out of a service worker's or a worker's script: a
-//! compile error, not a `ReferenceError` at run time. A global every place has that yields no DOM value (`atob`,
-//! `isSecureContext`) asks nothing. A builder that yields a DOM value without `document` must ask `Has<Dom>` itself.
+//! element, an event, a node list) is reached from `document`, from a class (`class_of`, `construct`) or from a
+//! generated global, and each of those asks `Has<Dom>`, so the DOM stays out of a service worker's or a worker's
+//! script: a compile error, not a `ReferenceError` at run time. A global every place has that yields no DOM value
+//! (`atob`, `isSecureContext`) asks nothing. A builder that yields a DOM value without `document` must ask `Has<Dom>`
+//! itself.
 //!
 //! Narrowing is a statement, not a cast: `guard_instance_of` and `guard_not_null` push the
 //! `if (...) { return; }` TypeScript itself narrows on, and hand back a NEW handle of the narrowed
@@ -62,6 +63,7 @@
 //! - 2026-11-29T17:34:37Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): keep the existing widening-const annotation for an asserted dictionary literal.
 //! - 2026-11-29T17:32:59Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Record a successful load in the current frame.
 //! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): keep a spellable inferred const type for QA.
+//! - 2026-11-29T21:45:53Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `construct`, appended LAST with `dom-core`: `new Class(operands)` from a class marker's checked constructor arguments, reading the class through `read_class` and checking the arguments' scopes; the E3 paragraph and the class reads name it; its tests, appended LAST in a `dom-webaudio` module.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -1550,6 +1552,36 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
         std::vec![a.expr().clone(), b.expr().clone(), c.expr().clone()],
       ),
       [a.refs(), b.refs(), c.refs()].concat(),
+    ))
+  }
+
+  /// `new Class(operands)`: the value one constructor overload gives, from its checked arguments. The class marker's
+  /// constructor function picks the overload (`OfflineAudioContext::new_3(&channels, &length, &rate)`) and fixes the
+  /// value's type `C`, so `construct(args)` infers it and `construct::<C>(args)` names it (Scott's ruling "Checked
+  /// args to Block::construct (Recommended)"). A class is a DOM value, so it asks `Has<Dom>`, as `class_of` does. The
+  /// class `C::Class` is read once, through `read_class`, which holds its name even when the value is never used, so
+  /// the script cannot declare that name afterwards (Scott's ruling "Reserve read class names"). Every declaration
+  /// the arguments read must still be in scope here, and the value reads them all, in order. The arguments are checked
+  /// before the class is read, so a refused construction holds no name.
+  ///
+  /// # Errors
+  ///
+  /// `Redeclared` while one of the script's own declarations holds the class's name; `OutOfScope` when an argument
+  /// reads a declaration whose scope has closed.
+  #[cfg(feature = "dom-core")]
+  pub fn construct<C: crate::rust::constructed::Constructed>(
+    &mut self,
+    args: crate::rust::ctor_args::CtorArgs<'s, C>,
+  ) -> std::result::Result<crate::rust::ex::Ex<'s, C>, crate::error::build_error::BuildError>
+  where
+    At: crate::rust::has::Has<crate::rust::dom::Dom>,
+  {
+    let (operands, refs) = args.into_parts();
+    self.scope.check(&refs)?;
+    let class = self.read_class::<<C as crate::rust::constructed::Constructed>::Class>()?;
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::construct(class, operands),
+      refs,
     ))
   }
 }
@@ -3123,5 +3155,203 @@ mod tests {
       },
     )?;
     Ok(())
+  }
+
+  /// `construct` over the generated `OfflineAudioContext`, whose constructor has a one- and a three-argument width
+  /// (lib.dom.d.ts lines 26724 and 26725), so these tests need `dom-webaudio`.
+  #[cfg(feature = "dom-webaudio")]
+  mod construct {
+    /// The class every test constructs.
+    type Context = crate::rust::dom::webaudio::offline_audio_context::OfflineAudioContext;
+
+    /// The options of its one-argument width.
+    type Options =
+      crate::rust::dom::webaudio::offline_audio_context_options::OfflineAudioContextOptions;
+
+    /// The refusal of a construction, or of a declaration, while the other holds the class's name.
+    fn redeclared() -> crate::error::build_error::BuildError {
+      crate::error::build_error::BuildError::Redeclared {
+        ident: std::string::String::from("OfflineAudioContext"),
+      }
+    }
+
+    #[test]
+    fn a_construction_is_new_of_its_class_with_the_widths_operands_in_order()
+    -> std::result::Result<(), crate::error::build_error::BuildError> {
+      // Test: `construct` of `new_3(&2, &44100, &48000)`, its type inferred, and `construct::<OfflineAudioContext>`
+      // of `new_1(&options)`, each held in a `const`, print `new OfflineAudioContext(2, 44100, 48000)` and `new
+      // OfflineAudioContext(({ length: 44100, sampleRate: 48000 } as OfflineAudioContextOptions))`, in both
+      // projections.
+      // Justification: only `new` makes the class's value (the same operands called without it throw a TypeError),
+      // and the operands in another order make a context of another shape: three channels of 48000 frames at 44100.
+      let module = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let made = b.construct(Context::new_3(
+            &b.number(2.0),
+            &b.number(44100.0),
+            &b.number(48000.0),
+          ))?;
+          b.constant("context", &made)?;
+          let options = Options::new(&b.number(44100.0), &b.number(48000.0)).build()?;
+          let named = b.construct::<Context>(Context::new_1(&options))?;
+          b.constant("again", &named)?;
+          std::result::Result::Ok(())
+        },
+      )?;
+      let artifact = crate::domain::compile_native::compile_native(&module);
+      std::assert_eq!(
+        artifact.ts(),
+        "(function () {\n  const context = new OfflineAudioContext(2, 44100, 48000);\n  const again = new OfflineAudioContext(({ length: 44100, sampleRate: 48000 } as OfflineAudioContextOptions));\n})();\n"
+      );
+      std::assert!(
+        artifact
+          .js()
+          .contains("const context = new OfflineAudioContext(2, 44100, 48000);")
+      );
+      std::result::Result::Ok(())
+    }
+
+    #[test]
+    fn the_constructed_value_reads_every_declaration_its_arguments_read_in_order()
+    -> std::result::Result<(), crate::error::build_error::BuildError> {
+      // Test: with `a`, `b` and `c` declared, the value of `new_3(&c, &a, &b)` reads `c`, `a` and `b`, in that
+      // order, and the value of `new_1` of options built from `a` and `b` reads `a` and `b`.
+      // Justification: the reads are the declarations the printed operands name; one the value dropped would escape
+      // the scope check of every statement the value reaches.
+      crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let a = b.constant("a", &b.number(1.0))?;
+          let second = b.constant("b", &b.number(2.0))?;
+          let c = b.constant("c", &b.number(3.0))?;
+          let reads =
+            |value: &crate::rust::ex::Ex<'_, Context>| -> std::vec::Vec<std::string::String> {
+              value
+                .refs()
+                .iter()
+                .map(|read| std::string::String::from(read.name().as_str()))
+                .collect()
+            };
+          let made = b.construct(Context::new_3(&c, &a, &second))?;
+          std::assert_eq!(reads(&made), ["c", "a", "b"]);
+          let options = Options::new(&a, &second).build()?;
+          let made = b.construct(Context::new_1(&options))?;
+          std::assert_eq!(reads(&made), ["a", "b"]);
+          std::result::Result::Ok(())
+        },
+      )?;
+      std::result::Result::Ok(())
+    }
+
+    #[test]
+    fn a_construction_and_a_declaration_of_its_class_name_refuse_each_other_in_either_order() {
+      // Test: `const OfflineAudioContext = 1;` then a construction is `Redeclared` naming `OfflineAudioContext`. In
+      // a second script, a construction whose value is dropped unused, then `const OfflineAudioContext = 1;`, is
+      // `Redeclared` too.
+      // Justification: `new OfflineAudioContext(..)` reads whatever the name holds where it runs, so the script's
+      // own declaration of it, before or after, would be constructed instead of the class; the class read holds the
+      // name whether or not its value is used (Scott's ruling "Reserve read class names").
+      let declared_first = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          b.constant("OfflineAudioContext", &b.number(1.0))?;
+          let _ = b.construct(Context::new_3(
+            &b.number(2.0),
+            &b.number(44100.0),
+            &b.number(48000.0),
+          ))?;
+          std::result::Result::Ok(())
+        },
+      );
+      std::assert_eq!(
+        declared_first.err(),
+        std::option::Option::Some(redeclared())
+      );
+      let constructed_first = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let _ = b.construct(Context::new_3(
+            &b.number(2.0),
+            &b.number(44100.0),
+            &b.number(48000.0),
+          ))?;
+          b.constant("OfflineAudioContext", &b.number(1.0))?;
+          std::result::Result::Ok(())
+        },
+      );
+      std::assert_eq!(
+        constructed_first.err(),
+        std::option::Option::Some(redeclared())
+      );
+    }
+
+    #[test]
+    fn arguments_that_read_a_closed_scope_are_refused_and_hold_no_name()
+    -> std::result::Result<(), crate::error::build_error::BuildError> {
+      // Test: a `length` declared in an `if` body and kept after the body closed, passed to `new_3`, is `OutOfScope`
+      // naming `length` at the construction, whose value is never used; afterwards `const OfflineAudioContext = 1;`
+      // still declares.
+      // Justification: the operands print `length`, which no longer exists where the construction runs; and a
+      // refusal leaves the script as it was, so a builder that recovers finds no name held by a value it never made.
+      crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let mut kept = std::option::Option::None;
+          b.if_(&b.boolean(true), |inner| {
+            kept = std::option::Option::Some(inner.constant("length", &inner.number(44100.0))?);
+            std::result::Result::Ok(())
+          })?;
+          let length = kept.expect("the body runs once");
+          let refused = b.construct(Context::new_3(&b.number(2.0), &length, &b.number(48000.0)));
+          std::assert_eq!(
+            refused.err(),
+            std::option::Option::Some(crate::error::build_error::BuildError::OutOfScope {
+              ident: std::string::String::from("length"),
+            })
+          );
+          b.constant("OfflineAudioContext", &b.number(1.0))?;
+          std::result::Result::Ok(())
+        },
+      )?;
+      std::result::Result::Ok(())
+    }
+
+    #[test]
+    fn a_constructed_value_kept_past_its_arguments_scope_is_refused_where_it_is_used() {
+      // Test: a context constructed in an `if` body from that body's `channels`, kept and declared after the body
+      // closed, is `OutOfScope` naming `channels`.
+      // Justification: the value prints `new OfflineAudioContext(channels, ..)`, so it carries the read of
+      // `channels` to every statement it reaches, and a statement outside the body cannot read it.
+      let built = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let mut kept = std::option::Option::None;
+          b.if_(&b.boolean(true), |inner| {
+            let channels = inner.constant("channels", &inner.number(2.0))?;
+            kept = std::option::Option::Some(inner.construct(Context::new_3(
+              &channels,
+              &inner.number(44100.0),
+              &inner.number(48000.0),
+            ))?);
+            std::result::Result::Ok(())
+          })?;
+          b.constant("context", &kept.expect("the body runs once"))?;
+          std::result::Result::Ok(())
+        },
+      );
+      std::assert_eq!(
+        built.err(),
+        std::option::Option::Some(crate::error::build_error::BuildError::OutOfScope {
+          ident: std::string::String::from("channels"),
+        })
+      );
+    }
   }
 }

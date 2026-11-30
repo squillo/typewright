@@ -48,6 +48,8 @@
 //! - 2026-11-29T17:50:33Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Declare the record entry proof.
 //! - 2026-11-29T18:14:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): expose the union with the URL marker.
 //! - 2026-11-29T20:10:57Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): expose the union with the Algorithm dictionary.
+//! - 2026-11-29T21:30:41Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): expose the union with the URLPatternInit dictionary, with dom-core.
+//! - 2026-11-29T21:45:17Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `ctor_args` and `constructed` declared, appended LAST, with `dom-core`: a constructor overload's checked arguments and the class a constructed value's `new` reads.
 
 pub mod any_function;
 pub mod block;
@@ -222,3 +224,12 @@ pub mod string_or_url;
 // A string or an Algorithm dictionary.
 #[cfg(feature = "dom-crypto")]
 pub mod string_or_algorithm;
+// A string or a URLPatternInit dictionary.
+#[cfg(feature = "dom-core")]
+pub mod string_or_url_pattern_init;
+// The checked arguments of one constructor overload, which `Block::construct` takes.
+#[cfg(feature = "dom-core")]
+pub mod ctor_args;
+// The class whose constructor gives a value, read by `Block::construct`.
+#[cfg(feature = "dom-core")]
+pub mod constructed;

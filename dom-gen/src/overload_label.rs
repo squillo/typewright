@@ -2,6 +2,8 @@
 //!
 //! Revision History
 //! - 2026-11-29T20:11:12Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): NEW.
+//! - 2026-11-29T21:36:41Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Stable type suffix each (Recommended)"): the constructor ties of `MediaStream` (`stream`, `tracks`) and `ImageData` (`size`), appended LAST; their test, appended LAST.
+//! - 2026-11-30T01:25:18Z @AI(PRD-875-EXT take-in of TW-7 string or URLPatternInit and overloads slice 2, on Scott's ruling "Stable type suffix each (Recommended)"): the width-two constructor tie of `URLPattern` (`url` for a base URL, `options` for the options), reachable once its input maps, appended LAST; its test cases, appended LAST.
 
 /// The table is keyed by declaring owner, JS name and complete alias-expanded tuple before area gates.
 /// `CanvasFillRule` is the two-literal union. The WebGL size overload takes three numeric aliases.
@@ -39,6 +41,13 @@ pub fn overload_label(owner: &str, name: &str, types: &[String]) -> Option<&'sta
       ["number", "number", "number"],
     ) => Some("size"),
     ("Probe", "over", ["number"]) => Some("number"),
+    ("MediaStream", "new", ["MediaStream"]) => Some("stream"),
+    ("MediaStream", "new", ["MediaStreamTrack[]"]) => Some("tracks"),
+    ("ImageData", "new", ["number", "number"] | ["number", "number", "ImageDataSettings"]) => {
+      Some("size")
+    }
+    ("URLPattern", "new", ["string | URLPatternInit", "string | URL"]) => Some("url"),
+    ("URLPattern", "new", ["string | URLPatternInit", "URLPatternOptions"]) => Some("options"),
     _ => None,
   }
 }
@@ -103,5 +112,46 @@ mod tests {
       ),
       None
     );
+  }
+
+  #[test]
+  fn constructor_ties_name_the_one_argument_a_stream_takes_and_the_image_size() {
+    // Test: `MediaStream`'s two one-argument constructors are `stream` and `tracks`, `ImageData`'s width-two and
+    // width-three size tuples are `size`, and its data tuple and a stream of the wrong element have no label.
+    // Justification: these labels are public names (`new_1_stream`, `new_2_size`); a tuple no one reviewed must
+    // fail generation rather than borrow one.
+    for (owner, types, expected) in [
+      ("MediaStream", &["MediaStream"][..], Some("stream")),
+      ("MediaStream", &["MediaStreamTrack[]"][..], Some("tracks")),
+      ("MediaStream", &["MediaStreamTrack"][..], None),
+      ("ImageData", &["number", "number"][..], Some("size")),
+      (
+        "ImageData",
+        &["number", "number", "ImageDataSettings"][..],
+        Some("size"),
+      ),
+      ("ImageData", &["ImageDataArray", "number"][..], None),
+      (
+        "URLPattern",
+        &["string | URLPatternInit", "string | URL"][..],
+        Some("url"),
+      ),
+      (
+        "URLPattern",
+        &["string | URLPatternInit", "URLPatternOptions"][..],
+        Some("options"),
+      ),
+      ("URLPattern", &["string | URLPatternInit"][..], None),
+    ] {
+      let types = types
+        .iter()
+        .map(|s| std::string::String::from(*s))
+        .collect::<std::vec::Vec<_>>();
+      std::assert_eq!(
+        super::overload_label(owner, "new", &types),
+        expected,
+        "{owner}"
+      );
+    }
   }
 }

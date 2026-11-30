@@ -1,0 +1,17 @@
+error[E0599]: no variant, associated function, or constant named `new_2` found for enum `typewright::rust::dom::webaudio::offline_audio_context::OfflineAudioContext` in the current scope
+  --> tests/ui/dom/constructor_width.rs:10:88
+   |
+10 |   let _ = typewright::rust::dom::webaudio::offline_audio_context::OfflineAudioContext::new_2;
+   |                                                                                        ^^^^^ variant, associated function, or constant not found in `typewright::rust::dom::webaudio::offline_audio_context::OfflineAudioContext`
+   |
+help: there is an associated function `new_1` with a similar name
+  --> src/rust/dom/webaudio/offline_audio_context.rs
+   |
+   | /   pub fn new_1<
+   | |     's,
+   | |     A0: crate::rust::assignable::Assignable<
+   | |         crate::rust::dom::webaudio::offline_audio_context_options::OfflineAudioContextOptions,
+...  |
+   | |     context_options: &crate::rust::ex::Ex<'s, A0>,
+   | |   ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+   | |_________________________________________________^

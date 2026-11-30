@@ -6,6 +6,8 @@
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-11-29T21:34:53Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): its string or URLPatternInit support, generated.
+//! - 2026-11-29T21:37:39Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): its checked constructor arguments by supplied width, for `Block::construct`, generated.
 
 /// The DOM's `URLPattern`.
 #[derive(Debug)]
@@ -101,9 +103,17 @@ pub trait UrlPatternMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.test()` (lib.dom.d.ts line 37499); it does not take `input?`, `base_url?` yet.
-  fn test(
+  /// `self.test(input?, base_url?)` (lib.dom.d.ts line 37499).
+  fn test<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::string_or_url::StringOrUrl>,
+  >(
     &self,
+    input: O0,
+    base_url: O1,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
@@ -185,12 +195,105 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::net::url_pattern::Ur
   > {
     self.read_member("username")
   }
-  fn test(
+  fn test<
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit,
+      >,
+    O1: crate::rust::optional_arg::OptionalArg<'s, crate::rust::string_or_url::StringOrUrl>,
+  >(
     &self,
+    input: O0,
+    base_url: O1,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
     crate::error::build_error::BuildError,
   > {
-    self.call_method("test", std::vec::Vec::new(), &[])
+    self.call_trailing(
+      "test",
+      std::vec::Vec::new(),
+      &[],
+      [
+        crate::rust::optional_parts::OptionalParts::parts(input),
+        crate::rust::optional_parts::OptionalParts::parts(base_url),
+      ],
+    )
   }
+}
+
+// The constructor overloads of `URLPattern`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::net::url_pattern::UrlPattern {
+  /// `new URLPattern(input, base_url)` (lib.dom.d.ts line 37504). Supplied-width constructor.
+  pub fn new_2_url<
+    's,
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+  >(
+    input: &crate::rust::ex::Ex<'s, A0>,
+    base_url: &crate::rust::ex::Ex<'s, A1>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![input.expr().clone(), base_url.expr().clone()],
+      &[input.refs(), base_url.refs()].concat(),
+    )
+  }
+  /// `new URLPattern(input, base_url, options)` (lib.dom.d.ts line 37504). Supplied-width constructor.
+  pub fn new_3<
+    's,
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit,
+      >,
+    A1: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::dom::net::url_pattern_options::UrlPatternOptions,
+      >,
+  >(
+    input: &crate::rust::ex::Ex<'s, A0>,
+    base_url: &crate::rust::ex::Ex<'s, A1>,
+    options: &crate::rust::ex::Ex<'s, A2>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![
+        input.expr().clone(),
+        base_url.expr().clone(),
+        options.expr().clone()
+      ],
+      &[input.refs(), base_url.refs(), options.refs()].concat(),
+    )
+  }
+  /// `new URLPattern(input)` (lib.dom.d.ts line 37505). Supplied-width constructor.
+  pub fn new_1<
+    's,
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit,
+      >,
+  >(
+    input: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(std::vec![input.expr().clone()], input.refs())
+  }
+  /// `new URLPattern(input, options)` (lib.dom.d.ts line 37505). Supplied-width constructor.
+  pub fn new_2_options<
+    's,
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit,
+      >,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::dom::net::url_pattern_options::UrlPatternOptions,
+      >,
+  >(
+    input: &crate::rust::ex::Ex<'s, A0>,
+    options: &crate::rust::ex::Ex<'s, A1>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![input.expr().clone(), options.expr().clone()],
+      &[input.refs(), options.refs()].concat(),
+    )
+  }
+}
+
+impl crate::rust::constructed::Constructed for crate::rust::dom::net::url_pattern::UrlPattern {
+  type Class = Self;
 }

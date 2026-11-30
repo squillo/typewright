@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
+//! - 2026-11-29T21:37:39Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): its checked constructor arguments by supplied width, for `Block::construct`, generated.
 
 /// The DOM's `MediaStream`.
 #[derive(Debug)]
@@ -360,4 +361,34 @@ impl crate::rust::listen_target::ListenTarget
   for crate::rust::dom::media::media_stream::MediaStream
 {
   type Map = crate::rust::dom::media::media_stream_event_map::MediaStreamEventMap;
+}
+
+// The constructor overloads of `MediaStream`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::media::media_stream::MediaStream {
+  /// `new MediaStream(stream)` (lib.dom.d.ts line 24657). Supplied-width constructor.
+  pub fn new_1_stream<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::media::media_stream::MediaStream>,
+  >(
+    stream: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(std::vec![stream.expr().clone()], stream.refs())
+  }
+  /// `new MediaStream(tracks)` (lib.dom.d.ts line 24658). Supplied-width constructor.
+  pub fn new_1_tracks<
+    's,
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<
+          crate::rust::dom::media::media_stream_track::MediaStreamTrack,
+        >,
+      >,
+  >(
+    tracks: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(std::vec![tracks.expr().clone()], tracks.refs())
+  }
+}
+
+impl crate::rust::constructed::Constructed for crate::rust::dom::media::media_stream::MediaStream {
+  type Class = Self;
 }

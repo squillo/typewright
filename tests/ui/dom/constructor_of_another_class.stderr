@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/dom/constructor_of_another_class.rs:20:9
+   |
+19 |       let _ = b.construct::<typewright::rust::dom::media::media_stream::MediaStream>(
+   |                 -------------------------------------------------------------------- arguments to this method are incorrect
+20 |         typewright::rust::dom::webaudio::offline_audio_context::OfflineAudioContext::new_1(&options),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `CtorArgs<'_, MediaStream>`, found `CtorArgs<'_, OfflineAudioContext>`
+   |
+   = note: expected struct `CtorArgs<'_, typewright::rust::dom::media::media_stream::MediaStream>`
+              found struct `CtorArgs<'_, typewright::rust::dom::webaudio::offline_audio_context::OfflineAudioContext>`
+note: method defined here
+  --> src/rust/block.rs
+   |
+   |   pub fn construct<C: crate::rust::constructed::Constructed>(
+   |          ^^^^^^^^^

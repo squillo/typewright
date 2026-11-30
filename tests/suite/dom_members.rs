@@ -50,7 +50,11 @@
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): pin collection method calls and scope checks.
 //! - 2026-11-29T20:12:32Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): pin the four hash dictionaries and the page certificate call.
 //! - 2026-11-29T20:13:25Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): pin calls through both branches and their exact result types.
+//! - 2026-11-29T21:43:31Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): pin `URLPattern.test` with both input arms and a base in the corpus, appended LAST.
 //! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): every member pair is built through the typed layer and written by `corpus_typed::emit_typed` (the worker pair passes it to the audited writer), so each carries the `.layer` label. No expected value changes.
+//! - 2026-11-29T21:57:46Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): the constructors' test, appended LAST, writing `member_constructors` to the oracle's corpus.
+//! - 2026-11-30T01:20:47Z @AI(PRD-875-EXT take-in of TW-7 string or URLPatternInit and overloads slice 2, on Scott's ruling "Typed-layer stems (Recommended)"): the two new corpus pins, `member_url_pattern_input` and `member_constructors`, are written through `corpus_typed::emit_typed`, as every typed-layer pin is.
+//! - 2026-11-30T01:30:12Z @AI(PRD-875-EXT take-in of TW-7 string or URLPatternInit and overloads slice 2, on Scott's ruling "Stable type suffix each (Recommended)"): pin the four `URLPattern` constructors its mapped input opened, both width-two ties by their labels; the test, appended LAST.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -2355,5 +2359,278 @@ fn finite_overloads_print_only_the_supplied_tuple()
 "#
   );
   crate::corpus_typed::emit_typed("member_finite_overloads", &module)?;
+  Ok(())
+}
+
+#[test]
+fn url_pattern_test_accepts_both_input_arms_and_a_base()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: test a URL pattern against a string, a built URLPatternInit, a string-literal enum, a forwarded union with a
+  // string base, a URL base with the input left out, and no argument.
+  // Justification: either arm and the union pass where lib.dom declares `URLPatternInput`, an input left out before a
+  // given base prints `undefined`, and a pattern only matches, so no navigation opens.
+  type Pattern = typewright::rust::dom::net::url_pattern::UrlPattern;
+  type Input = typewright::rust::string_or_url_pattern_init::StringOrUrlPatternInit;
+  type Init = typewright::rust::dom::core::url_pattern_init::UrlPatternInit;
+  type Url = typewright::rust::dom::net::url::Url;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let check = b.void_arrow3::<Pattern, Input, Url, _>(
+        ["pattern", "input", "base"],
+        |h, pattern, input, base| {
+          let parts = h.constant(
+            "parts",
+            &Init::new().pathname(&h.string("/books/:id")).build()?,
+          )?;
+          h.constant(
+            "byText",
+            &typewright::rust::dom::net::url_pattern::UrlPatternMembers::test(
+              &**pattern,
+              &h.string("https://example.com/books/1"),
+              std::option::Option::None,
+            )?,
+          )?;
+          h.constant(
+            "byParts",
+            &typewright::rust::dom::net::url_pattern::UrlPatternMembers::test(
+              &**pattern,
+              &*parts,
+              std::option::Option::None,
+            )?,
+          )?;
+          h.constant(
+            "byLiteral",
+            &typewright::rust::dom::net::url_pattern::UrlPatternMembers::test(
+              &**pattern,
+              &h.literal(typewright::rust::dom::core::request_mode::RequestMode::Cors),
+              std::option::Option::None,
+            )?,
+          )?;
+          h.constant(
+            "forwarded",
+            &typewright::rust::dom::net::url_pattern::UrlPatternMembers::test(
+              &**pattern,
+              &**input,
+              &h.string("https://example.com"),
+            )?,
+          )?;
+          h.constant(
+            "baseOnly",
+            &typewright::rust::dom::net::url_pattern::UrlPatternMembers::test(
+              &**pattern,
+              std::option::Option::None,
+              &**base,
+            )?,
+          )?;
+          h.constant(
+            "bare",
+            &typewright::rust::dom::net::url_pattern::UrlPatternMembers::test(
+              &**pattern,
+              std::option::Option::None,
+              std::option::Option::None,
+            )?,
+          )?;
+          std::result::Result::Ok(())
+        },
+      )?;
+      b.constant("check", &check)?;
+      std::result::Result::Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"(function () {
+  const check = (pattern: URLPattern, input: string | URLPatternInit, base: URL): void => {
+    const parts = ({ pathname: '/books/:id' } as URLPatternInit);
+    const byText = pattern.test('https://example.com/books/1');
+    const byParts = pattern.test(parts);
+    const byLiteral = pattern.test('cors');
+    const forwarded = pattern.test(input, 'https://example.com');
+    const baseOnly = pattern.test(undefined, base);
+    const bare = pattern.test();
+  };
+})();
+"#
+  );
+  crate::corpus_typed::emit_typed("member_url_pattern_input", &module)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn overloaded_constructors_print_new_of_the_supplied_tuple()
+-> Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: construct through every width the generator offers: both of `OfflineAudioContext`, of `CSSRotate` and
+  // of `MediaStream`, the two `size` widths of `ImageData` and the one mapped width of `KeyframeEffect`, the value's
+  // type inferred or named, each held in a `const`; the audit projection types each `const` as its class.
+  // Justification: a width prints `new` of its class with exactly the operands supplied, in declared order, so
+  // TypeScript resolves the overload the Rust function names (the oracle's corpus and the pinned compiler check
+  // that), and the value is the class's own type.
+  type Context = typewright::rust::dom::webaudio::offline_audio_context::OfflineAudioContext;
+  type Rotate = typewright::rust::dom::css::css_rotate::CssRotate;
+  type Numeric = typewright::rust::dom::css::css_numeric_value::CssNumericValue;
+  type Stream = typewright::rust::dom::media::media_stream::MediaStream;
+  type Image = typewright::rust::dom::canvas::image_data::ImageData;
+  type Effect = typewright::rust::dom::animation::keyframe_effect::KeyframeEffect;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let length = b.constant("length", &b.number(44100.0))?;
+      let context = b.construct(Context::new_3(&b.number(2.0), &length, &b.number(48000.0)))?;
+      b.constant("context", &context)?;
+      let options =
+        typewright::rust::dom::webaudio::offline_audio_context_options::OfflineAudioContextOptions::new(
+          &b.number(44100.0),
+          &b.number(48000.0),
+        )
+        .build()?;
+      let offline = b.construct::<Context>(Context::new_1(&options))?;
+      b.constant("offline", &offline)?;
+      let rotate = b.void_arrow1::<Numeric, _>("angle", |h, angle| {
+        let turned = h.construct(Rotate::new_1(angle))?;
+        h.constant("turned", &turned)?;
+        let tilted = h.construct::<Rotate>(Rotate::new_4(
+          &h.number(1.0),
+          &h.number(2.0),
+          &h.number(3.0),
+          angle,
+        ))?;
+        h.constant("tilted", &tilted)?;
+        Ok(())
+      })?;
+      b.constant("rotate", &rotate)?;
+      let copy = b.void_arrow1::<Stream, _>("stream", |h, stream| {
+        let cloned = h.construct(Stream::new_1_stream(stream))?;
+        h.constant("cloned", &cloned)?;
+        let tracks =
+          typewright::rust::dom::media::media_stream::MediaStreamMembers::get_tracks(&**stream)?;
+        let gathered = h.construct::<Stream>(Stream::new_1_tracks(&tracks))?;
+        h.constant("gathered", &gathered)?;
+        Ok(())
+      })?;
+      b.constant("copy", &copy)?;
+      let pixels = b.construct(Image::new_2_size(&b.number(4.0), &b.number(3.0)))?;
+      b.constant("pixels", &pixels)?;
+      let settings =
+        typewright::rust::dom::canvas::image_data_settings::ImageDataSettings::new().build()?;
+      let settled =
+        b.construct::<Image>(Image::new_3_size(&b.number(4.0), &b.number(3.0), &settings))?;
+      b.constant("settled", &settled)?;
+      let effect = b.void_arrow1::<Effect, _>("source", |h, source| {
+        let copied = h.construct(Effect::new_1(source))?;
+        h.constant("copied", &copied)?;
+        Ok(())
+      })?;
+      b.constant("effect", &effect)?;
+      Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"(function () {
+  const length = 44100;
+  const context = new OfflineAudioContext(2, length, 48000);
+  const offline = new OfflineAudioContext(({ length: 44100, sampleRate: 48000 } as OfflineAudioContextOptions));
+  const rotate = (angle: CSSNumericValue): void => {
+    const turned = new CSSRotate(angle);
+    const tilted = new CSSRotate(1, 2, 3, angle);
+  };
+  const copy = (stream: MediaStream): void => {
+    const cloned = new MediaStream(stream);
+    const gathered = new MediaStream(stream.getTracks());
+  };
+  const pixels = new ImageData(4, 3);
+  const settled = new ImageData(4, 3, ({} as ImageDataSettings));
+  const effect = (source: KeyframeEffect): void => {
+    const copied = new KeyframeEffect(source);
+  };
+})();
+"#
+  );
+  let audit = artifact.audit_ts();
+  for line in [
+    "  const context: OfflineAudioContext = new OfflineAudioContext(2, length, 48000);\n",
+    "  const offline: OfflineAudioContext = new OfflineAudioContext(",
+    "    const turned: CSSRotate = new CSSRotate(angle);\n",
+    "    const tilted: CSSRotate = new CSSRotate(1, 2, 3, angle);\n",
+    "    const cloned: MediaStream = new MediaStream(stream);\n",
+    "    const gathered: MediaStream = new MediaStream(stream.getTracks());\n",
+    "  const pixels: ImageData = new ImageData(4, 3);\n",
+    "  const settled: ImageData = new ImageData(4, 3, ({} as ImageDataSettings));\n",
+    "    const copied: KeyframeEffect = new KeyframeEffect(source);\n",
+  ] {
+    std::assert!(
+      audit.contains(line),
+      "the audit projection lacks {line:?}:\n{audit}"
+    );
+  }
+  crate::corpus_typed::emit_typed("member_constructors", &module)?;
+  Ok(())
+}
+
+#[test]
+fn url_pattern_constructors_print_new_of_each_supplied_width()
+-> Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: construct a `URLPattern` through each width its mapped input opens: the input alone, the input and a base
+  // URL, the input and options, and all three; each held in a `const`, typed as the class in the audit projection.
+  // Justification: the two width-two constructors tie, so each carries its reviewed label (`url`, `options`); each
+  // prints `new URLPattern` with exactly its operands, in declared order, so TypeScript resolves the overload the
+  // Rust function names (the oracle's corpus and the pinned compiler check that).
+  type Pattern = typewright::rust::dom::net::url_pattern::UrlPattern;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let options = typewright::rust::dom::net::url_pattern_options::UrlPatternOptions::new()
+        .ignore_case(&b.boolean(true))
+        .build()?;
+      let options = b.constant("options", &options)?;
+      let only = b.construct(Pattern::new_1(&b.string("/books/*")))?;
+      b.constant("only", &only)?;
+      let based = b.construct(Pattern::new_2_url(
+        &b.string("/books/*"),
+        &b.string("https://example.com"),
+      ))?;
+      b.constant("based", &based)?;
+      let folded = b.construct(Pattern::new_2_options(&b.string("/books/*"), &options))?;
+      b.constant("folded", &folded)?;
+      let all = b.construct::<Pattern>(Pattern::new_3(
+        &b.string("/books/*"),
+        &b.string("https://example.com"),
+        &options,
+      ))?;
+      b.constant("all", &all)?;
+      Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"(function () {
+  const options = ({ ignoreCase: true } as URLPatternOptions);
+  const only = new URLPattern('/books/*');
+  const based = new URLPattern('/books/*', 'https://example.com');
+  const folded = new URLPattern('/books/*', options);
+  const all = new URLPattern('/books/*', 'https://example.com', options);
+})();
+"#
+  );
+  let audit = artifact.audit_ts();
+  for line in [
+    "  const only: URLPattern = new URLPattern('/books/*');\n",
+    "  const based: URLPattern = new URLPattern('/books/*', 'https://example.com');\n",
+    "  const folded: URLPattern = new URLPattern('/books/*', options);\n",
+    "  const all: URLPattern = new URLPattern('/books/*', 'https://example.com', options);\n",
+  ] {
+    std::assert!(
+      audit.contains(line),
+      "the audit projection lacks {line:?}:\n{audit}"
+    );
+  }
+  crate::corpus_typed::emit_typed("member_url_pattern_constructors", &module)?;
   Ok(())
 }

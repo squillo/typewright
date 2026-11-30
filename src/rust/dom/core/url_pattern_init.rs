@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
+//! - 2026-11-29T21:34:53Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): its string or URLPatternInit support, generated.
 
 /// The DOM's `URLPatternInit`.
 #[derive(Debug)]
@@ -295,4 +296,10 @@ impl<'s>
   ) -> Self {
     self.member(8, "username", value)
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl crate::rust::extends::Extends<crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit>
+  for UrlPatternInit
+{
 }

@@ -27,6 +27,7 @@
 //! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): share the boolean dictionary arms, union history and finite alias expansion.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): register the collection generator modules.
 //! - 2026-11-29T20:11:12Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): expose the finite overload selector and its checks.
+//! - 2026-11-29T21:39:44Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `constructor_selection`, `zero_constructors`, `render_constructors` and `constructor_line`, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -307,3 +308,15 @@ pub mod overload_label;
 
 /// The history of generated overloads.
 pub mod overload_line;
+
+/// The supplied widths of an overloaded class constructor.
+pub mod constructor_selection;
+
+/// The classes whose constructor may take no argument: the WebIDL-cited allowlist.
+pub mod zero_constructors;
+
+/// A class's checked constructor arguments, one function per supplied width.
+pub mod render_constructors;
+
+/// The history of generated constructors.
+pub mod constructor_line;

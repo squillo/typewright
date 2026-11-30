@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
+//! - 2026-11-29T21:37:39Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): its checked constructor arguments by supplied width, for `Block::construct`, generated.
 
 /// The DOM's `CSSRotate`.
 #[derive(Debug)]
@@ -207,4 +208,50 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::css::css_rotate::Css
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "z", value)
   }
+}
+
+// The constructor overloads of `CSSRotate`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::css::css_rotate::CssRotate {
+  /// `new CSSRotate(angle)` (lib.dom.d.ts line 6309). Supplied-width constructor.
+  pub fn new_1<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+  >(
+    angle: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(std::vec![angle.expr().clone()], angle.refs())
+  }
+  /// `new CSSRotate(x, y, z, angle)` (lib.dom.d.ts line 6310). Supplied-width constructor.
+  pub fn new_4<
+    's,
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    A2: crate::rust::assignable::Assignable<
+        crate::rust::number_or_css_numeric_value::NumberOrCssNumericValue,
+      >,
+    A3: crate::rust::assignable::Assignable<crate::rust::dom::css::css_numeric_value::CssNumericValue>,
+  >(
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    z: &crate::rust::ex::Ex<'s, A2>,
+    angle: &crate::rust::ex::Ex<'s, A3>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![
+        x.expr().clone(),
+        y.expr().clone(),
+        z.expr().clone(),
+        angle.expr().clone()
+      ],
+      &[x.refs(), y.refs(), z.refs(), angle.refs()].concat(),
+    )
+  }
+}
+
+impl crate::rust::constructed::Constructed for crate::rust::dom::css::css_rotate::CssRotate {
+  type Class = Self;
 }

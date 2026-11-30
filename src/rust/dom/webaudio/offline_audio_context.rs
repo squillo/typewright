@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-11-29T21:37:39Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): its checked constructor arguments by supplied width, for `Block::construct`, generated.
 
 /// The DOM's `OfflineAudioContext`.
 #[derive(Debug)]
@@ -202,4 +203,48 @@ impl crate::rust::listen_target::ListenTarget
 {
   type Map =
     crate::rust::dom::webaudio::offline_audio_context_event_map::OfflineAudioContextEventMap;
+}
+
+// The constructor overloads of `OfflineAudioContext`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::webaudio::offline_audio_context::OfflineAudioContext {
+  /// `new OfflineAudioContext(context_options)` (lib.dom.d.ts line 26724). Supplied-width constructor.
+  pub fn new_1<
+    's,
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webaudio::offline_audio_context_options::OfflineAudioContextOptions,
+      >,
+  >(
+    context_options: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![context_options.expr().clone()],
+      context_options.refs(),
+    )
+  }
+  /// `new OfflineAudioContext(number_of_channels, length, sample_rate)` (lib.dom.d.ts line 26725). Supplied-width constructor.
+  pub fn new_3<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    number_of_channels: &crate::rust::ex::Ex<'s, A0>,
+    length: &crate::rust::ex::Ex<'s, A1>,
+    sample_rate: &crate::rust::ex::Ex<'s, A2>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![
+        number_of_channels.expr().clone(),
+        length.expr().clone(),
+        sample_rate.expr().clone()
+      ],
+      &[number_of_channels.refs(), length.refs(), sample_rate.refs()].concat(),
+    )
+  }
+}
+
+impl crate::rust::constructed::Constructed
+  for crate::rust::dom::webaudio::offline_audio_context::OfflineAudioContext
+{
+  type Class = Self;
 }
