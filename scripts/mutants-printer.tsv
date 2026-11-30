@@ -1067,3 +1067,11 @@ X1049-wrong-object	src/rust/string_or_algorithm.rs	<crate::rust::dom::crypto::al
 X1050-nullable-arm	src/rust/string_or_algorithm.rs	impl<T: crate::rust::extends::Extends<crate::rust::ts_string::TsString>>	impl<T: crate::rust::assignable::Assignable<crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>>>	1	-
 X1051-wrong-awaited	src/rust/awaited.rs	settled_data!(crate::rust::string_or_algorithm::StringOrAlgorithm);	impl Awaited for crate::rust::string_or_algorithm::StringOrAlgorithm { type Value = crate::rust::ts_string::TsString; } #[cfg(feature = "dom-crypto")] impl crate::rust::non_callable::NonCallable for crate::rust::string_or_algorithm::StringOrAlgorithm {}	1	-
 X1052-lose-noncallable	src/rust/awaited.rs	settled_data!(crate::rust::string_or_algorithm::StringOrAlgorithm);	impl Awaited for crate::rust::string_or_algorithm::StringOrAlgorithm { type Value = Self; }	1	-
+# --- tour label: the typed-layer `.layer` marker, the unlabelled writer's refusal of a typed-layer program, stale labels and the audited writer's pair writer.
+X1053-the-unlabelled-writer-accepts-a-typed-layer-program	tests/corpus/mod.rs	if artifact.audit_ts() != artifact.ts() {	if artifact.audit_ts() != artifact.audit_ts() {	1	-
+X1054-a-stale-layer-label-is-kept	tests/corpus/mod.rs	for label in ["environment", "layer"] {	for label in ["environment"] {	1	-
+X1055-a-stale-environment-label-is-kept	tests/corpus/mod.rs	for label in ["environment", "layer"] {	for label in ["layer"] {	1	-
+X1056-a-typed-layer-pair-is-not-labelled	tests/corpus/typed.rs	std::fs::write(typescript.with_extension("layer"), "typed\n")?	()	1	-
+X1057-the-label-names-another-layer	tests/corpus/typed.rs	"typed\n"	"model\n"	1	-
+X1058-the-typed-writer-meets-the-unlabelled-refusal	tests/corpus/typed.rs	crate::corpus::write_pair(name, module)?	crate::corpus::emit(name, module)?	1	-
+X1059-the-audited-writer-ignores-its-pair-writer	tests/corpus/environment.rs	let (typescript, javascript) = write(name, module)?;	let (typescript, javascript) = (write, crate::corpus::write_pair(name, module)?).1;	1	-

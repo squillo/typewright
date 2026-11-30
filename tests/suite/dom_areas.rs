@@ -19,6 +19,7 @@
 //! Revision History
 //! - 2026-11-25T21:29:46Z @AI(PRD-875-EXT TW-7 step (d), the plan's §6 proof "a sample program" per area): NEW.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/dom_areas.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise. Its items lose their `dom-core` gate, because `main.rs` gates the module on `dom-core`; each area keeps its own.
+//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): `printed_and_written` writes through `corpus_typed::emit_typed`: every area sample is built through the typed layer, so each pair carries the `.layer` label. No expected value changes.
 
 /// Compiles `module`, checks its TypeScript projection against `expected` byte for byte, and writes it to the
 /// oracle's corpus as `name`, checking that the pair written is the pair compiled.
@@ -29,7 +30,7 @@ fn printed_and_written(
 ) -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
   let artifact = typewright::domain::compile_native::compile_native(module);
   std::assert_eq!(artifact.ts(), expected);
-  let (typescript, javascript) = crate::corpus::emit(name, module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed(name, module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

@@ -22,6 +22,7 @@
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/typed_listeners.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
+//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): the listener pair is written by `corpus_typed::emit_typed`, labelled as a typed-layer stem. No expected value changes.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -183,7 +184,7 @@ fn the_listeners_are_emitted_as_a_corpus_pair_with_the_generators_own_bytes()
   // from the generator's output would verify something the generator never printed.
   let module = listeners()?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
-  let (typescript, javascript) = crate::corpus::emit("listeners", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("listeners", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

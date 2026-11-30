@@ -94,6 +94,16 @@ behaviour vectors run in the Boa harness (`harness/tests/suite/examples_tour.rs`
 attribute state only: keyboard use, focus and what a screen reader announces are not tested, so a green run
 is not accessibility conformance evidence.
 
+A corpus pair built through the typed layer carries a label beside it, `<name>.<kind>.layer`, holding `typed` on
+one line, written by `emit_typed` (`tests/corpus/typed.rs`). The labelled stems are the two `unmute` pairs
+(`tour_unmute`) and every fixture in `tests/suite/` built through `typewright::rust`: those of `typed_script`,
+`typed_listeners`, `typed_primary_gate`, `dom_members` and `dom_areas`, and the ones of `foreign_globals` built
+through `Script`. The seven model-layer examples carry no label, and neither do the other model-built or
+randomized fixtures, which stay parser and digest coverage. `emit`, the writer of an unlabelled pair, refuses a
+module that holds a constant the typed layer declared, so such a fixture cannot be written without its label.
+UCE's R6 recipe applies the zero-diagnostic type verdict to exactly the labelled stems; until that recipe exists
+the verdict reads NOT-RUN, never a pass. No `tsc` runs in this crate.
+
 ## Layout
 
 Four cargo roots, each with its own lock. The three dev roots are never dependencies of the crate.

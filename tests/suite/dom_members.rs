@@ -50,6 +50,7 @@
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): pin collection method calls and scope checks.
 //! - 2026-11-29T20:12:32Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): pin the four hash dictionaries and the page certificate call.
 //! - 2026-11-29T20:13:25Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): pin calls through both branches and their exact result types.
+//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): every member pair is built through the typed layer and written by `corpus_typed::emit_typed` (the worker pair passes it to the audited writer), so each carries the `.layer` label. No expected value changes.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -136,7 +137,7 @@ fn a_member_traits_read_write_and_calls_print_the_members_they_name()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), MEMBERS_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_traits", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_traits", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -175,7 +176,7 @@ fn a_name_two_owners_offer_is_an_inherent_method_of_the_type_that_reaches_both()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), SHARED_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_shared", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_shared", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -224,7 +225,7 @@ fn an_argument_is_any_value_assignable_to_its_parameter()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), ASSIGNABLE_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_assignable", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_assignable", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -281,7 +282,7 @@ fn a_hand_type_reaches_its_generated_ancestors_and_passes_where_one_is_wanted()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), HAND_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_hand", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_hand", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -355,7 +356,7 @@ fn a_handler_property_is_read_and_written_with_a_typed_arrow()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), HANDLER_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_handler", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_handler", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -415,7 +416,7 @@ fn a_callback_parameter_takes_an_arrow_of_its_call_signature()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), CALLBACK_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_callback", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_callback", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -485,7 +486,7 @@ fn a_returned_dictionary_reads_its_ancestors_members_and_an_optional_one_as_mayb
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), DICTIONARY_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_dictionary", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_dictionary", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -549,7 +550,7 @@ fn a_dictionary_built_from_its_required_members_is_passed_where_it_is_wanted()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), BUILDER_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_builder", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_builder", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -615,7 +616,7 @@ fn a_dictionary_prints_in_declaration_order_with_its_ancestors_setters_and_the_l
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), BUILDER_ORDER_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_builder_order", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_builder_order", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -686,7 +687,7 @@ fn a_literal_type_is_an_enum_whose_variant_prints_its_literal()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), LITERAL_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_literal", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_literal", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -748,7 +749,7 @@ fn a_const_holding_a_literal_in_an_object_or_array_is_annotated()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), LITERAL_CONST_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_literal_const", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_literal_const", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -815,7 +816,7 @@ fn a_constant_is_read_by_name_from_its_class_or_from_a_value_of_its_type()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), CONSTANTS_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_constants", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_constants", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -900,7 +901,7 @@ fn an_optional_argument_left_out_at_the_end_prints_nothing_and_before_a_given_on
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), OPTIONAL_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_optional", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_optional", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -987,7 +988,7 @@ fn a_rest_argument_is_a_slice_and_an_optional_argument_is_any_value_assignable_t
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), REST_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_rest", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_rest", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -1065,7 +1066,7 @@ fn an_index_read_is_maybe_undefined_until_guarded()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), INDEX_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_index", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_index", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -1126,7 +1127,7 @@ fn a_promise_member_is_read_and_its_then_takes_a_handler_of_its_value()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), PROMISE_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_promise", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_promise", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -1167,7 +1168,7 @@ fn a_call_that_gives_a_promise_is_settled_with_then_and_catch()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), PROMISE_CALL_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_promise_call", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_promise_call", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -1217,7 +1218,7 @@ fn a_classs_statics_are_read_and_called_off_its_class()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), CLASS_READS_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_class_reads", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_class_reads", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -1264,7 +1265,7 @@ fn a_global_is_a_block_method_that_reads_or_calls_its_name()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), GLOBALS_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_globals", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_globals", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -1323,6 +1324,7 @@ fn a_workers_script_reaches_the_globals_every_place_has_and_the_audit_admits_the
     &module,
     typewright::domain::environment::target_environment::Environment::Worker,
     &port,
+    crate::corpus_typed::emit_typed,
   )?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
@@ -1419,7 +1421,7 @@ fn a_listener_on_any_keyed_target_takes_the_event_its_map_delivers_for_the_key()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), LISTEN_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_listen", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_listen", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -1496,7 +1498,7 @@ fn a_tag_key_makes_its_maps_element_and_a_lookup_finds_the_first_maps()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), TAGS_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_tags", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_tags", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -1624,7 +1626,7 @@ fn an_array_member_is_read_by_index_and_takes_an_array_of_exactly_its_element()
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
   std::assert_eq!(artifact.ts(), ARRAYS_TS);
-  let (typescript, javascript) = crate::corpus::emit("member_arrays", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("member_arrays", &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -1666,7 +1668,7 @@ fn ice_server_urls_accept_both_arms_and_return_the_same_union()
     artifact.ts(),
     "(function () {\n  const constraint = ({ exact: 'cors' } as ConstrainDOMStringParameters);\n  const single = ({ urls: 'stun:example.org' } as RTCIceServer);\n  const listed = ({ urls: ['stun:example.org'] } as RTCIceServer);\n  const copy = ({ urls: single.urls } as RTCIceServer);\n  const build = (urls: string | string[]): void => {\n    const server = ({ urls: urls } as RTCIceServer);\n  };\n})();\n"
   );
-  crate::corpus::emit("member_value_or_array", &module)?;
+  crate::corpus_typed::emit_typed("member_value_or_array", &module)?;
   std::result::Result::Ok(())
 }
 
@@ -1716,7 +1718,7 @@ fn mixed_primitive_dictionary_fields_keep_both_alternatives()
     artifact.ts(),
     "(function () {\n  const values = ({ exact: true, ideal: 'cors' } as ConstrainBooleanOrDOMStringParameters);\n  const exact = values.exact;\n  const fast: OptionalEffectTiming = ({ duration: 12 } as OptionalEffectTiming);\n  const automatic: OptionalEffectTiming = ({ duration: 'auto' } as OptionalEffectTiming);\n  const forward = (flag: string | boolean, duration: string | number): void => {\n    const caps = ({ echoCancellation: [flag] } as MediaTrackCapabilities);\n    const timing: OptionalEffectTiming = ({ duration: duration } as OptionalEffectTiming);\n  };\n})();\n"
   );
-  crate::corpus::emit("member_mixed_primitives", &module)?;
+  crate::corpus_typed::emit_typed("member_mixed_primitives", &module)?;
   std::result::Result::Ok(())
 }
 
@@ -1757,7 +1759,7 @@ fn boolean_dictionary_arguments_round_trip_through_media_constraints()
     artifact.ts(),
     "(function () {\n  const stream = ({ audio: ({ noiseSuppression: ({ ideal: true } as ConstrainBooleanParameters) } as MediaTrackConstraints), video: false } as MediaStreamConstraints);\n  const audio = stream.audio;\n  const forward = (value: MediaTrackConstraints | boolean): void => {\n    const copy = ({ audio: value } as MediaStreamConstraints);\n  };\n})();\n"
   );
-  crate::corpus::emit("member_boolean_dictionary", &module)?;
+  crate::corpus_typed::emit_typed("member_boolean_dictionary", &module)?;
   std::result::Result::Ok(())
 }
 
@@ -1796,7 +1798,7 @@ fn css_numeric_arms_and_their_subtypes_keep_the_css_type()
     artifact.ts(),
     "(function () {\n  const measure = (unit: CSSUnitValue, value: number | CSSNumericValue): void => {\n    const timing: ComputedEffectTiming = ({ activeDuration: unit, localTime: value, startTime: 1 } as ComputedEffectTiming);\n    const sum = unit.add(value);\n  };\n})();\n"
   );
-  crate::corpus::emit("member_css_numeric_union", &module)?;
+  crate::corpus_typed::emit_typed("member_css_numeric_union", &module)?;
   std::result::Result::Ok(())
 }
 
@@ -1833,7 +1835,7 @@ fn url_parsing_accepts_both_arms_and_a_string_literal()
     artifact.ts(),
     "(function () {\n  const inspect = (base: URL, address: string | URL): void => {\n    const parsed = URL.parse('path', base);\n    const valid = URL.canParse(base, address);\n    const relative = URL.canParse('cors');\n  };\n})();\n"
   );
-  crate::corpus::emit("member_string_or_url", &module)?;
+  crate::corpus_typed::emit_typed("member_string_or_url", &module)?;
   std::result::Result::Ok(())
 }
 
@@ -1864,7 +1866,7 @@ fn send_beacon_accepts_a_url_without_a_body()
     artifact.ts(),
     "(function () {\n  const send = (destination: URL): void => {\n    const queued = navigator.sendBeacon(destination);\n  };\n})();\n"
   );
-  crate::corpus::emit("member_url_beacon", &module)?;
+  crate::corpus_typed::emit_typed("member_url_beacon", &module)?;
   std::result::Result::Ok(())
 }
 
@@ -2066,7 +2068,7 @@ fn member_collections() -> Result<(), std::boxed::Box<dyn std::error::Error>> {
     },
   )?;
   let artifact = typewright::domain::compile_native::compile_native(&module);
-  crate::corpus::emit("member_collections", &module)?;
+  crate::corpus_typed::emit_typed("member_collections", &module)?;
   assert_eq!(
     artifact.ts(),
     r#"(function () {
@@ -2207,7 +2209,7 @@ fn algorithm_hash_dictionaries() -> Result<(), std::boxed::Box<dyn std::error::E
       Ok(())
     },
   )?;
-  crate::corpus::emit("member_algorithm_hash", &module)?;
+  crate::corpus_typed::emit_typed("member_algorithm_hash", &module)?;
   assert_eq!(
     typewright::domain::compile_native::compile_native(&module).ts(),
     r#"(function () {
@@ -2249,7 +2251,7 @@ fn algorithm_certificate() -> Result<(), std::boxed::Box<dyn std::error::Error>>
       Ok(())
     },
   )?;
-  crate::corpus::emit("member_algorithm_certificate", &module)?;
+  crate::corpus_typed::emit_typed("member_algorithm_certificate", &module)?;
   assert_eq!(
     typewright::domain::compile_native::compile_native(&module).ts(),
     r#"(function () {
@@ -2352,6 +2354,6 @@ fn finite_overloads_print_only_the_supplied_tuple()
 })();
 "#
   );
-  crate::corpus::emit("member_finite_overloads", &module)?;
+  crate::corpus_typed::emit_typed("member_finite_overloads", &module)?;
   Ok(())
 }

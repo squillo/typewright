@@ -5,9 +5,10 @@
 //! and on the M1 each new binary waits for Gatekeeper before it runs. Cargo treats `tests/<directory>/main.rs` as one
 //! test target, so the eighteen files are modules here and the link is paid once, as the harness's suite already does.
 //! The tests are the same functions, now at `module::name`. A body differs only where it names a shared corpus
-//! module: it reaches it by its path from here (`crate::corpus`, `crate::component`, `crate::corpus_environment`),
-//! because one file may be loaded as one module only (clippy's `duplicate_mod`). How many tests there are is not
-//! written here, because a written count goes stale: `cargo test --test suite -- --list` prints one line per test.
+//! module: it reaches it by its path from here (`crate::corpus`, `crate::component`, `crate::corpus_environment`,
+//! `crate::corpus_typed`), because one file may be loaded as one module only (clippy's `duplicate_mod`). How many
+//! tests there are is not written here, because a written count goes stale: `cargo test --test suite -- --list`
+//! prints one line per test.
 //!
 //! `cargo test --test suite` runs all of them; `cargo test --test suite -- typed_script::` runs one module. The DOM
 //! modules are built only with their features: `dom_members` and `dom_markers` with `dom-all`, `dom_areas` with
@@ -19,6 +20,7 @@
 //! Revision History
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): NEW. The eighteen test files moved here from `tests/*.rs`, one module each.
 //! - 2026-11-28T21:09:51Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Register the consumer contract tests.
+//! - 2026-11-29T21:43:48Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): declare `corpus_typed`, the writer that labels a typed-layer pair (the doc names it beside the other corpus modules).
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -73,3 +75,6 @@ mod typed_script;
 
 // Foreign globals and constant script sources.
 mod foreign_globals;
+// The corpus writer that labels a pair built through the typed layer.
+#[path = "../corpus/typed.rs"]
+mod corpus_typed;

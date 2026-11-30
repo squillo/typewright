@@ -6,6 +6,7 @@
 //! - 2026-11-29T17:30:17Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Pin the added function arities, argument scope and environment checks.
 //! - 2026-11-29T17:29:11Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Pin discarded and refused nested loads and committed policy order.
 //! - 2026-11-29T17:29:04Z @AI(PRD-875-EXT environment audit, on Scott's ruling "Refuse in every env (Recommended)"): pin printed foreign types and the scopes of module runs and constructor arguments.
+//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): the pairs built through the typed layer (`foreign_script`, `foreign_script_integrity`, `foreign_arities`, `discarded_loader`, `committed_loaders`) are written by `corpus_typed::emit_typed`, labelled; the model-built pairs (`foreign_empty`, `foreign_import_only`, `foreign_mixed_policies`) stay on `corpus::emit`. No expected value changes.
 
 type Failure = Box<dyn std::error::Error>;
 type Env = typewright::domain::environment::target_environment::Environment;
@@ -46,8 +47,13 @@ fn classic_loader_and_foreign_callback_round_trip() -> Result<(), Failure> {
     b.load_script::<Source>(&ready)
   })?;
   let port = typewright::adapters::chromium_scripting::ChromiumScripting;
-  let (ts, js) =
-    crate::corpus_environment::emit_for_environment("foreign_script", &module, Env::Page, &port)?;
+  let (ts, js) = crate::corpus_environment::emit_for_environment(
+    "foreign_script",
+    &module,
+    Env::Page,
+    &port,
+    crate::corpus_typed::emit_typed,
+  )?;
   let js_text = r#"(function () {
   const typewright$scriptPolicy = (globalThis).trustedTypes?.createPolicy('typewright-script-url', { createScriptURL: (url) => {
     if (['https://scripts.example/v1/sdk.js'].includes(url)) {
@@ -498,6 +504,7 @@ fn a_pinned_digest_sets_integrity_and_cors_before_the_source() -> Result<(), Fai
     &module,
     Env::Page,
     &port,
+    crate::corpus_typed::emit_typed,
   )?;
   let js_text = r#"(function () {
   const typewright$scriptPolicy = (globalThis).trustedTypes?.createPolicy('typewright-script-url', { createScriptURL: (url) => {
@@ -600,8 +607,13 @@ fn foreign_calls_print_the_declared_parameters_and_results() -> Result<(), Failu
     b.run(&setup)
   })?;
   let port = typewright::adapters::chromium_scripting::ChromiumScripting;
-  let (ts, js) =
-    crate::corpus_environment::emit_for_environment("foreign_arities", &module, Env::Page, &port)?;
+  let (ts, js) = crate::corpus_environment::emit_for_environment(
+    "foreign_arities",
+    &module,
+    Env::Page,
+    &port,
+    crate::corpus_typed::emit_typed,
+  )?;
   let body = "(function () {\n  const size = widgetStart();\n  widgetSetup(size, widgetCheck('ready', size), 'install');\n})();\n";
   assert_eq!(std::fs::read_to_string(js)?, body);
   assert_eq!(
@@ -686,7 +698,7 @@ fn dropping_a_loader_arrow_leaves_the_script_empty() -> Result<(), Failure> {
     typewright::domain::compile_native::compile_native(&discarded).js(),
     typewright::domain::compile_native::compile_native(&empty).js(),
   );
-  crate::corpus::emit("discarded_loader", &discarded)?;
+  crate::corpus_typed::emit_typed("discarded_loader", &discarded)?;
   Ok(())
 }
 
@@ -721,7 +733,7 @@ fn the_policy_uses_only_committed_loads_in_body_order() -> Result<(), Failure> {
     b.load_script::<Other>(&later)?;
     Ok(())
   })?;
-  let (ts, js) = crate::corpus::emit("committed_loaders", &module)?;
+  let (ts, js) = crate::corpus_typed::emit_typed("committed_loaders", &module)?;
   for path in [ts, js] {
     let code = std::fs::read_to_string(path)?;
     assert!(code.contains(

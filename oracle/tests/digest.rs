@@ -59,6 +59,7 @@
 //! - 2026-11-28T22:25:06Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Re-pin the row"): the row "an object spread" is re-pinned from `(unsupported spread-property)` to `(spread (name a))`, since the oracle now reads an object spread with its operand.
 //! - 2026-11-28T22:23:51Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): pin the async expression form and remaining unsupported expression bodies.
 //! - 2026-11-28T23:59:24Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Re-pin the row"): the row "an async arrow with an expression body" is re-pinned from `(unsupported expression-bodied-arrow)` to `(asyncvaluearrow (params) (num 0x3ff0000000000000))`, since a plain async expression body is now its own model node.
+//! - 2026-11-29T21:52:21Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): two tests, last, pin the `.layer` marker as the `.environment` marker's tests pin it: a well-formed label (alone, without its line break, or beside an environment label) passes, and an empty, blank, two-line or orphan label is a `Corpus` refusal naming the marker.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -2249,4 +2250,73 @@ fn async_value_and_unsupported_signatures_have_distinct_digests() {
       expected
     );
   }
+}
+
+/// A one-pair corpus whose pair carries a `.layer` marker holding `label`.
+fn layered_corpus(
+  name: &str,
+  label: &str,
+) -> std::result::Result<std::path::PathBuf, std::string::String> {
+  let directory = shipped_corpus(name, PROGRAM, DIGEST, std::option::Option::None)?;
+  std::fs::write(directory.join("a.classic.layer"), label).map_err(|e| e.to_string())?;
+  std::result::Result::Ok(directory)
+}
+
+#[test]
+fn a_pair_labelled_with_its_layer_passes() -> std::result::Result<(), std::string::String> {
+  // Test: a pair with a `.layer` marker naming `typed` on one line passes, with or without the line break, and so
+  // does a pair that also carries a `.environment` marker; each counts as one pair.
+  // Justification: the label is data for a type verdict, which selects the stems it applies to by it; the oracle reads
+  // it only to refuse a malformed one, so a well-formed label, alone or beside the environment label, must never turn
+  // a passing pair red.
+  for (name, label) in [("layered", "typed\n"), ("layered-no-break", "typed")] {
+    let verdict = typewright_oracle::corpus::check_corpus(&layered_corpus(name, label)?);
+    std::assert!(
+      std::matches!(verdict, std::result::Result::Ok(1)),
+      "{name}: {verdict:?}"
+    );
+  }
+  let both = layered_corpus("layered-and-environment", "typed\n")?;
+  std::fs::write(both.join("a.classic.environment"), "worker\n").map_err(|e| e.to_string())?;
+  let verdict = typewright_oracle::corpus::check_corpus(&both);
+  std::assert!(
+    std::matches!(verdict, std::result::Result::Ok(1)),
+    "{verdict:?}"
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_layer_label_that_names_no_layer_two_or_no_pair_is_refused()
+-> std::result::Result<(), std::string::String> {
+  // Test: an empty `.layer` marker, one holding a blank line, and one holding two lines are each a `Corpus` refusal
+  // naming the marker; so is a marker with no `.ts` beside it.
+  // Justification: a type verdict selects the stems it applies to by the label, so a label that names nothing, or
+  // two layers, or a pair that is not there, would select a program nobody can say was built through that layer.
+  for (name, label) in [
+    ("layer-empty", ""),
+    ("layer-blank", " \n"),
+    ("layer-two", "typed\nmodel\n"),
+  ] {
+    match refusal(&layered_corpus(name, label)?)? {
+      typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
+        std::assert!(file.ends_with("a.classic.layer"), "{name}: {file}");
+        std::assert!(
+          reason.contains("one layer, on one line"),
+          "{name}: {reason}"
+        );
+      }
+      other => std::panic!("{name}: expected Corpus, got {other:?}"),
+    }
+  }
+  let directory = layered_corpus("layer-orphan", "typed\n")?;
+  std::fs::write(directory.join("gone.classic.layer"), "typed\n").map_err(|e| e.to_string())?;
+  match refusal(&directory)? {
+    typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
+      std::assert!(file.ends_with("gone.classic.layer"), "{file}");
+      std::assert!(reason.contains("no .ts"), "{reason}");
+    }
+    other => std::panic!("expected Corpus, got {other:?}"),
+  }
+  std::result::Result::Ok(())
 }

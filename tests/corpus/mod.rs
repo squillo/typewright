@@ -24,6 +24,7 @@
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6): `emit` removes an earlier `.environment` marker of the same name, so a pair written with no environment never keeps a label (`environment.rs` writes the label).
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): declared once by `tests/suite/main.rs` (the doc says so); no code changes.
 //! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): emit the audit sibling under the same stem.
+//! - 2026-11-29T21:41:07Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): `emit` refuses a module that holds a constant the typed layer declared (its audit projection differs from its TypeScript), so a typed-layer fixture cannot be written without the label; the pair itself is written by `write_pair`, which `emit` and `corpus_typed::emit_typed` share and which also removes a `.layer` label an earlier run left.
 
 pub mod digest;
 
@@ -44,7 +45,32 @@ fn label(kind: typewright::domain::artifact::script_kind::ScriptKind) -> &'stati
 /// as `<name>.<kind>.digest` (`ts <digest>` and `js <digest>`, one per line), replacing any earlier files
 /// of that name, and return the two script paths. `name` is a plain stem: no dot and no path separator,
 /// so a pair's file name always splits into exactly name, kind and extension.
+///
+/// This is the writer of a pair that carries no typed-layer label, so it refuses, and writes nothing for, a module
+/// that the typed layer has written into: one whose audit projection differs from its TypeScript. Only
+/// `Block::constant` makes a binding whose type is printed in the audit projection alone, so such a module holds a
+/// constant the typed layer declared. A typed-layer program is written by `corpus_typed::emit_typed`. The check sees
+/// only a module that declares such a constant; a typed-layer program with none passes it.
 pub fn emit(
+  name: &str,
+  module: &typewright::domain::ts_module::module::TsModule,
+) -> std::io::Result<(std::path::PathBuf, std::path::PathBuf)> {
+  let artifact = typewright::domain::compile_native::compile_native(module);
+  if artifact.audit_ts() != artifact.ts() {
+    return std::result::Result::Err(std::io::Error::new(
+      std::io::ErrorKind::InvalidInput,
+      "the module holds a constant the typed layer declared: write a typed-layer program with \
+       `corpus_typed::emit_typed`, which labels it",
+    ));
+  }
+  write_pair(name, module)
+}
+
+/// Compile `module` and write its pair, its audit sibling, its digest and its `.shipped` marker as `emit`
+/// describes, removing any label an earlier run left under the same name, and return the two script paths. It
+/// checks nothing about the layer: `emit` and `corpus_typed::emit_typed` are its two callers, and each decides
+/// that before it calls.
+pub fn write_pair(
   name: &str,
   module: &typewright::domain::ts_module::module::TsModule,
 ) -> std::io::Result<(std::path::PathBuf, std::path::PathBuf)> {
@@ -82,13 +108,16 @@ pub fn emit(
     ]
     .concat(),
   )?;
-  // A pair names its environment only when `environment::emit_for_environment` writes it; this one names none, so
-  // a label an earlier run left under the same name is removed.
-  match std::fs::remove_file(typescript.with_extension("environment")) {
-    std::result::Result::Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
-      return std::result::Result::Err(error);
+  // A pair names its environment only when `environment::emit_for_environment` writes it, and its layer only when
+  // `corpus_typed::emit_typed` writes it, each after this; so a label an earlier run left under the same name is
+  // removed.
+  for label in ["environment", "layer"] {
+    match std::fs::remove_file(typescript.with_extension(label)) {
+      std::result::Result::Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+        return std::result::Result::Err(error);
+      }
+      _ => {}
     }
-    _ => {}
   }
   std::result::Result::Ok((typescript, javascript))
 }

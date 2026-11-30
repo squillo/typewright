@@ -326,3 +326,10 @@ O317-erase-with-annotations-only	oracle/src/corpus.rs	crate::digest_mode::Digest
 O318-bypass-structural-erasure	oracle/src/corpus.rs	compare_digests(erased, &expected, js_language)	compare_digests(expected.clone(), &expected, js_language)	1	-
 O319-read-audit-for-js-digest	oracle/src/corpus.rs	digest(&js_text, js_language, kind)	digest(&audit, language, kind)	1	-
 O320-drop-expression-digest-types	oracle/src/digest.rs	mode: crate::digest_mode::DigestMode::Full,	mode: crate::digest_mode::DigestMode::WithoutAnnotations,	1	-
+# --- tour label: the oracle reads the typed-layer `.layer` marker as it reads `.environment` (a pair, one non-blank line).
+O321-a-layer-label-is-refused-by-the-listing	oracle/src/corpus.rs	std::option::Option::Some("layer") => listing.layers.push(path),	std::option::Option::Some("layer-x") => listing.layers.push(path),	1	-
+O322-a-layer-label-is-never-listed	oracle/src/corpus.rs	std::option::Option::Some("layer") => listing.layers.push(path),	std::option::Option::Some("layer") => {}	1	-
+O323-a-layer-label-with-no-pair-is-accepted	oracle/src/corpus.rs	if !typescript.contains(&path.with_extension("ts")) {	if false {	5	-
+O324-a-malformed-layer-label-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [layer] if !layer.trim().is_empty()) {	if false {	1	-
+O325-a-blank-layer-label-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [layer] if !layer.trim().is_empty()) {	if !std::matches!(lines.as_slice(), [_]) {	1	-
+O326-a-layer-label-of-two-lines-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [layer] if !layer.trim().is_empty()) {	if !std::matches!(lines.as_slice(), [layer, ..] if !layer.trim().is_empty()) {	1	-

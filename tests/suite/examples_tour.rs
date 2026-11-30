@@ -35,6 +35,7 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/examples_tour.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
+//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): `emitted_as_a_pair` takes the pair writer, last; the two `unmute` pairs are written by `corpus_typed::emit_typed`, which labels them as typed-layer stems, and the seven model-layer programs by `corpus::emit`, unlabelled. No pin or expected value changes.
 
 /// The one boxed error every fallible step here returns.
 type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -292,11 +293,17 @@ fn builds_equal(first: Built, second: Built) -> Checked {
   std::result::Result::Ok(())
 }
 
-/// Emit `built` as a corpus pair named `stem` and check that the files hold exactly the generator's bytes.
-fn emitted_as_a_pair(stem: &str, built: Built) -> Checked {
+/// Emit `built` with `write` as a corpus pair named `stem` and check that the files hold exactly the generator's
+/// bytes. `write` is `crate::corpus::emit` for a model-layer program and `crate::corpus_typed::emit_typed`, which
+/// labels the pair, for a typed-layer one.
+fn emitted_as_a_pair(
+  stem: &str,
+  built: Built,
+  write: fn(&str, &Module) -> std::io::Result<(std::path::PathBuf, std::path::PathBuf)>,
+) -> Checked {
   let module = built?;
   let (typescript, javascript) = projections(&module);
-  let (typescript_path, javascript_path) = crate::corpus::emit(stem, &module)?;
+  let (typescript_path, javascript_path) = write(stem, &module)?;
   std::assert_eq!(std::fs::read_to_string(typescript_path)?, typescript);
   std::assert_eq!(std::fs::read_to_string(javascript_path)?, javascript);
   std::result::Result::Ok(())
@@ -323,7 +330,11 @@ fn unmute_builds_to_equal_bytes_twice() -> Checked {
 /// Test: `unmute` is emitted as a classic corpus pair holding the generator's own bytes.
 #[test]
 fn unmute_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair("tour_unmute", built_unmute())
+  emitted_as_a_pair(
+    "tour_unmute",
+    built_unmute(),
+    crate::corpus_typed::emit_typed,
+  )
 }
 
 /// Test: built as a MODULE, `unmute` prints the classic bytes and is emitted as a `module` pair.
@@ -334,7 +345,7 @@ fn unmute_as_a_module_is_the_classic_bytes_and_a_module_pair() -> Checked {
   let classic = projections(&built_unmute()?);
   let module = unmute_of(Kind::Module)?;
   std::assert_eq!(projections(&module), classic);
-  let (typescript, javascript) = crate::corpus::emit("tour_unmute", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("tour_unmute", &module)?;
   std::assert!(typescript.ends_with("tour_unmute.module.ts"));
   std::assert!(javascript.ends_with("tour_unmute.module.js"));
   std::result::Result::Ok(())
@@ -365,7 +376,11 @@ fn safe_greeting_builds_to_equal_bytes_twice() -> Checked {
 /// Test: `safe_greeting` is emitted as a corpus pair holding the generator's own bytes.
 #[test]
 fn safe_greeting_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair("tour_safe_greeting", built_safe_greeting())
+  emitted_as_a_pair(
+    "tour_safe_greeting",
+    built_safe_greeting(),
+    crate::corpus::emit,
+  )
 }
 
 /// Test: `settings` prints the pinned TypeScript.
@@ -389,7 +404,7 @@ fn settings_builds_to_equal_bytes_twice() -> Checked {
 /// Test: `settings` is emitted as a corpus pair holding the generator's own bytes.
 #[test]
 fn settings_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair("tour_settings", built_settings())
+  emitted_as_a_pair("tour_settings", built_settings(), crate::corpus::emit)
 }
 
 /// Test: a `__proto__` key is refused when the program is BUILT, as `PrintError::ProtoKey` carrying the
@@ -444,7 +459,11 @@ fn consent_banner_builds_to_equal_bytes_twice() -> Checked {
 /// Test: `consent_banner` is emitted as a corpus pair holding the generator's own bytes.
 #[test]
 fn consent_banner_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair("tour_consent_banner", built_consent_banner())
+  emitted_as_a_pair(
+    "tour_consent_banner",
+    built_consent_banner(),
+    crate::corpus::emit,
+  )
 }
 
 /// Test: `theme_toggle` prints the pinned TypeScript.
@@ -472,7 +491,11 @@ fn theme_toggle_builds_to_equal_bytes_twice() -> Checked {
 /// Test: `theme_toggle` is emitted as a corpus pair holding the generator's own bytes.
 #[test]
 fn theme_toggle_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair("tour_theme_toggle", built_theme_toggle())
+  emitted_as_a_pair(
+    "tour_theme_toggle",
+    built_theme_toggle(),
+    crate::corpus::emit,
+  )
 }
 
 /// Test: `disclosure` prints the pinned TypeScript.
@@ -496,7 +519,7 @@ fn disclosure_builds_to_equal_bytes_twice() -> Checked {
 /// Test: `disclosure` is emitted as a corpus pair holding the generator's own bytes.
 #[test]
 fn disclosure_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair("tour_disclosure", built_disclosure())
+  emitted_as_a_pair("tour_disclosure", built_disclosure(), crate::corpus::emit)
 }
 
 /// Test: `autosave` prints the pinned TypeScript.
@@ -520,7 +543,7 @@ fn autosave_builds_to_equal_bytes_twice() -> Checked {
 /// Test: `autosave` is emitted as a corpus pair holding the generator's own bytes.
 #[test]
 fn autosave_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair("tour_autosave", built_autosave())
+  emitted_as_a_pair("tour_autosave", built_autosave(), crate::corpus::emit)
 }
 
 /// Test: `load_more` prints the pinned TypeScript.
@@ -544,7 +567,7 @@ fn load_more_builds_to_equal_bytes_twice() -> Checked {
 /// Test: `load_more` is emitted as a corpus pair holding the generator's own bytes.
 #[test]
 fn load_more_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair("tour_load_more", built_load_more())
+  emitted_as_a_pair("tour_load_more", built_load_more(), crate::corpus::emit)
 }
 
 /// The opening line of the README's quick-start block: the one fenced block tagged `typescript`.

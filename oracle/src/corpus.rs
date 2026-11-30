@@ -16,6 +16,7 @@
 //! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): a pair may carry a `.environment` marker naming the environment it runs in, for a type checker to choose its library; a marker with no pair, or not exactly one non-blank line, is refused. No type verdict is run.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): after the digest check, each projection's printed text is scanned for a raw script-data hazard or line separator (`check_raw_text`).
 //! - 2026-11-29T19:25:08Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): recognize audit siblings and verify their erasure and type-slot digest.
+//! - 2026-11-29T21:51:26Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): a pair may carry a `.layer` marker naming the layer it was built through, the input a type verdict selects by; it is read as the `.environment` marker is: a marker with no pair, or not exactly one non-blank line, is refused. No type verdict is run.
 
 /// A refusal about one path.
 fn refuse(path: &std::path::Path, reason: &str) -> crate::oracle_error::OracleError {
@@ -43,10 +44,12 @@ pub(crate) struct Listing {
   pub(crate) environments: std::vec::Vec<std::path::PathBuf>,
   /// Audit TypeScript siblings.
   audits: std::vec::Vec<std::path::PathBuf>,
+  /// The `.layer` markers: a pair that has one names the layer it was built through.
+  pub(crate) layers: std::vec::Vec<std::path::PathBuf>,
 }
 
-/// The `.ts`, `.js`, `.digest`, `.shipped`, `.svelte`, `.svelte-digest` and `.environment` files of the directory,
-/// each sorted. Any other entry is refused.
+/// The `.ts`, `.js`, `.digest`, `.shipped`, `.svelte`, `.svelte-digest`, `.environment` and `.layer` files of the
+/// directory, each sorted. Any other entry is refused.
 pub(crate) fn list(
   directory: &std::path::Path,
 ) -> std::result::Result<Listing, crate::oracle_error::OracleError> {
@@ -60,6 +63,7 @@ pub(crate) fn list(
     component_digests: std::vec::Vec::new(),
     environments: std::vec::Vec::new(),
     audits: std::vec::Vec::new(),
+    layers: std::vec::Vec::new(),
   };
   for entry in entries {
     let path = entry.map_err(|e| refuse(directory, &e.to_string()))?.path();
@@ -79,10 +83,11 @@ pub(crate) fn list(
       std::option::Option::Some("svelte") => listing.components.push(path),
       std::option::Option::Some("svelte-digest") => listing.component_digests.push(path),
       std::option::Option::Some("environment") => listing.environments.push(path),
+      std::option::Option::Some("layer") => listing.layers.push(path),
       _ => {
         return std::result::Result::Err(refuse(
           &path,
-          "not a .ts, .js, .digest, .shipped, .svelte, .svelte-digest or .environment corpus file",
+          "not a .ts, .js, .digest, .shipped, .svelte, .svelte-digest, .environment or .layer corpus file",
         ));
       }
     }
@@ -93,6 +98,7 @@ pub(crate) fn list(
   listing.components.sort();
   listing.component_digests.sort();
   listing.environments.sort();
+  listing.layers.sort();
   std::result::Result::Ok(listing)
 }
 
@@ -208,6 +214,7 @@ pub fn check_corpus(
     shipped,
     environments,
     audits,
+    layers,
     ..
   } = list(directory)?;
   for audit in &audits {
@@ -250,6 +257,21 @@ pub fn check_corpus(
       return std::result::Result::Err(refuse(
         path,
         "a .environment marker names one environment, on one line",
+      ));
+    }
+  }
+  // A layer label is read by a type verdict to choose the stems it applies to, so it is checked as the environment
+  // label is: one layer, on one line, belonging to a pair. Which layers exist is the generator's.
+  for path in &layers {
+    if !typescript.contains(&path.with_extension("ts")) {
+      return std::result::Result::Err(refuse(path, "a .layer with no .ts beside it"));
+    }
+    let marker = std::fs::read_to_string(path).map_err(|e| refuse(path, &e.to_string()))?;
+    let lines: std::vec::Vec<&str> = marker.lines().collect();
+    if !std::matches!(lines.as_slice(), [layer] if !layer.trim().is_empty()) {
+      return std::result::Result::Err(refuse(
+        path,
+        "a .layer marker names one layer, on one line",
       ));
     }
   }

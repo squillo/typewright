@@ -48,6 +48,7 @@
 //! - 2026-11-29T17:29:06Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Pin the review's Unicode binding.
 //! - 2026-11-29T17:29:18Z @AI(PRD-875-EXT typed fixes, astra review finding 4, with Scott's ruling "Predicate takes T | undefined" for the two find lines): Port the fresh-array review regression; the iteration pin's find calls take the hole-aware predicate.
 //! - 2026-11-29T19:27:46Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin derived types and corpus bytes at the typed entry points.
+//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): every pair built through the typed layer is written by `corpus_typed::emit_typed` and passes it to the audited writer, so it carries the `.layer` label; four tests, last, pin the label, the writer's refusal of an unlabelled typed-layer program, the removal of a stale label and an environment-labelled pair's two labels. No existing expected value changes.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -586,7 +587,7 @@ fn the_click_handler_is_emitted_as_a_corpus_pair_with_the_generators_own_bytes()
   // from the generator's output would verify something the generator never printed.
   let program = click_script()?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus::emit("click", &program)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("click", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -614,7 +615,7 @@ fn an_array_read_by_a_run_time_index_is_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus::emit("typed_index", &program)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_index", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(artifact.js().contains("const item = items[index];"));
@@ -642,7 +643,7 @@ fn a_record_read_by_a_run_time_key_is_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus::emit("typed_record", &program)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_record", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(
@@ -677,7 +678,7 @@ fn a_map_written_and_read_by_a_run_time_key_is_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus::emit("typed_map", &program)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_map", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(
@@ -712,7 +713,7 @@ fn a_checked_slot_write_and_a_push_are_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus::emit("typed_slot", &program)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_slot", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(artifact.js().contains("    items[index] = 'c';"));
@@ -738,7 +739,7 @@ fn a_keyed_record_written_and_read_by_a_typed_key_is_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus::emit("typed_keyed_record", &program)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_keyed_record", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(
@@ -766,7 +767,7 @@ fn the_module_kind_prints_the_same_bytes_and_is_emitted_for_a_strict_parse()
   );
   std::assert_eq!(module.ts(), classic.ts());
   std::assert_eq!(module.js(), classic.js());
-  let (typescript, javascript) = crate::corpus::emit("click", &program)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("click", &program)?;
   std::assert!(typescript.ends_with("click.module.ts"));
   std::assert!(javascript.ends_with("click.module.js"));
   std::result::Result::Ok(())
@@ -846,8 +847,13 @@ fn a_script_of_each_environment_is_emitted_with_its_environment_label()
   let mut labels = std::vec::Vec::new();
   for (name, module, environment) in a_script_of_each_environment()? {
     let artifact = typewright::domain::compile_native::compile_native(&module);
-    let (typescript, javascript) =
-      crate::corpus_environment::emit_for_environment(name, &module, environment, &port)?;
+    let (typescript, javascript) = crate::corpus_environment::emit_for_environment(
+      name,
+      &module,
+      environment,
+      &port,
+      crate::corpus_typed::emit_typed,
+    )?;
     std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
     std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
     labels.push(std::fs::read_to_string(
@@ -871,10 +877,15 @@ fn a_script_its_environment_refuses_is_not_written()
   let port = typewright::adapters::chromium_scripting::ChromiumScripting;
   let (_, page, _) = a_script_of_each_environment()?.swap_remove(0);
   let worker = typewright::domain::environment::target_environment::Environment::ServiceWorker;
-  let refused =
-    crate::corpus_environment::emit_for_environment("typed_refused", &page, worker, &port)
-      .err()
-      .ok_or("the page script was written for a service worker")?;
+  let refused = crate::corpus_environment::emit_for_environment(
+    "typed_refused",
+    &page,
+    worker,
+    &port,
+    crate::corpus_typed::emit_typed,
+  )
+  .err()
+  .ok_or("the page script was written for a service worker")?;
   std::assert_eq!(
     refused
       .downcast_ref::<typewright::domain::environment::environment_refusal::EnvironmentRefusal>(),
@@ -897,7 +908,7 @@ fn a_script_its_environment_refuses_is_not_written()
 fn a_pair_written_again_with_no_environment_loses_its_label()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
   // Test: a worker script written through the audited writer has a `.environment` marker, and the same name written
-  // again by `emit`, which names no environment, has none.
+  // again by `emit_typed`, which names no environment, has none.
   // Justification: the corpus directory outlives a run, so a label an earlier run wrote would otherwise stay on a
   // pair that no longer names its environment, and a type checker would choose a library for it.
   let port = typewright::adapters::chromium_scripting::ChromiumScripting;
@@ -907,9 +918,10 @@ fn a_pair_written_again_with_no_environment_loses_its_label()
     &worker,
     environment,
     &port,
+    crate::corpus_typed::emit_typed,
   )?;
   std::assert!(labelled.with_extension("environment").is_file());
-  let (unlabelled, _) = crate::corpus::emit("typed_relabelled", &worker)?;
+  let (unlabelled, _) = crate::corpus_typed::emit_typed("typed_relabelled", &worker)?;
   std::assert_eq!(unlabelled, labelled);
   std::assert!(!unlabelled.with_extension("environment").exists());
   std::result::Result::Ok(())
@@ -937,7 +949,7 @@ fn a_readonly_array_read_by_a_run_time_index_is_emitted_for_the_oracle()
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus::emit("typed_readonly_index", &program)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_readonly_index", &program)?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(
@@ -1074,7 +1086,7 @@ fn array_iteration_prints_both_projections_and_emits_the_pair()
 })();
 "#
   );
-  crate::corpus::emit("array-iteration", &module)?;
+  crate::corpus_typed::emit_typed("array-iteration", &module)?;
   std::result::Result::Ok(())
 }
 
@@ -1103,7 +1115,7 @@ fn a_literal_match_widens_the_subject_and_emits_every_variant()
     artifact.ts(),
     js.replace("((mode))", "((mode as ShadowRootMode))")
   );
-  crate::corpus::emit("typed_match", &module)?;
+  crate::corpus_typed::emit_typed("typed_match", &module)?;
   Ok(())
 }
 
@@ -1130,7 +1142,7 @@ fn a_nested_exhaustive_match_can_return_from_every_arm()
     artifact.ts(),
     js.replace("(('open'))", "(('open' as ShadowRootMode))")
   );
-  crate::corpus::emit("nested_typed_match", &module)?;
+  crate::corpus_typed::emit_typed("nested_typed_match", &module)?;
   Ok(())
 }
 
@@ -1176,7 +1188,7 @@ fn typed_async_projections() -> std::result::Result<(), std::boxed::Box<dyn std:
   );
   let digest = crate::corpus::digest::digest(&module, true);
   std::assert!(digest.contains("(asyncvaluearrow (params (bind input (ty promise (ty number)))) (returns (ty promise (ty number))) (name input))"));
-  crate::corpus::emit("typed-async", &module)?;
+  crate::corpus_typed::emit_typed("typed-async", &module)?;
   Ok(())
 }
 
@@ -1270,7 +1282,7 @@ fn unicode_bindings_preserve_spelling_and_scope()
     artifact.js(),
     "(function () {\n  const 𐐀_$9 = 3;\n  const 一致 = ((é) => é === 𐐀_$9)(𐐀_$9);\n})();\n"
   );
-  crate::corpus::emit("typed-unicode-bindings", &module)?;
+  crate::corpus_typed::emit_typed("typed-unicode-bindings", &module)?;
   Ok(())
 }
 
@@ -1363,7 +1375,7 @@ fn an_ice_server_without_a_username_can_read_its_optional_member()
     artifact.ts(),
     "(function () {\n  const server = ({ urls: 'stun:example.org' } as RTCIceServer);\n  const user = server.username;\n  const direct = ({ urls: 'stun:example.org' } as RTCIceServer).username;\n})();\n"
   );
-  crate::corpus::emit("member_optional_ice_username", &module)?;
+  crate::corpus_typed::emit_typed("member_optional_ice_username", &module)?;
   Ok(())
 }
 
@@ -1439,7 +1451,7 @@ fn a_fresh_literal_enum_array_keeps_its_callback_element_type()
   }
   assert!(artifact.ts().contains("bound.map("), "{}", artifact.ts());
   assert!(artifact.ts().contains("[1].map("), "{}", artifact.ts());
-  crate::corpus::emit("fresh-array-combinators", &module)?;
+  crate::corpus_typed::emit_typed("fresh-array-combinators", &module)?;
   Ok(())
 }
 
@@ -1456,7 +1468,7 @@ fn audit_const_bytes_reach_the_corpus()
   if audit.exists() {
     std::fs::remove_file(&audit)?;
   }
-  let (ts, js) = crate::corpus::emit("audit_number", &module)?;
+  let (ts, js) = crate::corpus_typed::emit_typed("audit_number", &module)?;
   let shipped = "(function () {\n  const count = 7;\n})();\n";
   std::assert_eq!(std::fs::read_to_string(&ts)?, shipped);
   std::assert_eq!(std::fs::read_to_string(js)?, shipped);
@@ -1553,4 +1565,114 @@ fn audit_listener_keeps_the_event_key_type()
     "(function () {\n  document.addEventListener('click', (event: MouseEvent): void => {}, false);\n})();\n"
   );
   Ok(())
+}
+
+#[test]
+fn a_typed_layer_pair_carries_the_layer_label_on_one_line()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a typed-layer program written by `corpus_typed::emit_typed` has a `<stem>.layer` marker beside its pair
+  // holding exactly `typed` and a newline, and no `.environment` marker.
+  // Justification: the label is the input UCE's R6 recipe selects by, so its file name and its one line are part of
+  // the corpus contract; a missing or misspelled label would leave the zero-diagnostic verdict off this stem.
+  let module = script_of(|block| {
+    block.constant("labelled", &block.boolean(true))?;
+    Ok(())
+  })?;
+  let (typescript, _) = crate::corpus_typed::emit_typed("typed_layer_label", &module)?;
+  std::assert!(typescript.ends_with("typed_layer_label.classic.ts"));
+  std::assert_eq!(
+    std::fs::read_to_string(typescript.with_extension("layer"))?,
+    "typed\n"
+  );
+  std::assert!(!typescript.with_extension("environment").exists());
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_unlabelled_writer_refuses_a_typed_layer_program_and_writes_nothing()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `corpus::emit`, the writer of an unlabelled pair, given a program holding a constant the typed layer
+  // declared, refuses it as invalid input, and no file of its name is on disk.
+  // Justification: forgetting the label must fail, not write an unlabelled typed-layer pair that the verdict would
+  // never select; this is the check's must-fail arm (a model-layer pair passes it in every other corpus test).
+  let module = script_of(|block| {
+    block.constant("unlabelled", &block.number(1.0))?;
+    Ok(())
+  })?;
+  let extensions = [
+    "ts",
+    "js",
+    "audit.ts",
+    "digest",
+    "shipped",
+    "environment",
+    "layer",
+  ];
+  for extension in extensions {
+    let path = crate::corpus::directory().join(["typed_unlabelled.classic.", extension].concat());
+    if path.exists() {
+      std::fs::remove_file(path)?;
+    }
+  }
+  let refused = crate::corpus::emit("typed_unlabelled", &module)
+    .err()
+    .ok_or("a typed-layer program was written without its label")?;
+  std::assert_eq!(refused.kind(), std::io::ErrorKind::InvalidInput);
+  std::assert!(refused.to_string().contains("corpus_typed::emit_typed"));
+  for extension in extensions {
+    let path = crate::corpus::directory().join(["typed_unlabelled.classic.", extension].concat());
+    std::assert!(!path.exists(), "{}", path.display());
+  }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_model_layer_pair_written_under_a_labelled_name_loses_the_layer_label()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a typed-layer program written by `emit_typed` has a `.layer` marker, and a model-layer program (built from
+  // the raw model, `TsModule::iife`) written again under the same name by `corpus::emit` has none.
+  // Justification: the corpus directory outlives a run, so a label an earlier run wrote would otherwise stay on a pair
+  // that the typed layer no longer built, and the verdict would select a model-layer program.
+  let typed = script_of(|block| {
+    block.constant("relabelled", &block.boolean(false))?;
+    Ok(())
+  })?;
+  let (labelled, _) = crate::corpus_typed::emit_typed("layer_relabelled", &typed)?;
+  std::assert!(labelled.with_extension("layer").is_file());
+  let model = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    std::vec::Vec::new(),
+  );
+  let (unlabelled, _) = crate::corpus::emit("layer_relabelled", &model)?;
+  std::assert_eq!(unlabelled, labelled);
+  std::assert!(!unlabelled.with_extension("layer").exists());
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn an_environment_labelled_typed_layer_pair_carries_both_labels()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: the worker script written through the audited writer with `corpus_typed::emit_typed` has a `.environment`
+  // marker naming `worker` and a `.layer` marker naming `typed`, each on one line.
+  // Justification: the two labels answer two questions (which library, and whether the verdict applies), so a
+  // typed-layer pair that names its environment must carry both; the audited writer must call the writer it is given.
+  let port = typewright::adapters::chromium_scripting::ChromiumScripting;
+  let (_, worker, environment) = a_script_of_each_environment()?.swap_remove(3);
+  let (typescript, _) = crate::corpus_environment::emit_for_environment(
+    "typed_both_labels",
+    &worker,
+    environment,
+    &port,
+    crate::corpus_typed::emit_typed,
+  )?;
+  std::assert_eq!(
+    std::fs::read_to_string(typescript.with_extension("environment"))?,
+    "worker\n"
+  );
+  std::assert_eq!(
+    std::fs::read_to_string(typescript.with_extension("layer"))?,
+    "typed\n"
+  );
+  std::result::Result::Ok(())
 }
