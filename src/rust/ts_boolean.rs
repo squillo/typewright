@@ -1,7 +1,8 @@
 //! `TsBoolean`: TypeScript's `boolean`, and the logical operators over it.
 //!
 //! `ts_type` is `boolean` (`TsType::Boolean`); see `ts_string` for why it once had none. `or` and
-//! `and` take and return booleans only, so `1 || 2` has no constructor.
+//! `and` take and return booleans only, so `1 || 2` has no constructor. `choose` is the one value conditional: its test
+//! is a boolean, so a truthiness test (`name ? a : b` on a string) has no constructor either.
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `or` and `and`.
@@ -10,6 +11,7 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): the test helper names its block's place, `InPage` (test only).
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-30T18:23:01Z @AI(PRD-875-EXT tour gap G2, on Scott's ruling "`Ex<TsBoolean>::choose` (Recommended)"): `choose`, the value conditional `test ? consequent : alternate`, appended LAST; its tests, appended LAST.
 
 /// TypeScript's `boolean`.
 #[derive(Debug)]
@@ -51,6 +53,26 @@ impl<'s> crate::rust::ex::Ex<'s, TsBoolean> {
     crate::rust::ex::Ex::from_parts(
       crate::domain::ts_module::expr::Expr::binary(op, self.expr().clone(), other.expr().clone()),
       [self.refs(), other.refs()].concat(),
+    )
+  }
+
+  /// `self ? consequent : alternate`: one of two values of one type, chosen by this boolean.
+  ///
+  /// Both arms are a `T`, so the value is a `T` whichever arm runs; an arm of another type is lifted first (a
+  /// `Nullable` arm makes the author lift the other). The value reads every declaration the test and both arms read,
+  /// in that order, so it can be used only where all of them are in scope.
+  pub fn choose<T: crate::rust::ty::Ty>(
+    &self,
+    consequent: &crate::rust::ex::Ex<'s, T>,
+    alternate: &crate::rust::ex::Ex<'s, T>,
+  ) -> crate::rust::ex::Ex<'s, T> {
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::conditional(
+        self.expr().clone(),
+        consequent.expr().clone(),
+        alternate.expr().clone(),
+      ),
+      [self.refs(), consequent.refs(), alternate.refs()].concat(),
     )
   }
 }
@@ -127,5 +149,69 @@ mod tests {
       "(function () {\n  const grouped = (true || false) && true;\n})();\n"
     );
     std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn choose_prints_test_then_both_arms_and_groups_only_a_conditional_test()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `a.choose(&b, &c)` prints `a ? b : c`, test first and the consequent before the alternate; a chosen
+    // boolean used as the test of another choice is grouped, and a choice in an arm is not.
+    // Justification: swapping the arms gives the other value, and `a ? b : c ? d : e` groups to the right, so only a
+    // conditional TEST needs parentheses: without them the printed program would choose differently than the tree.
+    let js = printed(|b| {
+      let yes = b.boolean(true);
+      let no = b.boolean(false);
+      b.constant("label", &yes.choose(&b.string("on"), &b.string("off")))?;
+      b.constant(
+        "nested",
+        &yes.choose(&no, &yes).choose(&b.number(1.0), &b.number(2.0)),
+      )?;
+      b.constant(
+        "chain",
+        &yes.choose(&b.number(1.0), &no.choose(&b.number(2.0), &b.number(3.0))),
+      )?;
+      std::result::Result::Ok(())
+    })?;
+    std::assert_eq!(
+      js,
+      "(function () {\n  const label = true ? 'on' : 'off';\n  const nested = (true ? false : true) ? 1 : 2;\n  const chain = true ? 1 : false ? 2 : 3;\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_chosen_value_keeps_the_reads_of_its_test_and_both_arms() {
+    // Test: a value chosen in an `if` body from that body's `inner`, kept and declared after the body closed, is
+    // `OutOfScope` naming `inner`, whether `inner` is the test, the consequent or the alternate.
+    // Justification: the value prints all three, so it carries each one's reads to every statement it reaches; a
+    // choice that dropped one would let a statement outside the body print a name it cannot see.
+    for place in 0..3 {
+      let built = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let mut kept = std::option::Option::None;
+          b.if_(&b.boolean(true), |inner| {
+            let read = inner.constant("inner", &inner.boolean(false))?;
+            let plain = inner.boolean(true);
+            kept = std::option::Option::Some(match place {
+              0 => read.choose(&plain, &plain),
+              1 => plain.choose(&read, &plain),
+              _ => plain.choose(&plain, &read),
+            });
+            std::result::Result::Ok(())
+          })?;
+          b.constant("chosen", &kept.expect("the body runs once"))?;
+          std::result::Result::Ok(())
+        },
+      );
+      std::assert_eq!(
+        built.err(),
+        std::option::Option::Some(crate::error::build_error::BuildError::OutOfScope {
+          ident: std::string::String::from("inner"),
+        }),
+        "place {place}"
+      );
+    }
   }
 }

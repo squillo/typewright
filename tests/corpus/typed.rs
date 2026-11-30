@@ -4,20 +4,29 @@
 //! and a `<name>.<kind>.layer` marker beside it holds `typed` on one line. The label is the input a type verdict
 //! selects by: UCE's R6 recipe applies the zero-diagnostic verdict to exactly the labelled stems, and until that recipe
 //! exists the verdict reads NOT-RUN. No type verdict is run here or anywhere in this crate. A model-layer or
-//! randomized fixture is written by `corpus::emit` and carries no label; `emit` refuses a module holding a constant
-//! the typed layer declared, so such a fixture cannot be written without it.
+//! randomized fixture is written by `corpus::emit` and carries no label; `emit` refuses a module the typed layer built
+//! or one holding a constant the typed layer declared, and `emit_typed` refuses a module the typed layer did not
+//! build, so each program gets exactly the label of the layer that built it.
 //!
 //! Declared once by the suite's `main.rs`, beside `corpus` and `corpus_environment`.
 //!
 //! Revision History
 //! - 2026-11-29T21:43:48Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): NEW.
+//! - 2026-11-30T18:29:45Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): `emit_typed` refuses a module the typed layer did not build.
 
 /// Write `module`, a program built through the typed layer, as `corpus::emit` writes a pair, and label it with a
-/// `<name>.<kind>.layer` marker holding `typed` on one line; return the two script paths.
+/// `<name>.<kind>.layer` marker holding `typed` on one line; return the two script paths. A module the typed layer did
+/// not build (`TsModule::from_typed_layer`) is refused, and nothing is written.
 pub fn emit_typed(
   name: &str,
   module: &typewright::domain::ts_module::module::TsModule,
 ) -> std::io::Result<(std::path::PathBuf, std::path::PathBuf)> {
+  if !module.from_typed_layer() {
+    return std::result::Result::Err(std::io::Error::new(
+      std::io::ErrorKind::InvalidInput,
+      "the typed layer did not build the module: write it with `corpus::emit`, which gives it no label",
+    ));
+  }
   let (typescript, javascript) = crate::corpus::write_pair(name, module)?;
   std::fs::write(typescript.with_extension("layer"), "typed\n")?;
   std::result::Result::Ok((typescript, javascript))

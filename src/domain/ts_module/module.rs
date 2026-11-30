@@ -23,6 +23,7 @@
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the accessors are at every vocabulary, for the generic printer; `house_iife` (crate-private) builds the IIFE form at any vocabulary, and `iife`, its Page door, calls it.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-30T18:29:45Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): `from_typed_layer`, a crate-private field appended LAST that only `Script` sets, and its read-only accessor, appended LAST.
 
 /// A typed program: its kind, its print style and its statements.
 #[derive(Debug, Clone, PartialEq)]
@@ -38,6 +39,8 @@ pub struct TsModule<
   /// The items of the ES module form, in order; `None` for the house IIFE form.
   items: std::option::Option<std::vec::Vec<crate::domain::ts_module::module_item::ModuleItem<V>>>,
   pub(crate) foreign: std::vec::Vec<crate::domain::ts_module::decl::ForeignDecl>,
+  /// Whether the typed layer built this module: `rust::script::Script` sets it, and nothing else does.
+  pub(crate) from_typed_layer: bool,
 }
 
 impl TsModule {
@@ -85,6 +88,7 @@ impl TsModule {
       body: std::vec::Vec::new(),
       items: std::option::Option::Some(items),
       foreign: std::vec::Vec::new(),
+      from_typed_layer: false,
     }
   }
 
@@ -111,6 +115,7 @@ impl<V: crate::domain::ts_module::vocabulary::Vocabulary> TsModule<V> {
       body,
       items: std::option::Option::None,
       foreign: std::vec::Vec::new(),
+      from_typed_layer: false,
     }
   }
 
@@ -139,5 +144,12 @@ impl<V: crate::domain::ts_module::vocabulary::Vocabulary> TsModule<V> {
   /// The ambient declarations in their registration order.
   pub fn foreign_globals(&self) -> &[crate::domain::ts_module::decl::ForeignDecl] {
     &self.foreign
+  }
+
+  /// Whether the typed layer built this module (`rust::script::Script`). A module made with `iife` or `module` is
+  /// not, even when its statements were copied from one that is; a writer that labels a program by its layer reads
+  /// this, not the statements.
+  pub fn from_typed_layer(&self) -> bool {
+    self.from_typed_layer
   }
 }

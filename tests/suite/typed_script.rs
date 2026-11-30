@@ -49,6 +49,8 @@
 //! - 2026-11-29T17:29:18Z @AI(PRD-875-EXT typed fixes, astra review finding 4, with Scott's ruling "Predicate takes T | undefined" for the two find lines): Port the fresh-array review regression; the iteration pin's find calls take the hole-aware predicate.
 //! - 2026-11-29T19:27:46Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin derived types and corpus bytes at the typed entry points.
 //! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): every pair built through the typed layer is written by `corpus_typed::emit_typed` and passes it to the audited writer, so it carries the `.layer` label; four tests, last, pin the label, the writer's refusal of an unlabelled typed-layer program, the removal of a stale label and an environment-labelled pair's two labels. No existing expected value changes.
+//! - 2026-11-30T18:24:32Z @AI(PRD-875-EXT tour gap G2, on Scott's ruling "`Ex<TsBoolean>::choose` (Recommended)"): a chosen value pinned in both projections and the audit projection, written to the corpus as a typed-layer stem; the test, appended LAST.
+//! - 2026-11-30T18:30:56Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): `corpus::emit` refuses a typed-layer program with no constant, and `corpus_typed::emit_typed` refuses a model-layer program, each writing nothing; the two tests, appended LAST.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -1674,5 +1676,126 @@ fn an_environment_labelled_typed_layer_pair_carries_both_labels()
     std::fs::read_to_string(typescript.with_extension("layer"))?,
     "typed\n"
   );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_chosen_value_prints_a_conditional_in_both_projections_and_the_corpus()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a theme compared with `strict_eq` chooses a pressed state and a count; the TypeScript and JavaScript are
+  // pinned, the audit projection types each choice as its arms' type, and the pair is a typed-layer corpus stem.
+  // Justification: the oracle digests the printed conditional against the model's tree and the pinned compiler checks
+  // the audit projection, so a choice is shown to print the conditional the builder made, typed as both arms are.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let theme = b.constant("theme", &b.string("dark"))?;
+      let dark = theme.strict_eq(&b.string("dark"));
+      b.constant(
+        "pressed",
+        &dark.choose(&b.string("true"), &b.string("false")),
+      )?;
+      b.constant("count", &dark.choose(&b.number(2.0), &b.number(1.0)))?;
+      std::result::Result::Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const theme = 'dark';\n  const pressed = theme === 'dark' ? 'true' : 'false';\n  const count = theme === 'dark' ? 2 : 1;\n})();\n"
+  );
+  std::assert_eq!(artifact.js(), artifact.ts());
+  let audit = artifact.audit_ts();
+  for line in [
+    "  const pressed: string = theme === 'dark' ? 'true' : 'false';\n",
+    "  const count: number = theme === 'dark' ? 2 : 1;\n",
+  ] {
+    std::assert!(
+      audit.contains(line),
+      "the audit projection lacks {line:?}:\n{audit}"
+    );
+  }
+  crate::corpus_typed::emit_typed("typed_choose", &module)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_unlabelled_writer_refuses_a_typed_layer_program_with_no_constant()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `corpus::emit` refuses, as invalid input, a typed-layer program that declares no constant, so its audit
+  // projection equals its TypeScript, and no file of its name is on disk.
+  // Justification: the audit check alone saw only a program holding a constant the typed layer declared; the flag
+  // `Script` sets closes that blind spot, so no typed-layer program reaches the corpus without the label its verdict
+  // selects by.
+  let module = script_of(|block| {
+    block.if_(&block.boolean(true), |_| Ok(()))?;
+    Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.audit_ts(), artifact.ts());
+  let extensions = [
+    "ts",
+    "js",
+    "audit.ts",
+    "digest",
+    "shipped",
+    "environment",
+    "layer",
+  ];
+  for extension in extensions {
+    let path = crate::corpus::directory().join(["typed_no_constant.classic.", extension].concat());
+    if path.exists() {
+      std::fs::remove_file(path)?;
+    }
+  }
+  let refused = crate::corpus::emit("typed_no_constant", &module)
+    .err()
+    .ok_or("a typed-layer program with no constant was written without its label")?;
+  std::assert_eq!(refused.kind(), std::io::ErrorKind::InvalidInput);
+  std::assert!(refused.to_string().contains("corpus_typed::emit_typed"));
+  for extension in extensions {
+    let path = crate::corpus::directory().join(["typed_no_constant.classic.", extension].concat());
+    std::assert!(!path.exists(), "{}", path.display());
+  }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_labelled_writer_refuses_a_model_layer_program_and_writes_nothing()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `corpus_typed::emit_typed` refuses, as invalid input, a model-layer program (`TsModule::iife`), and no file
+  // of its name is on disk.
+  // Justification: the `.layer` label selects the zero-diagnostic verdict, which only a program the typed layer built
+  // is owed; labelling a hand-built model program would claim a guarantee no Rust type made.
+  let model = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    std::vec::Vec::new(),
+  );
+  let extensions = [
+    "ts",
+    "js",
+    "audit.ts",
+    "digest",
+    "shipped",
+    "environment",
+    "layer",
+  ];
+  for extension in extensions {
+    let path = crate::corpus::directory().join(["model_labelled.classic.", extension].concat());
+    if path.exists() {
+      std::fs::remove_file(path)?;
+    }
+  }
+  let refused = crate::corpus_typed::emit_typed("model_labelled", &model)
+    .err()
+    .ok_or("a model-layer program was written with the typed-layer label")?;
+  std::assert_eq!(refused.kind(), std::io::ErrorKind::InvalidInput);
+  std::assert!(refused.to_string().contains("corpus::emit"));
+  for extension in extensions {
+    let path = crate::corpus::directory().join(["model_labelled.classic.", extension].concat());
+    std::assert!(!path.exists(), "{}", path.display());
+  }
   std::result::Result::Ok(())
 }

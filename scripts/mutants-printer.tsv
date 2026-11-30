@@ -1089,3 +1089,15 @@ X1068-construct-result-drops-reads	src/rust/block.rs	refs,	std::vec::Vec::new(),
 X1069-construct-without-reservation	src/rust/block.rs	let class = self.read_class::<<C as crate::rust::constructed::Constructed>::Class>()?;	let class = <<C as crate::rust::constructed::Constructed>::Class as crate::rust::instance_class::InstanceClass>::class_read();	1	-
 X1070-construct-gives-the-bare-class	src/rust/block.rs	crate::domain::ts_module::expr::Expr::construct(class, operands),	{ std::mem::drop(operands); class },	1	-
 X1071-exchange-image-size-operands	src/rust/dom/canvas/image_data.rs	std::vec![sw.expr().clone(), sh.expr().clone()],	std::vec![sh.expr().clone(), sw.expr().clone()],	1	-
+# --- tour gap G2: `Ex<TsBoolean>::choose`, on Scott's ruling "Ex<TsBoolean>::choose (Recommended)"
+X1072-choose-tests-its-consequent	src/rust/ts_boolean.rs	self.expr().clone(),	consequent.expr().clone(),	2	-
+X1073-choose-gives-the-alternate-twice	src/rust/ts_boolean.rs	consequent.expr().clone(),	alternate.expr().clone(),	1	-
+X1074-choose-drops-the-test-reads	src/rust/ts_boolean.rs	[self.refs(), consequent.refs(), alternate.refs()]	[consequent.refs(), alternate.refs()]	1	-
+X1075-choose-drops-the-consequent-reads	src/rust/ts_boolean.rs	[self.refs(), consequent.refs(), alternate.refs()]	[self.refs(), alternate.refs()]	1	-
+X1076-choose-drops-the-alternate-reads	src/rust/ts_boolean.rs	[self.refs(), consequent.refs(), alternate.refs()]	[self.refs(), consequent.refs()]	1	-
+# --- the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)": only `Script` marks a module the typed layer's
+X1077-a-script-is-not-the-typed-layers	src/rust/script.rs	module.from_typed_layer = true;	module.from_typed_layer = false;	1	-
+X1078-an-es-module-is-the-typed-layers	src/domain/ts_module/module.rs	from_typed_layer: false,	from_typed_layer: true,	1	-
+X1079-an-iife-is-the-typed-layers	src/domain/ts_module/module.rs	from_typed_layer: false,	from_typed_layer: true,	2	-
+X1080-every-module-is-the-typed-layers	src/domain/ts_module/module.rs	    self.from_typed_layer	    true	1	-
+X1081-no-module-is-the-typed-layers	src/domain/ts_module/module.rs	    self.from_typed_layer	    false	1	-

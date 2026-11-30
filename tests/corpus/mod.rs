@@ -25,6 +25,7 @@
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): declared once by `tests/suite/main.rs` (the doc says so); no code changes.
 //! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): emit the audit sibling under the same stem.
 //! - 2026-11-29T21:41:07Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): `emit` refuses a module that holds a constant the typed layer declared (its audit projection differs from its TypeScript), so a typed-layer fixture cannot be written without the label; the pair itself is written by `write_pair`, which `emit` and `corpus_typed::emit_typed` share and which also removes a `.layer` label an earlier run left.
+//! - 2026-11-30T18:29:45Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): `emit` refuses a module the typed layer built, before the audit check, which still refuses its statements copied into a model module.
 
 pub mod digest;
 
@@ -47,15 +48,21 @@ fn label(kind: typewright::domain::artifact::script_kind::ScriptKind) -> &'stati
 /// so a pair's file name always splits into exactly name, kind and extension.
 ///
 /// This is the writer of a pair that carries no typed-layer label, so it refuses, and writes nothing for, a module
-/// that the typed layer has written into: one whose audit projection differs from its TypeScript. Only
-/// `Block::constant` makes a binding whose type is printed in the audit projection alone, so such a module holds a
-/// constant the typed layer declared. A typed-layer program is written by `corpus_typed::emit_typed`. The check sees
-/// only a module that declares such a constant; a typed-layer program with none passes it.
+/// the typed layer built (`TsModule::from_typed_layer`) or wrote into: one whose audit projection differs from its
+/// TypeScript. Only `Block::constant` makes a binding whose type is printed in the audit projection alone, so a module
+/// holding one holds a constant the typed layer declared, even when its statements were copied into a model module. A
+/// typed-layer program is written by `corpus_typed::emit_typed`.
 pub fn emit(
   name: &str,
   module: &typewright::domain::ts_module::module::TsModule,
 ) -> std::io::Result<(std::path::PathBuf, std::path::PathBuf)> {
   let artifact = typewright::domain::compile_native::compile_native(module);
+  if module.from_typed_layer() {
+    return std::result::Result::Err(std::io::Error::new(
+      std::io::ErrorKind::InvalidInput,
+      "the typed layer built the module: write it with `corpus_typed::emit_typed`, which labels it",
+    ));
+  }
   if artifact.audit_ts() != artifact.ts() {
     return std::result::Result::Err(std::io::Error::new(
       std::io::ErrorKind::InvalidInput,

@@ -18,6 +18,7 @@
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-29T17:32:59Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Build the policy from the finished root body’s reads.
+//! - 2026-11-30T18:29:45Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): the module it builds is marked as the typed layer's (`TsModule::from_typed_layer`); its test, appended LAST.
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -226,6 +227,7 @@ impl Script {
     }
     let mut module = crate::domain::ts_module::module::TsModule::iife(kind, style, body);
     module.foreign = scope.foreign;
+    module.from_typed_layer = true;
     Ok(module)
   }
 }
@@ -289,6 +291,39 @@ mod tests {
         std::assert!(audited(&free, environment), "{environment}");
       }
     }
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_script_is_the_typed_layers_and_a_model_module_is_not()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a module `Script` builds answers `from_typed_layer` with true; `TsModule::iife` of the same statements and
+    // `TsModule::module` answer false.
+    // Justification: the corpus writers label a program by this answer alone, so a model module that answered true
+    // would be given a type verdict it was never built to pass, and a script that answered false would be written
+    // with no label; copying a script's statements does not make a model module the typed layer's.
+    let script = super::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        b.constant("count", &b.number(1.0))?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::assert!(script.from_typed_layer());
+    let copied = crate::domain::ts_module::module::TsModule::iife(
+      script.kind(),
+      script.style(),
+      script.body().to_vec(),
+    );
+    std::assert!(!copied.from_typed_layer());
+    std::assert!(
+      !crate::domain::ts_module::module::TsModule::module(
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        std::vec::Vec::new(),
+      )
+      .from_typed_layer()
+    );
     std::result::Result::Ok(())
   }
 }
