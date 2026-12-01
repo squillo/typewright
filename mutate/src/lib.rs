@@ -68,6 +68,7 @@
 //! - 2026-11-15T00:04:00Z @AI(PRD-875-EXT audit): `#![forbid(unsafe_code)]`, as the generator and the harness already carry.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): `dom_gen_root`, appended LAST.
 //! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): `staged_judge`, the judge's first stage then the full judge, appended last; no dependency added.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
 
 #![forbid(unsafe_code)]
 
@@ -228,3 +229,6 @@ pub mod verdict;
 pub mod dom_gen_root;
 // Appended LAST (SPD-3, Scott's ruling "Two-stage judge"): a judge's first stage, then the full judge.
 pub mod staged_judge;
+// Appended LAST (SPD-1 step R10, the receipt-test race of the VM verify): the checkout's temp folder for test scratch.
+#[cfg(test)]
+mod checkout_temp_dir;

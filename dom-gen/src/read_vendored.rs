@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The text of `file` inside `directory`, after its SHA-256 is checked against `file.sha256`.
 pub fn read_vendored(
@@ -27,8 +28,8 @@ pub fn read_vendored(
 #[cfg(test)]
 mod tests {
   fn scratch(name: &str, bytes: &[u8]) -> std::path::PathBuf {
-    let directory =
-      std::env::temp_dir().join(std::format!("typewright-dom-gen-read-vendored-{name}"));
+    let directory = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-dom-gen-read-vendored-{name}"));
     let _ = std::fs::remove_dir_all(&directory);
     std::assert!(std::fs::create_dir_all(&directory).is_ok());
     std::assert!(std::fs::write(directory.join("f.txt"), bytes).is_ok());

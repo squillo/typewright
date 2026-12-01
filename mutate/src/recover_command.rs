@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T13:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// Restores every journalled file under `journal`.
 pub fn recover_command(
@@ -42,7 +43,8 @@ mod tests {
     // Test: a file left mutated with its journal entry is restored byte for byte, the line says `restored <file>`,
     // the exit is 0, and `pending_command` is clean afterwards; recovering again says nothing was pending.
     // Justification: the end-to-end of the recovery path, through the same commands a person runs.
-    let dir = std::env::temp_dir().join("typewright-mutate-recover-command");
+    let dir =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-recover-command");
     let _ = std::fs::remove_dir_all(&dir);
     let file = dir.join("victim.rs");
     let journal = dir.join("journal");
@@ -70,7 +72,8 @@ mod tests {
   fn a_restore_that_fails_is_exit_3() {
     // Test: an entry whose recorded target is a directory (so it cannot be rewritten) gives exit 3 and the error text.
     // Justification: a file that may still be mutated must never look recovered.
-    let dir = std::env::temp_dir().join("typewright-mutate-recover-command-fail");
+    let dir =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-recover-command-fail");
     let _ = std::fs::remove_dir_all(&dir);
     let target = dir.join("a-directory");
     std::assert!(std::fs::create_dir_all(&target).is_ok());

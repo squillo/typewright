@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-10-26T04:55:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The rows of the list at `path`, or why it cannot be used.
 pub fn read_list(
@@ -24,7 +25,8 @@ mod tests {
     // `Unreadable` and names the path.
     // Justification: the caller needs to tell "the list is wrong" from "there is no list"; a missing list must
     // never read as an empty (and therefore passing) gate.
-    let directory = std::env::temp_dir().join("typewright-mutate-read-list-test");
+    let directory =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-read-list-test");
     std::assert!(std::fs::create_dir_all(&directory).is_ok());
     let file = directory.join("one.tsv");
     std::assert!(std::fs::write(&file, "# h\nA\tf\tx\ty\t1\t-\n").is_ok());

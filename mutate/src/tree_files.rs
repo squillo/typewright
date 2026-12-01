@@ -12,6 +12,7 @@
 //!
 //! Revision History
 //! - 2026-10-27T23:40:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The files of a package layout that cargo reads (all optional but the manifest).
 const FILES: [&str; 5] = [
@@ -58,7 +59,8 @@ pub fn tree_files(
 #[cfg(test)]
 mod tests {
   fn scratch(name: &str) -> std::path::PathBuf {
-    let path = std::env::temp_dir().join(std::format!("typewright-mutate-tree-files-{name}"));
+    let path = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-mutate-tree-files-{name}"));
     let _ = std::fs::remove_dir_all(&path);
     path
   }

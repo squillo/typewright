@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): skips the generated `src/rust/dom.rs` and `src/rust/dom/`.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// dom-gen's own output below `src/rust`, which is not hand source.
 const GENERATED: [&str; 2] = ["src/rust/dom", "src/rust/dom.rs"];
@@ -72,7 +73,8 @@ mod tests {
     // and without `src/rust` it is `HandSource` naming that.
     // Justification: a hand file the walk missed is a marker nothing checks; a nested directory (`serde_trace`) is
     // part of `src/rust`.
-    let root = std::env::temp_dir().join("typewright-dom-gen-read-hand-sources");
+    let root =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-dom-gen-read-hand-sources");
     let _ = std::fs::remove_dir_all(&root);
     for (path, text) in [
       ("src/rust/b.rs", "b"),
@@ -119,7 +121,8 @@ mod tests {
     // Justification: on the second run the generated `Node` would be read as a hand marker, and its lib name then
     // left out of the markers it was generated as; only the generated paths themselves are skipped, not a hand file
     // whose name merely starts with `dom`.
-    let root = std::env::temp_dir().join("typewright-dom-gen-read-hand-sources-generated");
+    let root = crate::checkout_temp_dir::checkout_temp_dir()
+      .join("typewright-dom-gen-read-hand-sources-generated");
     let _ = std::fs::remove_dir_all(&root);
     for (path, text) in [
       ("src/rust/dom.rs", "g"),

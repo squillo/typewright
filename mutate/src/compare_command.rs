@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T13:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// Compares the files at `first` and `second`.
 pub fn compare_command(
@@ -40,7 +41,8 @@ pub fn compare_command(
 #[cfg(test)]
 mod tests {
   fn files(name: &str, first: &str, second: &str) -> (std::path::PathBuf, std::path::PathBuf) {
-    let dir = std::env::temp_dir().join(std::format!("typewright-mutate-compare-command-{name}"));
+    let dir = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-mutate-compare-command-{name}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::assert!(std::fs::create_dir_all(&dir).is_ok());
     std::assert!(std::fs::write(dir.join("a.out"), first).is_ok());

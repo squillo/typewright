@@ -9,6 +9,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T00:20:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The most bytes a record file may have. A real record is a few hundred bytes plus its test names.
 const LIMIT: u64 = 1024 * 1024;
@@ -47,7 +48,8 @@ pub fn ledger_get(root: &std::path::Path, key: &crate::key::Key) -> crate::looku
 #[cfg(test)]
 mod tests {
   fn root(name: &str) -> std::path::PathBuf {
-    let path = std::env::temp_dir().join(std::format!("typewright-mutate-ledger-get-{name}"));
+    let path = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-mutate-ledger-get-{name}"));
     let _ = std::fs::remove_dir_all(&path);
     path
   }

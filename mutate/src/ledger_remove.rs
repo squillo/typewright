@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T11:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// Removes the record for `key` under the ledger directory `root`.
 pub fn ledger_remove(
@@ -44,7 +45,7 @@ mod tests {
     // Test: after removing `one`, `ledger_get` says `Miss` for it and still a hit for `two`; removing it again, and
     // removing a key that was never put, both succeed.
     // Justification: a false record must stop being served, only that one, and a race between two removers is harmless.
-    let dir = std::env::temp_dir().join("typewright-mutate-ledger-remove");
+    let dir = crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-ledger-remove");
     let _ = std::fs::remove_dir_all(&dir);
     let (one, two) = (record("one"), record("two"));
     std::assert!(crate::ledger_put::ledger_put(&dir, &one).is_ok());
@@ -75,7 +76,8 @@ mod tests {
   fn a_record_that_cannot_be_removed_is_a_write_error() {
     // Test: where the record path is a non-empty DIRECTORY, removal fails with `Write` naming the path.
     // Justification: a failure to remove must be visible, because a record that stays is a record that is served.
-    let dir = std::env::temp_dir().join("typewright-mutate-ledger-remove-blocked");
+    let dir =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-ledger-remove-blocked");
     let _ = std::fs::remove_dir_all(&dir);
     let key = crate::key::Key::of(b"blocked");
     let path = crate::ledger_path::ledger_path(&dir, &key);

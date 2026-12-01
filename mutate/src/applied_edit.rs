@@ -15,6 +15,7 @@
 //! Revision History
 //! - 2026-10-26T08:45:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
 //! - 2026-10-26T10:10:00Z @AI(PRD-875-EXT P14 phase 2): a FAILED mutated write no longer tries to rewrite an untouched file (found by the read-only test: the rewrite failed for the same reason and masked the real `Write` error as `RestoreFailed`, leaving a pending entry for a file never changed); `/dev/null` tests of the read-back check.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// A mutated file. Restore it with `restore`; dropping it restores it too.
 #[derive(Debug)]
@@ -103,7 +104,8 @@ impl std::ops::Drop for AppliedEdit {
 #[cfg(test)]
 mod tests {
   fn scratch(name: &str) -> (std::path::PathBuf, std::path::PathBuf, std::path::PathBuf) {
-    let dir = std::env::temp_dir().join(std::format!("typewright-mutate-applied-{name}"));
+    let dir = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-mutate-applied-{name}"));
     let _ = std::fs::remove_dir_all(&dir);
     let journal = dir.join("journal");
     let file = dir.join("file.rs");

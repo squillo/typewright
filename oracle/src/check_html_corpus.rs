@@ -15,6 +15,7 @@
 //! - 2026-10-25T01:30:00Z @AI(PRD-875-EXT P1): Scott's ruling D1: every accepted constant is parsed in EVERY
 //!   context in `ParseContext::ALL`, not only as the children of a `div`; the failure names the context. The
 //!   over-refusal count stays the `Html` one. No test's expectation changed; one test was added.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// What the check looked at.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -64,7 +65,8 @@ pub fn check_html_corpus(
 mod tests {
   /// A directory holding `accepted.hex` and `refused.hex` built from `accepted` and `refused`.
   fn corpus(name: &str, accepted: &[&str], refused: &[&str]) -> std::path::PathBuf {
-    let directory = std::env::temp_dir().join(std::format!("typewright-oracle-html-{name}"));
+    let directory = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-oracle-html-{name}"));
     std::assert!(std::fs::create_dir_all(&directory).is_ok());
     let hex = |list: &[&str]| -> std::string::String {
       list
@@ -151,7 +153,8 @@ mod tests {
   fn a_missing_directory_is_a_refusal_not_a_pass() {
     // Test: a directory with no files is refused.
     // Justification: fail-closed: no corpus must never read as "nothing unsafe found".
-    let directory = std::env::temp_dir().join("typewright-oracle-html-absent-directory");
+    let directory =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-oracle-html-absent-directory");
     let _ = std::fs::remove_dir_all(&directory);
     std::assert!(super::check_html_corpus(&directory).is_err());
   }

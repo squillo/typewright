@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-26T08:30:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// Removes the entry `id` from `directory`.
 pub fn journal_remove(
@@ -32,7 +33,8 @@ mod tests {
     // Test: after a write and a remove the directory is empty; removing the same id again succeeds.
     // Justification: a restore that already removed the entry, then runs again (a retry, a Drop after an explicit
     // restore), must not fail.
-    let dir = std::env::temp_dir().join("typewright-mutate-journal-remove");
+    let dir =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-journal-remove");
     let _ = std::fs::remove_dir_all(&dir);
     let id = crate::journal_write::journal_write(&dir, std::path::Path::new("/a"), b"x")
       .unwrap_or_default();

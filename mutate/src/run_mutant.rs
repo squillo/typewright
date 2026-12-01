@@ -16,6 +16,7 @@
 //! - 2026-10-26T08:45:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
 //! - 2026-10-28T09:40:00Z @AI(PRD-875-EXT P14 phase 4): a row's `file` must be a plain path below the repository (`list_file_path`); an absolute path or a `..` is `NotApplied` and nothing is read or edited (plan section 8: a list cannot make the tool edit `~/.ssh`).
 //! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the judge runs through `staged_judge`.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// Runs `row` in `context` and returns its verdict.
 pub fn run_mutant(
@@ -111,7 +112,8 @@ mod tests {
     // Justification: this is the guard against a mutant list editing a file anywhere the user can write. The
     // outside file really contains `a`, so only the path check can be what stops the edit; reaching the judge would
     // also need cargo, which the directory below does not have a manifest for.
-    let base = std::env::temp_dir().join("typewright-mutate-run-mutant-escape");
+    let base =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-run-mutant-escape");
     let _ = std::fs::remove_dir_all(&base);
     let repository = base.join("repository");
     let journal = base.join("journal");

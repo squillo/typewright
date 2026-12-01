@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-10-24T22:10:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// Every line of `path`, decoded.
 pub fn read_hex_lines(
@@ -103,7 +104,8 @@ mod tests {
     // last naming `line 2`.
     // Justification: an absent or empty list would make "every accepted constant parsed clean" vacuously
     // true; and a refusal must say which line to look at.
-    let directory = std::env::temp_dir().join("typewright-oracle-hex-lines-test");
+    let directory =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-oracle-hex-lines-test");
     let created = std::fs::create_dir_all(&directory);
     std::assert!(created.is_ok());
     let missing = directory.join("missing.hex");

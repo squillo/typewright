@@ -9,6 +9,7 @@
 //! - 2026-10-26T08:30:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
 //! - 2026-10-26T12:10:00Z @AI(PRD-875-EXT P14 phase 2): the ordering and the reading of each entry moved to `journal_entries_for` (the listing order is the filesystem's, so the sort could not be tested from here).
 //! - 2026-10-26T13:35:00Z @AI(PRD-875-EXT P14 phase 2): the empty-recorded-path test moved to `journal_entries_for`, where the check lives (found by the killer audit: mutant `JP02` in `journal_entries_for` was killed only by this test, so its own module's tests did not judge it).
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The pending entries in `directory`, ordered by id; none if the directory does not exist.
 pub fn journal_pending(
@@ -45,7 +46,8 @@ pub fn journal_pending(
 #[cfg(test)]
 mod tests {
   fn directory(name: &str) -> std::path::PathBuf {
-    let path = std::env::temp_dir().join(std::format!("typewright-mutate-journal-pending-{name}"));
+    let path = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-mutate-journal-pending-{name}"));
     let _ = std::fs::remove_dir_all(&path);
     path
   }

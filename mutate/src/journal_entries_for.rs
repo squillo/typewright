@@ -13,6 +13,7 @@
 //! - 2026-10-26T12:10:00Z @AI(PRD-875-EXT P14 phase 2): NEW, extracted from `journal_pending` (mutant `JP01`, "entries are not
 //!   ordered", was killed or survived depending on the order the filesystem listed two files in).
 //! - 2026-10-26T13:35:00Z @AI(PRD-875-EXT P14 phase 2): the empty-recorded-path test now lives here (it was in `journal_pending`; the killer audit showed mutant `JP02` of this file was killed by no test of this file).
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The entries for `ids` in `directory`, ordered by id.
 pub fn journal_entries_for(
@@ -64,7 +65,8 @@ mod tests {
     // `["c", "a", "b"]`; the result is a, b, c with each entry's own path and bytes.
     // Justification: this is the ordering contract, tested without a filesystem listing in the way. Removing the
     // sort leaves the caller's order (c, a, b), which this catches on every run and every filesystem.
-    let dir = std::env::temp_dir().join("typewright-mutate-entries-for-order");
+    let dir =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-entries-for-order");
     let _ = std::fs::remove_dir_all(&dir);
     std::assert!(std::fs::create_dir_all(&dir).is_ok());
     for (id, path, bytes) in [
@@ -102,7 +104,8 @@ mod tests {
     // Test: an empty id list is empty; an id whose `.target` does not exist is a `Journal` error naming it.
     // Justification: the caller lists ids from the directory, but the files can vanish between the listing and
     // the read; that must be an error, never a silently shorter result.
-    let dir = std::env::temp_dir().join("typewright-mutate-entries-for-empty");
+    let dir =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-entries-for-empty");
     let _ = std::fs::remove_dir_all(&dir);
     std::assert!(std::fs::create_dir_all(&dir).is_ok());
     std::assert_eq!(
@@ -122,7 +125,8 @@ mod tests {
     // Test: an id whose `.target` file is empty (its `.orig` present) is a `Journal` error naming that file and
     // saying the path is empty.
     // Justification: recovery writes bytes to the recorded path; an empty one must never be turned into a write.
-    let dir = std::env::temp_dir().join("typewright-mutate-entries-for-empty-path");
+    let dir = crate::checkout_temp_dir::checkout_temp_dir()
+      .join("typewright-mutate-entries-for-empty-path");
     let _ = std::fs::remove_dir_all(&dir);
     std::assert!(std::fs::create_dir_all(&dir).is_ok());
     std::assert!(std::fs::write(dir.join("5-5.target"), "").is_ok());

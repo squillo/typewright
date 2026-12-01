@@ -18,6 +18,7 @@
 //! - 2026-11-06T19:47:18Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L6).
 //! - 2026-11-06T20:49:41Z @AI(PRD-875-EXT P14 phase 5, lane L11-T): one test no row could be killed by before: a second measurement that fails ends the verb with that failure's own exit and words and no receipt line.
 //! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// Said after a base mismatch: a base also covers the ambient environment, which no edit explains.
 const AMBIENT_HINT: &str = "a gate's base also covers the ambient CARGO* and RUST* environment variables (RUSTFLAGS and the like, by value): if no source changed, run the check under the same variables the receipt was written under";
@@ -158,7 +159,7 @@ mod tests {
   /// A scratch repository with the tracked fixture crate as both cargo roots (`fixture/` and `mutate/`) and one-row lists.
   fn scratch(name: &str) -> (std::path::PathBuf, crate::run_settings::RunSettings) {
     let tracked = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixture");
-    let base = std::env::temp_dir().join(std::format!(
+    let base = crate::checkout_temp_dir::checkout_temp_dir().join(std::format!(
       "typewright-mutate-receipt-verify-command-{name}"
     ));
     let _ = std::fs::remove_dir_all(&base);

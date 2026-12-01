@@ -28,6 +28,7 @@
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): register the collection generator modules.
 //! - 2026-11-29T20:11:12Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): expose the finite overload selector and its checks.
 //! - 2026-11-29T21:39:44Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `constructor_selection`, `zero_constructors`, `render_constructors` and `constructor_line`, appended LAST.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
 
 #![forbid(unsafe_code)]
 
@@ -320,3 +321,7 @@ pub mod render_constructors;
 
 /// The history of generated constructors.
 pub mod constructor_line;
+
+/// The checkout's temp folder for unit-test scratch, appended last.
+#[cfg(test)]
+mod checkout_temp_dir;

@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-10-28T13:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// Prunes the ledger at `ledger` as of `now_seconds`; `yes` makes it real.
 pub fn prune_command(
@@ -59,7 +60,8 @@ mod tests {
   }
 
   fn ledger(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(std::format!("typewright-mutate-prune-command-{name}"));
+    let dir = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-mutate-prune-command-{name}"));
     let _ = std::fs::remove_dir_all(&dir);
     let day = 86_400;
     for (seed, when) in [("fresh", 99 * day), ("old", 10 * day)] {
@@ -132,7 +134,7 @@ mod tests {
     // Test: no ledger directory gives exit 0 and `0 of 0`.
     // Justification: a machine that has never recorded anything.
     let (exit, lines) = super::prune_command(
-      &std::env::temp_dir().join("typewright-mutate-prune-none"),
+      &crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-prune-none"),
       1,
       30,
       true,

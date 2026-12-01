@@ -10,6 +10,7 @@
 //!
 //! Revision History
 //! - 2026-11-06T19:55:30Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L2).
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// `path` as text for a problem.
 fn shown(path: &std::path::Path) -> std::string::String {
@@ -97,7 +98,8 @@ mod tests {
   }
 
   fn scratch(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(std::format!("typewright-mutate-receipt-read-{name}"));
+    let dir = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-mutate-receipt-read-{name}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::assert!(std::fs::create_dir_all(&dir).is_ok());
     dir

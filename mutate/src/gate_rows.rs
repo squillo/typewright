@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-10-28T11:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
 //! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The rows of `gate`'s list.
 pub fn gate_rows(
@@ -51,7 +52,7 @@ mod tests {
   fn the_rows_come_from_the_gates_list_below_scripts() {
     // Test: a `scripts/t.tsv` with a comment and two rows gives the two rows in order.
     // Justification: the gate table names a list file; this is where it is found.
-    let dir = std::env::temp_dir().join("typewright-mutate-gate-rows-ok");
+    let dir = crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-gate-rows-ok");
     let _ = std::fs::remove_dir_all(&dir);
     std::assert!(std::fs::create_dir_all(dir.join("scripts")).is_ok());
     std::assert!(
@@ -75,7 +76,7 @@ mod tests {
   fn a_missing_or_malformed_list_is_a_refusal_naming_the_file_and_never_an_empty_gate() {
     // Test: no list file is `Refused` naming `t.tsv`; a row with too few columns is `Refused` mentioning the line.
     // Justification: an empty gate would pass having judged nothing.
-    let dir = std::env::temp_dir().join("typewright-mutate-gate-rows-bad");
+    let dir = crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-gate-rows-bad");
     let _ = std::fs::remove_dir_all(&dir);
     std::assert!(std::fs::create_dir_all(dir.join("scripts")).is_ok());
     match super::gate_rows(&settings(&dir), &gate()) {

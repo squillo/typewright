@@ -15,6 +15,7 @@
 //! Revision History
 //! - 2026-10-27T23:40:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
 //! - 2026-10-28T01:10:00Z @AI(PRD-875-EXT P14 phase 3): skips a directory that carries cargo's `CACHEDIR.TAG` (found by `parity_keys`: 8 MB of untracked build output in `mutate/tests/fixture/target` entered the hash).
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// What cargo writes in `CACHEDIR.TAG`: the cache-directory signature (https://bford.info/cachedir/).
 const CACHEDIR_SIGNATURE: &[u8] = b"Signature: 8a477f597d28d172789f06886806bc55";
@@ -90,7 +91,8 @@ pub fn path_files(
 #[cfg(test)]
 mod tests {
   fn scratch(name: &str) -> std::path::PathBuf {
-    let path = std::env::temp_dir().join(std::format!("typewright-mutate-path-files-{name}"));
+    let path = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-mutate-path-files-{name}"));
     let _ = std::fs::remove_dir_all(&path);
     path
   }

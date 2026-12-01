@@ -9,6 +9,7 @@
 //! Revision History
 //! - 2026-10-28T13:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
 //! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The problem lines for the rows of `gates`' lists.
 pub fn preflight_problems(
@@ -61,8 +62,8 @@ mod tests {
   }
 
   fn repository(name: &str, rows: &str) -> crate::run_settings::RunSettings {
-    let dir =
-      std::env::temp_dir().join(std::format!("typewright-mutate-preflight-problems-{name}"));
+    let dir = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-mutate-preflight-problems-{name}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::assert!(std::fs::create_dir_all(dir.join("scripts")).is_ok());
     std::assert!(std::fs::create_dir_all(dir.join("src")).is_ok());

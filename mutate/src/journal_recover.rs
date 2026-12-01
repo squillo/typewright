@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-10-26T08:30:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
 //! - 2026-10-26T10:10:00Z @AI(PRD-875-EXT P14 phase 2): a `/dev/null` test of the read-back check (a write that succeeds and does not land).
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// Restores every pending entry in `directory`; returns the files restored, in order.
 pub fn journal_recover(
@@ -40,7 +41,7 @@ mod tests {
     // bytes (a non-UTF-8 byte included), reports the path, and leaves no pending entry.
     // Justification: this is the whole reason the journal exists (a run killed with `kill -9` leaves exactly
     // this), so it is tested as exactly that.
-    let dir = std::env::temp_dir().join("typewright-mutate-recover");
+    let dir = crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-recover");
     let _ = std::fs::remove_dir_all(&dir);
     let journal = dir.join("journal");
     let victim = dir.join("victim.rs");
@@ -67,7 +68,8 @@ mod tests {
     // recovery returns `RestoreFailed` and the entry stays pending.
     // Justification: the read-back comparison cannot trigger on a healthy file, so it needs a way to make a write
     // not land; the entry staying pending is what makes the next start try again instead of claiming success.
-    let dir = std::env::temp_dir().join("typewright-mutate-recover-devnull");
+    let dir =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-recover-devnull");
     let _ = std::fs::remove_dir_all(&dir);
     std::assert!(
       crate::journal_write::journal_write(&dir, std::path::Path::new("/dev/null"), b"original")
@@ -93,7 +95,7 @@ mod tests {
     // restores nothing.
     // Justification: starting a run must be free when nothing died, and loud when something did and cannot be
     // undone.
-    let dir = std::env::temp_dir().join("typewright-mutate-recover-empty");
+    let dir = crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-recover-empty");
     let _ = std::fs::remove_dir_all(&dir);
     std::assert_eq!(
       super::journal_recover(&dir),

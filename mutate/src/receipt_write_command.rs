@@ -19,6 +19,7 @@
 //! - 2026-11-06T20:49:30Z @AI(PRD-875-EXT P14 phase 5, lane L11-T): two tests no row could be killed by before: a symbolic link to a clean bash output is refused and never followed, and a receipt path in a missing directory is refused naming the path with nothing created.
 //! - 2026-11-06T20:53:01Z @AI(PRD-875-EXT P14 phase 5, orchestrator): a directory as the bash output is refused with the words 'not a regular file' (it was refused only with the generic words, so `is_file` to `is_symlink` survived).
 //! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The most bytes of the bash tool's output this command reads (the ledger's own limit for one file).
 const OUTPUT_LIMIT: u64 = 1024 * 1024;
@@ -190,7 +191,7 @@ mod tests {
     fixture_list: &str,
   ) -> (std::path::PathBuf, crate::run_settings::RunSettings) {
     let tracked = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixture");
-    let base = std::env::temp_dir().join(std::format!(
+    let base = crate::checkout_temp_dir::checkout_temp_dir().join(std::format!(
       "typewright-mutate-receipt-write-command-{name}"
     ));
     let _ = std::fs::remove_dir_all(&base);

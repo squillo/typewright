@@ -25,6 +25,7 @@
 //! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
 //! - 2026-12-01T04:14:25Z @AI(PRD-875-EXT SPD-1 step R10, on Scott's ruling "Add the path and entry (Recommended)"): the dom-gen data's spelled-out paths gain the scanner excerpt, appended LAST (fourteen), as `DOM_GEN_ROOT` does; the test's assertions are unchanged.
 //! - 2026-12-01T15:49:38Z @AI(PRD-875-EXT tour gap G4 take-in, on Scott's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the dom-gen data's spelled-out paths gain the harness's reflected ARIA list, appended LAST (fifteen), as `DOM_GEN_ROOT` does; the test's assertions are unchanged.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The directory below the repository that holds the mutant lists.
 const SCRIPTS: &str = "scripts";
@@ -190,7 +191,7 @@ mod tests {
 
   /// A scratch repository: a cargo root `r`, two lists in `scripts/`, an empty directory `nope`.
   fn repository(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(std::format!(
+    let dir = crate::checkout_temp_dir::checkout_temp_dir().join(std::format!(
       "typewright-mutate-measure-receipt-facts-{name}"
     ));
     let _ = std::fs::remove_dir_all(&dir);

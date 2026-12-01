@@ -10,6 +10,7 @@
 //!
 //! Revision History
 //! - 2026-11-06T19:49:55Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L4).
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The run lock if no mutation is pending and no run is live, or the `Pending` problem saying why not.
 pub fn receipt_gate_clear(
@@ -30,8 +31,8 @@ pub fn receipt_gate_clear(
 mod tests {
   /// Settings for a scratch repository: a fresh directory, nothing in it yet.
   fn settings(name: &str) -> crate::run_settings::RunSettings {
-    let dir =
-      std::env::temp_dir().join(std::format!("typewright-mutate-receipt-gate-clear-{name}"));
+    let dir = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(std::format!("typewright-mutate-receipt-gate-clear-{name}"));
     let _ = std::fs::remove_dir_all(&dir);
     crate::run_settings::RunSettings {
       repository: dir.clone(),

@@ -12,6 +12,7 @@
 //! Revision History
 //! - 2026-10-28T13:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): `names`, a parameter appended last: only the files at those names are copied, each at its path below the source, and all are read before the old copy goes; the oracle passes the empty name. The two existing tests pass it too and no expected value changed; a test of the names, appended LAST.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// Copies the files at `names` below `from` into `to`, which is replaced, each at its path relative to `from`.
 pub fn snapshot_tree(
@@ -52,7 +53,8 @@ mod tests {
     // held a leftover file; the result has the two files byte for byte and NOT the leftover; the count is 2.
     // Justification: the snapshot must be exactly the source, never the source plus yesterday's files (a stale
     // pair once failed an oracle baseline).
-    let base = std::env::temp_dir().join("typewright-mutate-snapshot-tree");
+    let base =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-snapshot-tree");
     let _ = std::fs::remove_dir_all(&base);
     let (from, to) = (base.join("from"), base.join("to"));
     std::assert!(std::fs::create_dir_all(from.join("sub")).is_ok());
@@ -80,7 +82,8 @@ mod tests {
     // Test: a source containing a symbolic link is `Refused`; a source that does not exist is `Read`; in both cases
     // an existing destination is left as it was (the copy is replaced only once the source has been read).
     // Justification: a failed snapshot must not destroy the previous good one.
-    let base = std::env::temp_dir().join("typewright-mutate-snapshot-tree-bad");
+    let base =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-snapshot-tree-bad");
     let _ = std::fs::remove_dir_all(&base);
     let (from, to) = (base.join("from"), base.join("to"));
     std::assert!(std::fs::create_dir_all(&from).is_ok());
@@ -112,7 +115,8 @@ mod tests {
     // Justification: the dom-gen gate's snapshot is a selection of the crate and its key hashes the snapshot: a file
     // beyond the names would key the gate on what it never reads, a name dropped or renamed would fail its baseline;
     // and a link is refused at the source as it is inside it.
-    let base = std::env::temp_dir().join("typewright-mutate-snapshot-tree-names");
+    let base =
+      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-snapshot-tree-names");
     let _ = std::fs::remove_dir_all(&base);
     let (from, to) = (base.join("from"), base.join("to"));
     let files = [

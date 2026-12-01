@@ -25,6 +25,7 @@
 //! - 2026-11-18T19:50:22Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Module script, declare var"): check 3: a module script is in the TypeScript projection only and erases to nothing.
 //! - 2026-11-19T23:35:00Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): the instance scripts are compared by `check_instance_script` (as Svelte reads them), not `check_pair`: a component whose only import is a type import erased to `export {};` against its correct empty JavaScript.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): check 4: each script element's text (the instance scripts and the module script) is scanned for a raw script-data hazard or line separator (`check_raw_text`), after the other checks; one test.
+//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 
 /// The number of components checked, when every one agrees with its model.
 pub fn check_svelte_corpus(
@@ -179,7 +180,8 @@ mod tests {
 
   /// A fresh directory holding `files`.
   fn corpus(name: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
-    let directory = std::env::temp_dir().join(["typewright-oracle-svelte-", name].concat());
+    let directory = crate::checkout_temp_dir::checkout_temp_dir()
+      .join(["typewright-oracle-svelte-", name].concat());
     let _ = std::fs::remove_dir_all(&directory);
     if let std::result::Result::Err(error) = std::fs::create_dir_all(&directory) {
       std::panic!("{error}");
