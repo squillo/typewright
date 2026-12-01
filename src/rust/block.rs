@@ -8,10 +8,10 @@
 //! signature.
 //!
 //! A global the script reads by its name holds that name from its first read: a class (`instanceof C`, `class_of`,
-//! `class_constant`, `construct`) and, with `dom-core`, a generated global (`innerWidth`). The script cannot declare
-//! the name afterwards, and a read while one of the script's own declarations holds it is `Redeclared`, since the
-//! name would read that declaration (Scott's rulings "Reserve read class names" and "Read holds the name"). The
-//! printed bytes are those of a plain read.
+//! `class_constant`, `construct`), `String` (`string_of`) and `Date` (`date_now`) and, with `dom-core`, a generated
+//! global (`innerWidth`). The script cannot declare the name afterwards, and a read while one of the script's own
+//! declarations holds it is `Redeclared`, since the name would read that declaration (Scott's rulings "Reserve read
+//! class names" and "Read holds the name"). The printed bytes are those of a plain read.
 //!
 //! The type `At` is where the script runs (TW-10 E3): every block of a script carries the place its `Script`
 //! constructor fixed, and `document` exists only where `At: Has<Dom>`. A DOM value the typed layer can hold (an
@@ -66,6 +66,7 @@
 //! - 2026-11-29T21:45:53Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `construct`, appended LAST with `dom-core`: `new Class(operands)` from a class marker's checked constructor arguments, reading the class through `read_class` and checking the arguments' scopes; the E3 paragraph and the class reads name it; its tests, appended LAST in a `dom-webaudio` module.
 //! - 2026-12-01T13:35:33Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): `null`, appended LAST: the literal `null` as a `P | null`, which a generated setter of a `T | null` property takes (`toggle.ariaPressed = null;`).
 //! - 2026-12-01T15:27:26Z @AI(PRD-875-EXT tour gap G4, on Scott's ruling "constant refuses bare null (Recommended)"): `constant` refuses a bare `null` initializer with `BuildError::NullConstant`, before it declares anything; the test, appended LAST.
+//! - 2026-12-01T18:10:48Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `string_of` (`String(value)` of a number or a boolean, holding `String`), `number_of` (`Number(text)` of a string) and `date_now` (`Date.now()`, holding `Date`), appended LAST; the paragraph on globals read by name names `String` and `Date`; their tests, appended LAST.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -1611,6 +1612,82 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::domain::ts_module::expr::Expr::null(),
       std::vec::Vec::new(),
     )
+  }
+
+  /// `String(value)`: the text of a number or a boolean, as a `string` (Scott's ruling "Build all three
+  /// (Recommended)"). lib types `String(value?: any)`; this takes a `PlainText` only, whose text depends on the value
+  /// alone: `String(1.5)` is `'1.5'`, `String(NaN)` is `'NaN'`, `String(true)` is `'true'`. A nullable, which would
+  /// give `'null'`, an element or another object, which gives `'[object …]'` or its own `toString`, a function, an
+  /// array and a string have no call. The read of `String` holds the name as a class read does (`Scope::ambient`):
+  /// afterwards the script cannot declare `String`, and the name lives in the root frame, so the read carries no ref.
+  /// The value reads every declaration `value` reads.
+  ///
+  /// # Errors
+  ///
+  /// `Redeclared` while one of the script's own declarations holds the name `String`, since the call would then call
+  /// that declaration.
+  pub fn string_of<T: crate::rust::plain_text::PlainText>(
+    &mut self,
+    value: &crate::rust::ex::Ex<'s, T>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+    crate::error::build_error::BuildError,
+  > {
+    let string_class = self.scope.ambient("String")?;
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::call(
+        crate::domain::ts_module::expr::Expr::ident(string_class.name().clone()),
+        std::vec![value.expr().clone()],
+      ),
+      value.refs().to_vec(),
+    ))
+  }
+
+  /// `Number(text)`: the number a string spells, as a `number` (Scott's ruling "Build all three (Recommended)"). lib
+  /// types `Number(value?: any)`; this takes a `string` only. `Number(null)` is `0` and `Number(undefined)` is `NaN`, so
+  /// a `string | null`, as `getAttribute` gives, is narrowed first (`guard_not_null`). Text that spells no number
+  /// gives `NaN`: `Number('x')` is `NaN`, and so is `Number('2px')`. `NaN` is a `number` to TypeScript and to the
+  /// typed layer alike, so nothing here tells it apart from a number that was read; it is unequal to every value,
+  /// itself included. Empty or all-whitespace text gives `0`, not `NaN`. `Number` is declared in the root frame from
+  /// the start, so the script can never declare it. The value reads every declaration `text` reads.
+  pub fn number_of(
+    &self,
+    text: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber> {
+    let number_class = self.scope.number_ref();
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::call(
+        crate::domain::ts_module::expr::Expr::ident(number_class.name().clone()),
+        std::vec![text.expr().clone()],
+      ),
+      text.refs().to_vec(),
+    )
+  }
+
+  /// `Date.now()`: the milliseconds since the Unix epoch on the host's clock, as a `number` (Scott's ruling "Build all
+  /// three (Recommended)"). It is named for the class it reads: `performance.now()` is another `now`, on another
+  /// clock with another origin. The read of `Date` holds the name as `string_of`'s read of `String` does, and every
+  /// place has it, so it asks no capability. The value reads nothing the script declares.
+  ///
+  /// # Errors
+  ///
+  /// `Redeclared` while one of the script's own declarations holds the name `Date`, since the call would then read
+  /// that declaration.
+  pub fn date_now(
+    &mut self,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    crate::error::build_error::BuildError,
+  > {
+    let date_class = self.scope.ambient("Date")?;
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::method_call(
+        crate::domain::ts_module::expr::Expr::ident(date_class.name().clone()),
+        crate::domain::ts_module::member_name::MemberName::fixed("now"),
+        std::vec::Vec::new(),
+      ),
+      std::vec::Vec::new(),
+    ))
   }
 }
 
@@ -3450,5 +3527,175 @@ mod tests {
       crate::domain::compile_native::compile_native(&module).js(),
       "(function () {\n  const gone = 'kept';\n})();\n"
     );
+  }
+
+  #[test]
+  fn string_number_and_date_print_lib_spelling_typed_string_and_number()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `string_of` of a number constant and of `true` prints `String(count)` and `String(true)`; `number_of` of a
+    // string constant and of a joined string prints `Number(text)` and `Number('1' + text)`; `date_now` prints
+    // `Date.now()`, and `string_of` of it `String(Date.now())`. Both projections are the same bytes, and the audit
+    // projection types each conversion `string` or `number`.
+    // Justification: each prints exactly lib's spelling, so the run-time conversion is the one JavaScript defines, and
+    // its argument is never grouped (an argument is assignment-level); the audit projection is what the pinned
+    // compiler checks, so a conversion typed wrongly here would be a type the program does not have.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let count = b.constant("count", &b.number(3.0))?;
+        let text = b.constant("text", &b.string("42"))?;
+        let shown = b.string_of(&count)?;
+        b.constant("shown", &shown)?;
+        let flag = b.string_of(&b.boolean(true))?;
+        b.constant("flag", &flag)?;
+        b.constant("parsed", &b.number_of(&text))?;
+        b.constant("joined", &b.number_of(&b.string("1").concat(&text)))?;
+        let now = b.date_now()?;
+        b.constant("now", &now)?;
+        let later = b.date_now()?;
+        let stamp = b.string_of(&later)?;
+        b.constant("stamp", &stamp)?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    std::assert_eq!(
+      artifact.ts(),
+      "(function () {\n  const count = 3;\n  const text = '42';\n  const shown = String(count);\n  const flag = String(true);\n  const parsed = Number(text);\n  const joined = Number('1' + text);\n  const now = Date.now();\n  const stamp = String(Date.now());\n})();\n"
+    );
+    std::assert_eq!(artifact.js(), artifact.ts());
+    std::assert_eq!(
+      artifact.audit_ts(),
+      "(function () {\n  const count: number = 3;\n  const text: string = '42';\n  const shown: string = String(count);\n  const flag: string = String(true);\n  const parsed: number = Number(text);\n  const joined: number = Number('1' + text);\n  const now: number = Date.now();\n  const stamp: string = String(Date.now());\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn string_and_date_hold_their_names_from_their_first_read_and_number_is_always_held()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `String(1)` and `Date.now()` read inside an `if` body make a declaration of `String` or `Date` there
+    // `Redeclared`, and after the body closed, in the root too; a second read of each is the same held name and prints
+    // the same; `Number` is `Redeclared` in the root before any `number_of`.
+    // Justification: `String(x)` and `Date.now()` read whatever `String` and `Date` name where they run, so a script
+    // `const Date` the read can see, declared after it, would make the read throw in its temporal dead zone or call a
+    // number. Each read holds its name in the root frame (`Scope::ambient`), which no frame's closing releases, as a
+    // class read does (Scott's ruling "Read holds the name"); `Number` is a root ambient from the start.
+    let refused = |name: &str| {
+      std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+        ident: std::string::String::from(name),
+      })
+    };
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let one = b.number(1.0);
+        std::assert_eq!(b.constant("Number", &one).err(), refused("Number"));
+        b.if_(&b.boolean(true), |inner| {
+          let text = inner.string_of(&inner.number(1.0))?;
+          inner.constant("text", &text)?;
+          let now = inner.date_now()?;
+          inner.constant("now", &now)?;
+          let two = inner.number(2.0);
+          for name in ["String", "Date"] {
+            std::assert_eq!(inner.constant(name, &two).err(), refused(name));
+          }
+          std::result::Result::Ok(())
+        })?;
+        for name in ["String", "Date"] {
+          std::assert_eq!(b.constant(name, &one).err(), refused(name));
+        }
+        let again = b.string_of(&one)?;
+        b.constant("again", &again)?;
+        let later = b.date_now()?;
+        b.constant("later", &later)?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).js(),
+      "(function () {\n  if (true) {\n    const text = String(1);\n    const now = Date.now();\n  }\n  const again = String(1);\n  const later = Date.now();\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn string_and_date_are_refused_while_the_script_holds_their_names() {
+    // Test: after `const String = 1;`, `string_of` is `Redeclared` naming `String`; after `const Date = 1;`,
+    // `date_now` is `Redeclared` naming `Date`; in each script the refused read printed nothing.
+    // Justification: there `String(x)` would call the script's number and `Date.now()` read a member of it, a
+    // `TypeError` or `undefined` at run time typed as a string or a number here; the read is refused where it is built
+    // (`Scope::ambient`), as a read of a held class name is.
+    for name in ["String", "Date"] {
+      let mut refused = std::option::Option::None;
+      let module = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let one = b.number(1.0);
+          b.constant(name, &one)?;
+          refused = if name == "String" {
+            b.string_of(&one).err()
+          } else {
+            b.date_now().err()
+          };
+          std::result::Result::Ok(())
+        },
+      )
+      .expect("the program builds once the read is refused");
+      std::assert_eq!(
+        refused,
+        std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
+          ident: std::string::String::from(name),
+        }),
+        "{name}"
+      );
+      std::assert_eq!(
+        crate::domain::compile_native::compile_native(&module).js(),
+        std::format!("(function () {{\n  const {name} = 1;\n}})();\n")
+      );
+    }
+  }
+
+  #[test]
+  fn a_conversion_keeps_the_reads_of_its_operand() {
+    // Test: `String(inner)` of a number and `Number(inner)` of a string, each built in an `if` body from that body's
+    // `inner`, kept and declared after the body closed, is `OutOfScope` naming `inner`.
+    // Justification: the value prints its operand, so it carries the operand's reads to every statement it reaches; a
+    // conversion that dropped them would let a statement outside the body print a name it cannot see.
+    for string in [true, false] {
+      let built = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let mut text = std::option::Option::None;
+          let mut number = std::option::Option::None;
+          b.if_(&b.boolean(true), |inner| {
+            if string {
+              let read = inner.constant("inner", &inner.number(1.0))?;
+              text = std::option::Option::Some(inner.string_of(&read)?);
+            } else {
+              let read = inner.constant("inner", &inner.string("1"))?;
+              number = std::option::Option::Some(inner.number_of(&read));
+            }
+            std::result::Result::Ok(())
+          })?;
+          match (text, number) {
+            (std::option::Option::Some(text), _) => b.constant("kept", &text).map(|_| ()),
+            (_, std::option::Option::Some(number)) => b.constant("kept", &number).map(|_| ()),
+            (std::option::Option::None, std::option::Option::None) => std::result::Result::Ok(()),
+          }
+        },
+      );
+      std::assert_eq!(
+        built.err(),
+        std::option::Option::Some(crate::error::build_error::BuildError::OutOfScope {
+          ident: std::string::String::from("inner"),
+        }),
+        "string {string}"
+      );
+    }
   }
 }

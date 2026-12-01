@@ -97,8 +97,8 @@ is not accessibility conformance evidence.
 A corpus pair built through the typed layer carries a label beside it, `<name>.<kind>.layer`, holding `typed` on
 one line, written by `emit_typed` (`tests/corpus/typed.rs`). The labelled stems are the two `unmute` pairs
 (`tour_unmute`) and every fixture in `tests/suite/` built through `typewright::rust`: those of `typed_script`,
-`typed_listeners`, `typed_primary_gate`, `dom_members` and `dom_areas`, and the ones of `foreign_globals` built
-through `Script`. The seven model-layer examples carry no label, and neither do the other model-built or
+`typed_listeners`, `typed_primary_gate`, `typed_aria`, `typed_conversions`, `dom_members` and `dom_areas`, and the
+ones of `foreign_globals` built through `Script`. The seven model-layer examples carry no label, and neither do the other model-built or
 randomized fixtures, which stay parser and digest coverage. `emit`, the writer of an unlabelled pair, refuses a
 module that holds a constant the typed layer declared, so such a fixture cannot be written without its label.
 UCE's R6 recipe applies the zero-diagnostic type verdict to exactly the labelled stems; until that recipe exists

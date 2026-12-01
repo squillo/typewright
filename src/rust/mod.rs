@@ -50,6 +50,7 @@
 //! - 2026-11-29T20:10:57Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): expose the union with the Algorithm dictionary.
 //! - 2026-11-29T21:30:41Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): expose the union with the URLPatternInit dictionary, with dom-core.
 //! - 2026-11-29T21:45:17Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `ctor_args` and `constructed` declared, appended LAST, with `dom-core`: a constructor overload's checked arguments and the class a constructed value's `new` reads.
+//! - 2026-12-01T18:07:40Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `plain_text` declared, appended LAST, with no feature: the types `Block::string_of` takes, a number and a boolean.
 
 pub mod any_function;
 pub mod block;
@@ -233,3 +234,5 @@ pub mod ctor_args;
 // The class whose constructor gives a value, read by `Block::construct`.
 #[cfg(feature = "dom-core")]
 pub mod constructed;
+// The types whose `String(value)` is plain data, which `Block::string_of` takes: a number and a boolean.
+pub mod plain_text;

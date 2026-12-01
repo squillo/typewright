@@ -5,9 +5,10 @@
 //! has closed. The root frame declares the seven ambient globals the typed scripts model: `document`,
 //! `globalThis`, `Reflect`, `Function`, `Object`, `Map` and `Number`. They are declarations with ids, not
 //! free names, so none can be re-declared or shadowed. A global the script reads by its name joins them on its
-//! first read (`ambient`): a class (`instanceof C`, `C.timeout(..)`) or, with `dom-core`, a generated global of
-//! lib.dom.d.ts (`innerWidth`). The read is refused while one of the script's own declarations holds the name, and
-//! from then on the name cannot be declared either. The brand `'s` ties every handle to this scope's script.
+//! first read (`ambient`): a class (`instanceof C`, `C.timeout(..)`), `String` (`String(x)`), `Date` (`Date.now()`)
+//! or, with `dom-core`, a generated global of lib.dom.d.ts (`innerWidth`). The read is refused while one of the
+//! script's own declarations holds the name, and from then on the name cannot be declared either. The brand `'s`
+//! ties every handle to this scope's script.
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
@@ -26,6 +27,7 @@
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): validate declaration inputs once and reserve by spelling in every frame.
 //! - 2026-11-29T17:29:11Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Reserve generator spellings after name resolution. Collect loader sources from committed reads.
+//! - 2026-12-01T18:12:18Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): docs only: the module doc names `String` and `Date` among the globals `ambient` declares on their first read (`Block::string_of`, `Block::date_now`); no code changes.
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {

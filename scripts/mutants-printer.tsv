@@ -1109,3 +1109,28 @@ X1086-a-join-drops-the-left-reads	src/rust/ts_string.rs	[self.refs(), other.refs
 ARI20-null-prints-undefined	src/rust/block.rs	crate::domain::ts_module::expr::Expr::null(),	crate::domain::ts_module::expr::Expr::undefined(),	1	-
 X1087-a-bare-null-constant-is-declared	src/rust/block.rs	        crate::domain::ts_module::literal::Literal::Null	        crate::domain::ts_module::literal::Literal::Undefined	1	-
 X1088-a-bare-null-constant-is-another-refusal	src/rust/block.rs	return std::result::Result::Err(crate::error::build_error::BuildError::NullConstant {	return std::result::Result::Err(crate::error::build_error::BuildError::Redeclared {	1	-
+# --- tour gap G8: `Block::string_of` prints `String(value)` of a number or a boolean and holds `String`, `Block::number_of` prints `Number(text)` of a string, `Block::date_now` prints `Date.now()` and holds `Date`, and `includes` on a string and on an array prints `receiver.includes(operand)`; each keeps the reads of its operands.
+CNV01-string-of-does-not-hold-string	src/rust/block.rs	self.scope.ambient("String")?	crate::rust::decl_ref::DeclRef::new(crate::rust::decl_id::DeclId::new(0), crate::domain::js_literal::js_ident::JsIdent::new("String")?)	1	-
+CNV02-string-of-constructs-a-string-object	src/rust/block.rs	crate::domain::ts_module::expr::Expr::call(	crate::domain::ts_module::expr::Expr::construct(	5	-
+CNV03-string-of-drops-its-value	src/rust/block.rs	std::vec![value.expr().clone()]	std::vec![]	1	-
+CNV04-string-of-drops-the-reads-of-its-value	src/rust/block.rs	      value.refs().to_vec(),	      std::vec::Vec::new(),	1	-
+CNV05-number-of-calls-object	src/rust/block.rs	let number_class = self.scope.number_ref();	let number_class = self.scope.object_ref();	1	-
+CNV06-number-of-constructs-a-number-object	src/rust/block.rs	crate::domain::ts_module::expr::Expr::call(	crate::domain::ts_module::expr::Expr::construct(	6	-
+CNV07-number-of-drops-its-text	src/rust/block.rs	std::vec![text.expr().clone()]	std::vec![]	1	-
+CNV08-number-of-drops-the-reads-of-its-text	src/rust/block.rs	      text.refs().to_vec(),	      std::vec::Vec::new(),	1	-
+CNV09-date-now-does-not-hold-date	src/rust/block.rs	self.scope.ambient("Date")?	crate::rust::decl_ref::DeclRef::new(crate::rust::decl_id::DeclId::new(0), crate::domain::js_literal::js_ident::JsIdent::new("Date")?)	1	-
+CNV10-date-now-parses	src/rust/block.rs	MemberName::fixed("now")	MemberName::fixed("parse")	1	-
+CNV11-date-now-is-given-an-argument	src/rust/block.rs	        std::vec::Vec::new(),	        std::vec![crate::domain::ts_module::expr::Expr::number(0.0)],	1	-
+CNV12-a-string-test-starts-with	src/rust/ts_string.rs	MemberName::fixed("includes")	MemberName::fixed("startsWith")	1	-
+CNV13-a-string-test-searches-its-search	src/rust/ts_string.rs	        self.expr().clone(),	        search.expr().clone(),	2	-
+CNV14-a-string-test-drops-its-search	src/rust/ts_string.rs	std::vec![search.expr().clone()]	std::vec![]	1	-
+CNV15-a-string-test-drops-the-receiver-reads	src/rust/ts_string.rs	[self.refs(), search.refs()].concat()	search.refs().to_vec()	1	-
+CNV16-a-string-test-drops-the-search-reads	src/rust/ts_string.rs	[self.refs(), search.refs()].concat()	self.refs().to_vec()	1	-
+CNV17-an-array-test-finds-the-index	src/rust/array_of.rs	MemberName::fixed("includes")	MemberName::fixed("indexOf")	1	-
+CNV18-an-array-test-searches-its-item	src/rust/array_of.rs	        self.expr().clone(),	        item.expr().clone(),	1	-
+CNV19-an-array-test-drops-its-item	src/rust/array_of.rs	std::vec![item.expr().clone()]	std::vec![]	1	-
+CNV20-an-array-test-drops-the-array-reads	src/rust/array_of.rs	[self.refs(), item.refs()].concat()	item.refs().to_vec()	1	-
+CNV21-an-array-test-drops-the-item-reads	src/rust/array_of.rs	[self.refs(), item.refs()].concat()	self.refs().to_vec()	1	-
+CNV22-a-string-is-plain-text	src/rust/plain_text.rs	impl PlainText for crate::rust::ts_boolean::TsBoolean {}	impl PlainText for crate::rust::ts_boolean::TsBoolean {} impl PlainText for crate::rust::ts_string::TsString {}	1	-
+CNV23-a-nullable-number-is-plain-text	src/rust/plain_text.rs	impl PlainText for crate::rust::ts_number::TsNumber {}	impl PlainText for crate::rust::ts_number::TsNumber {} impl PlainText for crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber> {}	1	-
+CNV24-an-element-is-plain-text	src/rust/plain_text.rs	impl PlainText for crate::rust::ts_boolean::TsBoolean {}	impl PlainText for crate::rust::ts_boolean::TsBoolean {} impl PlainText for crate::rust::element::Element {}	1	-

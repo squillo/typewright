@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): NEW.
 //! - 2026-11-29T17:38:20Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Predicate takes T | undefined"): Type the find predicate for holes and ascribe fresh widening combinator receivers.
+//! - 2026-12-01T18:09:06Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `includes`, `self.includes(item)` with the item of the array's own element type, written once for both markers, appended LAST; its tests, appended LAST.
 
 /// An array whose elements all have the same type. Only the two array markers implement it.
 pub trait ArrayOf: crate::rust::ty::Ty {
@@ -145,6 +146,26 @@ impl<'s, A: ArrayOf> crate::rust::ex::Ex<'s, A> {
       )));
     }
     std::result::Result::Ok(std::borrow::Cow::Borrowed(self))
+  }
+
+  /// `self.includes(item)`: whether the array holds `item`, as a `boolean`.
+  ///
+  /// `item` is of the array's own element type, exactly, so an item of another type has no call. Elements are compared
+  /// as `===` compares them, except that `NaN` is found (`[NaN].includes(NaN)` is `true`), and an object is found
+  /// only as itself. It takes no callback for TypeScript to type, so the receiver prints as it was built, with no
+  /// assertion. The value reads every declaration the array and the item read, the array's first.
+  pub fn includes(
+    &self,
+    item: &crate::rust::ex::Ex<'s, A::Item>,
+  ) -> crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean> {
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::method_call(
+        self.expr().clone(),
+        crate::domain::ts_module::member_name::MemberName::fixed("includes"),
+        std::vec![item.expr().clone()],
+      ),
+      [self.refs(), item.refs()].concat(),
+    )
   }
 }
 
@@ -295,5 +316,75 @@ mod tests {
       },
     )?;
     Ok(())
+  }
+
+  #[test]
+  fn includes_prints_a_call_with_its_item_on_both_array_markers()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: with `page` declared, a fresh array prints `[1, 2, 3].includes(page)`, a declared one
+    // `pages.includes(page)`, and a readonly array parameter `xs.includes(page)` inside its arrow, annotated
+    // `readonly number[]`; the TypeScript is pinned.
+    // Justification: `includes` is written once over `ArrayOf`, so both markers print the same call; swapping the array
+    // and the item asks the other question, and an array literal is a primary, so it prints with no parentheses.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let page = b.constant("page", &b.number(2.0))?;
+        let fresh = b.array(&b.number(1.0), &[&b.number(2.0), &b.number(3.0)]);
+        b.constant("listed", &fresh.includes(&page))?;
+        let pages = b.constant("pages", &fresh)?;
+        b.constant("held", &pages.includes(&page))?;
+        let check = b.void_arrow1::<crate::rust::ts_readonly_array::TsReadonlyArray<
+          crate::rust::ts_number::TsNumber,
+        >, _>("xs", |inner, xs| {
+          inner.constant("has", &xs.includes(&page))?;
+          std::result::Result::Ok(())
+        })?;
+        b.constant("check", &check)?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).ts(),
+      "(function () {\n  const page = 2;\n  const listed = [1, 2, 3].includes(page);\n  const pages = [1, 2, 3];\n  const held = pages.includes(page);\n  const check = (xs: readonly number[]): void => {\n    const has = xs.includes(page);\n  };\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn an_array_test_keeps_the_reads_of_the_array_and_the_item() {
+    // Test: a test built in an `if` body from that body's `inner`, kept and declared after the body closed, is
+    // `OutOfScope` naming `inner`, whether `inner` is the array or the item.
+    // Justification: the value prints both, so it carries each one's reads to every statement it reaches; a test that
+    // dropped one would let a statement outside the body print a name it cannot see.
+    for receiver in [true, false] {
+      let built = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let mut kept = std::option::Option::None;
+          b.if_(&b.boolean(true), |inner| {
+            kept = std::option::Option::Some(if receiver {
+              let read = inner.constant("inner", &inner.array(&inner.number(1.0), &[]))?;
+              read.includes(&inner.number(1.0))
+            } else {
+              let read = inner.constant("inner", &inner.number(1.0))?;
+              inner.array(&inner.number(2.0), &[]).includes(&read)
+            });
+            std::result::Result::Ok(())
+          })?;
+          b.constant("held", &kept.expect("the body runs once"))?;
+          std::result::Result::Ok(())
+        },
+      );
+      std::assert_eq!(
+        built.err(),
+        std::option::Option::Some(crate::error::build_error::BuildError::OutOfScope {
+          ident: std::string::String::from("inner"),
+        }),
+        "receiver {receiver}"
+      );
+    }
   }
 }

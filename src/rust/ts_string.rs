@@ -3,13 +3,15 @@
 //! `ts_type` is `string` (`TsType::String`). Until the model's type was in HEAD this marker reported "no spelling
 //! yet" and a string parameter was refused as `Unannotatable`; Scott's word "Yes, spell all three" (2026-11-19) made
 //! the one-line change, with `number` and `boolean`. `concat` joins two strings with `+`; it takes a string only, so
-//! `'a' + 1`, which JavaScript would coerce, has no constructor.
+//! `'a' + 1`, which JavaScript would coerce, has no constructor. `includes` asks whether a string holds another; it
+//! takes a string only too, so `'a1'.includes(1)`, which JavaScript would coerce, has none either.
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
 //! - 2026-11-19T01:07:53Z @AI(PRD-875-EXT TW-11, record read, on Scott's word "Yes, spell all three"): `ts_type` is `Some(TsType::String)`, the model's type being in HEAD; the test pins the spelling (it pinned `None`, as its justification said it would until this wiring).
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-12-01T01:35:14Z @AI(PRD-875-EXT tour gap G1, on Scott's ruling "`Ex<TsString>::concat` (Recommended)"): `concat`, `left + right` on two strings, appended LAST; its tests, appended LAST.
+//! - 2026-12-01T18:08:01Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `includes`, `self.includes(search)` on two strings, appended LAST; the module doc names it; its tests, appended LAST.
 
 /// TypeScript's `string`.
 #[derive(Debug)]
@@ -41,6 +43,26 @@ impl<'s> crate::rust::ex::Ex<'s, TsString> {
         other.expr().clone(),
       ),
       [self.refs(), other.refs()].concat(),
+    )
+  }
+
+  /// `self.includes(search)`: whether `search` occurs in `self`, as a `boolean`.
+  ///
+  /// `search` is a string, so JavaScript never converts it: lib.es2015.core.d.ts takes a `string` there, and a number
+  /// or a `null` would be turned into its text first. An empty `search` occurs in every string. The receiver prints
+  /// grouped where a member access needs it, so a joined receiver is `('; ' + cookie).includes(…)`. The value reads
+  /// every declaration either operand reads, `self`'s first.
+  pub fn includes(
+    &self,
+    search: &crate::rust::ex::Ex<'s, TsString>,
+  ) -> crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean> {
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::method_call(
+        self.expr().clone(),
+        crate::domain::ts_module::member_name::MemberName::fixed("includes"),
+        std::vec![search.expr().clone()],
+      ),
+      [self.refs(), search.refs()].concat(),
     )
   }
 }
@@ -120,6 +142,82 @@ mod tests {
           ident: std::string::String::from("inner"),
         }),
         "left {left}"
+      );
+    }
+  }
+
+  #[test]
+  fn includes_prints_a_call_on_its_receiver_and_groups_a_joined_or_chosen_one()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `cookie.includes(&wanted)` prints `cookie.includes(wanted)`, the receiver before the dot and the search in
+    // the call; a joined receiver prints `('; ' + cookie).includes('; consent=yes')`, a chosen one
+    // `(true ? cookie : wanted).includes('=')`, and a literal one bare, `'abc'.includes('b')`.
+    // Justification: swapping the receiver and the search asks the other question; a member access binds tighter than
+    // `+` and `?:`, so without its parentheses `'; ' + cookie.includes(…)` would join a boolean to a string, and the
+    // printed program would ask something the builder never built.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let cookie = b.constant("cookie", &b.string("theme=dark; consent=yes"))?;
+        let wanted = b.constant("wanted", &b.string("consent=yes"))?;
+        b.constant("held", &cookie.includes(&wanted))?;
+        b.constant(
+          "consented",
+          &b.string("; ")
+            .concat(&cookie)
+            .includes(&b.string("; consent=yes")),
+        )?;
+        let yes = b.boolean(true);
+        b.constant(
+          "chosen",
+          &yes.choose(&*cookie, &*wanted).includes(&b.string("=")),
+        )?;
+        b.constant("literal", &b.string("abc").includes(&b.string("b")))?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    std::assert_eq!(
+      artifact.js(),
+      "(function () {\n  const cookie = 'theme=dark; consent=yes';\n  const wanted = 'consent=yes';\n  const held = cookie.includes(wanted);\n  const consented = ('; ' + cookie).includes('; consent=yes');\n  const chosen = (true ? cookie : wanted).includes('=');\n  const literal = 'abc'.includes('b');\n})();\n"
+    );
+    std::assert_eq!(artifact.ts(), artifact.js());
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_string_test_keeps_the_reads_of_its_receiver_and_its_search() {
+    // Test: a test built in an `if` body from that body's `inner`, kept and declared after the body closed, is
+    // `OutOfScope` naming `inner`, whether `inner` is the receiver or the search.
+    // Justification: the value prints both operands, so it carries each one's reads to every statement it reaches; a
+    // test that dropped one would let a statement outside the body print a name it cannot see.
+    for receiver in [true, false] {
+      let built = crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let mut kept = std::option::Option::None;
+          b.if_(&b.boolean(true), |inner| {
+            let read = inner.constant("inner", &inner.string("x"))?;
+            let plain = inner.string("y");
+            kept = std::option::Option::Some(if receiver {
+              read.includes(&plain)
+            } else {
+              plain.includes(&read)
+            });
+            std::result::Result::Ok(())
+          })?;
+          b.constant("held", &kept.expect("the body runs once"))?;
+          std::result::Result::Ok(())
+        },
+      );
+      std::assert_eq!(
+        built.err(),
+        std::option::Option::Some(crate::error::build_error::BuildError::OutOfScope {
+          ident: std::string::String::from("inner"),
+        }),
+        "receiver {receiver}"
       );
     }
   }

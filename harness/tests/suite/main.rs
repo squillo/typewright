@@ -25,6 +25,7 @@
 //! - 2026-11-28T21:07:28Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): include the object and class initialization vectors.
 //! - 2026-11-28T21:11:18Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Register the foreign script vectors.
 //! - 2026-12-01T01:52:03Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): `dom_aria` declared, appended LAST: the ARIA properties the host reflects, and the typed ARIA program run in Boa.
+//! - 2026-12-01T18:23:24Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `typed_conversions` declared, appended LAST: the typed `String()`, `Number()`, `Date.now()` and `includes` program run in Boa.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -60,3 +61,5 @@ mod object_literals;
 mod foreign_script;
 // G4: ARIA state, reflected as attributes, and the typed ARIA program.
 mod dom_aria;
+// G8: the typed `String()`, `Number()`, `Date.now()` and `includes` program.
+mod typed_conversions;

@@ -1,0 +1,21 @@
+error[E0277]: the trait bound `Nullable<TsNumber>: PlainText` is not satisfied
+  --> tests/ui/typed/string_of_a_nullable.rs:11:27
+   |
+11 |       let _ = b.string_of(&missing)?;
+   |                 --------- ^^^^^^^^ the trait `PlainText` is not implemented for `Nullable<TsNumber>`
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+help: the following other types implement trait `PlainText`
+  --> src/rust/plain_text.rs
+   |
+   | impl PlainText for crate::rust::ts_number::TsNumber {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `TsNumber`
+   |
+   | impl PlainText for crate::rust::ts_boolean::TsBoolean {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `TsBoolean`
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::string_of`
+  --> src/rust/block.rs
+   |
+   |   pub fn string_of<T: crate::rust::plain_text::PlainText>(
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::string_of`
