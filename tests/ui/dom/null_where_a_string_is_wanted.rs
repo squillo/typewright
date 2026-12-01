@@ -1,0 +1,22 @@
+//! Test: `null` is not an argument where a non-null `string` is wanted.
+//! Justification: `Element.id` is `string`, and TypeScript refuses `el.id = null` under `strictNullChecks`;
+//! `Block::null` is a `string | null`, which passes only where a `T | null` is wanted (`ariaPressed`), so the generated
+//! `set_id` has no impl for it.
+
+fn main() {
+  let _ = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      let root =
+        typewright::rust::dom::core::document::DocumentMembers::document_element(&*document)?;
+      let null = b.null::<typewright::rust::ts_string::TsString>();
+      typewright::rust::dom::core::element::ElementMembers::set_id(&root, b, &null)?;
+      std::result::Result::Ok(())
+    },
+  );
+}
+
+// Revision History
+// - 2026-12-01T01:58:11Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): NEW.

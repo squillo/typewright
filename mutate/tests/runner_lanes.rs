@@ -10,6 +10,7 @@
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): two tests, appended LAST, of a lane-A gate that reads the crate root (`TYPEWRIGHT_ROOT`): it is given a snapshot of exactly the dom-gen paths and no other gate's variable, and a run of it alone regenerates no corpus. No existing test changed.
 //! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
 //! - 2026-12-01T13:31:38Z @AI(PRD-875-EXT SPD-1 step R10, on Scott's rulings "Add the path and entry (Recommended)" and "Add it there too (Recommended)"): the dom-gen snapshot's spelled-out paths gain the TypeScript scanner excerpt, appended LAST, as `DOM_GEN_ROOT` does (fourteen with `Cargo.toml`); the snapshot the two tests count is 14 files, the rest of their assertions unchanged.
+//! - 2026-12-01T15:49:38Z @AI(PRD-875-EXT tour gap G4 take-in, on Scott's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the dom-gen snapshot's spelled-out paths gain the harness's reflected ARIA list, appended LAST (fifteen with `Cargo.toml`); the snapshot the two tests count is 15 files, the rest of their assertions unchanged.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -351,7 +352,7 @@ fn a_tool_failure_inside_a_gate_is_written_to_its_out_and_ends_it_refused() -> R
 /// The paths the dom-gen gate's snapshot holds below a checkout, all but `Cargo.toml` (each test writes its own), with
 /// the bytes a scratch repository gives them; spelled out here, not read from `dom_gen_root::DOM_GEN_ROOT`, so a path wrong
 /// there is seen.
-const CRATE_FILES: [(&str, &str); 13] = [
+const CRATE_FILES: [(&str, &str); 14] = [
   (".rustfmt.toml", "tab_spaces = 2\n"),
   ("dom-gen/areas.toml", "a"),
   ("dom-gen/exclusions.toml", "e"),
@@ -368,6 +369,7 @@ const CRATE_FILES: [(&str, &str); 13] = [
     "src/domain/js_literal/typescript_identifier_ranges.txt",
     "x",
   ),
+  ("harness/src/dom/aria_reflected.rs", "y"),
 ];
 
 /// A lane-A gate rooted at `fixture` that declares the crate-root variable, as the `dom-gen` gate does.
@@ -401,10 +403,10 @@ fn write_crate_root(repository: &std::path::Path, manifest: &str) -> Result<(), 
 #[test]
 fn a_gate_that_reads_the_crate_root_is_given_a_snapshot_of_its_paths_and_no_other_gates_variable()
 -> Result<(), Failure> {
-  // Test: the scratch repository's root is the tiny corpus generator and also holds the fourteen paths the dom-gen gate
+  // Test: the scratch repository's root is the tiny corpus generator and also holds the fifteen paths the dom-gen gate
   // reads, plus a `src/lib.rs` it does not. One run of a lane-A gate declaring the two corpus variables and one
   // declaring `TYPEWRIGHT_ROOT` (whose judge requires its root to hold those paths' bytes and not `src/lib.rs`, and
-  // `TYPEWRIGHT_CORPUS` to be unset) ends Ok and prints that the snapshot holds 14 files; `dom-gen-root` under the
+  // `TYPEWRIGHT_CORPUS` to be unset) ends Ok and prints that the snapshot holds 15 files; `dom-gen-root` under the
   // output directory holds `.rustfmt.toml`, and a file an earlier run left there is gone.
   // Justification: the dom-gen gate runs beside lane B only because it reads this snapshot and nothing live; and a
   // variable meant for another gate would enter its key by value, a path, so each gate is given exactly what it
@@ -432,7 +434,7 @@ fn a_gate_that_reads_the_crate_root_is_given_a_snapshot_of_its_paths_and_no_othe
   let (exit, lines) = run(&settings, &[corpus, ROOTED]);
   std::assert_eq!(exit, Exit::Ok, "{lines:#?}");
   std::assert!(
-    has(&lines, "crate: snapshot taken for dom-gen (14 files)"),
+    has(&lines, "crate: snapshot taken for dom-gen (15 files)"),
     "{lines:#?}"
   );
   std::assert_eq!(
@@ -446,7 +448,7 @@ fn a_gate_that_reads_the_crate_root_is_given_a_snapshot_of_its_paths_and_no_othe
 #[test]
 fn a_run_of_only_a_gate_that_reads_the_crate_root_takes_its_snapshot_and_regenerates_no_corpus()
 -> Result<(), Failure> {
-  // Test: with the fourteen paths in the scratch repository (its root `Cargo.toml` is not a package, so a corpus step
+  // Test: with the fifteen paths in the scratch repository (its root `Cargo.toml` is not a package, so a corpus step
   // would fail) and only the `TYPEWRIGHT_ROOT` gate given, the run ends Ok, prints the snapshot line, and prints no
   // `corpus:` line.
   // Justification: the corpus is a full run of the root crate's tests, which dom-gen no longer builds or reads; a
@@ -456,7 +458,7 @@ fn a_run_of_only_a_gate_that_reads_the_crate_root_takes_its_snapshot_and_regener
   let (exit, lines) = run(&settings, &[ROOTED]);
   std::assert_eq!(exit, Exit::Ok, "{lines:#?}");
   std::assert!(
-    has(&lines, "crate: snapshot taken for dom-gen (14 files)"),
+    has(&lines, "crate: snapshot taken for dom-gen (15 files)"),
     "{lines:#?}"
   );
   std::assert!(!has(&lines, "corpus:"), "{lines:#?}");

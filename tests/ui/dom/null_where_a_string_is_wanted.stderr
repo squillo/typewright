@@ -1,0 +1,27 @@
+error[E0277]: the trait bound `Nullable<TsString>: Assignable<TsString>` is not satisfied
+  --> tests/ui/dom/null_where_a_string_is_wanted.rs:15:78
+   |
+15 |       typewright::rust::dom::core::element::ElementMembers::set_id(&root, b, &null)?;
+   |       ------------------------------------------------------------           ^^^^^ the trait `Extends<TsString>` is not implemented for `Nullable<TsString>`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `Extends<P>`:
+             typewright::rust::dom::animation::animation_play_state::AnimationPlayState
+             typewright::rust::dom::animation::animation_replace_state::AnimationReplaceState
+             typewright::rust::dom::animation::scroll_axis::ScrollAxis
+             typewright::rust::dom::canvas::canvas_direction::CanvasDirection
+             typewright::rust::dom::canvas::canvas_fill_rule::CanvasFillRule
+             typewright::rust::dom::canvas::canvas_font_kerning::CanvasFontKerning
+             typewright::rust::dom::canvas::canvas_font_stretch::CanvasFontStretch
+             typewright::rust::dom::canvas::canvas_font_variant_caps::CanvasFontVariantCaps
+           and $N others
+   = note: required for `Nullable<TsString>` to implement `Assignable<TsString>`
+note: required by a bound in `typewright::rust::dom::prelude::ElementMembers::set_id`
+  --> src/rust/dom/core/element.rs
+   |
+   |   fn set_id<
+   |      ------ required by a bound in this associated function
+...
+   |     V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ElementMembers::set_id`

@@ -1105,3 +1105,7 @@ X1083-a-join-repeats-its-left-operand	src/rust/ts_string.rs	        other.expr()
 X1084-a-join-repeats-its-right-operand	src/rust/ts_string.rs	        self.expr().clone(),	        other.expr().clone(),	1	-
 X1085-a-join-drops-the-right-reads	src/rust/ts_string.rs	[self.refs(), other.refs()].concat()	self.refs().to_vec()	1	-
 X1086-a-join-drops-the-left-reads	src/rust/ts_string.rs	[self.refs(), other.refs()].concat()	other.refs().to_vec()	1	-
+# --- G4 ARIA state: `Block::null` prints `null`, the value a generated setter of a `T | null` property is given to remove it.
+ARI20-null-prints-undefined	src/rust/block.rs	crate::domain::ts_module::expr::Expr::null(),	crate::domain::ts_module::expr::Expr::undefined(),	1	-
+X1087-a-bare-null-constant-is-declared	src/rust/block.rs	        crate::domain::ts_module::literal::Literal::Null	        crate::domain::ts_module::literal::Literal::Undefined	1	-
+X1088-a-bare-null-constant-is-another-refusal	src/rust/block.rs	return std::result::Result::Err(crate::error::build_error::BuildError::NullConstant {	return std::result::Result::Err(crate::error::build_error::BuildError::Redeclared {	1	-

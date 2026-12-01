@@ -11,6 +11,7 @@
 //!
 //! Revision History
 //! - 2026-11-29T21:44:27Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): NEW.
+//! - 2026-12-01T15:28:18Z @AI(PRD-875-EXT tour gap G4 take-in, finding Q6 of the ARIA lane): `new` is compiled only with an area whose generated classes call it (animation, canvas, css, media, net, webaudio), so `dom-core` alone, as the harness's test build has it, leaves no dead code.
 
 /// The arguments of one constructor overload whose result is an `R`.
 pub struct CtorArgs<'s, R: crate::rust::ty::Ty> {
@@ -22,7 +23,15 @@ pub struct CtorArgs<'s, R: crate::rust::ty::Ty> {
 
 impl<'s, R: crate::rust::ty::Ty> CtorArgs<'s, R> {
   /// The arguments `operands`, in the order the constructor declares them, which read `refs`; only a generated
-  /// class marker's constructor functions call this.
+  /// class marker's constructor functions call this. It is compiled only with an area holding such a class.
+  #[cfg(any(
+    feature = "dom-animation",
+    feature = "dom-canvas",
+    feature = "dom-css",
+    feature = "dom-media",
+    feature = "dom-net",
+    feature = "dom-webaudio"
+  ))]
   pub(crate) fn new(
     operands: std::vec::Vec<crate::domain::ts_module::expr::Expr>,
     refs: &[crate::rust::decl_ref::DeclRef],

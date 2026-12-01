@@ -16,6 +16,7 @@
 //! - 2026-10-24T21:15:00Z @AI(PRD-875-EXT P1): the HTML sinks declared: `inner_html_set` and `inner_html_get`,
 //!   `outer_html_refuse`, `insert_adjacent_html`.
 //! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): `arg_string`, `define_accessor`, `define_method`, `hidden`, `illegal_constructor`, `install_interface` and `this_object` moved to `crate::bind`, and `test_world` to the crate root; the rest cites them there.
+//! - 2026-12-01T01:49:48Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): the ARIA reflection declared, appended LAST: `aria_reflected` (the `string | null` properties of `ARIAMixin`), `aria_attribute` (the attribute each reflects), `aria_getter` and `aria_setter`.
 
 pub mod add_event_listener;
 pub mod append_child;
@@ -110,3 +111,12 @@ pub mod unlink_node;
 pub mod write_attribute;
 pub mod write_children;
 pub mod write_class_tokens;
+
+// The `string | null` properties of lib.dom's `ARIAMixin`, which an element reflects as attributes.
+pub mod aria_reflected;
+// The attribute an ARIA property reflects, by ARIA's reflection rule.
+pub mod aria_attribute;
+// The getter of an ARIA property: the attribute's value, or `null`.
+pub mod aria_getter;
+// The setter of an ARIA property: a string sets the attribute, `null` removes it.
+pub mod aria_setter;

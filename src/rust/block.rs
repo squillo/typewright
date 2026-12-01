@@ -64,6 +64,8 @@
 //! - 2026-11-29T17:32:59Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Record a successful load in the current frame.
 //! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): keep a spellable inferred const type for QA.
 //! - 2026-11-29T21:45:53Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `construct`, appended LAST with `dom-core`: `new Class(operands)` from a class marker's checked constructor arguments, reading the class through `read_class` and checking the arguments' scopes; the E3 paragraph and the class reads name it; its tests, appended LAST in a `dom-webaudio` module.
+//! - 2026-12-01T13:35:33Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): `null`, appended LAST: the literal `null` as a `P | null`, which a generated setter of a `T | null` property takes (`toggle.ariaPressed = null;`).
+//! - 2026-12-01T15:27:26Z @AI(PRD-875-EXT tour gap G4, on Scott's ruling "constant refuses bare null (Recommended)"): `constant` refuses a bare `null` initializer with `BuildError::NullConstant`, before it declares anything; the test, appended LAST.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -624,6 +626,16 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     init: &crate::rust::ex::Ex<'s, T>,
   ) -> std::result::Result<crate::rust::var::Var<'s, T>, crate::error::build_error::BuildError> {
     self.scope.check(init.refs())?;
+    if std::matches!(
+      init.expr(),
+      crate::domain::ts_module::expr::Expr::Literal(
+        crate::domain::ts_module::literal::Literal::Null
+      )
+    ) {
+      return std::result::Result::Err(crate::error::build_error::BuildError::NullConstant {
+        ident: std::string::String::from(name.text()),
+      });
+    }
     let literal = match init.expr() {
       crate::domain::ts_module::expr::Expr::As { value, .. } => value.as_ref(),
       expr => expr,
@@ -1583,6 +1595,22 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::domain::ts_module::expr::Expr::construct(class, operands),
       refs,
     ))
+  }
+
+  /// `null`, as a `P | null` (`Nullable<P>`): the value that removes a nullable property. A generated setter of a
+  /// `string | null` property takes it (`toggle.ariaPressed = null;` removes `aria-pressed`), and nothing that wants
+  /// a non-null value does. `P` is named at the call (`null::<TsString>()`) where the argument does not fix it.
+  /// TypeScript accepts every comparison with `null`, so it compares as any `P | null` does. It is never a constant:
+  /// TypeScript would type that `const` as `null` alone, so a guard that narrowed it would leave the rest of its block
+  /// typed `never`; `constant` refuses it (`BuildError::NullConstant`, Scott's ruling "constant refuses bare null
+  /// (Recommended)").
+  pub fn null<P: crate::rust::non_null::NonNull>(
+    &self,
+  ) -> crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<P>> {
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::null(),
+      std::vec::Vec::new(),
+    )
   }
 }
 
@@ -3353,5 +3381,74 @@ mod tests {
         })
       );
     }
+  }
+
+  #[test]
+  fn a_null_literal_prints_null_and_is_a_nullable_of_the_named_type()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `Block::null::<TsString>()` is an `Ex<Nullable<TsString>>` and prints `null` in both projections:
+    // `null === 'a'`, kept as a boolean constant, is `const same = null === 'a';`, annotated `boolean` in the audit
+    // projection.
+    // Justification: `null` is the value a generated setter of a `T | null` property is given to remove it; a
+    // literal that printed anything else (`undefined`) would set the property to another value. TypeScript accepts
+    // a comparison of `null` with a string, so offering it on a `string | null` costs no diagnostic. A bare `null` is
+    // never a constant (`BuildError::NullConstant`), so it is shown here as an operand.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let null: crate::rust::ex::Ex<
+          '_,
+          crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
+        > = b.null::<crate::rust::ts_string::TsString>();
+        let text = b.string("a");
+        b.constant("same", &null.strict_eq_value(&text))?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    std::assert_eq!(
+      artifact.ts(),
+      "(function () {\n  const same = null === 'a';\n})();\n"
+    );
+    std::assert_eq!(artifact.js(), artifact.ts());
+    std::assert_eq!(
+      artifact.audit_ts(),
+      "(function () {\n  const same: boolean = null === 'a';\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_constant_refuses_a_bare_null_and_declares_nothing() {
+    // Test: `constant("gone", &b.null::<TsString>())` is `NullConstant` naming `gone`, the name stays free for a
+    // string constant declared after it, and the program prints only that one; a `null` given to a generated setter
+    // elsewhere is untouched by this check.
+    // Justification: TypeScript types `const gone = null;` as `null` alone, so a guard that narrowed it would type the
+    // rest of its block `never` and the printed program would fail the zero-diagnostic contract; the refusal must come
+    // before the declaration, or the name would be taken by a constant that was never printed.
+    let mut refused = std::option::Option::None;
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        refused = b
+          .constant("gone", &b.null::<crate::rust::ts_string::TsString>())
+          .err();
+        b.constant("gone", &b.string("kept"))?;
+        std::result::Result::Ok(())
+      },
+    )
+    .expect("the program builds once the null is refused");
+    std::assert_eq!(
+      refused,
+      std::option::Option::Some(crate::error::build_error::BuildError::NullConstant {
+        ident: std::string::String::from("gone"),
+      })
+    );
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).js(),
+      "(function () {\n  const gone = 'kept';\n})();\n"
+    );
   }
 }

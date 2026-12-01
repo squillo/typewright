@@ -1,5 +1,5 @@
-# mutants-attributes.tsv: the mutation gate list for ELEMENT ATTRIBUTES in the Boa harness (classList, className, id, removeAttribute, hasAttribute, getElementById). See mutate.sh.
-# Judged by the harness's own tests (harness/tests/suite/dom_attributes.rs and the unit tests of the token parser), run in harness/:
+# mutants-attributes.tsv: the mutation gate list for ELEMENT ATTRIBUTES in the Boa harness (classList, className, id, the ARIA properties, removeAttribute, hasAttribute, getElementById). See mutate.sh.
+# Judged by the harness's own tests (harness/tests/suite/dom_attributes.rs, harness/tests/suite/dom_aria.rs and the unit tests of the token parser and of aria_attribute), run in harness/:
 #   bash scripts/mutate.sh scripts/mutants-attributes.tsv harness
 A01-whitespace-includes-the-vertical-tab-and-no-break-space	harness/src/dom/parse_tokens.rs	.split(|character: char| character.is_ascii_whitespace())	.split(|character: char| character.is_whitespace())	1	-
 A02-empty-tokens-are-kept	harness/src/dom/parse_tokens.rs	.filter(|token| !token.is_empty())	.filter(|_token| true)	1	-
@@ -40,3 +40,23 @@ A36-get-element-by-id-matches-the-empty-id	harness/src/dom/get_element_by_id.rs	
 A37-get-element-by-id-finds-the-elements-that-do-not-match	harness/src/dom/get_element_by_id.rs	if found.as_deref() == std::option::Option::Some(id.as_str()) {	if found.as_deref() != std::option::Option::Some(id.as_str()) {	1	-
 A38-a-token-list-is-a-node	harness/src/dom/interfaces.rs	("DOMTokenList", std::option::Option::None),	("DOMTokenList", std::option::Option::Some("Node")),	1	-
 A39-the-list-brand-slot-is-misnamed	harness/src/dom/make_class_list.rs	"__element",	"__elementX",	1	-
+# --- G4 ARIA state: the `string | null` properties of `ARIAMixin` reflect `aria-` plus the rest of the name in lower case (`role` reflects `role`), read the attribute or `null`, store a string, and remove the attribute for `null` and `undefined`.
+ARI01-aria-attribute-loses-its-hyphen	harness/src/dom/aria_attribute.rs	std::format!("aria-{}", rest.to_ascii_lowercase())	std::format!("aria{}", rest.to_ascii_lowercase())	1	-
+ARI02-aria-attribute-keeps-camel-case	harness/src/dom/aria_attribute.rs	std::format!("aria-{}", rest.to_ascii_lowercase())	std::format!("aria-{}", rest)	1	-
+ARI03-role-reflects-aria-role	harness/src/dom/aria_attribute.rs	std::option::Option::None => std::string::String::from(property),	std::option::Option::None => std::format!("aria-{property}"),	1	-
+ARI04-no-property-matches-the-aria-prefix	harness/src/dom/aria_attribute.rs	property.strip_prefix("aria")	property.strip_prefix("aria-")	1	-
+ARI05-a-property-name-is-misspelled	harness/src/dom/aria_reflected.rs	"ariaColIndexText",	"ariaColIndextext",	1	-
+ARI06-role-is-bound-under-another-name	harness/src/dom/aria_reflected.rs	"role",	"ariaRole",	1	-
+ARI07-an-absent-aria-attribute-reads-undefined	harness/src/dom/aria_getter.rs	std::option::Option::None => boa_engine::JsValue::null(),	std::option::Option::None => boa_engine::JsValue::undefined(),	1	-
+ARI08-a-present-aria-attribute-reads-empty	harness/src/dom/aria_getter.rs	boa_engine::JsValue::from(boa_engine::JsString::from(text.as_str()))	boa_engine::JsValue::from(boa_engine::JsString::from(""))	1	-
+ARI09-the-getter-reads-the-property-name	harness/src/dom/aria_getter.rs	read_attribute(&element, &attribute, property, context)?	read_attribute(&element, property, property, context)?	1	-
+ARI10-every-getter-reads-the-first-row	harness/src/dom/aria_getter.rs	crate::dom::aria_reflected::ARIA_REFLECTED[*index]	crate::dom::aria_reflected::ARIA_REFLECTED[0]	1	-
+ARI11-undefined-is-stored-as-text	harness/src/dom/aria_setter.rs	if value.is_null() || value.is_undefined() {	if value.is_null() {	1	-
+ARI12-null-is-stored-as-text	harness/src/dom/aria_setter.rs	if value.is_null() || value.is_undefined() {	if value.is_undefined() {	1	-
+ARI13-null-removes-nothing	harness/src/dom/aria_setter.rs	.delete_property_or_throw(boa_engine::JsString::from(attribute.as_str()), context)?;	.get(boa_engine::JsString::from(attribute.as_str()), context)?;	1	-
+ARI14-the-setter-writes-the-property-name	harness/src/dom/aria_setter.rs	&element, &attribute, &text, property, context,	&element, property, &text, property, context,	1	-
+ARI15-the-value-is-not-converted	harness/src/dom/aria_setter.rs	let text = value.to_string(context)?.to_std_string_escaped();	let text = std::string::String::from("x");	1	-
+ARI16-every-setter-writes-the-first-row	harness/src/dom/aria_setter.rs	crate::dom::aria_reflected::ARIA_REFLECTED[*index]	crate::dom::aria_reflected::ARIA_REFLECTED[0]	1	-
+ARI17-the-aria-properties-are-read-only	harness/src/dom/install_accessors.rs	std::option::Option::Some(crate::dom::aria_setter::aria_setter(index)),	std::option::Option::None,	1	-
+ARI18-every-aria-accessor-reads-the-first-row	harness/src/dom/install_accessors.rs	crate::dom::aria_getter::aria_getter(index),	crate::dom::aria_getter::aria_getter(0),	1	-
+ARI19-the-first-aria-property-is-not-installed	harness/src/dom/install_accessors.rs	.enumerate()	.enumerate().skip(1)	2	-

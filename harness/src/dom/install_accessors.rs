@@ -2,13 +2,15 @@
 //!
 //! `classList` (read-only here: a browser forwards an assignment to `classList.value`, which this host does
 //! not bind), one read/write accessor per row of `REFLECTED`, and the HTML sinks: `innerHTML` (a setter that
-//! records, a getter that refuses) and `outerHTML` (both refuse: no shipped seam uses it). They are
-//! accessors on the prototype, as in a browser, so an element carries no copy of any of them.
+//! records, a getter that refuses) and `outerHTML` (both refuse: no shipped seam uses it), and one read/write
+//! accessor per row of `ARIA_REFLECTED` (`ariaPressed`, `ariaExpanded`, ..., `role`). They are accessors on the
+//! prototype, as in a browser, so an element carries no copy of any of them.
 //!
 //! Revision History
 //! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T21:10:00Z @AI(PRD-875-EXT P1): `innerHTML` and `outerHTML`, the HTML sinks.
 //! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-01T01:49:43Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): one accessor per `string | null` property of `ARIAMixin` (`ARIA_REFLECTED`), installed LAST.
 
 /// Installs the element accessors.
 pub fn install_accessors(context: &mut boa_engine::Context) -> boa_engine::JsResult<()> {
@@ -44,6 +46,18 @@ pub fn install_accessors(context: &mut boa_engine::Context) -> boa_engine::JsRes
       property,
       crate::dom::reflected_getter::reflected_getter(index),
       std::option::Option::Some(crate::dom::reflected_setter::reflected_setter(index)),
+      context,
+    )?;
+  }
+  for (index, property) in crate::dom::aria_reflected::ARIA_REFLECTED
+    .iter()
+    .enumerate()
+  {
+    crate::bind::define_accessor::define_accessor(
+      &element,
+      property,
+      crate::dom::aria_getter::aria_getter(index),
+      std::option::Option::Some(crate::dom::aria_setter::aria_setter(index)),
       context,
     )?;
   }

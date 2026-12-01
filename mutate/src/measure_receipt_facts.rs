@@ -24,6 +24,7 @@
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): a gate that reads `TYPEWRIGHT_ROOT` is measured on the receipt's own snapshot of `DOM_GEN_ROOT`'s paths (its content hash equals the runner's), each gate gets only the variables it declares, and a failed snapshot is a `Measure` problem naming the gate that reads it; a test, appended LAST.
 //! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
 //! - 2026-12-01T04:14:25Z @AI(PRD-875-EXT SPD-1 step R10, on Scott's ruling "Add the path and entry (Recommended)"): the dom-gen data's spelled-out paths gain the scanner excerpt, appended LAST (fourteen), as `DOM_GEN_ROOT` does; the test's assertions are unchanged.
+//! - 2026-12-01T15:49:38Z @AI(PRD-875-EXT tour gap G4 take-in, on Scott's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the dom-gen data's spelled-out paths gain the harness's reflected ARIA list, appended LAST (fifteen), as `DOM_GEN_ROOT` does; the test's assertions are unchanged.
 
 /// The directory below the repository that holds the mutant lists.
 const SCRIPTS: &str = "scripts";
@@ -493,7 +494,7 @@ mod tests {
 
   /// The paths the dom-gen gate's data holds below a checkout, with the bytes a scratch repository gives them; spelled
   /// out here, not read from `dom_gen_root::DOM_GEN_ROOT`, so a path wrong there is seen.
-  const CRATE_FILES: [(&str, &str); 14] = [
+  const CRATE_FILES: [(&str, &str); 15] = [
     (".rustfmt.toml", "tab_spaces = 2\n"),
     ("Cargo.toml", "[package]\n"),
     ("dom-gen/areas.toml", "a"),
@@ -511,13 +512,14 @@ mod tests {
       "src/domain/js_literal/typescript_identifier_ranges.txt",
       "x",
     ),
+    ("harness/src/dom/aria_reflected.rs", "y"),
   ];
 
   #[test]
   fn a_gate_that_reads_the_crate_root_is_measured_on_a_snapshot_of_its_paths_alone() {
-    // Test: in a scratch repository holding the fourteen paths the dom-gen gate reads, plus a `src/lib.rs` it does not,
+    // Test: in a scratch repository holding the fifteen paths the dom-gen gate reads, plus a `src/lib.rs` it does not,
     // a gate declaring `TYPEWRIGHT_ROOT` has the base `measure_gate` gives it with the variable pointing at a directory
-    // built here holding the fourteen alone; rewriting `src/lib.rs` leaves that base, editing `.rustfmt.toml` moves it;
+    // built here holding the fifteen alone; rewriting `src/lib.rs` leaves that base, editing `.rustfmt.toml` moves it;
     // a gate declaring the two corpus variables, measured beside it, has the base it has with the corpora alone; and
     // with `dom-gen/keys.toml` gone the result is `Measure` naming the gate that reads the crate root.
     // Justification: the runner keys the dom-gen gate on its private snapshot, and the receipt must give the same base

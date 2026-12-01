@@ -13,6 +13,7 @@
 //! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the hand sources and the core's HTML-sink names (the security landing's test) are read from `crate_root::crate_root()`; no expected value changed.
 //! - 2026-11-29T18:17:35Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): pin destination exclusions independently of other unmapped parameters.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): check the ten hand element facts.
+//! - 2026-12-01T15:49:21Z @AI(PRD-875-EXT tour gap G4 take-in, on Scott's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the harness's reflected ARIA list (`harness/src/dom/aria_reflected.rs`, read through `crate_root`) is exactly lib.dom's `ARIAMixin` `string | null` properties in order; the test, appended LAST.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -465,4 +466,75 @@ fn the_url_destinations_stay_excluded_when_their_parameter_maps()
     );
   }
   std::result::Result::Ok(())
+}
+
+#[test]
+fn the_harness_reflects_exactly_the_string_or_null_properties_of_aria_mixin() {
+  // Test: the names `ARIA_REFLECTED` lists in `harness/src/dom/aria_reflected.rs` are, in order, the properties of
+  // lib.dom's `ARIAMixin` typed `string | null` (43 `aria*` names and `role`); the list with `ariaBusy` dropped, and
+  // with `ariaActiveDescendantElement` (typed `Element | null`) added, each disagree.
+  // Justification: the harness reflects each listed name as its content attribute, so a TypeScript upgrade that adds
+  // an ARIA string property must fail here by name rather than leave a generated setter the host does not reflect, and
+  // an element-reference property must never be reflected as text. The two breaks are made in memory.
+  let harness = match std::fs::read_to_string(
+    typewright_dom_gen::crate_root::crate_root().join("harness/src/dom/aria_reflected.rs"),
+  ) {
+    std::result::Result::Ok(text) => text,
+    std::result::Result::Err(error) => std::panic!("aria_reflected.rs: {error}"),
+  };
+  let listed = |text: &str| -> std::vec::Vec<std::string::String> {
+    text
+      .split_once("pub const ARIA_REFLECTED")
+      .and_then(|(_, rest)| rest.split_once("= ["))
+      .and_then(|(_, rest)| rest.split_once("];"))
+      .map(|(body, _)| {
+        body
+          .split(',')
+          .map(str::trim)
+          .filter(|item| !item.is_empty())
+          .map(|item| item.trim_matches('"').to_string())
+          .collect()
+      })
+      .unwrap_or_default()
+  };
+  let dom = lib_dom("lib.dom.d.ts");
+  let string_or_null = typewright_dom_gen::lib_type::LibType::Union(std::vec![
+    typewright_dom_gen::lib_type::LibType::Keyword(typewright_dom_gen::keyword::Keyword::String),
+    typewright_dom_gen::lib_type::LibType::Keyword(typewright_dom_gen::keyword::Keyword::Null),
+  ]);
+  let expected: std::vec::Vec<std::string::String> = dom
+    .interfaces
+    .get("ARIAMixin")
+    .map(|mixin| {
+      mixin
+        .members
+        .iter()
+        .filter_map(|member| match (&member.key, &member.kind) {
+          (
+            typewright_dom_gen::member_key::MemberKey::Name(name),
+            typewright_dom_gen::member_kind::MemberKind::WritableProperty {
+              ty,
+              optional: false,
+            },
+          ) if *ty == string_or_null => std::option::Option::Some(name.clone()),
+          _ => std::option::Option::None,
+        })
+        .collect()
+    })
+    .unwrap_or_default();
+  std::assert_eq!(expected.len(), 44, "{expected:?}");
+  std::assert_eq!(
+    expected.last().map(std::string::String::as_str),
+    std::option::Option::Some("role")
+  );
+  std::assert_eq!(listed(&harness), expected);
+  let dropped = harness.replace("  \"ariaBusy\",\n", "");
+  std::assert_ne!(dropped, harness);
+  std::assert_ne!(listed(&dropped), expected);
+  let added = harness.replace(
+    "  \"ariaAtomic\",\n",
+    "  \"ariaActiveDescendantElement\",\n  \"ariaAtomic\",\n",
+  );
+  std::assert_ne!(added, harness);
+  std::assert_ne!(listed(&added), expected);
 }

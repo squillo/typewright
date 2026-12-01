@@ -14,6 +14,7 @@
 //! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's ruling "Typed key, no guard"): `UnknownKey` (a key asked of a keyed record that was not declared with it), appended LAST; the message test names it.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): `InvalidScriptIntegrity`, appended last.
+//! - 2026-12-01T15:27:26Z @AI(PRD-875-EXT tour gap G4, on Scott's ruling "constant refuses bare null (Recommended)"): `NullConstant`, appended last; its message test, appended LAST.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -97,6 +98,16 @@ pub enum BuildError {
   /// A script's integrity constant failed the digest check (`ScriptUrl::INTEGRITY`). Appended last.
   #[error("a script's integrity digest needs `sha384-` and the base64 of exactly 48 bytes")]
   InvalidScriptIntegrity,
+  /// A constant was given a bare `null`. TypeScript types such a constant `null` alone, so a guard that narrowed it
+  /// would leave the rest of its block typed `never`. Appended last.
+  #[error(
+    "the constant {ident:?} would hold a bare `null`, which TypeScript types as `null` alone; pass `null` where a \
+     `T | null` is wanted instead"
+  )]
+  NullConstant {
+    /// The name the block asked to declare.
+    ident: std::string::String,
+  },
 }
 
 #[cfg(test)]
@@ -145,5 +156,17 @@ mod tests {
     ] {
       std::assert!(refusal.to_string().contains("\"film\""), "{refusal}");
     }
+  }
+
+  #[test]
+  fn a_bare_null_constant_names_its_candidate() {
+    // Test: the refusal of a bare `null` constant quotes the name and says what to do instead.
+    // Justification: the caller has to move the `null` to where a `T | null` is wanted, so the message must say so.
+    let refusal = super::BuildError::NullConstant {
+      ident: std::string::String::from("film"),
+    };
+    let message = refusal.to_string();
+    std::assert!(message.contains("\"film\""), "{message}");
+    std::assert!(message.contains("`T | null`"), "{message}");
   }
 }
