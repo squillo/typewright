@@ -51,6 +51,8 @@
 //! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): every pair built through the typed layer is written by `corpus_typed::emit_typed` and passes it to the audited writer, so it carries the `.layer` label; four tests, last, pin the label, the writer's refusal of an unlabelled typed-layer program, the removal of a stale label and an environment-labelled pair's two labels. No existing expected value changes.
 //! - 2026-11-30T18:24:32Z @AI(PRD-875-EXT tour gap G2, on Scott's ruling "`Ex<TsBoolean>::choose` (Recommended)"): a chosen value pinned in both projections and the audit projection, written to the corpus as a typed-layer stem; the test, appended LAST.
 //! - 2026-11-30T18:30:56Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): `corpus::emit` refuses a typed-layer program with no constant, and `corpus_typed::emit_typed` refuses a model-layer program, each writing nothing; the two tests, appended LAST.
+//! - 2026-12-01T01:40:55Z @AI(PRD-875-EXT SPD-1 step R10, the release gate's printer finding X1053): `corpus::emit` refuses a model-layer program whose body was copied from a typed-layer program declaring a constant, by its audit check (the provenance flag marks only what `Script` built); the test, appended LAST.
+//! - 2026-12-01T01:42:14Z @AI(PRD-875-EXT tour gap G1, on Scott's ruling "`Ex<TsString>::concat` (Recommended)"): a greeting joined from two strings, pinned in both projections and the audit projection, written to the corpus as a typed-layer stem; the test, appended LAST.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -1797,5 +1799,95 @@ fn the_labelled_writer_refuses_a_model_layer_program_and_writes_nothing()
     let path = crate::corpus::directory().join(["model_labelled.classic.", extension].concat());
     std::assert!(!path.exists(), "{}", path.display());
   }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_unlabelled_writer_refuses_a_model_layer_program_holding_a_typed_layer_constant()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a model-layer program (`TsModule::iife`) whose body is the body of a typed-layer program declaring a
+  // constant carries no provenance flag, and `corpus::emit` refuses it as invalid input, saying it holds a constant the
+  // typed layer declared; no file of its name is on disk.
+  // Justification: the flag marks only a module `Script` built, so typed statements copied into a hand-built module
+  // reach the writer unflagged; the audit check (its audit projection differs from its TypeScript) must still refuse
+  // them, or a typed-layer constant would enter the corpus without the label its verdict selects by.
+  let typed = script_of(|block| {
+    block.constant("copied", &block.number(1.0))?;
+    Ok(())
+  })?;
+  let model = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    typed.body().to_vec(),
+  );
+  std::assert!(!model.from_typed_layer());
+  let extensions = [
+    "ts",
+    "js",
+    "audit.ts",
+    "digest",
+    "shipped",
+    "environment",
+    "layer",
+  ];
+  for extension in extensions {
+    let path =
+      crate::corpus::directory().join(["model_copied_constant.classic.", extension].concat());
+    if path.exists() {
+      std::fs::remove_file(path)?;
+    }
+  }
+  let refused = crate::corpus::emit("model_copied_constant", &model)
+    .err()
+    .ok_or("a model-layer program holding a typed-layer constant was written without its label")?;
+  std::assert_eq!(refused.kind(), std::io::ErrorKind::InvalidInput);
+  std::assert!(
+    refused
+      .to_string()
+      .contains("holds a constant the typed layer declared"),
+    "{refused}"
+  );
+  for extension in extensions {
+    let path =
+      crate::corpus::directory().join(["model_copied_constant.classic.", extension].concat());
+    std::assert!(!path.exists(), "{}", path.display());
+  }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_joined_string_prints_a_plus_in_both_projections_and_the_corpus()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a greeting joined from a literal and a declared visitor, and a line joined from three strings, print `+` in
+  // both projections, the audit projection types each as `string`, and the pair is a typed-layer corpus stem.
+  // Justification: the oracle digests the printed join against the model's tree and the pinned compiler checks the
+  // audit projection, so a join is shown to print the strings in the order the builder gave, typed `string`.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let visitor = b.constant("visitor", &b.string("Ada"))?;
+      let greeting = b.constant("greeting", &b.string("Hello, ").concat(&visitor))?;
+      b.constant("line", &greeting.concat(&b.string("! ")).concat(&visitor))?;
+      std::result::Result::Ok(())
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const visitor = 'Ada';\n  const greeting = 'Hello, ' + visitor;\n  const line = greeting + '! ' + visitor;\n})();\n"
+  );
+  std::assert_eq!(artifact.js(), artifact.ts());
+  let audit = artifact.audit_ts();
+  for line in [
+    "  const greeting: string = 'Hello, ' + visitor;\n",
+    "  const line: string = greeting + '! ' + visitor;\n",
+  ] {
+    std::assert!(
+      audit.contains(line),
+      "the audit projection lacks {line:?}:\n{audit}"
+    );
+  }
+  crate::corpus_typed::emit_typed("typed_concat", &module)?;
   std::result::Result::Ok(())
 }

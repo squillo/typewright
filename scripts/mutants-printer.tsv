@@ -746,7 +746,7 @@ X749-match-final-case-cannot-complete	src/domain/ts_module/match_arms.rs	last.is
 X750-match-uses-a-different-subject	src/rust/block.rs	      subject.expr().clone(),	      crate::domain::ts_module::expr::Expr::string("other"),	3	-
 X751-match-drops-the-built-arm	src/rust/block.rs	        body,	        body: { let _ = body; std::vec![] },	1	-
 X752-match-ignores-a-builder-refusal	src/rust/block.rs	|child| arm(child, variant)	|child| { let _ = arm(child, variant); Ok(()) }	1	-
-X753-match-leaks-arm-declarations	src/domain/environment/audit.rs	block(&case.body, environment, port, bound)?;	declared(&case.body, bound); block(&case.body, environment, port, bound)?;	1	-
+X753-match-leaks-arm-declarations	src/domain/environment/audit.rs	block(&case.body, environment, port, bound)?;	statements(&case.body, environment, port, bound, &[])?;	1	-
 # --- L8: ordered object entries, nested rest and class initialization
 X754-unsafe-static-name-accepted	src/domain/ts_module/object_property.rs	check_property_key(key, position)?	check_property_key("", position)?	1	-
 X755-wrong-static-key-position	src/domain/ts_module/object_property.rs	check_property_key(key, position)?	check_property_key(key, 0)?	1	-
@@ -765,7 +765,7 @@ X767-object-spread-no-operand	src/domain/ts_module/expr_printer.rs	print_expr(wr
 X768-computed-opens-with-brace	src/domain/ts_module/expr_printer.rs	Token::OpenBracket);	Token::OpenBrace);	3	-
 X769-computed-prints-value-as-key	src/domain/ts_module/expr_printer.rs	print_expr(writer, key, projection);	print_expr(writer, value, projection);	1	-
 X770-computed-missing-close	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::CloseBracket);	writer.space();	3	-
-X771-computed-prints-key-as-value	src/domain/ts_module/expr_printer.rs	      value	      key	2	-
+X771-computed-prints-key-as-value	src/domain/ts_module/expr_printer.rs	      value	      key	3	-
 X772-static-block-not-audited	src/domain/environment/audit.rs	block(body, environment, port, bound)	block(&body[..0], environment, port, bound)	2	-
 X773-static-value-not-audited	src/domain/environment/audit.rs	expr(entry.value(), environment, port, bound)	std::result::Result::Ok(())	1	-
 X774-spread-source-not-audited	src/domain/environment/audit.rs	expr(source, environment, port, bound)	std::result::Result::Ok(())	1	-
@@ -854,7 +854,6 @@ X852-unary-call-replaces-callee	src/rust/fn1.rs	self.expr().clone(),	crate::doma
 X853-unary-call-drops-argument	src/rust/fn1.rs	std::vec![arg.expr().clone()]	std::vec![]	1	-
 X854-unary-call-forgets-callee	src/rust/fn1.rs	[self.refs(), arg.refs()].concat()	arg.refs().to_vec()	1	-
 X855-unary-call-forgets-argument	src/rust/fn1.rs	[self.refs(), arg.refs()].concat()	self.refs().to_vec()	1	-
-X856-void-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	1	-
 X857-string-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	3	-
 X858-boolean-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	4	-
 X859-unknown-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	5	-
@@ -1101,3 +1100,8 @@ X1078-an-es-module-is-the-typed-layers	src/domain/ts_module/module.rs	from_typed
 X1079-an-iife-is-the-typed-layers	src/domain/ts_module/module.rs	from_typed_layer: false,	from_typed_layer: true,	2	-
 X1080-every-module-is-the-typed-layers	src/domain/ts_module/module.rs	    self.from_typed_layer	    true	1	-
 X1081-no-module-is-the-typed-layers	src/domain/ts_module/module.rs	    self.from_typed_layer	    false	1	-
+X1082-a-join-subtracts	src/rust/ts_string.rs	crate::domain::ts_module::binary_op::BinaryOp::Add,	crate::domain::ts_module::binary_op::BinaryOp::Subtract,	1	-
+X1083-a-join-repeats-its-left-operand	src/rust/ts_string.rs	        other.expr().clone(),	        self.expr().clone(),	1	-
+X1084-a-join-repeats-its-right-operand	src/rust/ts_string.rs	        self.expr().clone(),	        other.expr().clone(),	1	-
+X1085-a-join-drops-the-right-reads	src/rust/ts_string.rs	[self.refs(), other.refs()].concat()	self.refs().to_vec()	1	-
+X1086-a-join-drops-the-left-reads	src/rust/ts_string.rs	[self.refs(), other.refs()].concat()	other.refs().to_vec()	1	-

@@ -82,6 +82,7 @@
 //! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): print spread operands and bracketed keys in entry order.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
+//! - 2026-12-01T01:40:55Z @AI(PRD-875-EXT SPD-1 step R10, the release gate's printer finding X535): a test, appended LAST, pins a marked LEFT operand beside `??`, the one place `mixes_coalesce` alone adds the parentheses (a right operand at the same level is grouped by precedence anyway, so the crossing-mark test's right-hand case could not see the mark).
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -2552,5 +2553,30 @@ mod tests {
     pins(&curried, "() => () => 1", "() => () => 1");
     let called = crate::domain::ts_module::expr::Expr::call(one, std::vec![]);
     pins(&called, "(() => 1)()", "(() => 1)()");
+  }
+
+  #[test]
+  fn a_marked_left_operand_beside_coalesce_is_grouped_as_its_unmarked_twin() {
+    // Test: `(a || b) ?? c`, `(a && b) ?? c` and `(a ?? b) || c` print with their left operand grouped in both
+    // projections, its value marked for a crossing or not.
+    // Justification: a left operand at its operator's own level is grouped only because `??` may not stand bare
+    // beside `&&` or `||`; a check that saw the mark instead of its value would print `a || b ?? c`, a SyntaxError.
+    type Expr = crate::domain::ts_module::expr::Expr;
+    type Op = crate::domain::ts_module::binary_op::BinaryOp;
+    /// A read of `text`.
+    fn read(text: &str) -> Expr {
+      Expr::ident(crate::domain::js_literal::js_ident::JsIdent::new(text).expect("a fixture name"))
+    }
+    let page = crate::domain::environment::target_environment::Environment::Page;
+    for (inner, outer, spelled) in [
+      (Op::Or, Op::Coalesce, "(a || b) ?? c"),
+      (Op::And, Op::Coalesce, "(a && b) ?? c"),
+      (Op::Coalesce, Op::Or, "(a ?? b) || c"),
+    ] {
+      let unmarked = Expr::binary(inner, read("a"), read("b"));
+      for left in [unmarked.clone(), Expr::crossing(page, unmarked)] {
+        pins(&Expr::binary(outer, left, read("c")), spelled, spelled);
+      }
+    }
   }
 }
