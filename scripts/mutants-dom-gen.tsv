@@ -456,12 +456,12 @@ DG446-an-empty-word-is-a-name	dom-gen/src/read_area_table.rs	!word.is_empty() &&
 DG447-a-digit-or-capital-is-a-name	dom-gen/src/read_area_table.rs	byte.is_ascii_lowercase()	byte.is_ascii_alphanumeric()	1	-
 DG448-a-malformed-name-is-read	dom-gen/src/read_area_table.rs	if !well_formed {	if false {	1	-
 DG449-an-area-may-be-all	dom-gen/src/read_area_table.rs	if area.name == "all" {	if false {	1	-
-DG450-a-repeated-area-is-read	dom-gen/src/read_area_table.rs	if !seen.insert(area.name.as_str()) {	if false {	1	-
+DG450-a-repeated-area-is-read	dom-gen/src/read_area_table.rs	if !seen.insert(area.name.as_str()) {	if !seen.insert(area.name.as_str()) && false {	1	-
 DG451-a-listed-non-marker-is-placed	dom-gen/src/assign_areas.rs	if !markers.contains(name) {	if false {	1	-
 DG452-a-name-listed-twice-is-placed	dom-gen/src/assign_areas.rs	if placed.insert(name.clone(), area.name.clone()).is_some() {	if false {	1	-
 DG453-a-prefix-matches-inside-a-name	dom-gen/src/assign_areas.rs	|name, prefix| name.starts_with(prefix),	|name, prefix| name.contains(prefix),	1	-
 DG454-a-root-matches-any-other-ancestor	dom-gen/src/assign_areas.rs	.any(|ancestor| ancestor == root)	.any(|ancestor| ancestor != root)	1	-
-DG455-no-word-is-recorded-as-used	dom-gen/src/assign_areas.rs	used.insert((index, word.as_str()));	let _ = (index, word);	1	-
+DG455-no-word-is-recorded-as-used	dom-gen/src/assign_areas.rs	used.insert((index, word.as_str()));	used.insert((index, word.as_str())); used.clear();	1	-
 DG456-a-stale-word-is-never-found	dom-gen/src/assign_areas.rs	.find(|word| !used.contains(&(index, word.as_str())))	.find(|_| false)	1	-
 DG457-a-placed-name-is-placed-again	dom-gen/src/assign_areas.rs	if placed.contains_key(name) {	if false {	1	-
 DG458-a-hand-subtype-is-unplaced	dom-gen/src/assign_areas.rs	if hand.contains(other) {	if false {	1	-
@@ -880,9 +880,9 @@ DG919-a-promise-member-is-earlier	dom-gen/src/generated_member.rs	self.before_pr
 DG920-an-owners-trait-before-promises-holds-every-member	dom-gen/src/member_files.rs	crate::generated_member::GeneratedMember::before_promise,	|_| true,	1	-
 DG921-a-promise-member-settles-a-name-before-promises	dom-gen/src/member_files.rs	crate::generated_member::GeneratedMember::before_promise,	|_| true,	2	-
 DG922-a-dictionarys-items-before-promises-lack-its-builder	dom-gen/src/member_files.rs	.push_str(&builder);	.push_str("");	3	-
-DG923-a-marker-files-optional-line-reads-its-promises	dom-gen/src/area_files.rs	+ crate::trailing_line::trailing_line(&prior)	+ crate::trailing_line::trailing_line(&items)	1	-
+DG923-a-marker-files-optional-line-reads-its-promises	dom-gen/src/area_files.rs	+ crate::trailing_line::trailing_line(&prior)	+ crate::trailing_line::trailing_line(&whole)	1	-
 DG924-an-area-modules-optional-line-reads-its-promises	dom-gen/src/area_files.rs	+ crate::trailing_line::trailing_line(eponym_prior)	+ crate::trailing_line::trailing_line(eponym_items)	1	-
-DG925-a-marker-files-index-line-reads-its-promises	dom-gen/src/area_files.rs	+ crate::index_line::index_line(&prior)	+ crate::index_line::index_line(&items)	1	-
+DG925-a-marker-files-index-line-reads-its-promises	dom-gen/src/area_files.rs	+ crate::index_line::index_line(&prior)	+ crate::index_line::index_line(&whole)	1	-
 DG926-an-area-modules-index-line-reads-its-promises	dom-gen/src/area_files.rs	+ crate::index_line::index_line(eponym_prior)	+ crate::index_line::index_line(eponym_items)	1	-
 DG927-a-hand-members-files-optional-line-reads-its-promises	dom-gen/src/member_files.rs	+ crate::trailing_line::trailing_line(&prior)	+ crate::trailing_line::trailing_line(&items)	1	-
 DG767-a-lowercase-first-letter-is-camel	dom-gen/src/read_key_ledger.rs	.is_some_and(|first| first.is_ascii_uppercase())	.is_some_and(|first| first.is_ascii_alphabetic())	1	-
