@@ -51,6 +51,7 @@
 //! - 2026-11-29T21:30:41Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): expose the union with the URLPatternInit dictionary, with dom-core.
 //! - 2026-11-29T21:45:17Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `ctor_args` and `constructed` declared, appended LAST, with `dom-core`: a constructor overload's checked arguments and the class a constructed value's `new` reads.
 //! - 2026-12-01T18:07:40Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `plain_text` declared, appended LAST, with no feature: the types `Block::string_of` takes, a number and a boolean.
+//! - 2026-12-01T18:26:27Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): `iterable`, `in_walk`, `walk_body` and `step` declared, and `walk`, `again`, `stop` and `when` added as private modules of impls, appended LAST, with no feature: the lists `Block::walk` visits, the walk body's block and its brand, the step its body and arms end in, and the four methods.
 
 pub mod any_function;
 pub mod block;
@@ -236,3 +237,19 @@ pub mod ctor_args;
 pub mod constructed;
 // The types whose `String(value)` is plain data, which `Block::string_of` takes: a number and a boolean.
 pub mod plain_text;
+// A list `Block::walk` visits, and the type of its items.
+pub mod iterable;
+// The return type of a walk body's block, which is no function body.
+pub mod in_walk;
+// The block of a walk body, branded with its walk.
+pub mod walk_body;
+// How one visit of a walk ends: the tail its body and each `when` arm return.
+pub mod step;
+// `Block::walk`: `for (const item of list) { … }`.
+mod walk;
+// `WalkBody::again`: the tail that goes on to the next item.
+mod again;
+// `WalkBody::stop`: the tail that leaves the list.
+mod stop;
+// `WalkBody::when`: an `if` whose arm ends in its own tail.
+mod when;

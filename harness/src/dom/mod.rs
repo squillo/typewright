@@ -17,6 +17,7 @@
 //!   `outer_html_refuse`, `insert_adjacent_html`.
 //! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): `arg_string`, `define_accessor`, `define_method`, `hidden`, `illegal_constructor`, `install_interface` and `this_object` moved to `crate::bind`, and `test_world` to the crate root; the rest cites them there.
 //! - 2026-12-01T01:49:48Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): the ARIA reflection declared, appended LAST: `aria_reflected` (the `string | null` properties of `ARIAMixin`), `aria_attribute` (the attribute each reflects), `aria_getter` and `aria_setter`.
+//! - 2026-12-01T18:44:11Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): `getElementsByName` and its live `NodeList` declared, appended LAST: `live_list_items` (what the list holds now), `live_list_get`, `live_list_has` and `live_list_refuse` (its proxy's traps), `make_live_node_list` and `get_elements_by_name`.
 
 pub mod add_event_listener;
 pub mod append_child;
@@ -120,3 +121,15 @@ pub mod aria_attribute;
 pub mod aria_getter;
 // The setter of an ARIA property: a string sets the attribute, `null` removes it.
 pub mod aria_setter;
+// What a live `NodeList` of `getElementsByName` holds at the moment it is read.
+pub mod live_list_items;
+// The `get` trap of a live `NodeList`: an index and `length` from the document, the rest from its prototype.
+pub mod live_list_get;
+// The `has` trap of a live `NodeList`.
+pub mod live_list_has;
+// The trap of every operation on a live `NodeList` the host does not model: a `TypeError`.
+pub mod live_list_refuse;
+// A live `NodeList` of the document's elements with one name.
+pub mod make_live_node_list;
+// `document.getElementsByName(name)`: a live `NodeList`.
+pub mod get_elements_by_name;

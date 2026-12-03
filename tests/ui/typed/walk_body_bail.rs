@@ -1,0 +1,21 @@
+//! Test: a walk body cannot `bail()`.
+//! Justification: a walk body is not a function body: `return;` there would leave the function around the loop, not
+//! the item, so its block offers no `return`; `again()` and `stop()` are how a visit ends.
+//!
+//! Revision History
+//! - 2026-12-01T18:36:33Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): NEW.
+
+fn main() {
+  let _ = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let a = b.string("a");
+      let letters = b.array(&a, &[]);
+      b.walk(&letters, "letter", |w, _letter| {
+        w.bail()?;
+        std::result::Result::Ok(w.again())
+      })
+    },
+  );
+}

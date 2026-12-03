@@ -14,6 +14,7 @@
 //! - 2026-11-29T18:17:35Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): pin destination exclusions independently of other unmapped parameters.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): check the ten hand element facts.
 //! - 2026-12-01T15:49:21Z @AI(PRD-875-EXT tour gap G4 take-in, on Scott's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the harness's reflected ARIA list (`harness/src/dom/aria_reflected.rs`, read through `crate_root`) is exactly lib.dom's `ARIAMixin` `string | null` properties in order; the test, appended LAST.
+//! - 2026-12-01T18:15:32Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): a test, appended last: `NodeListOf` and `HTMLCollectionOf` each declare `[Symbol.iterator]()` yielding their own type parameter, the parameter `src/rust/iterable.rs` gives each as its `Item`, and a widened iterator, made in memory, is refused.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -537,4 +538,118 @@ fn the_harness_reflects_exactly_the_string_or_null_properties_of_aria_mixin() {
   );
   std::assert_ne!(added, harness);
   std::assert_ne!(listed(&added), expected);
+}
+
+#[test]
+fn both_generic_dom_collections_iterate_their_own_item_type() {
+  // Test: in lib.dom.d.ts, `NodeListOf<TNode extends Node>` and `HTMLCollectionOf<T extends Element>` each have one
+  // type parameter, constrained as the crate's markers bound theirs, and declare `[Symbol.iterator]()` with no
+  // parameter returning `ArrayIterator` of that parameter; `src/rust/iterable.rs`, read through `crate_root`, gives
+  // each the parameter as its `Item`. The file with `NodeListOf`'s iterator yielding `Node`, and with
+  // `HTMLCollectionOf`'s yielding `Element`, each disagree.
+  // Justification: `Block::walk` prints `for (const item of list)` with no annotation, so TypeScript types the item
+  // through the list's iterator alone; the crate's `Iterable` claims the item is the marker's parameter, and a
+  // TypeScript upgrade that widened either iterator must fail here by name rather than leave the walk's item typed
+  // more narrowly than the compiler types it. The two breaks are made in memory.
+  let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+    .join(typewright_dom_gen::vendor_directory::VENDOR_DIRECTORY);
+  let pinned = typewright_dom_gen::vendored_files::VENDORED_FILES
+    .iter()
+    .find(|pinned| pinned.name == "lib.dom.d.ts");
+  let text = match pinned
+    .map(|pinned| typewright_dom_gen::read_vendored::read_vendored(&directory, pinned))
+  {
+    std::option::Option::Some(std::result::Result::Ok(text)) => text,
+    other => std::panic!("lib.dom.d.ts: {other:?}"),
+  };
+  let reference = |name: &str| typewright_dom_gen::lib_type::LibType::Reference {
+    name: std::string::String::from(name),
+    arguments: std::vec::Vec::new(),
+  };
+  // The interface's one type parameter, when it is constrained by `bound` and the interface's iterator, taking no
+  // parameter, yields exactly it.
+  let iterates_its_parameter =
+    |declarations: &typewright_dom_gen::declarations::Declarations, name: &str, bound: &str| {
+      declarations.interfaces.get(name).and_then(|interface| {
+        match interface.type_parameters.as_slice() {
+          [parameter] if parameter.constraint == std::option::Option::Some(reference(bound)) => {
+            let yields = typewright_dom_gen::lib_type::LibType::Reference {
+              name: std::string::String::from("ArrayIterator"),
+              arguments: std::vec![reference(&parameter.name)],
+            };
+            interface
+              .members
+              .iter()
+              .any(|member| match (&member.key, &member.kind) {
+                (
+                  typewright_dom_gen::member_key::MemberKey::Symbol(symbol),
+                  typewright_dom_gen::member_kind::MemberKind::Method {
+                    signature,
+                    optional: false,
+                  },
+                ) => {
+                  symbol == "iterator"
+                    && signature.type_parameters.is_empty()
+                    && signature.this.is_none()
+                    && signature.parameters.is_empty()
+                    && signature.returns == yields
+                }
+                _ => false,
+              })
+              .then(|| parameter.name.clone())
+          }
+          _ => std::option::Option::None,
+        }
+      })
+    };
+  let dom = lib_dom("lib.dom.d.ts");
+  std::assert_eq!(
+    iterates_its_parameter(&dom, "NodeListOf", "Node").as_deref(),
+    std::option::Option::Some("TNode")
+  );
+  std::assert_eq!(
+    iterates_its_parameter(&dom, "HTMLCollectionOf", "Element").as_deref(),
+    std::option::Option::Some("T")
+  );
+  let iterable = match std::fs::read_to_string(
+    typewright_dom_gen::crate_root::crate_root().join("src/rust/iterable.rs"),
+  ) {
+    std::result::Result::Ok(text) => text,
+    std::result::Result::Err(error) => std::panic!("iterable.rs: {error}"),
+  };
+  let compact: std::string::String = iterable.split_whitespace().collect();
+  std::assert!(
+    compact.contains(
+      "Iterableforcrate::rust::dom::core::node_list_of::NodeListOf<TNode>{typeItem=TNode;}"
+    ),
+    "{iterable}"
+  );
+  std::assert!(
+    compact.contains(
+      "Iterableforcrate::rust::dom::core::html_collection_of::HtmlCollectionOf<T>{typeItem=T;}"
+    ),
+    "{iterable}"
+  );
+  let parsed = |text: &str| match typewright_dom_gen::parse_declarations::parse_declarations(text) {
+    std::result::Result::Ok(declarations) => declarations,
+    std::result::Result::Err(error) => std::panic!("{error}"),
+  };
+  let widened_list = text.replace(
+    "interface NodeListOf<TNode extends Node> {\n    [Symbol.iterator](): ArrayIterator<TNode>;",
+    "interface NodeListOf<TNode extends Node> {\n    [Symbol.iterator](): ArrayIterator<Node>;",
+  );
+  std::assert_ne!(widened_list, text);
+  std::assert_eq!(
+    iterates_its_parameter(&parsed(&widened_list), "NodeListOf", "Node"),
+    std::option::Option::None
+  );
+  let widened_collection = text.replace(
+    "interface HTMLCollectionOf<T extends Element> {\n    [Symbol.iterator](): ArrayIterator<T>;",
+    "interface HTMLCollectionOf<T extends Element> {\n    [Symbol.iterator](): ArrayIterator<Element>;",
+  );
+  std::assert_ne!(widened_collection, text);
+  std::assert_eq!(
+    iterates_its_parameter(&parsed(&widened_collection), "HTMLCollectionOf", "Element"),
+    std::option::Option::None
+  );
 }

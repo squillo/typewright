@@ -1,0 +1,5 @@
+error[E0599]: no method named `bail` found for mutable reference `&mut WalkBody<'_, '_, '_, InPage>` in the current scope
+  --> tests/ui/typed/walk_body_bail.rs:16:11
+   |
+16 |         w.bail()?;
+   |           ^^^^ method not found in `&mut WalkBody<'_, '_, '_, InPage>`

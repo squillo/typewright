@@ -67,10 +67,11 @@
 //! - 2026-12-01T13:35:33Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): `null`, appended LAST: the literal `null` as a `P | null`, which a generated setter of a `T | null` property takes (`toggle.ariaPressed = null;`).
 //! - 2026-12-01T15:27:26Z @AI(PRD-875-EXT tour gap G4, on Scott's ruling "constant refuses bare null (Recommended)"): `constant` refuses a bare `null` initializer with `BuildError::NullConstant`, before it declares anything; the test, appended LAST.
 //! - 2026-12-01T18:10:48Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `string_of` (`String(value)` of a number or a boolean, holding `String`), `number_of` (`Number(text)` of a string) and `date_now` (`Date.now()`, holding `Date`), appended LAST; the paragraph on globals read by name names `String` and `Date`; their tests, appended LAST.
+//! - 2026-12-01T18:27:45Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): the `scope` field and `push`, `child` and `framed` are `pub(crate)`, so `Block::walk` and `WalkBody::when`, each in its own file, build their bodies as `if_` does; no behaviour changed.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
-  scope: &'b mut crate::rust::scope::Scope<'s>,
+  pub(crate) scope: &'b mut crate::rust::scope::Scope<'s>,
   stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
   ret: std::marker::PhantomData<fn(R) -> R>,
   place: std::marker::PhantomData<fn(At) -> At>,
@@ -792,7 +793,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// Appends `stmt` after checking that every declaration it reads is in an open scope.
-  fn push(
+  pub(crate) fn push(
     &mut self,
     stmt: crate::domain::ts_module::stmt::Stmt,
     refs: &[crate::rust::decl_ref::DeclRef],
@@ -804,7 +805,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// A new, empty block over the same scope, for a nested body.
-  fn child<Q: crate::rust::ty::Ty>(&mut self) -> Block<'s, '_, Q, At> {
+  pub(crate) fn child<Q: crate::rust::ty::Ty>(&mut self) -> Block<'s, '_, Q, At> {
     Block {
       scope: &mut *self.scope,
       stmts: std::vec::Vec::new(),
@@ -815,7 +816,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
 
   /// Runs `build` inside a new frame, closing the frame even when `build` refuses, and returns
   /// what it built with the outer declarations the closed frame read.
-  fn framed<T, F>(
+  pub(crate) fn framed<T, F>(
     &mut self,
     build: F,
   ) -> std::result::Result<

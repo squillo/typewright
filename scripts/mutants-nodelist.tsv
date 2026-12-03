@@ -20,3 +20,32 @@ L16-the-node-list-prototype-is-never-filled	harness/src/dom/install_dom.rs	  cra
 L17-a-node-list-is-a-node	harness/src/dom/interfaces.rs	  ("NodeList", std::option::Option::None),	  ("NodeList", std::option::Option::Some("Node")),	1	-
 L18-a-node-list-is-an-event-target	harness/src/dom/interfaces.rs	  ("NodeList", std::option::Option::None),	  ("NodeList", std::option::Option::Some("EventTarget")),	1	-
 L19-length-is-configurable	harness/src/dom/make_node_list.rs	      .configurable(false),	      .configurable(true),	2	-
+# --- tour gap G9, on Scott's ruling "Typed list recursion (Recommended)": `document.getElementsByName` gives a live `NodeList`, a proxy whose index, `length` and `in` answer from the document now, whose other reads are `NodeList.prototype`'s, and whose own keys, descriptors, definitions and deletions are refused.
+WLK24-get-elements-by-name-takes-any-receiver	harness/src/dom/get_elements_by_name.rs	if receiver != document {	if receiver == document {	1	-
+WLK25-get-elements-by-name-needs-no-argument	harness/src/dom/get_elements_by_name.rs	    1,	    0,	1	-
+WLK26-get-elements-by-name-lists-the-empty-name	harness/src/dom/get_elements_by_name.rs	make_live_node_list(&name, context)	make_live_node_list("", context)	1	-
+WLK27-a-live-list-fails-the-item-brand	harness/src/dom/make_live_node_list.rs	"__nodeList",	"__nodelist",	1	-
+WLK28-a-live-list-keeps-no-name	harness/src/dom/make_live_node_list.rs	"__name",	"__label",	1	-
+WLK29-a-live-list-has-the-element-prototype	harness/src/dom/make_live_node_list.rs	crate::dom::protos::entry("NodeList", context)?	crate::dom::protos::entry("HTMLElement", context)?	1	-
+WLK30-a-live-list-refuses-every-read	harness/src/dom/make_live_node_list.rs	.get(crate::dom::live_list_get::live_list_get)	.get(crate::dom::live_list_refuse::live_list_refuse)	1	-
+WLK31-a-live-list-refuses-in	harness/src/dom/make_live_node_list.rs	.has(crate::dom::live_list_has::live_list_has)	.has(crate::dom::live_list_refuse::live_list_refuse)	1	-
+WLK32-a-live-list-lists-its-targets-keys	harness/src/dom/make_live_node_list.rs	.own_keys(crate::dom::live_list_refuse::live_list_refuse)	.prevent_extensions(crate::dom::live_list_refuse::live_list_refuse)	1	-
+WLK33-a-live-list-describes-its-targets-keys	harness/src/dom/make_live_node_list.rs	.get_own_property_descriptor(crate::dom::live_list_refuse::live_list_refuse)	.prevent_extensions(crate::dom::live_list_refuse::live_list_refuse)	1	-
+WLK34-a-live-list-defines-on-its-target	harness/src/dom/make_live_node_list.rs	.define_property(crate::dom::live_list_refuse::live_list_refuse)	.prevent_extensions(crate::dom::live_list_refuse::live_list_refuse)	1	-
+WLK35-a-live-list-deletes-from-its-target	harness/src/dom/make_live_node_list.rs	.delete_property(crate::dom::live_list_refuse::live_list_refuse)	.prevent_extensions(crate::dom::live_list_refuse::live_list_refuse)	1	-
+WLK36-a-live-index-reads-the-next-item	harness/src/dom/live_list_get.rs	.get(index.get() as usize)	.get(index.get() as usize + 1)	1	-
+WLK37-a-live-length-counts-one-more	harness/src/dom/live_list_get.rs	boa_engine::JsValue::from(items.len() as u32)	boa_engine::JsValue::from(items.len() as u32 + 1)	1	-
+WLK38-a-live-length-reads-the-target	harness/src/dom/live_list_get.rs	boa_engine::JsString::from("length")	boa_engine::JsString::from("size")	1	-
+WLK39-a-live-list-reads-nothing-else	harness/src/dom/live_list_get.rs	  target.get(key, context)	  std::result::Result::Ok(boa_engine::JsValue::undefined())	1	-
+WLK40-a-live-get-misnames-its-refusal	harness/src/dom/live_list_get.rs	"Illegal invocation"	"Illegal call"	1	-
+WLK41-a-live-list-has-one-index-more	harness/src/dom/live_list_has.rs	(index.get() as usize) < items.len()	(index.get() as usize) <= items.len()	1	-
+WLK42-a-live-list-has-no-length	harness/src/dom/live_list_has.rs	return std::result::Result::Ok(boa_engine::JsValue::from(true));	return std::result::Result::Ok(boa_engine::JsValue::from(false));	1	-
+WLK43-a-live-list-has-only-own-keys	harness/src/dom/live_list_has.rs	.has_property(key, context)	.has_own_property(key, context)	1	-
+WLK44-a-live-has-misnames-its-refusal	harness/src/dom/live_list_has.rs	"Illegal invocation"	"Illegal call"	1	-
+WLK45-a-live-list-reads-another-slot	harness/src/dom/live_list_items.rs	crate::bind::hidden::get_string(target, "__name", context)	crate::bind::hidden::get_string(target, "__nodeList", context)	1	-
+WLK46-a-live-list-matches-the-id	harness/src/dom/live_list_items.rs	read_attribute(&candidate, "name", "getElementsByName", context)	read_attribute(&candidate, "id", "getElementsByName", context)	1	-
+WLK47-a-live-list-holds-the-others	harness/src/dom/live_list_items.rs	if named.as_deref() == std::option::Option::Some(name.as_str()) {	if named.as_deref() != std::option::Option::Some(name.as_str()) {	1	-
+WLK48-a-live-list-is-in-reverse-tree-order	harness/src/dom/live_list_items.rs	found.push(candidate);	found.insert(0, candidate);	1	-
+WLK49-a-live-list-misnames-a-missing-name	harness/src/dom/live_list_items.rs	"Illegal invocation"	"Illegal call"	1	-
+WLK50-the-live-refusal-does-not-name-the-list	harness/src/dom/live_list_refuse.rs	a live NodeList's own properties	a list's own properties	1	-
+WLK51-get-elements-by-name-is-misnamed	harness/src/dom/install_methods.rs	"getElementsByName",	"getElementsByNames",	1	-

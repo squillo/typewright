@@ -1,0 +1,26 @@
+error[E0521]: borrowed data escapes outside of closure
+  --> tests/ui/typed/walk_step_out_of_inner_walk.rs:20:11
+   |
+18 |         let mut kept = std::option::Option::None;
+   |             -------- `kept` declared here, outside of the closure body
+19 |         outer.walk(row, "cell", |inner, _cell| {
+   |                                  ----- `inner` is a reference that is only valid in the closure body
+20 |           kept = std::option::Option::Some(inner.stop());
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `inner` escapes the closure body here
+   |
+   = note: requirement occurs because of the type `typewright::rust::step::Step<'_>`, which makes the generic argument `'_` invariant
+   = note: the struct `typewright::rust::step::Step<'w>` is invariant over the parameter `'w`
+   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance
+
+error: lifetime may not live long enough
+  --> tests/ui/typed/walk_step_out_of_inner_walk.rs:24:46
+   |
+17 |       b.walk(&rows, "row", |outer, row| {
+   |                             ----- has type `&mut WalkBody<'_, '_, '1, InPage>`
+...
+24 |           std::option::Option::Some(step) => std::result::Result::Ok(step),
+   |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'static`
+   |
+   = note: requirement occurs because of the type `typewright::rust::step::Step<'_>`, which makes the generic argument `'_` invariant
+   = note: the struct `typewright::rust::step::Step<'w>` is invariant over the parameter `'w`
+   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance

@@ -4,8 +4,8 @@
 //! `Node`; attributes, `closest`, `querySelector` and `requestFullscreen` on `Element`; `focus` on
 //! `HTMLElement`; `play`, `pause` and `requestPictureInPicture` on `HTMLVideoElement`; `createElement`
 //! and the two exits on `Document`. `removeAttribute` and `hasAttribute` sit with the other attribute methods
-//! on `Element`, `getElementById` on `Document` ONLY, and `add`, `remove`, `contains` and `toggle` on
-//! `DOMTokenList`.
+//! on `Element`, `getElementById` and `getElementsByName` on `Document` ONLY, and `add`, `remove`, `contains` and
+//! `toggle` on `DOMTokenList`.
 //!
 //! Revision History
 //! - 2026-10-23T15:38:18Z @AI(PRD-875-EXT P1): NEW.
@@ -18,6 +18,7 @@
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): `insertBefore`, `removeChild`, `cloneNode` on `Node`; `createTextNode`, `createDocumentFragment` on `Document` (5 rows).
 //! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
 //! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-01T18:44:11Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): `getElementsByName` on `Document`, appended LAST (1 row): a live `NodeList`.
 
 /// One row: the prototype, the method name, its length, its native body.
 type Row = (
@@ -28,7 +29,7 @@ type Row = (
 );
 
 /// Every method the host provides.
-const METHODS: [Row; 33] = [
+const METHODS: [Row; 34] = [
   (
     "EventTarget",
     typewright::domain::ts_module::host_member::ADD_EVENT_LISTENER,
@@ -196,6 +197,12 @@ const METHODS: [Row; 33] = [
     "exitPictureInPicture",
     0,
     crate::dom::exit_picture_in_picture::exit_picture_in_picture,
+  ),
+  (
+    "Document",
+    "getElementsByName",
+    1,
+    crate::dom::get_elements_by_name::get_elements_by_name,
   ),
 ];
 

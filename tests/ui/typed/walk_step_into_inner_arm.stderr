@@ -1,0 +1,18 @@
+error: lifetime may not live long enough
+  --> tests/ui/typed/walk_step_into_inner_arm.rs:20:50
+   |
+18 |         let leave = outer.stop();
+   |             ----- lifetime `'2` appears in the type of `leave`
+19 |         outer.walk(row, "cell", |inner, cell| {
+   |                                  ----- has type `&mut WalkBody<'_, '_, '1, InPage>`
+20 |           inner.when(&cell.strict_eq(&a), |_arm| std::result::Result::Ok(leave))?;
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'2`
+
+error: lifetime may not live long enough
+  --> tests/ui/typed/walk_step_into_inner_arm.rs:20:50
+   |
+17 |       b.walk(&rows, "row", |outer, row| {
+   |                             ----- has type `&mut WalkBody<'_, '_, '1, InPage>`
+...
+20 |           inner.when(&cell.strict_eq(&a), |_arm| std::result::Result::Ok(leave))?;
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'static`

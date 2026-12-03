@@ -1,0 +1,21 @@
+//! Test: a walk body cannot narrow its item with a guard.
+//! Justification: a guard narrows by an early `return;`, which in a walk body would leave the function around the
+//! loop, not the item; the walk body's block offers none of the `guard_*` methods.
+//!
+//! Revision History
+//! - 2026-12-01T18:36:33Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): NEW.
+
+fn main() {
+  let _ = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let none = b.null::<typewright::rust::ts_string::TsString>();
+      let names = b.array(&none, &[]);
+      b.walk(&names, "name", |w, name| {
+        let _present = w.guard_not_null(name)?;
+        std::result::Result::Ok(w.again())
+      })
+    },
+  );
+}

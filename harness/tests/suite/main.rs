@@ -26,6 +26,7 @@
 //! - 2026-11-28T21:11:18Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Register the foreign script vectors.
 //! - 2026-12-01T01:52:03Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): `dom_aria` declared, appended LAST: the ARIA properties the host reflects, and the typed ARIA program run in Boa.
 //! - 2026-12-01T18:23:24Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `typed_conversions` declared, appended LAST: the typed `String()`, `Number()`, `Date.now()` and `includes` program run in Boa.
+//! - 2026-12-01T18:44:44Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): `dom_walk` declared, appended LAST: the typed walk over a page's buttons run in Boa.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -63,3 +64,5 @@ mod foreign_script;
 mod dom_aria;
 // G8: the typed `String()`, `Number()`, `Date.now()` and `includes` program.
 mod typed_conversions;
+// G9: the typed walk over a page's buttons.
+mod dom_walk;

@@ -1,0 +1,5 @@
+error[E0599]: no method named `when` found for mutable reference `&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>` in the current scope
+  --> tests/ui/typed/when_outside_a_walk.rs:14:9
+   |
+14 |       b.when(&yes, |_arm| std::result::Result::Ok(()))
+   |         ^^^^ method not found in `&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>`

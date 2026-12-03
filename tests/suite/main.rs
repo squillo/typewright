@@ -12,10 +12,11 @@
 //!
 //! `cargo test --test suite` runs all of them; `cargo test --test suite -- typed_script::` runs one module. The DOM
 //! modules are built only with their features: `dom_members` and `dom_markers` with `dom-all`, `dom_areas`,
-//! `typed_aria` and `typed_conversions` with `dom-core`. The crate's mutation judges skip three modules (`mutate/src/gates.rs`): `book_samples` and
-//! `examples_tour` read the book, the README and the repository's top directory, which no key covers, and
-//! `typed_compile_fail` runs trybuild, a build per case. The `extern crate` markers keep `unused_crate_dependencies`
-//! quiet for this one target (the library uses these crates, the tests do not).
+//! `typed_aria` and `typed_conversions` with `dom-core`, and `typed_walk` with `dom-ui-events`. The crate's mutation
+//! judges skip three modules (`mutate/src/gates.rs`): `book_samples` and `examples_tour` read the book, the README and
+//! the repository's top directory, which no key covers, and `typed_compile_fail` runs trybuild, a build per case. The
+//! `extern crate` markers keep `unused_crate_dependencies` quiet for this one target (the library uses these crates,
+//! the tests do not).
 //!
 //! Revision History
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): NEW. The eighteen test files moved here from `tests/*.rs`, one module each.
@@ -23,6 +24,7 @@
 //! - 2026-11-29T21:43:48Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): declare `corpus_typed`, the writer that labels a typed-layer pair (the doc names it beside the other corpus modules).
 //! - 2026-12-01T01:48:28Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): declare `typed_aria`, appended LAST with `dom-core`: ARIA state written through the generated `ARIAMixin` properties (the doc names its gate beside the other DOM modules).
 //! - 2026-12-01T18:14:01Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): declare `typed_conversions`, appended LAST with `dom-core`: `String()`, `Number()`, `Date.now()` and `includes` in one typed program (the doc names its gate beside the other DOM modules).
+//! - 2026-12-01T18:31:26Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): declare `typed_walk`, appended LAST with `dom-ui-events`: a page's named buttons walked with `Block::walk` (the doc names its gate beside the other DOM modules).
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -86,3 +88,6 @@ mod typed_aria;
 // `String()`, `Number()`, `Date.now()` and `includes` in one typed program (tour gap G8).
 #[cfg(feature = "dom-core")]
 mod typed_conversions;
+// A page's buttons walked with `Block::walk` (tour gap G9).
+#[cfg(feature = "dom-ui-events")]
+mod typed_walk;

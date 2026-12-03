@@ -1,0 +1,5 @@
+error[E0599]: no method named `guard_not_null` found for mutable reference `&mut WalkBody<'_, '_, '_, InPage>` in the current scope
+  --> tests/ui/typed/walk_body_guard.rs:16:26
+   |
+16 |         let _present = w.guard_not_null(name)?;
+   |                          ^^^^^^^^^^^^^^ method not found in `&mut WalkBody<'_, '_, '_, InPage>`

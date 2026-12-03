@@ -1134,3 +1134,27 @@ CNV21-an-array-test-drops-the-item-reads	src/rust/array_of.rs	[self.refs(), item
 CNV22-a-string-is-plain-text	src/rust/plain_text.rs	impl PlainText for crate::rust::ts_boolean::TsBoolean {}	impl PlainText for crate::rust::ts_boolean::TsBoolean {} impl PlainText for crate::rust::ts_string::TsString {}	1	-
 CNV23-a-nullable-number-is-plain-text	src/rust/plain_text.rs	impl PlainText for crate::rust::ts_number::TsNumber {}	impl PlainText for crate::rust::ts_number::TsNumber {} impl PlainText for crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber> {}	1	-
 CNV24-an-element-is-plain-text	src/rust/plain_text.rs	impl PlainText for crate::rust::ts_boolean::TsBoolean {}	impl PlainText for crate::rust::ts_boolean::TsBoolean {} impl PlainText for crate::rust::element::Element {}	1	-
+# --- tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)": `Block::walk` prints `for (const item of list)`, checks its list first and keeps its reads and its body's; a step prints only as a tail (`break;`, `continue;` or nothing); `when` is an `if` whose arm ends in its own step.
+WLK01-a-walk-checks-its-list-only-after-the-body	src/rust/walk.rs	self.scope.check(list.refs())?;	let _ = list.refs();	1	-
+WLK02-a-walk-drops-its-bodys-tail	src/rust/walk.rs	stmts.extend(tail.at_body_end());	let _ = tail;	1	-
+WLK03-a-walk-forgets-its-lists-reads	src/rust/walk.rs	let mut refs = list.refs().to_vec();	let mut refs = std::vec::Vec::new();	1	-
+WLK04-a-walk-forgets-its-bodys-free-reads	src/rust/walk.rs	refs.extend(free);	let _ = free;	1	-
+WLK05-a-walk-visits-an-empty-array	src/rust/walk.rs	iterable: list.expr().clone(),	iterable: crate::domain::ts_module::expr::Expr::array(std::vec::Vec::new()),	1	-
+WLK06-a-walk-prints-an-empty-body	src/rust/walk.rs	body: stmts,	body: std::vec::Vec::new(),	1	-
+WLK07-every-item-is-named-item	src/rust/walk.rs	me.scope.declare(item)?	me.scope.declare("item")?	1	-
+WLK08-a-body-end-inverts-its-step	src/rust/step.rs	if self.stop {	if !self.stop {	1	-
+WLK09-an-arm-end-inverts-its-step	src/rust/step.rs	if self.stop {	if !self.stop {	2	-
+WLK10-a-stop-at-a-body-end-prints-continue	src/rust/step.rs	crate::domain::ts_module::stmt::Stmt::Break	crate::domain::ts_module::stmt::Stmt::Continue	1	-
+WLK11-a-stop-at-an-arm-end-prints-continue	src/rust/step.rs	crate::domain::ts_module::stmt::Stmt::Break	crate::domain::ts_module::stmt::Stmt::Continue	2	-
+WLK12-an-again-at-an-arm-end-prints-break	src/rust/step.rs	crate::domain::ts_module::stmt::Stmt::Continue	crate::domain::ts_module::stmt::Stmt::Break	1	-
+WLK13-again-stops	src/rust/again.rs	crate::rust::step::Step::of(false)	crate::rust::step::Step::of(true)	1	-
+WLK14-stop-goes-on	src/rust/stop.rs	crate::rust::step::Step::of(true)	crate::rust::step::Step::of(false)	1	-
+WLK15-when-checks-its-test-only-after-the-arm	src/rust/when.rs	self.scope.check(test.refs())?;	let _ = test.refs();	1	-
+WLK16-when-drops-its-arms-tail	src/rust/when.rs	stmts.push(tail.at_arm_end());	let _ = tail;	1	-
+WLK17-when-forgets-its-tests-reads	src/rust/when.rs	let mut refs = test.refs().to_vec();	let mut refs = std::vec::Vec::new();	1	-
+WLK18-when-forgets-its-arms-free-reads	src/rust/when.rs	refs.extend(free);	let _ = free;	1	-
+WLK19-when-tests-true	src/rust/when.rs	test: test.expr().clone(),	test: crate::domain::ts_module::expr::Expr::boolean(true),	1	-
+WLK20-when-prints-an-empty-arm	src/rust/when.rs	        consequent,	        consequent: std::vec::Vec::new(),	1	-
+WLK21-when-prints-an-empty-else	src/rust/when.rs	alternate: std::option::Option::None,	alternate: std::option::Option::Some(std::vec::Vec::new()),	1	-
+WLK22-a-walk-body-loses-its-statements	src/rust/walk_body.rs	self.block.into_stmts()	std::vec::Vec::new()	1	-
+WLK23-a-walk-body-is-spelled-void	src/rust/in_walk.rs	std::option::Option::None	std::option::Option::Some(crate::domain::ts_module::types::TsType::Void)	1	-

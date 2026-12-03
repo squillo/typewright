@@ -47,7 +47,10 @@ url = "2"
 # 2026-12-01 (PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): the suite also
 # builds a typed program that writes ARIA state through the generated `ARIAMixin` members, which `dom-core` compiles,
 # and runs it here (`tests/suite/dom_aria.rs`). Only a test build turns the feature on; the library does not need it.
-typewright = { path = "..", version = "0.1.0", features = ["dom-core"] }
+# 2026-12-01 (PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): and `dom-ui-events`,
+# for the typed walk over a page's buttons (`tests/suite/dom_walk.rs`), whose click listener on an `HTMLElement` gets
+# the `PointerEvent` that feature compiles.
+typewright = { path = "..", version = "0.1.0", features = ["dom-core", "dom-ui-events"] }
 
 [lints.rust]
 unused_crate_dependencies = "warn"

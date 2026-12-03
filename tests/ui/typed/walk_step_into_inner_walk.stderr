@@ -1,0 +1,22 @@
+error: lifetime may not live long enough
+  --> tests/ui/typed/walk_step_into_inner_walk.rs:19:49
+   |
+18 |         let leave = outer.stop();
+   |             ----- lifetime `'2` appears in the type of `leave`
+19 |         outer.walk(row, "cell", |_inner, _cell| std::result::Result::Ok(leave))?;
+   |                                  ------         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'2`
+   |                                  |
+   |                                  has type `&mut WalkBody<'_, '_, '1, InPage>`
+   |
+   = note: requirement occurs because of the type `typewright::rust::step::Step<'_>`, which makes the generic argument `'_` invariant
+   = note: the struct `typewright::rust::step::Step<'w>` is invariant over the parameter `'w`
+   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance
+
+error: lifetime may not live long enough
+  --> tests/ui/typed/walk_step_into_inner_walk.rs:19:49
+   |
+17 |       b.walk(&rows, "row", |outer, row| {
+   |                             ----- has type `&mut WalkBody<'_, '_, '1, InPage>`
+18 |         let leave = outer.stop();
+19 |         outer.walk(row, "cell", |_inner, _cell| std::result::Result::Ok(leave))?;
+   |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'static`
