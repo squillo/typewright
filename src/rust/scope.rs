@@ -28,6 +28,8 @@
 //! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): validate declaration inputs once and reserve by spelling in every frame.
 //! - 2026-11-29T17:29:11Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Reserve generator spellings after name resolution. Collect loader sources from committed reads.
 //! - 2026-12-01T18:12:18Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): docs only: the module doc names `String` and `Date` among the globals `ambient` declares on their first read (`Block::string_of`, `Block::date_now`); no code changes.
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T21:27:02Z @AI(PRD-875-EXT G7, on Scott's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
 //! - 2026-12-03T23:17:40Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Name the range operand from the next declaration id.
 
 /// The open scopes of one typed script.
@@ -44,6 +46,8 @@ pub(crate) struct Scope<'s> {
   /// The globals read by their names so far (a class, a generated global), each declared in the root frame by its
   /// first read.
   ambients: std::vec::Vec<crate::rust::decl_ref::DeclRef>,
+  #[cfg(feature = "serde-trace")]
+  pub(crate) data: crate::rust::serde_trace::data_registry::DataRegistry,
   pub(crate) foreign: std::vec::Vec<crate::domain::ts_module::decl::ForeignDecl>,
   pub(crate) environment: crate::domain::environment::target_environment::Environment,
 }
@@ -95,6 +99,8 @@ impl<'s> Scope<'s> {
       map: crate::rust::decl_ref::DeclRef::new(ids[5], map),
       number: crate::rust::decl_ref::DeclRef::new(ids[6], number),
       ambients: std::vec::Vec::new(),
+      #[cfg(feature = "serde-trace")]
+      data: Default::default(),
       foreign: std::vec::Vec::new(),
       environment,
     })

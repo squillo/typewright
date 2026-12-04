@@ -69,6 +69,7 @@
 //! - 2026-11-29T00:44:33Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Refuse in every env (Recommended)"): a free Node.js global the program does not declare (`NodeGlobal`) and an import or type import of a Node.js built-in module (`NodeModule`) are refused in every environment; two tests appended last.
 //! - 2026-11-29T17:31:42Z @AI(PRD-875-EXT environment audit, on Scott's ruling "Refuse in every env (Recommended)"): check printed ambient types and respect module IIFE and constructor scopes.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): audit collection heads in worker programs.
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -265,6 +266,8 @@ fn statements<
       | crate::domain::ts_module::stmt::Stmt::Return(_)
       | crate::domain::ts_module::stmt::Stmt::Block(_)
       | crate::domain::ts_module::stmt::Stmt::HtmlSink(_)
+      | crate::domain::ts_module::stmt::Stmt::LocalInterface(_)
+      | crate::domain::ts_module::stmt::Stmt::LocalAlias(_)
       | crate::domain::ts_module::stmt::Stmt::Comment(_)
       | crate::domain::ts_module::stmt::Stmt::Throw(_)
       | crate::domain::ts_module::stmt::Stmt::Try { .. }
@@ -529,7 +532,9 @@ fn stmt<
         std::option::Option::None => std::result::Result::Ok(()),
       }
     }
-    crate::domain::ts_module::stmt::Stmt::Comment(_)
+    crate::domain::ts_module::stmt::Stmt::LocalInterface(_)
+    | crate::domain::ts_module::stmt::Stmt::LocalAlias(_)
+    | crate::domain::ts_module::stmt::Stmt::Comment(_)
     | crate::domain::ts_module::stmt::Stmt::Break
     | crate::domain::ts_module::stmt::Stmt::Continue => std::result::Result::Ok(()),
     crate::domain::ts_module::stmt::Stmt::Function(function) => {

@@ -14,6 +14,7 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): `widens`, appended LAST with a default of `false`.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Spell it"): the doc's example of a type with no spelling is a `Promise` of one, not every `Promise` (doc only).
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 
 /// One TypeScript type, named in Rust.
 pub trait Ty: crate::rust::seal::Seal + 'static {
@@ -25,5 +26,14 @@ pub trait Ty: crate::rust::seal::Seal + 'static {
   /// what holds one.
   fn widens() -> bool {
     false
+  }
+  /// Declarations that must be registered before a named data marker can annotate a parameter.
+  #[cfg(feature = "serde-trace")]
+  #[doc(hidden)]
+  fn local_data() -> Result<
+    Option<crate::rust::serde_trace::local_data::LocalData>,
+    crate::error::build_error::BuildError,
+  > {
+    Ok(None)
   }
 }

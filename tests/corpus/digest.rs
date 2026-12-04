@@ -125,6 +125,7 @@
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arm is deleted; `switch_digest` reads `Match`.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): digest the checked collection annotation.
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -297,6 +298,15 @@ pub fn trusted_types_prelude(typed: bool) -> String {
 fn iife(body: &[typewright::domain::ts_module::stmt::Stmt], typed: bool, out: &mut String) {
   out.push_str("(iife");
   for stmt in body {
+    if !typed
+      && matches!(
+        stmt,
+        typewright::domain::ts_module::stmt::Stmt::LocalAlias(_)
+          | typewright::domain::ts_module::stmt::Stmt::LocalInterface(_)
+      )
+    {
+      continue;
+    }
     out.push(' ');
     stmt_digest(stmt, typed, out);
   }
@@ -405,6 +415,25 @@ fn names_digest(
 /// One statement.
 fn stmt_digest(stmt: &typewright::domain::ts_module::stmt::Stmt, typed: bool, out: &mut String) {
   match stmt {
+    typewright::domain::ts_module::stmt::Stmt::LocalInterface(declared) => {
+      out.push_str("(interface ");
+      out.push_str(declared.name().ident().as_str());
+      for member in declared.members() {
+        out.push_str(if member.optional { " (opt " } else { " (prop " });
+        out.push_str(member.name.as_str());
+        out.push(' ');
+        ty(&member.ty, out);
+        out.push(')');
+      }
+      out.push(')');
+    }
+    typewright::domain::ts_module::stmt::Stmt::LocalAlias(declared) => {
+      out.push_str("(type ");
+      out.push_str(declared.name().ident().as_str());
+      out.push(' ');
+      ty(declared.aliased(), out);
+      out.push(')');
+    }
     typewright::domain::ts_module::stmt::Stmt::Const { binding, init } => {
       out.push_str("(const ");
       bind(binding, typed, out);
@@ -802,6 +831,15 @@ fn comment_digest(comment: &typewright::domain::ts_module::comment::Comment, out
 /// ` STMT` for each statement (each preceded by one space).
 pub fn stmts(body: &[typewright::domain::ts_module::stmt::Stmt], typed: bool, out: &mut String) {
   for stmt in body {
+    if !typed
+      && matches!(
+        stmt,
+        typewright::domain::ts_module::stmt::Stmt::LocalAlias(_)
+          | typewright::domain::ts_module::stmt::Stmt::LocalInterface(_)
+      )
+    {
+      continue;
+    }
     out.push(' ');
     stmt_digest(stmt, typed, out);
   }

@@ -114,6 +114,7 @@
 //! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): read spreads, computed data keys and static blocks from the parsed tree.
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): digest the async expression body independently.
 //! - 2026-11-29T19:25:07Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): read the same tree with executable annotation slots omitted.
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -467,6 +468,15 @@ fn house_iife<'a, 'b>(
 /// before `end`, the end of the list's own braces.
 fn statements(list: &[oxc::ast::ast::Statement], end: u32, out: &mut Sink<'_>) {
   for statement in list {
+    if out.mode == crate::digest_mode::DigestMode::Erased
+      && matches!(
+        statement,
+        oxc::ast::ast::Statement::TSInterfaceDeclaration(_)
+          | oxc::ast::ast::Statement::TSTypeAliasDeclaration(_)
+      )
+    {
+      continue;
+    }
     out.comments_before(oxc::span::GetSpan::span(statement).start);
     out.push(' ');
     statement_digest(statement, out);
@@ -607,6 +617,25 @@ fn statement_digest(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
         }
         out.push_str("))");
       }
+      out.push(')');
+    }
+    oxc::ast::ast::Statement::TSInterfaceDeclaration(interface)
+      if interface.type_parameters.is_none()
+        && interface.extends.is_empty()
+        && !interface.declare =>
+    {
+      out.push_str("(interface ");
+      out.push_str(interface.id.name.as_str());
+      type_members(&interface.body.body, out);
+      out.push(')');
+    }
+    oxc::ast::ast::Statement::TSTypeAliasDeclaration(alias)
+      if alias.type_parameters.is_none() && !alias.declare =>
+    {
+      out.push_str("(type ");
+      out.push_str(alias.id.name.as_str());
+      out.push(' ');
+      ty(&alias.type_annotation, out);
       out.push(')');
     }
     oxc::ast::ast::Statement::ClassDeclaration(class) => class_digest(class, "(", out),

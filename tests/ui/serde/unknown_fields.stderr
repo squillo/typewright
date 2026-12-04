@@ -1,0 +1,7 @@
+error[E0599]: no method named `fields` found for struct `Ex<'s, typewright::rust::unknown::Unknown>` in the current scope
+ --> tests/ui/serde/unknown_fields.rs:7:17
+  |
+7 |   let _ = value.fields();
+  |                 ^^^^^^ method not found in `Ex<'s, typewright::rust::unknown::Unknown>`
+  |
+  = note: the method was found for `Ex<'s, typewright::rust::serde_trace::data::Data<R>>`

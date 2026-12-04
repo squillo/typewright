@@ -1,0 +1,7 @@
+error[E0599]: no method named `then_decode` found for struct `Ex<'s, Promise<TsString>>` in the current scope
+  --> tests/ui/serde/wrong_promise.rs:11:17
+   |
+11 |   let _ = value.then_decode::<Page>(b);
+   |                 ^^^^^^^^^^^ method not found in `Ex<'s, Promise<TsString>>`
+   |
+   = note: the method was found for `Ex<'s, Promise<typewright::rust::unknown::Unknown>>`

@@ -1,0 +1,40 @@
+//! Checked JSON data in the current script.
+//!
+//! Revision History
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+
+impl<'s> crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::unknown::Unknown>> {
+  /// Register the payload declaration and validate fulfilment through its generated decoder.
+  pub fn then_decode<R: crate::rust::serde_trace::record::Record>(
+    &self,
+    b: &mut crate::rust::block::Block<
+      's,
+      '_,
+      impl crate::rust::ty::Ty,
+      impl crate::rust::place::Place,
+    >,
+  ) -> Result<
+    crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::serde_trace::data::Data<R>>>,
+    crate::error::build_error::BuildError,
+  > {
+    b.scope.check(self.refs())?;
+    let root = crate::rust::serde_trace::data::Data::<R>::type_name()?;
+    let decls = crate::rust::serde_trace::data::Data::<R>::declarations()?;
+    let name = crate::domain::data_model::decoders::Decoders::name_of(
+      &crate::domain::data_model::data_type::DataType::Named(root.clone()),
+    )
+    .map_err(|e| crate::error::build_error::BuildError::Data {
+      rust: root.ident().as_str().into(),
+      reason: e.to_string(),
+    })?;
+    for global in ["TypeError", "Array"] {
+      b.scope.ambient(global)?;
+    }
+    b.scope.data.add(decls, &root, true)?;
+    self.call_method(
+      crate::domain::ts_module::host_member::PROMISE_THEN,
+      vec![crate::domain::ts_module::expr::Expr::ident(name)],
+      &[],
+    )
+  }
+}

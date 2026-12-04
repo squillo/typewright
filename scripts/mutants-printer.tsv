@@ -817,8 +817,8 @@ X818-wrong-content-script-place	src/rust/script.rs	crate::domain::environment::t
 X819-wrong-worker-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::Worker,	crate::domain::environment::target_environment::Environment::ServiceWorker,	1	-
 X820-wrong-page-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::Page,	crate::domain::environment::target_environment::Environment::ContentScript,	1	-
 X821-wrong-service-worker-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::ServiceWorker,	crate::domain::environment::target_environment::Environment::Worker,	1	-
-X822-script-name-unreserved	src/domain/js_literal/generator_name.rs	Self::Html, Self::ScriptPolicy, Self::ScriptElement	Self::Html, Self::ScriptPolicy, Self::Html	1	-
-X823-policy-name-unreserved	src/domain/js_literal/generator_name.rs	Self::Html, Self::ScriptPolicy, Self::ScriptElement	Self::Html, Self::Html, Self::ScriptElement	1	-
+X822-script-name-unreserved	src/domain/js_literal/generator_name.rs	text.starts_with("typewright$")	text != Self::ScriptElement.text() && text.starts_with("typewright$")	1	-
+X823-policy-name-unreserved	src/domain/js_literal/generator_name.rs	text.starts_with("typewright$")	text != Self::ScriptPolicy.text() && text.starts_with("typewright$")	1	-
 X824-accept-unavailable-annotation	src/rust/foreign_global.rs	for &environment in environments {	for &environment in environments.iter().take(0) {	1	-
 # --- TW-10 E1: the host vocabulary and its reverse lookup.
 X825-sender-loses-its-capability	src/domain/environment/capability_members.rs	capability_members(*capability).contains(&name)	name != crate::domain::ts_module::host_member::PORT_SENDER && capability_members(*capability).contains(&name)	1	-
@@ -1207,6 +1207,29 @@ CNV33-numeric-contract-33	src/error/build_error.rs	an array needs at least one e
 WLK52-nodelist-item-is-boolean	src/rust/iterable.rs	type Item = crate::rust::dom::core::node::Node;	type Item = crate::rust::ts_boolean::TsBoolean;	1	-
 WLK53-domtokenlist-item-is-boolean	src/rust/iterable.rs	type Item = crate::rust::ts_string::TsString;	type Item = crate::rust::ts_boolean::TsBoolean;	1	-
 WLK54-filelist-item-is-boolean	src/rust/iterable.rs	type Item = crate::rust::dom::files_storage::file::File;	type Item = crate::rust::ts_boolean::TsBoolean;	1	-
+DEC1-fetch-fetch	src/rust/fetch.rs	"fetch"	"fetchLater"	1	-
+DEC2-response_json-json	src/rust/response_json.rs	"json"	"text"	1	-
+DEC3-then_value-global	src/rust/then_value.rs	crate::domain::ts_module::host_member::PROMISE_THEN	"catch"	1	-
+DEC4-reject-global	src/rust/reject.rs	("Promise")	("Object")	1	-
+DEC5-reject-reject	src/rust/reject.rs	"reject"	"resolve"	1	-
+DEC6-contract-6	src/domain/js_literal/generator_name.rs	text.starts_with("typewright$")	text == "typewright$html"	1	-
+DEC7-contract-7	src/domain/data_model/decoders.rs	Scalar::U8 => range(0.0, 255.0)	Scalar::U8 => range(1.0, 255.0)	1	-
+DEC8-contract-8	src/domain/data_model/decoders.rs	("Number", "isInteger", value())	("Number", "isFinite", value())	1	-
+DEC9-contract-9	src/domain/data_model/decoders.rs	MemberName::fixed("hasOwnProperty")	MemberName::fixed("isPrototypeOf")	1	-
+DEC10-contract-10	src/domain/data_model/decoders.rs	("Array", "isArray", value())	("Array", "isArray", Expr::null())	1	-
+DEC11-contract-11	src/domain/data_model/decoders.rs	Expr::string("object")	Expr::string("function")	1	-
+DEC12-contract-12	src/domain/data_model/decoders.rs	Scalar::U8 => "u8"	Scalar::U8 => "u16"	1	-
+DEC13-contract-13	src/domain/data_model/decoders.rs	fixed("item")	fixed("other")	1	-
+DEC14-contract-14	src/rust/serde_trace/field_reads.rs	self.read += 1;	self.read += 2;	1	-
+DEC15-contract-15	src/rust/serde_trace/field_reads.rs	match self.read == self.fields.len()	match self.read != self.fields.len()	1	-
+DEC16-contract-16	src/rust/serde_trace/then_decode.rs	crate::domain::ts_module::host_member::PROMISE_THEN	"catch"	1	-
+DEC17-contract-17	src/rust/serde_trace/data_registry.rs	if decode {	if !decode {	1	-
+DEC19-contract-19	src/domain/ts_module/block_printer.rs	projection.prints_types()	!projection.prints_types()	1	-
+DEC20-contract-20	src/rust/serde_trace/field_reads.rs	if rust != field.ty	if rust == field.ty	1	-
+DEC21-contract-21	src/domain/data_model/decoders.rs	if seen == ty	if seen != ty	1	-
+DEC30-conflicting-declarations	src/domain/data_model/decoders.rs	previous != &decl	previous == &decl	1	-
+DEC31-retry-after-failure	src/domain/data_model/decoders.rs	self.printed = saved;	drop(saved);	1	-
+DEC32-missing-conflict	src/domain/data_model/decoders.rs	conflict = Some(key);	conflict = None; drop(key);	1	-
 TXT65-check-wrong-boundary	src/rust/typed_range.rs	AbstractRangeMembers::start_container	AbstractRangeMembers::end_container	1	-
 TXT66-invert-identity	src/rust/typed_range.rs	start.strict_eq(&self.target)	start.strict_ne(&self.target)	1	-
 TXT67-compare-start-to-itself	src/rust/typed_range.rs	start.strict_eq(&self.target)	start.strict_eq(&start)	1	-

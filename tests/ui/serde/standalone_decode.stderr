@@ -1,0 +1,5 @@
+error[E0599]: no associated function or constant named `decode` found for struct `typewright::rust::serde_trace::data::Data<R>` in the current scope
+  --> tests/ui/serde/standalone_decode.rs:11:62
+   |
+11 |   let _ = typewright::rust::serde_trace::data::Data::<Page>::decode(value);
+   |                                                              ^^^^^^ associated function or constant not found in `typewright::rust::serde_trace::data::Data<Page>`

@@ -1,0 +1,11 @@
+error[E0609]: no field `itmes` on type `View<'s>`
+  --> tests/ui/serde/field_spelling.rs:11:35
+   |
+11 |   let _ = value.fields().unwrap().itmes;
+   |                                   ^^^^^ unknown field
+   |
+help: a field with a similar name exists
+   |
+11 -   let _ = value.fields().unwrap().itmes;
+11 +   let _ = value.fields().unwrap().items;
+   |

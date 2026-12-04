@@ -32,6 +32,7 @@
 //! - 2026-11-18T20:17:37Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): crate-private `document()` and its test deleted with the `document.write` sink write, their one user.
 //! - 2026-11-28T21:14:17Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Build a generator binding only from its closed name set.
+//! - 2026-12-03T21:27:02Z @AI(PRD-875-EXT G7, on Scott's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
 //! - 2026-12-03T23:17:40Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Reserve range operand bindings in the generator namespace.
 
 /// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
@@ -85,6 +86,19 @@ impl JsIdent {
   /// The identifier text.
   pub fn as_str(&self) -> &str {
     &self.text
+  }
+  /// The number guard's private lexical name.
+  pub(crate) fn number_temporary(index: u64) -> Self {
+    Self {
+      text: format!("typewright$number{index}"),
+    }
+  }
+  /// A checked data-model spelling in the generator namespace.
+  pub(crate) fn decoder(spelling: &str) -> Result<Self, crate::error::ident_error::IdentError> {
+    let component = Self::new(&format!("decode${spelling}"))?;
+    Ok(Self {
+      text: format!("typewright${}", component.as_str()),
+    })
   }
 }
 

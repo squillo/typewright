@@ -52,6 +52,14 @@ TXT61-no-range-interface	harness/src/dom/interfaces.rs	("Range", std::option::Op
 TXT62-create-range-missing	harness/src/dom/install_methods.rs	"createRange",	"createRanges",	1	-
 TXT63-select-node-contents-missing	harness/src/dom/install_methods.rs	"selectNodeContents",	"selectNodeContent",	1	-
 TXT64-insert-node-missing	harness/src/dom/install_methods.rs	"insertNode",	"insertNodes",	1	-
+DEC22-contract-22	src/domain/data_model/decoders.rs	M::fixed("length")	M::fixed("size")	1	-
+DEC23-contract-23	src/domain/data_model/decoders.rs	IndexKey::computed(E::number(0.0))	IndexKey::computed(E::number(1.0))	1	-
+DEC24-contract-24	src/domain/data_model/decoders.rs	Self::global_call("Object", "keys", value);	Self::global_call("Object", "values", value);	1	-
+DEC25-contract-25	src/domain/data_model/decoders.rs	MemberName::fixed("map")	MemberName::fixed("filter")	1	-
+DEC26-contract-26	src/domain/data_model/decoders.rs	Scalar::Str => type_is("string")	Scalar::Str => type_is("number")	1	-
+DEC27-contract-27	src/domain/data_model/decoders.rs	self.checked_at(of, item, at.clone())?	self.checked_at(of, key_expr.clone(), at.clone())?	1	-
+DEC28-contract-28	src/domain/data_model/decoders.rs	E::object(vec![(tag, checked)])?	E::object(vec![("tag", checked)])?	1	-
+DEC29-contract-29	src/domain/data_model/decoders.rs	E::number(1.0),	E::number(2.0),	1	-
 TXT74-miss-first-range	harness/src/dom/make_range.rs	context.insert_data(vec![weak]);	context.insert_data(Vec::<boa_engine::gc::WeakGc<boa_engine::JsObject>>::new());	1	-
 TXT75-miss-later-ranges	harness/src/dom/make_range.rs	ranges.push(weak);	drop(weak);	1	-
 TXT76-drop-live-registry-entries	harness/src/dom/make_range.rs	ranges.retain(boa_engine::gc::WeakGc::is_upgradable);	ranges.clear();	1	-

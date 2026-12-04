@@ -14,6 +14,7 @@
 //!   `print_block` moved here from `printer.rs`, code unchanged.
 //! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_block` prints a body in any vocabulary, through `print_led_block`, which a Page statement may lead; no printed byte changes.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-12-03T21:20:23Z @AI(PRD-875-EXT G7, on Scott's ruling "Local, first in IIFE (Recommended)"): Carry local data declarations through both projections.
 
 /// Writes a block: `{}` when empty, otherwise each statement on its own line one level deeper.
 pub(crate) fn print_block<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -33,7 +34,18 @@ pub(crate) fn print_led_block<V: crate::domain::ts_module::vocabulary::Vocabular
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   writer.token(crate::domain::ts_module::token::Token::OpenBrace);
-  if lead.is_none() && stmts.is_empty() {
+  let mut shown = stmts
+    .iter()
+    .filter(|stmt| {
+      projection.prints_types()
+        || !matches!(
+          stmt,
+          crate::domain::ts_module::stmt::Stmt::LocalInterface(_)
+            | crate::domain::ts_module::stmt::Stmt::LocalAlias(_)
+        )
+    })
+    .peekable();
+  if lead.is_none() && shown.peek().is_none() {
     writer.token(crate::domain::ts_module::token::Token::CloseBrace);
     return;
   }
@@ -43,7 +55,7 @@ pub(crate) fn print_led_block<V: crate::domain::ts_module::vocabulary::Vocabular
     crate::domain::ts_module::stmt_printer::print_stmt(writer, first, projection);
     writer.newline();
   }
-  for stmt in stmts {
+  for stmt in shown {
     crate::domain::ts_module::stmt_printer::print_stmt(writer, stmt, projection);
     writer.newline();
   }

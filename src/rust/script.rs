@@ -19,6 +19,7 @@
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-29T17:32:59Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Build the policy from the finished root body’s reads.
 //! - 2026-11-30T18:29:45Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): the module it builds is marked as the typed layer's (`TsModule::from_typed_layer`); its test, appended LAST.
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -222,8 +223,27 @@ impl Script {
     build(&mut root)?;
     let mut body = root.into_stmts();
     let urls = scope.script_urls();
+    #[cfg(feature = "serde-trace")]
+    {
+      let mut local = scope.data.statements()?;
+      local.append(&mut body);
+      body = local;
+    }
     if !urls.is_empty() {
-      body.insert(0, crate::rust::script_loader::ScriptLoader::policy(&urls));
+      let first_value = body
+        .iter()
+        .take_while(|stmt| {
+          matches!(
+            stmt,
+            crate::domain::ts_module::stmt::Stmt::LocalInterface(_)
+              | crate::domain::ts_module::stmt::Stmt::LocalAlias(_)
+          )
+        })
+        .count();
+      body.insert(
+        first_value,
+        crate::rust::script_loader::ScriptLoader::policy(&urls),
+      );
     }
     let mut module = crate::domain::ts_module::module::TsModule::iife(kind, style, body);
     module.foreign = scope.foreign;

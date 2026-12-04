@@ -10,6 +10,7 @@
 //! Revision History
 //! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, the data model, on Scott's rulings "One Rust-semantic core", "Types now, code later" and "{ Ok: T } | { Err: E }"): NEW.
 //! - 2026-11-19T15:30:47Z @AI(PRD-875-EXT, the data model, for the Rust front end on Scott's ruling "Trace its serde impl"): `DuplicateVariantField`, appended last, returned for a struct variant (`DataVariant::Struct`).
+//! - 2026-12-03T21:09:14Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Derive checking expressions from the data declarations.
 
 /// Why a declaration of the data model was refused.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -50,6 +51,21 @@ pub enum DataModelError {
     variant: std::string::String,
     /// The repeated field name.
     field: std::string::String,
+  },
+  /// A decoder's name was refused by the identifier check; carried through unchanged. Appended last.
+  #[error(transparent)]
+  Ident(#[from] crate::error::ident_error::IdentError),
+  /// A named decoder target whose declaration is unavailable.
+  #[error("no decoder is printed for {form} yet")]
+  NoDecoder {
+    /// The missing form.
+    form: &'static str,
+  },
+  /// Two different types whose decoders would have one name. Appended last.
+  #[error("two types would both be decoded by `{name}`: rename the declaration")]
+  DecoderClash {
+    /// The decoder name both spell.
+    name: std::string::String,
   },
 }
 

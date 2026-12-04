@@ -57,6 +57,7 @@
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): print match arms through the switch layout.
 //! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arm and its byte-pin test are deleted. `print_switch` now prints only `Match`; a new last test pins a match with no fallback, with only a fallback and with neither, the shapes the deleted test pinned.
+//! - 2026-12-03T21:20:23Z @AI(PRD-875-EXT G7, on Scott's ruling "Local, first in IIFE (Recommended)"): Carry local data declarations through both projections.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -65,6 +66,17 @@ pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   projection: crate::domain::ts_module::projection::Projection,
 ) {
   match stmt {
+    crate::domain::ts_module::stmt::Stmt::LocalInterface(declared) => {
+      crate::domain::ts_module::interface_printer::print_interface(writer, declared)
+    }
+    crate::domain::ts_module::stmt::Stmt::LocalAlias(declared) => {
+      writer.token(crate::domain::ts_module::token::Token::TypeKeyword);
+      writer.space();
+      writer.ident(declared.name().ident());
+      writer.spaced(crate::domain::ts_module::token::Token::Assign);
+      crate::domain::ts_module::type_printer::print_type(writer, declared.aliased());
+      writer.token(crate::domain::ts_module::token::Token::Semicolon);
+    }
     crate::domain::ts_module::stmt::Stmt::Const { binding, init } => {
       let keyword = crate::domain::ts_module::token::Token::Const;
       let init = std::option::Option::Some(init);

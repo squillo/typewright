@@ -333,3 +333,4 @@ O323-a-layer-label-with-no-pair-is-accepted	oracle/src/corpus.rs	if !typescript.
 O324-a-malformed-layer-label-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [layer] if !layer.trim().is_empty()) {	if false {	1	-
 O325-a-blank-layer-label-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [layer] if !layer.trim().is_empty()) {	if !std::matches!(lines.as_slice(), [_]) {	1	-
 O326-a-layer-label-of-two-lines-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [layer] if !layer.trim().is_empty()) {	if !std::matches!(lines.as_slice(), [layer, ..] if !layer.trim().is_empty()) {	1	-
+DEC33-retain-local-types-after-erasure	oracle/src/digest.rs	if out.mode == crate::digest_mode::DigestMode::Erased	if out.mode != crate::digest_mode::DigestMode::Erased	1	-

@@ -1,0 +1,11 @@
+error: data_record! supports derive, documentation, serde rename and rename_all attributes
+  --> tests/ui/serde/serde_deny_unknown_fields.rs:6:1
+   |
+ 6 | / typewright::data_record! {
+ 7 | |   #[derive(serde::Deserialize)]
+ 8 | |   #[serde(deny_unknown_fields)]
+ 9 | |   pub struct Page { pub items: Vec<String> }
+10 | | }
+   | |_^
+   |
+   = note: this error originates in the macro `$crate::data_record` which comes from the expansion of the macro `typewright::data_record` (in Nightly builds, run with -Z macro-backtrace for more info)

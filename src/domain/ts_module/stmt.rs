@@ -31,6 +31,7 @@
 //! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): add a match whose selected arm always exits.
 //! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): store the checked lexical binding in the control statement.
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the variant `Switch` is deleted. `Match`, the replacement whose every arm exits, is the one statement that prints `switch`; nothing in typewright or the OS built `Switch`.
+//! - 2026-12-03T21:20:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Local, first in IIFE (Recommended)"): Carry local data declarations through both projections.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -150,4 +151,8 @@ pub enum Stmt<
     /// The scoped arms, each with its exit.
     arms: crate::domain::ts_module::match_arms::MatchArms<V>,
   },
+  /// A local interface generated from a data declaration.
+  LocalInterface(crate::domain::ts_module::interface_decl::InterfaceDecl<V>),
+  /// A local type alias generated from a data declaration.
+  LocalAlias(crate::domain::ts_module::type_alias_decl::TypeAliasDecl<V>),
 }

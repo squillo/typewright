@@ -1,0 +1,82 @@
+//! A serde record and its typed field view.
+//!
+//! Revision History
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T21:41:58Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Refuse conflicting declarations and preserve empty record shapes.
+
+/// Writes the struct, its view and its `Record` implementation; see the module documentation.
+#[macro_export]
+macro_rules! data_record {
+  ($(#[$($meta:tt)*])* $vis:vis struct $name:ident {}) => {
+    $( $crate::data_record!(@check $($meta)*); )*
+    $(#[$($meta)*])* $vis struct $name {}
+    impl $crate::rust::serde_trace::record::Record for $name {
+      type View<'s> = ();
+      fn view<'s>(
+        _: &mut $crate::rust::serde_trace::field_reads::FieldReads<'s>,
+      ) -> ::std::result::Result<(), $crate::error::build_error::BuildError> {
+        ::std::result::Result::Ok(())
+      }
+    }
+  };
+  (
+    $(#[$($meta:tt)*])*
+    $vis:vis struct $name:ident {
+      $(
+        $(#[$($field_meta:tt)*])*
+        $field_vis:vis $field:ident : $ty:ty
+      ),* $(,)?
+    }
+  ) => {
+    $( $crate::data_record!(@check $($meta)*); )*
+    $( $( $crate::data_record!(@check $($field_meta)*); )* )*
+    $(#[$($meta)*])*
+    $vis struct $name {
+      $(
+        $(#[$($field_meta)*])*
+        $field_vis $field: $ty,
+      )*
+    }
+
+    const _: () = {
+      /// The typed reads of a decoded value, one per field, in declaration order.
+      pub struct View<'s> {
+        $(
+          /// The field, read from the decoded value at its Rust type.
+          pub $field: $crate::rust::ex::Ex<
+            's,
+            <$ty as $crate::rust::serde_trace::wire::Wire>::Marker,
+          >,
+        )*
+      }
+
+      // Written out, not derived: a derived `Clone` is not a read of the fields, so a field the script never read
+      // would be reported as dead code in the author's crate.
+      impl<'s> ::std::clone::Clone for View<'s> {
+        fn clone(&self) -> View<'s> {
+          View {
+            $( $field: self.$field.clone(), )*
+          }
+        }
+      }
+
+      impl $crate::rust::serde_trace::record::Record for $name {
+        type View<'s> = View<'s>;
+
+        fn view<'s>(
+          fields: &mut $crate::rust::serde_trace::field_reads::FieldReads<'s>,
+        ) -> ::std::result::Result<View<'s>, $crate::error::build_error::BuildError> {
+          ::std::result::Result::Ok(View {
+            $( $field: fields.next_field::<$ty>()?, )*
+          })
+        }
+      }
+    };
+  };
+  (@check derive($($names:path),* $(,)?)) => {};
+  (@check doc = $text:literal) => {};
+  (@check serde(rename = $name:literal)) => {};
+  (@check serde(rename_all = $rule:literal)) => {};
+  (@check $($other:tt)*) => { compile_error!("data_record! supports derive, documentation, serde rename and rename_all attributes"); };
+
+}

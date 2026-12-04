@@ -57,6 +57,7 @@
 //! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 //! - 2026-12-03T20:31:42Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Expose the element content kinds and the typed range.
 //! - 2026-12-03T20:47:01Z @AI(PRD-875-EXT G8, on Scott's ruling "Guard NaN and blank (Recommended)"): Bind the conversion once and return early on blank text or NaN.
+//! - 2026-12-03T21:00:47Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Keep the JSON value unknown across the promise boundary.
 
 pub mod any_function;
 pub mod block;
@@ -313,3 +314,17 @@ pub mod typed_range;
 
 // Checked conversion in a void block.
 mod guard_number;
+
+// Fetch returns the host response.
+#[cfg(feature = "dom-net")]
+pub mod fetch;
+
+// An unvalidated body stays unknown.
+#[cfg(feature = "dom-net")]
+pub mod response_json;
+
+// Rejected promises.
+pub mod reject;
+
+// Promise adoption.
+pub mod then_value;

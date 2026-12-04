@@ -70,6 +70,7 @@
 //! - 2026-12-01T18:27:45Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): the `scope` field and `push`, `child` and `framed` are `pub(crate)`, so `Block::walk` and `WalkBody::when`, each in its own file, build their bodies as `if_` does; no behaviour changed.
 //! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 //! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -894,11 +895,19 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     crate::error::build_error::BuildError,
   > {
     let (ident, id) = self.scope.declare(name)?;
-    let annotation = <A as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
-      crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from(ident.as_str()),
+    let annotation = <A as crate::rust::ty::Ty>::ts_type();
+    #[cfg(feature = "serde-trace")]
+    let annotation = match A::local_data()? {
+      Some((root, decls)) => {
+        self.scope.data.add(decls, &root, false)?;
+        Some(crate::domain::ts_module::types::TsType::Named(root))
       }
-    })?;
+      None => annotation,
+    };
+    let annotation =
+      annotation.ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
+        ident: std::string::String::from(ident.as_str()),
+      })?;
     let handle = crate::rust::var::Var::declared(ident.clone(), id);
     std::result::Result::Ok((
       crate::domain::ts_module::binding::Binding::typed(ident, annotation),

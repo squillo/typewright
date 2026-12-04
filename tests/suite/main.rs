@@ -27,6 +27,9 @@
 //! - 2026-12-01T18:31:26Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): declare `typed_walk`, appended LAST with `dom-ui-events`: a page's named buttons walked with `Block::walk` (the doc names its gate beside the other DOM modules).
 //! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 //! - 2026-12-03T20:41:53Z @AI(PRD-875-EXT G8, on Scott's ruling "Guard NaN and blank (Recommended)"): Pin number guards and array refusals.
+//! - 2026-12-03T21:00:47Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Keep the JSON value unknown across the promise boundary.
+//! - 2026-12-03T21:13:35Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Compare list decoders with serde_json.
+//! - 2026-12-03T21:33:31Z @AI(PRD-875-EXT G7, on Scott's ruling "data_record! macro (Recommended)"): Check names, field views and declarations without a network request.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -100,3 +103,14 @@ mod typed_debounce;
 
 // Checked numeric conversion and nullable array inference.
 mod guard_number;
+
+// Promise adoption for a fetched JSON body.
+#[cfg(feature = "dom-net")]
+mod response_body;
+
+// Data-model decoder programs.
+mod decode_bytes;
+
+// Checked record views.
+#[cfg(feature = "serde-trace")]
+mod checked_page;

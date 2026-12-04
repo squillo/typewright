@@ -36,6 +36,7 @@
 //! Revision History
 //! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, the data model, on Scott's rulings "One Rust-semantic core", "Types now, code later" and "{ Ok: T } | { Err: E }"): NEW.
 //! - 2026-11-19T15:37:44Z @AI(PRD-875-EXT, the data model, for the Rust front end on Scott's ruling "Trace its serde impl"): struct variants (`DataVariant::Struct`) in the table and the tagging paragraph.
+//! - 2026-12-03T21:09:14Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Derive checking expressions from the data declarations.
 
 pub mod data_decl;
 pub mod data_field;
@@ -44,3 +45,6 @@ pub mod data_type;
 pub mod data_variant;
 pub mod scalar;
 pub(crate) mod union_of;
+
+// Checking expressions for data declarations.
+pub mod decoders;

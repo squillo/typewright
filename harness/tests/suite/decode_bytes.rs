@@ -1,0 +1,140 @@
+//! The checked decoder of a byte list.
+//!
+//! Revision History
+//! - 2026-12-03T21:13:35Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Compare list decoders with serde_json.
+//! - 2026-12-03T21:41:02Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Exercise externally tagged payloads through the printer and Boa.
+
+#[test]
+fn json_byte_lists_agree_with_serde_with_the_numeric_spelling_exceptions()
+-> Result<(), crate::common::Failure> {
+  type E = typewright::domain::ts_module::expr::Expr;
+  type S = typewright::domain::ts_module::stmt::Stmt;
+  type T = typewright::domain::data_model::data_type::DataType;
+  for (raw, spelling_exception) in [
+    ("[]", false),
+    ("[0,1,255]", false),
+    ("[-1]", false),
+    ("[256]", false),
+    ("[0.5]", false),
+    ("[null]", false),
+    ("[true]", false),
+    ("[\"7\"]", false),
+    ("{}", false),
+    ("null", false),
+    ("[1.0]", true),
+    ("[-0]", true),
+  ] {
+    let mut decoders = typewright::domain::data_model::decoders::Decoders::new(vec![]);
+    let list = T::list(T::Scalar(
+      typewright::domain::data_model::scalar::Scalar::U8,
+    ));
+    let decoder = decoders.need(&list)?;
+    let mut body = decoders.statements();
+    let parsed = crate::common::call(crate::common::name("JSON")?, "parse", vec![E::string(raw)])?;
+    let checked = E::call(E::ident(decoder), vec![parsed, E::string("bytes")]);
+    body.push(S::Try {
+      block: vec![crate::common::set_global("decoded", checked)?],
+      rest: typewright::domain::ts_module::try_rest::TryRest::Catch(
+        typewright::domain::ts_module::try_rest::CatchClause {
+          param: None,
+          body: vec![crate::common::set_global("decoded", E::null())?],
+        },
+      ),
+    });
+    let rust = serde_json::from_str::<Vec<u8>>(raw);
+    let expected = if spelling_exception {
+      assert!(rust.is_err(), "{raw}");
+      serde_json::json!([if raw == "[1.0]" { 1 } else { 0 }])
+    } else {
+      serde_json::to_value(rust.ok())?
+    };
+    assert_eq!(
+      crate::common::read(body, &["decoded"])?,
+      vec![expected],
+      "{raw}"
+    );
+  }
+  Ok(())
+}
+
+#[test]
+fn a_map_decodes_each_result_and_refuses_malformed_external_tags()
+-> Result<(), crate::common::Failure> {
+  type T = typewright::domain::data_model::data_type::DataType;
+  type E = typewright::domain::ts_module::expr::Expr;
+  type S = typewright::domain::ts_module::stmt::Stmt;
+  let data = T::map(T::result(
+    T::Scalar(typewright::domain::data_model::scalar::Scalar::U8),
+    T::Scalar(typewright::domain::data_model::scalar::Scalar::Str),
+  ));
+  for raw in [
+    r#"{"a":{"Ok":2},"b":{"Err":"bad"}}"#,
+    r#"{"a":{"Ok":256}}"#,
+    r#"{"a":{"Ok":1,"Err":"extra"}}"#,
+    r#"{"a":{"bad":1}}"#,
+    r#"{"a":[]}"#,
+    r#"{"a":null}"#,
+    r#"{}"#,
+  ] {
+    let mut ds = typewright::domain::data_model::decoders::Decoders::new(vec![]);
+    let name = ds.need(&data)?;
+    let mut body = ds.statements();
+    let parsed = crate::common::call(crate::common::name("JSON")?, "parse", vec![E::string(raw)])?;
+    let checked = E::call(E::ident(name), vec![parsed, E::string("data")]);
+    body.push(S::Try {
+      block: vec![crate::common::set_global("decoded", checked)?],
+      rest: typewright::domain::ts_module::try_rest::TryRest::Catch(
+        typewright::domain::ts_module::try_rest::CatchClause {
+          param: None,
+          body: vec![crate::common::set_global("decoded", E::null())?],
+        },
+      ),
+    });
+    let rust = serde_json::from_str::<std::collections::BTreeMap<String, Result<u8, String>>>(raw);
+    assert_eq!(
+      crate::common::read(body, &["decoded"])?,
+      vec![serde_json::to_value(rust.ok())?],
+      "{raw}"
+    );
+  }
+  Ok(())
+}
+
+// Shared source of the externally tagged enum.
+#[path = "../../../tests/fixtures/decoder_enum.rs"]
+mod decoder_enum;
+
+#[test]
+fn a_struct_payload_has_its_own_fields_checked_before_publication()
+-> Result<(), crate::common::Failure> {
+  type E = typewright::domain::ts_module::expr::Expr;
+  type S = typewright::domain::ts_module::stmt::Stmt;
+  for raw in [
+    r#"{"Ok":{"start":0,"end":12}}"#,
+    r#"{"Err":"bad"}"#,
+    r#"{"Ok":{"start":0,"end":256}}"#,
+    r#"{"Ok":null}"#,
+    r#"{"Ok":{"start":0}}"#,
+    r#"{"Err":"bad","Ok":{}}"#,
+  ] {
+    let (mut body, root) = decoder_enum::interval_result()?;
+    let parsed = crate::common::call(crate::common::name("JSON")?, "parse", vec![E::string(raw)])?;
+    let checked = E::call(E::ident(root), vec![parsed]);
+    body.push(S::Try {
+      block: vec![crate::common::set_global("decoded", checked)?],
+      rest: typewright::domain::ts_module::try_rest::TryRest::Catch(
+        typewright::domain::ts_module::try_rest::CatchClause {
+          param: None,
+          body: vec![crate::common::set_global("decoded", E::null())?],
+        },
+      ),
+    });
+    let rust = serde_json::from_str::<Result<std::ops::Range<u8>, String>>(raw);
+    assert_eq!(
+      crate::common::read(body, &["decoded"])?,
+      vec![serde_json::to_value(rust.ok())?],
+      "{raw}"
+    );
+  }
+  Ok(())
+}

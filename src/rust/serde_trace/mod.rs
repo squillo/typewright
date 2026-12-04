@@ -33,6 +33,9 @@
 //!
 //! Revision History
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): NEW.
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 
 pub mod data_trace;
 pub(crate) mod lower_container;
@@ -41,3 +44,30 @@ pub(crate) mod lower_format;
 pub(crate) mod lower_variant;
 pub(crate) mod member_name_of;
 pub(crate) mod type_name_of;
+
+// record.
+pub mod record;
+
+// wire seal.
+mod wire_seal;
+
+// wire.
+pub mod wire;
+
+// field reads.
+pub mod field_reads;
+
+// data.
+pub mod data;
+
+// data record.
+pub mod data_record;
+
+// then decode.
+pub mod then_decode;
+
+// The annotation of a traced data record.
+pub mod local_data;
+
+// Declarations owned by this script.
+pub(crate) mod data_registry;

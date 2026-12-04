@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-12-03T20:47:01Z @AI(PRD-875-EXT G8, on Scott's ruling "Guard NaN and blank (Recommended)"): Bind the conversion once and return early on blank text or NaN.
+//! - 2026-12-03T21:27:02Z @AI(PRD-875-EXT G7, on Scott's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
 
 impl<'s, 'b, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, crate::rust::ts_void::TsVoid, At>
@@ -18,14 +19,26 @@ impl<'s, 'b, At: crate::rust::place::Place>
     crate::error::build_error::BuildError,
   > {
     let value = self.number_of(text);
+    self.scope.check(value.refs())?;
     let mut suffix = 0u64;
-    let number = loop {
-      let name = format!("typewright$number{suffix}");
-      match self.constant(name.as_str(), &value) {
+    let (name, id) = loop {
+      let name = crate::domain::js_literal::js_ident::JsIdent::number_temporary(suffix);
+      match self.scope.declare_resolved(name.into()) {
         Err(crate::error::build_error::BuildError::Redeclared { .. }) => suffix += 1,
         result => break result?,
       }
     };
+    self.push(
+      crate::domain::ts_module::stmt::Stmt::Const {
+        binding: crate::domain::ts_module::binding::Binding::inferred(
+          name.clone(),
+          Some(crate::domain::ts_module::types::TsType::Number),
+        ),
+        init: value.expr().clone(),
+      },
+      value.refs(),
+    )?;
+    let number = crate::rust::var::Var::declared(name, id);
     let trimmed = text.call_method::<crate::rust::ts_string::TsString>("trim", vec![], &[])?;
     let blank = trimmed.strict_eq(&self.string(""));
     let class = self.scope.number_ref();
