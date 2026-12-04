@@ -1,0 +1,20 @@
+error[E0277]: the trait bound `std::option::Option<std::option::Option<std::string::String>>: Wire` is not satisfied
+ --> tests/ui/serde/double_option.rs:8:11
+  |
+8 |   check::<Option<Option<String>>>();
+  |           ^^^^^^^^^^^^^^^^^^^^^^ the trait `Wire` is not implemented for `std::option::Option<std::option::Option<std::string::String>>`
+  |
+help: the trait `Wire` is conditionally implemented for `std::option::Option<T>`
+ --> src/rust/serde_trace/wire.rs
+  |
+  | / impl<T: Wire> Wire for std::option::Option<T>
+  | | where
+  | |   T::Marker: crate::rust::non_null::NonNull,
+  | |______________------------------------------^
+  |                |
+  |                unsatisfied requirement introduced here: `<std::option::Option<std::string::String> as Wire>::Marker: typewright::rust::non_null::NonNull`
+note: required by a bound in `check`
+ --> tests/ui/serde/double_option.rs:6:13
+  |
+6 | fn check<W: typewright::rust::serde_trace::wire::Wire>() {}
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `check`

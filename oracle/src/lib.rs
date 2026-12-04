@@ -47,6 +47,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): `check_raw_text`, appended last: the fourth check, a scan of each printed text for a raw script-data hazard or line separator; the doc lists it.
 //! - 2026-11-29T19:36:41Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): name the structural digest modes.
 //! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
+//! - 2026-12-03T23:20:37Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Check generated record decoders independently.
 
 #![forbid(unsafe_code)]
 
@@ -85,3 +86,6 @@ mod digest_mode;
 // The checkout's temp folder for unit-test scratch (SPD-1 step R10, the receipt-test race of the VM verify).
 #[cfg(test)]
 mod checkout_temp_dir;
+
+// Check record decoder bodies against local interfaces.
+mod decoder_agreement;

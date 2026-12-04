@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-12-03T21:00:47Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Keep the JSON value unknown across the promise boundary.
 //! - 2026-12-03T23:23:59Z @AI(PRD-875-EXT 06, on Scott's ruling "Approve, retire old later (Recommended)"): Check the response body through the Block helper.
+//! - 2026-12-04T00:25:51Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Check the unknown Request body through the Block helper.
 
 #[test]
 fn a_json_body_remains_unknown_after_handler_adoption() -> Result<(), Box<dyn std::error::Error>> {
@@ -29,5 +30,30 @@ fn a_json_body_remains_unknown_after_handler_adoption() -> Result<(), Box<dyn st
       .contains("response.ok ? response.json() : Promise.reject(response.status)")
   );
   crate::corpus_typed::emit_typed("typed_json_body", &module)?;
+  Ok(())
+}
+
+#[test]
+fn a_request_body_also_parses_to_unknown() -> Result<(), Box<dyn std::error::Error>> {
+  type Json = typewright::rust::promise::Promise<typewright::rust::unknown::Unknown>;
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let read = b.arrow1::<typewright::rust::dom::net::request::Request, Json, _>(
+        "request",
+        |b, request| b.response_json(request),
+      )?;
+      b.constant("readBody", &read)?;
+      Ok(())
+    },
+  )?;
+  let art = typewright::domain::compile_native::compile_native(&module);
+  assert!(
+    art
+      .ts()
+      .contains("(request: Request): Promise< unknown> => request.json()")
+  );
+  crate::corpus_typed::emit_typed("typed_request_body", &module)?;
   Ok(())
 }

@@ -1414,6 +1414,7 @@ name = "typewright-boa"
 version = "0.1.0"
 dependencies = [
  "boa_engine",
+ "serde",
  "serde_json",
  "thiserror 2.0.21",
  "typewright",

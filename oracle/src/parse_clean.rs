@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
+//! - 2026-12-03T23:20:37Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Check decoder agreement on parsed TypeScript.
 
 /// `Ok` when `source` parses under `language` and `kind` and oxc's semantic pass (with its syntax-error
 /// checks on: redeclarations, duplicate labels, and the other early errors) reports no error.
@@ -15,7 +16,12 @@ pub fn parse_clean(
   kind: crate::source_kind::SourceKind,
 ) -> std::result::Result<(), crate::oracle_error::OracleError> {
   let allocator = oxc::allocator::Allocator::default();
-  let parsed = oxc::parser::Parser::new(&allocator, source, language.source_type(kind)).parse();
+  let parsed = oxc::parser::Parser::new(&allocator, source, language.source_type(kind))
+    .with_options(oxc::parser::ParseOptions {
+      preserve_parens: false,
+      ..Default::default()
+    })
+    .parse();
   if parsed.fatal_error || parsed.diagnostics.has_errors() {
     return std::result::Result::Err(crate::oracle_error::OracleError::Parse {
       language,
@@ -30,6 +36,29 @@ pub fn parse_clean(
       language,
       diagnostics: crate::describe::describe(&semantic.diagnostics),
     });
+  }
+  if language == crate::language::Language::TypeScript {
+    for name in semantic
+      .semantic
+      .scoping()
+      .root_unresolved_references()
+      .keys()
+    {
+      if name.starts_with("typewright$decode$") {
+        return Err(crate::oracle_error::OracleError::Decoder {
+          name: name.to_string(),
+          reason: "missing decoder binding".into(),
+        });
+      }
+    }
+    crate::decoder_agreement::check(&parsed.program.body)?;
+    for statement in &parsed.program.body {
+      if let oxc::ast::ast::Statement::ExpressionStatement(statement) = statement
+        && let Some(body) = crate::digest::house_iife(&statement.expression)
+      {
+        crate::decoder_agreement::check(&body.statements)?;
+      }
+    }
   }
   std::result::Result::Ok(())
 }

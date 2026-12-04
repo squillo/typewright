@@ -1245,3 +1245,17 @@ TXT71-omit-snapshot-audit-type	src/rust/typed_range.rs	name.clone(), T::ts_type(
 TXT72-reuse-operand-name	src/rust/scope.rs	range_temporary(self.next)	range_temporary(0)	1	-
 TXT73-change-private-name	src/domain/js_literal/js_ident.rs	typewright$range{index}	range{index}	1	-
 TXT87-evaluate-node-after-check	src/rust/typed_range.rs	let node = block.range_operand(node)?;	let node = &node;	1	-
+DEC34-root-fields	src/rust/serde_trace/data.rs	.and_then(R::trace_fields)	.and_then(Ok)	1	-
+DEC35-named-visit	src/rust/serde_trace/data_trace.rs	if self.visited.insert(	if !self.visited.insert(	1	-
+DEC36-list-child	src/rust/serde_trace/wire.rs	T::trace_nested(trace)	Ok(trace)	1	-
+DEC37-option-child	src/rust/serde_trace/wire.rs	T::trace_nested(trace)	Ok(trace)	2	-
+DEC38-btree-child	src/rust/serde_trace/wire.rs	T::trace_nested(trace)	Ok(trace)	3	-
+DEC39-hash-child	src/rust/serde_trace/wire.rs	T::trace_nested(trace)	Ok(trace)	4	-
+DEC40-variant-order	src/rust/serde_trace/data_enum.rs	builders.get(index)	builders.get(index + 1)	1	-
+DEC41-prototype-tag	src/rust/serde_trace/enum_view.rs	fixed("hasOwn")	fixed("is")	1	-
+DEC42-method-narrowing	src/rust/serde_trace/enum_view.rs	X::string("function")	X::string("object")	1	-
+DEC43-struct-payload	src/rust/serde_trace/enum_view.rs	(X::member(value.clone(), tag), fields)	(value.clone(), fields)	1	-
+DEC44-branch-scope	src/rust/serde_trace/enum_view.rs	vec![alias],	{ drop(alias); self.refs().to_vec() },	1	-
+DEC45-result-ok-child	src/rust/serde_trace/enum_view.rs	E::trace_nested(T::trace_nested(trace)?)	E::trace_nested(trace)	1	-
+DEC46-result-err-child	src/rust/serde_trace/enum_view.rs	E::trace_nested(T::trace_nested(trace)?)	T::trace_nested(trace)	1	-
+DEC47-result-view	src/rust/serde_trace/enum_view.rs	1 => Some(fields.next_field::<E>().map(Err))	2 => Some(fields.next_field::<E>().map(Err))	1	-

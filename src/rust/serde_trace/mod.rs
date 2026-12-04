@@ -36,6 +36,7 @@
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T23:18:12Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Expose the typed enum schema and its view.
 
 pub mod data_trace;
 pub(crate) mod lower_container;
@@ -71,3 +72,12 @@ pub mod local_data;
 
 // Declarations owned by this script.
 pub(crate) mod data_registry;
+
+// Named wire types.
+pub mod schema;
+
+// Typed branches of externally tagged enums.
+pub mod enum_view;
+
+// Enum and view declarations.
+pub mod data_enum;

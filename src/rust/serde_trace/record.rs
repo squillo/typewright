@@ -13,6 +13,7 @@
 //! Revision History
 //! - 2026-12-01T19:13:32Z @AI(PRD-875-EXT tour gap G7 design spike, on Scott's ruling "Decoder from data model (Recommended)"): NEW.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T23:18:12Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Trace the field schemas of a record.
 
 /// A Rust struct read as data.
 pub trait Record: serde::de::DeserializeOwned + 'static {
@@ -23,4 +24,14 @@ pub trait Record: serde::de::DeserializeOwned + 'static {
   fn view<'s>(
     fields: &mut crate::rust::serde_trace::field_reads::FieldReads<'s>,
   ) -> std::result::Result<Self::View<'s>, crate::error::build_error::BuildError>;
+
+  /// Complete the trace of enums reachable through the fields.
+  fn trace_fields(
+    trace: crate::rust::serde_trace::data_trace::DataTrace,
+  ) -> Result<
+    crate::rust::serde_trace::data_trace::DataTrace,
+    crate::error::serde_trace_error::SerdeTraceError,
+  > {
+    Ok(trace)
+  }
 }

@@ -22,6 +22,7 @@
 //!   `stub_loader` (the loader every context now carries).
 //! - 2026-11-15T07:50:00Z @AI(PRD-875-EXT TW-12): `kit`, the public test kit, declared.
 //! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4): `bind` (the binding toolkit, out of `dom/`), `test_world` (out of `dom/`), `install_world`, `outside_profile`, `run_in_world` and `run_environment_session` declared; the prose names the second door.
+//! - 2026-12-03T23:22:48Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Mark the serde dependency of the differential tests.
 
 #![forbid(unsafe_code)]
 
@@ -68,3 +69,7 @@ pub mod outside_profile;
 pub(crate) mod run_in_world;
 // TW-10 E4: the door for a session that names its environment.
 pub mod run_environment_session;
+
+// The integration tests derive the reference wire types.
+#[cfg(test)]
+extern crate serde as _;

@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-03T21:41:58Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Refuse conflicting declarations and preserve empty record shapes.
+//! - 2026-12-03T23:18:12Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Visit each declared field when tracing a decoder.
 
 /// Writes the struct, its view and its `Record` implementation; see the module documentation.
 #[macro_export]
@@ -62,6 +63,11 @@ macro_rules! data_record {
 
       impl $crate::rust::serde_trace::record::Record for $name {
         type View<'s> = View<'s>;
+
+        fn trace_fields(trace: $crate::rust::serde_trace::data_trace::DataTrace) -> ::std::result::Result<$crate::rust::serde_trace::data_trace::DataTrace, $crate::error::serde_trace_error::SerdeTraceError> {
+          $(let trace = <$ty as $crate::rust::serde_trace::wire::Wire>::trace_nested(trace)?;)*
+          ::std::result::Result::Ok(trace)
+        }
 
         fn view<'s>(
           fields: &mut $crate::rust::serde_trace::field_reads::FieldReads<'s>,

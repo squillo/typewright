@@ -22,6 +22,7 @@
 //! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): `GOOD_DIGEST` re-pinned from `(ty dom Event)` to `(ty name Event)`; nothing else changed.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): one test, appended last: a raw U+2028 in either projection of a pair is refused by the corpus walk's raw-text scan, naming the pair and the projection.
 //! - 2026-11-29T19:28:12Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin audit parse, erasure, annotation-only comparison and inventory.
+//! - 2026-12-03T23:21:48Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Exercise field and decoder disagreement on a two-field interface.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -601,4 +602,53 @@ fn audit_modes_preserve_the_full_expression_digest() {
     digest,
     "(valuearrow (params (bind x (ty number))) (returns (ty number)) (name x))"
   );
+}
+
+#[test]
+fn every_interface_field_must_decode_its_own_wire_value_at_its_declared_type() {
+  let source = r#"(function () {
+    interface Packet { text: string; count: number }
+    const typewright$decode$string = (value: unknown, at: string): string => String(value);
+    const typewright$decode$number = (value: unknown, at: string): number => Number(value);
+    const typewright$decode$Packet = (value: unknown): Packet => value ? {
+      text: typewright$decode$string(Object.prototype.hasOwnProperty.call(value, 'text') && 'text' in value ? value.text : undefined),
+      count: typewright$decode$number(Object.prototype.hasOwnProperty.call(value, 'count') && 'count' in value ? value.count : undefined)
+    } : fail();
+  })();"#;
+  let check = |text: &str| {
+    typewright_oracle::parse_clean::parse_clean(
+      text,
+      typewright_oracle::language::Language::TypeScript,
+      typewright_oracle::source_kind::SourceKind::Classic,
+    )
+  };
+  assert!(check(source).is_ok());
+  assert!(matches!(
+    check("promise.then(typewright$decode$Missing);"),
+    Err(typewright_oracle::oracle_error::OracleError::Decoder { .. })
+  ));
+  for (before, after) in [
+    ("interface Packet", "interface Other"),
+    ("): Packet =>", "): Other =>"),
+    ("count: number }", "count: string }"),
+    ("text: string; count: number", "count: number"),
+    ("count: number }", "count: number; missing: number }"),
+    ("text: typewright$", "extra: typewright$"),
+    ("value.count :", "value.text :"),
+    ("'count' in value", "'text' in value"),
+    ("call(value, 'text')", "call(value, 'count')"),
+    (
+      "count: typewright$decode$number",
+      "count: typewright$decode$string",
+    ),
+    ("const typewright$decode$string", "const removed"),
+  ] {
+    assert!(
+      matches!(
+        check(&source.replace(before, after)),
+        Err(typewright_oracle::oracle_error::OracleError::Decoder { .. })
+      ),
+      "{before}"
+    );
+  }
 }

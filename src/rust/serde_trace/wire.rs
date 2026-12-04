@@ -10,6 +10,7 @@
 //! Revision History
 //! - 2026-12-01T19:13:32Z @AI(PRD-875-EXT tour gap G7 design spike, on Scott's ruling "Decoder from data model (Recommended)"): NEW.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T23:18:12Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Follow named dependencies inside options, arrays and maps.
 
 /// A Rust type a field of decoded data can have.
 pub trait Wire:
@@ -23,6 +24,16 @@ pub trait Wire:
     crate::domain::data_model::data_type::DataType,
     crate::error::build_error::BuildError,
   >;
+
+  /// Complete the trace of enums reachable through the fields.
+  fn trace_nested(
+    trace: crate::rust::serde_trace::data_trace::DataTrace,
+  ) -> Result<
+    crate::rust::serde_trace::data_trace::DataTrace,
+    crate::error::serde_trace_error::SerdeTraceError,
+  > {
+    Ok(trace)
+  }
 }
 
 impl Wire for std::string::String {
@@ -92,6 +103,14 @@ impl Wire for f64 {
 
 impl<T: Wire> Wire for std::vec::Vec<T> {
   type Marker = crate::rust::ts_array::TsArray<T::Marker>;
+  fn trace_nested(
+    trace: crate::rust::serde_trace::data_trace::DataTrace,
+  ) -> Result<
+    crate::rust::serde_trace::data_trace::DataTrace,
+    crate::error::serde_trace_error::SerdeTraceError,
+  > {
+    T::trace_nested(trace)
+  }
 
   fn data_type() -> std::result::Result<
     crate::domain::data_model::data_type::DataType,
@@ -108,6 +127,14 @@ where
   T::Marker: crate::rust::non_null::NonNull,
 {
   type Marker = crate::rust::nullable::Nullable<T::Marker>;
+  fn trace_nested(
+    trace: crate::rust::serde_trace::data_trace::DataTrace,
+  ) -> Result<
+    crate::rust::serde_trace::data_trace::DataTrace,
+    crate::error::serde_trace_error::SerdeTraceError,
+  > {
+    T::trace_nested(trace)
+  }
 
   fn data_type() -> std::result::Result<
     crate::domain::data_model::data_type::DataType,
@@ -119,8 +146,16 @@ where
   }
 }
 
-impl<R: crate::rust::serde_trace::record::Record> Wire for R {
+impl<R: crate::rust::serde_trace::schema::Schema> Wire for R {
   type Marker = crate::rust::serde_trace::data::Data<R>;
+  fn trace_nested(
+    trace: crate::rust::serde_trace::data_trace::DataTrace,
+  ) -> Result<
+    crate::rust::serde_trace::data_trace::DataTrace,
+    crate::error::serde_trace_error::SerdeTraceError,
+  > {
+    trace.named::<R>()
+  }
 
   fn data_type() -> std::result::Result<
     crate::domain::data_model::data_type::DataType,
@@ -225,6 +260,14 @@ impl Wire for f32 {
 
 impl<T: Wire> Wire for std::collections::BTreeMap<String, T> {
   type Marker = crate::rust::ts_record::TsRecord<T::Marker>;
+  fn trace_nested(
+    trace: crate::rust::serde_trace::data_trace::DataTrace,
+  ) -> Result<
+    crate::rust::serde_trace::data_trace::DataTrace,
+    crate::error::serde_trace_error::SerdeTraceError,
+  > {
+    T::trace_nested(trace)
+  }
   fn data_type()
   -> Result<crate::domain::data_model::data_type::DataType, crate::error::build_error::BuildError>
   {
@@ -235,6 +278,14 @@ impl<T: Wire> Wire for std::collections::BTreeMap<String, T> {
 }
 impl<T: Wire> Wire for std::collections::HashMap<String, T> {
   type Marker = crate::rust::ts_record::TsRecord<T::Marker>;
+  fn trace_nested(
+    trace: crate::rust::serde_trace::data_trace::DataTrace,
+  ) -> Result<
+    crate::rust::serde_trace::data_trace::DataTrace,
+    crate::error::serde_trace_error::SerdeTraceError,
+  > {
+    T::trace_nested(trace)
+  }
   fn data_type()
   -> Result<crate::domain::data_model::data_type::DataType, crate::error::build_error::BuildError>
   {

@@ -115,6 +115,7 @@
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): digest the async expression body independently.
 //! - 2026-11-29T19:25:07Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): read the same tree with executable annotation slots omitted.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T23:20:37Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Share recognition of the generated IIFE with the decoder check.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -439,7 +440,7 @@ fn item(statement: &oxc::ast::ast::Statement, out: &mut Sink<'_>) {
 }
 
 /// The body of `(function () { ... })()`, when `expression` is exactly that.
-fn house_iife<'a, 'b>(
+pub(crate) fn house_iife<'a, 'b>(
   expression: &'b oxc::ast::ast::Expression<'a>,
 ) -> std::option::Option<&'b oxc::ast::ast::FunctionBody<'a>> {
   let oxc::ast::ast::Expression::CallExpression(call) = expression else {

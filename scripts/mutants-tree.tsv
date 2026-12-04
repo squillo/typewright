@@ -58,7 +58,7 @@ DEC24-contract-24	src/domain/data_model/decoders.rs	Self::global_call("Object", 
 DEC25-contract-25	src/domain/data_model/decoders.rs	MemberName::fixed("map")	MemberName::fixed("filter")	1	-
 DEC26-contract-26	src/domain/data_model/decoders.rs	Scalar::Str => type_is("string")	Scalar::Str => type_is("number")	1	-
 DEC27-contract-27	src/domain/data_model/decoders.rs	self.checked_at(of, item, at.clone())?	self.checked_at(of, key_expr.clone(), at.clone())?	1	-
-DEC28-contract-28	src/domain/data_model/decoders.rs	E::object(vec![(tag, checked)])?	E::object(vec![("tag", checked)])?	1	-
+DEC28-contract-28	src/domain/data_model/decoders.rs	Self::data_object(vec![(tag, checked)])?	Self::data_object(vec![("tag", checked)])?	1	-
 DEC29-contract-29	src/domain/data_model/decoders.rs	E::number(1.0),	E::number(2.0),	1	-
 TOUR1-behavior-1	src/examples/safe_greeting.rs	&b.string("Hello, ")	&b.string("Goodbye, ")	1	-
 TOUR2-behavior-2	src/examples/autosave.rs	b.number(300.0)	b.number(301.0)	1	-
@@ -94,3 +94,4 @@ TXT83-reselect-with-stale-offset	harness/src/dom/select_node_contents.rs	"__reta
 TXT84-insert-at-unknown-offset	harness/src/dom/range_insert_node.rs	"__retargeted", context	"__other", context	1	-
 TXT85-get-stale-container	harness/src/dom/get_start_container.rs	Ok(start.into())	Ok(this.clone())	1	-
 TXT86-misname-live-getter	harness/src/dom/install_node_accessors.rs	"startContainer",	"endContainer",	1	-
+DEC48-prototype-field	src/domain/data_model/decoders.rs	if key == "__proto__"	if key == "prototype"	1	-

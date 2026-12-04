@@ -44,6 +44,7 @@ thiserror = "2"
 url = "2"
 
 [dev-dependencies]
+serde = { version = "1", features = ["derive"] }
 # 2026-12-01 (PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): the suite also
 # builds a typed program that writes ARIA state through the generated `ARIAMixin` members, which `dom-core` compiles,
 # and runs it here (`tests/suite/dom_aria.rs`). Only a test build turns the feature on; the library does not need it.

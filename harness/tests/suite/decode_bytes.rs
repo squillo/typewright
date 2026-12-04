@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-12-03T21:13:35Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Compare list decoders with serde_json.
 //! - 2026-12-03T21:41:02Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Exercise externally tagged payloads through the printer and Boa.
+//! - 2026-12-03T23:22:48Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Compare checked records and TypeError failures with serde_json.
 
 #[test]
 fn json_byte_lists_agree_with_serde_with_the_numeric_spelling_exceptions()
@@ -137,4 +138,134 @@ fn a_struct_payload_has_its_own_fields_checked_before_publication()
     );
   }
   Ok(())
+}
+
+typewright::data_record! {
+  #[derive(serde::Serialize, serde::Deserialize)]
+  pub struct WireEnvelope {
+    pub entries: std::collections::HashMap<String, Result<u64, String>>,
+    #[serde(rename = "toString")]
+    pub label: Option<String>,
+    #[serde(rename = "__proto__")]
+    pub prototype_label: Option<String>,
+  }
+}
+
+#[test]
+fn records_normalize_own_keys_and_reject_bad_payloads_with_type_error()
+-> Result<(), crate::common::Failure> {
+  type D = typewright::rust::serde_trace::data::Data<WireEnvelope>;
+  let mut decoders = typewright::domain::data_model::decoders::Decoders::new(D::declarations()?);
+  let root = decoders.need(&typewright::domain::data_model::data_type::DataType::Named(
+    D::type_name()?,
+  ))?;
+  let statements = decoders.statements();
+  for (raw, safe_integer_exception) in [
+    (
+      r#"{"entries":{"__proto__":{"Ok":7},"constructor":{"Err":"bad"}},"extra":1}"#,
+      false,
+    ),
+    (r#"{"entries":{},"toString":null}"#, false),
+    (r#"{"entries":{},"toString":"own"}"#, false),
+    (r#"{"entries":{},"__proto__":"own"}"#, false),
+    (r#"{"entries":{},"toString":false}"#, false),
+    (r#"{"entries":{"a":{"Ok":9007199254740991}}}"#, false),
+    (r#"{"entries":{"a":{"Ok":9007199254740992}}}"#, true),
+    (r#"{"entries":{"a":{"Ok":-1}}}"#, false),
+    (r#"{"entries":{"a":{"Ok":1,"ignored":2}}}"#, false),
+    (r#"{"entries":{"a":{"error":"no"}}}"#, false),
+    (r#"{"entries":[]}"#, false),
+    ("{}", false),
+    ("null", false),
+  ] {
+    let rust = serde_json::from_str::<WireEnvelope>(raw);
+    let expected = match rust {
+      Ok(_) if safe_integer_exception => serde_json::json!(true),
+      Ok(value) => serde_json::to_value(value)?,
+      Err(_) => {
+        assert!(!safe_integer_exception);
+        serde_json::json!(true)
+      }
+    };
+    assert_eq!(
+      decode_outcome(&statements, &root, raw)?,
+      vec![expected],
+      "{raw}"
+    );
+  }
+  Ok(())
+}
+
+#[test]
+fn an_alias_of_a_closed_set_checks_the_declared_literals() -> Result<(), crate::common::Failure> {
+  #[derive(serde::Deserialize, serde::Serialize)]
+  enum Level {
+    Idle,
+    #[serde(rename = "in progress")]
+    Running,
+  }
+  type T = typewright::domain::data_model::data_type::DataType;
+  let name =
+    typewright::domain::ts_module::type_name::TypeName::new(crate::common::ident("WireLevel")?)?;
+  let decl = typewright::domain::data_model::data_decl::DataDecl::new(
+    name.clone(),
+    typewright::domain::data_model::data_shape::DataShape::Alias(T::OneOf(vec![
+      "Idle".into(),
+      "in progress".into(),
+    ])),
+  );
+  let mut decoders = typewright::domain::data_model::decoders::Decoders::new(vec![decl]);
+  let root = decoders.need(&T::Named(name))?;
+  let statements = decoders.statements();
+  for raw in [
+    r#""Idle""#,
+    r#""in progress""#,
+    r#""Running""#,
+    r#""constructor""#,
+    "17",
+    "null",
+    "[]",
+  ] {
+    let expected = match serde_json::from_str::<Level>(raw) {
+      Ok(level) => serde_json::to_value(level)?,
+      Err(_) => serde_json::json!(true),
+    };
+    assert_eq!(
+      decode_outcome(&statements, &root, raw)?,
+      vec![expected],
+      "{raw}"
+    );
+  }
+  Ok(())
+}
+
+fn decode_outcome(
+  statements: &[typewright::domain::ts_module::stmt::Stmt],
+  root: &typewright::domain::js_literal::js_ident::JsIdent,
+  raw: &str,
+) -> Result<Vec<serde_json::Value>, crate::common::Failure> {
+  type E = typewright::domain::ts_module::expr::Expr;
+  type S = typewright::domain::ts_module::stmt::Stmt;
+  let mut body = statements.to_vec();
+  let value = crate::common::call(crate::common::name("JSON")?, "parse", vec![E::string(raw)])?;
+  body.push(S::Try {
+    block: vec![crate::common::set_global(
+      "outcome",
+      E::call(E::ident(root.clone()), vec![value]),
+    )?],
+    rest: typewright::domain::ts_module::try_rest::TryRest::Catch(
+      typewright::domain::ts_module::try_rest::CatchClause {
+        param: Some(crate::common::ident("reason")?.into()),
+        body: vec![crate::common::set_global(
+          "outcome",
+          E::binary(
+            typewright::domain::ts_module::binary_op::BinaryOp::InstanceOf,
+            crate::common::name("reason")?,
+            crate::common::name("TypeError")?,
+          ),
+        )?],
+      },
+    ),
+  });
+  crate::common::read(body, &["outcome"])
 }

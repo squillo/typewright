@@ -8,12 +8,13 @@
 //! Revision History
 //! - 2026-12-01T19:13:32Z @AI(PRD-875-EXT tour gap G7 design spike, on Scott's ruling "Decoder from data model (Recommended)"): NEW.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T23:18:12Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Complete the schema before registering its decoders.
 
 /// A decoded value of the Rust struct `R`.
 #[derive(Debug)]
 pub struct Data<R>(std::marker::PhantomData<fn() -> R>);
 
-impl<R: crate::rust::serde_trace::record::Record> Data<R> {
+impl<R: crate::rust::serde_trace::schema::Schema> Data<R> {
   /// `R`'s serde name as a TypeScript type name: the name its interface and its decoder are printed under.
   pub fn type_name() -> std::result::Result<
     crate::domain::ts_module::type_name::TypeName,
@@ -42,6 +43,7 @@ impl<R: crate::rust::serde_trace::record::Record> Data<R> {
     crate::error::build_error::BuildError,
   > {
     crate::rust::serde_trace::data_trace::DataTrace::of::<R>()
+      .and_then(R::trace_fields)
       .and_then(crate::rust::serde_trace::data_trace::DataTrace::decls)
       .map_err(|refusal| Data::<R>::refused(refusal.to_string()))
   }
@@ -55,9 +57,9 @@ impl<R: crate::rust::serde_trace::record::Record> Data<R> {
   }
 }
 
-impl<R: crate::rust::serde_trace::record::Record> crate::rust::seal::Seal for Data<R> {}
+impl<R: crate::rust::serde_trace::schema::Schema> crate::rust::seal::Seal for Data<R> {}
 
-impl<R: crate::rust::serde_trace::record::Record> crate::rust::ty::Ty for Data<R> {
+impl<R: crate::rust::serde_trace::schema::Schema> crate::rust::ty::Ty for Data<R> {
   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
     // A named annotation requires a script-local declaration.
     None
@@ -71,7 +73,7 @@ impl<R: crate::rust::serde_trace::record::Record> crate::rust::ty::Ty for Data<R
   }
 }
 
-impl<R: crate::rust::serde_trace::record::Record> crate::rust::non_null::NonNull for Data<R> {}
+impl<R: crate::rust::serde_trace::schema::Schema> crate::rust::non_null::NonNull for Data<R> {}
 
 impl<'s, R: crate::rust::serde_trace::record::Record> crate::rust::ex::Ex<'s, Data<R>> {
   /// The typed reads of this value's fields: `R`'s view, each field read under the key its trace declares. Refused
@@ -104,6 +106,6 @@ impl<'s, R: crate::rust::serde_trace::record::Record> crate::rust::ex::Ex<'s, Da
   }
 }
 
-impl<R: crate::rust::serde_trace::record::Record> crate::rust::awaited::Awaited for Data<R> {
+impl<R: crate::rust::serde_trace::schema::Schema> crate::rust::awaited::Awaited for Data<R> {
   type Value = Self;
 }

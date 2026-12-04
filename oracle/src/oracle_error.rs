@@ -13,6 +13,7 @@
 //! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `ReservedName` and `ScanSawNothing`, appended last.
 //! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `Component`, appended last: a printed component the Svelte reader cannot read (`split_markup`, `read_component`), or a component corpus file that is missing or misnamed.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): `RawHazard`, appended last: a printed script's text holding a raw script-data hazard or line separator (`check_raw_text`).
+//! - 2026-12-03T23:20:37Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Report the affected decoder and field.
 
 /// A refusal from the oracle.
 #[derive(Debug, thiserror::Error)]
@@ -142,4 +143,7 @@ pub enum OracleError {
     /// The byte offset where it starts: in the file, or, for a component, in its script element's text.
     offset: usize,
   },
+  /// A decoder loses, invents or reads a different interface member.
+  #[error("wire decoder disagreement in {name}: {reason}")]
+  Decoder { name: String, reason: String },
 }

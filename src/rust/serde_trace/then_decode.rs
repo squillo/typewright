@@ -2,10 +2,11 @@
 //!
 //! Revision History
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T23:18:12Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Admit named enum schemas.
 
 impl<'s> crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::unknown::Unknown>> {
   /// Register the payload declaration and validate fulfilment through its generated decoder.
-  pub fn then_decode<R: crate::rust::serde_trace::record::Record>(
+  pub fn then_decode<R: crate::rust::serde_trace::schema::Schema>(
     &self,
     b: &mut crate::rust::block::Block<
       's,

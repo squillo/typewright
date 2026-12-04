@@ -1,0 +1,18 @@
+error[E0277]: the trait bound `T: Schema` is not satisfied
+  --> tests/ui/serde/non_schema_root.rs:10:31
+   |
+10 |   let _ = value.then_decode::<T>(b);
+   |                 -----------   ^ the trait `typewright::rust::serde_trace::record::Record` is not implemented for `T`
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+   = note: required for `T` to implement `Schema`
+note: required by a bound in `then_decode::<impl Ex<'s, Promise<typewright::rust::unknown::Unknown>>>::then_decode`
+  --> src/rust/serde_trace/then_decode.rs
+   |
+   |   pub fn then_decode<R: crate::rust::serde_trace::schema::Schema>(
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `then_decode::<impl Ex<'s, Promise<Unknown>>>::then_decode`
+help: consider further restricting type parameter `T` with trait `Record`
+   |
+ 6 | fn invalid<'s, T: typewright::rust::serde_trace::wire::Wire + typewright::rust::serde_trace::record::Record>(
+   |                                                             +++++++++++++++++++++++++++++++++++++++++++++++

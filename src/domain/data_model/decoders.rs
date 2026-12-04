@@ -39,6 +39,7 @@
 //! - 2026-12-03T21:09:14Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Derive checking expressions from the data declarations.
 //! - 2026-12-03T21:27:02Z @AI(PRD-875-EXT G7, on Scott's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
 //! - 2026-12-03T21:41:58Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Refuse conflicting declarations and preserve empty record shapes.
+//! - 2026-12-03T23:27:00Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Preserve a declared __proto__ field as an own data property.
 
 /// The decoders a script needs, each printed once, by name.
 pub struct Decoders {
@@ -314,7 +315,7 @@ impl Decoders {
         }
         std::result::Result::Ok(Expr::conditional(
           Decoders::is_object(),
-          Expr::object(entries)?,
+          Self::data_object(entries)?,
           Decoders::fail(Expr::string(here)),
         ))
       }
@@ -512,7 +513,7 @@ impl Decoders {
           }
           let narrowed = E::conditional(
             Self::is_object(),
-            E::object(entries)?,
+            Self::data_object(entries)?,
             Self::fail(at.clone()),
           );
           let arrow = E::value_arrow(
@@ -527,7 +528,7 @@ impl Decoders {
         }
         V::Unit(_) => unreachable!(),
       };
-      body = E::conditional(test, E::object(vec![(tag, checked)])?, body);
+      body = E::conditional(test, Self::data_object(vec![(tag, checked)])?, body);
     }
     Ok(body)
   }
@@ -715,6 +716,29 @@ impl Decoders {
   /// `value`, every decoder's parameter.
   fn value() -> crate::domain::js_literal::js_ident::JsIdent {
     crate::domain::js_literal::js_ident::JsIdent::fixed("value")
+  }
+
+  /// Construct an own data property even for the special object-literal key.
+  fn data_object(
+    entries: Vec<(&str, crate::domain::ts_module::expr::Expr)>,
+  ) -> Result<crate::domain::ts_module::expr::Expr, crate::error::print_error::PrintError> {
+    type E = crate::domain::ts_module::expr::Expr;
+    type P = crate::domain::ts_module::object_property::ObjectProperty;
+    entries
+      .into_iter()
+      .enumerate()
+      .map(|(position, (key, value))| {
+        if key == "__proto__" {
+          Ok(P::Computed {
+            key: E::string(key),
+            value,
+          })
+        } else {
+          P::named(key, value, position)
+        }
+      })
+      .collect::<Result<_, _>>()
+      .map(E::Object)
   }
 }
 

@@ -334,3 +334,9 @@ O324-a-malformed-layer-label-is-accepted	oracle/src/corpus.rs	if !std::matches!(
 O325-a-blank-layer-label-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [layer] if !layer.trim().is_empty()) {	if !std::matches!(lines.as_slice(), [_]) {	1	-
 O326-a-layer-label-of-two-lines-is-accepted	oracle/src/corpus.rs	if !std::matches!(lines.as_slice(), [layer] if !layer.trim().is_empty()) {	if !std::matches!(lines.as_slice(), [layer, ..] if !layer.trim().is_empty()) {	1	-
 DEC33-retain-local-types-after-erasure	oracle/src/digest.rs	if out.mode == crate::digest_mode::DigestMode::Erased	if out.mode != crate::digest_mode::DigestMode::Erased	1	-
+DEC49-declaration	oracle/src/decoder_agreement.rs	if !declared	if false	1	-
+DEC50-field-count	oracle/src/decoder_agreement.rs	interface.body.body.len() != object.properties.len()	false	1	-
+DEC51-field-key	oracle/src/decoder_agreement.rs	if !same_key	if false	1	-
+DEC52-field-type	oracle/src/decoder_agreement.rs	!oxc::span::ContentEq::content_eq(&returns.type_annotation, &annotation.type_annotation)	false	1	-
+DEC53-own-read	oracle/src/decoder_agreement.rs	!read.is_some_and(|read| oxc::span::ContentEq::content_eq(read, &expected))	false	1	-
+DEC54-unresolved	oracle/src/parse_clean.rs	name.starts_with("typewright$decode$")	name.starts_with("typewright$missing$")	1	-
