@@ -59,6 +59,8 @@
 //! - 2026-12-03T20:47:01Z @AI(PRD-875-EXT G8, on Scott's ruling "Guard NaN and blank (Recommended)"): Bind the conversion once and return early on blank text or NaN.
 //! - 2026-12-03T21:00:47Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Keep the JSON value unknown across the promise boundary.
 //! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
+//! - 2026-12-03T21:03:33Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
+//! - 2026-12-03T21:35:39Z @AI(PRD-875-EXT accessible construction, on Scott's ruling "Right after the model (Recommended)"): Require a nonblank label when constructing a native button.
 
 pub mod any_function;
 pub mod block;
@@ -344,3 +346,15 @@ mod append_list_item;
 
 // Addition of two numeric values.
 mod plus_number;
+
+// Append an admitted text child.
+#[cfg(feature = "dom-core")]
+pub mod append_text;
+
+// Visible label required at native button construction.
+#[cfg(feature = "dom-html")]
+pub mod button_label;
+
+// Construction of a labelled button.
+#[cfg(feature = "dom-html")]
+mod named_button;

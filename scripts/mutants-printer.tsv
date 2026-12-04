@@ -1230,6 +1230,11 @@ DEC21-contract-21	src/domain/data_model/decoders.rs	if seen == ty	if seen != ty	
 DEC30-conflicting-declarations	src/domain/data_model/decoders.rs	previous != &decl	previous == &decl	1	-
 DEC31-retry-after-failure	src/domain/data_model/decoders.rs	self.printed = saved;	drop(saved);	1	-
 DEC32-missing-conflict	src/domain/data_model/decoders.rs	conflict = Some(key);	conflict = None; drop(key);	1	-
+G10A1-append_text-appendChild	src/rust/append_text.rs	"appendChild"	"replaceChildren"	1	-
+G10A2-list-replace	src/rust/append_list_item.rs	"appendChild"	"replaceChildren"	1	-
+G10A3-empty-label	src/rust/button_label.rs	label.trim().is_empty()	label.is_empty()	1	-
+G10A4-native-type	src/rust/named_button.rs	Expr::string("button")	Expr::string("submit")	1	-
+G10A5-visible-label	src/rust/named_button.rs	self.string(label.text())	self.string("")	1	-
 TXT65-check-wrong-boundary	src/rust/typed_range.rs	AbstractRangeMembers::start_container	AbstractRangeMembers::end_container	1	-
 TXT66-invert-identity	src/rust/typed_range.rs	start.strict_eq(&self.target)	start.strict_ne(&self.target)	1	-
 TXT67-compare-start-to-itself	src/rust/typed_range.rs	start.strict_eq(&self.target)	start.strict_eq(&start)	1	-

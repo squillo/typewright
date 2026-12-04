@@ -31,6 +31,8 @@
 //! - 2026-12-03T21:13:35Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Compare list decoders with serde_json.
 //! - 2026-12-03T21:33:31Z @AI(PRD-875-EXT G7, on Scott's ruling "data_record! macro (Recommended)"): Check names, field views and declarations without a network request.
 //! - 2026-12-03T21:11:21Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Construct a list item containing text before insertion.
+//! - 2026-12-03T21:03:33Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
+//! - 2026-12-03T21:35:39Z @AI(PRD-875-EXT accessible construction, on Scott's ruling "Right after the model (Recommended)"): Require a nonblank label when constructing a native button.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -119,3 +121,11 @@ mod checked_page;
 // A completed list child.
 #[cfg(feature = "dom-html")]
 mod append_list_item;
+
+// Append a fresh text child to a checked receiver.
+#[cfg(feature = "dom-html")]
+mod append_text;
+
+// Named native button construction.
+#[cfg(feature = "dom-html")]
+mod named_button;
