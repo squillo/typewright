@@ -31,6 +31,7 @@
 //!
 //! Revision History
 //! - 2026-12-01T18:31:15Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
+//! - 2026-12-03T20:52:41Z @AI(PRD-875-EXT G9, on Scott's ruling "Later lane (Recommended)"): Pin the item types of the three concrete DOM lists.
 
 /// The TypeScript of the program: the listener's parameter and return are annotated.
 const TYPESCRIPT: &str = "(function () {\n  const buttons = document.getElementsByName('choice');\n  for (const button of buttons) {\n    if (button.hasAttribute('disabled')) {\n      continue;\n    }\n    button.addEventListener('click', (event: PointerEvent): void => {\n      button.ariaPressed = 'true';\n    }, false);\n    if (button.hasAttribute('data-last')) {\n      break;\n    }\n  }\n})();\n";
@@ -156,4 +157,43 @@ fn a_walk_over_an_html_collection_visits_its_elements()
     "(function () {\n  const tabs: HTMLCollectionOf< Element> = document.getElementsByClassName('tab');\n  for (const tab of tabs) {\n    tab.ariaSelected = 'false';\n    if (tab.hasAttribute('aria-current')) {\n      break;\n    }\n  }\n})();\n"
   );
   std::result::Result::Ok(())
+}
+
+#[cfg(feature = "dom-files-storage")]
+#[test]
+fn concrete_dom_iterators_supply_nodes_strings_and_files() -> Result<(), Box<dyn std::error::Error>>
+{
+  fn visit<'s, L: typewright::rust::iterable::Iterable>(
+    b: &mut typewright::rust::block::Block<
+      's,
+      '_,
+      typewright::rust::ts_void::TsVoid,
+      typewright::rust::in_page::InPage,
+    >,
+    name: &str,
+  ) -> Result<(), typewright::error::build_error::BuildError> {
+    let visitor = b.void_arrow1::<L, _>("list", |body, list| {
+      body.walk(list, "item", |walk, item| {
+        walk.constant("seen", item)?;
+        Ok(walk.again())
+      })
+    })?;
+    b.constant(name, &visitor)?;
+    Ok(())
+  }
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      visit::<typewright::rust::dom::core::node_list::NodeList>(b, "visitNodes")?;
+      visit::<typewright::rust::dom::core::dom_token_list::DomTokenList>(b, "visitTokens")?;
+      visit::<typewright::rust::dom::files_storage::file_list::FileList>(b, "visitFiles")
+    },
+  )?;
+  let (ts, _) = crate::corpus_typed::emit_typed("typed_concrete_walk", &module)?;
+  let ts = std::fs::read_to_string(ts)?;
+  for spelling in ["NodeList", "DOMTokenList", "FileList"] {
+    assert!(ts.contains(&format!("(list: {spelling}): void =>")), "{ts}");
+  }
+  Ok(())
 }

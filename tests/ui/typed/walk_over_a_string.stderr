@@ -7,7 +7,7 @@ error[E0277]: `TsString` is not a list `Block::walk` visits
    |         required by a bound introduced by this call
    |
    = help: the trait `Iterable` is not implemented for `TsString`
-   = note: a walk visits an array, a readonly array, and with `dom-core` a `NodeListOf` or an `HTMLCollectionOf`
+   = note: a walk visits arrays and readonly arrays, NodeListOf, HTMLCollectionOf, NodeList and DOMTokenList with dom-core, and FileList with dom-files-storage
 note: required by a bound in `rust::walk::<impl typewright::rust::block::Block<'s, 'b, R, At>>::walk`
   --> src/rust/walk.rs
    |
@@ -24,4 +24,4 @@ error[E0277]: `TsString` is not a list `Block::walk` visits
    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not a list
    |
    = help: the trait `Iterable` is not implemented for `TsString`
-   = note: a walk visits an array, a readonly array, and with `dom-core` a `NodeListOf` or an `HTMLCollectionOf`
+   = note: a walk visits arrays and readonly arrays, NodeListOf, HTMLCollectionOf, NodeList and DOMTokenList with dom-core, and FileList with dom-files-storage
