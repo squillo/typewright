@@ -10,7 +10,8 @@
 //! supplied, so one cannot lie.
 //!
 //! What is deliberately not here: `any`, `as`, `!`, a caller-supplied type argument, a mutable
-//! binding (so narrowing cannot be invalidated by assignment). A `Function` exists only as what an
+//! binding (so narrowing cannot be invalidated by assignment). The one exception is the sealed timer
+//! cell (`timer_cell`), whose value is never an `Ex`, so nothing narrows it. A `Function` exists only as what an
 //! `unknown` is narrowed to, and is called only through the visible escape `UntypedArg`. See the PRD's
 //! sound-subset section.
 //!
@@ -50,8 +51,10 @@
 //! - 2026-11-29T20:10:57Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): expose the union with the Algorithm dictionary.
 //! - 2026-11-29T21:30:41Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): expose the union with the URLPatternInit dictionary, with dom-core.
 //! - 2026-11-29T21:45:17Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `ctor_args` and `constructed` declared, appended LAST, with `dom-core`: a constructor overload's checked arguments and the class a constructed value's `new` reads.
+//! - 2026-12-01T20:06:51Z @AI(PRD-875-EXT tour gaps G5 and G6, on Scott's rulings "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)"): `timeout_id`, `set_timeout`, `clear_timeout` and `timer_cell` declared, appended LAST, in every build; the timer cell is named as the one mutable binding.
 //! - 2026-12-01T18:07:40Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `plain_text` declared, appended LAST, with no feature: the types `Block::string_of` takes, a number and a boolean.
 //! - 2026-12-01T18:26:27Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): `iterable`, `in_walk`, `walk_body` and `step` declared, and `walk`, `again`, `stop` and `when` added as private modules of impls, appended LAST, with no feature: the lists `Block::walk` visits, the walk body's block and its brand, the step its body and arms end in, and the four methods.
+//! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 
 pub mod any_function;
 pub mod block;
@@ -253,3 +256,11 @@ mod again;
 mod stop;
 // `WalkBody::when`: an `if` whose arm ends in its own tail.
 mod when;
+// The sealed id `setTimeout` gives, which only `clearTimeout` takes (tour gap G5).
+pub mod timeout_id;
+// `Block::set_timeout`: a typed void arrow run once after a delay, giving its `TimeoutId` (tour gap G5).
+mod set_timeout;
+// `Block::clear_timeout`: cancels the timeout a `TimeoutId` names (tour gap G5).
+mod clear_timeout;
+// The sealed timer cell, the one binding the typed layer reassigns, and its restart and cancel (tour gap G6).
+pub mod timer_cell;

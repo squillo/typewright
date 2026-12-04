@@ -1,0 +1,29 @@
+error[E0308]: mismatched types
+  --> tests/ui/typed/timeout_id_arithmetic.rs:12:25
+   |
+12 |   let _ = b.set_timeout(&id, |_| std::result::Result::Ok(()))?;
+   |             ----------- ^^^ expected `&Ex<'_, TsNumber>`, found `&Ex<'_, TimeoutId>`
+   |             |
+   |             arguments to this method are incorrect
+   |
+   = note: expected reference `&Ex<'_, TsNumber>`
+              found reference `&Ex<'_, TimeoutId>`
+note: method defined here
+  --> src/rust/set_timeout.rs
+   |
+   |   pub fn set_timeout<F>(
+   |          ^^^^^^^^^^^
+
+error[E0369]: cannot add `{float}` to `Ex<'_, TimeoutId>`
+  --> tests/ui/typed/timeout_id_arithmetic.rs:13:14
+   |
+13 |   let _ = id + 1.0;
+   |           -- ^ --- {float}
+   |           |
+   |           Ex<'_, TimeoutId>
+   |
+note: `Ex<'_, TimeoutId>` does not implement `std::ops::Add<{float}>`
+  --> src/rust/ex.rs
+   |
+   | pub struct Ex<'s, T: crate::rust::ty::Ty> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Ex<'_, TimeoutId>` is defined in another crate

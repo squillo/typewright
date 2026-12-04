@@ -344,7 +344,7 @@ reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads
 [[call]]
 owner = "WindowOrWorkerGlobalScope"
 member = "setTimeout"
-reason = "a script sink: a string `TimerHandler` is compiled and run as script"
+reason = "A string TimerHandler runs as script. Block::set_timeout accepts only a typed void arrow."
 
 [[call]]
 owner = "WindowOrWorkerGlobalScope"

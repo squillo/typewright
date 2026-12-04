@@ -1,0 +1,60 @@
+error[E0277]: expected an `FnOnce(&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>)` closure, found `&Ex<'_, Fn0<TsVoid>>`
+  --> tests/ui/typed/timeout_handler_not_a_void_closure.rs:15:34
+   |
+15 |   let _ = b.set_timeout(&delay, &arrow);
+   |             -----------          ^^^^^ expected an `FnOnce(&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>)` closure, found `&Ex<'_, Fn0<TsVoid>>`
+   |             |
+   |             required by a bound introduced by this call
+   |
+   = help: the trait `for<'a, 'b> Fn(&'a mut typewright::rust::block::Block<'_, 'b, TsVoid, InPage>)` is not implemented for `Ex<'_, Fn0<TsVoid>>`
+   = note: required for `&Ex<'_, Fn0<TsVoid>>` to implement `for<'a, 'b> FnOnce(&'a mut typewright::rust::block::Block<'_, 'b, TsVoid, InPage>)`
+note: required by a bound in `rust::set_timeout::<impl typewright::rust::block::Block<'s, 'b, R, At>>::set_timeout`
+  --> src/rust/set_timeout.rs
+   |
+   |     pub fn set_timeout<F>(
+   |            ----------- required by a bound in this associated function
+...
+   |       F: FnOnce(
+   |  ________^
+   | |       &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+   | |     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+   | |_______________________________________________________________________^ required by this bound in `rust::set_timeout::<impl Block<'s, 'b, R, At>>::set_timeout`
+
+error[E0277]: expected an `FnOnce(&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>)` closure, found `Ex<'_, Fn0<TsVoid>>`
+  --> tests/ui/typed/timeout_handler_not_a_void_closure.rs:15:33
+   |
+15 |   let _ = b.set_timeout(&delay, &arrow);
+   |             -----------         ^^^^^^ expected an `FnOnce(&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>)` closure, found `Ex<'_, Fn0<TsVoid>>`
+   |             |
+   |             required by a bound introduced by this call
+   |
+   = help: the trait `for<'a, 'b> FnOnce(&'a mut typewright::rust::block::Block<'_, 'b, TsVoid, InPage>)` is not implemented for `Ex<'_, Fn0<TsVoid>>`
+note: required by a bound in `rust::set_timeout::<impl typewright::rust::block::Block<'s, 'b, R, At>>::set_timeout`
+  --> src/rust/set_timeout.rs
+   |
+   |   pub fn set_timeout<F>(
+   |          ----------- required by a bound in this associated function
+...
+   |     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `rust::set_timeout::<impl Block<'s, 'b, R, At>>::set_timeout`
+
+error[E0271]: expected `{closure@timeout_handler_not_a_void_closure.rs:21:33}` to return `Result<(), BuildError>`, but it returns `Result<Ex<'_, TsNumber>, BuildError>`
+  --> tests/ui/typed/timeout_handler_not_a_void_closure.rs:21:63
+   |
+21 |   let _ = b.set_timeout(&delay, |inner: &mut Page<'_, '_>| -> Number<'_> { std::result::Result::Ok(inner.number(1.0)) });
+   |             -----------         ------------------------------^^^^^^^^^^
+   |             |                   |                             |
+   |             |                   |                             expected `Result<(), BuildError>`, found `Result<Ex<'_, TsNumber>, BuildError>`
+   |             |                   this closure
+   |             required by a bound introduced by this call
+   |
+   = note: expected enum `std::result::Result<(), BuildError>`
+              found enum `std::result::Result<Ex<'_, TsNumber>, BuildError>`
+note: required by a bound in `rust::set_timeout::<impl typewright::rust::block::Block<'s, 'b, R, At>>::set_timeout`
+  --> src/rust/set_timeout.rs
+   |
+   |   pub fn set_timeout<F>(
+   |          ----------- required by a bound in this associated function
+...
+   |     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `rust::set_timeout::<impl Block<'s, 'b, R, At>>::set_timeout`

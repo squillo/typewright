@@ -68,6 +68,7 @@
 //! - 2026-12-01T15:27:26Z @AI(PRD-875-EXT tour gap G4, on Scott's ruling "constant refuses bare null (Recommended)"): `constant` refuses a bare `null` initializer with `BuildError::NullConstant`, before it declares anything; the test, appended LAST.
 //! - 2026-12-01T18:10:48Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `string_of` (`String(value)` of a number or a boolean, holding `String`), `number_of` (`Number(text)` of a string) and `date_now` (`Date.now()`, holding `Date`), appended LAST; the paragraph on globals read by name names `String` and `Date`; their tests, appended LAST.
 //! - 2026-12-01T18:27:45Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): the `scope` field and `push`, `child` and `framed` are `pub(crate)`, so `Block::walk` and `WalkBody::when`, each in its own file, build their bodies as `if_` does; no behaviour changed.
+//! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -861,8 +862,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
 
   /// Declares a parameter named `name` of type `A` in the open frame, and returns its binding,
   /// annotated from `A`, with its handle. A type the model cannot spell yet is refused as
-  /// `Unannotatable`, naming the parameter.
-  fn parameter<A: crate::rust::ty::Ty>(
+  /// `Unannotatable`, naming the parameter. A timer cell declares its `let` through it too.
+  pub(crate) fn parameter<A: crate::rust::ty::Ty>(
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),
   ) -> std::result::Result<
@@ -1144,11 +1145,10 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     std::result::Result::Ok(read)
   }
 
-  /// The global `name` of lib.dom.d.ts, typed `T`; only the generated globals call this. The read holds the name as a
-  /// class read does (`Scope::ambient`): afterwards the script cannot declare it, and a read while one of the
-  /// script's own declarations holds it is `Redeclared` (Scott's ruling "Read holds the name"). The name lives in the
-  /// root frame, which never closes, so the read carries no ref.
-  #[cfg(feature = "dom-core")]
+  /// The global `name` of lib.dom.d.ts, typed `T`; the generated globals and the timers (`set_timeout`,
+  /// `clear_timeout`) call this. The read holds the name as a class read does (`Scope::ambient`): afterwards the
+  /// script cannot declare it, and a read while one of the script's own declarations holds it is `Redeclared` (Scott's
+  /// ruling "Read holds the name"). The name lives in the root frame, which never closes, so the read carries no ref.
   pub(crate) fn global_read<T: crate::rust::ty::Ty>(
     &mut self,
     name: &str,
@@ -1161,8 +1161,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `name(args)`: the global function `name` of lib.dom.d.ts, called with `args` (which read `arg_refs`), typed
-  /// `T`. Only the generated globals call this. Its name is read as `global_read` reads one.
-  #[cfg(feature = "dom-core")]
+  /// `T`. The generated globals and the timers call this. Its name is read as `global_read` reads one.
   pub(crate) fn global_call<T: crate::rust::ty::Ty>(
     &mut self,
     name: &str,

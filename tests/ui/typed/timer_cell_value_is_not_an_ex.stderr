@@ -1,0 +1,32 @@
+error[E0308]: mismatched types
+  --> tests/ui/typed/timer_cell_value_is_not_an_ex.rs:12:88
+   |
+12 |   let _value: &typewright::rust::ex::Ex<'_, typewright::rust::timeout_id::TimeoutId> = &timer;
+   |               ----------------------------------------------------------------------   ^^^^^^ expected `&Ex<'_, TimeoutId>`, found `&TimerCell<'_>`
+   |               |
+   |               expected due to this
+   |
+   = note: expected reference `&Ex<'_, TimeoutId>`
+              found reference `&TimerCell<'_>`
+
+error[E0308]: mismatched types
+  --> tests/ui/typed/timer_cell_value_is_not_an_ex.rs:13:30
+   |
+13 |   let _ = b.constant("copy", &timer);
+   |             --------         ^^^^^^ expected `&Ex<'_, _>`, found `&TimerCell<'_>`
+   |             |
+   |             arguments to this method are incorrect
+   |
+   = note: expected reference `&Ex<'_, _>`
+              found reference `&TimerCell<'_>`
+note: method defined here
+  --> src/rust/block.rs
+   |
+   |   pub fn constant<T: crate::rust::ty::Ty>(
+   |          ^^^^^^^^
+
+error[E0616]: field `cell` of struct `TimerCell` is private
+  --> tests/ui/typed/timer_cell_value_is_not_an_ex.rs:14:18
+   |
+14 |   let _ = &timer.cell;
+   |                  ^^^^ private field

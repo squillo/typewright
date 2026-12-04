@@ -25,6 +25,7 @@
 //! - 2026-12-01T01:48:28Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): declare `typed_aria`, appended LAST with `dom-core`: ARIA state written through the generated `ARIAMixin` properties (the doc names its gate beside the other DOM modules).
 //! - 2026-12-01T18:14:01Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): declare `typed_conversions`, appended LAST with `dom-core`: `String()`, `Number()`, `Date.now()` and `includes` in one typed program (the doc names its gate beside the other DOM modules).
 //! - 2026-12-01T18:31:26Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): declare `typed_walk`, appended LAST with `dom-ui-events`: a page's named buttons walked with `Block::walk` (the doc names its gate beside the other DOM modules).
+//! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -91,3 +92,7 @@ mod typed_conversions;
 // A page's buttons walked with `Block::walk` (tour gap G9).
 #[cfg(feature = "dom-ui-events")]
 mod typed_walk;
+
+// The typed debounce schedules one save after two clicks.
+#[cfg(all(feature = "dom-window", feature = "dom-files-storage"))]
+mod typed_debounce;

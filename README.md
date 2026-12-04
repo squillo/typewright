@@ -240,3 +240,11 @@ The seven model-layer examples do not spell the old constructs themselves. Each 
 or an expression statement only through four named functions in `src/examples/l0.rs` (`run`, `set`, `cell`
 and `replace`), and none of the seven builds a statement-level `if`: choice is a conditional expression. Those
 four functions are the migration points, the one place in the examples where the removal described above lands.
+
+The typed layer writes one reassignment, and only one: the sealed timer cell (Scott's ruling "Sealed timer cell
+(Recommended)"). A debounce clears the timeout the last call scheduled and schedules another, so the id has to
+outlive the call that made it, and no `const` can hold it. `Block::timer_cell` declares `let timer: number = 0;`,
+and the cell's only operations are restart, `clearTimeout(timer); timer = setTimeout(...);`, and cancel,
+`clearTimeout(timer);`. Its value is never an `Ex`, so nothing reads, passes or narrows it, and the one value
+ever assigned to it is the id `setTimeout` just gave. Every other binding the typed layer writes is a `const`.
+This is the exception to "Bindings are `const`" above, and the only one.
