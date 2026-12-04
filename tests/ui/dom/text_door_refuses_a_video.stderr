@@ -1,0 +1,13 @@
+error[E0599]: the method `set_text_content` exists for struct `Var<'_, typewright::rust::html_video_element::HtmlVideoElement>`, but its trait bounds were not satisfied
+  --> tests/ui/dom/text_door_refuses_a_video.rs:19:13
+   |
+19 |       video.set_text_content(b, &words)
+   |             ^^^^^^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+  ::: src/rust/html_video_element.rs
+   |
+   | pub enum HtmlVideoElement {}
+   | ------------------------- doesn't satisfy `<_ as ContentModel>::Model = TextContent`
+   |
+   = note: the following trait bounds were not satisfied:
+           `<typewright::rust::html_video_element::HtmlVideoElement as ContentModel>::Model = TextContent`

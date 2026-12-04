@@ -42,3 +42,26 @@ N41-a-text-node-is-made-with-the-wrong-kind	harness/src/dom/make_text.rs	    boa
 N42-a-fragment-is-made-with-the-wrong-kind	harness/src/dom/make_fragment.rs	    boa_engine::JsValue::from(boa_engine::JsString::from("fragment")),	    boa_engine::JsValue::from(boa_engine::JsString::from("text")),	1	-
 N17-a-sibling-is-found-by-a-wrong-offset	harness/src/dom/sibling_of.rs	    usize::try_from(here + delta)	    usize::try_from(here + delta + delta)	1	-
 N25-assigning-to-the-documents-text-throws	harness/src/dom/set_text_content.rs	    crate::dom::node_kind::NodeKind::Document => {}	    crate::dom::node_kind::NodeKind::Document => return std::result::Result::Err(crate::host::type_error::type_error("x")),	1	-
+# Typed element content models and Range
+TXT56-range-appends	harness/src/dom/range_insert_node.rs	.next();	.nth(1);	1	-
+TXT57-text-start-not-refused	harness/src/dom/range_insert_node.rs	crate::dom::node_kind::NodeKind::Text)	crate::dom::node_kind::NodeKind::Fragment)	1	-
+TXT58-selection-not-kept	harness/src/dom/select_node_contents.rs	"__start"	"__end"	1	-
+TXT59-range-starts-nowhere	harness/src/dom/make_range.rs	"__start",	"__begin",	1	-
+TXT60-receiver-reads-another-slot	harness/src/dom/range_receiver.rs	"__start"	"__begin"	1	-
+TXT61-no-range-interface	harness/src/dom/interfaces.rs	("Range", std::option::Option::None),	("Ranges", std::option::Option::None),	1	-
+TXT62-create-range-missing	harness/src/dom/install_methods.rs	"createRange",	"createRanges",	1	-
+TXT63-select-node-contents-missing	harness/src/dom/install_methods.rs	"selectNodeContents",	"selectNodeContent",	1	-
+TXT64-insert-node-missing	harness/src/dom/install_methods.rs	"insertNode",	"insertNodes",	1	-
+TXT74-miss-first-range	harness/src/dom/make_range.rs	context.insert_data(vec![weak]);	context.insert_data(Vec::<boa_engine::gc::WeakGc<boa_engine::JsObject>>::new());	1	-
+TXT75-miss-later-ranges	harness/src/dom/make_range.rs	ranges.push(weak);	drop(weak);	1	-
+TXT76-drop-live-registry-entries	harness/src/dom/make_range.rs	ranges.retain(boa_engine::gc::WeakGc::is_upgradable);	ranges.clear();	1	-
+TXT77-drop-range-prototype	harness/src/dom/make_range.rs	Some(prototype),	None,	1	-
+TXT78-miss-unlink	harness/src/dom/unlink_node.rs	retarget_ranges(node, &parent, context)?;	retarget_ranges(node, node, context)?;	1	-
+TXT79-retarget-one-range	harness/src/dom/retarget_ranges.rs	for state in starts {	for state in starts.into_iter().take(1) {	1	-
+TXT80-retarget-other-subtree	harness/src/dom/retarget_ranges.rs	&removed.clone().into(), &[start]	&parent.clone().into(), &[start]	1	-
+TXT81-store-old-start	harness/src/dom/retarget_ranges.rs	parent.clone().into(), context)?;	removed.clone().into(), context)?;	1	-
+TXT82-forget-removal-offset	harness/src/dom/retarget_ranges.rs	"__retargeted", true.into()	"__retargeted", false.into()	1	-
+TXT83-reselect-with-stale-offset	harness/src/dom/select_node_contents.rs	"__retargeted", false.into()	"__retargeted", true.into()	1	-
+TXT84-insert-at-unknown-offset	harness/src/dom/range_insert_node.rs	"__retargeted", context	"__other", context	1	-
+TXT85-get-stale-container	harness/src/dom/get_start_container.rs	Ok(start.into())	Ok(this.clone())	1	-
+TXT86-misname-live-getter	harness/src/dom/install_node_accessors.rs	"startContainer",	"endContainer",	1	-

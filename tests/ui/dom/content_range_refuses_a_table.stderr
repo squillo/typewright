@@ -1,0 +1,19 @@
+error[E0277]: the trait bound `ChildrenOnly: Admits<typewright::rust::dom::core::text::Text>` is not satisfied
+  --> tests/ui/dom/content_range_refuses_a_table.rs:18:22
+   |
+18 |       let _range = b.content_range("range", &table)?;
+   |                      ^^^^^^^^^^^^^ the trait `Admits<typewright::rust::dom::core::text::Text>` is not implemented for `ChildrenOnly`
+   |
+help: the trait `Admits<typewright::rust::dom::core::text::Text>` is implemented for `TextContent`
+  --> src/rust/admits.rs
+   |
+   | impl Admits<crate::rust::dom::core::text::Text> for crate::rust::text_content::TextContent {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `typed_range::<impl typewright::rust::block::Block<'s, 'b, R, At>>::content_range`
+  --> src/rust/typed_range.rs
+   |
+   |   pub fn content_range<E, C>(
+   |          ------------- required by a bound in this associated function
+...
+   |     C: crate::rust::admits::Admits<crate::rust::dom::core::text::Text>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `typed_range::<impl Block<'s, 'b, R, At>>::content_range`

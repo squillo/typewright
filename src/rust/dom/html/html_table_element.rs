@@ -9,6 +9,8 @@
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): its `ContentModel` impl, naming the content model of its tags, generated.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Typed content model (Recommended)" and "Type Range now"): its node writers where the parent's content model is not typed (`NODE_WRITERS`) are no longer generated, generated.
 
 /// The DOM's `HTMLTableElement`.
 #[derive(Debug)]
@@ -118,20 +120,6 @@ pub trait HtmlTableElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
-  /// `self.caption = value;` (lib.dom.d.ts line 21020).
-  fn set_caption<
-    R: crate::rust::ty::Ty,
-    At: crate::rust::place::Place,
-    V: crate::rust::assignable::Assignable<
-        crate::rust::nullable::Nullable<
-          crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
-        >,
-      >,
-  >(
-    &self,
-    block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, V>,
-  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.rows` (lib.dom.d.ts line 21047).
   fn rows(
     &self,
@@ -168,20 +156,6 @@ pub trait HtmlTableElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
-  /// `self.tFoot = value;` (lib.dom.d.ts line 21073).
-  fn set_t_foot<
-    R: crate::rust::ty::Ty,
-    At: crate::rust::place::Place,
-    V: crate::rust::assignable::Assignable<
-        crate::rust::nullable::Nullable<
-          crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
-        >,
-      >,
-  >(
-    &self,
-    block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, V>,
-  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.tHead` (lib.dom.d.ts line 21079).
   fn t_head(
     &self,
@@ -194,20 +168,6 @@ pub trait HtmlTableElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     >,
     crate::error::build_error::BuildError,
   >;
-  /// `self.tHead = value;` (lib.dom.d.ts line 21079).
-  fn set_t_head<
-    R: crate::rust::ty::Ty,
-    At: crate::rust::place::Place,
-    V: crate::rust::assignable::Assignable<
-        crate::rust::nullable::Nullable<
-          crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
-        >,
-      >,
-  >(
-    &self,
-    block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, V>,
-  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.createCaption()` (lib.dom.d.ts line 21092).
   fn create_caption(
     &self,
@@ -305,21 +265,6 @@ impl<
   > {
     self.read_member("caption")
   }
-  fn set_caption<
-    R: crate::rust::ty::Ty,
-    At: crate::rust::place::Place,
-    V: crate::rust::assignable::Assignable<
-        crate::rust::nullable::Nullable<
-          crate::rust::dom::html::html_table_caption_element::HtmlTableCaptionElement,
-        >,
-      >,
-  >(
-    &self,
-    block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, V>,
-  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
-    block.assign_member(self, "caption", value)
-  }
   fn rows(
     &self,
   ) -> std::result::Result<
@@ -359,21 +304,6 @@ impl<
   > {
     self.read_member("tFoot")
   }
-  fn set_t_foot<
-    R: crate::rust::ty::Ty,
-    At: crate::rust::place::Place,
-    V: crate::rust::assignable::Assignable<
-        crate::rust::nullable::Nullable<
-          crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
-        >,
-      >,
-  >(
-    &self,
-    block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, V>,
-  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
-    block.assign_member(self, "tFoot", value)
-  }
   fn t_head(
     &self,
   ) -> std::result::Result<
@@ -386,21 +316,6 @@ impl<
     crate::error::build_error::BuildError,
   > {
     self.read_member("tHead")
-  }
-  fn set_t_head<
-    R: crate::rust::ty::Ty,
-    At: crate::rust::place::Place,
-    V: crate::rust::assignable::Assignable<
-        crate::rust::nullable::Nullable<
-          crate::rust::dom::html::html_table_section_element::HtmlTableSectionElement,
-        >,
-      >,
-  >(
-    &self,
-    block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, V>,
-  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
-    block.assign_member(self, "tHead", value)
   }
   fn create_caption(
     &self,
@@ -501,4 +416,10 @@ impl crate::rust::listen_target::ListenTarget
   for crate::rust::dom::html::html_table_element::HtmlTableElement
 {
   type Map = crate::rust::dom::core::html_element_event_map::HtmlElementEventMap;
+}
+
+impl crate::rust::content_model::ContentModel
+  for crate::rust::dom::html::html_table_element::HtmlTableElement
+{
+  type Model = crate::rust::children_only::ChildrenOnly;
 }

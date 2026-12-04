@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/dom/content_range_refuses_an_element_node.rs:24:28
+   |
+24 |       range.insert_node(b, &span)
+   |             -----------    ^^^^^ expected `&Ex<'_, Text>`, found `&Var<'_, HtmlSpanElement>`
+   |             |
+   |             arguments to this method are incorrect
+   |
+   = note: expected reference `&Ex<'_, typewright::rust::dom::core::text::Text>`
+              found reference `&Var<'_, typewright::rust::dom::html::html_span_element::HtmlSpanElement>`
+note: method defined here
+  --> src/rust/typed_range.rs
+   |
+   |   pub fn insert_node<
+   |          ^^^^^^^^^^^

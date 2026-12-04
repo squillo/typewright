@@ -57,6 +57,10 @@
 //! is in its file only, after every view an earlier line is derived from, and a file or area module that names the
 //! union carries that union's line.
 //!
+//! A concrete element marker (`element_models`) ends its file with its `ContentModel` impl, after everything else,
+//! its constructors included; no line but the `content_model_line` is derived from it. An area module does not carry
+//! it: no element marker is its area's eponym.
+//!
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): each marker's member code, the hand markers' member modules in the core area, and the prelude; and its first test, that a hand members module at a generated marker's path is refused.
@@ -88,6 +92,7 @@
 //! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): date the generated owners that offer finite overloads.
 //! - 2026-11-29T21:34:53Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): emit the union edge for URLPatternInit and its dictionary descendants, in the file only, and date the files that name the union; its test, appended LAST.
 //! - 2026-11-29T21:39:16Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): a generated class's checked constructor arguments close its file's full text, out of every earlier view, and the file (or its area module, for an eponym) carries the `constructor_line`.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): a concrete element marker (`element_models`) ends its file's full text with its `ContentModel` impl, after its constructors and out of every earlier view, and the file carries the `content_model_line`, last; this replaces the text door's earlier `PlainTextElement` impl.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -327,6 +332,8 @@ pub fn area_files(
       ""
     }
   };
+  // The element markers the typed text door is on: each file ends with its impl, in no earlier view.
+  let models = crate::element_models::element_models(dom);
   let code = crate::member_files::member_files(
     dom,
     lines,
@@ -507,6 +514,13 @@ pub fn area_files(
       } else {
         whole
       };
+      // The typed content model: new with it, so after everything else in the file and in no earlier view.
+      let whole = match models.get(*name) {
+        std::option::Option::Some(model) => {
+          whole + &crate::content_model_impl::content_model_impl(&paths[*name], *model)
+        }
+        std::option::Option::None => whole,
+      };
       let before_collections = with_support(
         text(code.before_collections.get(*name)),
         &code.class_and_global_before_collections,
@@ -631,7 +645,7 @@ pub fn area_files(
               + crate::array_line::array_line(&before_collections, &array_paths, false)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
           )
-        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&before_collections) + primitive_union_line(&before_collections) + url_union_line(&before_collections) + crate::collection_line::collection_line(&all,false) + algorithm_line(!algorithm_born.contains(*name) && all.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")) + crate::overload_line::overload_line(&all, false) + url_pattern_line(&all) + crate::constructor_line::constructor_line(&all) + "\n" + &all,
+        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&before_collections) + primitive_union_line(&before_collections) + url_union_line(&before_collections) + crate::collection_line::collection_line(&all,false) + algorithm_line(!algorithm_born.contains(*name) && all.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")) + crate::overload_line::overload_line(&all, false) + url_pattern_line(&all) + crate::constructor_line::constructor_line(&all) + crate::content_model_line::content_model_line(&all) + crate::node_writer_line::node_writer_line(code.unwritten.contains(*name)) + "\n" + &all,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names

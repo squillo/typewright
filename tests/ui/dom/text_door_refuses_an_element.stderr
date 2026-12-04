@@ -1,0 +1,13 @@
+error[E0599]: the method `set_text_content` exists for struct `Var<'_, typewright::rust::element::Element>`, but its trait bounds were not satisfied
+  --> tests/ui/dom/text_door_refuses_an_element.rs:17:15
+   |
+17 |       element.set_text_content(b, &words)
+   |               ^^^^^^^^^^^^^^^^
+   |
+  ::: src/rust/element.rs
+   |
+   | pub enum Element {}
+   | ---------------- doesn't satisfy `typewright::rust::element::Element: ContentModel`
+   |
+   = note: the following trait bounds were not satisfied:
+           `typewright::rust::element::Element: ContentModel`

@@ -15,6 +15,10 @@
 //! - 2026-11-28T20:39:52Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): execute the typed iteration fixture and read each result.
 //! - 2026-11-28T22:17:33Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): run the typed await and promise adoption through the job queue.
 //! - 2026-11-28T22:22:43Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): run the shared Unicode pattern over an array and object.
+//! - 2026-12-01T01:57:49Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed text door (Recommended)"): run the typed text door's shared program on a page with a paragraph and a span, and read that markup-like text stays one text node; the fixture module and the test, appended LAST.
+//! - 2026-12-01T20:47:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Type Range now" and "Typed content model (Recommended)"): run the typed range's shared program on a page whose paragraph already holds a text node, and read that the inserted markup-like text is a text node before it; the fixture module and the test, appended LAST.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Verify the detached node and its former parent after a second insert.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -882,5 +886,139 @@ fn unicode_destructuring_reads_each_bound_value() -> std::result::Result<(), Fai
       &["values"],
       json(serde_json::json!([2, [9], {"other": 5}, 2])),
     )],
+  )?])
+}
+
+// The typed text door's byte-pinned program.
+#[path = "../../../tests/fixtures/plain_text.rs"]
+mod plain_text;
+
+#[test]
+fn the_text_door_keeps_markup_like_text_as_text() -> std::result::Result<(), Failure> {
+  // Test: on a page with a `p` and a `span`, the typed text door's program leaves the paragraph's text `<b>x</b>` as
+  // one text node (its first child is a text node, type 3, holding those eight characters, with no sibling) and the
+  // span's text `saved`; nothing else is observed.
+  // Justification: a `textContent` write never parses its value, so markup-like text must stay text, not become a `b`
+  // element; this runs the printed JavaScript, which the root crate pins byte for byte, so the bytes and the behaviour
+  // describe one program.
+  let page = std::vec![
+    element("greeting", "p")?,
+    element("state", "span")?,
+    append(body()?, "greeting")?,
+    append(body()?, "state")?,
+    publish("greeting")?,
+    publish("state")?,
+  ];
+  accept_all(std::vec![vector(
+    "typed text door",
+    page,
+    plain_text::program()?,
+    std::vec![],
+    std::vec![
+      (
+        &["greeting", "textContent"],
+        json(serde_json::json!("<b>x</b>"))
+      ),
+      (
+        &["greeting", "firstChild", "nodeType"],
+        json(serde_json::json!(3))
+      ),
+      (
+        &["greeting", "firstChild", "data"],
+        json(serde_json::json!("<b>x</b>"))
+      ),
+      (
+        &["greeting", "firstChild", "nextSibling"],
+        json(serde_json::Value::Null)
+      ),
+      (&["state", "textContent"], json(serde_json::json!("saved"))),
+    ],
+  )?])
+}
+
+// The typed range's byte-pinned program.
+#[path = "../../../tests/fixtures/text_range.rs"]
+mod text_range;
+
+#[test]
+fn the_typed_range_inserts_markup_like_text_as_a_text_node_at_the_start()
+-> std::result::Result<(), Failure> {
+  // Test: on a page with a `p` that holds the text node `tail`, the typed range's program leaves the paragraph's text
+  // `<b>x</b>tail`: its first child is a text node (type 3) holding `<b>x</b>`, its second the text node `tail`, and
+  // there is no third; nothing else is observed.
+  // Justification: a range made by `selectNodeContents` starts at offset 0, so `insertNode` puts the node before the
+  // paragraph's children, and a text node's data is never parsed, so markup-like text stays text, not a `b` element;
+  // this runs the printed JavaScript, which the root crate pins byte for byte, so the bytes and the behaviour describe
+  // one program.
+  let page = std::vec![
+    element("note", "p")?,
+    crate::common::bind(
+      "tail",
+      crate::common::call(
+        crate::common::name("document")?,
+        "createTextNode",
+        std::vec![crate::common::text("tail")],
+      )?,
+    )?,
+    append(crate::common::name("note")?, "tail")?,
+    append(body()?, "note")?,
+    publish("note")?,
+  ];
+  accept_all(std::vec![vector(
+    "typed range",
+    page,
+    text_range::program(false)?,
+    std::vec![],
+    std::vec![
+      (
+        &["note", "textContent"],
+        json(serde_json::json!("<b>x</b>tail"))
+      ),
+      (
+        &["note", "firstChild", "nodeType"],
+        json(serde_json::json!(3))
+      ),
+      (
+        &["note", "firstChild", "data"],
+        json(serde_json::json!("<b>x</b>"))
+      ),
+      (
+        &["note", "firstChild", "nextSibling", "data"],
+        json(serde_json::json!("tail"))
+      ),
+      (
+        &["note", "firstChild", "nextSibling", "nextSibling"],
+        json(serde_json::Value::Null)
+      ),
+    ],
+  )?])
+}
+
+#[test]
+fn detaching_the_selected_element_prevents_the_next_range_insert() -> Result<(), Failure> {
+  let page = vec![
+    element("wrapper", "div")?,
+    element("note", "p")?,
+    append(crate::common::name("wrapper")?, "note")?,
+    append(body()?, "wrapper")?,
+    publish("wrapper")?,
+    publish("note")?,
+  ];
+  accept_all(vec![vector(
+    "typed range after removal",
+    page,
+    text_range::program(true)?,
+    vec![],
+    vec![
+      (&["note", "parentNode"], json(serde_json::Value::Null)),
+      (
+        &["note", "textContent"],
+        json(serde_json::json!("<b>x</b>")),
+      ),
+      (
+        &["wrapper", "textContent"],
+        json(serde_json::json!("after")),
+      ),
+    ],
   )?])
 }

@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): its members keyed by a tag (`TagIn` for one map, `TagKey` for a lookup), generated.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Typed content model (Recommended)" and "Type Range now"): its node writers where the parent's content model is not typed (`NODE_WRITERS`) are no longer generated, generated.
 
 /// The DOM's `ParentNode`.
 #[derive(Debug)]
@@ -59,20 +60,6 @@ pub trait ParentNodeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.moveBefore(node, child)` (lib.dom.d.ts line 27072).
-  fn move_before<
-    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
-    A1: crate::rust::assignable::Assignable<
-        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
-      >,
-  >(
-    &self,
-    node: &crate::rust::ex::Ex<'s, A0>,
-    child: &crate::rust::ex::Ex<'s, A1>,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
-    crate::error::build_error::BuildError,
-  >;
   /// `self.querySelector(selectors)`, keyed by a tag (lib.dom.d.ts line 27086).
   fn query_selector<K: crate::rust::tag_key::TagKey>(
     &self,
@@ -120,25 +107,6 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::parent_node::P
     crate::error::build_error::BuildError,
   > {
     self.read_member("lastElementChild")
-  }
-  fn move_before<
-    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
-    A1: crate::rust::assignable::Assignable<
-        crate::rust::nullable::Nullable<crate::rust::dom::core::node::Node>,
-      >,
-  >(
-    &self,
-    node: &crate::rust::ex::Ex<'s, A0>,
-    child: &crate::rust::ex::Ex<'s, A1>,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
-    crate::error::build_error::BuildError,
-  > {
-    self.call_method(
-      "moveBefore",
-      std::vec![node.expr().clone(), child.expr().clone()],
-      &[node.refs(), child.refs()].concat(),
-    )
   }
   fn query_selector<K: crate::rust::tag_key::TagKey>(
     &self,

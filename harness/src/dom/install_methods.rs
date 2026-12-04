@@ -19,6 +19,7 @@
 //! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
 //! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
 //! - 2026-12-01T18:44:11Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): `getElementsByName` on `Document`, appended LAST (1 row): a live `NodeList`.
+//! - 2026-12-03T20:31:42Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Install the three range operations.
 
 /// One row: the prototype, the method name, its length, its native body.
 type Row = (
@@ -29,7 +30,7 @@ type Row = (
 );
 
 /// Every method the host provides.
-const METHODS: [Row; 34] = [
+const METHODS: [Row; 37] = [
   (
     "EventTarget",
     typewright::domain::ts_module::host_member::ADD_EVENT_LISTENER,
@@ -203,6 +204,24 @@ const METHODS: [Row; 34] = [
     "getElementsByName",
     1,
     crate::dom::get_elements_by_name::get_elements_by_name,
+  ),
+  (
+    "Document",
+    "createRange",
+    0,
+    crate::dom::create_range::create_range,
+  ),
+  (
+    "Range",
+    "selectNodeContents",
+    1,
+    crate::dom::select_node_contents::select_node_contents,
+  ),
+  (
+    "Range",
+    "insertNode",
+    1,
+    crate::dom::range_insert_node::range_insert_node,
   ),
 ];
 

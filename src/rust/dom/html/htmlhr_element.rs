@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): its `ContentModel` impl, naming the content model of its tags, generated.
 
 /// The DOM's `HTMLHRElement`.
 #[derive(Debug)]
@@ -100,4 +101,10 @@ impl crate::rust::listen_target::ListenTarget
   for crate::rust::dom::html::htmlhr_element::HtmlhrElement
 {
   type Map = crate::rust::dom::core::html_element_event_map::HtmlElementEventMap;
+}
+
+impl crate::rust::content_model::ContentModel
+  for crate::rust::dom::html::htmlhr_element::HtmlhrElement
+{
+  type Model = crate::rust::no_content::NoContent;
 }

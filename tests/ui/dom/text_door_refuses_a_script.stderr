@@ -1,0 +1,13 @@
+error[E0599]: the method `set_text_content` exists for struct `Var<'_, typewright::rust::dom::html::html_script_element::HtmlScriptElement>`, but its trait bounds were not satisfied
+  --> tests/ui/dom/text_door_refuses_a_script.rs:17:16
+   |
+17 |         script.set_text_content(h, &words)
+   |                ^^^^^^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+  ::: src/rust/dom/html/html_script_element.rs
+   |
+   | pub enum HtmlScriptElement {}
+   | -------------------------- doesn't satisfy `<_ as ContentModel>::Model = TextContent`
+   |
+   = note: the following trait bounds were not satisfied:
+           `<typewright::rust::dom::html::html_script_element::HtmlScriptElement as ContentModel>::Model = TextContent`

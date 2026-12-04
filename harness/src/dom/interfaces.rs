@@ -10,9 +10,10 @@
 //! - 2026-10-24T17:10:00Z @AI(PRD-875-EXT P1): `DOMTokenList` (extends nothing: it is not a node or an event target).
 //! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): `NodeList` (extends nothing), the result of `querySelectorAll`.
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): `Text` and `DocumentFragment` (both extend `Node`).
+//! - 2026-12-01T20:39:22Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Type Range now"): `Range` (extends nothing), the result of `createRange`, appended LAST.
 
 /// `(interface, the interface it extends)`, parents first.
-pub const INTERFACES: [(&str, std::option::Option<&str>); 13] = [
+pub const INTERFACES: [(&str, std::option::Option<&str>); 14] = [
   ("EventTarget", std::option::Option::None),
   ("Node", std::option::Option::Some("EventTarget")),
   ("Element", std::option::Option::Some("Node")),
@@ -26,4 +27,5 @@ pub const INTERFACES: [(&str, std::option::Option<&str>); 13] = [
   ("NodeList", std::option::Option::None),
   ("Event", std::option::Option::None),
   ("MouseEvent", std::option::Option::Some("Event")),
+  ("Range", std::option::Option::None),
 ];

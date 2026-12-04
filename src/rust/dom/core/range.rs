@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 //! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Typed content model (Recommended)" and "Type Range now"): its node writers where the parent's content model is not typed (`NODE_WRITERS`) are no longer generated, generated.
 
 /// The DOM's `Range`.
 #[derive(Debug)]
@@ -126,14 +127,6 @@ pub trait RangeMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::dom::core::dom_rect_list::DomRectList>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.insertNode(node)` (lib.dom.d.ts line 30111).
-  fn insert_node<A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>>(
-    &self,
-    node: &crate::rust::ex::Ex<'s, A0>,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
-    crate::error::build_error::BuildError,
-  >;
   /// `self.intersectsNode(node)` (lib.dom.d.ts line 30117).
   fn intersects_node<A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>>(
     &self,
@@ -224,16 +217,6 @@ pub trait RangeMembers<'s>: crate::rust::member_seal::MemberSeal {
   fn set_start_before<A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>>(
     &self,
     node: &crate::rust::ex::Ex<'s, A0>,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
-    crate::error::build_error::BuildError,
-  >;
-  /// `self.surroundContents(new_parent)` (lib.dom.d.ts line 30177).
-  fn surround_contents<
-    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
-  >(
-    &self,
-    new_parent: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
     crate::error::build_error::BuildError,
@@ -355,15 +338,6 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::range::Range>>
     crate::error::build_error::BuildError,
   > {
     self.call_method("getClientRects", std::vec::Vec::new(), &[])
-  }
-  fn insert_node<A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>>(
-    &self,
-    node: &crate::rust::ex::Ex<'s, A0>,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
-    crate::error::build_error::BuildError,
-  > {
-    self.call_method("insertNode", std::vec![node.expr().clone()], node.refs())
   }
   fn intersects_node<
     A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
@@ -497,21 +471,6 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::range::Range>>
       "setStartBefore",
       std::vec![node.expr().clone()],
       node.refs(),
-    )
-  }
-  fn surround_contents<
-    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::node::Node>,
-  >(
-    &self,
-    new_parent: &crate::rust::ex::Ex<'s, A0>,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::ts_void::TsVoid>,
-    crate::error::build_error::BuildError,
-  > {
-    self.call_method(
-      "surroundContents",
-      std::vec![new_parent.expr().clone()],
-      new_parent.refs(),
     )
   }
   fn to_string(

@@ -55,6 +55,7 @@
 //! - 2026-12-01T18:07:40Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `plain_text` declared, appended LAST, with no feature: the types `Block::string_of` takes, a number and a boolean.
 //! - 2026-12-01T18:26:27Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): `iterable`, `in_walk`, `walk_body` and `step` declared, and `walk`, `again`, `stop` and `when` added as private modules of impls, appended LAST, with no feature: the lists `Block::walk` visits, the walk body's block and its brand, the step its body and arms end in, and the four methods.
 //! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-03T20:31:42Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Expose the element content kinds and the typed range.
 
 pub mod any_function;
 pub mod block;
@@ -264,3 +265,47 @@ mod set_timeout;
 mod clear_timeout;
 // The sealed timer cell, the one binding the typed layer reassigns, and its restart and cancel (tour gap G6).
 pub mod timer_cell;
+
+// The seal of the content models: a model this crate did not mint cannot be one an element marker names (Scott's
+#[cfg(feature = "dom-core")]
+pub(crate) mod kind_seal;
+
+// `ModelKind`: one of the five content models an element marker's `ContentModel` names (Scott's ruling "Typed
+#[cfg(feature = "dom-core")]
+pub mod model_kind;
+
+// `TextContent`: the content model of an element whose children may be text: flow or phrasing content (`body`, `div`,
+#[cfg(feature = "dom-core")]
+pub mod text_content;
+
+// `NoContent`: the content model of an element that holds nothing: a void element (`area`, `base`, `br`, `col`,
+#[cfg(feature = "dom-core")]
+pub mod no_content;
+
+// `ChildrenOnly`: the content model of an element whose children are elements only: `html`, `head`, `table`, the row
+#[cfg(feature = "dom-core")]
+pub mod children_only;
+
+// `RawText`: the content model of an element whose text is not text: `script` and `style`, in HTML and SVG (their text
+#[cfg(feature = "dom-core")]
+pub mod raw_text;
+
+// `Transparent`: the content model of an element whose content model is its parent's: `a`, `ins` and `del`, `map`,
+#[cfg(feature = "dom-core")]
+pub mod transparent;
+
+// `ContentModel`: an element marker whose every run-time instance is an element of one content model, and that
+#[cfg(feature = "dom-core")]
+pub mod content_model;
+
+// `Admits<N>`: a content model that admits a node of type `N` among its children, the bound of
+#[cfg(feature = "dom-core")]
+pub mod admits;
+
+// The typed text door: `set_text_content`, the one writer of an element's `textContent`, offered only on an element
+#[cfg(feature = "dom-core")]
+mod text_door;
+
+// `TypedRange<C>`: a DOM `Range` over the contents of an element of content model `C`, made only by
+#[cfg(feature = "dom-core")]
+pub mod typed_range;

@@ -386,3 +386,87 @@ reason = "a navigation sink: the registered URL handles subsequent protocol navi
 owner = "Response"
 member = "redirect"
 reason = "its redirect response can supply the destination of an intercepted navigation or script request"
+
+# Node writers where the parent's content model is not typed (Scott's rulings "Typed content model (Recommended)" and
+# "Type Range now"): each inserts a node, or writes text, into a parent no type says admits it, so a script element
+# can be that parent, or the node's subtree can hold a script that runs once connected (a clone of a template's
+# content holds scripts that have not run). Text is written through `set_text_content` and inserted through
+# the typed `Range::insert_node`, each only where the element's `ContentModel` is `TextContent`.
+
+[[call]]
+owner = "Range"
+member = "insertNode"
+reason = "a script-text sink: it puts a node wherever the range points, inside a script element included; the typed `Range::insert_node` is the typed writer"
+
+[[call]]
+owner = "Range"
+member = "surroundContents"
+reason = "a script-text sink: it inserts a node wherever the range points, inside a script element included, and moves the range's contents into it"
+
+[[write]]
+owner = "DocumentFragment"
+member = "textContent"
+reason = "a script-text sink: the fragment's text goes wherever the fragment is inserted, a script element included"
+
+[[call]]
+owner = "Element"
+member = "insertAdjacentElement"
+reason = "a node writer where the parent's model is not typed: it puts an element, whose subtree may hold a script that runs once connected, inside or beside any element"
+
+[[call]]
+owner = "ParentNode"
+member = "moveBefore"
+reason = "a script-text sink: it moves a node, a text node included, into any parent, a script element included"
+
+[[write]]
+owner = "Document"
+member = "body"
+reason = "a node writer: it puts an element, whose subtree may hold a script that runs once connected, in the document"
+
+[[write]]
+owner = "HTMLTableElement"
+member = "caption"
+reason = "a node writer: it puts an element, whose subtree may hold a script that runs once connected, in the table"
+
+[[write]]
+owner = "HTMLTableElement"
+member = "tHead"
+reason = "a node writer: it puts an element, whose subtree may hold a script that runs once connected, in the table"
+
+[[write]]
+owner = "HTMLTableElement"
+member = "tFoot"
+reason = "a node writer: it puts an element, whose subtree may hold a script that runs once connected, in the table"
+
+[[write]]
+owner = "HTMLAnchorElement"
+member = "text"
+reason = "a text writer on a transparent element: what an `a` may hold is its parent's content model, which no type holds"
+
+# These five are generic or take a union, which dom-gen does not generate yet. They are listed so a later mechanism
+# cannot open them without a ruling: each inserts a node into a parent whose model is not typed.
+
+[[call]]
+owner = "Node"
+member = "appendChild"
+reason = "a script-text sink: it puts a node, a text node included, into any parent, a script element included"
+
+[[call]]
+owner = "Node"
+member = "insertBefore"
+reason = "a script-text sink: it puts a node, a text node included, into any parent, a script element included"
+
+[[call]]
+owner = "Node"
+member = "replaceChild"
+reason = "a script-text sink: it puts a node, a text node included, into any parent, a script element included"
+
+[[call]]
+owner = "HTMLSelectElement"
+member = "add"
+reason = "a node writer: it puts an `option` or `optgroup` element, whose subtree may hold a script that runs once connected, in the select"
+
+[[call]]
+owner = "HTMLOptionsCollection"
+member = "add"
+reason = "a node writer: it puts an `option` or `optgroup` element, whose subtree may hold a script that runs once connected, in the select"

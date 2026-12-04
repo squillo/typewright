@@ -1,0 +1,53 @@
+//! A typed program that inserts markup-like text into a paragraph through a typed range, shared by the byte pin and
+//! corpus pair (`tests/suite/dom_members.rs`) and the Boa vector (`harness/tests/suite/vectors.rs`).
+//!
+//! It finds the paragraph by its tag key, guards it non-null, makes a typed `Range` over its contents (a paragraph's
+//! content model is `TextContent`), makes a text node of `<b>x</b>` and inserts it; the text must stay text.
+//!
+//! Revision History
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Type Range now" and "Typed content model (Recommended)"): NEW.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Exercise a second insert after detaching the selection.
+
+pub fn program(
+  detach: bool,
+) -> std::result::Result<
+  typewright::domain::ts_module::module::TsModule,
+  typewright::error::build_error::BuildError,
+> {
+  typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      let lookup = typewright::rust::dom::core::parent_node::ParentNodeMembers::query_selector(
+        &*document,
+        typewright::rust::dom::tags::PTag,
+      )?;
+      let found = b.constant("note", &lookup)?;
+      let note = b.guard_not_null(&found)?;
+      let range = b.content_range("range", &note)?;
+      let markup = b.string("<b>x</b>");
+      let made = typewright::rust::dom::core::document::DocumentMembers::create_text_node(
+        &*document, &markup,
+      )?;
+      let text = b.constant("text", &made)?;
+      range.insert_node(b, &text)?;
+      if detach {
+        let lookup = typewright::rust::dom::core::parent_node::ParentNodeMembers::query_selector(
+          &*document,
+          typewright::rust::dom::tags::DivTag,
+        )?;
+        let wrapper = b.constant("wrapper", &lookup)?;
+        let wrapper = b.guard_not_null(&wrapper)?;
+        wrapper.set_text_content(b, &b.string("after"))?;
+        let second = typewright::rust::dom::core::document::DocumentMembers::create_text_node(
+          &*document,
+          &b.string("second"),
+        )?;
+        range.insert_node(b, &second)?;
+      }
+      Ok(())
+    },
+  )
+}

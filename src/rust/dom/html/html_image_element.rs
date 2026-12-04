@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): its `ContentModel` impl, naming the content model of its tags, generated.
 
 /// The DOM's `HTMLImageElement`.
 #[derive(Debug)]
@@ -587,4 +588,10 @@ impl crate::rust::listen_target::ListenTarget
   for crate::rust::dom::html::html_image_element::HtmlImageElement
 {
   type Map = crate::rust::dom::core::html_element_event_map::HtmlElementEventMap;
+}
+
+impl crate::rust::content_model::ContentModel
+  for crate::rust::dom::html::html_image_element::HtmlImageElement
+{
+  type Model = crate::rust::no_content::NoContent;
 }

@@ -55,6 +55,10 @@
 //! - 2026-11-29T21:57:46Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): the constructors' test, appended LAST, writing `member_constructors` to the oracle's corpus.
 //! - 2026-11-30T01:20:47Z @AI(PRD-875-EXT take-in of TW-7 string or URLPatternInit and overloads slice 2, on Scott's ruling "Typed-layer stems (Recommended)"): the two new corpus pins, `member_url_pattern_input` and `member_constructors`, are written through `corpus_typed::emit_typed`, as every typed-layer pin is.
 //! - 2026-11-30T01:30:12Z @AI(PRD-875-EXT take-in of TW-7 string or URLPatternInit and overloads slice 2, on Scott's ruling "Stable type suffix each (Recommended)"): pin the four `URLPattern` constructors its mapped input opened, both width-two ties by their labels; the test, appended LAST.
+//! - 2026-12-01T01:56:23Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed text door (Recommended)"): the typed text door's program (`tests/fixtures/plain_text.rs`), pinned byte for byte with its audit projection and written to the oracle's corpus as `typed_text_door`; the fixture module and the test, appended LAST.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Type Range now" and "Typed content model (Recommended)"): the typed range's program (`tests/fixtures/text_range.rs`), pinned byte for byte with its audit projection and written to the oracle's corpus as `typed_text_range`; the fixture module and the test, appended LAST.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Pin the guard and emit the two-insert program.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -2632,5 +2636,101 @@ fn url_pattern_constructors_print_new_of_each_supplied_width()
     );
   }
   crate::corpus_typed::emit_typed("member_url_pattern_constructors", &module)?;
+  Ok(())
+}
+
+// The typed text door's program, shared with the Boa vector.
+#[path = "../fixtures/plain_text.rs"]
+mod plain_text;
+
+#[test]
+fn the_text_door_writes_text_to_a_paragraph_and_a_span()
+-> Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: the shared program finds a `p` and a `span` by their tag keys, guards each non-null, and writes each one's
+  // text with `set_text_content`; it prints `greeting.textContent = '<b>x</b>';` and `state.textContent = 'saved';`,
+  // the JavaScript is the same text, and the audit projection types each lookup as its element or null.
+  // Justification: the door must print lib.dom.d.ts's own assignment, once per write, on exactly the element it was
+  // given, and the corpus pair lets the oracle and the pinned compiler check that text independently.
+  let module = plain_text::program()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let expected = r#"(function () {
+  const greeting = document.querySelector('p');
+  if (greeting === null) {
+    return;
+  }
+  greeting.textContent = '<b>x</b>';
+  const state = document.querySelector('span');
+  if (state === null) {
+    return;
+  }
+  state.textContent = 'saved';
+})();
+"#;
+  std::assert_eq!(artifact.ts(), expected);
+  std::assert_eq!(artifact.js(), expected);
+  let audit = artifact.audit_ts();
+  for line in [
+    "  const greeting: HTMLParagraphElement | null = document.querySelector('p');\n",
+    "  const state: HTMLSpanElement | null = document.querySelector('span');\n",
+  ] {
+    std::assert!(
+      audit.contains(line),
+      "the audit projection lacks {line:?}:\n{audit}"
+    );
+  }
+  crate::corpus_typed::emit_typed("typed_text_door", &module)?;
+  Ok(())
+}
+
+#[path = "../fixtures/text_range.rs"]
+mod text_range;
+
+#[test]
+fn the_typed_range_inserts_a_text_node_into_a_paragraph()
+-> Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: the shared program finds a `p` by its tag key, guards it non-null, makes a range over its contents with
+  // `content_range`, and inserts `document.createTextNode('<b>x</b>')` with `insert_node`; the JavaScript is the same
+  // text, and the audit projection types the lookup as `HTMLParagraphElement | null`, the range as `Range` and the
+  // node as `Text`.
+  // Justification: the typed range must print lib.dom.d.ts's own `createRange`, `selectNodeContents` and
+  // `insertNode`, once each, over exactly the element it was given, and the corpus pair lets the oracle and the
+  // pinned compiler check that text independently.
+  let module = text_range::program(false)?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let expected = r#"(function () {
+  const note = document.querySelector('p');
+  if (note === null) {
+    return;
+  }
+  const range = document.createRange();
+  const typewright$range10 = note;
+  range.selectNodeContents(typewright$range10);
+  const text = document.createTextNode('<b>x</b>');
+  const typewright$range12 = text;
+  if (range.startContainer === typewright$range10) {
+    range.insertNode(typewright$range12);
+  }
+})();
+"#;
+  std::assert_eq!(artifact.ts(), expected);
+  std::assert_eq!(artifact.js(), expected);
+  let audit = artifact.audit_ts();
+  for line in [
+    "  const note: HTMLParagraphElement | null = document.querySelector('p');\n",
+    "  const range: Range = document.createRange();\n",
+    "  const text: Text = document.createTextNode('<b>x</b>');\n",
+  ] {
+    std::assert!(
+      audit.contains(line),
+      "the audit projection lacks {line:?}:\n{audit}"
+    );
+  }
+  crate::corpus_typed::emit_typed("typed_text_range", &module)?;
+  Ok(())
+}
+
+#[test]
+fn the_detached_range_program_is_in_the_typed_corpus() -> Result<(), Box<dyn std::error::Error>> {
+  crate::corpus_typed::emit_typed("typed_text_range_detached", &text_range::program(true)?)?;
   Ok(())
 }

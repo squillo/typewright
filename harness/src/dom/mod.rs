@@ -2,7 +2,7 @@
 //!
 //! Elements are ordinary Boa objects with real prototype chains (so `instanceof` is genuine); their
 //! state is in non-enumerable own properties (`crate::bind::hidden`); every method is a plain native function acting
-//! on `this`. No unsafe code, no lock, no state outside the engine heap. Selectors are the exact
+//! on `this`. Each Boa context owns its DOM state and weak live-range registry. Selectors use the exact
 //! grammar of `crate::selector`; anything else is refused.
 //!
 //! Revision History
@@ -18,6 +18,8 @@
 //! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): `arg_string`, `define_accessor`, `define_method`, `hidden`, `illegal_constructor`, `install_interface` and `this_object` moved to `crate::bind`, and `test_world` to the crate root; the rest cites them there.
 //! - 2026-12-01T01:49:48Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): the ARIA reflection declared, appended LAST: `aria_reflected` (the `string | null` properties of `ARIAMixin`), `aria_attribute` (the attribute each reflects), `aria_getter` and `aria_setter`.
 //! - 2026-12-01T18:44:11Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): `getElementsByName` and its live `NodeList` declared, appended LAST: `live_list_items` (what the list holds now), `live_list_get`, `live_list_has` and `live_list_refuse` (its proxy's traps), `make_live_node_list` and `get_elements_by_name`.
+//! - 2026-12-01T20:39:22Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Type Range now"): the host's `Range` declared, appended LAST: `make_range`, `range_receiver`, `create_range`, `select_node_contents` and `range_insert_node`.
+//! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Wire live start tracking into the DOM host.
 
 pub mod add_event_listener;
 pub mod append_child;
@@ -133,3 +135,20 @@ pub mod live_list_refuse;
 pub mod make_live_node_list;
 // `document.getElementsByName(name)`: a live `NodeList`.
 pub mod get_elements_by_name;
+// PRD-875-EXT tour gap G3 (2026-12-01), the host's `Range`, appended LAST: a new range, starting at offset 0 of a node.
+pub mod make_range;
+// The receiver check of the `Range` methods.
+pub mod range_receiver;
+// `document.createRange()`.
+pub mod create_range;
+// `range.selectNodeContents(node)`.
+pub mod select_node_contents;
+// `range.insertNode(node)`.
+pub mod range_insert_node;
+
+// The weak range records in one context.
+pub(crate) mod live_ranges;
+// Retarget live starts on subtree removal.
+pub(crate) mod retarget_ranges;
+// The current start node of a range.
+pub(crate) mod get_start_container;

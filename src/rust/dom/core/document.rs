@@ -15,6 +15,7 @@
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): its members keyed by a tag (`TagIn` for one map, `TagKey` for a lookup), generated.
 //! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Typed content model (Recommended)" and "Type Range now"): its node writers where the parent's content model is not typed (`NODE_WRITERS`) are no longer generated, generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::document::Document
@@ -85,16 +86,6 @@ pub trait DocumentMembers<'s>: crate::rust::member_seal::MemberSeal {
     crate::rust::ex::Ex<'s, crate::rust::html_element::HtmlElement>,
     crate::error::build_error::BuildError,
   >;
-  /// `self.body = value;` (lib.dom.d.ts line 12607).
-  fn set_body<
-    R: crate::rust::ty::Ty,
-    At: crate::rust::place::Place,
-    V: crate::rust::assignable::Assignable<crate::rust::html_element::HtmlElement>,
-  >(
-    &self,
-    block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, V>,
-  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
   /// `self.characterSet` (lib.dom.d.ts line 12613).
   fn character_set(
     &self,
@@ -798,17 +789,6 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::document::Document>> Docu
     crate::error::build_error::BuildError,
   > {
     self.read_member("body")
-  }
-  fn set_body<
-    R: crate::rust::ty::Ty,
-    At: crate::rust::place::Place,
-    V: crate::rust::assignable::Assignable<crate::rust::html_element::HtmlElement>,
-  >(
-    &self,
-    block: &mut crate::rust::block::Block<'s, '_, R, At>,
-    value: &crate::rust::ex::Ex<'s, V>,
-  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
-    block.assign_member(self, "body", value)
   }
   fn character_set(
     &self,

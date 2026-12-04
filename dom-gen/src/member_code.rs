@@ -13,6 +13,8 @@
 //! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): `sunk`, appended LAST: the owners that lost a member to the HTML-sink name rule.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through member code.
 //! - 2026-11-29T21:37:53Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `constructors`, appended LAST: each generated class's checked constructor arguments, apart from every earlier view.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Typed content model (Recommended)" and "Type Range now"): `unwritten`, appended LAST: each owner that lost a member to `NODE_WRITERS`.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
 
 /// What `member_files` renders.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -70,4 +72,8 @@ pub struct MemberCode {
   /// in no earlier view: only the full text of the class's file holds them, so only its `constructor_line` is derived
   /// from them.
   pub constructors: std::collections::BTreeMap<std::string::String, std::string::String>,
+  /// Each lib name whose owner lost a member to `NODE_WRITERS`: a node writer where the parent's content model is not
+  /// typed, left out of the full text and kept in every earlier view (Scott's rulings "Typed content model
+  /// (Recommended)" and "Type Range now"). Its file carries the `node_writer_line`.
+  pub unwritten: std::collections::BTreeSet<std::string::String>,
 }

@@ -1,0 +1,114 @@
+error[E0782]: expected a type, found a trait
+  --> tests/ui/dom/node_writers_are_not_generated.rs:47:7
+   |
+47 |       typewright::rust::dom::core::range::RangeMembers::insert_node(&*range, b, &text)?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+47 |       <dyn typewright::rust::dom::core::range::RangeMembers>::insert_node(&*range, b, &text)?;
+   |       ++++                                                 +
+
+error[E0782]: expected a type, found a trait
+  --> tests/ui/dom/node_writers_are_not_generated.rs:48:7
+   |
+48 |       typewright::rust::dom::core::range::RangeMembers::surround_contents(&*range, b, &element)?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+48 |       <dyn typewright::rust::dom::core::range::RangeMembers>::surround_contents(&*range, b, &element)?;
+   |       ++++                                                 +
+
+error[E0782]: expected a type, found a trait
+  --> tests/ui/dom/node_writers_are_not_generated.rs:49:7
+   |
+49 |       typewright::rust::dom::core::document_fragment::DocumentFragmentMembers::set_text_content(&*fragment, b, &words)?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+49 |       <dyn typewright::rust::dom::core::document_fragment::DocumentFragmentMembers>::set_text_content(&*fragment, b, &words)?;
+   |       ++++                                                                        +
+help: you may have misspelled this associated item, causing `DocumentFragmentMembers` to be interpreted as a type rather than a trait
+   |
+49 -       typewright::rust::dom::core::document_fragment::DocumentFragmentMembers::set_text_content(&*fragment, b, &words)?;
+49 +       typewright::rust::dom::core::document_fragment::DocumentFragmentMembers::text_content(&*fragment, b, &words)?;
+   |
+
+error[E0782]: expected a type, found a trait
+  --> tests/ui/dom/node_writers_are_not_generated.rs:50:7
+   |
+50 |       typewright::rust::dom::core::element::ElementMembers::insert_adjacent_element(&*element, &place, &element)?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+50 |       <dyn typewright::rust::dom::core::element::ElementMembers>::insert_adjacent_element(&*element, &place, &element)?;
+   |       ++++                                                     +
+
+error[E0782]: expected a type, found a trait
+  --> tests/ui/dom/node_writers_are_not_generated.rs:51:7
+   |
+51 |       typewright::rust::dom::core::parent_node::ParentNodeMembers::move_before(&*element, b, &text, &text)?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+51 |       <dyn typewright::rust::dom::core::parent_node::ParentNodeMembers>::move_before(&*element, b, &text, &text)?;
+   |       ++++                                                            +
+
+error[E0782]: expected a type, found a trait
+  --> tests/ui/dom/node_writers_are_not_generated.rs:52:7
+   |
+52 |       typewright::rust::dom::core::document::DocumentMembers::set_body(&*document, b, &element)?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+52 |       <dyn typewright::rust::dom::core::document::DocumentMembers>::set_body(&*document, b, &element)?;
+   |       ++++                                                       +
+
+error[E0782]: expected a type, found a trait
+  --> tests/ui/dom/node_writers_are_not_generated.rs:53:7
+   |
+53 |       typewright::rust::dom::html::html_table_element::HtmlTableElementMembers::set_caption(&*table, b, &element)?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+53 |       <dyn typewright::rust::dom::html::html_table_element::HtmlTableElementMembers>::set_caption(&*table, b, &element)?;
+   |       ++++                                                                         +
+
+error[E0782]: expected a type, found a trait
+  --> tests/ui/dom/node_writers_are_not_generated.rs:54:7
+   |
+54 |       typewright::rust::dom::html::html_table_element::HtmlTableElementMembers::set_t_head(&*table, b, &element)?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+54 |       <dyn typewright::rust::dom::html::html_table_element::HtmlTableElementMembers>::set_t_head(&*table, b, &element)?;
+   |       ++++                                                                         +
+
+error[E0782]: expected a type, found a trait
+  --> tests/ui/dom/node_writers_are_not_generated.rs:55:7
+   |
+55 |       typewright::rust::dom::html::html_table_element::HtmlTableElementMembers::set_t_foot(&*table, b, &element)?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+55 |       <dyn typewright::rust::dom::html::html_table_element::HtmlTableElementMembers>::set_t_foot(&*table, b, &element)?;
+   |       ++++                                                                         +
+
+error[E0782]: expected a type, found a trait
+  --> tests/ui/dom/node_writers_are_not_generated.rs:56:7
+   |
+56 |       typewright::rust::dom::html::html_anchor_element::HtmlAnchorElementMembers::set_text(&*anchor, b, &words)?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+56 |       <dyn typewright::rust::dom::html::html_anchor_element::HtmlAnchorElementMembers>::set_text(&*anchor, b, &words)?;
+   |       ++++                                                                           +

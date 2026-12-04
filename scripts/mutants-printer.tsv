@@ -1182,3 +1182,26 @@ TMR20-a-restart-keeps-the-old-id	src/rust/timer_cell/restart.rs	scheduled.expr()
 TMR21-a-restart-returns-the-assignment	src/rust/timer_cell/restart.rs	crate::domain::ts_module::stmt::Stmt::Expression(assign),	crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::Some(assign)),	1	-
 TMR22-a-restart-drops-the-callback-reads	src/rust/timer_cell/restart.rs	&[timer.cell.refs(), scheduled.refs()].concat(),	timer.cell.refs(),	1	-
 TMR23-a-cancel-writes-nothing	src/rust/timer_cell/cancel.rs	self.clear_timeout(&timer.cell)	std::result::Result::Ok(())	1	-
+# Typed element content models and Range
+TXT19-door-writes-another-member	src/rust/text_door.rs	block.assign_member(self, "textContent", value)	block.assign_member(self, "textContents", value)	1	-
+TXT20-door-writes-nothing	src/rust/text_door.rs	block.assign_member(self, "textContent", value)	{ let _ = (&block, self, value); std::result::Result::Ok(()) }	1	-
+TXT21-door-writes-the-element	src/rust/text_door.rs	block.assign_member(self, "textContent", value)	block.assign_member(self, "textContent", self)	1	-
+TXT22-door-writes-to-the-value	src/rust/text_door.rs	block.assign_member(self, "textContent", value)	block.assign_member(value, "textContent", self)	1	-
+TXT23-range-inserts-another-member	src/rust/typed_range.rs	"insertNode",	"insertNodes",	1	-
+TXT24-range-inserts-itself	src/rust/typed_range.rs	std::vec![node.expr().clone()],	std::vec![self.range.expr().clone()],	1	-
+TXT25-insertion-reads-unchecked	src/rust/typed_range.rs	self.scope.check(value.refs())?;	self.scope.check(&[])?;	1	-
+TXT26-range-made-by-another-member	src/rust/typed_range.rs	"createRange",	"createRanges",	1	-
+TXT27-range-selects-another-member	src/rust/typed_range.rs	"selectNodeContents",	"selectNode",	1	-
+TXT28-range-selects-the-range	src/rust/typed_range.rs	std::vec![target.expr().clone()],	std::vec![range.expr().clone()],	1	-
+TXT29-selection-reads-unchecked	src/rust/typed_range.rs	self.scope.check(element.refs())?;	self.scope.check(&[])?;	1	-
+TXT30-selection-not-printed	src/rust/typed_range.rs	self.run(&select)?;	let _ = &select;	1	-
+TXT65-check-wrong-boundary	src/rust/typed_range.rs	AbstractRangeMembers::start_container	AbstractRangeMembers::end_container	1	-
+TXT66-invert-identity	src/rust/typed_range.rs	start.strict_eq(&self.target)	start.strict_ne(&self.target)	1	-
+TXT67-compare-start-to-itself	src/rust/typed_range.rs	start.strict_eq(&self.target)	start.strict_eq(&start)	1	-
+TXT68-closed-range-consumes-operand	src/rust/typed_range.rs	block.scope.check(start.refs())?;	block.scope.check(&[])?;	1	-
+TXT69-snapshot-wrong-target	src/rust/typed_range.rs	element.expr().clone(),	range.expr().clone(),	1	-
+TXT70-change-snapshot-value	src/rust/typed_range.rs	init: value.expr().clone(),	init: crate::domain::ts_module::expr::Expr::undefined(),	1	-
+TXT71-omit-snapshot-audit-type	src/rust/typed_range.rs	name.clone(), T::ts_type()	name.clone(), None	1	-
+TXT72-reuse-operand-name	src/rust/scope.rs	range_temporary(self.next)	range_temporary(0)	1	-
+TXT73-change-private-name	src/domain/js_literal/js_ident.rs	typewright$range{index}	range{index}	1	-
+TXT87-evaluate-node-after-check	src/rust/typed_range.rs	let node = block.range_operand(node)?;	let node = &node;	1	-

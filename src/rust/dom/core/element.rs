@@ -20,6 +20,7 @@
 //! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 //! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
 //! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Typed content model (Recommended)" and "Type Range now"): its node writers where the parent's content model is not typed (`NODE_WRITERS`) are no longer generated, generated.
 
 impl crate::rust::extends::Extends<crate::rust::dom::core::node::Node>
   for crate::rust::element::Element
@@ -519,18 +520,6 @@ pub trait ElementMembers<'s>: crate::rust::member_seal::MemberSeal {
     pointer_id: &crate::rust::ex::Ex<'s, A0>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
-    crate::error::build_error::BuildError,
-  >;
-  /// `self.insertAdjacentElement(where_, element)` (lib.dom.d.ts line 13779).
-  fn insert_adjacent_element<
-    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::insert_position::InsertPosition>,
-    A1: crate::rust::assignable::Assignable<crate::rust::element::Element>,
-  >(
-    &self,
-    where_: &crate::rust::ex::Ex<'s, A0>,
-    element: &crate::rust::ex::Ex<'s, A1>,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
     crate::error::build_error::BuildError,
   >;
   /// `self.releasePointerCapture(pointer_id)` (lib.dom.d.ts line 13806).
@@ -1283,23 +1272,6 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::element::Element>> Elemen
       "hasPointerCapture",
       std::vec![pointer_id.expr().clone()],
       pointer_id.refs(),
-    )
-  }
-  fn insert_adjacent_element<
-    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::insert_position::InsertPosition>,
-    A1: crate::rust::assignable::Assignable<crate::rust::element::Element>,
-  >(
-    &self,
-    where_: &crate::rust::ex::Ex<'s, A0>,
-    element: &crate::rust::ex::Ex<'s, A1>,
-  ) -> std::result::Result<
-    crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<crate::rust::element::Element>>,
-    crate::error::build_error::BuildError,
-  > {
-    self.call_method(
-      "insertAdjacentElement",
-      std::vec![where_.expr().clone(), element.expr().clone()],
-      &[where_.refs(), element.refs()].concat(),
     )
   }
   fn release_pointer_capture<

@@ -66,6 +66,10 @@
 //! `MemberCode::sunk`, whose file carries the `sink_member_line`. A static or a global is not filtered here: the one
 //! static of a sink name, `Document.parseHTMLUnsafe`, has its own entry, and no global has a sink name.
 //!
+//! A concrete hand marker (`element_models`: `HTMLVideoElement` today, `Transparent`) ends its members file with its
+//! `ContentModel` impl, after everything else and in no earlier view; a generated marker's impl is `area_files`'s, in
+//! its own file.
+//!
 //! Revision History
 //! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
 //! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
@@ -90,6 +94,7 @@
 //! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): reject shadowed overloads and preserve generated history.
 //! - 2026-11-29T21:33:36Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): every view before `items` holds each member's form before that union (`GeneratedMember::before_url_pattern_input`); its test, appended LAST.
 //! - 2026-11-29T21:38:41Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): each generated class's overloaded constructor, by supplied width, into `MemberCode::constructors`, apart from every earlier view.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): a concrete hand marker (`element_models`) ends its members file with its `ContentModel` impl, out of every earlier view, and the file carries the `content_model_line`, last; its test, appended LAST; this replaces the text door's earlier `PlainTextElement` impl.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -114,6 +119,7 @@ pub fn member_files(
 ) -> std::result::Result<crate::member_code::MemberCode, crate::dom_gen_error::DomGenError> {
   let lookup = crate::tag_lookup::tag_lookup(dom, lines)?;
   let sinks = crate::html_sink_members::html_sink_members(exclusions);
+  let models = crate::element_models::element_models(dom);
   let mut sunk = std::collections::BTreeSet::new();
   let born =
     crate::array_born_dictionaries::array_born_dictionaries(dom, places, dictionaries, false);
@@ -174,12 +180,43 @@ pub fn member_files(
     &str,
     std::vec::Vec<crate::generated_member::GeneratedMember>,
   > = std::collections::BTreeMap::new();
+  // The exclusions as the mechanisms before the typed content model read them: without `NODE_WRITERS`, which are left
+  // out of the full text only.
+  let unexcluded = |entry: &&crate::exclusion::Exclusion| {
+    !crate::node_writers::NODE_WRITERS.contains(&(entry.owner.as_str(), entry.member.as_str()))
+  };
+  let earlier_exclusions = crate::exclusion_table::ExclusionTable {
+    write: exclusions
+      .write
+      .iter()
+      .filter(unexcluded)
+      .cloned()
+      .collect(),
+    call: exclusions.call.iter().filter(unexcluded).cloned().collect(),
+    ..exclusions.clone()
+  };
+  let mut kept_earlier: std::collections::BTreeMap<
+    &str,
+    std::vec::Vec<crate::generated_member::GeneratedMember>,
+  > = std::collections::BTreeMap::new();
+  let mut unwritten = std::collections::BTreeSet::new();
   for owner in places.keys() {
     let mine = receivers.get(owner.as_str()).unwrap_or(&no_receivers);
-    let members = if dictionaries.contains(owner) {
-      crate::dictionary_reads::dictionary_reads(dom, lines, places, owner)
+    let (members, earlier_members) = if dictionaries.contains(owner) {
+      let reads = crate::dictionary_reads::dictionary_reads(dom, lines, places, owner);
+      (reads.clone(), reads)
     } else {
-      crate::owner_members::owner_members(dom, lines, exclusions, places, owner, &lookup)?
+      (
+        crate::owner_members::owner_members(dom, lines, exclusions, places, owner, &lookup)?,
+        crate::owner_members::owner_members(
+          dom,
+          lines,
+          &earlier_exclusions,
+          places,
+          owner,
+          &lookup,
+        )?,
+      )
     };
     let visible = |member: &crate::generated_member::GeneratedMember| {
       !surface.every_value.contains(member.rust())
@@ -203,13 +240,23 @@ pub fn member_files(
     if !lost.is_empty() {
       sunk.insert(owner.clone());
     }
+    let earlier_members: std::vec::Vec<_> = earlier_members
+      .into_iter()
+      .filter(visible)
+      .filter(|member| !sinks.contains(member.dom()))
+      .collect();
+    if earlier_members.len() != members.len() {
+      unwritten.insert(owner.clone());
+    }
     kept.insert(owner.as_str(), members);
+    kept_earlier.insert(owner.as_str(), earlier_members);
   }
-  // Each owner's members as the mechanisms before `string | URLPatternInit` generated them, for every view but `items`.
+  // Each owner's members as the mechanisms before `string | URLPatternInit` generated them, for every view but `items`;
+  // the node writers the typed content model leaves out are still among them.
   let kept_before: std::collections::BTreeMap<
     &str,
     std::vec::Vec<crate::generated_member::GeneratedMember>,
-  > = kept
+  > = kept_earlier
     .iter()
     .map(|(owner, members)| {
       (
@@ -223,6 +270,7 @@ pub fn member_files(
     .collect();
   let mut code = crate::member_code::MemberCode {
     sunk,
+    unwritten,
     ..crate::member_code::MemberCode::default()
   };
   let mut prelude = std::vec::Vec::new();
@@ -665,6 +713,13 @@ pub fn member_files(
       // them all (the arrays extension of Scott's rulings "Earlier lines on earlier text" and "Out of every earlier
       // line").
       let (items, all) = (early, items);
+      // The typed content model closes the file, in no earlier view.
+      let all = match models.get(&marker.lib) {
+        std::option::Option::Some(model) => {
+          all + &crate::content_model_impl::content_model_impl(&places[&marker.lib].0, *model)
+        }
+        std::option::Option::None => all,
+      };
       code.hand_files.push((
         crate::fold_member_name::fold_member_name(&marker.lib),
         crate::render_members_doc::render_members_doc(
@@ -691,6 +746,8 @@ pub fn member_files(
           + crate::named_union_line::named_union_line(&before_collections)
           + crate::collection_line::collection_line(&all, false)
           + crate::overload_line::overload_line(&all, false)
+          + crate::content_model_line::content_model_line(&all)
+          + crate::node_writer_line::node_writer_line(code.unwritten.contains(&marker.lib))
           + "\n"
           + &all,
       ));
@@ -2024,5 +2081,95 @@ declare var Hand: {
     ] {
       assert!(view.values().all(|text| !text.contains(union)));
     }
+  }
+
+  #[test]
+  fn a_concrete_hand_marker_the_table_names_ends_its_members_file_with_its_content_model_and_another_does_not()
+   {
+    // Test: the hand `Video` (lib `HTMLVideoElement`, a class leaf below `Element` that `CONTENT_MODELS` names
+    // `Transparent`) gets a members file that ends with its `ContentModel` impl naming `Transparent`, and whose header
+    // ends with the content model's line; the hand `Vid` (lib `HTMLVid`, a class leaf the table does not name) gets a
+    // members file that never names the trait.
+    // Justification: `HTMLVideoElement` is a hand marker, so its impl can only be in its members file; and an element
+    // the table does not name must have no model, so that no writer opens on it before it is reviewed.
+    let source = "interface Element { id: string; }\ndeclare var Element: { prototype: Element; };\ninterface HTMLVideoElement extends Element { muted: boolean; }\ndeclare var HTMLVideoElement: { prototype: HTMLVideoElement; };\ninterface HTMLVid extends Element { loop: boolean; }\ndeclare var HTMLVid: { prototype: HTMLVid; };\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let exclusions = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+      std::result::Result::Ok(table) => table,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let hand = |name: &str, lib: &str, file: &str| crate::hand_marker::HandMarker {
+      name: std::string::String::from(name),
+      lib: std::string::String::from(lib),
+      spelling: crate::hand_spelling::HandSpelling::Absent,
+      extends: std::vec::Vec::new(),
+      file: std::string::String::from(file),
+    };
+    let surface = crate::hand_surface::HandSurface {
+      markers: std::vec![
+        hand("Video", "HTMLVideoElement", "src/rust/video.rs"),
+        hand("Vid", "HTMLVid", "src/rust/vid.rs"),
+      ],
+      ..crate::hand_surface::HandSurface::default()
+    };
+    let s = std::string::String::from;
+    let places = [
+      (
+        s("Element"),
+        (
+          s("crate::rust::dom::core::element::Element"),
+          std::option::Option::Some(s("core")),
+        ),
+      ),
+      (
+        s("HTMLVideoElement"),
+        (s("crate::rust::video::Video"), std::option::Option::None),
+      ),
+      (
+        s("HTMLVid"),
+        (s("crate::rust::vid::Vid"), std::option::Option::None),
+      ),
+    ]
+    .into_iter()
+    .collect();
+    let lines: std::vec::Vec<&str> = source.lines().collect();
+    let code = match super::member_files(
+      &dom,
+      &lines,
+      &exclusions,
+      &surface,
+      &places,
+      &std::collections::BTreeMap::new(),
+      &std::collections::BTreeSet::new(),
+    ) {
+      std::result::Result::Ok(code) => code,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let file = |module: &str| match code.hand_files.iter().find(|(file, _)| file == module) {
+      std::option::Option::Some((_, text)) => text.clone(),
+      std::option::Option::None => std::panic!("{module}: {:?}", code.hand_files),
+    };
+    let video = file("html_video_element");
+    std::assert!(
+      video.ends_with(
+        "\nimpl crate::rust::content_model::ContentModel for crate::rust::video::Video {\n  type Model = crate::rust::transparent::Transparent;\n}\n"
+      ),
+      "{video}"
+    );
+    let (header, _) = video.split_once("\n\n").unwrap_or_default();
+    std::assert!(
+      header.ends_with(
+        crate::content_model_line::content_model_line(
+          "impl crate::rust::content_model::ContentModel for "
+        )
+        .trim_end()
+      ),
+      "{header}"
+    );
+    let vid = file("html_vid");
+    std::assert!(!vid.contains("ContentModel"), "{vid}");
   }
 }

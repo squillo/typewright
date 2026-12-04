@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Move live range starts before unlinking the subtree.
 
 /// Detaches `node`; returns its former parent.
 pub fn unlink_node(
@@ -21,6 +22,7 @@ pub fn unlink_node(
       .into_iter()
       .filter(|sibling| sibling != node)
       .collect();
+  crate::dom::retarget_ranges::retarget_ranges(node, &parent, context)?;
   crate::dom::write_children::write_children(&parent, &kept, context)?;
   crate::bind::hidden::set(node, "__parent", boa_engine::JsValue::null(), context)?;
   std::result::Result::Ok(std::option::Option::Some(parent))

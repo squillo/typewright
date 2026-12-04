@@ -1298,3 +1298,29 @@ DG1311-own-file-history-omitted	dom-gen/src/area_files.rs	crate::constructor_lin
 DG1312-module-history-omitted	dom-gen/src/area_files.rs	crate::constructor_line::constructor_line(eponym_whole)	crate::constructor_line::constructor_line("")	1	-
 DG1313-label-url	dom-gen/src/overload_label.rs	Some("url")	Some("wrong")	1	-
 DG1314-label-pattern-options	dom-gen/src/overload_label.rs	=> Some("options"),	=> Some("wrong"),	2	-
+# Typed element content models and Range
+TXT31-script-takes-text	dom-gen/src/content_models.rs	crate::element_model::ElementModel::RawText,	crate::element_model::ElementModel::TextContent,	3	-
+TXT32-svg-style-takes-text	dom-gen/src/content_models.rs	crate::element_model::ElementModel::RawText,	crate::element_model::ElementModel::TextContent,	6	-
+TXT33-column-holds-elements	dom-gen/src/content_models.rs	crate::element_model::ElementModel::NoContent,	crate::element_model::ElementModel::ChildrenOnly,	13	-
+TXT34-mathml-takes-text	dom-gen/src/content_models.rs	crate::element_model::ElementModel::NoContent,	crate::element_model::ElementModel::TextContent,	17	-
+TXT35-video-takes-text	dom-gen/src/content_models.rs	crate::element_model::ElementModel::Transparent,	crate::element_model::ElementModel::TextContent,	8	-
+TXT36-paragraph-holds-nothing	dom-gen/src/content_models.rs	crate::element_model::ElementModel::TextContent,	crate::element_model::ElementModel::NoContent,	18	-
+TXT37-table-takes-text	dom-gen/src/content_models.rs	crate::element_model::ElementModel::ChildrenOnly,	crate::element_model::ElementModel::TextContent,	12	-
+TXT38-model-below-node	dom-gen/src/element_models.rs	ancestor == "Element"	ancestor == "Node"	1	-
+TXT39-class-less-interfaces-count	dom-gen/src/element_models.rs	.filter(|name| dom.constructors.contains_key(*name))	.filter(|_| true)	1	-
+TXT40-supertypes-modelled	dom-gen/src/element_models.rs	!classes.iter().any(|(_, below)| below.contains(name))	!classes.iter().any(|(_, below)| below.contains(name) && below.is_empty())	1	-
+TXT41-table-entry-of-another-name	dom-gen/src/element_models.rs	.find(|(entry, _, _)| entry == name)	.find(|(entry, _, _)| entry != name)	1	-
+TXT42-impl-of-another-path	dom-gen/src/content_model_impl.rs	ContentModel for {path} {{	ContentModel for {path}X {{	1	-
+TXT43-raw-text-names-text-content	dom-gen/src/element_model.rs	ElementModel::RawText => "crate::rust::raw_text::RawText",	ElementModel::RawText => "crate::rust::text_content::TextContent",	1	-
+TXT44-model-history-on-the-wrong-files	dom-gen/src/content_model_line.rs	if text.contains(	if !text.contains(	1	-
+TXT45-generated-markers-get-no-model	dom-gen/src/area_files.rs	match models.get(*name) {	match models.get("") {	1	-
+TXT46-generated-impl-names-the-lib-name	dom-gen/src/area_files.rs	content_model_impl(&paths[*name], *model)	content_model_impl(name, *model)	1	-
+TXT47-generated-model-history-omitted	dom-gen/src/area_files.rs	crate::content_model_line::content_model_line(&all)	crate::content_model_line::content_model_line("")	1	-
+TXT48-generated-node-writer-history-omitted	dom-gen/src/area_files.rs	node_writer_line(code.unwritten.contains(*name))	node_writer_line(false)	1	-
+TXT49-hand-marker-gets-no-model	dom-gen/src/member_files.rs	match models.get(&marker.lib) {	match models.get("") {	1	-
+TXT50-hand-model-history-omitted	dom-gen/src/member_files.rs	crate::content_model_line::content_model_line(&all)	crate::content_model_line::content_model_line("")	1	-
+TXT51-hand-node-writer-history-omitted	dom-gen/src/member_files.rs	node_writer_line(code.unwritten.contains(&marker.lib))	node_writer_line(false)	1	-
+TXT52-earlier-views-drop-the-node-writers	dom-gen/src/member_files.rs	call: exclusions.call.iter().filter(unexcluded).cloned().collect(),	call: exclusions.call.clone(),	1	-
+TXT53-unwritten-never-recorded	dom-gen/src/member_files.rs	if earlier_members.len() != members.len() {	if false {	1	-
+TXT54-a-node-writer-forgotten	dom-gen/src/node_writers.rs	("Range", "insertNode"),	("Range", "insertNodeX"),	1	-
+TXT55-node-writer-history-on-the-wrong-files	dom-gen/src/node_writer_line.rs	if lost {	if !lost {	1	-

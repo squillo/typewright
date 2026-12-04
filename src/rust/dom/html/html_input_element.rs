@@ -12,6 +12,7 @@
 //! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 //! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): its generic DOM collections, generated.
 //! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): its `ContentModel` impl, naming the content model of its tags, generated.
 
 /// The DOM's `HTMLInputElement`.
 #[derive(Debug)]
@@ -1891,4 +1892,10 @@ impl crate::rust::listen_target::ListenTarget
   for crate::rust::dom::html::html_input_element::HtmlInputElement
 {
   type Map = crate::rust::dom::core::html_element_event_map::HtmlElementEventMap;
+}
+
+impl crate::rust::content_model::ContentModel
+  for crate::rust::dom::html::html_input_element::HtmlInputElement
+{
+  type Model = crate::rust::no_content::NoContent;
 }

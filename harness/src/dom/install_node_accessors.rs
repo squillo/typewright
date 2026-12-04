@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Install the read-only Range startContainer getter.
 
 /// Installs the node and text accessors.
 pub fn install_node_accessors(context: &mut boa_engine::Context) -> boa_engine::JsResult<()> {
@@ -65,6 +66,13 @@ pub fn install_node_accessors(context: &mut boa_engine::Context) -> boa_engine::
     std::option::Option::Some(boa_engine::NativeFunction::from_fn_ptr(
       crate::dom::set_data::set_data,
     )),
+    context,
+  )?;
+  crate::bind::define_accessor::define_accessor(
+    &crate::dom::protos::entry("Range", context)?,
+    "startContainer",
+    boa_engine::NativeFunction::from_fn_ptr(crate::dom::get_start_container::get_start_container),
+    None,
     context,
   )
 }

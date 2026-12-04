@@ -32,6 +32,7 @@
 //! - 2026-11-18T20:17:37Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): crate-private `document()` and its test deleted with the `document.write` sink write, their one user.
 //! - 2026-11-28T21:14:17Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Build a generator binding only from its closed name set.
+//! - 2026-12-03T23:17:40Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Reserve range operand bindings in the generator namespace.
 
 /// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
 /// a restricted global.
@@ -144,6 +145,16 @@ fn check(candidate: &str) -> std::result::Result<(), crate::error::ident_error::
     });
   }
   std::result::Result::Ok(())
+}
+
+#[cfg(feature = "dom-core")]
+impl JsIdent {
+  /// A private binding holding a range operand, unique in the script's declaration sequence.
+  pub(crate) fn range_temporary(index: u32) -> Self {
+    Self {
+      text: format!("typewright$range{index}"),
+    }
+  }
 }
 
 #[cfg(test)]

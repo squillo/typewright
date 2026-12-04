@@ -12,6 +12,7 @@
 //! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): it names dictionary markers (members that take or return one, or their modules), generated.
 //! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
 //! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): its `ContentModel` impl, naming the content model of its tags, generated.
 
 #[cfg(feature = "dom-html")]
 impl crate::rust::extends::Extends<crate::rust::dom::html::html_media_element::HtmlMediaElement>
@@ -558,4 +559,10 @@ impl crate::rust::listen_target::ListenTarget
   for crate::rust::html_video_element::HtmlVideoElement
 {
   type Map = crate::rust::dom::core::html_video_element_event_map::HtmlVideoElementEventMap;
+}
+
+impl crate::rust::content_model::ContentModel
+  for crate::rust::html_video_element::HtmlVideoElement
+{
+  type Model = crate::rust::transparent::Transparent;
 }

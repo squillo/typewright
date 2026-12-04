@@ -1,0 +1,26 @@
+error[E0277]: the trait bound `typewright::rust::element::Element: ContentModel` is not satisfied
+  --> tests/ui/dom/content_range_refuses_an_element.rs:16:45
+   |
+16 |       let _range = b.content_range("range", &element)?;
+   |                      -------------          ^^^^^^^^ the trait `ContentModel` is not implemented for `typewright::rust::element::Element`
+   |                      |
+   |                      required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `ContentModel`:
+             typewright::rust::dom::html::html_anchor_element::HtmlAnchorElement
+             typewright::rust::dom::html::html_area_element::HtmlAreaElement
+             typewright::rust::dom::html::html_audio_element::HtmlAudioElement
+             typewright::rust::dom::html::html_base_element::HtmlBaseElement
+             typewright::rust::dom::html::html_body_element::HtmlBodyElement
+             typewright::rust::dom::html::html_button_element::HtmlButtonElement
+             typewright::rust::dom::html::html_canvas_element::HtmlCanvasElement
+             typewright::rust::dom::html::html_data_element::HtmlDataElement
+           and $N others
+note: required by a bound in `typed_range::<impl typewright::rust::block::Block<'s, 'b, R, At>>::content_range`
+  --> src/rust/typed_range.rs
+   |
+   |   pub fn content_range<E, C>(
+   |          ------------- required by a bound in this associated function
+...
+   |     E: crate::rust::content_model::ContentModel<Model = C>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `typed_range::<impl Block<'s, 'b, R, At>>::content_range`
