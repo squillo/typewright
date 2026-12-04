@@ -28,6 +28,8 @@
 //! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
+//! - 2026-12-03T23:21:47Z @AI(PRD-875-EXT 06, on Scott's ruling "Approve, retire old later (Recommended)"): Pass the checked element to the Block attribute helper.
 
 /// The model's expression type, under a short name for the helpers below.
 type Expr = crate::domain::ts_module::expr::Expr;
@@ -130,4 +132,77 @@ fn flip_handler() -> crate::examples::l0::Made<Expr> {
   let again = crate::examples::l0::run(crate::examples::l0::apply("apply", next_arg)?);
   let body = std::vec![next, save, again];
   crate::examples::l0::on_click(body)
+}
+
+/// Build the theme toggle tour program through the typed layer.
+///
+/// # Errors
+/// Returns the typed builder's scope or declaration refusal.
+#[cfg(all(
+  feature = "dom-window",
+  feature = "dom-files-storage",
+  feature = "dom-ui-events"
+))]
+pub fn typed_theme_toggle() -> crate::examples::l0::Built {
+  Ok(crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let doc = b.document();
+      let toggle = b.constant("toggle", &doc.get_element_by_id(&b.string("theme-toggle"))?)?;
+      let toggle = b.guard_not_null(&toggle)?;
+      let root = b.constant(
+        "root",
+        &crate::rust::dom::core::document::DocumentMembers::document_element(&*doc)?,
+      )?;
+      let apply = b.void_arrow1::<crate::rust::ts_string::TsString, _>("theme", |b, theme| {
+        b.set_data_attribute(
+          &root,
+          crate::rust::html_attribute::DataAttribute::Theme,
+          theme,
+        )?;
+        let pressed = theme
+          .strict_eq(&b.string("dark"))
+          .choose(&b.string("true"), &b.string("false"));
+        crate::rust::dom::core::aria_mixin::AriaMixinMembers::set_aria_pressed(
+          &*toggle, b, &pressed,
+        )
+      })?;
+      let apply = b.constant("apply", &apply)?;
+      let storage = b.local_storage()?;
+      let theme = crate::rust::dom::files_storage::storage::StorageMembers::get_item(
+        &storage,
+        &b.string("theme"),
+      )?;
+      b.run(
+        &apply.call1(
+          &theme
+            .strict_eq_value(&b.string("dark"))
+            .choose(&b.string("dark"), &b.string("light")),
+        ),
+      )?;
+      b.listen(
+        &*toggle,
+        crate::rust::click::Click,
+        "event",
+        false,
+        |b, _| {
+          let current = root.get_attribute(&b.string("data-theme"))?;
+          let next = b.constant(
+            "next",
+            &current
+              .strict_eq_value(&b.string("dark"))
+              .choose(&b.string("light"), &b.string("dark")),
+          )?;
+          let write = crate::rust::dom::files_storage::storage::StorageMembers::set_item(
+            &storage,
+            &b.string("theme"),
+            &next,
+          )?;
+          b.run(&write)?;
+          b.run(&apply.call1(&next))
+        },
+      )
+    },
+  )?)
 }

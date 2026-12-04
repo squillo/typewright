@@ -36,6 +36,8 @@
 //! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/examples_tour.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
 //! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): `emitted_as_a_pair` takes the pair writer, last; the two `unmute` pairs are written by `corpus_typed::emit_typed`, which labels them as typed-layer stems, and the seven model-layer programs by `corpus::emit`, unlabelled. No pin or expected value changes.
+//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
+//! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
 
 /// The one boxed error every fallible step here returns.
 type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -832,5 +834,53 @@ fn no_underscore_path_is_in_this_repository() -> Result<(), Failure> {
     found.is_empty(),
     "underscore paths in the public tree: {found:?}"
   );
+  Ok(())
+}
+
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn replacements_emit_typed_tour_programs() -> Checked {
+  for (name, module) in [
+    (
+      "typed_tour_safe_greeting",
+      typewright::examples::safe_greeting::typed_safe_greeting("O'Neil")?,
+    ),
+    (
+      "typed_tour_autosave",
+      typewright::examples::autosave::typed_autosave()?,
+    ),
+    (
+      "typed_tour_consent_banner",
+      typewright::examples::consent_banner::typed_consent_banner()?,
+    ),
+    (
+      "typed_tour_theme_toggle",
+      typewright::examples::theme_toggle::typed_theme_toggle()?,
+    ),
+    (
+      "typed_tour_disclosure",
+      typewright::examples::disclosure::typed_disclosure()?,
+    ),
+  ] {
+    crate::corpus_typed::emit_typed(name, &module)?;
+  }
+  Ok(())
+}
+
+#[cfg(all(
+  feature = "serde-trace",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+#[test]
+fn a_typed_load_more_validates_the_body_before_reading_items() -> Checked {
+  let module = typewright::examples::load_more::typed_load_more()?;
+  crate::corpus_typed::emit_typed("typed_tour_load_more", &module)?;
   Ok(())
 }

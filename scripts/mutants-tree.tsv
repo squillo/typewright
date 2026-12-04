@@ -60,6 +60,27 @@ DEC26-contract-26	src/domain/data_model/decoders.rs	Scalar::Str => type_is("stri
 DEC27-contract-27	src/domain/data_model/decoders.rs	self.checked_at(of, item, at.clone())?	self.checked_at(of, key_expr.clone(), at.clone())?	1	-
 DEC28-contract-28	src/domain/data_model/decoders.rs	E::object(vec![(tag, checked)])?	E::object(vec![("tag", checked)])?	1	-
 DEC29-contract-29	src/domain/data_model/decoders.rs	E::number(1.0),	E::number(2.0),	1	-
+TOUR1-behavior-1	src/examples/safe_greeting.rs	&b.string("Hello, ")	&b.string("Goodbye, ")	1	-
+TOUR2-behavior-2	src/examples/autosave.rs	b.number(300.0)	b.number(301.0)	1	-
+TOUR3-behavior-3	src/examples/autosave.rs	&b.string("unsaved")	&b.string("saved")	1	-
+TOUR4-behavior-4	src/examples/autosave.rs	&b.string("restored")	&b.string("new")	1	-
+TOUR5-behavior-5	src/examples/consent_banner.rs	&b.string("; consent=yes")	&b.string("consent=yes")	1	-
+TOUR6-behavior-6	src/examples/consent_banner.rs	&b.boolean(true)	&b.boolean(false)	1	-
+TOUR7-behavior-7	src/examples/disclosure.rs	&b.string("aria-expanded")	&b.string("aria-controls")	1	-
+TOUR8-behavior-8	src/examples/theme_toggle.rs	root.get_attribute(&b.string("data-theme"))	root.get_attribute(&b.string("id"))	1	-
+TOUR9-behavior-9	src/rust/html_attribute.rs	DataAttribute::Theme => "data-theme"	DataAttribute::Theme => "data-mode"	1	-
+TOUR10-behavior-10	src/rust/html_attribute.rs	"removeAttribute", vec![key]	"getAttribute", vec![key]	1	-
+TOUR11-behavior-11	src/rust/query_selector_all.rs	"querySelectorAll"	"getElementsByName"	1	-
+TOUR12-behavior-12	harness/src/dom/make_element.rs	"p" => "HTMLParagraphElement"	"p" => "HTMLElement"	1	-
+TOUR13-behavior-13	harness/src/dom/make_element.rs	"span" => "HTMLSpanElement"	"span" => "HTMLElement"	1	-
+TOUR14-page-increment	src/examples/load_more.rs	current.plus_number(&b.number(1.0))	current.plus_number(&b.number(2.0))	1	-
+TOUR15-request-url	src/examples/load_more.rs	b.string("/v1/items?page=")	b.string("/v1/items?other=")	1	-
+TOUR16-response-status	src/examples/load_more.rs	ok.choose(&b.response_json(response)?, &b.reject(&status)?)	ok.choose(&b.reject(&status)?, &b.response_json(response)?)	1	-
+TOUR17-rejection-message	src/examples/load_more.rs	&b.string("Could not load more")	&b.string("Loading")	1	-
+TOUR18-loading-message	src/examples/load_more.rs	&b.string("Loading")	&b.string("Fetching")	1	-
+TOUR19-clear-note	src/examples/load_more.rs	&b.string("")	&b.string("Loading")	1	-
+TOUR20-page-attribute	src/examples/load_more.rs	DataAttribute::Page,	DataAttribute::Theme,	1	-
+TOUR21-literal-hidden-attribute	src/rust/html_attribute.rs	if *present { &set } else { &remove }	if *present { &remove } else { &set }	1	-
 TXT74-miss-first-range	harness/src/dom/make_range.rs	context.insert_data(vec![weak]);	context.insert_data(Vec::<boa_engine::gc::WeakGc<boa_engine::JsObject>>::new());	1	-
 TXT75-miss-later-ranges	harness/src/dom/make_range.rs	ranges.push(weak);	drop(weak);	1	-
 TXT76-drop-live-registry-entries	harness/src/dom/make_range.rs	ranges.retain(boa_engine::gc::WeakGc::is_upgradable);	ranges.clear();	1	-

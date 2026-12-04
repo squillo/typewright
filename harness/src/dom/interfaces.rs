@@ -11,9 +11,11 @@
 //! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): `NodeList` (extends nothing), the result of `querySelectorAll`.
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): `Text` and `DocumentFragment` (both extend `Node`).
 //! - 2026-12-01T20:39:22Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Type Range now"): `Range` (extends nothing), the result of `createRange`, appended LAST.
+//! - 2026-12-03T20:58:46Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Exercise the typed programs against the existing tour pages.
+//! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
 
 /// `(interface, the interface it extends)`, parents first.
-pub const INTERFACES: [(&str, std::option::Option<&str>); 14] = [
+pub const INTERFACES: [(&str, std::option::Option<&str>); 17] = [
   ("EventTarget", std::option::Option::None),
   ("Node", std::option::Option::Some("EventTarget")),
   ("Element", std::option::Option::Some("Node")),
@@ -28,4 +30,7 @@ pub const INTERFACES: [(&str, std::option::Option<&str>); 14] = [
   ("Event", std::option::Option::None),
   ("MouseEvent", std::option::Option::Some("Event")),
   ("Range", std::option::Option::None),
+  ("HTMLParagraphElement", Some("HTMLElement")),
+  ("HTMLSpanElement", Some("HTMLElement")),
+  ("HTMLUListElement", Some("HTMLElement")),
 ];

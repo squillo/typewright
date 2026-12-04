@@ -35,6 +35,8 @@
 //! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
+//! - 2026-12-03T23:21:47Z @AI(PRD-875-EXT 06, on Scott's ruling "Approve, retire old later (Recommended)"): Pass the checked element to the Block attribute helper.
 
 /// The model's expression type, under a short name for the helpers below.
 type Expr = crate::domain::ts_module::expr::Expr;
@@ -134,4 +136,50 @@ fn click_body() -> Steps {
   let visible = Expr::conditional(crate::examples::l0::id("open")?, hide, show);
   let last = crate::examples::l0::run(visible);
   std::result::Result::Ok(std::vec![open, panel, flipped, last])
+}
+
+/// Build the disclosure tour program through the typed layer.
+///
+/// # Errors
+/// Returns the typed builder's scope or declaration refusal.
+#[cfg(all(feature = "dom-html", feature = "dom-ui-events"))]
+pub fn typed_disclosure() -> crate::examples::l0::Built {
+  Ok(crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let doc = b.document();
+      let buttons = b.query_selector_all(&doc, crate::rust::dom::tags::ButtonTag)?;
+      b.walk(&buttons, "button", |w, button| {
+        let key = w.string("aria-controls");
+        let has_id =
+          crate::rust::dom::core::element::ElementMembers::has_attribute(&**button, &key)?;
+        w.when(&has_id.strict_eq(&w.boolean(false)), |w| Ok(w.again()))?;
+        w.listen(
+          &**button,
+          crate::rust::click::Click,
+          "event",
+          false,
+          |b, _| {
+            let open = b.constant(
+              "open",
+              &button
+                .get_attribute(&b.string("aria-expanded"))?
+                .strict_eq_value(&b.string("true")),
+            )?;
+            let id = b.constant("id", &button.get_attribute(&key)?)?;
+            let id = b.guard_not_null(&id)?;
+            let panel = b.constant("panel", &doc.get_element_by_id(&id)?)?;
+            let panel = b.guard_not_null(&panel)?;
+            let next = open.choose(&b.string("false"), &b.string("true"));
+            crate::rust::dom::core::aria_mixin::AriaMixinMembers::set_aria_expanded(
+              &**button, b, &next,
+            )?;
+            b.set_hidden_attribute(&panel, &open)
+          },
+        )?;
+        Ok(w.again())
+      })
+    },
+  )?)
 }

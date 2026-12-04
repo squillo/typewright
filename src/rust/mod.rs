@@ -58,6 +58,7 @@
 //! - 2026-12-03T20:31:42Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Expose the element content kinds and the typed range.
 //! - 2026-12-03T20:47:01Z @AI(PRD-875-EXT G8, on Scott's ruling "Guard NaN and blank (Recommended)"): Bind the conversion once and return early on blank text or NaN.
 //! - 2026-12-03T21:00:47Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Keep the JSON value unknown across the promise boundary.
+//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
 
 pub mod any_function;
 pub mod block;
@@ -328,3 +329,18 @@ pub mod reject;
 
 // Promise adoption.
 pub mod then_value;
+
+// Typed HTML attribute writes.
+#[cfg(feature = "dom-core")]
+pub mod html_attribute;
+
+// Tag-keyed collection lookup.
+#[cfg(feature = "dom-core")]
+mod query_selector_all;
+
+// Construct a child of an unordered list.
+#[cfg(feature = "dom-html")]
+mod append_list_item;
+
+// Addition of two numeric values.
+mod plus_number;

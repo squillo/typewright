@@ -34,6 +34,7 @@
 //!   LAST-POSITION; the intro now names three kinds of example instead of four.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T00:53:31Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145 "TypeWright prints fix now"): `theme_hook` declared, appended last, a second model-form example.
+//! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
 
 pub mod click_handler;
 pub mod media_listeners;
@@ -59,3 +60,12 @@ pub mod load_more;
 
 // PRD-875-EXT, the closed theme read (2026-11-20), appended last.
 pub mod theme_hook;
+
+// The declared JSON response of the list tour.
+#[cfg(all(
+  feature = "serde-trace",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+mod items_page;

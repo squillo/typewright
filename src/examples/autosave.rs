@@ -33,6 +33,7 @@
 //!   and the result alias is the kit's `Made<T>`; the printed program is unchanged.
 //! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
 
 /// A node of the body model that reads as an expression.
 type Expr = crate::domain::ts_module::expr::Expr;
@@ -149,4 +150,64 @@ pub fn autosave() -> crate::examples::l0::Built {
     crate::examples::l0::cell("timer", Ty::Number, Expr::number(0.0))?,
     listener,
   ]))
+}
+
+/// Build the autosave tour program through the typed layer.
+///
+/// # Errors
+/// Returns the typed builder's scope or declaration refusal.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+pub fn typed_autosave() -> crate::examples::l0::Built {
+  Ok(crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let doc = b.document();
+      let change = b.constant("change", &doc.get_element_by_id(&b.string("change"))?)?;
+      let change = b.guard_not_null(&change)?;
+      let state = b.constant("state", &doc.get_element_by_id(&b.string("state"))?)?;
+      let state = b
+        .guard_instance_of::<_, crate::rust::dom::html::html_span_element::HtmlSpanElement>(
+          &state,
+        )?;
+      let storage = b.local_storage()?;
+      let stored = crate::rust::dom::files_storage::storage::StorageMembers::get_item(
+        &storage,
+        &b.string("draft_saved_at"),
+      )?;
+      state.set_text_content(
+        b,
+        &stored
+          .is_null()
+          .choose(&b.string("new"), &b.string("restored")),
+      )?;
+      let timer = b.timer_cell("timer")?;
+      b.listen(
+        &*change,
+        crate::rust::click::Click,
+        "event",
+        false,
+        |b, _| {
+          state.set_text_content(b, &b.string("unsaved"))?;
+          b.restart(&timer, &b.number(300.0), |b| {
+            let storage = b.local_storage()?;
+            let now = b.date_now()?;
+            let text = b.string_of(&now)?;
+            let write = crate::rust::dom::files_storage::storage::StorageMembers::set_item(
+              &storage,
+              &b.string("draft_saved_at"),
+              &text,
+            )?;
+            b.run(&write)?;
+            state.set_text_content(b, &b.string("saved"))
+          })
+        },
+      )
+    },
+  )?)
 }

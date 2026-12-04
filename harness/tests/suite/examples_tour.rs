@@ -38,6 +38,9 @@
 //! - 2026-11-05T14:52:01Z @AI(PRD-875-EXT D0): NEW. Twenty-four vectors in eight tests, one per example, and
 //!   the negative control `a_wrong_expectation_is_not_accepted`.
 //! - 2026-11-05T15:40:31Z @AI(PRD-875-EXT D0): de-duplication (wave 5). `row`, `found`, `missing`, `expecting`, `click_at`, `advance`, `storage` and `jar` moved to `common::round_trip` (as `found`, `missing`, `expecting`, `click_at`, `advance`, `storage_seed` and `cookie_jar`), `stamp` too (as `clock_stamp`), and `then_probe`, `burst_then`, `theme_vector` and `autosave_vector` to `common::example_pages` (as `clicks_then_probe`, `autosave_burst`, `theme_vector` and `autosave_vector`), because `end_to_end` carried the same helpers; no assertion, expected value, vector label, seed or order of kickoffs changed.
+//! - 2026-12-03T20:58:46Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Exercise the typed programs against the existing tour pages.
+//! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
+//! - 2026-12-03T21:27:44Z @AI(PRD-875-EXT G7, on Scott's ruling "data_record! macro (Recommended)"): Pin the rejection of unchecked schema and field uses.
 
 /// Any failure of a build step or of a test.
 type Failure = crate::common::Failure;
@@ -138,7 +141,12 @@ fn greeting_vector(label: &str, visitor: &str, module: &Module) -> Made<Vector> 
 /// `escaped_close` is set, both hold the script close in its escaped spelling. It also runs
 /// `round_trip::printed` with the one annotation the program prints (`: string`). Contract section 6.2.
 fn scan_hazards(label: &str, module: &Module, escaped_close: bool) -> Made<()> {
-  let artifact = crate::common::round_trip::printed(module, &[": string"])?;
+  let annotations: &[&str] = if module.from_typed_layer() {
+    &[]
+  } else {
+    &[": string"]
+  };
+  let artifact = crate::common::round_trip::printed(module, annotations)?;
   let bare: [(&str, &str); 4] = [
     ("the script close", "\u{3c}/script"),
     ("the comment opener", "\u{3c}!--"),
@@ -662,4 +670,101 @@ fn a_wrong_expectation_is_not_accepted() -> Made<()> {
       std::result::Result::Ok(())
     }
   }
+}
+
+#[test]
+fn typed_tour_replacements_meet_the_same_behavior_vectors() -> Made<()> {
+  for (label, visitor, escaped_close) in GREETINGS {
+    let module = typewright::examples::safe_greeting::typed_safe_greeting(visitor)?;
+    scan_hazards(label, &module, escaped_close)?;
+    crate::common::round_trip::accept(vec![greeting_vector(label, visitor, &module)?])?;
+  }
+  crate::common::round_trip::accept(consent_vectors(
+    &typewright::examples::consent_banner::typed_consent_banner()?,
+  )?)?;
+  crate::common::round_trip::accept(theme_vectors(
+    &typewright::examples::theme_toggle::typed_theme_toggle()?,
+  )?)?;
+  crate::common::round_trip::accept(disclosure_vectors(
+    &typewright::examples::disclosure::typed_disclosure()?,
+  )?)?;
+  crate::common::round_trip::accept(autosave_vectors(
+    &typewright::examples::autosave::typed_autosave()?,
+  )?)
+}
+
+#[test]
+fn typed_load_more_preserves_the_declared_request_and_retry_vectors() -> Made<()> {
+  let module = typewright::examples::load_more::typed_load_more()?;
+  let mut vectors = load_more_vectors(&module)?;
+  for (label, raw) in [
+    ("wrong item", r#"{"items":[1]}"#),
+    ("wrong list", r#"{"items":"a"}"#),
+    ("bad JSON", "<html>"),
+  ] {
+    let mut vector = load_more_vector(
+      label,
+      &module,
+      vec![page_row(2, 200, raw)?],
+      1,
+      ("", "Could not load more", "1"),
+    )?;
+    vector.expected.effects.effects = vec![asked(2)];
+    vectors.push(vector);
+  }
+  let mut vector = load_more_vector(
+    "extra key",
+    &module,
+    vec![page_row(2, 200, r#"{"items":["a"],"total":9}"#)?],
+    1,
+    ("a", "", "2"),
+  )?;
+  vector.expected.effects.effects = vec![asked(2)];
+  vectors.push(vector);
+  crate::common::round_trip::accept(vectors)
+}
+
+#[test]
+fn the_loading_note_is_visible_when_the_request_starts() -> Made<()> {
+  type Expr = crate::common::Expr;
+  let module = typewright::examples::load_more::typed_load_more()?;
+  let mut page = crate::common::example_pages::load_more_page()?;
+  page.push(crate::common::set_global(
+    "originalFetch",
+    crate::common::name("fetch")?,
+  )?);
+  let probe = crate::common::set_global(
+    "loadingNote",
+    Expr::member(
+      crate::common::name("note")?,
+      typewright::domain::ts_module::member_name::MemberName::new("textContent")?,
+    ),
+  )?;
+  let delegate = Expr::call(
+    crate::common::name("originalFetch")?,
+    vec![crate::common::name("url")?],
+  );
+  let observed = Expr::arrow(
+    vec![typewright::domain::ts_module::binding::Binding::untyped(
+      crate::common::ident("url")?,
+    )],
+    None,
+    vec![probe, crate::common::Stmt::Return(Some(delegate))],
+  );
+  page.push(crate::common::set_global("fetch", observed)?);
+  let mut session = crate::common::round_trip::session_of(
+    page,
+    &module,
+    vec![crate::common::round_trip::click_at("more")?],
+    &[&["loadingNote"]],
+  )?;
+  session.host.fetch.rows = vec![page_row(2, 200, r#"{"items":[]}"#)?];
+  let expected = crate::common::round_trip::found(&["loadingNote"], serde_json::json!("Loading"))?;
+  let mut vector = crate::common::round_trip::expecting(
+    "load_more shows Loading before fetch",
+    session,
+    vec![expected],
+  );
+  vector.expected.effects.effects = vec![asked(2)];
+  crate::common::round_trip::accept(vec![vector])
 }

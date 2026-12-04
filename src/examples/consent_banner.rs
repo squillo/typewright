@@ -26,6 +26,8 @@
 //! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
+//! - 2026-12-03T23:21:47Z @AI(PRD-875-EXT 06, on Scott's ruling "Approve, retire old later (Recommended)"): Pass the checked element to the Block attribute helper.
 
 /// The model's expression type, under a short name for the helpers below.
 type Expr = crate::domain::ts_module::expr::Expr;
@@ -92,4 +94,49 @@ fn consent_seen() -> crate::examples::l0::Made<Expr> {
   );
   let needle = std::vec![Expr::string("; consent=yes")];
   crate::examples::l0::call(jar, "includes", needle)
+}
+
+/// Build the consent banner tour program through the typed layer.
+///
+/// # Errors
+/// Returns the typed builder's scope or declaration refusal.
+#[cfg(feature = "dom-ui-events")]
+pub fn typed_consent_banner() -> crate::examples::l0::Built {
+  Ok(crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let doc = b.document();
+      let banner = b.constant(
+        "banner",
+        &doc.get_element_by_id(&b.string("consent-banner"))?,
+      )?;
+      let banner = b.guard_not_null(&banner)?;
+      let accept = b.constant(
+        "accept",
+        &doc.get_element_by_id(&b.string("consent-accept"))?,
+      )?;
+      let accept = b.guard_not_null(&accept)?;
+      let cookie = crate::rust::dom::core::document::DocumentMembers::cookie(&*doc)?;
+      let consent = b
+        .string("; ")
+        .concat(&cookie)
+        .includes(&b.string("; consent=yes"));
+      b.set_hidden_attribute(&banner, &consent)?;
+      b.listen(
+        &*accept,
+        crate::rust::click::Click,
+        "event",
+        false,
+        |b, _| {
+          crate::rust::dom::core::document::DocumentMembers::set_cookie(
+            &*doc,
+            b,
+            &b.string("consent=yes; Max-Age=31536000; Path=/; SameSite=Lax"),
+          )?;
+          b.set_hidden_attribute(&banner, &b.boolean(true))
+        },
+      )
+    },
+  )?)
 }

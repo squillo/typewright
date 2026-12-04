@@ -27,6 +27,7 @@
 //! - 2026-11-05T14:35:49Z @AI(PRD-875-EXT D0): de-duplication. The element lookup is the kit's `by_id`;
 //!   the printed program is unchanged.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
 
 /// A server renders a page whose script greets the visitor by the name they registered with, and a name
 /// holding a quote, `</script>` or a line separator must stay text: it must never end the script block,
@@ -80,4 +81,23 @@ pub fn safe_greeting(visitor: &str) -> crate::examples::l0::Built {
     ),
   )?;
   std::result::Result::Ok(crate::examples::l0::page(std::vec![name, node, hello]))
+}
+
+/// Build the safe greeting tour program through the typed layer.
+///
+/// # Errors
+/// Returns the typed builder's scope or declaration refusal.
+#[cfg(feature = "dom-html")]
+pub fn typed_safe_greeting(visitor: &str) -> crate::examples::l0::Built {
+  Ok(crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let visitor = b.constant("visitor", &b.string(visitor))?;
+      let found = b.document().get_element_by_id(&b.string("greeting"))?;
+      let greeting = b.constant("greeting", &found)?;
+      let greeting = b.guard_instance_of::<_, crate::rust::dom::html::html_paragraph_element::HtmlParagraphElement>(&greeting)?;
+      greeting.set_text_content(b, &b.string("Hello, ").concat(&visitor))
+    },
+  )?)
 }

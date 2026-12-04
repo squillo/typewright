@@ -32,6 +32,8 @@
 //!   and the result alias is the kit's `Made<T>`; the printed program is unchanged.
 //! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
+//! - 2026-12-03T23:16:00Z @AI(PRD-875-EXT 06, on Scott's ruling "Approve, retire old later (Recommended)"): Take the checked list as a Block helper argument.
 
 /// A node of the body model that reads as an expression.
 type Expr = crate::domain::ts_module::expr::Expr;
@@ -216,4 +218,63 @@ pub fn load_more() -> crate::examples::l0::Built {
     crate::examples::l0::by_id("note", "note")?,
     listener,
   ]))
+}
+
+/// Fetch a checked page and append each item as text.
+#[cfg(all(
+  feature = "serde-trace",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+pub fn typed_load_more() -> crate::examples::l0::Built {
+  type List = crate::rust::dom::html::htmlu_list_element::HtmluListElement;
+  type Paragraph = crate::rust::dom::html::html_paragraph_element::HtmlParagraphElement;
+  type Response = crate::rust::dom::net::response::Response;
+  type Body = crate::rust::promise::Promise<crate::rust::unknown::Unknown>;
+  type Page = crate::examples::items_page::ItemsPage;
+  type CheckedPage = crate::rust::serde_trace::data::Data<Page>;
+  Ok(crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let doc = b.document();
+      let more = b.constant("more", &doc.get_element_by_id(&b.string("more"))?)?;
+      let more = b.guard_not_null(&more)?;
+      let list = b.constant("list", &doc.get_element_by_id(&b.string("results"))?)?;
+      let list = b.guard_instance_of::<_, List>(&list)?;
+      let note = b.constant("note", &doc.get_element_by_id(&b.string("note"))?)?;
+      let note = b.guard_instance_of::<_, Paragraph>(&note)?;
+      b.listen(&*more, crate::rust::click::Click, "event", false, |b, _| {
+        let raw = b.constant("current", &more.get_attribute(&b.string("data-page"))?)?;
+        let raw = b.guard_not_null(&raw)?;
+        let current = b.guard_number(&raw)?;
+        let page = b.string_of(&current.plus_number(&b.number(1.0)))?;
+        let page = b.constant("page", &page)?;
+        note.set_text_content(b, &b.string("Loading"))?;
+        let sent = b.fetch(&b.string("/v1/items?page=").concat(&page))?;
+        let check = b.arrow1::<Response, Body, _>("response", |b, response| {
+          let ok = crate::rust::dom::net::response::ResponseMembers::ok(&**response)?;
+          let status = crate::rust::dom::net::response::ResponseMembers::status(&**response)?;
+          Ok(ok.choose(&b.response_json(response)?, &b.reject(&status)?))
+        })?;
+        let checked = sent.then_value(&check)?.then_decode::<Page>(b)?;
+        let render = b.void_arrow1::<CheckedPage, _>("body", |b, body| {
+          b.walk(&body.fields()?.items, "item", |w, item| {
+            w.append_list_item(&list, "entry", item)?;
+            Ok(w.again())
+          })?;
+          b.set_data_attribute(
+            &more,
+            crate::rust::html_attribute::DataAttribute::Page,
+            &page,
+          )?;
+          note.set_text_content(b, &b.string(""))
+        })?;
+        let failed =
+          b.void_arrow(|b| note.set_text_content(b, &b.string("Could not load more")))?;
+        b.run(&checked.then(&render)?.catch(&failed)?)
+      })
+    },
+  )?)
 }

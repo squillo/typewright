@@ -1,6 +1,6 @@
 //! `make_element`: a new, detached element with the prototype its tag selects.
 //!
-//! `video` gets `HTMLVideoElement.prototype`, everything else `HTMLElement.prototype`. A video starts
+//! `video` gets `HTMLVideoElement.prototype`, paragraphs and spans get their HTML prototypes, and other tags get `HTMLElement.prototype`. A video starts
 //! `muted: false`, `paused: true`, `currentTime: 0`. The public properties are data properties on the
 //! element (a browser puts accessors on the prototype); the host never reads them back as logic.
 //!
@@ -10,6 +10,8 @@
 //! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): no `parentNode` data property: it is an accessor on
 //!   `Node.prototype` that reads the hidden parent (a data property here would shadow it and go stale).
 //! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-03T20:58:46Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Exercise the typed programs against the existing tour pages.
+//! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
 
 /// A detached element for `tag`.
 pub fn make_element(
@@ -19,10 +21,12 @@ pub fn make_element(
   let lowered = tag.to_ascii_lowercase();
   let is_video = lowered == "video";
   let prototype = crate::dom::protos::entry(
-    if is_video {
-      "HTMLVideoElement"
-    } else {
-      "HTMLElement"
+    match lowered.as_str() {
+      "video" => "HTMLVideoElement",
+      "p" => "HTMLParagraphElement",
+      "ul" => "HTMLUListElement",
+      "span" => "HTMLSpanElement",
+      _ => "HTMLElement",
     },
     context,
   )?;

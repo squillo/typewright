@@ -50,7 +50,7 @@ url = "2"
 # 2026-12-01 (PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): and `dom-ui-events`,
 # for the typed walk over a page's buttons (`tests/suite/dom_walk.rs`), whose click listener on an `HTMLElement` gets
 # the `PointerEvent` that feature compiles.
-typewright = { path = "..", version = "0.1.0", features = ["dom-core", "dom-ui-events", "dom-window", "dom-files-storage", "dom-html"] }
+typewright = { path = "..", version = "0.1.0", features = ["dom-core", "dom-ui-events", "dom-window", "dom-files-storage", "dom-html", "serde-trace", "dom-net"] }
 
 [lints.rust]
 unused_crate_dependencies = "warn"
